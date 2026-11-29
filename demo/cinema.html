@@ -131,6 +131,7 @@ body.cine{background:var(--night);color:var(--cream)}
 .ctr{text-align:center;font-size:11px;letter-spacing:.2em;margin-top:6px}
 /* 5. Danh đề – chi nhánh & giờ */
 .endc{padding:44px 16px 28px;background:linear-gradient(var(--night),#0A0101);text-align:center;display:flex;flex-direction:column;gap:26px}
+.endc .etl{text-align:center;margin-bottom:6px}
 .endc .cr b{font-size:15px;line-height:20px;margin-top:4px}
 .endc .loc2+.loc2,.endc .loc2+div{padding-top:24px;border-top:1px solid rgba(233,230,215,.16)}
 .endc{gap:24px}
@@ -228,11 +229,11 @@ body.cine{background:var(--night);color:var(--cream)}
       '<div class="sub">' + t.extra + '</div>' + li(t.exS, '+' + m(G.in_them_pb.nho_2_tam)) + li(t.exL, '+' + m(G.in_them_pb.lon_1_tam)) + '<hr>' +
       '<h3>Self-booth</h3><div class="pr">' + t.sb + '</div>' + R.goi().map(function (p) { return li(p.phut + t.min + ' · ' + t.cb(p.combo), m(p.gia)); }).join('') + li(t.sbx, '+' + m(G.in_them_sb_moi_combo)) + rooms('sb') +
       '<div class="bars" aria-hidden="true"></div><div class="ctr">MF · ' + R.hm(open).replace(':', '') + ' · ' + R.hm(close).replace(':', '') + ' · ADMIT ONE</div></div></div></section>';
-    h += '<section class="endc"><div><span class="cr">' + t.cast + '</span></div>' + MF.BR.map(function (b) {
+    h += '<section class="endc"><h2 class="h2c disp etl">' + t.cast + '</h2>' + MF.BR.map(function (b) {
       return '<div class="loc2 cr">' + t.dist + b.so + '<b>' + E(MF.tr(b.addr)).toUpperCase() + '</b><div style="margin-top:4px;letter-spacing:0;text-transform:none">' + E(MF.tr(b.ward)) + '</div>' +
         '<div class="acts"><a target="_blank" rel="noopener" href="' + b.map + '">' + pin + t.dir + '</a><a class="go" href="dat-lich.html?cn=' + b.id + '">' + t.bookHere + ' →</a></div></div>';
     }).join('') +
-      '<div><span class="cr">' + t.hours + '</span><div class="hrsg">' + hours.map(function (g) { return '<div class="hrow"><span>' + (g.thu.length === 4 ? t.d1 : g.thu.length === 1 ? t.d2 : t.d3) + '</span><b>' + R.hm(g.mo) + ' – ' + R.hm(g.dong) + '</b></div>'; }).join('') + '</div></div>'+ '</section>';
+      '<div><h2 class="h2c disp etl">' + t.hours + '</h2><div class="hrsg">' + hours.map(function (g) { return '<div class="hrow"><span>' + (g.thu.length === 4 ? t.d1 : g.thu.length === 1 ? t.d2 : t.d3) + '</span><b>' + R.hm(g.mo) + ' – ' + R.hm(g.dong) + '</b></div>'; }).join('') + '</div></div>'+ '</section>';
     h += '<footer class="foot2">' + MF.LOGO.replace('class="mf"', 'class="mf" style="height:36px"') + '<span><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a><br><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> | <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></footer>';
       '<div class="frow fsmall"><span><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a></span><span><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> · <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></div>' +
       '<div class="fcopy">© ' + new Date().getFullYear() + ' Mirafilm Photobooth · TP HCM</div></footer>';
