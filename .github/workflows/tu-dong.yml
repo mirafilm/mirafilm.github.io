@@ -2,6 +2,8 @@
 #  - mỗi 2 tiếng (và bấm tay): đồng bộ ảnh mẫu phòng từ máy chủ "Boc so cho" (bsAnh) -> anh/ + cau-hinh/anh-mau.json
 #  - mỗi lần đẩy code: tạo ảnh WebP còn thiếu + gắn lại số phiên bản ?v= cho file .js/.css
 # Có thay đổi thì tự commit (commit của bot không kích hoạt lại workflow này).
+# 30/11: sau đó KIỂM THỬ (tools/kiem-thu/kiem_thu.py, máy chủ giả lập) – ĐẠT mới đưa web lên GitHub Pages.
+#        Lỗi -> web giữ bản cũ đang chạy, Action đỏ, GitHub gửi email cho Hào. (Pages: Settings → Pages → Source = GitHub Actions)
 name: Tự động (ảnh mẫu, WebP, phiên bản)
 on:
   push:
@@ -11,6 +13,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency:
   group: tu-dong
   cancel-in-progress: false
@@ -39,3 +43,36 @@ jobs:
           git -c user.name="mirafilm-bot" -c user.email="mirafilm.vn@gmail.com" commit -m "Tự động: ảnh mẫu / WebP / số phiên bản"
           git pull --rebase -q origin main
           git push -q origin main
+
+  kiem-thu:
+    needs: chay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.48.0 && python -m playwright install --with-deps chromium
+      - name: Mở thử các trang (máy chủ giả lập)
+        run: python3 tools/kiem-thu/kiem_thu.py --anh
+      - name: Lưu ảnh chụp khi lỗi
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: anh-kiem-thu, path: /tmp/kiem-thu, retention-days: 7 }
+
+  dua-len:
+    needs: kiem-thu
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dl.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Gói web (bỏ .git, .github)
+        run: mkdir -p /tmp/web && rsync -a --exclude .git --exclude .github ./ /tmp/web/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: /tmp/web }
+      - id: dl
+        uses: actions/deploy-pages@v4
