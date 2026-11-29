@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#140202">
 <title>Mirafilm – Demo vé chờ</title>
-<link rel="stylesheet" href="../chung/demo.css?v=c95d1f1e">
+<link rel="stylesheet" href="../chung/mf.css?v=c4d248ab">
 <link rel="stylesheet" href="../chung/cine.css?v=1c6588f9">
-<link rel="stylesheet" href="../chung/ve-cho.css?v=2e412723">
+<link rel="stylesheet" href="../chung/ve-cho.css?v=9fbfaf41">
 </head>
 <body class="cine velvet">
 <div class="wrap" id="app"></div>
-<script src="../chung/demo.js?v=640b0fdc"></script>
+<script src="../chung/mf.js?v=640b0fdc"></script>
 <script>
 (function () {
   var Q = null; try { Q = JSON.parse(sessionStorage.getItem('mf_demo_q') || 'null'); } catch (e) {}
@@ -31,7 +31,7 @@
     var h = MF.bar() +
       '<div class="top">' + MF.LOGO + '<div style="display:flex;align-items:center;gap:12px"><span class="now"><i></i>' + t.now(('0' + NOW).slice(-2)) + '</span>' + MF.langToggle() + '</div></div>';
     h += '<div class="tk vt"><div class="in"><span class="ad">' + E(MF.tr(br.addr)) + ', ' + E(MF.tr(br.ward)).replace(/, (TP HCM|HCMC)$/, '') + '</span><h1 class="nm">' + E(Q.room) + '</h1></div>' +
-      '<div class="box"><div><div class="lab">' + t.yours + '</div><div class="no">' + ('0' + MY).slice(-2) + '</div></div><span class="vl"></span><div><div class="ah">' + t.ahead(AHEAD) + '</div><div class="eta">' + t.eta(eta) + '</div></div></div>' +
+      '<div class="ve-so"><div><div class="lab">' + t.yours + '</div><div class="no">' + ('0' + MY).slice(-2) + '</div></div><span class="vl"></span><div><div class="ah">' + t.ahead(AHEAD) + '</div><div class="eta">' + t.eta(eta) + '</div></div></div>' +
       '<p class="note">' + t.note + '</p><div class="cut" data-khia></div>' +
       '<div class="meta"><div><div class="k">' + t.name + '</div><div class="v">' + E(Q.ten) + '</div></div><div><div class="k">' + t.phone + '</div><div class="v">•••• ' + E(Q.sdt.slice(-4)) + '</div></div><div><div class="k">' + t.at + '</div><div class="v">' + hm(new Date(Q.at)) + '</div></div></div></div>';
     h += '<div class="acts"><a class="pill gold" href="lay-so.html?cn=' + Q.br + '">' + t.more + '<span class="ic">' + MF.CLAP + '</span></a><a class="pill line" href="cinema.html#dang-chieu">' + t.see + '</a></div>';

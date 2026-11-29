@@ -131,7 +131,7 @@
       else if (v.tt === 'goi') { cls = ' den'; right = '<div class="ah">' + t.turn + '</div><div class="eta">' + t.turnP + '<b>' + E(goc(v.phong)) + '</b></div>'; }
       else { right = '<div class="ah" style="font-size:19px">' + (t.done[v.tt] || v.tt) + '</div>'; if (v.tt !== 'boqua') act = '<button type="button" data-an="' + E(v.ma) + '">' + t.hide + '</button>'; }
       return '<div class="tk vt' + cls + '"><div class="in"><span class="ad">' + E(b ? MF.tr(b.addr) + ', ' + MF.tr(b.ward).replace(/, (TP HCM|HCMC)$/, '') : (S.d.ten || '')) + '</span><h1 class="nm">' + E(goc(v.phong)) + '</h1></div>' +
-        '<div class="box"><div><div class="lab">' + t.yours + '</div><div class="no">' + E(v.nhan) + '</div></div><span class="vl"></span><div>' + right + '</div></div>' +
+        '<div class="ve-so"><div><div class="lab">' + t.yours + '</div><div class="no">' + E(v.nhan) + '</div></div><span class="vl"></span><div>' + right + '</div></div>' +
         '<p class="note">' + t.keep + '</p><div class="cut" data-khia></div>' +
         '<div class="meta"><div><div class="k">' + t.name2 + '</div><div class="v">' + E(v.ten || S.ten) + '</div></div><div><div class="k">' + t.now2 + '</div><div class="v">' + (v.dangGoi ? E(v.dangGoi) : '–') + '</div></div><div><div class="k">' + t.phone2 + '</div><div class="v">' + (sdt ? '•••• ' + E(sdt.slice(-4)) : '–') + '</div></div></div>' +
         (act ? '<div class="act">' + act + '</div>' : '') + '</div>';

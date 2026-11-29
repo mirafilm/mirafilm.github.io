@@ -82,7 +82,8 @@
   }
   // Vé in ra khi cuộn tới; thanh đặt lịch hiện khi đã qua poster đầu
   // Viền chỉ bên trong đi theo đúng hình vé (góc khuyết + khía giữa cạnh)
-  function ve() {
+  // Vẽ viền vé (thẻ .tk) trên trang chủ – khác hình MF.ve (thẻ .vt ở đặt lịch / bốc số)
+  function veVienVe() {
     Array.prototype.forEach.call(document.querySelectorAll('.tk'), function (b) {
       var w = b.offsetWidth, h = b.offsetHeight, d = 6, r = 6, k = 4, x0 = d, y0 = d, x1 = w - d, y1 = h - d, ym = h / 2;
       var p = 'M' + (x0 + r) + ' ' + y0 + 'H' + (x1 - r) + 'A' + r + ' ' + r + ' 0 0 0 ' + x1 + ' ' + (y0 + r) + 'V' + (ym - k) + 'A' + k + ' ' + k + ' 0 0 0 ' + x1 + ' ' + (ym + k) + 'V' + (y1 - r) +
@@ -91,7 +92,7 @@
       o.setAttribute('viewBox', '0 0 ' + w + ' ' + h); o.firstChild.setAttribute('d', p);
     });
   }
-  window.addEventListener('resize', function () { ve(); });
+  window.addEventListener('resize', function () { veVienVe(); });
   // Poster phòng: tự chuyển ảnh mẫu (mờ dần) khi poster nằm trong màn hình; khách chạm/vuốt thì dừng 8 giây; máy bật giảm chuyển động thì không tự chạy
   var thay = 0, nhin = [];
   function go(p, d) {
@@ -124,7 +125,7 @@
   }
   function watch() {
     slide();
-    ve(); if (document.fonts) document.fonts.ready.then(ve);
+    veVienVe(); if (document.fonts) document.fonts.ready.then(veVienVe);
     var p = document.getElementById('paper');
     if (p && !printed && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { printed = true; p.classList.add('out'); io.disconnect(); } }, { threshold: .15 }); io.observe(p.parentNode); } else if (p) p.classList.add('out');
   }
