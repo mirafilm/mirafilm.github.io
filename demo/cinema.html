@@ -229,7 +229,8 @@ body.cine{background:var(--night);color:var(--cream)}
   function slide() {
     var fr = document.getElementById('fr'); if (!fr) return;
     // Tự chuyển mọi poster đang lộ trên màn hình (kể cả lộ một phần); poster vừa bấm mũi tên thì tạm dừng 10 giây
-    if (!thay && !matchMedia('(prefers-reduced-motion: reduce)').matches) thay = setInterval(function () {
+    // 29/11: Hào bỏ tự chạy – chỉ chuyển ảnh bằng mũi tên
+    if (false) thay = setInterval(function () {
       if (document.hidden) return;
       nhin.forEach(function (p) { if (Date.now() > (+p.getAttribute('data-dung') || 0)) go(p, 1); });
     }, 4000);
