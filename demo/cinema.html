@@ -79,6 +79,10 @@ body.cine{background:var(--night);color:var(--cream)}
 .pf .fr2 .ph{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:1px;background:#0E0C0B}
 .pf .fr2 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;transition:opacity 1.1s ease}
 .pf .fr2 .ph img.on{opacity:1}
+.pf .no{z-index:2}
+.pa{position:absolute;top:50%;z-index:3;width:36px;height:36px;margin-top:-18px;border:0;border-radius:999px;background:rgba(20,2,2,.55);color:var(--cream);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);cursor:pointer}
+.pa.l{left:14px}.pa.r{right:14px}
+.pa:active{transform:scale(.92)}
 .dots{display:flex;gap:5px;justify-content:center;margin-top:-4px}
 .dots i{width:5px;height:5px;border-radius:50%;background:rgba(233,230,215,.25);transition:background .4s,width .4s}
 .dots i.on{width:14px;border-radius:3px;background:var(--gold)}
@@ -139,13 +143,14 @@ body.cine{background:var(--night);color:var(--cream)}
     vi: { pres: 'Mirafilm giới thiệu', by: 'Sản xuất bởi', at: 'Chiếu tại', l1: 'Đi chụp', l2: 'photobooth', l3: 'không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
       book: 'Đặt lịch', queue: 'Lấy số chờ', genre: 'Thể loại', genreV: 'Photobooth<br>Self-booth', show: 'Suất chiếu', rooms: 'Phòng', roomsV: function (n) { return n + ' phòng'; },
       now: 'Đang chiếu', see: 'Xem phòng', price: 'Vé & giá chụp', ticket: 'Mirafilm · Vé chụp', perS: 'mỗi lượt chụp', small: '2 tấm nhỏ 5×15' + NB + 'cm', large: '2 tấm lớn 10×15' + NB + 'cm', oh: 'Overhead – chụp góc cao', extra: 'In thêm (photobooth)', exS: 'tấm nhỏ, 2 tấm', exL: 'tấm lớn, 1 tấm', sb: 'Self-booth – chụp không giới hạn', min: ' phút', sbx: 'in thêm / combo', cod: 'Giữ vé này trong đầu, đặt lịch bên dưới',
-      cast: 'Chi nhánh', dist: 'Quận ', dir: 'Chỉ đường', bookHere: 'Đặt lịch ở đây', hours: 'Giờ mở cửa', d1: 'Thứ Hai – Thứ Năm', d2: 'Thứ Sáu', d3: 'Thứ Bảy, Chủ Nhật', fin: '', priceS: 'Bảng giá', skip: 'Bỏ qua' },
+      prev: 'Ảnh trước', next: 'Ảnh sau', cast: 'Chi nhánh', dist: 'Quận ', dir: 'Chỉ đường', bookHere: 'Đặt lịch ở đây', hours: 'Giờ mở cửa', d1: 'Thứ Hai – Thứ Năm', d2: 'Thứ Sáu', d3: 'Thứ Bảy, Chủ Nhật', fin: '', priceS: 'Bảng giá', skip: 'Bỏ qua' },
     en: { pres: 'Mirafilm presents', by: 'Produced by', at: 'Now showing in', l1: 'Shall we', l2: 'photobooth', l3: 'tonight?', lead: 'Discover one-of-a-kind photo spaces at MIRAFILM, inspired by cinema, architecture and pop culture.',
       book: 'Book a session', queue: 'Join the queue', genre: 'Genre', genreV: 'Photobooth<br>Self-booth', show: 'Showtimes', rooms: 'Rooms', roomsV: function (n) { return n + ' rooms'; },
       now: 'Now showing', see: 'See room', price: 'Tickets & prices', ticket: 'Mirafilm · Photo ticket', perS: 'per session', small: '2 small strips 5×15' + NB + 'cm', large: '2 large prints 10×15' + NB + 'cm', oh: 'Overhead – high-angle shots', extra: 'Extra prints (photobooth)', exS: 'small, 2 strips', exL: 'large, 1 print', sb: 'Self-booth – unlimited shots', min: ' min', sbx: 'extra print set', cod: 'Keep this ticket in mind, book below',
-      cast: 'Locations', dist: 'District ', dir: 'Directions', bookHere: 'Book here', hours: 'Opening hours', d1: 'Monday – Thursday', d2: 'Friday', d3: 'Saturday, Sunday', fin: '', priceS: 'Prices', skip: 'Skip' }
+      prev: 'Previous photo', next: 'Next photo', cast: 'Locations', dist: 'District ', dir: 'Directions', bookHere: 'Book here', hours: 'Opening hours', d1: 'Monday – Thursday', d2: 'Friday', d3: 'Saturday, Sunday', fin: '', priceS: 'Prices', skip: 'Skip' }
   };
   var pin = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+  function chev(d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6') + '"/></svg>'; }
   var arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
   // Mở màn: chỉ lần đầu trong phiên, chạm để bỏ qua, tắt nếu máy đang giảm chuyển động
   function intro() {
@@ -175,7 +180,7 @@ body.cine{background:var(--night);color:var(--cream)}
       '<div class="rap" role="tablist">' + MF.BR.map(function (b) { return '<button type="button" role="tab" aria-selected="' + (b.id === branch) + '" class="' + (b.id === branch ? 'on' : '') + '" data-br="' + b.id + '">' + t.dist + b.so + '</button>'; }).join('') + '</div>' +
       '<div class="frames2" id="fr">' + br.rooms.map(function (r, i) {
         var ps = MF.PH[r[0]] || [];
-        return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><div class="fr2"><div class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0], true) + '" alt="' + E(r[0]) + '"><img alt="" aria-hidden="true"></div><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span></div>' +
+        return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><div class="fr2"><div class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0], true) + '" alt="' + E(r[0]) + '"><img alt="" aria-hidden="true"></div><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span>' + (ps.length > 1 ? '<button type="button" class="pa l" data-d="-1" aria-label="' + t.prev + '">' + chev(-1) + '</button><button type="button" class="pa r" data-d="1" aria-label="' + t.next + '">' + chev(1) + '</button>' : '') + '</div>' +
           (ps.length > 1 ? '<div class="dots" aria-hidden="true">' + ps.map(function (x, k) { return '<i' + (k ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
           '<div class="plq"><span class="disp" translate="no">' + E(r[0]) + '</span><span class="cr">' + MF.tr(MF.KIND[r[1]]) + ' · ' + br.d + '</span></div></a>';
       }).join('') + '</div></section>';
@@ -212,23 +217,27 @@ body.cine{background:var(--night);color:var(--cream)}
   }
   window.addEventListener('resize', function () { ve(); });
   // Poster phòng: tự chuyển ảnh mẫu (mờ dần) khi poster nằm trong màn hình; khách chạm/vuốt thì dừng 8 giây; máy bật giảm chuyển động thì không tự chạy
-  var thay = 0, dungDen = 0, nhin = [];
+  var thay = 0, nhin = [];
+  function go(p, d) {
+    var ps = MF.PH[p.getAttribute('data-r')] || []; if (ps.length < 2) return;
+    var i = (+p.getAttribute('data-i') + d + ps.length) % ps.length, im = p.querySelectorAll('.ph img'), cu = p.querySelector('.ph img.on'), moi = im[0] === cu ? im[1] : im[0];
+    p.setAttribute('data-i', i);
+    var d2 = p.querySelectorAll('.dots i'); for (var k = 0; k < d2.length; k++) d2[k].className = k === i ? 'on' : '';
+    moi.onload = function () { if (+p.getAttribute('data-i') !== i) return; moi.classList.add('on'); cu.classList.remove('on'); new Image().src = MF.img(ps[(i + 1) % ps.length], true); };
+    moi.src = MF.img(ps[i], true);
+  }
   function slide() {
     var fr = document.getElementById('fr'); if (!fr) return;
+    // Tự chuyển mọi poster đang lộ trên màn hình (kể cả lộ một phần); poster vừa bấm mũi tên thì tạm dừng 10 giây
     if (!thay && !matchMedia('(prefers-reduced-motion: reduce)').matches) thay = setInterval(function () {
-      if (Date.now() < dungDen || document.hidden) return;
-      nhin.forEach(function (p) {
-        var ps = MF.PH[p.getAttribute('data-r')] || []; if (ps.length < 2) return;
-        var i = (+p.getAttribute('data-i') + 1) % ps.length, im = p.querySelectorAll('.ph img'), cu = p.querySelector('.ph img.on'), moi = im[0] === cu ? im[1] : im[0];
-        moi.onload = function () { moi.classList.add('on'); cu.classList.remove('on'); p.setAttribute('data-i', i); var d = p.querySelectorAll('.dots i'); for (var k = 0; k < d.length; k++) d[k].className = k === i ? 'on' : ''; new Image().src = MF.img(ps[(i + 1) % ps.length], true); };
-        moi.src = MF.img(ps[i], true);
-      });
-    }, 3800);
+      if (document.hidden) return;
+      nhin.forEach(function (p) { if (Date.now() > (+p.getAttribute('data-dung') || 0)) go(p, 1); });
+    }, 4000);
+    nhin = [];
     if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var k = nhin.indexOf(e.target); if (e.intersectionRatio >= .6 && k < 0) nhin.push(e.target); else if (e.intersectionRatio < .6 && k >= 0) nhin.splice(k, 1); }); }, { threshold: [0, .6, 1] });
-      nhin = []; Array.prototype.forEach.call(fr.querySelectorAll('.pf'), function (p) { io.observe(p); });
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var k = nhin.indexOf(e.target); if (e.isIntersecting && k < 0) nhin.push(e.target); else if (!e.isIntersecting && k >= 0) nhin.splice(k, 1); }); }, { threshold: .25 });
+      Array.prototype.forEach.call(fr.querySelectorAll('.pf'), function (p) { io.observe(p); });
     }
-    ['touchstart', 'pointerdown', 'wheel'].forEach(function (ev) { fr.addEventListener(ev, function () { dungDen = Date.now() + 8000; }, { passive: true }); });
   }
   function watch() {
     slide();
@@ -238,7 +247,8 @@ body.cine{background:var(--night);color:var(--cream)}
   }
   var raf = 0;
   window.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var d = document.getElementById('dock'); if (d) d.classList.toggle('on', window.scrollY > window.innerHeight * .75); }); }, { passive: true });
-  document.addEventListener('click', function (e) { var b = e.target.closest('[data-br]'); if (b) { branch = b.getAttribute('data-br'); render(); } });
+  document.addEventListener('click', function (e) {
+    var pa = e.target.closest('.pa'); if (pa) { e.preventDefault(); e.stopPropagation(); var p = pa.closest('.pf'); p.setAttribute('data-dung', Date.now() + 10000); go(p, +pa.getAttribute('data-d')); return; } var b = e.target.closest('[data-br]'); if (b) { branch = b.getAttribute('data-br'); render(); } });
   MF.ready(intro);
   MF.page(render);
 })();
