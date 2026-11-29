@@ -293,7 +293,7 @@
     "tai_len_toi_da_moi_combo": 9
   },
   "khung_anh": {
-    "_ghi_chu": "Ảnh xem trước ở /khung/pb/<kho>-<số 2 chữ số>.jpg và /khung/sb/<id>.jpg. Thêm khung mới: thả ảnh vào thư mục rồi tăng so_luong.",
+    "_ghi_chu": "Ảnh xem trước ở /khung/pb/<kho>-<số 2 chữ số>.jpg và /khung/sb/<anh>. Self-booth: ảnh bộ khung (B&W = Tạp chí, Icon = Báo, Valentine). Thêm khung mới: thả ảnh vào thư mục rồi cập nhật danh sách.",
     "photobooth": [
       {
         "kho": "2x6",
@@ -316,21 +316,18 @@
     ],
     "selfbooth": [
       {
-        "id": "tapchi",
-        "vi": "Tạp chí",
-        "en": "Magazine",
+        "anh": "set-bw.jpg",
+        "khung": "tapchi",
         "o": 8
       },
       {
-        "id": "bao",
-        "vi": "Báo",
-        "en": "Newspaper",
+        "anh": "set-icon.jpg",
+        "khung": "bao",
         "o": 9
       },
       {
-        "id": "valentine",
-        "vi": "Valentine",
-        "en": "Valentine",
+        "anh": "set-valentine.jpg",
+        "khung": "valentine",
         "o": 9
       }
     ]

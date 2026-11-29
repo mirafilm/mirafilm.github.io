@@ -103,6 +103,8 @@ body.cine{background:var(--night);color:var(--cream)}
 .fgrid button{scroll-snap-align:start}
 .fgrid.c4{grid-auto-columns:21vw}.fgrid.c3{grid-auto-columns:34vw}.fgrid.c2{grid-auto-columns:58vw}
 @media (min-width:480px){.fgrid.c4{grid-auto-columns:100px}.fgrid.c3{grid-auto-columns:160px}.fgrid.c2{grid-auto-columns:270px}}
+.fgrid.fset{grid-template-rows:auto;grid-auto-columns:78vw}
+@media (min-width:480px){.fgrid.fset{grid-auto-columns:370px}}
 .fhint{padding:0 16px;margin-top:-6px;font-size:12px;color:rgba(233,230,215,.45)}
 .fgrid button{padding:0;border:0;background:none;border-radius:3px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.45)}
 .fgrid img{display:block;width:100%;height:auto}
@@ -220,7 +222,7 @@ body.cine{background:var(--night);color:var(--cream)}
       h += '<div class="fsz">' + KA.photobooth.map(function (x) { return '<button type="button" data-fs="' + x.kho + '" class="' + (x.kho === fSize ? 'on' : '') + '">' + x[MF.L] + ' (' + x.so_luong + ')' + '</button>'; }).join('') + '</div>' +
         '<div class="fgrid ' + (fSize === '2x6' ? 'c4' : fSize === '6x4' ? 'c2' : 'c3') + '" id="fgrid">' + Array.apply(null, Array(nh.so_luong)).map(function (_, k) { var f = '../khung/pb/' + fSize + '-' + ('0' + (k + 1)).slice(-2) + '.jpg'; return '<button type="button" data-fz="' + f + '" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" decoding="async" src="' + f + '" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
     } else {
-      h += '<p class="fnote">' + t.sbNote + '</p><div class="fsb">' + KA.selfbooth.map(function (x) { var f = '../khung/sb/' + x.id + '.jpg'; return '<button type="button" data-fz="' + f + '"><img loading="lazy" src="' + f + '" alt=""><span>' + x[MF.L] + '</span><small>' + t.slots(x.o) + '</small></button>'; }).join('') + '</div>';
+      h += '<div class="fgrid fset" id="fgrid">' + KA.selfbooth.map(function (x, k) { var f = '../khung/sb/' + x.anh; return '<button type="button" data-fz="' + f + '" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" src="' + f + '" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
     }
     h += '</section>';
     h += '<section class="booth" id="bang-gia"><div class="sechead" style="padding:0"><h2 class="h2c disp">' + t.price + '</h2></div><div class="slot" aria-hidden="true"></div><div class="paperwrap"><div class="paper' + (printed ? ' out' : '') + '" id="paper">' +
