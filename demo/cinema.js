@@ -1,0 +1,152 @@
+// Trang chủ điện ảnh – dùng chung cho demo/cinema.html và trang chủ thật /trang-chu/ (MF.LIVE)
+(function () {
+  // Đường dẫn: bản demo → các trang demo; trang thật (MF.LIVE) → luồng thật trong index.html (?view=dat, ?cn=CNx)
+  function cnOf(id) { var b = MF.BR.filter(function (x) { return x.id === id; })[0]; return b ? b.cn : ''; }
+  function lDat(id) { return MF.LIVE ? '/?view=dat' + (id ? '&cn=' + cnOf(id) : '') : 'dat-lich.html' + (id ? '?cn=' + id : ''); }
+  function lRoom(id, r) { return MF.LIVE ? lDat(id) : 'phong.html?r=' + encodeURIComponent(r); }
+  var fTab = 'pb', fSize = '2x6', fList = [], fIdx = -1;
+  var branch = MF.q('cn') || '', NB = ' ', printed = false;
+  var T = {
+    vi: { pres: 'Mirafilm giới thiệu', by: 'Sản xuất bởi', at: 'Chiếu tại', l1: 'Đi chụp', l2: 'photobooth', l3: 'không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
+      book: 'Đặt lịch', queue: 'Lấy số chờ', genre: 'Thể loại', genreV: 'Photobooth<br>Self-booth', show: 'Suất chiếu', rooms: 'Phòng', roomsV: function (n) { return n + ' phòng'; },
+      cb: function (n) { return n + ' combo ảnh'; }, now: 'Đang chiếu', see: 'Xem phòng', price: 'Giá chụp', ticket: 'Mirafilm · Vé chụp', perS: 'mỗi lượt chụp', small: '2 tấm nhỏ 5×15' + NB + 'cm', large: '2 tấm lớn 10×15' + NB + 'cm', oh: 'Overhead – chụp góc cao', extra: 'In thêm (photobooth)', exS: 'tấm nhỏ, 2 tấm', exL: 'tấm lớn, 1 tấm', sb: 'Self-booth – chụp không giới hạn', min: ' phút', sbx: 'in thêm / combo', cod: 'Giữ vé này trong đầu, đặt lịch bên dưới',
+      frames: 'Khung ảnh', swipe: 'Lướt sang phải để xem thêm khung →', frame: 'Khung', sbNote: 'Chọn khung và ghép ảnh ngay trên điện thoại sau khi chụp. In màu hoặc trắng đen cả tấm.', slots: function (n) { return n + ' ô ảnh'; }, close: 'Đóng', prev: 'Ảnh trước', next: 'Ảnh sau', cast: 'Chi nhánh', dist: 'Quận ', dir: 'Chỉ đường', bookHere: 'Đặt lịch ở đây', hours: 'Giờ mở cửa', d1: 'Thứ Hai – Thứ Năm', d2: 'Thứ Sáu', d3: 'Thứ Bảy, Chủ Nhật', fin: '', priceS: 'Bảng giá', skip: 'Bỏ qua' },
+    en: { pres: 'Mirafilm presents', by: 'Produced by', at: 'Now showing in', l1: 'Shall we', l2: 'photobooth', l3: 'tonight?', lead: 'Discover one-of-a-kind photo spaces at MIRAFILM, inspired by cinema, architecture and pop culture.',
+      book: 'Book a session', queue: 'Join the queue', genre: 'Genre', genreV: 'Photobooth<br>Self-booth', show: 'Showtimes', rooms: 'Rooms', roomsV: function (n) { return n + ' rooms'; },
+      cb: function (n) { return n + ' print set' + (n > 1 ? 's' : ''); }, now: 'Now showing', see: 'See room', price: 'Prices', ticket: 'Mirafilm · Photo ticket', perS: 'per session', small: '2 small strips 5×15' + NB + 'cm', large: '2 large prints 10×15' + NB + 'cm', oh: 'Overhead – high-angle shots', extra: 'Extra prints (photobooth)', exS: 'small, 2 strips', exL: 'large, 1 print', sb: 'Self-booth – unlimited shots', min: ' min', sbx: 'extra print set', cod: 'Keep this ticket in mind, book below',
+      frames: 'Frames', swipe: 'Swipe for more frames →', frame: 'Frame', sbNote: 'Pick a frame and place your photos on your phone after the shoot. Print in colour or black & white.', slots: function (n) { return n + ' photo slots'; }, close: 'Close', prev: 'Previous photo', next: 'Next photo', cast: 'Locations', dist: 'District ', dir: 'Directions', bookHere: 'Book here', hours: 'Opening hours', d1: 'Monday – Thursday', d2: 'Friday', d3: 'Saturday, Sunday', fin: '', priceS: 'Prices', skip: 'Skip' }
+  };
+  var pin = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+  function chev(d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6') + '"/></svg>'; }
+  var arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+  // Mở màn: chỉ lần đầu trong phiên, chạm để bỏ qua, tắt nếu máy đang giảm chuyển động
+  function intro() {
+    var seen = false; try { seen = sessionStorage.getItem('mf_intro') === '1'; sessionStorage.setItem('mf_intro', '1'); } catch (e) {}
+    if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var d = document.createElement('div'); d.className = 'intro'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = MF.LOGO + '<span class="cr">' + T[MF.L].pres + '</span>';
+    document.body.appendChild(d);
+    var end = function () { d.classList.add('out'); setTimeout(function () { d.remove(); }, 700); };
+    d.addEventListener('click', end); setTimeout(end, 1500);
+  }
+  function render() {
+    var t = T[MF.L], E = MF.esc, m = MF.money, G = MF.CFG.gia, R = MF.R, br = MF.BR.filter(function (b) { return b.id === branch; })[0] || MF.BR[0]; branch = br.id;
+    var n = 0; MF.BR.forEach(function (b) { n += b.rooms.length; });
+    var hours = MF.CFG.gio_mo_cua, open = Math.min.apply(null, hours.map(function (g) { return g.mo; })), close = Math.max.apply(null, hours.map(function (g) { return g.dong; }));
+    var hero = MF.PH['The Spotlight'][0];
+    var h = MF.bar();
+    h += '<section class="hero"><div class="shot"><img src="' + MF.img(hero, true) + '" alt="" fetchpriority="high"><div class="grain" aria-hidden="true"></div></div><div class="top2">' +
+      '<div class="hbar">' + MF.LOGO + MF.langToggle().replace('class="lang', 'class="lang cl') + '</div>' +
+      '<div class="credits"><div class="cr">' + t.by + '<b>Mirafilm</b></div><div class="cr r">' + t.at + '<b>Q1 · Q3 · Q5</b></div></div></div>' +
+      '<div class="hbody"><h1 class="h1c" aria-label="' + E(MF.tr(MF.CFG.thuong_hieu.tieu_de)) + '"><span class="a" aria-hidden="true">PHOTOBOOTH,</span><span class="cin" aria-hidden="true"><span class="b foil">Cinema.</span><span class="m">but make it</span></span></h1>' +
+      '<p class="lead2">' + E(MF.tr(MF.CFG.thuong_hieu.mo_ta)) + '</p>' +
+      '<div class="cta2"><a class="tk bgold" href="' + lDat() + '">' + t.book + '</a><a class="tk bline" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + t.queue + '</a></div>' +
+      '<div class="credrow"><div class="cr">' + t.genre + '<b>' + t.genreV + '</b></div><div class="cr">' + t.show + '<b>' + R.hm(open) + ' – ' + R.hm(close) + '</b></div><div class="cr">' + t.rooms + '<b>' + t.roomsV(n) + '</b></div></div>' +
+      '<a class="scrollcue" href="#dang-chieu" aria-label="' + t.now + '">' + arrow + '</a></div></section>';
+    h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2></div>' +
+      '<div class="rap" role="tablist">' + MF.BR.map(function (b) { return '<button type="button" role="tab" aria-selected="' + (b.id === branch) + '" class="' + (b.id === branch ? 'on' : '') + '" data-br="' + b.id + '">' + t.dist + b.so + '</button>'; }).join('') + '</div>' +
+      '<div class="frames2" id="fr">' + br.rooms.map(function (r, i) {
+        var ps = MF.PH[r[0]] || [];
+        return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="' + lRoom(branch, r[0]) + '"><div class="fr2"><div class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0], true) + '" alt="' + E(r[0]) + '"><img alt="" aria-hidden="true"></div><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span>' + (ps.length > 1 ? '<button type="button" class="pa l" data-d="-1" aria-label="' + t.prev + '">' + chev(-1) + '</button><button type="button" class="pa r" data-d="1" aria-label="' + t.next + '">' + chev(1) + '</button>' : '') + '</div>' +
+          (ps.length > 1 ? '<div class="dots" aria-hidden="true">' + ps.map(function (x, k) { return '<i' + (k ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
+          '<div class="plq"><span class="disp" translate="no">' + E(r[0]) + '</span><span class="cr">' + MF.tr(MF.KIND[r[1]]) + ' · ' + br.d + '</span></div></a>';
+      }).join('') + '</div></section>';
+    var li = function (a, b) { return '<div class="pl"><span>' + a + '</span><i></i><b>' + b + '</b></div>'; };
+    var rooms = function (k) { var a = []; MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { if (r[1] === k) a.push(r[0] + ' (' + b.d + ')'); }); }); return '<div class="pr" translate="no">' + E(a.join(' · ')) + '</div>'; };
+    var KA = MF.CFG.khung_anh, nh = KA.photobooth.filter(function (x) { return x.kho === fSize; })[0];
+    h += '<section class="frm" id="khung"><div class="sechead"><h2 class="h2c disp">' + t.frames + '</h2></div>' +
+      '<div class="ftab" role="tablist"><button type="button" data-ft="pb" class="' + (fTab === 'pb' ? 'on' : '') + '">Photobooth</button><button type="button" data-ft="sb" class="' + (fTab === 'sb' ? 'on' : '') + '">Self-booth</button></div>';
+    if (fTab === 'pb') {
+      h += '<div class="fsz">' + KA.photobooth.map(function (x) { return '<button type="button" data-fs="' + x.kho + '" class="' + (x.kho === fSize ? 'on' : '') + '">' + x[MF.L] + ' (' + x.so_luong + ')' + '</button>'; }).join('') + '</div>' +
+        '<div class="fgrid ' + (fSize === '2x6' ? 'c4' : fSize === '6x4' ? 'c2' : 'c3') + '" id="fgrid">' + Array.apply(null, Array(nh.so_luong)).map(function (_, k) { var f = '../khung/pb/' + fSize + '-' + ('0' + (k + 1)).slice(-2) + '.jpg'; return '<button type="button" data-fz="' + f + '" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" decoding="async" src="' + f + '" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
+    } else {
+      h += '<div class="fgrid fset" id="fgrid">' + KA.selfbooth.map(function (x, k) { var f = '../khung/sb/' + x.anh; return '<button type="button" data-fz="' + f + '" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" src="' + f + '" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
+    }
+    h += '</section>';
+    h += '<section class="booth" id="bang-gia"><div class="sechead" style="padding:0"><h2 class="h2c disp">' + t.price + '</h2></div><div class="slot" aria-hidden="true"></div><div class="paperwrap"><div class="paper' + (printed ? ' out' : '') + '" id="paper">' +
+      '<div class="sub">' + t.ticket + '</div><h3>Photobooth</h3><div class="pr">' + t.perS + '</div>' + li(t.small, m(G.pb.nho)) + li(t.large, m(G.pb.lon)) + '<hr>' +
+      '<h3>Overhead</h3><div class="pr">' + t.oh + '</div>' + li(t.small, m(G.oh.nho)) + li(t.large, m(G.oh.lon)) + rooms('oh') + '<hr>' +
+      '<div class="sub">' + t.extra + '</div>' + li(t.exS, '+' + m(G.in_them_pb.nho_2_tam)) + li(t.exL, '+' + m(G.in_them_pb.lon_1_tam)) + '<hr>' +
+      '<h3>Self-booth</h3><div class="pr">' + t.sb + '</div>' + R.goi().map(function (p) { return li(p.phut + t.min + ' · ' + t.cb(p.combo), m(p.gia)); }).join('') + li(t.sbx, '+' + m(G.in_them_sb_moi_combo)) + rooms('sb') +
+      '<div class="bars" aria-hidden="true"></div><div class="ctr">MF · ' + R.hm(open).replace(':', '') + ' · ' + R.hm(close).replace(':', '') + ' · ADMIT ONE</div></div></div></section>';
+    h += '<section class="endc"><h2 class="h2c disp etl">' + t.cast + '</h2>' + MF.BR.map(function (b) {
+      return '<div class="loc2 cr">' + t.dist + b.so + '<b>' + E(MF.tr(b.addr)).toUpperCase() + '</b><div style="margin-top:4px;letter-spacing:0;text-transform:none">' + E(MF.tr(b.ward)) + '</div>' +
+        '<div class="acts"><a target="_blank" rel="noopener" href="' + b.map + '">' + pin + t.dir + '</a><a class="go" href="' + lDat(b.id) + '">' + t.bookHere + ' →</a></div></div>';
+    }).join('') +
+      '<div><h2 class="h2c disp etl">' + t.hours + '</h2><div class="hrsg">' + hours.map(function (g) { return '<div class="hrow"><span>' + (g.thu.length === 4 ? t.d1 : g.thu.length === 1 ? t.d2 : t.d3) + '</span><b>' + R.hm(g.mo) + ' – ' + R.hm(g.dong) + '</b></div>'; }).join('') + '</div></div>'+ '</section>';
+    h += '<footer class="foot2">' + MF.LOGO.replace('class="mf"', 'class="mf" style="height:36px"') + '<span><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a><br><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> | <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></footer>';
+      '<div class="frow fsmall"><span><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a></span><span><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> · <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></div>' +
+      '<div class="fcopy">© ' + new Date().getFullYear() + ' Mirafilm Photobooth · TP HCM</div></footer>';
+    document.getElementById('app').innerHTML = h;
+    watch();
+  }
+  // Vé in ra khi cuộn tới; thanh đặt lịch hiện khi đã qua poster đầu
+  // Viền chỉ bên trong đi theo đúng hình vé (góc khuyết + khía giữa cạnh)
+  function ve() {
+    Array.prototype.forEach.call(document.querySelectorAll('.tk'), function (b) {
+      var w = b.offsetWidth, h = b.offsetHeight, d = 6, r = 6, k = 4, x0 = d, y0 = d, x1 = w - d, y1 = h - d, ym = h / 2;
+      var p = 'M' + (x0 + r) + ' ' + y0 + 'H' + (x1 - r) + 'A' + r + ' ' + r + ' 0 0 0 ' + x1 + ' ' + (y0 + r) + 'V' + (ym - k) + 'A' + k + ' ' + k + ' 0 0 0 ' + x1 + ' ' + (ym + k) + 'V' + (y1 - r) +
+        'A' + r + ' ' + r + ' 0 0 0 ' + (x1 - r) + ' ' + y1 + 'H' + (x0 + r) + 'A' + r + ' ' + r + ' 0 0 0 ' + x0 + ' ' + (y1 - r) + 'V' + (ym + k) + 'A' + k + ' ' + k + ' 0 0 0 ' + x0 + ' ' + (ym - k) + 'V' + (y0 + r) + 'A' + r + ' ' + r + ' 0 0 0 ' + (x0 + r) + ' ' + y0 + 'Z';
+      var o = b.querySelector('svg.ln'); if (!o) { b.insertAdjacentHTML('beforeend', '<svg class="ln" aria-hidden="true"><path fill="none" stroke-width="1.5"/></svg>'); o = b.querySelector('svg.ln'); }
+      o.setAttribute('viewBox', '0 0 ' + w + ' ' + h); o.firstChild.setAttribute('d', p);
+    });
+  }
+  window.addEventListener('resize', function () { ve(); });
+  // Poster phòng: tự chuyển ảnh mẫu (mờ dần) khi poster nằm trong màn hình; khách chạm/vuốt thì dừng 8 giây; máy bật giảm chuyển động thì không tự chạy
+  var thay = 0, nhin = [];
+  function go(p, d) {
+    var ps = MF.PH[p.getAttribute('data-r')] || []; if (ps.length < 2) return;
+    var i = (+p.getAttribute('data-i') + d + ps.length) % ps.length, im = p.querySelectorAll('.ph img'), cu = p.querySelector('.ph img.on'), moi = im[0] === cu ? im[1] : im[0];
+    p.setAttribute('data-i', i);
+    var d2 = p.querySelectorAll('.dots i'); for (var k = 0; k < d2.length; k++) d2[k].className = k === i ? 'on' : '';
+    moi.onload = function () { if (+p.getAttribute('data-i') !== i) return; moi.classList.add('on'); cu.classList.remove('on'); new Image().src = MF.img(ps[(i + 1) % ps.length], true); };
+    moi.src = MF.img(ps[i], true);
+  }
+  function slide() {
+    var fr = document.getElementById('fr'); if (!fr) return;
+    // Tự chuyển mọi poster đang lộ trên màn hình (kể cả lộ một phần); poster vừa bấm mũi tên thì tạm dừng 10 giây
+    // 29/11: Hào bỏ tự chạy – chỉ chuyển ảnh bằng mũi tên
+    if (false) thay = setInterval(function () {
+      if (document.hidden) return;
+      nhin.forEach(function (p) { if (Date.now() > (+p.getAttribute('data-dung') || 0)) go(p, 1); });
+    }, 4000);
+    nhin = [];
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var k = nhin.indexOf(e.target); if (e.isIntersecting && k < 0) nhin.push(e.target); else if (!e.isIntersecting && k >= 0) nhin.splice(k, 1); }); }, { threshold: .25 });
+      Array.prototype.forEach.call(fr.querySelectorAll('.pf'), function (p) { io.observe(p); });
+    }
+  }
+  function keep(fn) { var y = window.scrollY; fn(); window.scrollTo(0, y); }
+  function showF() {
+    var o = document.querySelector('.flb'); if (!o) { o = document.createElement('div'); o.className = 'flb'; document.body.appendChild(o); }
+    var t = T[MF.L];
+    o.innerHTML = '<img src="' + fList[fIdx] + '" alt=""><div class="bar2"><button type="button" data-fn="-1" aria-label="' + t.prev + '">‹</button><span>' + (fIdx + 1) + ' / ' + fList.length + '</span><button type="button" data-fn="1" aria-label="' + t.next + '">›</button><button type="button" data-fx aria-label="' + t.close + '">×</button></div>';
+  }
+  function watch() {
+    slide();
+    ve(); if (document.fonts) document.fonts.ready.then(ve);
+    var p = document.getElementById('paper');
+    if (p && !printed && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { printed = true; p.classList.add('out'); io.disconnect(); } }, { threshold: .15 }); io.observe(p.parentNode); } else if (p) p.classList.add('out');
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var d = document.getElementById('dock'); if (d) d.classList.toggle('on', window.scrollY > window.innerHeight * .75); }); }, { passive: true });
+  // Trang thật: "Lấy số chờ" mở bảng chọn chi nhánh → ?cn=CNx (luồng bốc số thật, cần mã quầy 4 số)
+  function bangLaySo() {
+    var vi = MF.L === 'vi', E = MF.esc;
+    var h = '<div class="qsh" role="dialog" aria-modal="true"><div class="qbox"><div class="qt">' + (vi ? 'Lấy số chờ' : 'Join the queue') + '</div><p>' + (vi ? 'Đang ở tiệm? Chọn chi nhánh. Bạn cần mã quầy 4 số dán ở quầy.' : 'At the studio? Choose your branch. You need the 4-digit code shown at the counter.') + '</p>' +
+      MF.BR.map(function (b) { return '<a class="pill line" href="/?cn=' + b.cn + '"><b>' + (vi ? 'Quận ' : 'District ') + b.so + '</b>' + E(MF.tr(b.street)) + '</a>'; }).join('') +
+      '<button type="button" class="qx" data-qx>' + (vi ? 'Đóng' : 'Close') + '</button></div></div>';
+    document.body.insertAdjacentHTML('beforeend', h);
+  }
+  document.addEventListener('click', function (e) {
+    if (MF.LIVE && e.target.closest('[data-q]')) { e.preventDefault(); bangLaySo(); return; }
+    if (e.target.closest('[data-qx]') || e.target.classList.contains('qsh')) { var q = document.querySelector('.qsh'); if (q) q.remove(); return; }
+    var ft = e.target.closest('[data-ft]'); if (ft) { fTab = ft.getAttribute('data-ft'); keep(render); return; }
+    var fs = e.target.closest('[data-fs]'); if (fs) { fSize = fs.getAttribute('data-fs'); keep(render); return; }
+    var fz = e.target.closest('[data-fz]'); if (fz) { fList = [].map.call(fz.parentNode.querySelectorAll('[data-fz]'), function (b) { return b.getAttribute('data-fz'); }); fIdx = fList.indexOf(fz.getAttribute('data-fz')); showF(); return; }
+    var fn = e.target.closest('[data-fn]'); if (fn) { fIdx = (fIdx + +fn.getAttribute('data-fn') + fList.length) % fList.length; showF(); return; }
+    if (e.target.closest('[data-fx]') || e.target.classList.contains('flb')) { var o = document.querySelector('.flb'); if (o) o.remove(); return; }
+    var pa = e.target.closest('.pa'); if (pa) { e.preventDefault(); e.stopPropagation(); var p = pa.closest('.pf'); p.setAttribute('data-dung', Date.now() + 10000); go(p, +pa.getAttribute('data-d')); return; } var b = e.target.closest('[data-br]'); if (b) { branch = b.getAttribute('data-br'); render(); } });
+  MF.ready(intro);
+  MF.page(render);
+})();

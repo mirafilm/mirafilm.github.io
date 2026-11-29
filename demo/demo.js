@@ -7,7 +7,7 @@
   function nap(c) {
     CFG = c; KIND = c.loai_phong;
     c.chi_nhanh.forEach(function (b) {
-      BR.push({ id: b.id, d: b.quan, so: b.so_quan, street: b.duong, addr: b.dia_chi, ward: b.phuong, map: b.ban_do, rooms: b.phong.map(function (p) { if (p.may_doc) VERT[p.ten] = 1; return [p.ten, p.loai]; }) });
+      BR.push({ id: b.id, cn: b.ma_noi_bo, d: b.quan, so: b.so_quan, street: b.duong, addr: b.dia_chi, ward: b.phuong, map: b.ban_do, rooms: b.phong.map(function (p) { if (p.may_doc) VERT[p.ten] = 1; return [p.ten, p.loai]; }) });
     });
     window.MF.CFG = CFG; window.MF.KIND = KIND;
     waiting.splice(0).forEach(function (f) { f(); });
@@ -36,7 +36,10 @@
   }, true);
   function img(id, big) { return '../anh/' + id + (big ? '' : '_s') + '.jpg'; }
   function money(n) { return L === 'vi' ? n.toLocaleString('vi-VN') + 'đ' : n.toLocaleString('en-US') + 'đ'; }
+  // Trang thật (ngoài /demo/, /demo-cu/): không hiện thanh BẢN DEMO, nút dẫn vào luồng thật của index.html
+  var LIVE = !/\/demo(-cu)?\//.test(location.pathname);
   function bar() {
+    if (LIVE) return '';
     var old = /\/demo-cu\//.test(location.pathname), other = location.pathname.replace(old ? '/demo-cu/' : '/demo/', old ? '/demo/' : '/demo-cu/') + location.search;
     return '<div class="demo-bar">' + (old ? (L === 'vi' ? 'BẢN CŨ để so sánh · ' : 'OLD VERSION · ') : (L === 'vi' ? 'BẢN DEMO – dữ liệu mẫu · ' : 'DEMO – sample data · ')) +
       '<a href="./">' + (L === 'vi' ? 'Mục lục' : 'Index') + '</a> · <a href="' + other + '">' + (old ? (L === 'vi' ? 'Xem bản mới' : 'See new') : (L === 'vi' ? 'Xem bản cũ' : 'See old')) + '</a></div>';
@@ -73,6 +76,6 @@
   function page(fn) { renderFn = fn; document.documentElement.lang = L; ready(fn); }
   function toast(msg) { var t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 2600); }
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
-  window.MF = { ve: ve, CLAP: CLAP, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang };
+  window.MF = { LIVE: LIVE, ve: ve, CLAP: CLAP, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang };
   fetch('../cau-hinh/mirafilm.json?v=' + (window.MF_CFG_V || '1'), { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(nap).catch(function () { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:16px">Không tải được cấu hình. Tải lại trang giúp mình nhé.</p>'); });
 })();
