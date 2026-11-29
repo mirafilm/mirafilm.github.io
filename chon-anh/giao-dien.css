@@ -107,3 +107,5 @@ button:focus-visible{outline-color:var(--gold)}
 .tile .dc.nho{background:var(--warn);color:#141110}
 .tile.nho img{border-color:var(--warn)}
 .foot .taitim{min-height:48px}
+.toast{word-break:normal;overflow-wrap:anywhere}
+.list{scrollbar-color:rgba(233,230,215,.25) transparent;scrollbar-width:thin}
