@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#520A0A">
+<meta name="theme-color" content="#140202">
 <title>Mirafilm – Demo đặt lịch</title>
-<link rel="stylesheet" href="demo.css?v=11">
+<link rel="stylesheet" href="demo.css?v=12">
+<link rel="stylesheet" href="cine.css?v=1">
 <style>
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .room{padding:0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);text-align:left}
@@ -53,9 +54,9 @@ body.v2 .day.on small{color:var(--velvet)}
 body.v2 .legend .sel{background:var(--marquee) !important}
 </style>
 </head>
-<body class="v2">
+<body class="cine">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=11"></script>
+<script src="demo.js?v=12"></script>
 <script>
 (function () {
   // Quy tắc theo máy chủ đặt lịch: đặt từ hôm nay đến hết Chủ nhật tuần này; mở 10:00 (T2–T6) / 9:00 (T7, CN);

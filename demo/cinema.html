@@ -8,12 +8,9 @@
 <title>Mirafilm – Demo trang chủ điện ảnh</title>
 <link rel="preload" href="font/playfair-vi.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/pinyon-vi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="demo.css?v=11">
+<link rel="stylesheet" href="demo.css?v=12">
+<link rel="stylesheet" href="cine.css?v=1">
 <style>
-@font-face{font-family:"Playfair VI";src:url(font/playfair-vi.woff2) format("woff2");font-weight:400 900;font-display:swap}
-@font-face{font-family:"Playfair VI";src:url(font/playfair-italic-vi.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
-@font-face{font-family:"Pinyon VI";src:url(font/pinyon-vi.woff2) format("woff2");font-display:swap}
-:root{--wall:#2A0505;--night:#140202;--cream:#E9E6D7;--paper:#F4F0E3;--gold:#D4A95E;--velvet:#520A0A}
 body.cine{background:var(--night);color:var(--cream)}
 .cine .wrap{background:var(--night);max-width:480px}
 .disp{font-family:"Playfair VI",Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em;line-height:1.05}
@@ -52,7 +49,7 @@ body.cine{background:var(--night);color:var(--cream)}
 .cta2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cine .btn{white-space:nowrap;padding-left:10px;padding-right:10px}
 /* Nút dạng vé: góc khuyết, khía giữa hai cạnh, viền chỉ bên trong */
-.tk{position:relative;display:flex;align-items:center;justify-content:center;height:52px;font:600 16px/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;--nc:#140202;--notch:radial-gradient(circle at 0 0,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 100% 0,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 0 100%,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 100% 100%,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 0 50%,var(--nc) 5px,#0000 5.5px),radial-gradient(circle at 100% 50%,var(--nc) 5px,#0000 5.5px);transition:transform .12s ease-out}
+.tk{position:relative;display:flex;align-items:center;justify-content:center;height:52px;font:600 16px/1 var(--mono);text-decoration:none;white-space:nowrap;--nc:#140202;--notch:radial-gradient(circle at 0 0,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 100% 0,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 0 100%,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 100% 100%,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 0 50%,var(--nc) 5px,#0000 5.5px),radial-gradient(circle at 100% 50%,var(--nc) 5px,#0000 5.5px);transition:transform .12s ease-out}
 .tk:active{transform:scale(.98)}
 .tk svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .bgold{background:var(--notch),linear-gradient(120deg,#F1DBA6 0%,#D9B26B 35%,#C1934F 60%,#E8C98A 85%,#C79A55 100%);color:#3A0A06}
@@ -69,7 +66,7 @@ body.cine{background:var(--night);color:var(--cream)}
 .h2c{margin:0;font-size:34px;line-height:1.3;padding-top:2px;letter-spacing:.02em;text-transform:uppercase;color:var(--cream)}
 .sechead .kick{padding-bottom:6px}
 .rap{display:flex;gap:18px;padding:16px 16px 0}
-.rap button{background:none;border:0;padding:6px 0;color:rgba(233,230,215,.55);font:600 13px/18px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid transparent}
+.rap button{background:none;border:0;padding:6px 0;color:rgba(233,230,215,.55);font:600 13px/18px var(--mono);letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid transparent}
 .rap button.on{color:var(--gold);border-color:var(--gold)}
 .frames2{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 16px 8px;scrollbar-width:none}
 .frames2::-webkit-scrollbar{display:none}
@@ -86,13 +83,13 @@ body.cine{background:var(--night);color:var(--cream)}
 .dots{display:flex;gap:5px;justify-content:center;margin-top:-4px}
 .dots i{width:5px;height:5px;border-radius:50%;background:rgba(233,230,215,.25);transition:background .4s,width .4s}
 .dots i.on{width:14px;border-radius:3px;background:var(--gold)}
-.pf .no{position:absolute;top:16px;left:16px;font:700 11px/14px Inter,sans-serif;letter-spacing:.14em;color:var(--gold);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.pf .no{position:absolute;top:16px;left:16px;font:700 11px/14px var(--mono);letter-spacing:.14em;color:var(--gold);text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .plq{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .plq .disp{font-size:24px}
 /* Khung ảnh */
 .frm{padding:44px 0 8px;background:var(--night)}
 .ftab{display:flex;gap:18px;padding:14px 16px 0}
-.ftab button,.fsz button{background:none;border:0;padding:6px 0;color:rgba(233,230,215,.55);font:600 13px/18px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid transparent}
+.ftab button,.fsz button{background:none;border:0;padding:6px 0;color:rgba(233,230,215,.55);font:600 13px/18px var(--mono);letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid transparent}
 .ftab button.on{color:var(--gold);border-color:var(--gold)}
 .fsz{display:flex;gap:8px;padding:14px 16px 0;overflow-x:auto;scrollbar-width:none}
 .fsz button{flex:0 0 auto;letter-spacing:0;text-transform:none;font-weight:500;padding:7px 12px;border:1px solid rgba(233,230,215,.22);border-radius:999px;color:rgba(233,230,215,.75)}
@@ -163,7 +160,7 @@ body.cine{background:var(--night);color:var(--cream)}
 </head>
 <body class="cine">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=11"></script>
+<script src="demo.js?v=12"></script>
 <script>
 (function () {
   var fTab = 'pb', fSize = '2x6', fList = [], fIdx = -1;
