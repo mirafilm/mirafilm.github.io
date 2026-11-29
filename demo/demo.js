@@ -11,7 +11,7 @@
       rooms: [['The Marquee', 'pb'], ['The Cabin', 'pb'], ['The Spotlight', 'oh']] }
   ];
   var KIND = { pb: { vi: 'Photobooth', en: 'Photobooth' }, oh: { vi: 'Photobooth (Overhead)', en: 'Photobooth (Overhead)' }, sb: { vi: 'Self-booth', en: 'Self-booth' } };
-  function lang() { try { var v = localStorage.getItem('mf_lang'); if (v === 'vi' || v === 'en') return v; } catch (e) {} return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; }
+  function lang() { var p = (location.search.match(/[?&]lang=(vi|en)/) || [])[1]; if (p) { try { localStorage.setItem('mf_lang', p); } catch (e) {} return p; } try { var v = localStorage.getItem('mf_lang'); if (v === 'vi' || v === 'en') return v; } catch (e) {} return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; }
   var L = lang(), renderFn = null;
   function setLang(v) { L = v; try { localStorage.setItem('mf_lang', v); } catch (e) {} document.documentElement.lang = v; if (renderFn) renderFn(); }
   function tr(o) { return o && typeof o === 'object' && ('vi' in o) ? o[L] : o; }

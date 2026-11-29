@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo xác nhận đặt lịch</title>
-<link rel="stylesheet" href="demo.css?v=3">
+<link rel="stylesheet" href="demo.css?v=4">
 <style>
 .dl{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:10px;font-size:15px}
 .dl span:nth-child(odd){color:var(--muted)}
@@ -18,13 +18,18 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=3"></script>
+<script src="demo.js?v=4"></script>
 <script src="../chon-anh/qrcode.min.js"></script>
 <script>
 (function () {
   var B = null; try { B = JSON.parse(sessionStorage.getItem('mf_demo_book') || 'null'); } catch (e) {}
-  if (!B) B = { br: 'q3', room: 'The Reverie', kind: 'pb', day: 0, date: 28, mon: 11, slot: '14:30', pkg: 10, ten: 'Minh Thư', sdt: '0901233456', dep: 80000 };
-  if (!B.code) { B.code = 'MF' + Math.random().toString(36).slice(2, 6).toUpperCase(); B.held = new Date(Date.now() + 30 * 60000); try { sessionStorage.setItem('mf_demo_book', JSON.stringify(B)); } catch (e) {} }
+  if (!B || !B.dlab) B = { br: 'q3', room: 'The Reverie', kind: 'pb', dlab: 'T7 06/12', slot: '14:30', end: '14:40', pkg: 10, ten: 'Minh Thư', sdt: '0901233456', dep: 80000 };
+  if (!B.code) { B.code = 'MF' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    // dlHan_: trong giờ giữ 30 phút; đặt sau 22:00 hoặc trước giờ mở cửa → giữ đến 30 phút sau giờ mở cửa kế tiếp
+    var nw = new Date(), mins = nw.getHours() * 60 + nw.getMinutes(), op = function (d) { return (d.getDay() === 0 || d.getDay() === 6) ? 540 : 600; }, hd = new Date(nw);
+    if (mins >= 1320) { hd.setDate(hd.getDate() + 1); hd.setHours(0, op(hd) + 30, 0, 0); B.out = true; } else if (mins < op(nw)) { hd.setHours(0, op(nw) + 30, 0, 0); B.out = true; } else hd = new Date(nw.getTime() + 30 * 60000);
+    B.openAt = B.out ? (function () { var o = new Date(hd.getTime() - 30 * 60000); return o.getHours() + ':' + ('0' + o.getMinutes()).slice(-2); })() : '';
+    B.held = hd; try { sessionStorage.setItem('mf_demo_book', JSON.stringify(B)); } catch (e) {} }
   var held = new Date(B.held), paid = MF.q('s') === 'ok', timer = null;
   // Nội dung CK giống web thật: tên không dấu + SĐT (bot Lark khớp đơn theo SĐT + số tiền). Tối đa 25 ký tự cho app ngân hàng.
   function khongDau(x) { return x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
@@ -34,12 +39,12 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
     if (t.length > max && w.length > 1) t = w[0][0] + ' ' + w[w.length - 1];
     return (sdt + ' ' + t).slice(0, 25).trim(); })();
   var T = {
-    vi: { tWait: 'Chuyển khoản cọc', tOk: 'Lịch đặt của bạn', pay: 'Chuyển khoản cọc ', heldTo: 'Giữ chỗ đến ', after: '. Chuyển khoản xong, lịch tự xác nhận trong khoảng 1–2 phút – trang tự cập nhật, bạn không cần tải lại.',
+    vi: { tWait: 'Chuyển khoản cọc', outH: function (o, h) { return 'Tiệm đang ngoài giờ làm việc. Bạn cứ chuyển khoản, nhân viên sẽ xác nhận sau khi tiệm mở cửa lúc <b style="color:var(--ink)">' + o + '</b>. Chỗ được giữ đến <b style="color:var(--ink)">' + h + '</b>.'; }, moveRule: 'Dời lịch được trước giờ chụp ít nhất 2 tiếng.', tOk: 'Lịch đặt của bạn', pay: 'Chuyển khoản cọc ', heldTo: 'Giữ chỗ đến ', after: '. Chuyển khoản xong, lịch tự xác nhận trong khoảng 1–2 phút – trang tự cập nhật, bạn không cần tải lại.',
       scan: 'Quét bằng app ngân hàng – số tiền và nội dung đã điền sẵn', ref: 'Nội dung chuyển khoản (giữ nguyên, có số điện thoại để hệ thống tự xác nhận)', copy: 'Chép', copied: 'Đã chép nội dung.', sim: 'Giả lập: đã chuyển khoản', demoNote: 'Bản demo: mã QR không dùng để chuyển tiền thật. Trang tự chuyển sang "đã xác nhận" sau 10 giây.',
       gotIt: 'Đã nhận tiền cọc!', confirmed: 'Lịch đã được xác nhận ✓', tell: function (c) { return 'Đến tiệm, báo nhân viên mã <b>' + c + '</b> hoặc số điện thoại.'; },
       room: 'Phòng', time: 'Thời gian', guest: 'Khách', pkg: 'Gói', dep: 'Tiền cọc', price: 'Giá gói', counter: 'Tại quầy', rest: 'Phần còn lại + phụ thu (nếu có)', nonref: 'Tiền cọc không hoàn lại',
       move: function (n) { return 'Dời lịch (còn ' + n + ' lần)'; }, cancelHold: 'Huỷ giữ chỗ', dir: 'Chỉ đường', newB: 'Đặt lịch mới', help: 'Muốn dời hoặc huỷ lịch: mở lại trang đặt lịch trên điện thoại đã dùng để đặt (trang tự lưu lịch của bạn), hoặc nhắn fanpage Mirafilm.', min: ' phút', days: ['T7', 'CN', 'T2', 'T3', 'T4'], demoMove: 'Bản demo: chưa dời lịch thật.' },
-    en: { tWait: 'Pay the deposit', tOk: 'Your booking', pay: 'Transfer the deposit of ', heldTo: 'Slot held until ', after: '. After you transfer, the booking confirms itself in about 1–2 minutes – this page updates by itself.',
+    en: { tWait: 'Pay the deposit', outH: function (o, h) { return 'We are closed right now. Go ahead and transfer – our staff will confirm after we open at <b style="color:var(--ink)">' + o + '</b>. Your slot is held until <b style="color:var(--ink)">' + h + '</b>.'; }, moveRule: 'You can reschedule up to 2 hours before your session.', tOk: 'Your booking', pay: 'Transfer the deposit of ', heldTo: 'Slot held until ', after: '. After you transfer, the booking confirms itself in about 1–2 minutes – this page updates by itself.',
       scan: 'Scan with your banking app – amount and reference are filled in', ref: 'Transfer reference (keep as is – it contains your phone number so we can confirm automatically)', copy: 'Copy', copied: 'Reference copied.', sim: 'Simulate: transfer done', demoNote: 'Demo: this QR code cannot be used to pay. The page switches to "confirmed" after 10 seconds.',
       gotIt: 'Deposit received!', confirmed: 'Booking confirmed ✓', tell: function (c) { return 'At the studio, tell our staff the code <b>' + c + '</b> or your phone number.'; },
       room: 'Room', time: 'Time', guest: 'Guest', pkg: 'Package', dep: 'Deposit', price: 'Package price', counter: 'At the counter', rest: 'The rest + extras (if any)', nonref: 'The deposit is non-refundable',
@@ -48,14 +53,13 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
   function hm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function render() {
     var t = T[MF.L], E = MF.esc, br = MF.BR.filter(function (b) { return b.id === B.br; })[0];
-    var endM = (function () { var p = B.slot.split(':'), m = +p[0] * 60 + +p[1] + (B.kind === 'sb' ? B.pkg : 10); return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); })();
-    var when = t.days[B.day] + ' ' + B.date + '/' + B.mon + ' | ' + B.slot + '–' + endM;
+    var when = B.dlab + ' | ' + B.slot + '–' + B.end;
     var h = MF.bar() + MF.header(paid ? t.tOk : t.tWait, 'dat-lich.html?cn=' + B.br + '&r=' + encodeURIComponent(B.room));
     h += '<div style="padding:20px 16px;display:flex;flex-direction:column;gap:16px">';
     if (!paid) {
       var q = qrcode(0, 'M'); q.addData('DEMO MIRAFILM ' + ND + ' ' + B.dep); q.make();
       h += '<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px"><div style="font-size:20px;line-height:28px;font-weight:600">' + t.pay + MF.money(B.dep) + '</div>' +
-        '<div class="small muted">' + t.heldTo + '<b style="color:var(--ink)">' + hm(held) + '</b>' + t.after + '</div>' +
+        '<div class="small muted">' + (B.out ? t.outH(B.openAt, hm(held)) : t.heldTo + '<b style="color:var(--ink)">' + hm(held) + '</b>' + t.after) + '</div>' +
         '<div class="qr" aria-label="QR">' + q.createSvgTag(5, 0) + '</div><div class="xs muted" style="text-align:center">' + t.scan + '</div>' +
         '<div><div class="xs muted">' + t.ref + '</div><div class="row" style="margin-top:4px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:10px"><code style="font-size:16px">' + E(ND) + '</code><button type="button" class="btn btn-outline" style="height:36px;font-size:14px;flex:0 0 auto" id="cp">' + t.copy + '</button></div></div></div>' +
         '<div class="xs" style="padding:10px 12px;border-radius:8px;background:#F6E7C5;color:#5A4210">' + t.demoNote + '</div>' +
@@ -68,7 +72,7 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
         '<div class="card" style="padding:16px 20px"><div class="dl"><span>' + t.guest + '</span><span>' + E(B.ten) + ' | •••' + E(B.sdt.slice(-4)) + '</span>' + (B.kind === 'sb' ? '<span>' + t.pkg + '</span><span>' + B.pkg + t.min + '</span><span>' + t.price + '</span><span>' + MF.money({ 5: 150000, 10: 250000, 15: 350000 }[B.pkg]) + '</span>' : '') +
         '<span>' + t.dep + '</span><span>' + MF.money(B.dep) + '</span><span>' + t.counter + '</span><span>' + t.rest + '</span></div><div class="xs muted" style="margin-top:10px">' + t.nonref + '</div></div>' +
         '<div style="display:flex;gap:8px"><a class="btn btn-outline" style="flex:0 0 auto;font-size:14px" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><button type="button" class="btn btn-outline" style="flex:1;font-size:14px;padding:0 8px" id="move">' + t.move(3) + '</button></div>' +
-        '<a class="btn btn-primary" href="dat-lich.html">' + t.newB + '</a><p class="xs muted" style="margin:0">' + t.help + '</p>';
+        '<a class="btn btn-primary" href="dat-lich.html">' + t.newB + '</a><p class="xs muted" style="margin:0">' + t.moveRule + ' ' + t.help + '</p>';
     }
     document.getElementById('app').innerHTML = h + '</div>';
   }

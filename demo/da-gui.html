@@ -6,20 +6,20 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo sau khi gửi in</title>
-<link rel="stylesheet" href="demo.css?v=3">
+<link rel="stylesheet" href="demo.css?v=4">
 </head>
 <body class="dark">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=3"></script>
-<script src="khung.js?v=3"></script>
+<script src="demo.js?v=4"></script>
+<script src="khung.js?v=4"></script>
 <script>
 (function () {
   var d = MFK.load(), ready = MF.q('s') !== 'cho', timer = null;
   var T = {
-    vi: { tSent: 'Đã gửi để in', tReady: 'Ảnh của bạn', got: 'Đã nhận combo 1/1', print: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', wait: 'Ảnh ghép khung sẽ tự cập nhật ở đây khi in xong, thường trong vài phút.',
+    vi: { tSent: 'Đã gửi để in', tReady: 'Ảnh của bạn', got: 'Bạn đã gửi đủ 1 combo', print: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', wait: 'Ảnh ghép khung sẽ tự cập nhật ở đây khi in xong, thường trong vài phút.',
       done: 'Ghép ảnh hoàn tất', doneP: 'Tải ảnh ghép khung và ảnh gốc bên dưới. Cảm ơn bạn đã chụp cùng Mirafilm.', tapSave: 'Bấm vào ảnh để mở và tải về máy', orig: 'Tải ảnh gốc', link: 'Lưu link', linkHint: 'Lưu link để mở lại trang này sau', copied: 'Đã copy link.', demo: 'Bản demo: ảnh ghép tự hiện sau 6 giây.' },
-    en: { tSent: 'Sent to print', tReady: 'Your photos', got: 'Combo 1/1 received', print: 'Our staff are adjusting and printing your photos – please collect them at the counter.', wait: 'Your framed photo will update here automatically once printed, usually within a few minutes.',
-      done: 'All done', doneP: 'Download your framed photo and the originals below. Thank you for shooting with Mirafilm.', tapSave: 'Tap the photo to open and save it', orig: 'Download originals', link: 'Save link', linkHint: 'Save the link to open this page again later', copied: 'Link copied.', demo: 'Demo: the framed photo appears after 6 seconds.' }
+    en: { tSent: 'Sent to print', tReady: 'Your photos', got: 'Your combo has been sent', print: 'Our staff are adjusting and printing your photos – please collect them at the counter.', wait: 'Your framed photo will update here automatically once printed, usually within a few minutes.',
+      done: 'Your photos are ready', doneP: 'Download your framed photo and the originals below. Thank you for shooting with Mirafilm.', tapSave: 'Tap the photo to open and save it', orig: 'Download originals', link: 'Save link', linkHint: 'Save the link to open this page again later', copied: 'Link copied.', demo: 'Demo: the framed photo appears after 6 seconds.' }
   };
   function render() {
     var t = T[MF.L], W = Math.min(window.innerWidth, 480) - 90;

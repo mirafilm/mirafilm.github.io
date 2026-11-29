@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo trang chủ</title>
-<link rel="stylesheet" href="demo.css?v=3">
+<link rel="stylesheet" href="demo.css?v=4">
 <style>
 .top{position:sticky;top:0;z-index:30;background:var(--velvet);color:var(--cream)}
 .top-full{position:relative;display:flex;justify-content:center;padding:16px}
@@ -28,17 +28,17 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=3"></script>
+<script src="demo.js?v=4"></script>
 <script>
 (function () {
   var mini = false, branch = 'q3';
   var T = {
-    vi: { tag: 'Photobooth | Self-booth | TP HCM', h1: 'Đi chụp photobooth không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
-      book: 'Đặt lịch', queue: 'Lấy số chờ', now: 'Đang chiếu', rooms: ' phòng', prices: 'Giá', perSession: 'mỗi lượt chụp', small: '2 tấm nhỏ', large: '2 tấm lớn', oh: 'chụp góc cao',
+    vi: { tag: 'Photobooth | Self-booth | TP HCM', h1: 'Đi chụp<br>photobooth không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
+      book: 'Đặt lịch', queue: 'Lấy số chờ', qhint: 'Đang ở tiệm? Bấm “Lấy số chờ” và nhập mã quầy 4 số để bốc số.', now: 'Đang chiếu', rooms: ' phòng', prices: 'Giá chụp', perSession: 'mỗi lượt chụp', small: '2 tấm nhỏ', large: '2 tấm lớn', oh: 'chụp góc cao',
       extra: 'In thêm cho Photobooth', exS: 'Tấm nhỏ 5×15 cm', exL: 'Tấm lớn 10×15 cm', perTwo: ' / 2 tấm', per1: ' / tấm', unlimited: 'chụp không giới hạn', min: ' phút', sbExtra: 'In thêm', combo: ' / combo ảnh in',
       locs: '3 chi nhánh', dir: 'Chỉ đường', bookHere: 'Đặt lịch ở đây', hours: 'Giờ mở cửa', all: 'cả 3 chi nhánh', d1: 'Thứ Hai – Thứ Năm', d2: 'Thứ Sáu', d3: 'Thứ Bảy, Chủ Nhật' },
-    en: { tag: 'Photobooth | Self-booth | Ho Chi Minh City', h1: 'Photobooth, anyone?', lead: 'Discover one-of-a-kind photo spaces at MIRAFILM, inspired by cinema, architecture and pop culture.',
-      book: 'Book a session', queue: 'Join the queue', now: 'Now showing', rooms: ' rooms', prices: 'Prices', perSession: 'per session', small: '2 small strips', large: '2 large strips', oh: 'high-angle shots',
+    en: { tag: 'Photobooth | Self-booth | Ho Chi Minh City', h1: 'Photobooth,<br>anyone?', lead: 'Discover one-of-a-kind photo spaces at MIRAFILM, inspired by cinema, architecture and pop culture.',
+      book: 'Book a session', queue: 'Join the queue', qhint: 'Already at the studio? Tap “Join the queue” and enter the 4-digit counter code.', now: 'Now showing', rooms: ' rooms', prices: 'Prices', perSession: 'per session', small: '2 small strips', large: '2 large strips', oh: 'high-angle shots',
       extra: 'Extra prints (Photobooth)', exS: 'Small strip 5×15 cm', exL: 'Large strip 10×15 cm', perTwo: ' / 2 strips', per1: ' / strip', unlimited: 'unlimited shots', min: ' min', sbExtra: 'Extra prints', combo: ' / print set',
       locs: '3 locations', dir: 'Directions', bookHere: 'Book here', hours: 'Opening hours', all: 'all locations', d1: 'Monday – Thursday', d2: 'Friday', d3: 'Saturday, Sunday' }
   };
@@ -51,7 +51,7 @@
       '<div class="top-mini">' + MF.LOGO + MF.langToggle() + '</div><div class="holes" aria-hidden="true">' + new Array(12).join('<span></span>') + '</div><div style="height:8px"></div></div>';
     h += '<section class="sec" style="padding-top:32px"><span class="small muted" style="font-weight:500">' + t.tag + '</span>' +
       '<h2 style="margin:0;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-.02em;color:var(--velvet)">' + t.h1 + '</h2>' +
-      '<p class="muted" style="margin:0">' + t.lead + '</p><div style="display:flex;gap:8px"><a class="btn btn-primary" style="flex:1" href="dat-lich.html">' + t.book + '</a><a class="btn btn-ghost-velvet" style="flex:1" href="ve-cho.html">' + t.queue + '</a></div></section>';
+      '<p class="muted" style="margin:0">' + t.lead + '</p><div style="display:flex;gap:8px"><a class="btn btn-primary" style="flex:1" href="dat-lich.html">' + t.book + '</a><a class="btn btn-ghost-velvet" style="flex:1" href="lay-so.html">' + t.queue + '</a></div><span class="xs muted">' + t.qhint + '</span></section>';
     h += '<section style="margin:0 0 32px;display:flex;flex-direction:column;gap:16px"><div class="row" style="padding:0 16px"><h2 class="h2">' + t.now + '</h2><span class="small muted">' + br.rooms.length + t.rooms + '</span></div>' +
       '<div class="seg" style="padding:0 16px">' + MF.BR.map(function (b) { return '<button type="button" class="choice' + (b.id === branch ? ' on' : '') + '" data-br="' + b.id + '"><b>' + b.d + '</b><span>' + MF.tr(b.street) + '</span></button>'; }).join('') + '</div>' +
       '<div class="posters">' + br.rooms.map(function (r) { return '<a class="poster' + (r[1] === 'oh' ? ' oh' : '') + '" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt="' + E(r[0]) + '"><div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:20px;line-height:24px;font-weight:500">' + E(r[0]) + '</span><span class="xs" style="opacity:.75">' + MF.tr(MF.KIND[r[1]]) + '</span></div></a>'; }).join('') + '</div></section>';
