@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#140202">
 <title>Mirafilm – Demo đặt lịch</title>
-<link rel="stylesheet" href="demo.css?v=12">
-<link rel="stylesheet" href="cine.css?v=1">
+<link rel="stylesheet" href="demo.css?v=13">
+<link rel="stylesheet" href="cine.css?v=2">
 <style>
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .room{padding:0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);text-align:left}
@@ -52,11 +52,46 @@ body.v2 .slot.in{background:rgba(212,169,94,.32);border-color:rgba(212,169,94,.3
 body.v2 .slot.no{color:rgba(233,230,215,.32)}
 body.v2 .day.on small{color:var(--velvet)}
 body.v2 .legend .sel{background:var(--marquee) !important}
+
+/* Nhung đỏ (29/11): thẻ phòng có lỗ phim hai bên, tên Playfair nghiêng, chọn = viền vàng phát sáng + ✦ */
+.cine .room{position:relative;border-radius:14px;border:1px solid rgba(212,169,94,.42);background:linear-gradient(180deg,#5A0F0D,#3A0606);color:var(--cream)}
+.cine .room .fm{position:relative;height:118px;overflow:hidden;border-bottom:1px solid rgba(212,169,94,.35)}
+.cine .room .fm img{height:100%;border-radius:0}
+.cine .room .fm::before,.cine .room .fm::after{content:"";position:absolute;top:0;bottom:0;width:11px;background:#1E0403 repeating-linear-gradient(180deg,transparent 0 4px,rgba(200,140,90,.6) 4px 10px,transparent 10px 14px) center/5px 14px repeat-y;opacity:.92}
+.cine .room .fm::before{left:0}.cine .room .fm::after{right:0}
+.cine .room .rt{padding:10px 14px 12px;display:flex;flex-direction:column;gap:2px}
+.cine .room .nm{font:italic 600 22px/26px var(--serif);color:#F1E6CC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cine .room .k{font-size:12.5px;color:rgba(233,230,215,.75);letter-spacing:.02em}
+.cine .room.on{border:1.5px solid #F0D49A;background:linear-gradient(180deg,#5E100D,#3E0707);color:var(--cream);box-shadow:0 0 0 1px rgba(255,220,150,.25),0 0 24px rgba(212,169,94,.5)}
+.cine .room.on .k{color:rgba(233,230,215,.85)}
+.cine .room .sp{position:absolute;right:12px;bottom:10px;color:#F0D49A;font-size:22px;line-height:1;filter:drop-shadow(0 0 6px rgba(240,212,154,.8))}
+.cine .gal button{border-radius:10px;border:1px solid rgba(212,169,94,.45)}
+.cine .gal img{height:150px}
+.cine .day,.cine .hr,.cine .slot{border-color:rgba(212,169,94,.35);background:rgba(58,6,6,.55)}
+.cine .day.on,.cine .hr.on{background:linear-gradient(160deg,#F3DFAE,#C99C5B);border-color:#F3DFAE;color:#3A0A06}
+.cine .day.on small{color:#5A1712}
+.cine .slot.on{background:linear-gradient(160deg,#F3DFAE,#C99C5B);border-color:#F3DFAE;color:#3A0A06}
+.cine .slot.in{background:rgba(212,169,94,.3);border-color:rgba(212,169,94,.3);color:#F7F5EE}
+.cine .slot.full{background:rgba(20,2,2,.4);color:rgba(233,230,215,.35)}
+.cine .slot.no{color:rgba(233,230,215,.3)}
+.cine .legend .sel{background:#D4A95E !important}
+.cine .fld input{background:rgba(30,3,3,.55);border-color:rgba(212,169,94,.35);border-radius:12px}
+.cine .warnbox{background:rgba(240,138,126,.08);border:1.5px solid #E4776A;color:var(--cream)}
+.cine .warnbox .wb-h{color:#F3A196}.cine .warnbox .chk{color:var(--cream)}
+.cine .sticky-foot{background:linear-gradient(180deg,rgba(42,4,4,0),rgba(42,4,4,.94) 20%);border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:18px;gap:12px}
+.stub{display:flex;align-items:center;gap:12px;padding:12px 22px;background:linear-gradient(180deg,#5E0F0D,#420807);color:var(--cream);--r:12px;--k:9px}
+.stub svg.ln path{stroke:#D4A95E;stroke-opacity:.75}
+.stub .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.stub .l1{display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden;font:500 18px/24px var(--serif)}
+.stub .l1 i{font:italic 600 21px/24px var(--serif)}
+.stub .l1 s{text-decoration:none;color:rgba(212,169,94,.7)}
+.stub .l2{font-size:13px;color:rgba(233,230,215,.78)}
+.stub .bc{width:22px;height:40px;flex:0 0 auto;background:repeating-linear-gradient(180deg,#D4A95E 0 2px,transparent 2px 3px,#D4A95E 3px 4px,transparent 4px 6px);opacity:.85}
 </style>
 </head>
-<body class="cine">
+<body class="cine velvet">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=12"></script>
+<script src="demo.js?v=13"></script>
 <script>
 (function () {
   // Quy tắc theo máy chủ đặt lịch: đặt từ hôm nay đến hết Chủ nhật tuần này; mở 10:00 (T2–T6) / 9:00 (T7, CN);
@@ -109,14 +144,14 @@ body.v2 .legend .sel{background:var(--marquee) !important}
     if (!S.slot) { var f = g.all.filter(function (x) { return x.ok; })[0]; S.slot = f ? f.t : null; S.hr = f ? Math.floor(f.m / 60) : null; }
     if (S.hr === null || hours.indexOf(S.hr) < 0) S.hr = hours.length ? hours[0] : null;
     var si = S.slot ? +S.slot.split(':')[0] * 60 + +S.slot.split(':')[1] : -1;
-    var h = MF.bar() + MF.header(t.title, 'trang-chu.html');
-    h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s1 + '</h2><div class="seg">' +
+    var h = MF.bar() + MF.header(t.title, 'cinema.html') + '<span class="film tr" aria-hidden="true"></span><span class="film bl" style="bottom:180px" aria-hidden="true"></span>';
+    h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s1 + '</h2><div class="seg">' +
       MF.BR.map(function (b) { return '<button type="button" class="choice' + (b.id === S.br ? ' on' : '') + '" data-br="' + b.id + '"><b>' + b.d + '</b><span>' + MF.tr(b.street) + '</span></button>'; }).join('') + '</div></div>';
-    h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s2 + '</h2><div class="rooms">' +
-      br.rooms.map(function (r) { return '<button type="button" class="room' + (r[0] === S.room ? ' on' : '') + '" data-room="' + E(r[0]) + '"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt=""><div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;line-height:20px;font-weight:500">' + E(r[0]) + '</span><span class="k">' + MF.tr(MF.KIND[r[1]]) + '</span></div></button>'; }).join('') + '</div>' +
-      '<div class="small muted">' + t.samples(E(room[0])) + '</div><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '" aria-label="' + E(room[0]) + ' ' + (i + 1) + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>' +
-      (g.sb ? '<div class="small" style="font-weight:500;margin-top:4px">' + t.pkg + '</div><div class="seg">' + MF.R.goi().map(function (p) { return '<button type="button" class="choice' + (S.pkg === p.phut ? ' on' : '') + '" data-pkg="' + p.phut + '"><b>' + p.phut + t.min + '</b><span>' + MF.money(p.gia) + '</span><span style="opacity:.75">' + t.combo(p.combo) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
-    h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s3 + '<span class="muted" style="font-weight:400">' + (g.sb ? t.s3sb : t.s3b) + '</span></h2>' +
+    h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s2 + '</h2><div class="rooms">' +
+      br.rooms.map(function (r) { return '<button type="button" class="room' + (r[0] === S.room ? ' on' : '') + '" data-room="' + E(r[0]) + '"><div class="fm"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt=""></div><div class="rt"><span class="nm">' + E(r[0]) + '</span><span class="k">' + MF.tr(MF.KIND[r[1]]) + '</span></div>' + (r[0] === S.room ? '<span class="sp" aria-hidden="true">✦</span>' : '') + '</button>'; }).join('') + '</div>' +
+      '<h2 class="lbl" style="margin-top:8px">' + t.samples('<i>' + E(room[0]) + '</i>') + '</h2><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '" aria-label="' + E(room[0]) + ' ' + (i + 1) + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>' +
+      (g.sb ? '<h2 class="lbl" style="margin-top:8px">' + t.pkg + '</h2><div class="seg">' + MF.R.goi().map(function (p) { return '<button type="button" class="choice' + (S.pkg === p.phut ? ' on' : '') + '" data-pkg="' + p.phut + '"><b>' + p.phut + t.min + '</b><span>' + MF.money(p.gia) + '</span><span style="opacity:.75">' + t.combo(p.combo) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
+    h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s3 + '</h2><div class="small muted" style="margin-top:-4px">' + (g.sb ? t.s3sb : t.s3b).replace(/^ · /, '') + '</div>' +
       '<div class="days">' + DAYS.map(function (d, i) { return '<button type="button" class="day' + (i === S.day ? ' on' : '') + '" data-day="' + i + '"><small>' + (i === 0 ? t.today : t.wd[d.getDay()]) + '</small><b>' + d.getDate() + '</b></button>'; }).join('') + '</div>';
     if (!hours.length) h += '<div class="small muted" style="padding:12px;border-radius:10px;background:var(--sunk)">' + t.none + '</div>';
     else {
@@ -129,7 +164,7 @@ body.v2 .legend .sel{background:var(--marquee) !important}
         '<div class="legend"><span><i style="border:1px solid var(--line);background:var(--card)"></i>' + t.free + '</span><span><i style="background:var(--sunk)"></i>' + t.full + '</span><span><i class="sel" style="background:var(--velvet)"></i>' + t.sel + '</span></div>';
     }
     h += '</div>';
-    h += '<div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s4 + '</h2>' +
+    h += '<div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s4 + '</h2>' +
       '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" value="' + E(S.ten) + '"></label>' +
       '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" value="' + E(S.sdt) + '"></label>' +
       '<div class="warnbox"><div class="wb-h">' + WARN + t.nonref + '</div><div class="small">' + t.nonrefP + '</div><label class="chk"><input type="checkbox" id="ok"' + (S.ok ? ' checked' : '') + '><span>' + t.agree + '</span></label></div>' +
@@ -139,8 +174,8 @@ body.v2 .legend .sel{background:var(--marquee) !important}
       (S.timKq === false ? '<span class="small" style="color:#A3261B">' + t.notFound + '</span>' : S.timKq ? '<a href="xac-nhan.html?s=ok" class="row small" style="text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><span>' + t.demoFound + ' · The Reverie · Q3</span><b>' + t.open + '</b></a>' : '') + '</div>';
     var dep = MF.R.coc(room[1]), dlab = (S.day === 0 ? t.today : t.wd[DAYS[S.day].getDay()]) + ' ' + dd(DAYS[S.day]);
     S._dlab = dlab; S._end = S.slot ? hm(si + g.dur) : '';
-    h += '<div class="sticky-foot"><div class="small muted" style="display:flex;flex-direction:column;line-height:20px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:var(--ink);font-weight:500">' + E(room[0]) + '</b>' + (g.sb ? ' | ' + S.pkg + '′' : '') + ' | ' + br.d + '</span><span>' + dlab + (S.slot ? ' | ' + S.slot + '–' + S._end : '') + '</span></div>' +
-      '<button type="button" class="btn btn-primary" id="go"' + (S.slot ? '' : ' disabled') + '>' + t.pay(MF.money(dep)) + '</button></div>';
+    h += '<div class="sticky-foot"><div class="stub vt"><div class="tx"><div class="l1"><i>' + E(room[0]) + '</i>' + (g.sb ? '<s>|</s>' + S.pkg + '′' : '') + '<s>|</s>' + br.d + '</div><div class="l2">' + dlab + (S.slot ? ' | ' + S.slot + '–' + S._end : '') + '</div></div><span class="bc" aria-hidden="true"></span></div>' +
+      '<button type="button" class="pill gold" id="go"' + (S.slot ? '' : ' disabled') + '>' + t.pay(MF.money(dep)) + '</button></div>';
     if (S.lb >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F7F5EE"><span>' + E(room[0]) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="Close" style="font-size:24px">×</button></div>' +
       '<img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="prev">' + icL + '</button><button type="button" class="lbtn" data-lbs="1" aria-label="next">' + icR + '</button></div></div>';
     var gx = document.getElementById('gal'), keep = gx ? gx.scrollLeft : 0;

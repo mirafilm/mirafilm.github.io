@@ -6,37 +6,57 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#140202">
 <title>Mirafilm – Demo chi tiết phòng</title>
-<link rel="stylesheet" href="demo.css?v=12">
-<link rel="stylesheet" href="cine.css?v=1">
+<link rel="stylesheet" href="demo.css?v=13">
+<link rel="stylesheet" href="cine.css?v=2">
 <style>
-.gal{display:flex;flex-direction:column;gap:6px}
-.gal img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--sunk)}
-.gal.v img{aspect-ratio:2/3;object-position:50% 50%}
-.gal .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.top{padding:20px 16px 0}
+.top .ad{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(233,230,215,.85);padding-bottom:10px;border-bottom:1px solid rgba(212,169,94,.35)}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
+.gal a{display:block;border-radius:12px;overflow:hidden;border:1px solid rgba(212,169,94,.5);background:var(--sunk);box-shadow:0 -1px 10px rgba(255,196,120,.18)}
+.gal a:first-child{grid-column:1/-1;border-radius:14px;border-color:rgba(232,200,140,.75);box-shadow:0 -2px 18px rgba(255,190,110,.32),0 10px 30px rgba(0,0,0,.35)}
+.gal img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.gal.v img{aspect-ratio:2/3}
+.price{margin:8px 16px 0;padding:18px 28px;display:grid;grid-template-columns:1fr auto;column-gap:22px;row-gap:10px;font-size:15px}
+.price .p{text-align:right;font-size:17px;font-weight:600;padding-left:22px;border-left:2px dashed rgba(90,40,20,.35)}
+.price .p+.l,.price .l{color:#2A0A06}
+.price .cap{grid-column:1/-1;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(42,10,6,.6)}
+.acts{display:flex;gap:12px;padding:24px 16px calc(32px + env(safe-area-inset-bottom))}
+.acts .pill{padding:0 18px;gap:12px}.acts .line{flex:0 0 auto}.acts .gold{flex:1;min-width:0}
+.lb{position:fixed;inset:0;z-index:70;background:rgba(10,2,2,.96);display:flex;flex-direction:column}
+.lb img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;margin:auto}
+.lbtn{width:44px;height:44px;border-radius:999px;border:1px solid rgba(212,169,94,.5);background:rgba(60,8,7,.6);color:#F1E6CC;font-size:22px}
 </style>
 </head>
-<body class="cine">
+<body class="cine velvet">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=12"></script>
+<script src="demo.js?v=13"></script>
 <script>
 (function () {
   var name = MF.q('r') || 'The Reverie';
-  var T = { vi: { small: '2 tấm nhỏ', large: '2 tấm lớn', book: 'Đặt phòng này', dir: 'Chỉ đường', min: ' phút', unlimited: 'Chụp không giới hạn' },
-            en: { small: '2 small strips', large: '2 large strips', book: 'Book this room', dir: 'Directions', min: ' min', unlimited: 'Unlimited shots' } };
+  var T = { vi: { small: '2 tấm nhỏ', large: '2 tấm lớn', book: 'Đặt phòng ngay', dir: 'Chỉ đường', min: ' phút', unlimited: 'Chụp không giới hạn' },
+            en: { small: '2 small strips', large: '2 large prints', book: 'Book now', dir: 'Directions', min: ' min', unlimited: 'Unlimited shots' } };
+  var LB = -1;
   function render() {
     var t = T[MF.L], E = MF.esc, br, kind;
     MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { if (r[0] === name) { br = b; kind = r[1]; } }); });
     if (!br) { br = MF.BR[1]; kind = 'pb'; name = 'The Reverie'; }
-    var ph = MF.PH[name] || [];
-    var h = MF.bar() + MF.header(name, 'trang-chu.html');
-    h += '<div style="padding:16px;display:flex;flex-direction:column;gap:16px"><div class="small muted">' + MF.tr(MF.KIND[kind]) + ' · ' + MF.tr(br.addr) + ' (' + br.d + ')</div><div class="gal' + (MF.VERT[name] ? ' v' : '') + '">' +
-      (ph[0] ? '<img src="' + MF.img(ph[0], true) + '" alt="' + E(name) + ' 1" style="border-radius:12px">' : '') +
-      '<div class="two">' + ph.slice(1, 5).map(function (id, i) { return '<img loading="lazy" src="' + MF.img(id) + '" alt="' + E(name) + ' ' + (i + 2) + '">'; }).join('') + '</div></div>';
-    if (kind === 'sb') h += '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><span class="small muted">' + t.unlimited + '</span>' + MF.R.goi().map(function (p) { return '<div class="row"><span>' + p.phut + t.min + '</span><span style="font-weight:500">' + MF.money(p.gia) + '</span></div>'; }).join('') + '</div>';
-    else h += '<div style="background:' + (kind === 'oh' ? '#3F0707;border:1px solid rgba(233,230,215,.18);color:#F7F5EE' : '#E9E6D7;color:#1F1512') + ';border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px"><div class="row"><span>' + t.small + ' <span style="opacity:.7">5×15 cm</span></span><span style="font-size:18px;font-weight:500">' + MF.money(MF.CFG.gia[kind].nho) + '</span></div><div class="row"><span>' + t.large + ' <span style="opacity:.7">10×15 cm</span></span><span style="font-size:18px;font-weight:500">' + MF.money(MF.CFG.gia[kind].lon) + '</span></div></div>';
-    h += '</div><div class="sticky-foot" style="flex-direction:row"><a class="btn btn-outline" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="btn btn-primary" style="flex:1" href="dat-lich.html?cn=' + br.id + '&r=' + encodeURIComponent(name) + '">' + t.book + '</a></div>';
+    var ph = MF.PH[name] || [], G = MF.CFG.gia;
+    var h = MF.bar() + MF.header(name, 'cinema.html') + '<span class="film tr" aria-hidden="true"></span><span class="film bl" aria-hidden="true"></span>';
+    h += '<div class="top"><div class="ad">' + MF.tr(MF.KIND[kind]) + ' · ' + E(MF.tr(br.addr)) + ' (' + br.d + ')</div></div>';
+    // Toàn bộ ảnh mẫu của phòng (ảnh đầu to, còn lại lưới 2 cột); bấm để xem lớn
+    h += '<div class="gal' + (MF.VERT[name] ? ' v' : '') + '">' + ph.map(function (id, i) { return '<a href="#" data-lb="' + i + '"><img ' + (i < 3 ? '' : 'loading="lazy" ') + 'src="' + MF.img(id, i === 0) + '" alt="' + E(name) + ' ' + (i + 1) + '"></a>'; }).join('') + '</div>';
+    var rows = kind === 'sb' ? MF.R.goi().map(function (p) { return [p.phut + t.min, MF.money(p.gia)]; }) : [[t.small + ' 5×15 cm', MF.money(G[kind].nho)], [t.large + ' 10×15 cm', MF.money(G[kind].lon)]];
+    h += '<div class="price paper scal">' + (kind === 'sb' ? '<div class="cap">' + t.unlimited + '</div>' : '') + rows.map(function (r) { return '<span class="l">' + r[0] + '</span><span class="p">' + r[1] + '</span>'; }).join('') + '</div>';
+    h += '<div class="acts"><a class="pill line" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="pill gold" href="dat-lich.html?cn=' + br.id + '&r=' + encodeURIComponent(name) + '">' + t.book + '<span class="ic">' + MF.CLAP + '</span></a></div>';
+    if (LB >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(name) + ' · ' + (LB + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="Close">×</button></div><img src="' + MF.img(ph[LB], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="prev">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="next">›</button></div></div>';
     document.getElementById('app').innerHTML = h;
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lb],[data-lbx],[data-lbs]'); if (!b) return; e.preventDefault();
+    var n = (MF.PH[name] || []).length;
+    if (b.dataset.lb) LB = +b.dataset.lb; else if (b.dataset.lbs) LB = (LB + +b.dataset.lbs + n) % n; else LB = -1;
+    render();
+  });
   MF.page(render);
 })();
 </script>

@@ -49,9 +49,30 @@
       '<h1 class="hdr-title">' + esc(title) + '</h1>' + langToggle() + '</div></header>';
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-lang]'); if (b) setLang(b.getAttribute('data-lang')); });
+
+  // Vé khuyết góc (.vt): đặt vị trí khía theo phần tử [data-khia] bên trong (nếu có) và vẽ viền chỉ trong theo đúng hình vé
+  function ve() {
+    Array.prototype.forEach.call(document.querySelectorAll('.vt'), function (b) {
+      var w = b.offsetWidth, h = b.offsetHeight; if (!w || !h) return;
+      var cs = getComputedStyle(b), R = parseFloat(cs.getPropertyValue('--r')) || 14, K = parseFloat(cs.getPropertyValue('--k')) || 10, d = +(b.getAttribute('data-d') || 6);
+      var ky = h / 2, m = b.querySelector('[data-khia]');
+      if (m) { ky = m.offsetTop + m.offsetHeight / 2; b.style.setProperty('--ky', ky + 'px'); }
+      if (b.hasAttribute('data-khong-vien')) return;
+      var a = Math.sqrt((R + d) * (R + d) - d * d), c = Math.sqrt((K + d) * (K + d) - d * d), x0 = d, y0 = d, x1 = w - d, y1 = h - d, RR = R + d, KK = K + d;
+      var p = 'M' + a + ' ' + y0 + 'H' + (w - a) + 'A' + RR + ' ' + RR + ' 0 0 0 ' + x1 + ' ' + a + 'V' + (ky - c) + 'A' + KK + ' ' + KK + ' 0 0 0 ' + x1 + ' ' + (ky + c) + 'V' + (h - a) +
+        'A' + RR + ' ' + RR + ' 0 0 0 ' + (w - a) + ' ' + y1 + 'H' + a + 'A' + RR + ' ' + RR + ' 0 0 0 ' + x0 + ' ' + (h - a) + 'V' + (ky + c) + 'A' + KK + ' ' + KK + ' 0 0 0 ' + x0 + ' ' + (ky - c) + 'V' + a + 'A' + RR + ' ' + RR + ' 0 0 0 ' + a + ' ' + y0 + 'Z';
+      var o = b.querySelector(':scope>svg.ln'); if (!o) { b.insertAdjacentHTML('beforeend', '<svg class="ln" aria-hidden="true"><path fill="none" stroke-width="1.2"/></svg>'); o = b.querySelector(':scope>svg.ln'); }
+      o.setAttribute('viewBox', '0 0 ' + w + ' ' + h); o.firstChild.setAttribute('d', p);
+    });
+  }
+  var veH = 0; function veSau() { cancelAnimationFrame(veH); veH = requestAnimationFrame(ve); }
+  if (window.MutationObserver) new MutationObserver(function (ms) { if (ms.some(function (m) { return !(m.target.closest && m.target.closest('svg.ln')); })) veSau(); }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('resize', veSau); window.addEventListener('load', veSau);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(veSau);
+  var CLAP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z" fill="currentColor"/><path d="M3.2 9.6 2.6 6.9a1 1 0 0 1 .75-1.2l15.6-3.5a1 1 0 0 1 1.2.76l.6 2.7L3.2 9.6Z" fill="currentColor"/><path d="m6.5 4.9 2.6 3.2M11 3.9l2.6 3.2M15.5 2.9l2.6 3.2" stroke="#F1DCAA" stroke-width="1.6"/><path d="M6 13.5h12" stroke="#F1DCAA" stroke-width="1.2" opacity=".6"/></svg>';
   function page(fn) { renderFn = fn; document.documentElement.lang = L; ready(fn); }
   function toast(msg) { var t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 2600); }
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
-  window.MF = { CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang };
+  window.MF = { ve: ve, CLAP: CLAP, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang };
   fetch('../cau-hinh/mirafilm.json?v=' + (window.MF_CFG_V || '1'), { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(nap).catch(function () { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:16px">Không tải được cấu hình. Tải lại trang giúp mình nhé.</p>'); });
 })();
