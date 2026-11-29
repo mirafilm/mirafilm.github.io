@@ -8,7 +8,7 @@
 <title>Mirafilm – Demo trang chủ điện ảnh</title>
 <link rel="preload" href="font/playfair-vi.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/pinyon-vi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="demo.css?v=10">
+<link rel="stylesheet" href="demo.css?v=11">
 <style>
 @font-face{font-family:"Playfair VI";src:url(font/playfair-vi.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Playfair VI";src:url(font/playfair-italic-vi.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
@@ -66,7 +66,7 @@ body.cine{background:var(--night);color:var(--cream)}
 /* 3. Đang chiếu – tường poster */
 .wall{position:relative;padding:44px 0 36px;background:radial-gradient(90% 50% at 50% 0%,#4A0A08 0%,var(--wall) 55%,var(--night) 100%)}
 .sechead{padding:0 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.h2c{margin:0;font-size:40px;line-height:1.05;color:var(--cream)}
+.h2c{margin:0;font-size:34px;line-height:1.3;padding-top:2px;letter-spacing:.02em;text-transform:uppercase;color:var(--cream)}
 .sechead .kick{padding-bottom:6px}
 .rap{display:flex;gap:18px;padding:16px 16px 0}
 .rap button{background:none;border:0;padding:6px 0;color:rgba(233,230,215,.55);font:600 13px/18px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid transparent}
@@ -163,11 +163,11 @@ body.cine{background:var(--night);color:var(--cream)}
 </head>
 <body class="cine">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=10"></script>
+<script src="demo.js?v=11"></script>
 <script>
 (function () {
   var fTab = 'pb', fSize = '2x6', fList = [], fIdx = -1;
-  var branch = MF.q('cn') || 'q3', NB = ' ', printed = false;
+  var branch = MF.q('cn') || '', NB = ' ', printed = false;
   var T = {
     vi: { pres: 'Mirafilm giới thiệu', by: 'Sản xuất bởi', at: 'Chiếu tại', l1: 'Đi chụp', l2: 'photobooth', l3: 'không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
       book: 'Đặt lịch', queue: 'Lấy số chờ', genre: 'Thể loại', genreV: 'Photobooth<br>Self-booth', show: 'Suất chiếu', rooms: 'Phòng', roomsV: function (n) { return n + ' phòng'; },
@@ -192,7 +192,7 @@ body.cine{background:var(--night);color:var(--cream)}
     d.addEventListener('click', end); setTimeout(end, 1500);
   }
   function render() {
-    var t = T[MF.L], E = MF.esc, m = MF.money, G = MF.CFG.gia, R = MF.R, br = MF.BR.filter(function (b) { return b.id === branch; })[0];
+    var t = T[MF.L], E = MF.esc, m = MF.money, G = MF.CFG.gia, R = MF.R, br = MF.BR.filter(function (b) { return b.id === branch; })[0] || MF.BR[0]; branch = br.id;
     var n = 0; MF.BR.forEach(function (b) { n += b.rooms.length; });
     var hours = MF.CFG.gio_mo_cua, open = Math.min.apply(null, hours.map(function (g) { return g.mo; })), close = Math.max.apply(null, hours.map(function (g) { return g.dong; }));
     var hero = MF.PH['The Spotlight'][0];
