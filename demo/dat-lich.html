@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo đặt lịch</title>
-<link rel="stylesheet" href="demo.css?v=4">
+<link rel="stylesheet" href="demo.css?v=5">
 <style>
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .room{padding:0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);text-align:left}
@@ -48,7 +48,7 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=4"></script>
+<script src="demo.js?v=5"></script>
 <script>
 (function () {
   // Quy tắc theo máy chủ đặt lịch: đặt từ hôm nay đến hết Chủ nhật tuần này; mở 10:00 (T2–T6) / 9:00 (T7, CN);
@@ -61,7 +61,7 @@
       free: 'Còn trống', full: 'Đã kín', sel: 'Đang chọn', none: 'Ngày này không còn giờ trống (hôm nay cần đặt trước ít nhất 2 tiếng). Bạn chọn ngày khác nhé.',
       name: 'Tên', phone: 'Số điện thoại', agree: 'Tôi đã hiểu và đồng ý', nonref: 'TIỀN CỌC KHÔNG ĐƯỢC HOÀN LẠI', nonrefP: 'Bạn được dời lịch tối đa 3 lần (trước giờ chụp ít nhất 2 tiếng). Phần còn lại và phụ thu (nếu có) trả tại quầy.',
       pay: function (m) { return 'Giữ chỗ · cọc ' + m; }, need: 'Bạn điền tên, số điện thoại (10 số, bắt đầu bằng 0) và tick ô đồng ý ở khung đỏ nhé.',
-      booked: 'Đã đặt lịch?', lookP: 'Nhập SĐT để xem hoặc dời lịch đã đặt', look: 'Tra', notFound: 'Không thấy lịch sắp tới với SĐT này', demoFound: 'Bản demo: lịch mẫu', open: 'Xem' },
+      booked: 'Đã đặt lịch?', lookP: 'Nhập SĐT để xem hoặc dời lịch đã đặt', look: 'Tìm kiếm', notFound: 'Không thấy lịch sắp tới với SĐT này', demoFound: 'Bản demo: lịch mẫu', open: 'Xem' },
     en: { title: 'Book a session', s1: '1. Choose a branch location', s2: '2. Choose a room', s3: '3. Choose a time', s3b: ' · 10-minute slots', s3sb: ' · 5-minute blocks', s4: '4. Your details', pkg: 'Self-booth package', min: ' min',
       samples: function (r) { return r + ' samples'; }, combo: function (n) { return n + ' print set' + (n > 1 ? 's' : ''); }, today: 'Today', wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       free: 'Available', full: 'Booked', sel: 'Selected', none: 'No times left on this day (same-day bookings need at least 2 hours’ notice). Please pick another day.',
@@ -131,7 +131,7 @@
       (S.timKq === false ? '<span class="small" style="color:#A3261B">' + t.notFound + '</span>' : S.timKq ? '<a href="xac-nhan.html?s=ok" class="row small" style="text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><span>' + t.demoFound + ' · The Reverie · Q3</span><b>' + t.open + '</b></a>' : '') + '</div>';
     var dep = g.sb ? 150000 : 80000, dlab = (S.day === 0 ? t.today : t.wd[DAYS[S.day].getDay()]) + ' ' + dd(DAYS[S.day]);
     S._dlab = dlab; S._end = S.slot ? hm(si + g.dur) : '';
-    h += '<div class="sticky-foot" style="padding-top:8px;gap:8px"><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:var(--ink);font-weight:500">' + E(room[0]) + '</b>' + (g.sb ? ' | ' + S.pkg + '′' : '') + ' | ' + br.d + ' | ' + dlab + (S.slot ? ' | ' + S.slot + '–' + S._end : '') + '</div>' +
+    h += '<div class="sticky-foot"><div class="small muted" style="display:flex;flex-direction:column;line-height:20px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:var(--ink);font-weight:500">' + E(room[0]) + '</b>' + (g.sb ? ' | ' + S.pkg + '′' : '') + ' | ' + br.d + '</span><span>' + dlab + (S.slot ? ' | ' + S.slot + '–' + S._end : '') + '</span></div>' +
       '<button type="button" class="btn btn-primary" id="go"' + (S.slot ? '' : ' disabled') + '>' + t.pay(MF.money(dep)) + '</button></div>';
     if (S.lb >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F7F5EE"><span>' + E(room[0]) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="Close" style="font-size:24px">×</button></div>' +
       '<img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="prev">' + icL + '</button><button type="button" class="lbtn" data-lbs="1" aria-label="next">' + icR + '</button></div></div>';
