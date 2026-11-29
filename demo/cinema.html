@@ -45,11 +45,12 @@ body.cine{background:var(--night);color:var(--cream)}
 .hbody{position:relative;z-index:2;margin-top:-58px;padding:0 16px 18px;display:flex;flex-direction:column;gap:14px;text-align:center}
 .h1c{margin:0;color:var(--cream);display:flex;flex-direction:column;align-items:center;position:relative}
 .h1c .a{display:block;font-family:"Playfair VI",Georgia,serif;font-weight:600;font-size:clamp(40px,11.6vw,56px);line-height:1;letter-spacing:.05em;padding-left:.05em;background:linear-gradient(180deg,rgba(241,236,222,1) 0%,rgba(241,236,222,.78) 45%,rgba(241,236,222,.22) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
-.h1c .cin{position:relative;display:flex;align-items:flex-start;justify-content:space-between;width:100%;margin-top:-2px}
+.h1c .cin{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:0;width:100%;margin-top:-2px}
 .h1c .b{display:block;font-family:"Pinyon VI",cursive;font-weight:400;font-size:clamp(72px,19.5vw,100px);line-height:1;margin-left:0;filter:drop-shadow(0 3px 10px rgba(0,0,0,.65))}
-.h1c .m{flex:0 0 auto;margin:12px 0 0 -10px;font-family:"Playfair VI",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(16px,4.5vw,21px);line-height:1;color:var(--gold);border:1.5px solid rgba(212,169,94,.8);border-radius:999px;padding:5px 11px 8px;transform:rotate(-4deg);white-space:nowrap}
+.h1c .m{flex:0 0 auto;margin:12px 0 0 -2px;font-family:"Playfair VI",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(16px,4.5vw,21px);line-height:1;color:var(--gold);border:1.5px solid rgba(212,169,94,.8);border-radius:999px;padding:5px 11px 8px;transform:rotate(-4deg);white-space:nowrap}
 .lead2{margin:0 auto;font-size:15px;line-height:22px;color:rgba(233,230,215,.86);max-width:32ch;text-wrap:pretty}
 .cta2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cine .btn{white-space:nowrap;padding-left:10px;padding-right:10px}
 .bgold{background:var(--gold);color:#2A0404;font-weight:700}
 .bline{background:rgba(20,2,2,.35);border:1px solid rgba(233,230,215,.45);color:var(--cream)}
 .credrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid rgba(233,230,215,.16)}
@@ -110,7 +111,7 @@ body.cine{background:var(--night);color:var(--cream)}
 .fsmall{font-size:12.5px;color:rgba(233,230,215,.6)}
 .fcopy{font-size:11.5px;color:rgba(233,230,215,.4)}
 /* Thanh đặt lịch dính dưới */
-.dock{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:100%;max-width:480px;z-index:40;padding:10px 16px max(10px,calc(env(safe-area-inset-bottom) - 14px));background:linear-gradient(to top,rgba(10,1,1,.96) 60%,rgba(10,1,1,0));display:grid;grid-template-columns:1.4fr 1fr;gap:8px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.dock{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:100%;max-width:480px;z-index:40;padding:10px 16px max(10px,calc(env(safe-area-inset-bottom) - 14px));background:linear-gradient(to top,rgba(10,1,1,.96) 60%,rgba(10,1,1,0));display:grid;grid-template-columns:1fr 1fr;gap:8px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .dock.on{transform:translate(-50%,0)}
 .lang.cl{border-color:rgba(233,230,215,.35)}
 @media (prefers-reduced-motion:reduce){.shot img{animation:none;transform:none}.paper{transform:none}.intro{display:none}}
@@ -158,7 +159,7 @@ body.cine{background:var(--night);color:var(--cream)}
       '<div class="cta2"><a class="btn bgold" href="dat-lich.html">' + t.book + '</a><a class="btn bline" href="lay-so.html">' + t.queue + '</a></div>' +
       '<div class="credrow"><div class="cr">' + t.genre + '<b>' + t.genreV + '</b></div><div class="cr">' + t.show + '<b>' + R.hm(open) + ' – ' + R.hm(close) + '</b></div><div class="cr">' + t.rooms + '<b>' + t.roomsV(n) + '</b></div></div>' +
       '<a class="scrollcue" href="#dang-chieu" aria-label="' + t.now + '">' + arrow + '</a></div></section>';
-    h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2><span class="kick">(Now showing)</span></div>' +
+    h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2></div>' +
       '<div class="rap" role="tablist">' + MF.BR.map(function (b) { return '<button type="button" role="tab" aria-selected="' + (b.id === branch) + '" class="' + (b.id === branch ? 'on' : '') + '" data-br="' + b.id + '">' + t.dist + b.so + '</button>'; }).join('') + '</div>' +
       '<div class="frames2" id="fr">' + br.rooms.map(function (r, i) {
         return '<a class="pf" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><div class="fr2"><img loading="lazy" decoding="async" src="' + MF.img(MF.PH[r[0]][0], true) + '" alt="' + E(r[0]) + '"><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span></div>' +
@@ -166,7 +167,7 @@ body.cine{background:var(--night);color:var(--cream)}
       }).join('') + '</div></section>';
     var li = function (a, b) { return '<div class="pl"><span>' + a + '</span><i></i><b>' + b + '</b></div>'; };
     var rooms = function (k) { var a = []; MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { if (r[1] === k) a.push(r[0] + ' (' + b.d + ')'); }); }); return '<div class="pr" translate="no">' + E(a.join(' · ')) + '</div>'; };
-    h += '<section class="booth" id="bang-gia"><div class="sechead" style="padding:0"><h2 class="h2c disp">' + t.price + '</h2><span class="kick">(Admit one)</span></div><div class="slot" aria-hidden="true"></div><div class="paperwrap"><div class="paper' + (printed ? ' out' : '') + '" id="paper">' +
+    h += '<section class="booth" id="bang-gia"><div class="sechead" style="padding:0"><h2 class="h2c disp">' + t.price + '</h2></div><div class="slot" aria-hidden="true"></div><div class="paperwrap"><div class="paper' + (printed ? ' out' : '') + '" id="paper">' +
       '<div class="sub">' + t.ticket + '</div><h3>Photobooth</h3><div class="pr">' + t.perS + '</div>' + li(t.small, m(G.pb.nho)) + li(t.large, m(G.pb.lon)) + '<hr>' +
       '<h3>Overhead</h3><div class="pr">' + t.oh + '</div>' + li(t.small, m(G.oh.nho)) + li(t.large, m(G.oh.lon)) + rooms('oh') + '<hr>' +
       '<div class="sub">' + t.extra + '</div>' + li(t.exS, '+' + m(G.in_them_pb.nho_2_tam)) + li(t.exL, '+' + m(G.in_them_pb.lon_1_tam)) + '<hr>' +
