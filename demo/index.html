@@ -6,24 +6,24 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Bản demo giao diện mới</title>
-<link rel="stylesheet" href="demo.css?v=7">
+<link rel="stylesheet" href="demo.css?v=8">
 <style>
 .it{display:flex;gap:12px;align-items:center;padding:14px 16px;text-decoration:none;border-top:1px solid var(--line)}
 .it:first-child{border-top:0}
 .it b{display:inline-flex;width:28px;height:28px;border-radius:8px;background:var(--velvet);color:var(--marquee);align-items:center;justify-content:center;font-size:14px;font-weight:500;flex:0 0 auto}
 </style>
 </head>
-<body>
+<body class="v2">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=7"></script>
+<script src="demo.js?v=8"></script>
 <script>
 (function () {
   var T = {
     vi: { title: 'Bản demo giao diện mới', lead: 'Toàn bộ là dữ liệu mẫu: không đặt lịch, không bốc số, không gửi in thật. Bấm qua lại như khách thật, mở trên điện thoại để xem đúng nhất.', reset: 'Làm lại từ đầu phần chọn ảnh',
-      items: [['trang-chu.html', 'Trang chủ', 'Logo thu gọn khi cuộn, phòng theo chi nhánh, giá, chỉ đường'], ['trang-chu-moi.html', 'Trang chủ – phối màu mới (60/30/10)', 'Nền nhung đỏ, bảng giá kem kiểu vé, nút vàng đèn rạp, dải phim ảnh mẫu'], ['dat-lich.html', 'Đặt lịch', 'Hôm nay → Chủ nhật, chọn giờ rồi chọn phút, tra lịch bằng SĐT'], ['xac-nhan.html', 'Chuyển khoản cọc và xác nhận', 'Mã QR, nội dung chuyển khoản, rồi vé đã xác nhận'], ['lay-so.html', 'Lấy số thứ tự', 'Nhập mã quầy 4 số, chọn phòng, tên, SĐT'], ['ve-cho.html', 'Vé chờ', 'Sau khi lấy số'], ['phong.html?r=The%20Reverie', 'Chi tiết phòng', 'Mở từ poster ở trang chủ'],
+      items: [['trang-chu.html', 'Trang chủ', 'Logo thu gọn khi cuộn, phòng theo chi nhánh, giá, chỉ đường'], ['dat-lich.html', 'Đặt lịch', 'Hôm nay → Chủ nhật, chọn giờ rồi chọn phút, tra lịch bằng SĐT'], ['xac-nhan.html', 'Chuyển khoản cọc và xác nhận', 'Mã QR, nội dung chuyển khoản, rồi vé đã xác nhận'], ['lay-so.html', 'Lấy số thứ tự', 'Nhập mã quầy 4 số, chọn phòng, tên, SĐT'], ['ve-cho.html', 'Vé chờ', 'Sau khi lấy số'], ['phong.html?r=The%20Reverie', 'Chi tiết phòng', 'Mở từ poster ở trang chủ'],
         ['chon-anh.html', 'Chọn ảnh ghép khung', 'Khung cố định khi cuộn, tải ảnh đã chỉnh lên, chỉnh vị trí'], ['kiem-tra.html', 'Kiểm tra trước khi in', 'Chạm ô để chỉnh vị trí'], ['da-gui.html?s=cho', 'Sau khi gửi in', 'Vé "đã nhận", rồi ảnh ghép hiện ra']] },
     en: { title: 'New design – demo', lead: 'Everything here is sample data: nothing is booked, queued or printed. Click through like a customer; best viewed on a phone.', reset: 'Reset the photo selection',
-      items: [['trang-chu.html', 'Home', 'Logo shrinks on scroll, rooms by branch, prices, directions'], ['trang-chu-moi.html', 'Home – new colour balance (60/30/10)', 'Velvet background, cream ticket price board, marquee-gold CTA, film strip'], ['dat-lich.html', 'Book a session', 'Branch, room, day, 10-minute slot'], ['xac-nhan.html', 'Deposit and confirmation', 'QR code, transfer reference, then the confirmed ticket'], ['lay-so.html', 'Get a queue number', 'Counter code, room, name, phone'], ['ve-cho.html', 'Queue ticket', 'After joining the queue'], ['phong.html?r=The%20Reverie', 'Room details', 'Opened from a poster on Home'],
+      items: [['trang-chu.html', 'Home', 'Logo shrinks on scroll, rooms by branch, prices, directions'], ['dat-lich.html', 'Book a session', 'Branch, room, day, 10-minute slot'], ['xac-nhan.html', 'Deposit and confirmation', 'QR code, transfer reference, then the confirmed ticket'], ['lay-so.html', 'Get a queue number', 'Counter code, room, name, phone'], ['ve-cho.html', 'Queue ticket', 'After joining the queue'], ['phong.html?r=The%20Reverie', 'Room details', 'Opened from a poster on Home'],
         ['chon-anh.html', 'Choose photos & frame', 'Sticky frame, upload edited photos, adjust position'], ['kiem-tra.html', 'Check before printing', 'Tap a slot to adjust'], ['da-gui.html?s=cho', 'After sending', '"Received" ticket, then the framed photo']] }
   };
   function render() {

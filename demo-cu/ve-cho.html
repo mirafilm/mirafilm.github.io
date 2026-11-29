@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#520A0A">
+<title>Mirafilm – Demo vé chờ</title>
+<link rel="stylesheet" href="demo.css?v=7">
+<style>
+body{background:var(--velvet)}
+.wrap{background:var(--velvet);color:#F7F5EE}
+.holes span{background:var(--velvet-deep)}
+.tk{margin:0 16px;background:#F7F5EE;color:#1F1512;border-radius:20px;display:flex;flex-direction:column}
+.lab{font-size:13px;color:#5E524C}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="demo.js?v=7"></script>
+<script>
+(function () {
+  var Q = null; try { Q = JSON.parse(sessionStorage.getItem('mf_demo_q') || 'null'); } catch (e) {}
+  if (!Q) Q = { br: 'q3', room: 'The Reverie', ten: 'Minh Thư', sdt: '0901233456', at: Date.now() };
+  var AHEAD = 3, NOW = 4, MY = 7;
+  var T = {
+    vi: { now: function (n) { return 'Đang gọi số ' + n; }, yours: 'Số của bạn', ahead: function (n) { return n ? 'Còn ' + n + ' người trước bạn' : 'Bạn là người tiếp theo!'; }, eta: function (h) { return 'Dự kiến tới lượt khoảng <b>' + h + '</b>'; },
+      note: 'Giữ trang này mở, trang tự cập nhật. Nếu lỡ đóng, mở lại trang và tra bằng số điện thoại.', name: 'Tên', phone: 'Số điện thoại', at: 'Lấy số lúc', more: '+ Lấy số phòng khác', see: 'Xem các phòng khác' },
+    en: { now: function (n) { return 'Now serving ' + n; }, yours: 'Your number', ahead: function (n) { return n ? n + (n === 1 ? ' person' : ' people') + ' ahead of you' : 'You’re next!'; }, eta: function (h) { return 'Estimated turn around <b>' + h + '</b>'; },
+      note: 'Keep this page open – it updates by itself. If you close it, reopen the page and look up your number by phone.', name: 'Name', phone: 'Phone', at: 'Joined at', more: '+ Get a number for another room', see: 'See other rooms' }
+  };
+  function hm(d) { return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function render() {
+    var t = T[MF.L], E = MF.esc, br = MF.BR.filter(function (b) { return b.id === Q.br; })[0];
+    var h = MF.bar() + '<div class="holes" aria-hidden="true">' + new Array(12).join('<span></span>') + '</div>' +
+      '<div class="row" style="padding:12px 16px 20px;color:var(--cream)">' + MF.LOGO + '<div style="display:flex;align-items:center;gap:12px"><span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--marquee)"><span style="width:6px;height:6px;border-radius:999px;background:var(--marquee)"></span>' + t.now(('0' + NOW).slice(-2)) + '</span>' + MF.langToggle() + '</div></div>';
+    h += '<div class="tk"><div style="padding:24px 24px 20px;display:flex;flex-direction:column;gap:4px"><span class="small" style="color:#5E524C">' + E(MF.tr(br.addr)) + ', ' + E(MF.tr(br.ward)).replace(/, (TP HCM|HCMC)$/, '') + '</span><span style="font-size:28px;line-height:36px;font-weight:600;color:var(--velvet)">' + E(Q.room) + '</span></div>' +
+      '<div style="margin:0 24px;background:var(--velvet);border-radius:12px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div class="small" style="color:#E9E6D7">' + t.yours + '</div><div style="font-size:88px;line-height:88px;font-weight:500;letter-spacing:-.04em;color:var(--marquee)">' + ('0' + MY).slice(-2) + '</div></div>' +
+      '<div style="text-align:right;color:#F7F5EE"><div style="font-size:18px;line-height:24px;font-weight:500">' + t.ahead(AHEAD) + '</div><div class="small" style="color:#E9E6D7;margin-top:4px">' + t.eta(hm(new Date(Date.now() + AHEAD * 10 * 60000))) + '</div></div></div>' +
+      '<p class="small" style="margin:0;padding:16px 24px 20px;color:#5E524C">' + t.note + '</p>' +
+      '<div class="ticket-notch" aria-hidden="true"><i></i><i></i><hr></div>' +
+      '<div style="padding:16px 24px 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><div><div class="lab">' + t.name + '</div><div style="font-weight:500">' + E(Q.ten) + '</div></div><div><div class="lab">' + t.phone + '</div><div style="font-weight:500">•••• ' + E(Q.sdt.slice(-4)) + '</div></div><div><div class="lab">' + t.at + '</div><div style="font-weight:500">' + hm(new Date(Q.at)) + '</div></div></div></div>';
+    h += '<div style="margin-top:auto;padding:24px 16px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px"><a class="btn" style="background:#E9E6D7;color:var(--velvet)" href="lay-so.html?cn=' + Q.br + '">' + t.more + '</a>' +
+      '<a class="btn" style="background:transparent;border:1px solid rgba(233,230,215,.4);color:#E9E6D7" href="trang-chu.html">' + t.see + '</a></div>';
+    document.getElementById('app').innerHTML = h;
+  }
+  MF.page(render);
+})();
+</script>
+</body>
+</html>

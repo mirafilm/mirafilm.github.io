@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo xác nhận đặt lịch</title>
-<link rel="stylesheet" href="demo.css?v=7">
+<link rel="stylesheet" href="demo.css?v=8">
 <style>
 .dl{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:10px;font-size:15px}
 .dl span:nth-child(odd){color:var(--muted)}
@@ -16,9 +16,9 @@
 code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
 </style>
 </head>
-<body>
+<body class="v2">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=7"></script>
+<script src="demo.js?v=8"></script>
 <script src="../chon-anh/qrcode.min.js"></script>
 <script>
 (function () {
@@ -65,10 +65,10 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
         '<div class="xs" style="padding:10px 12px;border-radius:8px;background:#F6E7C5;color:#5A4210">' + t.demoNote + '</div>' +
         '<button type="button" class="btn btn-primary" id="sim">' + t.sim + '</button><button type="button" class="btn btn-outline" id="cancel">' + t.cancelHold + '</button>';
     } else {
-      h += '<div style="background:var(--velvet);color:#F7F5EE;border-radius:20px;--notch:var(--bg);--line:rgba(233,230,215,.35)"><div style="padding:20px 20px 16px;display:flex;flex-direction:column;gap:4px"><span class="small" style="color:var(--marquee)">' + t.gotIt + '</span><span style="font-size:24px;line-height:30px;font-weight:600">' + t.confirmed + '</span><span class="small" style="color:#E9E6D7">' + t.tell(B.code) + '</span></div>' +
+      h += '<div style="background:#F7F5EE;color:#1F1512;border-radius:20px;--notch:var(--bg);--line:#D6D1C0"><div style="padding:20px 20px 16px;display:flex;flex-direction:column;gap:4px"><span class="small" style="color:#8A5A12;font-weight:500">' + t.gotIt + '</span><span style="font-size:24px;line-height:30px;font-weight:600;color:var(--velvet)">' + t.confirmed + '</span><span class="small" style="color:#5E524C">' + t.tell(B.code) + '</span></div>' +
         '<div class="ticket-notch" aria-hidden="true"><i></i><i></i><hr></div>' +
-        '<div style="padding:12px 20px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div><div class="xs" style="color:#E9E6D7">' + E(MF.tr(br.addr)) + ' (' + br.d + ')</div><div style="font-size:22px;line-height:28px;font-weight:500">' + E(B.room) + '</div><div class="small" style="color:#E9E6D7">' + when + '</div></div>' +
-        '<code style="font-size:28px;line-height:32px;color:var(--marquee)">' + B.code + '</code></div></div>' +
+        '<div style="padding:12px 20px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div><div class="xs" style="color:#5E524C">' + E(MF.tr(br.addr)) + ' (' + br.d + ')</div><div style="font-size:22px;line-height:28px;font-weight:500">' + E(B.room) + '</div><div class="small" style="color:#5E524C">' + when + '</div></div>' +
+        '<code style="font-size:28px;line-height:32px;color:var(--velvet)">' + B.code + '</code></div></div>' +
         '<div class="card" style="padding:16px 20px"><div class="dl"><span>' + t.guest + '</span><span>' + E(B.ten) + ' | •••' + E(B.sdt.slice(-4)) + '</span>' + (B.kind === 'sb' ? '<span>' + t.pkg + '</span><span>' + B.pkg + t.min + '</span><span>' + t.price + '</span><span>' + MF.money({ 5: 150000, 10: 250000, 15: 350000 }[B.pkg]) + '</span>' : '') +
         '<span>' + t.dep + '</span><span>' + MF.money(B.dep) + '</span><span>' + t.counter + '</span><span>' + t.rest + '</span></div><div class="xs muted" style="margin-top:10px">' + t.nonref + '</div></div>' +
         '<div style="display:flex;gap:8px"><a class="btn btn-outline" style="flex:0 0 auto;font-size:14px" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><button type="button" class="btn btn-outline" style="flex:1;font-size:14px;padding:0 8px" id="move">' + t.move(3) + '</button></div>' +

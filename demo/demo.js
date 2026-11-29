@@ -19,8 +19,9 @@
   function img(id, big) { return '../anh/' + id + (big ? '' : '_s') + '.jpg'; }
   function money(n) { return L === 'vi' ? n.toLocaleString('vi-VN') + 'đ' : n.toLocaleString('en-US') + 'đ'; }
   function bar() {
-    return '<div class="demo-bar">' + (L === 'vi' ? 'BẢN DEMO – dữ liệu mẫu, không gửi gì thật · ' : 'DEMO – sample data, nothing is sent · ') +
-      '<a href="./">' + (L === 'vi' ? 'Mục lục' : 'Index') + '</a></div>';
+    var old = /\/demo-cu\//.test(location.pathname), other = location.pathname.replace(old ? '/demo-cu/' : '/demo/', old ? '/demo/' : '/demo-cu/') + location.search;
+    return '<div class="demo-bar">' + (old ? (L === 'vi' ? 'BẢN CŨ để so sánh · ' : 'OLD VERSION · ') : (L === 'vi' ? 'BẢN DEMO – dữ liệu mẫu · ' : 'DEMO – sample data · ')) +
+      '<a href="./">' + (L === 'vi' ? 'Mục lục' : 'Index') + '</a> · <a href="' + other + '">' + (old ? (L === 'vi' ? 'Xem bản mới' : 'See new') : (L === 'vi' ? 'Xem bản cũ' : 'See old')) + '</a></div>';
   }
   function langToggle() {
     return '<div class="lang"><button type="button" data-lang="vi" class="' + (L === 'vi' ? 'on' : '') + '">VI</button><button type="button" data-lang="en" class="' + (L === 'en' ? 'on' : '') + '">EN</button></div>';

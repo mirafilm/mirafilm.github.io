@@ -30,7 +30,7 @@ img{display:block}
 .small{font-size:14px;line-height:20px}
 .xs{font-size:13px;line-height:18px}
 .btn{height:48px;border-radius:10px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;text-decoration:none;padding:0 16px}
-.btn-primary{background:var(--primary);color:var(--on-velvet)}
+.btn-primary{background:var(--primary);color:var(--on-primary,var(--on-velvet))}
 .btn-outline{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn-ghost-velvet{background:transparent;border:1px solid var(--primary);color:var(--primary)}
 .btn[disabled]{background:var(--sunk);color:var(--muted);cursor:default}
@@ -60,3 +60,18 @@ a,button,input,label{touch-action:manipulation;-webkit-tap-highlight-color:trans
 .btn{transition:transform .12s ease-out,background-color .15s,opacity .15s}
 .btn:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
+
+/* Phối màu 60/30/10: nền nhung đỏ (60) · kem (30) · vàng đèn rạp (10) */
+body.v2{--bg:#520A0A;--card:#5F1411;--sunk:#3F0707;--ink:#F1EDE2;--muted:rgba(233,230,215,.7);--line:rgba(233,230,215,.2);--primary:#E8B04A;--on-primary:#2A0404;background:#520A0A;color-scheme:dark}
+body.v2 .hdr{border-bottom:1px solid rgba(233,230,215,.14)}
+body.v2 .btn-primary{font-weight:600}
+body.v2 .btn-ghost-velvet{border-color:rgba(233,230,215,.5);color:var(--cream)}
+body.v2 .btn[disabled]{background:#3F0707;color:rgba(233,230,215,.45)}
+body.v2 .choice b{color:#F7F5EE}
+body.v2 .choice.on{background:var(--marquee);border-color:var(--marquee);color:#2A0404}
+body.v2 .choice.on b{color:#2A0404}
+body.v2 .toggle button.on{background:var(--cream);color:var(--velvet)}
+body.v2 .chip{background:#3F0707}
+body.v2 input{color-scheme:dark}
+body.v2 ::placeholder{color:rgba(233,230,215,.45)}
+.dark{--primary:#E8B04A;--on-primary:#2A0404}

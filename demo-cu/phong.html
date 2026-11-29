@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#520A0A">
+<title>Mirafilm – Demo chi tiết phòng</title>
+<link rel="stylesheet" href="demo.css?v=7">
+<style>
+.gal{display:flex;flex-direction:column;gap:6px}
+.gal img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--sunk)}
+.gal.v img{aspect-ratio:2/3;object-position:50% 50%}
+.gal .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="demo.js?v=7"></script>
+<script>
+(function () {
+  var name = MF.q('r') || 'The Reverie';
+  var T = { vi: { small: '2 tấm nhỏ', large: '2 tấm lớn', book: 'Đặt phòng này', dir: 'Chỉ đường', min: ' phút', unlimited: 'Chụp không giới hạn' },
+            en: { small: '2 small strips', large: '2 large strips', book: 'Book this room', dir: 'Directions', min: ' min', unlimited: 'Unlimited shots' } };
+  var PR = { pb: [80000, 110000], oh: [90000, 120000] };
+  function render() {
+    var t = T[MF.L], E = MF.esc, br, kind;
+    MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { if (r[0] === name) { br = b; kind = r[1]; } }); });
+    if (!br) { br = MF.BR[1]; kind = 'pb'; name = 'The Reverie'; }
+    var ph = MF.PH[name] || [];
+    var h = MF.bar() + MF.header(name, 'trang-chu.html');
+    h += '<div style="padding:16px;display:flex;flex-direction:column;gap:16px"><div class="small muted">' + MF.tr(MF.KIND[kind]) + ' · ' + MF.tr(br.addr) + ' (' + br.d + ')</div><div class="gal' + (MF.VERT[name] ? ' v' : '') + '">' +
+      (ph[0] ? '<img src="' + MF.img(ph[0], true) + '" alt="' + E(name) + ' 1" style="border-radius:12px">' : '') +
+      '<div class="two">' + ph.slice(1, 5).map(function (id, i) { return '<img loading="lazy" src="' + MF.img(id) + '" alt="' + E(name) + ' ' + (i + 2) + '">'; }).join('') + '</div></div>';
+    if (kind === 'sb') h += '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><span class="small muted">' + t.unlimited + '</span>' + [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return '<div class="row"><span>' + p[0] + t.min + '</span><span style="font-weight:500">' + MF.money(p[1]) + '</span></div>'; }).join('') + '</div>';
+    else h += '<div style="background:' + (kind === 'oh' ? 'var(--velvet);color:#F7F5EE' : '#E9E6D7;color:#1F1512') + ';border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px"><div class="row"><span>' + t.small + ' <span style="opacity:.7">5×15 cm</span></span><span style="font-size:18px;font-weight:500">' + MF.money(PR[kind][0]) + '</span></div><div class="row"><span>' + t.large + ' <span style="opacity:.7">10×15 cm</span></span><span style="font-size:18px;font-weight:500">' + MF.money(PR[kind][1]) + '</span></div></div>';
+    h += '</div><div class="sticky-foot" style="flex-direction:row"><a class="btn btn-outline" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="btn btn-primary" style="flex:1" href="dat-lich.html?cn=' + br.id + '&r=' + encodeURIComponent(name) + '">' + t.book + '</a></div>';
+    document.getElementById('app').innerHTML = h;
+  }
+  MF.page(render);
+})();
+</script>
+</body>
+</html>

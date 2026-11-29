@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo đặt lịch</title>
-<link rel="stylesheet" href="demo.css?v=7">
+<link rel="stylesheet" href="demo.css?v=8">
 <style>
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .room{padding:0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);text-align:left}
@@ -44,11 +44,18 @@
 .lb{position:fixed;inset:0;z-index:70;background:rgba(10,8,8,.95);display:flex;flex-direction:column}
 .lb img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;margin:auto}
 .lbtn{width:40px;height:40px;border-radius:999px;border:0;background:rgba(247,245,238,.15);color:#F7F5EE;display:flex;align-items:center;justify-content:center}
+body.v2 .room.on{border-color:var(--marquee);background:#3F0707;color:#F7F5EE}
+body.v2 .room.on .k{color:var(--marquee)}
+body.v2 .slot.on{background:var(--marquee);border-color:var(--marquee);color:#2A0404}
+body.v2 .slot.in{background:rgba(232,176,74,.32);border-color:rgba(232,176,74,.32);color:#F7F5EE}
+body.v2 .slot.no{color:rgba(233,230,215,.32)}
+body.v2 .day.on small{color:var(--velvet)}
+body.v2 .legend .sel{background:var(--marquee) !important}
 </style>
 </head>
-<body>
+<body class="v2">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=7"></script>
+<script src="demo.js?v=8"></script>
 <script>
 (function () {
   // Quy tắc theo máy chủ đặt lịch: đặt từ hôm nay đến hết Chủ nhật tuần này; mở 10:00 (T2–T6) / 9:00 (T7, CN);
@@ -118,7 +125,7 @@
         var on = x.m === si, inR = g.sb && x.m > si && x.m < si + g.dur, no = !x.busy && !x.ok;
         return '<button type="button" class="slot' + (x.busy ? ' full' : on ? ' on' : inR ? ' in' : no ? ' no' : '') + '"' + (x.busy || (no && !inR) ? ' disabled' : ' data-slot="' + x.t + '"') + '>' + x.t + '</button>';
       }).join('') + '</div>' +
-        '<div class="legend"><span><i style="border:1px solid var(--line);background:var(--card)"></i>' + t.free + '</span><span><i style="background:var(--sunk)"></i>' + t.full + '</span><span><i style="background:var(--velvet)"></i>' + t.sel + '</span></div>';
+        '<div class="legend"><span><i style="border:1px solid var(--line);background:var(--card)"></i>' + t.free + '</span><span><i style="background:var(--sunk)"></i>' + t.full + '</span><span><i class="sel" style="background:var(--velvet)"></i>' + t.sel + '</span></div>';
     }
     h += '</div>';
     h += '<div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s4 + '</h2>' +

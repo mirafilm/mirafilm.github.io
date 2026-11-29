@@ -1,87 +1,136 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" style="color-scheme:dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
-<title>Mirafilm – Demo trang chủ</title>
-<link rel="stylesheet" href="demo.css?v=7">
+<title>Mirafilm – Demo trang chủ (bản phối màu mới)</title>
+<link rel="stylesheet" href="demo.css?v=8">
 <style>
-.top{position:sticky;top:-24px;z-index:30;background:var(--velvet);color:var(--cream);--p:0}
+/* 60% nhung đỏ (nền) · 30% kem (chữ, bảng giá, vé) · 10% vàng đèn rạp (nút chính, tab đang chọn, số suất) */
+body,.wrap{background:var(--velvet)}
+.v2{--bg:#520A0A;--ink:#E9E6D7;--muted:rgba(233,230,215,.68);--line:rgba(233,230,215,.16);color:var(--cream)}
+.top{position:sticky;top:-24px;z-index:30;background:var(--velvet);color:var(--cream);--p:0;box-shadow:0 1px 0 rgba(233,230,215,calc(.08 * var(--p)))}
 .tb{position:relative;height:72px}
+.top{border-bottom:1px solid rgba(233,230,215,calc(.14 * var(--p)))}
 .lg-full{position:absolute;left:50%;top:12px;height:48px;width:auto;transform-origin:50% 100%;transform:translateX(-50%) scale(calc(1 - .25 * var(--p)));opacity:calc(1 - 1.6 * var(--p))}
 .lg-mini{position:absolute;left:16px;top:30px;opacity:var(--p);transform:translateY(calc(6px - 6px * var(--p)))}
 .lg-mini .mf{display:block}
 .tb .lang{position:absolute;right:16px;top:21px;transform:translateY(calc(12px * var(--p)))}
-.poster{flex:0 0 260px;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:#F7F5EE;background:#1F1512}
-.poster.oh{background:var(--velvet)}
-.poster img{width:260px;height:196px;object-fit:cover;object-position:50% 25%;background:#2A2421}
-.posters{display:flex;gap:16px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
-.posters::-webkit-scrollbar{display:none}
-.poster{scroll-snap-align:start}
-.price{border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px}
-.price .row span:first-child{font-size:15px}
-.price .amt{font-size:20px;font-weight:500}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tiles div{border:1px solid #3A322E;border-radius:10px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.holes span{background:var(--velvet-deep)}
+.hero{padding:28px 16px 0;display:flex;flex-direction:column;gap:16px}
+.tag{font-size:13px;line-height:18px;font-weight:500;color:var(--marquee)}
+.h1{margin:0;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-.03em;color:#F7F5EE;text-wrap:balance}
+.lead{margin:0;color:rgba(233,230,215,.78);text-wrap:pretty}
+.cta{display:flex;gap:8px}
+.btn-gold{background:var(--marquee);color:#2A0404;font-weight:600}
+.btn-cream-line{background:transparent;border:1px solid rgba(233,230,215,.5);color:var(--cream)}
+/* dải phim: ảnh mẫu thật trong khung phim có lỗ */
+.strip{margin:28px 0 0;background:#1A0303;padding:0}
+.strip{padding:2px 0}
+.strip .holes{height:20px;padding:0 10px}.strip .holes span{width:14px;height:10px;border-radius:2.5px;background:#E9E6D7;opacity:.9}
+.edge{display:flex;justify-content:space-between;padding:0 12px 6px;font:500 10px/12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:#D9822B;opacity:.85}
+.frames{display:flex;gap:6px;overflow-x:auto;padding:0 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.frames::-webkit-scrollbar{display:none}
+.fr{position:relative;flex:0 0 auto;scroll-snap-align:start;text-decoration:none;color:inherit}
+.fr img{height:168px;width:auto;border-radius:2px;background:#2A0A08}
+.fr::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.fr{display:flex;flex-direction:column;gap:6px;padding-bottom:2px}
+.fr::after{bottom:22px}
+.fr span{padding-left:2px;font-size:11px;line-height:14px;font-weight:500;color:var(--marquee);letter-spacing:.02em}
+.sec2{padding:0 16px;margin:40px 0 0;display:flex;flex-direction:column;gap:16px}
+.h2v{margin:0;font-size:24px;line-height:30px;font-weight:600;color:#F7F5EE;letter-spacing:-.01em}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid rgba(233,230,215,.22);border-radius:12px;padding:4px;gap:4px}
+.tabs button{min-height:48px;border:0;border-radius:9px;background:transparent;color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px}
+.tabs b{font-size:16px;line-height:20px;font-weight:600}.tabs span{font-size:12px;line-height:16px;opacity:.72;white-space:nowrap}
+.tabs button.on{background:var(--marquee);color:#2A0404}.tabs button.on span{opacity:.85}
+.posters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.poster{position:relative;border-radius:12px;overflow:hidden;text-decoration:none;color:#F7F5EE;background:#1A0303;display:block}
+.poster img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%}
+.poster .cap{position:absolute;left:0;right:0;bottom:0;padding:32px 12px 12px;background:linear-gradient(to top,rgba(20,2,2,.92),rgba(20,2,2,0))}
+.poster .no{position:absolute;top:10px;left:12px;font-size:12px;line-height:16px;font-weight:600;color:var(--marquee)}
+.poster b{display:block;font-size:16px;line-height:20px;font-weight:600}
+.poster small{font-size:12px;line-height:16px;color:rgba(233,230,215,.75)}
+/* bảng giá kem như vé xem phim */
+.board{background:var(--cream);color:#1F1512;border-radius:16px;overflow:hidden}
+.board .bd{padding:20px;display:flex;flex-direction:column;gap:10px}
+.board h3{margin:0;font-size:17px;line-height:22px;font-weight:600;color:var(--velvet);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.board h3 small{font-size:12px;font-weight:400;color:#5E524C}
+.li{display:flex;align-items:baseline;gap:8px;font-size:15px;line-height:22px}
+.li i{flex:1;border-bottom:1.5px dotted rgba(31,21,18,.35);transform:translateY(-4px)}
+.li b{font-weight:600}
+.board.dk .li i{border-color:rgba(233,230,215,.3)}
+.rooms{font-size:13px;line-height:18px;color:#5E524C}
+.cut{position:relative;height:20px}
+.cut::before,.cut::after{content:"";position:absolute;top:0;width:20px;height:20px;border-radius:999px;background:var(--velvet)}
+.cut::before{left:-10px}.cut::after{right:-10px}
+.cut hr{position:absolute;left:16px;right:16px;top:9px;margin:0;border:0;border-top:1.5px dashed rgba(31,21,18,.25)}
+.loc{border-top:1px solid rgba(233,230,215,.16);padding:16px 0;display:flex;flex-direction:column;gap:12px}
+.loc:last-child{border-bottom:1px solid rgba(233,230,215,.16)}
+.loc .q{font-size:14px;line-height:24px;font-weight:600;color:var(--marquee);white-space:nowrap}
+.btn-sm{height:44px;font-size:14px;flex:1}
+.btn-cream{background:var(--cream);color:var(--velvet)}
+.hrs{display:flex;flex-direction:column;gap:8px;font-size:15px}
 </style>
 </head>
-<body>
-<div class="wrap" id="app"></div>
-<script src="demo.js?v=7"></script>
+<body class="v2">
+<div class="wrap v2" id="app"></div>
+<script src="demo.js?v=8"></script>
 <script>
 (function () {
-  var branch = 'q3';
+  var branch = MF.q('cn') || 'q3', NB = ' ';
   var T = {
     vi: { tag: 'Photobooth | Self-booth | TP HCM', h1: 'Đi chụp<br>photobooth không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
-      book: 'Đặt lịch', queue: 'Lấy số chờ', qhint: 'Đang ở tiệm? Bấm “Lấy số chờ” và nhập mã quầy 4 số để bốc số.', now: 'Đang chiếu', rooms: ' phòng', prices: 'Giá chụp', perSession: 'mỗi lượt chụp', small: '2 tấm nhỏ', large: '2 tấm lớn', oh: 'chụp góc cao',
-      extra: 'In thêm cho Photobooth', exS: 'Tấm nhỏ 5×15 cm', exL: 'Tấm lớn 10×15 cm', perTwo: ' / 2 tấm', per1: ' / tấm', unlimited: 'chụp không giới hạn', min: ' phút', sbExtra: 'In thêm', combo: ' / combo ảnh in',
-      locs: '3 chi nhánh', dir: 'Chỉ đường', bookHere: 'Đặt lịch ở đây', hours: 'Giờ mở cửa', all: 'cả 3 chi nhánh', d1: 'Thứ Hai – Thứ Năm', d2: 'Thứ Sáu', d3: 'Thứ Bảy, Chủ Nhật' },
+      book: 'Đặt lịch', queue: 'Lấy số chờ', qhint: 'Đang ở tiệm? Bấm “Lấy số chờ” và nhập mã quầy 4 số.', now: 'Đang chiếu', rooms: ' phòng', prices: 'Giá chụp', perSession: 'mỗi lượt chụp', small: '2 tấm nhỏ 5×15' + NB + 'cm', large: '2 tấm lớn 10×15' + NB + 'cm', oh: 'chụp góc cao',
+      extra: 'In thêm cho Photobooth', exS: 'Tấm nhỏ 5×15' + NB + 'cm', exL: 'Tấm lớn 10×15' + NB + 'cm', perTwo: ' / 2 tấm', per1: ' / tấm', unlimited: 'chụp không giới hạn', min: ' phút', sbExtra: 'In thêm', combo: ' / combo ảnh in',
+      locs: '3 chi nhánh', dist: 'Quận ', dir: 'Chỉ đường', bookHere: 'Đặt lịch ở đây', hours: 'Giờ mở cửa', all: 'cả 3 chi nhánh', d1: 'Thứ Hai – Thứ Năm', d2: 'Thứ Sáu', d3: 'Thứ Bảy, Chủ Nhật', top: 'Mirafilm – lên đầu trang' },
     en: { tag: 'Photobooth | Self-booth | Ho Chi Minh City', h1: 'Photobooth,<br>anyone?', lead: 'Discover one-of-a-kind photo spaces at MIRAFILM, inspired by cinema, architecture and pop culture.',
-      book: 'Book a session', queue: 'Join the queue', qhint: 'Already at the studio? Tap “Join the queue” and enter the 4-digit counter code.', now: 'Now showing', rooms: ' rooms', prices: 'Prices', perSession: 'per session', small: '2 small strips', large: '2 large strips', oh: 'high-angle shots',
-      extra: 'Extra prints (Photobooth)', exS: 'Small strip 5×15 cm', exL: 'Large strip 10×15 cm', perTwo: ' / 2 strips', per1: ' / strip', unlimited: 'unlimited shots', min: ' min', sbExtra: 'Extra prints', combo: ' / print set',
-      locs: '3 locations', dir: 'Directions', bookHere: 'Book here', hours: 'Opening hours', all: 'all locations', d1: 'Monday – Thursday', d2: 'Friday', d3: 'Saturday, Sunday' }
+      book: 'Book a session', queue: 'Join the queue', qhint: 'Already at the studio? Tap “Join the queue” and enter the 4-digit counter code.', now: 'Now showing', rooms: ' rooms', prices: 'Prices', perSession: 'per session', small: '2 small strips 5×15' + NB + 'cm', large: '2 large prints 10×15' + NB + 'cm', oh: 'high-angle shots',
+      extra: 'Extra prints (Photobooth)', exS: 'Small strip 5×15' + NB + 'cm', exL: 'Large print 10×15' + NB + 'cm', perTwo: ' / 2 strips', per1: ' / print', unlimited: 'unlimited shots', min: ' min', sbExtra: 'Extra prints', combo: ' / print set',
+      locs: '3 locations', dist: 'District ', dir: 'Directions', bookHere: 'Book here', hours: 'Opening hours', all: 'all locations', d1: 'Monday – Thursday', d2: 'Friday', d3: 'Saturday, Sunday', top: 'Mirafilm – back to top' }
   };
   var pin = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
   function render() {
-    var t = T[MF.L], m = MF.money, E = MF.esc;
-    var br = MF.BR.filter(function (b) { return b.id === branch; })[0];
+    var t = T[MF.L], m = MF.money, E = MF.esc, br = MF.BR.filter(function (b) { return b.id === branch; })[0];
+    var all = []; MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { all.push([r[0], b.d, b.id]); }); });
+    var li = function (a, b) { return '<div class="li"><span>' + a + '</span><i></i><b>' + b + '</b></div>'; };
+    var nm = function (s) { return '<span translate="no">' + E(s) + '</span>'; };
     var h = MF.bar();
-    h += '<div class="top" id="top"><div class="tb"><img class="lg-full" src="../chon-anh/logo.png" alt="Mirafilm Photobooth" width="91" height="48"><a class="lg-mini" href="#" aria-label="Mirafilm – lên đầu trang">' + MF.LOGO + '</a>' + MF.langToggle() + '</div><div class="holes" aria-hidden="true">' + new Array(12).join('<span></span>') + '</div></div>';
-h += '<section class="sec" style="padding-top:32px"><span class="small muted" style="font-weight:500">' + t.tag + '</span>' +
-      '<h2 style="margin:0;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-.02em;color:var(--velvet)">' + t.h1 + '</h2>' +
-      '<p class="muted" style="margin:0">' + t.lead + '</p><div style="display:flex;gap:8px"><a class="btn btn-primary" style="flex:1" href="dat-lich.html">' + t.book + '</a><a class="btn btn-ghost-velvet" style="flex:1" href="lay-so.html">' + t.queue + '</a></div><span class="xs muted">' + t.qhint + '</span></section>';
-    h += '<section style="margin:0 0 32px;display:flex;flex-direction:column;gap:16px"><div class="row" style="padding:0 16px"><h2 class="h2">' + t.now + '</h2><span class="small muted">' + br.rooms.length + t.rooms + '</span></div>' +
-      '<div class="seg" style="padding:0 16px">' + MF.BR.map(function (b) { return '<button type="button" class="choice' + (b.id === branch ? ' on' : '') + '" data-br="' + b.id + '"><b>' + b.d + '</b><span>' + MF.tr(b.street) + '</span></button>'; }).join('') + '</div>' +
-      '<div class="posters">' + br.rooms.map(function (r) { return '<a class="poster' + (r[1] === 'oh' ? ' oh' : '') + '" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt="' + E(r[0]) + '"><div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:20px;line-height:24px;font-weight:500">' + E(r[0]) + '</span><span class="xs" style="opacity:.75">' + MF.tr(MF.KIND[r[1]]) + '</span></div></a>'; }).join('') + '</div></section>';
-    var row = function (a, sub, b, subc) { return '<div class="row"><span>' + a + ' <span style="' + subc + '">' + sub + '</span></span><span class="amt">' + b + '</span></div>'; };
-    h += '<section class="sec"><h2 class="h2">' + t.prices + '</h2>' +
-      '<div class="price" style="background:#E9E6D7;color:#1F1512"><div class="row"><span style="font-size:18px;font-weight:600;color:var(--velvet)">Photobooth</span><span class="xs" style="color:#5E524C">' + t.perSession + '</span></div>' + row(t.small, '5×15 cm', m(80000), 'color:#5E524C') + row(t.large, '10×15 cm', m(110000), 'color:#5E524C') + '</div>' +
-      '<div class="price" style="background:var(--velvet);color:#F7F5EE"><div class="row"><span style="font-size:18px;font-weight:600">Photobooth (Overhead)</span><span class="xs" style="color:#E9E6D7">' + t.oh + '</span></div>' + row(t.small, '5×15 cm', m(90000), 'opacity:.75') + row(t.large, '10×15 cm', m(120000), 'opacity:.75') +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:var(--velvet-deep)">The Elevator (Q1)</span><span class="chip" style="background:var(--velvet-deep)">The Spotlight (Q5)</span></div></div>' +
-      '<div class="small muted" style="padding:4px 20px;display:flex;flex-direction:column;gap:4px"><span style="font-weight:500;color:var(--ink)">' + t.extra + '</span><div class="row"><span>' + t.exS + '</span><span>+' + m(40000) + t.perTwo + '</span></div><div class="row"><span>' + t.exL + '</span><span>+' + m(40000) + t.per1 + '</span></div></div>' +
-      '<div class="price" style="background:#1F1512;color:#F7F5EE"><div class="row"><span style="font-size:18px;font-weight:600">Self-booth</span><span class="xs" style="color:#B4AAA0">' + t.unlimited + '</span></div><div class="tiles">' +
-      [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return '<div><span class="xs" style="color:#B4AAA0">' + p[0] + t.min + '</span><span style="font-weight:500">' + m(p[1]) + '</span></div>'; }).join('') + '</div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:#2A2421">The Prologue (Q3)</span><span class="chip" style="background:#2A2421">The Drama (Q3)</span></div>' +
-      '<div class="row small" style="padding-top:12px;border-top:1px solid #3A322E;color:#B4AAA0"><span>' + t.sbExtra + '</span><span style="color:#F7F5EE">+' + m(90000) + t.combo + '</span></div></div></section>';
-    h += '<section class="sec" style="margin-bottom:40px"><h2 class="h2">' + t.locs + '</h2>' + MF.BR.map(function (b) {
-      return '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px"><div><div style="font-weight:500">' + MF.tr(b.addr) + '</div><div class="small muted">' + MF.tr(b.ward) + '</div></div>' +
-        '<div style="display:flex;gap:8px"><a class="btn btn-outline" style="flex:1;height:40px;font-size:14px" target="_blank" rel="noopener" href="' + b.map + '">' + pin + t.dir + '</a><a class="btn btn-primary" style="flex:1;height:40px;font-size:14px" href="dat-lich.html?cn=' + b.id + '">' + t.bookHere + '</a></div></div>';
-    }).join('') +
-      '<div class="card" style="padding:16px 20px;display:flex;flex-direction:column;gap:10px"><div class="row"><span style="font-weight:500">' + t.hours + '</span><span class="xs muted">' + t.all + '</span></div>' +
-      [[t.d1, '10:00 – 22:00'], [t.d2, '10:00 – 23:00'], [t.d3, '9:00 – 23:00']].map(function (r) { return '<div class="row" style="font-size:15px"><span class="muted">' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div></section>';
-    h += '<footer style="margin-top:auto;background:var(--velvet-deep);color:var(--cream)"><div class="holes" style="background:var(--velvet)" aria-hidden="true">' + new Array(12).join('<span style="background:var(--velvet-deep)"></span>') + '</div>' +
-      '<div style="padding:24px 16px 32px;display:flex;align-items:flex-end;justify-content:space-between" class="small">' + MF.LOGO.replace('class="mf"', 'class="mf" style="height:48px"') +
+    h += '<div class="top" id="top"><div class="tb"><img class="lg-full" src="../chon-anh/logo.png" alt="Mirafilm Photobooth" width="91" height="48"><a class="lg-mini" href="#" aria-label="' + t.top + '">' + MF.LOGO + '</a>' + MF.langToggle() + '</div></div>';
+    h += '<main id="noi-dung"><section class="hero"><span class="tag">' + t.tag + '</span><h1 class="h1">' + t.h1 + '</h1><p class="lead">' + t.lead + '</p>' +
+      '<div class="cta"><a class="btn btn-gold" style="flex:1" href="dat-lich.html">' + t.book + '</a><a class="btn btn-cream-line" style="flex:1" href="lay-so.html">' + t.queue + '</a></div><span class="xs" style="color:rgba(233,230,215,.6)">' + t.qhint + '</span></section>';
+    h += '<div class="strip" aria-label="' + t.now + '"><div class="holes" aria-hidden="true">' + new Array(14).join('<span></span>') + '</div><div class="edge" aria-hidden="true" translate="no"><span>MIRAFILM 400</span><span>◂ Q1 · Q3 · Q5</span><span>2026</span></div><div class="frames">' +
+      all.map(function (r, i) { return '<a class="fr" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><img loading="' + (i < 3 ? 'eager' : 'lazy') + '" src="' + MF.img(MF.PH[r[0]][0]) + '" alt="' + E(r[0]) + '" height="168"><span translate="no">' + ('0' + (i + 1)).slice(-2) + ' · ' + E(r[0]) + '</span></a>'; }).join('') +
+      '</div><div class="holes" aria-hidden="true">' + new Array(14).join('<span></span>') + '</div></div>';
+    h += '<section class="sec2"><div class="row"><h2 class="h2v">' + t.now + '</h2><span class="small" style="color:rgba(233,230,215,.6)">' + br.rooms.length + t.rooms + '</span></div>' +
+      '<div class="tabs" role="tablist">' + MF.BR.map(function (b) { return '<button type="button" role="tab" aria-selected="' + (b.id === branch) + '" class="' + (b.id === branch ? 'on' : '') + '" data-br="' + b.id + '"><b>' + b.d + '</b><span>' + MF.tr(b.street) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="posters">' + br.rooms.map(function (r, i) { return '<a class="poster" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt=""><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span><div class="cap"><b translate="no">' + E(r[0]) + '</b><small>' + MF.tr(MF.KIND[r[1]]) + '</small></div></a>'; }).join('') + '</div></section>';
+    h += '<section class="sec2"><h2 class="h2v">' + t.prices + '</h2><div class="board">' +
+      '<div class="bd"><h3>Photobooth<small>' + t.perSession + '</small></h3>' + li(t.small, m(80000)) + li(t.large, m(110000)) + '</div><div class="cut" aria-hidden="true"><hr></div>' +
+      '<div class="bd"><h3>Photobooth (Overhead)<small>' + t.oh + '</small></h3>' + li(t.small, m(90000)) + li(t.large, m(120000)) + '<span class="rooms">' + nm('The Elevator') + ' (Q1) · ' + nm('The Spotlight') + ' (Q5)</span></div><div class="cut" aria-hidden="true"><hr></div>' +
+      '<div class="bd"><h3 style="font-size:15px">' + t.extra + '</h3>' + li(t.exS, '+' + m(40000) + t.perTwo) + li(t.exL, '+' + m(40000) + t.per1) + '</div></div>' +
+      '<div class="board dk" style="background:#1A0303;color:var(--cream);border:1px solid rgba(233,230,215,.14)"><div class="bd"><h3 style="color:#F7F5EE">Self-booth<small style="color:rgba(233,230,215,.65)">' + t.unlimited + '</small></h3>' +
+      [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return li(p[0] + t.min, m(p[1])); }).join('') +
+      li(t.sbExtra, '+' + m(90000) + t.combo) + '<span class="rooms" style="color:rgba(233,230,215,.65)">' + nm('The Prologue') + ' (Q3) · ' + nm('The Drama') + ' (Q3)</span></div></div></section>';
+    h += '<section class="sec2"><h2 class="h2v">' + t.locs + '</h2><div>' + MF.BR.map(function (b) {
+      return '<div class="loc"><div class="row" style="align-items:flex-start"><div><div style="font-weight:500;color:#F7F5EE">' + MF.tr(b.addr) + '</div><div class="small" style="color:rgba(233,230,215,.65)">' + MF.tr(b.ward) + '</div></div><span class="q">' + t.dist + b.d.slice(1) + '</span></div>' +
+        '<div style="display:flex;gap:8px"><a class="btn btn-cream-line btn-sm" target="_blank" rel="noopener" href="' + b.map + '">' + pin + t.dir + '</a><a class="btn btn-cream btn-sm" href="dat-lich.html?cn=' + b.id + '">' + t.bookHere + '</a></div></div>';
+    }).join('') + '</div>' +
+      '<div class="hrs"><div class="row"><span style="font-weight:600;color:#F7F5EE">' + t.hours + '</span><span class="xs" style="color:rgba(233,230,215,.6)">' + t.all + '</span></div>' +
+      [[t.d1, '10:00 – 22:00'], [t.d2, '10:00 – 23:00'], [t.d3, '9:00 – 23:00']].map(function (r) { return '<div class="row"><span style="color:rgba(233,230,215,.7)">' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div></section></main>';
+    h += '<footer style="margin-top:48px;background:var(--velvet-deep);color:var(--cream)">' +
+      '<div style="padding:24px 16px calc(32px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between" class="small">' + MF.LOGO.replace('class="mf"', 'class="mf" style="height:48px"') +
       '<div style="text-align:right;display:flex;flex-direction:column;gap:4px"><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a><span><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> | <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></div></div></footer>';
     document.getElementById('app').innerHTML = h; sync();
   }
-  document.addEventListener('click', function (e) { var b = e.target.closest('[data-br]'); if (b) { branch = b.getAttribute('data-br'); render(); } });
-  // Logo đổi theo đúng vị trí cuộn (không bật/tắt), chiều cao thanh trên không đổi nên trang không bị giật
   var raf = 0;
   function sync() { raf = 0; var el = document.getElementById('top'); if (el) el.style.setProperty('--p', Math.min(1, Math.max(0, (window.scrollY - 8) / 50)).toFixed(3)); }
   window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
-  document.addEventListener('click', function (e) { if (e.target.closest('.lg-mini')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.lg-mini')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+    var b = e.target.closest('[data-br]'); if (b) { branch = b.getAttribute('data-br'); history.replaceState(null, '', '?cn=' + branch); render(); }
+  });
   MF.page(render);
 })();
 </script>

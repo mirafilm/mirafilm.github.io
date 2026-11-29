@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#520A0A">
+<title>Mirafilm – Demo chọn ảnh ghép khung</title>
+<link rel="stylesheet" href="demo.css?v=7">
+<style>
+.panel{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px solid #2A2421;padding:12px 16px;display:flex;gap:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tabs button{height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:12px;font-weight:500;padding:0 2px;white-space:nowrap;overflow:hidden}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav{display:flex;align-items:center;gap:6px}
+.nav button{width:36px;height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ph{position:relative;display:flex;flex-direction:column;gap:4px}
+.ph .pic{padding:0;border-radius:8px;background:transparent;border:2px solid transparent}
+.ph .pic img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;background:var(--sunk)}
+.ph .pic.used{border-color:var(--marquee)}
+.ph .pic.low{border-color:var(--warn)}
+.badge{position:absolute;top:8px;left:8px;height:24px;padding:0 8px;border-radius:999px;background:var(--marquee);color:#141110;font-size:12px;font-weight:600;display:flex;align-items:center}
+.heart{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:999px;border:0;background:rgba(20,17,16,.55);display:flex;align-items:center;justify-content:center;padding:0}
+.tag{font-size:11px;line-height:16px;padding:1px 6px;border-radius:4px;background:var(--sunk);color:var(--ink)}
+.tag.warn{background:var(--warn);color:#141110}
+.uptile{aspect-ratio:3/2;border-radius:8px;border:1.5px dashed var(--line);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:500}
+.view{position:fixed;inset:0;z-index:70;background:rgba(10,8,8,.96);display:flex;flex-direction:column}
+.view img{width:100%;max-height:60vh;object-fit:contain}
+.place-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;width:calc(100% - 32px);max-width:448px;background:#F1EDE2;color:#141110;border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px}
+.place-toast button{border:0;border-radius:8px;background:#141110;color:#F1EDE2;height:36px;padding:0 12px;font-weight:500;font-size:14px}
+</style>
+</head>
+<body class="dark">
+<div class="wrap" id="app"></div>
+<input type="file" id="file" accept="image/*" multiple class="hidden">
+<script src="demo.js?v=7"></script>
+<script src="khung.js?v=7"></script>
+<script>
+(function () {
+  var d = MFK.load(), view = null, placed = null;
+  var T = {
+    vi: { title: 'Chọn ảnh ghép khung', big: 'Xem khung lớn', slot: 'Ô', empty: 'chưa có ảnh', photo: 'tấm #', color: 'In màu', bw: 'Trắng đen',
+      yours: function (n) { return 'Ảnh của bạn · ' + n + ' tấm'; }, tap: 'Bấm vào ảnh để phóng to',
+      guide: 'Bạn muốn tự chỉnh ảnh bằng app bên ngoài (Xingtu/Meitu/...)? Bấm vào ảnh, tải về máy, chỉnh xong thì upload lên lại nhé',
+      upload: 'Tải ảnh đã chỉnh lên', edited: 'Đã chỉnh', low: 'Ảnh nhỏ', dl: function (n) { return 'Tải ' + n + ' ảnh'; }, check: 'Kiểm tra trước khi in', left: function (n) { return 'Còn ' + n + ' ô trống'; },
+      put: function (s) { return 'Đặt vào Ô ' + s; }, remove: function (s) { return 'Bỏ khỏi Ô ' + s; }, save: 'Tải về máy', del: 'Xoá ảnh này', added: function (n) { return 'Đã thêm ' + n + ' ảnh đã chỉnh.'; },
+      placedMsg: function (p, s) { return 'Đã đặt tấm #' + p + ' vào Ô ' + s; }, adjust: 'Chỉnh vị trí', dlDemo: 'Bản demo: trên trang thật, điện thoại sẽ mở bảng chia sẻ để lưu các ảnh đã thả tim.', full9: 'Đã đủ 9 ảnh tải lên', lowWarn: 'Ảnh này kích thước nhỏ, in ra có thể không nét.' },
+    en: { title: 'Choose photos & frame', big: 'View large frame', slot: 'Slot', empty: 'empty', photo: 'photo #', color: 'Color', bw: 'B&W',
+      yours: function (n) { return 'Your photos · ' + n; }, tap: 'Tap a photo to zoom in',
+      guide: 'Want to edit in another app (Xingtu/Meitu/...)? Tap a photo, save it to your phone, edit it, then upload it back',
+      upload: 'Upload edited photos', edited: 'Edited', low: 'Low res', dl: function (n) { return 'Download ' + n; }, check: 'Check before printing', left: function (n) { return n + (n === 1 ? ' slot left' : ' slots left'); },
+      put: function (s) { return 'Put in slot ' + s; }, remove: function (s) { return 'Remove from slot ' + s; }, save: 'Save to phone', del: 'Delete this photo', added: function (n) { return n + ' edited photo' + (n > 1 ? 's' : '') + ' added.'; },
+      placedMsg: function (p, s) { return 'Photo #' + p + ' put in slot ' + s; }, adjust: 'Adjust', dlDemo: 'Demo: on the real page your phone opens the share sheet to save the hearted photos.', full9: 'You have uploaded 9 photos', lowWarn: 'This photo is small and may print blurry.' }
+  };
+  var ic = {
+    l: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+    r: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+    up: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',
+    dn: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',
+    ex: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+    w: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
+  };
+  function heart(on) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (on ? '#F1EDE2' : 'none') + '" stroke="#F1EDE2" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'; }
+  function st() { return d.by[d.k]; }
+  function n() { return MFK.KHUNG[d.k].o.length; }
+  function p2(j) { return String(j + 1).padStart(2, '0'); }
+  function slotOf(v) { var g = st().gan; for (var j in g) if (g[j] === v) return +j; return -1; }
+  function list() { return d.up.map(function (u) { return u.k; }).concat(MFK.PHOTOS.map(function (_, i) { return i; })); }
+  function nextEmpty(from) { var g = st().gan, N = n(); for (var t = 1; t <= N; t++) { var j = (from + t) % N; if (g[j] === undefined) return j; } return from; }
+  function render() {
+    var t = T[MF.L], s = st(), N = n(), filled = Object.keys(s.gan).length, all = list();
+    var h = MF.bar() + MF.header(t.title);
+    h += '<div class="panel"><div style="position:relative;flex:0 0 auto">' + MFK.sheet(d, d.k, 132, { act: s.act }) +
+      '<a href="kiem-tra.html" aria-label="' + t.big + '" style="position:absolute;right:-8px;bottom:-8px;width:32px;height:32px;border-radius:999px;background:#F1EDE2;color:#141110;display:flex;align-items:center;justify-content:center">' + ic.ex + '</a></div>' +
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"><div class="tabs">' + MFK.ORDER.map(function (k) { return '<button type="button" data-k="' + k + '" class="' + (k === d.k ? 'on' : '') + '">' + MF.tr(MFK.NAME[k]) + '</button>'; }).join('') + '</div>' +
+      '<div class="nav"><button type="button" data-nav="-1" aria-label="prev">' + ic.l + '</button><div style="flex:1;text-align:center"><div style="font-size:17px;line-height:22px;font-weight:500">' + t.slot + ' ' + p2(s.act) + '</div><div class="xs muted">' + (s.gan[s.act] !== undefined ? t.photo + MFK.label(s.gan[s.act]) : t.empty) + '</div></div><button type="button" data-nav="1" aria-label="next">' + ic.r + '</button></div>' +
+      '<div class="toggle"><button type="button" data-bw="0" class="' + (!s.bw ? 'on' : '') + '">' + t.color + '</button><button type="button" data-bw="1" class="' + (s.bw ? 'on' : '') + '">' + t.bw + '</button></div></div></div>';
+    h += '<div style="padding:16px;display:flex;flex-direction:column;gap:12px"><div class="row"><span style="font-weight:500">' + t.yours(all.length) + '</span><span class="xs muted">' + t.tap + '</span></div>' +
+      '<p class="small" style="margin:0;padding:12px 16px;border-radius:10px;background:var(--card);border:1px solid #2A2421;color:#E9E6D7">' + t.guide + '</p><div class="grid">' +
+      '<div class="ph"><button type="button" class="uptile" id="upbtn">' + ic.up + t.upload + '<span class="xs muted" style="font-weight:400">' + d.up.length + '/9</span></button></div>' +
+      all.map(function (v) {
+        var j = slotOf(v), low = MFK.isLow(d, v), mine = typeof v === 'string', lv = d.loved.indexOf(v) >= 0;
+        return '<div class="ph"><button type="button" class="pic' + (low ? ' low' : j >= 0 ? ' used' : '') + '" data-open="' + v + '"><img loading="lazy" src="' + MFK.src(d, v) + '" alt="#' + MFK.label(v) + '"></button>' +
+          (j >= 0 ? '<span class="badge">' + t.slot + ' ' + p2(j) + '</span>' : '') +
+          '<button type="button" class="heart" data-heart="' + v + '" aria-pressed="' + lv + '" aria-label="♥ #' + MFK.label(v) + '">' + heart(lv) + '</button>' +
+          '<div style="display:flex;align-items:center;gap:6px;min-height:20px"><span class="xs muted">#' + MFK.label(v) + '</span>' + (mine ? '<span class="tag">' + t.edited + '</span>' : '') + (low ? '<span class="tag warn" style="display:flex;align-items:center;gap:3px">' + ic.w + t.low + '</span>' : '') + '</div></div>';
+      }).join('') + '</div></div>';
+    h += '<div class="sticky-foot" style="flex-direction:row"><button type="button" class="btn btn-outline" id="dl" style="flex:0 0 auto">' + ic.dn + t.dl(d.loved.length) + '</button>' +
+      (filled >= N ? '<a class="btn btn-primary" style="flex:1" href="kiem-tra.html">' + t.check + '</a>' : '<button type="button" class="btn" disabled style="flex:1">' + t.left(N - filled) + '</button>') + '</div>';
+    if (view !== null) h += viewHtml();
+    if (placed) h += '<div class="place-toast"><span>' + t.placedMsg(MFK.label(placed.v), p2(placed.j)) + '</span><button type="button" data-adjust="' + placed.j + '">' + t.adjust + '</button></div>';
+    document.getElementById('app').innerHTML = h;
+  }
+  function viewHtml() {
+    var t = T[MF.L], v = view, j = slotOf(v), lv = d.loved.indexOf(v) >= 0, mine = typeof v === 'string', s = st();
+    return '<div class="view"><div class="row" style="padding:16px;color:#F1EDE2"><span style="font-weight:500">#' + MFK.label(v) + (mine ? ' · ' + t.edited : '') + '</span><button type="button" data-close style="border:0;background:transparent;color:inherit;font-size:28px;line-height:1" aria-label="Close">×</button></div>' +
+      '<div style="flex:1;display:flex;align-items:center;gap:8px;padding:0 8px"><button type="button" data-step="-1" class="heart" style="position:static;flex:0 0 auto" aria-label="prev">' + ic.l + '</button><img src="' + MFK.src(d, v, true) + '" alt=""><button type="button" data-step="1" class="heart" style="position:static;flex:0 0 auto" aria-label="next">' + ic.r + '</button></div>' +
+      (MFK.isLow(d, v) ? '<div class="small" style="margin:0 16px;padding:8px 12px;border-radius:8px;border:1px solid var(--warn);color:#F1EDE2">' + t.lowWarn + '</div>' : '') +
+      '<div style="padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;max-width:480px;width:100%;margin:0 auto">' +
+      (j >= 0 ? '<button type="button" class="btn btn-outline" data-unplace="' + j + '">' + t.remove(p2(j)) + '</button>' : '<button type="button" class="btn" style="background:#F1EDE2;color:#141110" data-place>' + t.put(p2(s.act)) + '</button>') +
+      '<div style="display:flex;gap:8px"><a class="btn btn-outline" style="flex:1" download href="' + MFK.src(d, v, true) + '">' + ic.dn + t.save + '</a><button type="button" class="btn btn-outline" data-heart="' + v + '" style="flex:0 0 auto">' + heart(lv) + '</button></div>' +
+      (mine ? '<button type="button" class="btn" style="background:transparent;color:var(--warn)" data-del="' + v + '">' + t.del + '</button>' : '') + '</div></div>';
+  }
+  function parseV(x) { return /^c/.test(x) ? x : +x; }
+  function put(v) {
+    var s = st(), g = s.gan; for (var j in g) if (g[j] === v) delete g[j];
+    var at = s.act; g[at] = v; delete s.crop[at]; s.act = nextEmpty(at); placed = { v: v, j: at };
+    clearTimeout(put._h); put._h = setTimeout(function () { placed = null; render(); }, 4000);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button,a'); if (!b) return;
+    var s = st();
+    if (b.dataset.k) { d.k = b.dataset.k; }
+    else if (b.dataset.nav) { s.act = (s.act + +b.dataset.nav + n()) % n(); }
+    else if (b.dataset.bw) { s.bw = b.dataset.bw === '1'; }
+    else if (b.dataset.slot !== undefined) { var j = +b.dataset.slot; if (j === s.act && s.gan[j] !== undefined) { MFK.editor(d, d.k, j, render); return; } s.act = j; }
+    else if (b.dataset.open !== undefined) { view = parseV(b.dataset.open); }
+    else if (b.dataset.heart !== undefined) { var v = parseV(b.dataset.heart), i = d.loved.indexOf(v); if (i >= 0) d.loved.splice(i, 1); else d.loved.push(v); }
+    else if (b.dataset.close !== undefined) { view = null; }
+    else if (b.dataset.step) { var L = list(), k = L.indexOf(view); view = L[(k + +b.dataset.step + L.length) % L.length]; }
+    else if (b.dataset.place !== undefined) { put(view); view = null; }
+    else if (b.dataset.unplace !== undefined) { delete s.gan[+b.dataset.unplace]; s.act = +b.dataset.unplace; }
+    else if (b.dataset.del !== undefined) { var del = b.dataset.del; d.up = d.up.filter(function (u) { return u.k !== del; }); MFK.ORDER.forEach(function (k) { var g = d.by[k].gan; for (var jj in g) if (g[jj] === del) delete g[jj]; }); d.loved = d.loved.filter(function (x) { return x !== del; }); view = null; }
+    else if (b.dataset.adjust !== undefined) { placed = null; MFK.editor(d, d.k, +b.dataset.adjust, render); MFK.save(d); return; }
+    else if (b.id === 'upbtn') { if (d.up.length >= 9) MF.toast(T[MF.L].full9); else document.getElementById('file').click(); return; }
+    else if (b.id === 'dl') { MF.toast(T[MF.L].dlDemo); return; }
+    else return;
+    MFK.save(d); render();
+  });
+  // Bản demo: ảnh khách chọn chỉ hiện trên máy, không tải lên đâu cả
+  document.getElementById('file').addEventListener('change', function () {
+    var files = [].slice.call(this.files, 0, 9 - d.up.length), done = 0, added = 0;
+    if (!files.length) return;
+    files.forEach(function (f) {
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var k = 'c' + (d.up.reduce(function (m, u) { return Math.max(m, +u.k.slice(1) || 0); }, 0) + 1);
+        var cnv = document.createElement('canvas'), sc = Math.min(1, 1200 / Math.max(im.width, im.height)); cnv.width = Math.round(im.width * sc); cnv.height = Math.round(im.height * sc);
+        cnv.getContext('2d').drawImage(im, 0, 0, cnv.width, cnv.height);
+        localUp[k] = cnv.toDataURL('image/jpeg', .85);
+        d.up.push({ k: k, id: '__local', low: Math.max(im.width, im.height) < 1500 }); added++;
+        if (++done === files.length) { MFK.save(d); render(); MF.toast(T[MF.L].added(added)); }
+      };
+      im.src = url;
+    });
+    this.value = '';
+  });
+  var localUp = {}, srcOrig = MFK.src;
+  MFK.src = function (dd, v, big) { return localUp[v] || srcOrig(dd, v, big); };
+  var gone = d.up.filter(function (u) { return u.id === '__local'; }).map(function (u) { return u.k; });
+  d.up = d.up.filter(function (u) { return u.id !== '__local'; });
+  MFK.ORDER.forEach(function (kk) { var g = d.by[kk].gan; for (var jj in g) if (gone.indexOf(g[jj]) >= 0) delete g[jj]; });
+  d.loved = d.loved.filter(function (x) { return gone.indexOf(x) < 0; });
+  MF.page(render);
+})();
+</script>
+</body>
+</html>
