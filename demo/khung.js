@@ -56,7 +56,7 @@ var KHUNG = {
       if (has) h += '<img src="' + window.MFK.src(d, v) + '" alt="" style="' + place(w, hh, st.crop[j]) + (st.bw ? 'filter:grayscale(1) contrast(.95) brightness(1.03);' : '') + '">';
       else h += '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#F7F5EE;font-size:' + Math.max(9, Math.round(13 * W / 358)) + 'px;font-weight:500">' + String(j + 1).padStart(2, '0') + '</span>';
       h += '</span>';
-      var ring = on ? '#E8B04A' : low ? '#F08A7E' : !has ? 'rgba(247,245,238,.8)' : '';
+      var ring = on ? '#D4A95E' : low ? '#F08A7E' : !has ? 'rgba(247,245,238,.8)' : '';
       if (ring) h += '<span style="position:absolute;inset:0;pointer-events:none;border:' + (on || low ? '2px solid ' : '1px dashed ') + ring + '"></span>';
       if (opt.move && has) h += '<span style="position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:999px;background:rgba(20,17,16,.6);color:#F7F5EE;display:flex;align-items:center;justify-content:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span>';
       h += '</button>';
