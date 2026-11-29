@@ -1,0 +1,17 @@
+name: Kiểm tra web còn chạy
+on:
+  schedule:
+    - cron: '23 * * * *'   # mỗi giờ (phút 23)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gọi trang + máy chủ
+        env:
+          LARK_WEBHOOK: ${{ secrets.LARK_WEBHOOK }}
+        run: python3 tools/kiem-tra-song.py
