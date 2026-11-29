@@ -2,6 +2,7 @@
 // Mã quầy, thứ tự, giờ dự kiến do máy chủ quyết định. Khoá localStorage giữ như trang cũ: bs_ma_<CN>_<ngày>, bs_k_<CN>_<ngày>, bs_dev, bs_ten, bs_sdt.
 (function () {
   var E = MF.esc, api = MF.api, ls = MF.ls, Q = new URLSearchParams(location.search);
+  try { var cn0 = Q.get('cn'); if (cn0) MF.pre('bsThongTin', [cn0]).catch(function () {}); } catch (e) {}
   var S = { st: 'load', cn: Q.get('cn') || '', k: Q.get('k') || '', info: null, d: null, p: 0, ten: ls('bs_ten') || '', sdt: ls('bs_sdt') || '', err: '', busy: false, tim: '', timErr: '', lb: -1, hoi: '', am: false };
   var MAS = [], TIMER = 0, DA_BAO = '', AC = null;
   function en() { return MF.L === 'en'; }

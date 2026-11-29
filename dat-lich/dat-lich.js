@@ -2,6 +2,8 @@
 // Quy tắc giờ, cọc, giữ chỗ, dời lịch do máy chủ quyết định (dlThongTin, dlSlots, dlDat…); trang này không tự tính.
 (function () {
   var E = MF.esc, api = MF.api, ls = MF.ls;
+  // tải trước song song: chi nhánh + phòng/gói của cả 3 chi nhánh (mỗi lần gọi máy chủ ~2 giây, gọi nối tiếp thì khách chờ lâu)
+  try { MF.pre('dlChiNhanh', []).catch(function () {}); ['CN1', 'CN2', 'CN3'].forEach(function (c) { MF.pre('dlThongTin', [c]).catch(function () {}); }); } catch (e) {}
   var Q = new URLSearchParams(location.search);
   var S = { st: 'load', ds: null, cn: Q.get('cn') || '', info: null, p: 0, goi: 0, ngay: '', slots: null, hr: null, gio: '', ten: '', sdt: '', ok: false, err: '', busy: false, tim: '', timKq: null, timErr: '', lb: -1, tok: Q.get('t') || '', v: null, tt0: '', moiXN: false, doi: null, doiNgay: '', doiSlots: null, doiGio: '', doiErr: '' };
   var TIMER = 0, INFO = {};

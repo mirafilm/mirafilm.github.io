@@ -1,0 +1,39 @@
+# Tự động cho web mirafilm.vn:
+#  - mỗi 2 tiếng (và bấm tay): đồng bộ ảnh mẫu phòng từ máy chủ "Boc so cho" (bsAnh) -> anh/ + cau-hinh/anh-mau.json
+#  - mỗi lần đẩy code: tạo ảnh WebP còn thiếu + gắn lại số phiên bản ?v= cho file .js/.css
+# Có thay đổi thì tự commit (commit của bot không kích hoạt lại workflow này).
+name: Tự động (ảnh mẫu, WebP, phiên bản)
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tu-dong
+  cancel-in-progress: false
+jobs:
+  chay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Đồng bộ ảnh mẫu
+        if: github.event_name != 'push'
+        run: python3 tools/dong-bo-anh.py
+      - name: Ảnh WebP
+        run: python3 tools/anh.py
+      - name: Số phiên bản
+        run: python3 tools/phien-ban.py
+      - name: Commit nếu có thay đổi
+        run: |
+          git add -A anh cau-hinh khung '*.html' '*.js' '*.css'
+          if git diff --cached --quiet; then echo "Không có gì đổi"; exit 0; fi
+          git -c user.name="mirafilm-bot" -c user.email="mirafilm.vn@gmail.com" commit -m "Tự động: ảnh mẫu / WebP / số phiên bản"
+          git pull --rebase -q origin main
+          git push -q origin main

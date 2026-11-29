@@ -35,7 +35,7 @@
     var hours = MF.CFG.gio_mo_cua, open = Math.min.apply(null, hours.map(function (g) { return g.mo; })), close = Math.max.apply(null, hours.map(function (g) { return g.dong; }));
     var hero = MF.PH['The Spotlight'][0];
     var h = MF.bar();
-    h += '<section class="hero"><div class="shot"><img src="' + MF.img(hero, true) + '" alt="" fetchpriority="high"><div class="grain" aria-hidden="true"></div></div><div class="top2">' +
+    h += '<section class="hero"><div class="shot"><img src="' + MF.img(hero, 'm') + '" srcset="' + MF.srcset(hero) + '" sizes="(max-width: 480px) 100vw, 480px" alt="" fetchpriority="high"><div class="grain" aria-hidden="true"></div></div><div class="top2">' +
       '<div class="hbar">' + MF.LOGO + MF.langToggle().replace('class="lang', 'class="lang cl') + '</div>' +
       '<div class="credits"><div class="cr">' + t.by + '<b>Mirafilm</b></div><div class="cr r">' + t.at + '<b>Q1 · Q3 · Q5</b></div></div></div>' +
       '<div class="hbody"><h1 class="h1c" aria-label="' + E(MF.tr(MF.CFG.thuong_hieu.tieu_de)) + '"><span class="a" aria-hidden="true">PHOTOBOOTH,</span><span class="cin" aria-hidden="true"><span class="b foil">Cinema.</span><span class="m">but make it</span></span></h1>' +
@@ -47,7 +47,7 @@
       '<div class="rap" role="tablist">' + MF.BR.map(function (b) { return '<button type="button" role="tab" aria-selected="' + (b.id === branch) + '" class="' + (b.id === branch ? 'on' : '') + '" data-br="' + b.id + '">' + t.dist + b.so + '</button>'; }).join('') + '</div>' +
       '<div class="frames2" id="fr">' + br.rooms.map(function (r, i) {
         var ps = MF.PH[r[0]] || [];
-        return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="' + lRoom(branch, r[0]) + '"><div class="fr2"><div class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0], true) + '" alt="' + E(r[0]) + '"><img alt="" aria-hidden="true"></div><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span>' + (ps.length > 1 ? '<button type="button" class="pa l" data-d="-1" aria-label="' + t.prev + '">' + chev(-1) + '</button><button type="button" class="pa r" data-d="1" aria-label="' + t.next + '">' + chev(1) + '</button>' : '') + '</div>' +
+        return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="' + lRoom(branch, r[0]) + '"><div class="fr2"><div class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0], 'm') + '" alt="' + E(r[0]) + '"><img alt="" aria-hidden="true"></div><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span>' + (ps.length > 1 ? '<button type="button" class="pa l" data-d="-1" aria-label="' + t.prev + '">' + chev(-1) + '</button><button type="button" class="pa r" data-d="1" aria-label="' + t.next + '">' + chev(1) + '</button>' : '') + '</div>' +
           (ps.length > 1 ? '<div class="dots" aria-hidden="true">' + ps.map(function (x, k) { return '<i' + (k ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
           '<div class="plq"><span class="disp" translate="no">' + E(r[0]) + '</span><span class="cr">' + MF.tr(MF.KIND[r[1]]) + ' · ' + br.d + '</span></div></a>';
       }).join('') + '</div></section>';
@@ -58,9 +58,9 @@
       '<div class="ftab" role="tablist"><button type="button" data-ft="pb" class="' + (fTab === 'pb' ? 'on' : '') + '">Photobooth</button><button type="button" data-ft="sb" class="' + (fTab === 'sb' ? 'on' : '') + '">Self-booth</button></div>';
     if (fTab === 'pb') {
       h += '<div class="fsz">' + KA.photobooth.map(function (x) { return '<button type="button" data-fs="' + x.kho + '" class="' + (x.kho === fSize ? 'on' : '') + '">' + x[MF.L] + ' (' + x.so_luong + ')' + '</button>'; }).join('') + '</div>' +
-        '<div class="fgrid ' + (fSize === '2x6' ? 'c4' : fSize === '6x4' ? 'c2' : 'c3') + '" id="fgrid">' + Array.apply(null, Array(nh.so_luong)).map(function (_, k) { var f = '../khung/pb/' + fSize + '-' + ('0' + (k + 1)).slice(-2) + '.jpg'; return '<button type="button" data-fz="' + f + '" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" decoding="async" src="' + f + '" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
+        '<div class="fgrid ' + (fSize === '2x6' ? 'c4' : fSize === '6x4' ? 'c2' : 'c3') + '" id="fgrid">' + Array.apply(null, Array(nh.so_luong)).map(function (_, k) { var f = '../khung/pb/' + fSize + '-' + ('0' + (k + 1)).slice(-2); return '<button type="button" data-fz="' + f + '.webp" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" decoding="async" src="' + f + '_s.webp" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
     } else {
-      h += '<div class="fgrid fset" id="fgrid">' + KA.selfbooth.map(function (x, k) { var f = '../khung/sb/' + x.anh; return '<button type="button" data-fz="' + f + '" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" src="' + f + '" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
+      h += '<div class="fgrid fset" id="fgrid">' + KA.selfbooth.map(function (x, k) { var f = '../khung/sb/' + x.anh.replace(/\.jpg$/, ''); return '<button type="button" data-fz="' + f + '.webp" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" decoding="async" src="' + f + '_s.webp" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
     }
     h += '</section>';
     h += '<section class="booth" id="bang-gia"><div class="sechead" style="padding:0"><h2 class="h2c disp">' + t.price + '</h2></div><div class="slot" aria-hidden="true"></div><div class="paperwrap"><div class="paper' + (printed ? ' out' : '') + '" id="paper">' +
@@ -100,8 +100,8 @@
     var i = (+p.getAttribute('data-i') + d + ps.length) % ps.length, im = p.querySelectorAll('.ph img'), cu = p.querySelector('.ph img.on'), moi = im[0] === cu ? im[1] : im[0];
     p.setAttribute('data-i', i);
     var d2 = p.querySelectorAll('.dots i'); for (var k = 0; k < d2.length; k++) d2[k].className = k === i ? 'on' : '';
-    moi.onload = function () { if (+p.getAttribute('data-i') !== i) return; moi.classList.add('on'); cu.classList.remove('on'); new Image().src = MF.img(ps[(i + 1) % ps.length], true); };
-    moi.src = MF.img(ps[i], true);
+    moi.onload = function () { if (+p.getAttribute('data-i') !== i) return; moi.classList.add('on'); cu.classList.remove('on'); new Image().src = MF.img(ps[(i + 1) % ps.length], 'm'); };
+    moi.src = MF.img(ps[i], 'm');
   }
   function slide() {
     var fr = document.getElementById('fr'); if (!fr) return;
