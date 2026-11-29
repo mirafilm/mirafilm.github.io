@@ -98,3 +98,12 @@ button:focus-visible{outline-color:var(--gold)}
 .luu{background:var(--card);border-bottom:1px solid #2A2421;color:var(--cream)}
 .luu .l{background:var(--gold);color:#2A0404;font-weight:600}
 .luu .x{color:var(--muted)}
+
+/* tải ảnh đã chỉnh lên, thả tim, ảnh nhỏ (29/11 23h59) */
+.uphd{background:var(--card);border:1px solid #2A2421;color:var(--cream)}
+.them{border-color:var(--line);color:var(--cream);font-size:14px}
+.them small{color:var(--muted);opacity:1}
+.tile .dc{background:var(--sunk);color:var(--cream)}
+.tile .dc.nho{background:var(--warn);color:#141110}
+.tile.nho img{border-color:var(--warn)}
+.foot .taitim{min-height:48px}

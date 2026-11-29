@@ -150,10 +150,33 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .zoom .f{padding:16px;display:flex;flex-direction:column;gap:8px}
 .zoom .f span{font-size:13px;line-height:20px;color:#b9aea4;text-align:center;min-height:40px;white-space:pre-line;display:flex;align-items:center;justify-content:center}
 .zoom .f .btn{min-height:52px;background:var(--the);color:var(--nau);font-size:16px}
+.them{position:relative;aspect-ratio:3/2;border-radius:8px;border:1.5px dashed var(--nau);background:transparent;color:var(--nau);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;text-align:center;padding:6px;line-height:1.3}
+.them svg{width:20px;height:20px}.them b{font-weight:600}.them small{opacity:.7;font-size:11px}.them input{display:none}
+.them.day{opacity:.45;cursor:default}
+.tile .dc{font-style:normal;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--the);color:var(--nau)}
+.tile .dc.nho{background:#F08A7E;color:#141110}
+.tile.cho img{opacity:.5}
+.slot.nho::after{content:"";position:absolute;inset:0;border:2px solid #F08A7E;pointer-events:none;z-index:4}
+.uphd{font-size:13px;line-height:1.5;padding:12px 16px;border-radius:10px;background:var(--the)}
+.tim{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:999px;background:rgba(20,17,16,.55);display:flex;align-items:center;justify-content:center;color:#F1EDE2}
+.tim svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.tim.on svg{fill:#F1EDE2}
+.foot .s.an{display:none}
+.foot .taitim{flex:none;display:flex;align-items:center;gap:6px;padding:0 14px}
+.zoom .h .tv{white-space:nowrap;height:34px;flex:none;margin-left:auto;margin-right:6px;padding:0 12px;border-radius:8px;border:1px solid rgba(233,230,215,.5);background:transparent;color:var(--the);font-size:13px;display:flex;align-items:center;text-decoration:none;cursor:pointer}
+.zoom .h button.tv{width:auto}
+.zoom .h .tv.xoa{color:#F08A7E;border-color:rgba(240,138,126,.6)}
+.luuy{max-width:320px;font-size:12px;line-height:1.4;text-align:center;border:1px solid #F08A7E;color:#F1EDE2;border-radius:8px;padding:8px 10px}
+.tim-ds .tds{width:min(360px,100%);max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.tim-ds .tr{display:flex;align-items:center;gap:10px}
+.tim-ds .tr img{width:72px;aspect-ratio:3/2;object-fit:cover;border-radius:6px}
+.tim-ds .tr span{flex:1;color:var(--the)}
+.tim-ds .tr .btn{min-height:36px;padding:0 14px;font-size:13px}
+.tim-ds .hai{width:min(360px,100%)}
 .hide{display:none!important}
 </style>
 <meta name="theme-color" content="#140202">
-<link rel="stylesheet" href="giao-dien.css?v=1">
+<link rel="stylesheet" href="giao-dien.css?v=2">
 </head>
 <body>
 <div class="app" id="app">
@@ -197,7 +220,7 @@ function chuKhungHtml(o, ox, oy, k) {  // ox, oy = góc trên trái của vùng 
     return '<span class="gt" style="' + p + 'width:' + d.w * k + 'px;font-size:' + d.f * k + 'px;text-align:' + (d.a || 'left') + ';' + (d.st || '') + '">' + d.t + '</span>';
   }).join('');
 }
-var S = { ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
+var S = { tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
 var NN = (function () { try { var v = localStorage.getItem('mf_lang'); if (v) return v; } catch (e) {} var q = /[?&]lang=(vi|en)/.exec(location.search); if (q) return q[1]; return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; })();
 var TX = {
   vi: { tieude: 'Chọn ảnh ghép khung', tapchi: 'Tạp chí', bao: 'Báo', o: 'Ô ', tam: 'tấm #', chuaco: 'chưa có ảnh', ngang: ' · nằm ngang',
@@ -215,7 +238,7 @@ var TX = {
     dangLen: 'Đang tải thêm ảnh…', dangLenP: 'Ảnh của bạn đang được tải lên, trang sẽ tự hiện ảnh trong giây lát…', taiGoc: 'Tải ảnh gốc', luuLink: 'Lưu link',
     luuGoiY: 'Lưu link để mở lại trang này sau', daCopy: 'Đã copy link. Dán vào Ghi chú hoặc gửi cho chính bạn, hoặc chụp màn hình trang này.',
     khongCopy: 'Chụp màn hình để giữ link này:', ghepTai: 'Bấm vào ảnh để mở và tải về máy.',
-    chinh: 'Chỉnh vị trí', ceGoiY: 'Kéo để dời ảnh · Chụm 2 ngón để phóng to', ceGiua: 'Căn giữa', chamCo: 'Chạm vào ô có ảnh để chỉnh vị trí · ', xemH: 'Kiểm tra trước khi in', xemP: 'Chạm vào ô để chỉnh vị trí ảnh', quayLai: 'Quay lại', daDat: 'Đã đặt tấm #{0} vào {1}', gChu: 'Ảnh sẽ đè lên chữ MIRAFILM và nằm dưới các dòng chữ nhỏ. Tránh để chữ nhỏ đè lên mặt.', xoay: 'Xoay dọc điện thoại để chọn ảnh', inNgang: ' · ô in nằm ngang' },
+    chinh: 'Chỉnh vị trí', ceGoiY: 'Kéo để dời ảnh · Chụm 2 ngón để phóng to', ceGiua: 'Căn giữa', chamCo: 'Chạm vào ô có ảnh để chỉnh vị trí · ', xemH: 'Kiểm tra trước khi in', xemP: 'Chạm vào ô để chỉnh vị trí ảnh', quayLai: 'Quay lại', daDat: 'Đã đặt tấm #{0} vào {1}', gChu: 'Ảnh sẽ đè lên chữ MIRAFILM và nằm dưới các dòng chữ nhỏ. Tránh để chữ nhỏ đè lên mặt.', xoay: 'Xoay dọc điện thoại để chọn ảnh', inNgang: ' · ô in nằm ngang', upNut: 'Tải ảnh đã chỉnh lên', upDem: '{0}/{1}', upDay: 'Đã đủ {0} ảnh tải lên', dc: 'Đã chỉnh', dcNho: 'Ảnh nhỏ', dangUp: 'Đang tải lên…', upThem: 'Đã tải lên {0} ảnh đã chỉnh.', upNho: ' {0} ảnh có kích thước nhỏ, in ra có thể không nét.', upQua: 'Mỗi combo tải lên tối đa {0} ảnh.', upLoi: 'Không tải lên được {0} ảnh', upLoiDoc: 'Không đọc được {0} tệp (chỉ nhận ảnh JPG, PNG, HEIC).', dangUpCho: 'Ảnh đang tải lên, chờ chút rồi gửi nhé.', taiVe: 'Tải về máy', taiTim: 'Tải {0} ảnh', tim: 'Thả tim tấm ', xoaUp: 'Xoá ảnh này', daXoa: 'Đã xoá ảnh #{0}.', xoaHoi: 'Xoá ảnh #{0} bạn đã tải lên?', luuY1: 'Ảnh có viền cam là ảnh nhỏ, in ra có thể không nét.', timTrong: 'Thả tim (♡) các ảnh muốn tải về máy trước nhé.', upHd: 'Bạn muốn tự chỉnh ảnh bằng app bên ngoài (Xingtu/Meitu/...)? Bấm vào ảnh, tải về máy, chỉnh xong thì upload lên lại nhé', timH: 'Tải ảnh đã thả tim', timP: 'Bấm Tải ở từng ảnh để lưu bản gốc về máy.', taiHet: 'Tải tất cả', tai: 'Tải', nhoCanh: 'Ảnh này kích thước nhỏ, in ra có thể không nét.' },
   en: { tieude: 'Choose Photos & Frame', tapchi: 'Magazine', bao: 'Newspaper', o: 'Slot ', tam: 'photo #', chuaco: 'empty', ngang: ' · landscape',
     mau: 'Color', td: 'B&W', mau_t: 'color', td_t: 'black & white', soTam: ' photos', bamXem: 'Tap a photo to zoom in',
     daChon: 'Selected ', kiemTra: 'Check, then tap Send', con: '', oTrong: ' slots left', dangGui: 'Sending…', gui: 'Send to print',
@@ -231,7 +254,7 @@ var TX = {
     dangLen: 'More photos uploading…', dangLenP: 'Your photos are uploading – they will appear here in a moment…', taiGoc: 'Download originals', luuLink: 'Save link',
     luuGoiY: 'Save this link to reopen the page later', daCopy: 'Link copied. Paste it into Notes or send it to yourself – or take a screenshot of this page.',
     khongCopy: 'Take a screenshot to keep this link:', ghepTai: 'Tap the image to open and download it.',
-    chinh: 'Adjust', ceGoiY: 'Drag to move · Pinch to zoom', ceGiua: 'Re-center', chamCo: 'Tap a filled slot to adjust it · ', xemH: 'Check before printing', xemP: 'Tap a slot to adjust its photo', quayLai: 'Back', daDat: 'Photo #{0} placed in {1}', gChu: 'Your photo covers the MIRAFILM title and sits under the small text. Keep the small text off faces.', xoay: 'Please rotate your phone to portrait', inNgang: ' · printed sideways' }
+    chinh: 'Adjust', ceGoiY: 'Drag to move · Pinch to zoom', ceGiua: 'Re-center', chamCo: 'Tap a filled slot to adjust it · ', xemH: 'Check before printing', xemP: 'Tap a slot to adjust its photo', quayLai: 'Back', daDat: 'Photo #{0} placed in {1}', gChu: 'Your photo covers the MIRAFILM title and sits under the small text. Keep the small text off faces.', xoay: 'Please rotate your phone to portrait', inNgang: ' · printed sideways', upNut: 'Upload edited photos', upDem: '{0}/{1}', upDay: 'All {0} uploads used', dc: 'Edited', dcNho: 'Low res', dangUp: 'Uploading…', upThem: '{0} edited photo(s) uploaded.', upNho: ' {0} photo(s) are low resolution and may print soft.', upQua: 'Up to {0} uploads per combo.', upLoi: 'Could not upload {0} photo(s)', upLoiDoc: 'Could not read {0} file(s) (JPG, PNG or HEIC only).', dangUpCho: 'Photos are still uploading – please wait a moment.', taiVe: 'Save to phone', taiTim: 'Download {0}', tim: 'Heart photo ', xoaUp: 'Delete this photo', daXoa: 'Photo #{0} deleted.', xoaHoi: 'Delete your uploaded photo #{0}?', luuY1: 'Photos with an orange border are low resolution and may print soft.', timTrong: 'Heart (♡) the photos you want to download first.', upHd: 'Want to edit in another app (Xingtu/Meitu/...)? Tap a photo, save it to your phone, edit it, then upload it back', timH: 'Download hearted photos', timP: 'Tap Download on each photo to save the original.', taiHet: 'Download all', tai: 'Download', nhoCanh: 'This photo is small and may print blurry.' }
 };
 // loi tu may chu (tieng Viet) -> tieng Anh
 var LOI_EN = [[/Quầy chưa ghi nhận/, 'The counter has not registered this session yet. Please let our staff know – your selection is kept'],
@@ -261,7 +284,7 @@ function batDau() {
   if (!S.f || /^demo\d?$/.test(S.f)) return demo();
   goi('a=mo&f=' + encodeURIComponent(S.f)).then(function (r) {
     if (!r.ok) throw new Error(r.loi);
-    S.ten = r.ten; S.anh = r.anh; S.daGui = r.daGui || 0; S.tong = r.tong || 0; S.lan = r.lan || []; S.ghep = r.ghep || null;
+    S.ten = r.ten; S.anh = r.anh.concat(chuanUp(r.up)); S.tim = docTim(); S.daGui = r.daGui || 0; S.tong = r.tong || 0; S.lan = r.lan || []; S.ghep = r.ghep || null;
     S.het = S.tong > 0 && S.daGui >= S.tong;
     S.dangLen = !S.anh.length || r.tuoi < 150;
     if (S.dangLen) setTimeout(capNhat, 15000);
@@ -311,7 +334,8 @@ function capNhat() {
   goi('a=mo&moi=1&f=' + encodeURIComponent(S.f)).then(function (r) {
     if (!r.ok) throw new Error(r.loi);
     var dau = !S.anh.length;
-    if (r.anh.length !== S.anh.length) ganLai(r.anh);
+    var moi = r.anh.concat(chuanUp(r.up)).concat(S.anh.filter(function (a) { return a.cho; }));
+    if (moi.map(function (a) { return a.id; }).join() !== S.anh.map(function (a) { return a.id; }).join()) ganLai(moi);
     S.dangLen = r.tuoi < 150 && Date.now() - S.luc0 < 600000;
     if (dau && !S.anh.length) { if (S.dangLen) setTimeout(capNhat, 15000); return; }
     if (dau) { var m = $('main'); if (m) m.remove(); }
@@ -393,6 +417,107 @@ function demo() {
     S.img['d' + i] = 'data:image/svg+xml,' + encodeURIComponent(s);
   }
   ve();
+}
+
+// ---------- ảnh khách tự chỉnh (Xingtu, Meitu…) rồi tải lên lại để ghép khung ----------
+// Máy chủ "Chon anh": POST a=tailen lưu vào "<thư mục khách>/Ảnh khách chỉnh/Chinh_NN.jpg", a=xoaup bỏ ảnh tải nhầm; a=mo trả thêm r.up.
+// PC admin (chon_anh_worker) tự lấy ảnh Chinh_NN.jpg khi ghép Canva.
+var UP_MOI_COMBO = 9, UP_NHO = 1200, UP_CANH = 3000;   // cạnh ngắn < 1200px -> cảnh báo in không nét; ảnh lớn thu về cạnh dài 3000px
+function chuanUp(ds) { return (ds || []).map(function (u) { return { id: u.id, ten: u.ten, so: u.so, up: 1, w: u.w, h: u.h, nho: u.w && u.h && Math.min(u.w, u.h) < UP_NHO ? 1 : 0 }; }); }
+function upToiDa() { return UP_MOI_COMBO * Math.max(1, S.tong || 1); }
+function nUp() { return S.anh.filter(function (a) { return a.up; }).length; }
+function docTim() { try { return JSON.parse(localStorage.getItem('ca_tim_' + S.f) || '{}'); } catch (e) { return {}; } }
+function luuTim() { try { localStorage.setItem('ca_tim_' + S.f, JSON.stringify(S.tim)); } catch (e) {} }
+function dsTim() { return S.anh.filter(function (a) { return S.tim[a.id] && !a.cho; }); }
+function themHtml() {
+  var n = nUp(), toiDa = upToiDa(), day = n >= toiDa;
+  return '<label class="them' + (day ? ' day' : '') + '" id="them"><input type="file" id="up" accept="image/*" multiple' + (day ? ' disabled' : '') + '>' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>' +
+    '<b>' + (day ? T('upDay', toiDa) : T('upNut')) + '</b><small>' + T('upDem', n, toiDa) + '</small></label>';
+}
+function linkGoc(a) { return 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(a.id); }
+function boKhoiO(i) {   // bỏ ảnh thứ i khỏi danh sách: gỡ khỏi mọi ô (cả khung khác) và dồn số thứ tự
+  var a = S.anh[i];
+  function don(g) { Object.keys(g).forEach(function (o) { if (g[o] === i) delete g[o]; else if (g[o] > i) g[o]--; }); }
+  don(S.gan); Object.keys(S.ganK).forEach(function (k) { if (S.ganK[k] && S.ganK[k].gan) don(S.ganK[k].gan); });
+  Object.keys(S.cat).forEach(function (k) { if (S.cat[k].id === a.id) delete S.cat[k]; });
+  S.anh.splice(i, 1); delete S.tim[a.id];
+  if (S.zoom !== null) S.zoom = null;
+}
+function xoaUp(i) {
+  var a = S.anh[i]; if (!a || !a.up || a.cho) return;
+  if (!confirm(T('xoaHoi', a.so))) return;
+  function xong() { var j = S.anh.indexOf(a); if (j >= 0) boKhoiO(j); S.snk = null; ve(); toast(T('daXoa', a.so)); }
+  if (S.demo) return xong();
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: 'xoaup', f: S.f, id: a.id }) })
+    .then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) throw new Error(r.loi); xong(); })
+    .catch(function (e) { toast(esc(loiDich(e.message || e))); });
+}
+// đọc ảnh -> JPEG (HEIC/PNG cũng ra JPEG), cạnh dài tối đa 3000px
+function docAnh(file, xong, loi) {
+  var u = URL.createObjectURL(file), im = new Image();
+  im.onload = function () {
+    var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, UP_CANH / Math.max(w, h));
+    var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u);
+    var d = c.toDataURL('image/jpeg', 0.92);
+    xong({ b64: d.slice(d.indexOf(',') + 1), w: w, h: h, xem: c.width > 800 ? (function () { var c2 = document.createElement('canvas'), k2 = 800 / c.width; c2.width = 800; c2.height = Math.round(c.height * k2); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); return c2.toDataURL('image/jpeg', 0.85); })() : d });
+  };
+  im.onerror = function () { URL.revokeObjectURL(u); loi(); };
+  im.src = u;
+}
+document.addEventListener('change', function (e) {
+  var inp = e.target; if (inp.id !== 'up') return;
+  var fs = [].slice.call(inp.files || []), con = upToiDa() - nUp();
+  var qua = fs.length > con; fs = fs.slice(0, Math.max(0, con)); inp.value = '';
+  if (!fs.length) return toast(T('upQua', upToiDa()));
+  var them = 0, nho = 0, loi = 0, loiDoc = 0, cho = fs.length, loiMsg = '';
+  function het() {
+    if (--cho) return;
+    ve(); var l = $('list'); if (l) l.scrollTop = 0;
+    toast((them ? T('upThem', them) : '') + (nho ? T('upNho', nho) : '') + (loiDoc ? ' ' + T('upLoiDoc', loiDoc) : '') +
+      (loi ? ' ' + T('upLoi', loi) + (loiMsg ? ': ' + esc(loiDich(loiMsg)) : '') : '') + (qua ? ' ' + T('upQua', upToiDa()) : ''));
+  }
+  // tải lần lượt từng ảnh (máy chủ đánh số Chinh_NN theo thứ tự)
+  var hang = fs.slice();
+  (function tiep() {
+    var f = hang.shift(); if (!f) return;
+    docAnh(f, function (x) {
+      var tam = 'cho' + Date.now() + '_' + hang.length;
+      var a = { id: tam, ten: '', so: '…', up: 1, cho: 1, w: x.w, h: x.h, nho: Math.min(x.w, x.h) < UP_NHO ? 1 : 0 };
+      S.anh.push(a); S.img[tam] = x.xem; S.lon[tam] = x.xem; S.tl[tam] = x.w / x.h; S.upCho++; ve();
+      function xong(r) {
+        S.upCho--;
+        if (r && r.ok) {
+          S.img[r.id] = x.xem; S.lon[r.id] = x.xem; S.tl[r.id] = x.w / x.h;
+          a.id = r.id; a.ten = r.ten; a.so = r.so; delete a.cho;
+          Object.keys(S.cat).forEach(function (k) { if (S.cat[k].id === tam) S.cat[k].id = r.id; });
+          them++; nho += a.nho;
+        } else {
+          loi++; loiMsg = r && r.loi || loiMsg; var j = S.anh.indexOf(a); if (j >= 0) boKhoiO(j);
+        }
+        delete S.img[tam]; delete S.lon[tam];
+        het(); tiep();
+      }
+      if (S.demo) return setTimeout(function () { var n = nUp(); xong({ ok: true, id: 'upd' + Date.now(), ten: 'Chinh_' + pad(n) + '.jpg', so: 'C' + n }); }, 600);
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ a: 'tailen', f: S.f, b64: x.b64, w: x.w, h: x.h }) })
+        .then(function (r) { return r.json(); }).then(xong, function (e) { xong({ ok: false, loi: String(e.message || e) }); });
+    }, function () { loiDoc++; het(); tiep(); });
+  })();
+});
+// thả tim -> tải bản gốc về máy (link tải thẳng của Drive, thư mục khách đã chia sẻ bằng link)
+function timHtml() {
+  var ds = dsTim();
+  return '<div class="klon tim-ds"><h3>' + T('timH') + '</h3><div class="lb">' + T('timP') + '</div><div class="tds">' +
+    ds.map(function (a) { var i = S.anh.indexOf(a); return '<div class="tr"><img alt="" src="' + src(i) + '"><span>#' + esc(a.so) + '</span><a class="btn ghost" href="' + linkGoc(a) + '" target="_blank" rel="noopener" download>' + T('tai') + '</a></div>'; }).join('') +
+    '</div><div class="hai"><button class="btn ghost" data-k="timdong">' + T('dong') + '</button><button class="btn" data-k="taihet">' + T('taiHet') + '</button></div></div>';
+}
+function taiHet() {
+  dsTim().forEach(function (a, k) {
+    setTimeout(function () { var l = document.createElement('a'); l.href = linkGoc(a); l.target = '_blank'; l.rel = 'noopener'; l.setAttribute('download', ''); document.body.appendChild(l); l.click(); l.remove(); }, k * 900);
+  });
 }
 
 // ---------- vị trí ảnh trong ô (zoom / dời / tự căn theo mặt) ----------
@@ -580,7 +705,7 @@ function oHtml(r, i, k, on, big) {
   else inner = pad(i + 1);
   if (gi !== undefined && src(gi) && (S.khungLon || S.xem) && !big) inner += '<i class="sua"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg></i>';
   var tag = big ? 'div' : 'button';
-  return '<' + tag + ' class="slot' + (on ? ' on' : '') + (sh ? ' sh' : '') + '" style="' + st + '"' + (big ? '' : ' data-o="' + i + '" aria-label="Chọn ' + oTen(i) + '"') + '>' +
+  return '<' + tag + ' class="slot' + (on ? ' on' : '') + (sh ? ' sh' : '') + (gi !== undefined && S.anh[gi] && S.anh[gi].nho ? ' nho' : '') + '" style="' + st + '"' + (big ? '' : ' data-o="' + i + '" aria-label="Chọn ' + oTen(i) + '"') + '>' +
     '<span class="in' + (sh ? '' : ' r') + '" style="font-size:' + (big ? 11 : 9) + 'px;' + (sh ? mask(r[4]) : '') + '">' + inner + '</span></' + tag + '>';
 }
 function frameHtml(w, big) {
@@ -597,7 +722,7 @@ function dung() { var n = 0; KHUNG[S.khung].o.forEach(function (_, i) { if (S.ga
 function ve() {
   var app = $('app'), K = KHUNG[S.khung], tong = K.o.length, d = dung();
   // giữ nguyên lưới ảnh nếu danh sách ảnh không đổi: chỉ cập nhật nhãn, không tạo lại ảnh (tránh nhấp nháy trên iPhone)
-  var sig = S.anh.map(function (a) { return a.id; }).join(), oldL = $('list');
+  var sig = S.anh.map(function (a) { return a.id + (a.cho ? '*' : ''); }).join() + '|' + NN, oldL = $('list');
   var giu = oldL && oldL.dataset.sig === sig && !(S.het && !S.xong) && !S.xong;
   var old = app.querySelectorAll('.luu,.panel,' + (giu ? '' : '.list,') + '.foot,.msg,.zoom,.klon,.ce,.thu,.snk');
   var top = $('list') ? $('list').scrollTop : 0;
@@ -635,22 +760,29 @@ function ve() {
       '<button data-k="sau" aria-label="' + T('oSau') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
       '<div class="seg" style="grid-template-columns:1fr 1fr"><button data-k="mau" class="' + (!S.bw ? 'on' : '') + '">' + T('mau') + '</button><button data-k="td" class="' + (S.bw ? 'on' : '') + '">' + T('td') + '</button></div></div></div></div>';
     var lhd = '<div class="lh"><b>' + esc(S.ten) + ' · ' + S.anh.length + T('soTam') + '</b>' + (S.dangLen ? '<span class="dl">' + T('dangLen') + '</span>' : '<span class="lb">' + T('bamXem') + '</span>') + '</div>';
-    lh = '<div class="list" id="list" data-sig="' + sig + '">' + lhd + '<div class="grid">';
+    lh = '<div class="list" id="list" data-sig="' + sig + '">' + lhd + '<div class="uphd" id="uphd">' + T('upHd') + '</div><div class="grid">' + themHtml();
     var dung_ = {}; Object.keys(S.gan).forEach(function (o) { if (+o < tong) dung_[S.gan[o]] = +o; });
-    S.anh.forEach(function (a, i) {
-      var u = dung_[i] !== undefined;
-      lh += '<button class="tile' + (u ? ' used' : '') + '" data-anh="' + i + '" aria-label="' + T('xemTam') + a.so + '">' + (src(i) ? '<img alt="" loading="lazy" src="' + src(i) + '">' : '') +
-        '<span class="n">#' + esc(a.so) + '</span>' + (u ? '<span class="t">' + oTen(dung_[i]) + '</span>' : '') + '</button>';
+    var thuTu = S.anh.map(function (_, i) { return i; }).sort(function (x, y) { return (S.anh[y].up ? 1 : 0) - (S.anh[x].up ? 1 : 0) || x - y; });
+    thuTu.forEach(function (i) {
+      var a = S.anh[i], u = dung_[i] !== undefined;
+      lh += '<button class="tile' + (u ? ' used' : '') + (a.nho ? ' nho' : '') + (a.cho ? ' cho' : '') + '" data-anh="' + i + '" aria-label="' + T('xemTam') + a.so + '">' + (src(i) ? '<img alt="" loading="lazy" src="' + src(i) + '">' : '') +
+        '<span class="n">#' + esc(a.so) + (a.up ? '<em class="dc">' + (a.cho ? T('dangUp') : T('dc')) + '</em>' : '') + (a.nho && !a.cho ? '<em class="dc nho">' + T('dcNho') + '</em>' : '') + '</span>' +
+        (u ? '<span class="t">' + oTen(dung_[i]) + '</span>' : '') +
+        (a.cho ? '' : '<span class="tim' + (S.tim[a.id] ? ' on' : '') + '" data-tim="' + a.id + '" role="button" aria-label="' + T('tim') + a.so + '"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>') + '</button>';
     });
     lh += '</div></div>';
-    h += '\u0001<div class="foot"><div class="s"><b>' + (S.tong > 1 ? 'Combo ' + Math.min(S.daGui + 1, S.tong) + '/' + S.tong + ' · ' : '') + T('daChon') + d + '/' + tong + '</b><span class="lb">' + (d === tong ? T('kiemTra') : T('con') + (tong - d) + T('oTrong')) + '</span></div>' +
-      '<button class="btn" data-k="gui"' + (d === tong && !S.dangGui ? '' : ' disabled') + '>' + (S.dangGui ? T('dangGui') : T('gui')) + '</button></div>';
+    var nt = dsTim().length;
+    h += '\u0001<div class="foot">' + (nt ? '<button class="btn ghost taitim" data-k="taitim"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>' + T('taiTim', nt) + '</button>' : '') + '<div class="s' + (nt ? ' an' : '') + '"><b>' + (S.tong > 1 ? 'Combo ' + Math.min(S.daGui + 1, S.tong) + '/' + S.tong + ' · ' : '') + T('daChon') + d + '/' + tong + '</b><span class="lb">' + (d === tong ? T('kiemTra') : T('con') + (tong - d) + T('oTrong')) + '</span></div>' +
+      '<button class="btn" data-k="gui"' + (d === tong && !S.dangGui && !S.upCho ? '' : ' disabled') + '>' + (S.dangGui ? T('dangGui') : T('gui')) + '</button></div>';
     if (S.snk && !S.zoom && !S.khungLon && !S.xem) h += '<div class="snk"><span>' + T('daDat', S.anh[S.gan[S.snk.o]].so, oTen(S.snk.o)) + '</span><button data-k="snkchinh">' +
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>' + T('chinh') + '</button></div>';
+    var coNho = K.o.some(function (_, i) { var a = S.anh[S.gan[i]]; return a && a.nho; });
     if (S.xem) h += '<div class="klon"><h3>' + T('xemH') + '</h3><div class="lb">' + T('xemP') + '</div>' + frameHtml(Math.min(320, innerWidth - 48)) +
+      (coNho ? '<div class="luuy">' + T('luuY1') + '</div>' : '') +
       '<div class="hai"><button class="btn ghost" data-k="xemdong">' + T('quayLai') + '</button><button class="btn" data-k="guithat" style="background:var(--the);color:var(--nau)">' + T('gui') + '</button></div></div>';
     if (S.khungLon) h += '<div class="klon"><div class="lb">' + (d ? T('chamCo') : T('chamO')) + oTen(S.act) + T('dangChon') + '</div>' + frameHtml(Math.min(320, innerWidth - 48)) +
       '<button class="btn" data-k="dongkhung" style="min-width:160px;background:var(--the);color:var(--nau)">' + T('xong') + '</button></div>';
+    if (S.timMo) h += timHtml();
     if (S.zoom !== null) h += zoomHtml();
     if (S.ce) h += ceHtml();
   }
@@ -658,6 +790,9 @@ function ve() {
   if (cat.length > 1 && giu) {
     oldL.insertAdjacentHTML('beforebegin', cat[0]); oldL.insertAdjacentHTML('afterend', cat[1]);
     var lhEl = oldL.querySelector('.lh'); if (lhEl) lhEl.outerHTML = lhd;
+    if ($('uphd')) $('uphd').textContent = T('upHd');
+    if ($('them')) $('them').outerHTML = themHtml();
+    [].forEach.call(oldL.querySelectorAll('[data-tim]'), function (t) { t.classList.toggle('on', !!S.tim[t.dataset.tim]); });
     var dg = {}; Object.keys(S.gan).forEach(function (o) { if (+o < tong) dg[S.gan[o]] = +o; });
     [].forEach.call(oldL.querySelectorAll('.tile'), function (b) {
       var i = +b.dataset.anh, u = dg[i] !== undefined, t = b.querySelector('.t');
@@ -687,7 +822,9 @@ function zoomHtml() {
   var note = at === undefined ? (cur !== undefined ? act + T('dangCo') + S.anh[cur].so + T('seThay') : '') :
     (at === S.act ? T('oDay') + act : T('oDay') + oTen(at) + T('chuyen') + act);
   if (!note) note = T('chum');
+  if (a.nho) note = T('nhoCanh') + '\n' + note;
   return '<div class="zoom"><div class="h"><span style="font-size:15px;font-weight:500">' + T('tamH') + esc(a.so) + ' · ' + (i + 1) + '/' + S.anh.length + '</span>' +
+    (a.cho ? '' : a.up ? '<button class="tv xoa" data-k="xoaup">' + T('xoaUp') + '</button>' : '<a class="tv" href="' + linkGoc(a) + '" target="_blank" rel="noopener" download>' + T('taiVe') + '</a>') +
     '<button data-k="dong" aria-label="' + T('dong') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<div class="m"><div class="zimg" id="zimg">' + (src(i) ? '<img alt="" data-k="phong" src="' + (S.lon[a.id] || src(i)) + '">' : '<div style="width:320px;height:213px"></div>') + '</div>' +
     '<button class="ar" style="left:4px" data-k="ztruoc" aria-label="' + T('tTruoc') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>' +
@@ -800,6 +937,8 @@ function phongTo(e) { zTo(Z.s > 1 ? 1 : 2.5, e.clientX, e.clientY); }
   }, { passive: false });
 })();
 document.addEventListener('click', function (e) {
+  var tm = e.target.closest('[data-tim]');
+  if (tm) { e.preventDefault(); e.stopPropagation(); var id = tm.dataset.tim; S.tim[id] = !S.tim[id]; if (!S.tim[id]) delete S.tim[id]; luuTim(); tm.classList.toggle('on', !!S.tim[id]); return ve(); }
   var b = e.target.closest('button,[data-k="phong"]'); if (!b) return;
   if (b.dataset.nn) return doiNN(b.dataset.nn, true);
   var tong = KHUNG[S.khung].o.length;
@@ -823,7 +962,11 @@ document.addEventListener('click', function (e) {
     case 'zsau': return moZoom((S.zoom + 1) % S.anh.length);
     case 'dat': return dat(S.zoom);
     case 'bo': return dat(S.zoom, true);
-    case 'gui': S.xem = true; S.snk = null; return ve();
+    case 'gui': if (S.upCho) return toast(T('dangUpCho')); S.xem = true; S.snk = null; return ve();
+    case 'taitim': if (!dsTim().length) return toast(T('timTrong')); S.timMo = true; return ve();
+    case 'timdong': S.timMo = false; return ve();
+    case 'taihet': return taiHet();
+    case 'xoaup': return xoaUp(S.zoom);
     case 'guithat': S.xem = false; return gui();
     case 'xemdong': S.xem = false; return ve();
     case 'snkchinh': var so = S.snk.o; S.snk = null; return ceMo(so);
