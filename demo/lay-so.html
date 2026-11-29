@@ -10,9 +10,19 @@
 <style>
 .fld{display:flex;flex-direction:column;gap:6px}
 .fld input{height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font:inherit;color:var(--ink)}
-.code{letter-spacing:.4em;font-size:22px !important;text-align:center}
+.otp{position:relative;display:grid;grid-template-columns:repeat(4,56px);gap:10px}
+.otp i{height:60px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;font-weight:500;font-variant-numeric:tabular-nums}
+.otp i.cur{border:2px solid var(--velvet)}
+.otp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;caret-color:transparent}
+.gal{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal button{flex:0 0 auto;padding:0;border:0;background:var(--sunk);border-radius:10px;overflow:hidden}
+.gal img{height:180px;width:auto;display:block}
+.lb{position:fixed;inset:0;z-index:70;background:rgba(10,8,8,.95);display:flex;flex-direction:column}
+.lb img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;margin:auto}
+.lbtn{width:40px;height:40px;border-radius:999px;border:0;background:rgba(247,245,238,.15);color:#F7F5EE;font-size:22px}
 .rm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.rm button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:500;padding:6px}
+.rm button{min-height:64px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rm button.on{background:var(--velvet);border-color:var(--velvet);color:var(--on-velvet)}
 .rm small{display:block;font-weight:400;font-size:12px;opacity:.75}
 </style>
@@ -23,30 +33,38 @@
 <script>
 (function () {
   // Theo bsLaySo trên máy chủ: cần mã quầy 4 số (hiện tại quầy), chọn phòng, tên ≥ 2 ký tự, SĐT 10 số bắt đầu bằng 0
-  var S = { br: MF.q('cn') || 'q3', room: null, ma: '', ten: '', sdt: '', err: '' };
+  var S = { br: MF.q('cn') || 'q3', room: null, ma: '', ten: '', sdt: '', err: '', lb: -1 };
   var T = {
-    vi: { title: 'Lấy số thứ tự', lead: 'Đang ở tiệm? Chọn chi nhánh và phòng để bốc số chờ.', br: 'Chi nhánh', code: 'Mã quầy (4 số ở quầy)', room: 'Phòng muốn chụp', waiting: function (n) { return n + ' người đang chờ'; },
-      name: 'Tên', phone: 'Số điện thoại', go: 'Lấy số', look: 'Đã lấy số? Mở lại trang và tra bằng số điện thoại.', eCode: 'Mã quầy chưa đúng – xem mã 4 số tại quầy', eName: 'Vui lòng nhập tên', ePhone: 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0)', eRoom: 'Vui lòng chọn phòng', demo: 'Bản demo: mã quầy là 1234' },
-    en: { title: 'Get a queue number', lead: 'Already at the studio? Choose your branch and room to join the queue.', br: 'Branch', code: 'Counter code (4 digits at the counter)', room: 'Room', waiting: function (n) { return n + ' waiting'; },
-      name: 'Name', phone: 'Phone number', go: 'Get my number', look: 'Already have a number? Reopen this page and look it up by phone.', eCode: 'Counter code is incorrect – see the 4-digit code at the counter', eName: 'Please enter your name', ePhone: 'Phone number is not valid (10 digits, starting with 0)', eRoom: 'Please choose a room', demo: 'Demo: the counter code is 1234' }
+    vi: { title: 'Lấy số thứ tự', lead: 'Đang ở tiệm? Chọn chi nhánh và phòng để bốc số chờ.', br: 'Chi nhánh', code: 'Mã quầy (4 số dán ở quầy)', room: 'Phòng muốn chụp', waiting: function (n) { return n + ' người đang chờ'; },
+      name: 'Tên', phone: 'Số điện thoại', go: 'Lấy số', look: 'Đã lấy số? Mở lại trang và tra bằng số điện thoại.', eCode: 'Mã quầy chưa đúng – xem mã 4 số tại quầy', eName: 'Vui lòng nhập tên', ePhone: 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0)', eRoom: 'Vui lòng chọn phòng', samples: function (r) { return 'Ảnh mẫu ' + r; }, demo: 'Bản demo: mã quầy là 1234' },
+    en: { title: 'Get a queue number', lead: 'Already at the studio? Choose your branch and room to join the queue.', br: 'Branch', code: 'Counter code (4 digits shown at the counter)', room: 'Room', waiting: function (n) { return n + ' waiting'; },
+      name: 'Name', phone: 'Phone number', go: 'Get my number', look: 'Already have a number? Reopen this page and look it up by phone.', eCode: 'Counter code is incorrect – see the 4-digit code at the counter', eName: 'Please enter your name', ePhone: 'Phone number is not valid (10 digits, starting with 0)', eRoom: 'Please choose a room', samples: function (r) { return r + ' samples'; }, demo: 'Demo: the counter code is 1234' }
   };
   function render() {
     var t = T[MF.L], E = MF.esc, br = MF.BR.filter(function (b) { return b.id === S.br; })[0];
     var h = MF.bar() + MF.header(t.title, 'trang-chu.html') + '<div style="padding:20px 16px;display:flex;flex-direction:column;gap:16px"><p class="small muted" style="margin:0">' + t.lead + '</p>';
     h += '<div class="seg">' + MF.BR.map(function (b) { return '<button type="button" class="choice' + (b.id === S.br ? ' on' : '') + '" data-br="' + b.id + '"><b>' + b.d + '</b><span>' + MF.tr(b.street) + '</span></button>'; }).join('') + '</div>';
-    h += '<label class="fld"><span class="small muted">' + t.code + '</span><input id="ma" class="code" inputmode="numeric" maxlength="4" value="' + E(S.ma) + '"></label>';
-    h += '<div class="fld"><span class="small muted">' + t.room + '</span><div class="rm">' + br.rooms.map(function (r, i) { return '<button type="button" data-room="' + E(r[0]) + '" class="' + (S.room === r[0] ? 'on' : '') + '">' + E(r[0]) + '<small>' + t.waiting((i * 2 + 1) % 5) + '</small></button>'; }).join('') + '</div></div>';
+    h += '<label class="fld"><span class="small muted">' + t.code + '</span><div class="otp" id="otp">' + [0, 1, 2, 3].map(function () { return '<i></i>'; }).join('') + '<input id="ma" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" value="' + E(S.ma) + '"></div></label>';
+    h += '<div class="fld"><span class="small muted">' + t.room + '</span><div class="rm">' + br.rooms.map(function (r, i) { return '<button type="button" data-room="' + E(r[0]) + '" class="' + (S.room === r[0] ? 'on' : '') + '">' + E(r[0]) + '<small style="color:' + (S.room === r[0] ? 'var(--marquee)' : 'var(--muted)') + ';opacity:1">' + MF.tr(MF.KIND[r[1]]) + '</small><small>' + t.waiting((i * 2 + 1) % 5) + '</small></button>'; }).join('') + '</div>' +
+      (S.room ? '<span class="small muted" style="margin-top:4px">' + t.samples(E(S.room)) + '</span><div class="gal">' + (MF.PH[S.room] || []).map(function (id, i) { return '<button type="button" data-lb="' + i + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>' : '') + '</div>';
     h += '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" value="' + E(S.ten) + '"></label>';
     h += '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" value="' + E(S.sdt) + '"></label>';
     if (S.err) h += '<div class="small" style="color:#A3261B">' + S.err + '</div>';
     h += '<button type="button" class="btn btn-primary" id="go">' + t.go + '</button><span class="xs muted">' + t.look + '</span><span class="xs" style="padding:8px 10px;border-radius:8px;background:#F6E7C5;color:#5A4210">' + t.demo + '</span></div>';
-    document.getElementById('app').innerHTML = h;
+    if (S.lb >= 0) { var ph = MF.PH[S.room] || []; h += '<div class="lb"><div class="row" style="padding:16px;color:#F7F5EE"><span>' + E(S.room) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx>×</button></div><img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1">‹</button><button type="button" class="lbtn" data-lbs="1">›</button></div></div>'; }
+    document.getElementById('app').innerHTML = h; paint();
   }
+  function paint() { var inp = document.getElementById('ma'); if (!inp) return; var v = inp.value.replace(/\D/g, '').slice(0, 4); inp.value = v; S.ma = v; var c = document.querySelectorAll('#otp i'), f = document.activeElement === inp; for (var i = 0; i < 4; i++) { c[i].textContent = v[i] || ''; c[i].className = f && i === Math.min(v.length, 3) ? 'cur' : ''; } }
+  document.addEventListener('input', function (e) { if (e.target.id === 'ma') paint(); });
+  document.addEventListener('focusin', paint); document.addEventListener('focusout', function () { setTimeout(paint, 0); });
   function grab() { var a = document.getElementById('ma'); if (a) { S.ma = a.value; S.ten = document.getElementById('ten').value; S.sdt = document.getElementById('sdt').value; } }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; grab(); var t = T[MF.L];
     if (b.dataset.br) { S.br = b.dataset.br; S.room = null; }
     else if (b.dataset.room) S.room = b.dataset.room;
+    else if (b.dataset.lb) S.lb = +b.dataset.lb;
+    else if (b.dataset.lbx !== undefined) S.lb = -1;
+    else if (b.dataset.lbs) { var n = (MF.PH[S.room] || []).length; S.lb = (S.lb + +b.dataset.lbs + n) % n; }
     else if (b.id === 'go') {
       S.err = S.ma !== '1234' ? t.eCode : !S.room ? t.eRoom : S.ten.trim().length < 2 ? t.eName : !/^0\d{9}$/.test(S.sdt.replace(/\D/g, '')) ? t.ePhone : '';
       if (!S.err) { try { sessionStorage.setItem('mf_demo_q', JSON.stringify({ br: S.br, room: S.room, ten: S.ten.trim(), sdt: S.sdt.replace(/\D/g, ''), at: Date.now() })); } catch (x) {} location.href = 've-cho.html'; return; }
