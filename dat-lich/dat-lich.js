@@ -34,6 +34,8 @@
       exp: 'The hold on your slot has expired', expP: 'If you have already transferred, don’t worry – staff will check and confirm it.', room: 'Room', time: 'Time', guest: 'Guest', pkgL: 'Package', dep: 'Deposit', price: 'Package price', counter: 'At the counter', rest: 'The rest + extras (if any)', moved: 'Rescheduled', times: ' times', min: ' min',
       move: function (n) { return 'Reschedule (' + n + ' left)'; }, cancel: 'Cancel this hold', again: 'Tap again to cancel', dir: 'Directions', newB: 'New booking', notMine: 'Not your booking? Back to booking', newDay: 'Choose a new date (up to 7 days after the original)', newTime: 'Choose a new time', moveTo: function (g) { return 'Confirm move to ' + g; }, close: 'Close' }
   };
+  // Nhãn ngày máy chủ ("Hôm nay · CN 29/11", "T3 01/12", "Ngày mai · T2 30/11") → [dòng trên ngắn, số ngày]
+  function nhanNgay(x) { var s = String(dich(x) || ''), m = s.match(/(\d{1,2})\/\d{1,2}\s*$/), top = s.replace(/\s*\d{1,2}\/\d{1,2}\s*$/, '').trim(); if (/·/.test(top)) top = top.split('·')[0].trim(); return [top, m ? m[1] : '']; }
   function money(n) { return en() ? Number(n || 0).toLocaleString('en-US') + ' VND' : Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
   function goc(ten) { return String(ten || '').replace(/\s*\(.*?\)\s*$/, '').trim(); }
   function brByCn(cn) { return MF.BR.filter(function (b) { return b.cn === cn; })[0]; }
@@ -43,7 +45,7 @@
   function coc(P) { return isSB(P) ? 150000 : 80000; } // giống cocP() trong index.html; số thật do máy chủ trả trong dlXem (v.tien)
   function nav(q) { try { history.replaceState(null, '', location.pathname + q); } catch (e) {} }
   function draw(h) { document.getElementById('app').innerHTML = h; }
-  function head(title) { return MF.bar() + MF.header(title, '/trang-chu/') + '<div class="thu">' + (en() ? 'New booking page (trial) – bookings made here are real.' : 'Trang đặt lịch giao diện mới (bản thử) – lịch đặt ở đây là lịch thật.') + '</div>'; }
+  function head(title) { return MF.bar() + MF.header(title, '/'); }
 
   // ===== Khởi động: có lịch đã lưu trên máy → xem lịch; không thì vào form =====
   function start() {
@@ -84,7 +86,7 @@
   function xem() {
     clearTimeout(TIMER); if (S.st !== 'xem') { S.st = 'xem'; S.v = null; render(); }
     api('dlXem', [S.tok], function (v) {
-      if (v.tt === 'khong') { ls('dl_tok_' + S.cn, null); S.tok = ''; nav(S.cn ? '?cn=' + S.cn : ''); form(); return; }
+      if (!v || v.tt === 'khong') { ls('dl_tok_' + S.cn, null); S.tok = ''; nav(S.cn ? '?cn=' + S.cn : ''); form(); return; }
       S.moiXN = S.moiXN || ((S.tt0 === 'cho_ck' || S.tt0 === 'het_han') && v.tt === 'da_xn'); S.tt0 = v.tt; S.cn = v.cn || S.cn; S.v = v;
       if (S.moiXN) try { navigator.vibrate && navigator.vibrate([150, 80, 150]); } catch (e) {}
       render();
@@ -113,7 +115,7 @@
     if (ph.length) h += '<h2 class="lbl" style="margin-top:8px">' + t.samples('<i>' + E(goc(P.ten)) + '</i>') + '</h2><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>';
     if (sb) h += '<h2 class="lbl" style="margin-top:8px">' + t.pkg + '</h2><div class="seg" style="--n:' + P.goi.length + '">' + P.goi.map(function (g, k) { var cb = String(g[2] || '').match(/(\d+) combo/); return '<button type="button" class="choice pk' + (k === S.goi ? ' on' : '') + '" data-goi="' + k + '"><b>' + g[0] + t.min + '</b><span class="pr">' + money(g[1]) + '</span>' + (cb ? '<span class="cb">' + (en() ? cb[1] + ' print set' + (+cb[1] > 1 ? 's' : '') : cb[1] + ' combo ảnh') + '</span>' : '') + '</button>'; }).join('') + '</div>';
     h += '</div><div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s3 + '</h2><div class="small muted" style="margin-top:-4px">' + t.note3(info.dong / 60) + '</div>' +
-      '<div class="days">' + info.ngay.map(function (n) { var m = String(dich(n.nhan)).match(/^(.*?)\s*(\d{1,2})\/\d{1,2}$/); return '<button type="button" class="day' + (n.d === S.ngay ? ' on' : '') + '" data-ngay="' + n.d + '"><small>' + E(m ? m[1] : dich(n.nhan)) + '</small><b>' + (m ? m[2] : '') + '</b></button>'; }).join('') + '</div>';
+      '<div class="days">' + info.ngay.map(function (n) { var m = nhanNgay(n.nhan); return '<button type="button" class="day' + (n.d === S.ngay ? ' on' : '') + '" data-ngay="' + n.d + '"><small>' + E(m[0]) + '</small><b>' + E(m[1]) + '</b></button>'; }).join('') + '</div>';
     if (S.slots === null) h += '<div class="small muted">' + t.loadT + '</div>';
     else if (!S.slots.length) h += '<div class="small muted" style="padding:12px;border-radius:10px;background:var(--sunk)">' + t.none + '</div>';
     else {
@@ -155,7 +157,7 @@
     }
     h += '<div class="box"><div class="dl2"><span>' + t.room + '</span><span>' + E(goc(v.phong)) + '</span><span>' + t.time + '</span><span>' + E(v.gio) + ' · ' + E(dich(v.ngayNhan)) + ' · ' + v.phut + t.min + '</span><span>' + t.guest + '</span><span>' + E(v.ten) + ' · ' + E(v.sdt) + '</span>' + (v.goi ? '<span>' + t.pkgL + '</span><span>' + E(dich(v.goi)) + '</span>' : '') + '<span>' + t.dep + '</span><span>' + money(v.tien) + '</span>' + (v.gia ? '<span>' + t.price + '</span><span>' + E(dich(v.gia)) + '</span>' : '') + '<span>' + t.counter + '</span><span>' + t.rest + '</span>' + (v.doi ? '<span>' + t.moved + '</span><span>' + v.doi + '/' + v.doiMax + t.times + '</span>' : '') + '</div><div class="xs" style="color:#F3A196">' + t.nonref + '</div></div>';
     if (S.doi) {
-      h += '<div class="box"><b>' + t.newDay + '</b><div class="days">' + (S.doi.ngay || []).map(function (n) { var m = String(dich(n.nhan)).match(/^(.*?)\s*(\d{1,2})\/\d{1,2}$/); return '<button type="button" class="day' + (n.d === S.doiNgay ? ' on' : '') + '" data-dngay="' + n.d + '"><small>' + E(m ? m[1] : dich(n.nhan)) + '</small><b>' + (m ? m[2] : '') + '</b></button>'; }).join('') + '</div>';
+      h += '<div class="box"><b>' + t.newDay + '</b><div class="days">' + (S.doi.ngay || []).map(function (n) { var m = nhanNgay(n.nhan); return '<button type="button" class="day' + (n.d === S.doiNgay ? ' on' : '') + '" data-dngay="' + n.d + '"><small>' + E(m[0]) + '</small><b>' + E(m[1]) + '</b></button>'; }).join('') + '</div>';
       if (S.doiNgay) h += '<b>' + t.newTime + '</b>' + (S.doiSlots === null ? '<div class="small muted">' + t.loadT + '</div>' : !S.doiSlots.length ? '<div class="small muted">' + t.none + '</div>' : '<div class="slots">' + S.doiSlots.map(function (g) { return '<button type="button" class="slot' + (g === S.doiGio ? ' on' : '') + '" data-dgio="' + g + '">' + g + '</button>'; }).join('') + '</div>');
       if (S.doiGio) h += '<button type="button" class="pill gold" id="doigui"' + (S.busy ? ' disabled' : '') + '>' + t.moveTo(S.doiGio) + '</button>';
       h += '<button type="button" class="lnk" id="doix">' + t.close + '</button></div>';

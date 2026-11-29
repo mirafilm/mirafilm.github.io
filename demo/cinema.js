@@ -2,7 +2,7 @@
 (function () {
   // Đường dẫn: bản demo → các trang demo; trang thật (MF.LIVE) → luồng thật trong index.html (?view=dat, ?cn=CNx)
   function cnOf(id) { var b = MF.BR.filter(function (x) { return x.id === id; })[0]; return b ? b.cn : ''; }
-  function lDat(id) { return MF.LIVE ? '/?view=dat' + (id ? '&cn=' + cnOf(id) : '') : 'dat-lich.html' + (id ? '?cn=' + id : ''); }
+  function lDat(id) { return MF.LIVE ? '/dat-lich/' + (id ? '?cn=' + cnOf(id) : '') : 'dat-lich.html' + (id ? '?cn=' + id : ''); }
   function lRoom(id, r) { return MF.LIVE ? lDat(id) : 'phong.html?r=' + encodeURIComponent(r); }
   var fTab = 'pb', fSize = '2x6', fList = [], fIdx = -1;
   var branch = MF.q('cn') || '', NB = ' ', printed = false;
@@ -139,7 +139,7 @@
     var sec = [['#dang-chieu', vi ? 'Đang chiếu' : 'Now showing'], ['#khung', vi ? 'Khung ảnh' : 'Frames'], ['#bang-gia', vi ? 'Giá chụp' : 'Prices'], ['#chi-nhanh', vi ? 'Chi nhánh & giờ mở cửa' : 'Locations & hours']];
     return '<div class="mnu" role="dialog" aria-modal="true" aria-label="Menu"><div class="mbox">' +
       '<a class="mi gold" href="' + lDat() + '">' + cal + '<span>' + (vi ? 'Đặt lịch' : 'Book a session') + '</span></a>' +
-      '<a class="mi" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + tix + '<span>' + (vi ? 'Lấy số chờ' : 'Join the queue') + '<small>' + (vi ? 'Đang ở tiệm – cần mã quầy 4 số' : 'At the studio – 4-digit counter code') + '</small></span></a>' +
+      '<a class="mi" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + tix + '<span>' + (vi ? 'Lấy số chờ' : 'Join the queue') + '<small>' + (vi ? 'Cần mã quầy 4 số' : 'Needs the 4-digit counter code') + '</small></span></a>' +
       '<a class="mi" href="' + lDat() + '">' + srch + '<span>' + (vi ? 'Xem lại / dời lịch đã đặt' : 'View or reschedule my booking') + '<small>' + (vi ? 'Tra bằng số điện thoại' : 'Look up by phone number') + '</small></span></a>' +
       '<div class="msec">' + sec.map(function (x) { return '<a href="' + x[0] + '" data-mx>' + x[1] + '</a>'; }).join('') + '</div>' +
       '<div class="msoc"><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a><span>|</span><a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></div></div></div>';
@@ -148,8 +148,8 @@
   function nutMenu() { if (document.getElementById('mnb')) return; document.body.insertAdjacentHTML('beforeend', '<button type="button" class="mnb" id="mnb" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>'); }
   function bangLaySo() {
     var vi = MF.L === 'vi', E = MF.esc;
-    var h = '<div class="qsh" role="dialog" aria-modal="true"><div class="qbox"><div class="qt">' + (vi ? 'Lấy số chờ' : 'Join the queue') + '</div><p>' + (vi ? 'Đang ở tiệm? Chọn chi nhánh. Bạn cần mã quầy 4 số dán ở quầy.' : 'At the studio? Choose your branch. You need the 4-digit code shown at the counter.') + '</p>' +
-      MF.BR.map(function (b) { return '<a class="pill line" href="/?cn=' + b.cn + '"><b>' + (vi ? 'Quận ' : 'District ') + b.so + '</b>' + E(MF.tr(b.street)) + '</a>'; }).join('') +
+    var h = '<div class="qsh" role="dialog" aria-modal="true"><div class="qbox"><div class="qt">' + (vi ? 'Lấy số chờ' : 'Join the queue') + '</div><p>' + (vi ? 'Cần mã quầy 4 số' : 'You need the 4-digit counter code') + '</p>' +
+      MF.BR.map(function (b) { return '<a class="pill line" href="/lay-so/?cn=' + b.cn + '"><b>' + (vi ? 'Quận ' : 'District ') + b.so + '</b>' + E(MF.tr(b.street)) + '</a>'; }).join('') +
       '<button type="button" class="qx" data-qx>' + (vi ? 'Đóng' : 'Close') + '</button></div></div>';
     document.body.insertAdjacentHTML('beforeend', h);
   }

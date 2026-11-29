@@ -32,3 +32,5 @@
 .acts2{display:flex;flex-direction:column;gap:10px;margin:0 16px}
 .lnk{background:none;border:0;color:rgba(233,230,215,.7);font:500 13px var(--mono);text-decoration:underline;text-underline-offset:3px;padding:8px}
 .pill.red{background:none;border:1.5px solid #E4776A;color:#F3A196}
+
+.cine .days .day{flex:0 0 auto;min-width:64px;max-width:none;padding:8px 12px;white-space:nowrap}
