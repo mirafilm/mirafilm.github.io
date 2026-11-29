@@ -31,31 +31,27 @@ body.cine{background:var(--night);color:var(--cream)}
 .intro.out{opacity:0;pointer-events:none}
 @keyframes inFade{to{opacity:1}}
 
-/* 2. Mở đầu: tiêu đề phía trên, ảnh phòng dưới chùm đèn rọi – chữ không đè ảnh */
-.hero{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(80% 40% at 50% 62%,#3A0807 0%,#140202 70%)}
+/* 2. Poster mở đầu: ảnh phủ kín, chữ đè ở góc dưới (nền dưới ảnh đã tối dần) */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.hero>img{position:absolute;left:0;right:0;top:0;width:100%;height:80%;object-fit:cover;object-position:50% 38%;z-index:-2;transform:scale(1.08);transform-origin:50% 30%;animation:dolly 9s ease-out forwards}
+@keyframes dolly{to{transform:scale(1.02)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(20,2,2,.65) 0%,rgba(20,2,2,0) 16%,rgba(20,2,2,0) 50%,rgba(20,2,2,.78) 68%,#140202 80%)}
 .hbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
 .hbar .mf{height:30px;color:var(--cream)}
 .credits{display:flex;justify-content:space-between;gap:12px;padding:18px 16px 0}
 .credits .r{text-align:right}
-.htitle{position:relative;z-index:2;padding:14px 16px 0;text-align:center}
-.h1c{margin:0;color:var(--cream)}
-.h1c .a{display:block;font-family:"Playfair VI",Georgia,serif;font-weight:600;font-size:clamp(46px,13vw,64px);line-height:1}
-.h1c .b{display:block;font-family:"Pinyon VI",cursive;font-weight:400;font-size:clamp(64px,19vw,92px);line-height:.95;margin:4px 0 0;transform:rotate(-4deg)}
-.h1c .c{display:inline-flex;align-items:center;gap:10px;font-family:"Playfair VI",Georgia,serif;font-weight:600;font-size:clamp(46px,13vw,64px);line-height:1.05}
-.h1c .oval{font:italic 600 15px/1 "Playfair VI",Georgia,serif;color:var(--gold);border:1.5px solid var(--gold);border-radius:999px;padding:6px 10px 7px;transform:translateY(-6px)}
-.stage{position:relative;margin:14px 0 0;height:min(44svh,380px)}
-.lamp{position:absolute;left:50%;top:0;width:54px;height:10px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#FFF4D6,#F3C877 55%,rgba(243,200,119,0) 75%);filter:blur(.5px);z-index:3}
-.cone{position:absolute;left:50%;top:4px;width:110%;height:100%;transform:translateX(-50%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,214,140,.55),rgba(255,190,110,.16) 55%,rgba(255,190,110,0));mix-blend-mode:screen;z-index:2;pointer-events:none}
-.stage img{position:absolute;left:16%;right:16%;bottom:0;width:68%;height:90%;object-fit:cover;object-position:50% 22%;border-radius:2px;box-shadow:0 30px 60px rgba(0,0,0,.6);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);animation:dolly 9s ease-out forwards;transform-origin:50% 100%}
-@keyframes dolly{from{transform:scale(1.05)}to{transform:scale(1)}}
-.hbody{position:relative;z-index:2;padding:6px 16px 20px;display:flex;flex-direction:column;gap:14px}
-.lead2{margin:0 auto;font-size:15px;line-height:22px;color:rgba(233,230,215,.86);max-width:34ch;text-align:center;text-wrap:pretty}
+.hbody{margin-top:auto;padding:0 16px 18px;display:flex;flex-direction:column;gap:14px}
+.h1c{margin:0;color:var(--cream);text-shadow:0 2px 24px rgba(0,0,0,.5)}
+.h1c .a{display:block;font-family:"Playfair VI",Georgia,serif;font-weight:600;font-size:clamp(50px,14.5vw,70px);line-height:1}
+.h1c .m{display:block;font-family:"Playfair VI",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(22px,6.4vw,30px);line-height:1.2;margin:6px 0 0 4px;color:rgba(233,230,215,.86)}
+.h1c .b{display:block;font-family:"Pinyon VI",cursive;font-weight:400;font-size:clamp(72px,21vw,104px);line-height:.95;margin:-4px 0 0 18px;text-shadow:none}
+.lead2{margin:0;font-size:15px;line-height:22px;color:rgba(233,230,215,.86);max-width:32ch;text-wrap:pretty}
 .cta2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bgold{background:var(--gold);color:#2A0404;font-weight:700}
-.bline{background:rgba(20,2,2,.35);border:1px solid rgba(233,230,215,.45);color:var(--cream)}
-.credrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid rgba(233,230,215,.16);text-align:center}
+.bline{background:rgba(20,2,2,.35);border:1px solid rgba(233,230,215,.45);color:var(--cream);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.credrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid rgba(233,230,215,.16)}
 .credrow .cr b{white-space:nowrap}
-.scrollcue{display:flex;justify-content:center;padding:4px 0 10px;color:rgba(233,230,215,.5)}
+.scrollcue{display:flex;justify-content:center;padding:4px 0 4px;color:rgba(233,230,215,.5)}
 
 /* 3. Đang chiếu – tường poster */
 .wall{position:relative;padding:44px 0 36px;background:radial-gradient(90% 50% at 50% 0%,#4A0A08 0%,var(--wall) 55%,var(--night) 100%)}
@@ -107,7 +103,7 @@ body.cine{background:var(--night);color:var(--cream)}
 .dock{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:100%;max-width:480px;z-index:40;padding:10px 16px max(10px,calc(env(safe-area-inset-bottom) - 14px));background:linear-gradient(to top,rgba(10,1,1,.96) 60%,rgba(10,1,1,0));display:grid;grid-template-columns:1.4fr 1fr;gap:8px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .dock.on{transform:translate(-50%,0)}
 .lang.cl{border-color:rgba(233,230,215,.35)}
-@media (prefers-reduced-motion:reduce){.hero>img{animation:none;transform:none}.paper{transform:none}.intro{display:none}}
+@media (prefers-reduced-motion:reduce){.hero>img{animation:none;transform:scale(1.02)}.paper{transform:none}.intro{display:none}}
 </style>
 </head>
 <body class="cine">
@@ -144,12 +140,11 @@ body.cine{background:var(--night);color:var(--cream)}
     var hours = MF.CFG.gio_mo_cua, open = Math.min.apply(null, hours.map(function (g) { return g.mo; })), close = Math.max.apply(null, hours.map(function (g) { return g.dong; }));
     var hero = MF.PH['The Spotlight'][0];
     var h = MF.bar();
-    h += '<section class="hero"><div class="grain" aria-hidden="true"></div>' +
+    h += '<section class="hero"><img src="' + MF.img(hero, true) + '" alt="" fetchpriority="high"><div class="grain" aria-hidden="true"></div>' +
       '<div class="hbar">' + MF.LOGO + MF.langToggle().replace('class="lang', 'class="lang cl') + '</div>' +
       '<div class="credits"><div class="cr">' + t.by + '<b>Mirafilm</b></div><div class="cr r">' + t.at + '<b>Q1 · Q3 · Q5</b></div></div>' +
-      '<div class="htitle"><h1 class="h1c"><span class="a">' + t.l1 + '</span><span class="b foil">' + t.l2 + '</span><span class="c">' + t.l3 + '</span></h1></div>' +
-      '<div class="stage" aria-hidden="true"><div class="lamp"></div><div class="cone"></div><img src="' + MF.img(hero, true) + '" alt="" fetchpriority="high"></div>' +
-      '<div class="hbody"><p class="lead2">' + t.lead + '</p>' +
+      '<div class="hbody"><h1 class="h1c" aria-label="' + E(MF.tr(MF.CFG.thuong_hieu.tieu_de)) + '"><span class="a" aria-hidden="true">Photobooth,</span><span class="m" aria-hidden="true">but Make It</span><span class="b foil" aria-hidden="true">Cinema.</span></h1>' +
+      '<p class="lead2">' + E(MF.tr(MF.CFG.thuong_hieu.mo_ta)) + '</p>' +
       '<div class="cta2"><a class="btn bgold" href="dat-lich.html">' + t.book + '</a><a class="btn bline" href="lay-so.html">' + t.queue + '</a></div>' +
       '<div class="credrow"><div class="cr">' + t.genre + '<b>' + t.genreV + '</b></div><div class="cr">' + t.show + '<b>' + R.hm(open) + ' – ' + R.hm(close) + '</b></div><div class="cr">' + t.rooms + '<b>' + t.roomsV(n) + '</b></div></div>' +
       '<a class="scrollcue" href="#dang-chieu" aria-label="' + t.now + '">' + arrow + '</a></div></section>';
