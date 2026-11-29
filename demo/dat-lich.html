@@ -10,9 +10,13 @@
 <style>
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .room{padding:0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);text-align:left}
-.room img{width:100%;height:112px;object-fit:cover;background:var(--sunk)}
+.room img{width:100%;height:112px;object-fit:cover;object-position:50% 25%;background:var(--sunk)}
 .room.on{border:2px solid var(--velvet);background:var(--velvet);color:var(--on-velvet)}
 .room .k{font-size:12px;color:var(--muted)}.room.on .k{color:var(--marquee)}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal button{flex:0 0 auto;padding:0;border:0;background:var(--sunk);border-radius:10px;overflow:hidden;scroll-snap-align:start}
+.gal img{height:200px;width:auto;display:block}
 .days{display:flex;gap:8px}
 .day{flex:1;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 0;text-align:center}
 .day small{display:block;font-size:12px;color:var(--muted)}.day b{font-size:18px;font-weight:500}
@@ -23,6 +27,13 @@
 .slot.on{background:var(--velvet);border-color:var(--velvet);color:var(--marquee)}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld input{height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font:inherit;color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:20px}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--velvet);flex:0 0 auto}
+.lb{position:fixed;inset:0;z-index:70;background:rgba(10,8,8,.95);display:flex;flex-direction:column}
+.lb img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;margin:auto}
+.lbtn{width:40px;height:40px;border-radius:999px;border:0;background:rgba(247,245,238,.15);color:#F7F5EE;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -30,41 +41,69 @@
 <script src="demo.js"></script>
 <script>
 (function () {
-  var S = { br: MF.q('cn') || 'q3', room: null, day: 0, slot: '14:30' };
+  var S = { br: MF.q('cn') || 'q3', room: null, day: 0, slot: '14:30', pkg: 10, ten: '', sdt: '', ok: false, lb: -1, err: '' };
   var T = {
-    vi: { title: 'Đặt lịch', s1: '1. Chi nhánh', s2: '2. Phòng', s3: '3. Giờ chụp', s3b: ' · mỗi suất 10 phút', free: 'Còn trống', full: 'Đã kín', sel: 'Đang chọn',
-      rest: 'Phần còn lại trả tại quầy', dep: 'Đặt cọc', pay: 'Chuyển khoản cọc', note: 'Cọc không hoàn lại · được đổi lịch tối đa 3 lần', days: ['T7', 'CN', 'T2', 'T3', 'T4'] },
-    en: { title: 'Book a session', s1: '1. Choose a branch location', s2: '2. Choose a room', s3: '3. Choose a time', s3b: ' · 10-minute slots', free: 'Available', full: 'Booked', sel: 'Selected',
-      rest: 'Pay the rest at the counter', dep: 'Deposit', pay: 'Pay deposit by bank transfer', note: 'Non-refundable deposit · reschedule up to 3 times', days: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed'] }
+    vi: { title: 'Đặt lịch', s1: '1. Chi nhánh', s2: '2. Phòng', s3: '3. Giờ chụp', s3b: ' · mỗi suất 10 phút', s4: '4. Thông tin của bạn', pkg: 'Gói self-booth', min: ' phút', samples: function (n, r) { return 'Ảnh mẫu ' + r + ' · ' + n + ' ảnh'; },
+      free: 'Còn trống', full: 'Đã kín', sel: 'Đang chọn', name: 'Tên', phone: 'Số điện thoại', agree: 'Tôi đồng ý tiền cọc không hoàn lại và có thể dời lịch tối đa 3 lần.',
+      rest: 'Phần còn lại trả tại quầy', dep: 'Đặt cọc', pay: 'Giữ chỗ và chuyển khoản cọc', need: 'Bạn điền tên, số điện thoại và đánh dấu đồng ý nhé.', days: ['T7', 'CN', 'T2', 'T3', 'T4'] },
+    en: { title: 'Book a session', s1: '1. Choose a branch location', s2: '2. Choose a room', s3: '3. Choose a time', s3b: ' · 10-minute slots', s4: '4. Your details', pkg: 'Self-booth package', min: ' min', samples: function (n, r) { return r + ' samples · ' + n; },
+      free: 'Available', full: 'Booked', sel: 'Selected', name: 'Name', phone: 'Phone number', agree: 'I understand the deposit is non-refundable and I can reschedule up to 3 times.',
+      rest: 'Pay the rest at the counter', dep: 'Deposit', pay: 'Hold my slot and pay the deposit', need: 'Please enter your name and phone number and tick the box.', days: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed'] }
   };
   var DATES = [28, 29, 30, 1, 2], FULL = { '14:00': 1, '14:10': 1, '14:50': 1, '15:20': 1, '15:30': 1 };
-  function render() {
-    var t = T[MF.L], E = MF.esc;
+  var icL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  var icR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+  function cur() {
     var br = MF.BR.filter(function (b) { return b.id === S.br; })[0];
     if (!S.room || !br.rooms.some(function (r) { return r[0] === S.room; })) S.room = (MF.q('r') && br.rooms.some(function (r) { return r[0] === MF.q('r'); })) ? MF.q('r') : br.rooms[0][0];
-    var room = br.rooms.filter(function (r) { return r[0] === S.room; })[0];
+    return { br: br, room: br.rooms.filter(function (r) { return r[0] === S.room; })[0] };
+  }
+  function render() {
+    var t = T[MF.L], E = MF.esc, c = cur(), br = c.br, room = c.room, ph = MF.PH[room[0]] || [];
     var times = []; for (var hh = 14; hh < 16; hh++) for (var mm = 0; mm < 60; mm += 10) times.push(hh + ':' + (mm ? mm : '00'));
     var h = MF.bar() + MF.header(t.title, 'trang-chu.html');
     h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s1 + '</h2><div class="seg">' +
       MF.BR.map(function (b) { return '<button type="button" class="choice' + (b.id === S.br ? ' on' : '') + '" data-br="' + b.id + '"><b>' + b.d + '</b><span>' + MF.tr(b.street) + '</span></button>'; }).join('') + '</div></div>';
     h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s2 + '</h2><div class="rooms">' +
-      br.rooms.map(function (r) { return '<button type="button" class="room' + (r[0] === S.room ? ' on' : '') + '" data-room="' + E(r[0]) + '"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt=""><div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;line-height:20px;font-weight:500">' + E(r[0]) + '</span><span class="k">' + MF.tr(MF.KIND[r[1]]) + '</span></div></button>'; }).join('') + '</div></div>';
-    h += '<div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s3 + '<span class="muted" style="font-weight:400">' + t.s3b + '</span></h2>' +
+      br.rooms.map(function (r) { return '<button type="button" class="room' + (r[0] === S.room ? ' on' : '') + '" data-room="' + E(r[0]) + '"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt=""><div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;line-height:20px;font-weight:500">' + E(r[0]) + '</span><span class="k">' + MF.tr(MF.KIND[r[1]]) + '</span></div></button>'; }).join('') + '</div>' +
+      '<div class="small muted">' + t.samples(ph.length, E(room[0])) + '</div><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '" aria-label="' + E(room[0]) + ' ' + (i + 1) + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>' +
+      (room[1] === 'sb' ? '<div class="small" style="font-weight:500;margin-top:4px">' + t.pkg + '</div><div class="seg">' + [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return '<button type="button" class="choice' + (S.pkg === p[0] ? ' on' : '') + '" data-pkg="' + p[0] + '"><b>' + p[0] + t.min + '</b><span>' + MF.money(p[1]) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
+    h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s3 + '<span class="muted" style="font-weight:400">' + t.s3b + '</span></h2>' +
       '<div class="days">' + DATES.map(function (d, i) { return '<button type="button" class="day' + (i === S.day ? ' on' : '') + '" data-day="' + i + '"><small>' + t.days[i] + '</small><b>' + d + '</b></button>'; }).join('') + '</div>' +
       '<div class="slots">' + times.map(function (x) { var f = S.day === 0 && FULL[x]; return '<button type="button" class="slot' + (f ? ' full' : x === S.slot ? ' on' : '') + '"' + (f ? ' disabled' : ' data-slot="' + x + '"') + '>' + x + '</button>'; }).join('') + '</div>' +
       '<div class="legend"><span><i style="border:1px solid var(--line);background:var(--card)"></i>' + t.free + '</span><span><i style="background:var(--sunk)"></i>' + t.full + '</span><span><i style="background:var(--velvet)"></i>' + t.sel + '</span></div></div>';
+    h += '<div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s4 + '</h2>' +
+      '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" value="' + E(S.ten) + '"></label>' +
+      '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" value="' + E(S.sdt) + '"></label>' +
+      '<label class="chk"><input type="checkbox" id="ok"' + (S.ok ? ' checked' : '') + '><span>' + t.agree + '</span></label>' + (S.err ? '<div class="small" style="color:#A3261B">' + S.err + '</div>' : '') + '</div>';
     var dep = room[1] === 'sb' ? 150000 : 80000;
-    h += '<div class="sticky-foot"><div class="row"><div style="display:flex;flex-direction:column;min-width:0"><span class="small muted">' + E(room[0]) + ' · ' + br.d + ' · ' + t.days[S.day] + ' ' + DATES[S.day] + (S.day < 3 ? '/11' : '/12') + ' · ' + S.slot + '</span><span class="xs muted">' + t.rest + '</span></div>' +
+    h += '<div class="sticky-foot"><div class="row"><div style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(room[0]) + (room[1] === 'sb' ? ' | ' + S.pkg + t.min : '') + '</span><span class="small muted" style="white-space:nowrap">' + br.d + ' | ' + t.days[S.day] + ' ' + DATES[S.day] + (S.day < 3 ? '/11' : '/12') + ' | ' + S.slot + '</span></div>' +
       '<div style="text-align:right;flex:0 0 auto"><div class="xs muted">' + t.dep + '</div><div style="font-size:22px;line-height:28px;font-weight:500">' + MF.money(dep) + '</div></div></div>' +
-      '<a class="btn btn-primary" href="ve-cho.html">' + t.pay + '</a><span class="xs muted" style="text-align:center">' + t.note + '</span></div>';
+      '<button type="button" class="btn btn-primary" id="go">' + t.pay + '</button><span class="xs muted" style="text-align:center">' + t.rest + '</span></div>';
+    if (S.lb >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F7F5EE"><span>' + E(room[0]) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="Close" style="font-size:24px">×</button></div>' +
+      '<img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="prev">' + icL + '</button><button type="button" class="lbtn" data-lbs="1" aria-label="next">' + icR + '</button></div></div>';
+    var gx = document.getElementById('gal'); var keep = gx ? gx.scrollLeft : 0;
     document.getElementById('app').innerHTML = h;
+    var g2 = document.getElementById('gal'); if (g2 && S._sameRoom) g2.scrollLeft = keep;
   }
+  function grab() { var a = document.getElementById('ten'), b = document.getElementById('sdt'), c = document.getElementById('ok'); if (a) { S.ten = a.value; S.sdt = b.value; S.ok = c.checked; } }
   document.addEventListener('click', function (e) {
-    var b;
-    if ((b = e.target.closest('[data-br]'))) { S.br = b.getAttribute('data-br'); S.room = null; render(); }
-    else if ((b = e.target.closest('[data-room]'))) { S.room = b.getAttribute('data-room'); render(); }
-    else if ((b = e.target.closest('[data-day]'))) { S.day = +b.getAttribute('data-day'); render(); }
-    else if ((b = e.target.closest('[data-slot]'))) { S.slot = b.getAttribute('data-slot'); render(); }
+    var b = e.target.closest('button'); if (!b) return; grab(); S._sameRoom = false;
+    if (b.dataset.br) { S.br = b.dataset.br; S.room = null; }
+    else if (b.dataset.room) { S.room = b.dataset.room; }
+    else if (b.dataset.day) S.day = +b.dataset.day;
+    else if (b.dataset.slot) S.slot = b.dataset.slot;
+    else if (b.dataset.pkg) S.pkg = +b.dataset.pkg;
+    else if (b.dataset.lb) { S.lb = +b.dataset.lb; S._sameRoom = true; }
+    else if (b.dataset.lbx !== undefined) { S.lb = -1; S._sameRoom = true; }
+    else if (b.dataset.lbs) { var n = (MF.PH[S.room] || []).length; S.lb = (S.lb + +b.dataset.lbs + n) % n; S._sameRoom = true; }
+    else if (b.id === 'go') {
+      if (!S.ten.trim() || S.sdt.replace(/\D/g, '').length < 9 || !S.ok) { S.err = T[MF.L].need; render(); return; }
+      var c = cur();
+      try { sessionStorage.setItem('mf_demo_book', JSON.stringify({ br: S.br, room: S.room, kind: c.room[1], day: S.day, date: DATES[S.day], mon: S.day < 3 ? 11 : 12, slot: S.slot, pkg: S.pkg, ten: S.ten.trim(), sdt: S.sdt.replace(/\D/g, ''), dep: c.room[1] === 'sb' ? 150000 : 80000 })); } catch (x) {}
+      location.href = 'xac-nhan.html'; return;
+    } else return;
+    S.err = ''; render();
   });
   MF.page(render);
 })();
