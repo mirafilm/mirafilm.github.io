@@ -34,3 +34,4 @@
 .pill.red{background:none;border:1.5px solid #E4776A;color:#F3A196}
 
 .cine .days .day{flex:0 0 auto;min-width:64px;max-width:none;padding:8px 12px;white-space:nowrap}
+.cine .hrs{gap:8px}.cine .hrs .hr{flex:1 1 0;min-width:0;height:40px;padding:0 8px}

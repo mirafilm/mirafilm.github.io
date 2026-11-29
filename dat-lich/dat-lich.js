@@ -37,7 +37,10 @@
       move: function (n) { return 'Reschedule (' + n + ' left)'; }, cancel: 'Cancel this hold', again: 'Tap again to cancel', dir: 'Directions', newB: 'New booking', notMine: 'Not your booking? Back to booking', newDay: 'Choose a new date (up to 7 days after the original)', newTime: 'Choose a new time', moveTo: function (g) { return 'Confirm move to ' + g; }, close: 'Close' }
   };
   // Nhãn ngày máy chủ ("Hôm nay · CN 29/11", "T3 01/12", "Ngày mai · T2 30/11") → [dòng trên ngắn, số ngày]
-  function nhanNgay(x) { var s = String(dich(x) || ''), m = s.match(/(\d{1,2})\/\d{1,2}\s*$/), top = s.replace(/\s*\d{1,2}\/\d{1,2}\s*$/, '').trim(); if (/·/.test(top)) top = top.split('·')[0].trim(); return [top, m ? m[1] : '']; }
+  // Giờ chụp chia 3 buổi: Sáng (trước 12h), Chiều (12h–17h), Tối (từ 17h)
+  function buoi(g) { var x = +String(g).split(':')[0]; return x < 12 ? 'sang' : x < 17 ? 'chieu' : 'toi'; }
+  function tenBuoi(k) { return en() ? { sang: 'Morning', chieu: 'Afternoon', toi: 'Evening' }[k] : { sang: 'Sáng', chieu: 'Chiều', toi: 'Tối' }[k]; }
+  function nhanNgay(x) { var s = String(dich(x) || ''), m = s.match(/(\d{1,2}\/\d{1,2})\s*$/), top = s.replace(/\s*\d{1,2}\/\d{1,2}\s*$/, '').trim(); if (/·/.test(top)) top = top.split('·')[0].trim(); return [top, m ? m[1] : '']; }
   function money(n) { return en() ? Number(n || 0).toLocaleString('en-US') + ' VND' : Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
   function goc(ten) { return String(ten || '').replace(/\s*\(.*?\)\s*$/, '').trim(); }
   function brByCn(cn) { return MF.BR.filter(function (b) { return b.cn === cn; })[0]; }
@@ -70,7 +73,7 @@
   function taiGio() {
     var P = room(); S.slots = null; S.gio = ''; render(); if (!P || !S.ngay) return;
     var k = [S.cn, S.ngay, S.p, P.goi[S.goi][0]].join('|'); S._k = k;
-    api('dlSlots', [S.cn, S.ngay, S.p, P.goi[S.goi][0], ''], function (s) { if (S._k !== k) return; S.slots = s || []; S.hr = S.slots.length ? +S.slots[0].split(':')[0] : null; S.gio = ''; render(); }, function (e) { if (S._k !== k) return; S.slots = []; S.err = loi(e); render(); });
+    api('dlSlots', [S.cn, S.ngay, S.p, P.goi[S.goi][0], ''], function (s) { if (S._k !== k) return; S.slots = s || []; S.hr = S.slots.length ? buoi(S.slots[0]) : null; S.gio = ''; render(); }, function (e) { if (S._k !== k) return; S.slots = []; S.err = loi(e); render(); });
   }
   function dat() {
     grab(); var P = room(); S.err = '';
@@ -121,9 +124,9 @@
     if (S.slots === null) h += '<div class="small muted">' + t.loadT + '</div>';
     else if (!S.slots.length) h += '<div class="small muted" style="padding:12px;border-radius:10px;background:var(--sunk)">' + t.none + '</div>';
     else {
-      var hrs = []; S.slots.forEach(function (g) { var x = +g.split(':')[0]; if (hrs.indexOf(x) < 0) hrs.push(x); });
+      var hrs = []; S.slots.forEach(function (g) { var x = buoi(g); if (hrs.indexOf(x) < 0) hrs.push(x); });
       if (hrs.indexOf(S.hr) < 0) S.hr = hrs[0];
-      h += '<div class="hrs">' + hrs.map(function (x) { return '<button type="button" class="hr' + (x === S.hr ? ' on' : '') + '" data-hr="' + x + '">' + x + 'h</button>'; }).join('') + '</div><div class="slots">' + S.slots.filter(function (g) { return +g.split(':')[0] === S.hr; }).map(function (g) { return '<button type="button" class="slot' + (g === S.gio ? ' on' : '') + '" data-gio="' + g + '">' + g + '</button>'; }).join('') + '</div>';
+      h += '<div class="hrs">' + hrs.map(function (x) { return '<button type="button" class="hr' + (x === S.hr ? ' on' : '') + '" data-hr="' + x + '">' + E(tenBuoi(x)) + '</button>'; }).join('') + '</div><div class="slots">' + S.slots.filter(function (g) { return buoi(g) === S.hr; }).map(function (g) { return '<button type="button" class="slot' + (g === S.gio ? ' on' : '') + '" data-gio="' + g + '">' + g + '</button>'; }).join('') + '</div>';
     }
     h += '</div><div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s4 + '</h2>' +
       '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" maxlength="40" value="' + E(S.ten) + '"></label>' +
@@ -180,7 +183,7 @@
     else if (d.p) { grab(); S.err = ''; S.lb = -1; chonPhong(+d.p); }
     else if (d.goi) { grab(); S.goi = +d.goi; taiGio(); }
     else if (d.ngay) { grab(); S.ngay = d.ngay; taiGio(); }
-    else if (d.hr) { grab(); S.hr = +d.hr; render(); }
+    else if (d.hr) { grab(); S.hr = d.hr; render(); }
     else if (d.gio) { grab(); S.gio = d.gio; S.err = ''; render(); }
     else if (d.lb) { grab(); S.lb = +d.lb; S._keep = true; render(); }
     else if (d.lbx !== undefined) { S.lb = -1; S._keep = true; render(); }
