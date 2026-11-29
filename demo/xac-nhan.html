@@ -28,7 +28,7 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
   var held = new Date(B.held), paid = MF.q('s') === 'ok', timer = null;
   // Nội dung CK giống web thật: tên không dấu + SĐT (bot Lark khớp đơn theo SĐT + số tiền). Tối đa 25 ký tự cho app ngân hàng.
   function khongDau(x) { return x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
-  var ND = (khongDau(B.ten).slice(0, 24 - B.sdt.length).trim() + ' ' + B.sdt).trim();
+  var ND = (function () { var w = khongDau(B.ten).split(' '), out = ''; for (var i = w.length - 1; i >= 0; i--) { var c = w[i] + (out ? ' ' + out : ''); if (c.length + 1 + B.sdt.length > 25) break; out = c; } return (out + ' ' + B.sdt).trim(); })();  // giữ tên gọi (các chữ cuối) nếu tên dài
   var T = {
     vi: { tWait: 'Chuyển khoản cọc', tOk: 'Lịch đặt của bạn', pay: 'Chuyển khoản cọc ', heldTo: 'Giữ chỗ đến ', after: '. Chuyển khoản xong, lịch tự xác nhận trong khoảng 1–2 phút – trang tự cập nhật, bạn không cần tải lại.',
       scan: 'Quét bằng app ngân hàng – số tiền và nội dung đã điền sẵn', ref: 'Nội dung chuyển khoản (giữ nguyên, có số điện thoại để hệ thống tự xác nhận)', copy: 'Chép', copied: 'Đã chép nội dung.', sim: 'Giả lập: đã chuyển khoản', demoNote: 'Bản demo: mã QR không dùng để chuyển tiền thật. Trang tự chuyển sang "đã xác nhận" sau 10 giây.',
