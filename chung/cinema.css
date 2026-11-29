@@ -175,3 +175,4 @@ body.cine{background:var(--night);color:var(--cream)}
 .msoc a{color:rgba(233,230,215,.75)}
 html{scroll-behavior:smooth}
 section[id]{scroll-margin-top:12px}
+.pl em.kt{font-style:italic;opacity:.75}
