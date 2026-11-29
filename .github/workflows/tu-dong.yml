@@ -23,6 +23,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pillow
+      - name: Kiểm tra file cấu hình (máy chủ đặt lịch đọc file này)
+        run: for f in cau-hinh/*.json; do python3 -m json.tool "$f" > /dev/null || { echo "::error::$f không phải JSON hợp lệ"; exit 1; }; done
       - name: Đồng bộ ảnh mẫu
         if: github.event_name != 'push'
         run: python3 tools/dong-bo-anh.py
