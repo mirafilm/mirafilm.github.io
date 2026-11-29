@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Kiểm thử tự động giao diện mirafilm.vn – chạy trước khi đưa web lên (GitHub Action "Kiểm thử + đưa web lên").
+
+Mở các trang chính bằng Chromium (Playwright) trên một máy chủ tĩnh cục bộ, máy chủ Apps Script được GIẢ LẬP
+(không gọi Google thật, không tạo đơn thật). Trang nào có lỗi JavaScript hoặc thiếu phần chính -> thoát mã 1.
+
+Chạy tay:  pip install playwright && python -m playwright install chromium
+           python3 tools/kiem-thu/kiem_thu.py            (thêm --anh để lưu ảnh chụp vào /tmp/kiem-thu)
+"""
+import asyncio, functools, http.server, json, os, socketserver, sys, threading
+
+GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CONG = 8765
+LUU_ANH = '--anh' in sys.argv
+NGAY = [{'d': '2026-12-01', 'nhan': 'Hôm nay · T3 01/12'}, {'d': '2026-12-02', 'nhan': 'Ngày mai · T4 02/12'}, {'d': '2026-12-03', 'nhan': 'T5 03/12'}]
+GIO = ['10:00', '10:10', '11:50', '13:00', '16:40', '17:00', '18:30', '21:00']
+XEM = {'ma': 'MF1-1201-01', 'tt': 'da_xn', 'ttNhan': 'Đã xác nhận', 'tenCN': 'CN 169 Đinh Tiên Hoàng, Q1', 'cn': 'CN1', 'phong': 'The Velvet Noir', 'phongSo': 2,
+       'ngay': '2026-12-02', 'ngayNhan': 'T4 02/12', 'gio': '17:00', 'phut': 10, 'tien': 80000, 'ten': 'Khách Thử', 'sdt': '0900000000', 'doi': 0, 'doiMax': 3,
+       'duocDoi': True, 'hanGiu': '', 'ngoaiGio': False, 'moLuc': '', 'noiDung': 'MF1 0900000000', 'goi': '', 'gia': 80000, 'qr': '', 'qrData': ''}
+
+
+def gia_lap(fn, a):
+    """Trả lời giả của máy chủ "Boc so cho" (đúng dạng {ok, d})."""
+    pb = [[10, 80000, '2 ảnh nhỏ (15x5cm)'], [10, 110000, '2 ảnh lớn (15x10cm)']]
+    sb = [[5, 150000, 'Self-booth 5 phút · 1 combo ảnh in'], [10, 250000, 'Self-booth 10 phút · 2 combo ảnh in']]
+    if fn == 'dlChiNhanh':
+        return [{'cn': c, 'ten': 'CN ' + c, 'dc': '', 'mo': True} for c in ('CN1', 'CN2', 'CN3')]
+    if fn == 'dlThongTin':
+        ph = [{'i': 1, 'ten': 'The Prologue (Self-booth)', 'o': 5, 'goi': sb}, {'i': 2, 'ten': 'The Reverie', 'o': 10, 'goi': pb}] if a[0] == 'CN2' else \
+             [{'i': 1, 'ten': 'The Pop Art - Grunge', 'o': 10, 'goi': pb}, {'i': 2, 'ten': 'The Velvet Noir', 'o': 10, 'goi': pb}]
+        return {'ten': 'CN', 'phong': ph, 'ngay': NGAY, 'dong': 120, 'giu': 30, 'doiMax': 3, 'het': '21:00'}
+    if fn == 'dlSlots':
+        return GIO
+    if fn == 'dlXem':
+        return XEM
+    if fn == 'dlNgayDoi':
+        return {'ngay': NGAY}
+    if fn == 'dlTim':
+        return []
+    if fn == 'bsThongTin':
+        return {'ten': 'CN 169 Đinh Tiên Hoàng, Q1', 'phong': ['The Pop Art - Grunge', 'The Velvet Noir', 'The Elevator']}
+    if fn == 'bsBang':
+        return {'ten': 'CN1', 'phong': [{'ten': 'The Pop Art - Grunge', 'dang': '04', 'cho': 3}, {'ten': 'The Velvet Noir', 'dang': '', 'cho': 0},
+                                        {'ten': 'The Elevator', 'dang': '12', 'cho': 1}]}
+    return None
+
+
+class Tinh(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def chay_may_chu():
+    socketserver.TCPServer.allow_reuse_address = True
+    srv = socketserver.ThreadingTCPServer(('127.0.0.1', CONG), functools.partial(Tinh, directory=GOC))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+LOI = []
+
+
+def kt(dk, ten):
+    print(('  ✓ ' if dk else '  ✗ ') + ten)
+    if not dk:
+        LOI.append(ten)
+
+
+async def trang(b, duong, kich=(390, 844), lang='vi'):
+    pg = await b.new_page(viewport={'width': kich[0], 'height': kich[1]})
+    pg._loi = []
+    pg.on('pageerror', lambda e: pg._loi.append(str(e)[:200]))
+
+    async def api(route):
+        req = route.request
+        if req.method == 'POST' and 'api=1' in req.url:
+            d = json.loads(req.post_data or '{}')
+            body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
+        else:
+            body = {'loi': 'gia lap'}
+        await route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': '*'})
+    await pg.route('https://script.google.com/**', api)
+    for host in ('https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
+        await pg.route(host, lambda r: r.abort())
+    await pg.add_init_script("try{localStorage.clear();localStorage.setItem('mf_lang','%s')}catch(e){}" % lang)
+    await pg.goto('http://127.0.0.1:%d%s' % (CONG, duong))
+    await pg.wait_for_timeout(1200)
+    return pg
+
+
+async def chup(pg, ten):
+    if LUU_ANH:
+        os.makedirs('/tmp/kiem-thu', exist_ok=True)
+        await pg.screenshot(path='/tmp/kiem-thu/%s.png' % ten, full_page=True)
+
+
+async def main():
+    from playwright.async_api import async_playwright
+    srv = chay_may_chu()
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+
+        print('Trang chủ')
+        for lang in ('vi', 'en'):
+            pg = await trang(b, '/', lang=lang)
+            kt(await pg.evaluate("document.body.innerText.length > 500"), 'trang chủ có nội dung (%s)' % lang)
+            kt(await pg.evaluate("!!document.querySelector('a[href*=\"dat-lich\"]')"), 'trang chủ có nút đặt lịch (%s)' % lang)
+            kt(not pg._loi, 'trang chủ không lỗi JS (%s) %s' % (lang, pg._loi))
+            await chup(pg, 'trang-chu-' + lang); await pg.close()
+
+        print('Chuyển link cũ')
+        for cu, moi in (('/?view=dat&cn=CN2', '/dat-lich/'), ('/?cn=CN1&k=1234', '/lay-so/'), ('/?view=nv', '/nv.html'), ('/?view=ca', '/ca.html')):
+            pg = await trang(b, cu)
+            kt(moi in pg.url, '%s → %s' % (cu, moi)); await pg.close()
+
+        print('Đặt lịch')
+        pg = await trang(b, '/dat-lich/?cn=CN1')
+        await pg.click('[data-p="2"]'); await pg.wait_for_timeout(500)
+        kt(await pg.evaluate("document.querySelectorAll('.hrs .hr').length") == 3, 'giờ chia 3 buổi Sáng/Chiều/Tối')
+        await pg.click('[data-hr="toi"]'); await pg.wait_for_timeout(200)
+        kt(await pg.evaluate("[...document.querySelectorAll('[data-gio]')].map(b=>b.dataset.gio).join()") == '17:00,18:30,21:00', 'buổi Tối đúng các giờ ≥ 17h')
+        kt(not pg._loi, 'đặt lịch không lỗi JS %s' % pg._loi)
+        await chup(pg, 'dat-lich'); await pg.close()
+        pg = await trang(b, '/dat-lich/?cn=CN2')
+        await pg.click('[data-p="1"]'); await pg.wait_for_timeout(500)
+        kt(await pg.evaluate("document.querySelectorAll('[data-goi]').length") == 2, 'self-booth có nút chọn gói')
+        kt(not pg._loi, 'đặt lịch self-booth không lỗi JS %s' % pg._loi); await pg.close()
+
+        print('Xem lịch + dời lịch')
+        pg = await trang(b, '/dat-lich/?cn=CN1&t=THU')
+        kt(await pg.evaluate("!!document.getElementById('doi')"), 'có nút dời lịch')
+        await pg.click('#doi'); await pg.wait_for_timeout(600)
+        kt(await pg.evaluate("document.querySelectorAll('.hrs [data-dhr]').length") == 3, 'dời lịch: giờ chia 3 buổi')
+        kt(await pg.evaluate("document.querySelector('[data-dhr].on').dataset.dhr") == 'toi', 'dời lịch: mở sẵn buổi của giờ đang hẹn (17:00 → Tối)')
+        await pg.click('[data-dhr="sang"]'); await pg.wait_for_timeout(200)
+        await pg.click('[data-dgio="10:10"]'); await pg.wait_for_timeout(200)
+        kt(await pg.evaluate("!!document.getElementById('doigui')"), 'chọn giờ mới hiện nút xác nhận dời')
+        kt(not pg._loi, 'xem/dời lịch không lỗi JS %s' % pg._loi)
+        await chup(pg, 'doi-lich'); await pg.close()
+
+        print('Bốc số')
+        pg = await trang(b, '/lay-so/?cn=CN1&k=1234')
+        kt(await pg.evaluate("document.querySelectorAll('[data-p]').length") == 3, 'bốc số hiện 3 phòng')
+        kt(not pg._loi, 'bốc số không lỗi JS %s' % pg._loi)
+        await chup(pg, 'lay-so'); await pg.close()
+
+        print('Chọn ảnh (chế độ mẫu)')
+        for lang in ('vi', 'en'):
+            pg = await trang(b, '/chon-anh/#demo3', lang=lang)
+            await pg.wait_for_timeout(800)
+            kt(await pg.evaluate("document.querySelectorAll('[data-slot],[data-o]').length") >= 8, 'chọn ảnh vẽ đủ ô khung (%s)' % lang)
+            kt(await pg.evaluate("document.querySelectorAll('[data-anh]').length") >= 9, 'chọn ảnh hiện lưới ảnh (%s)' % lang)
+            kt(not pg._loi, 'chọn ảnh không lỗi JS (%s) %s' % (lang, pg._loi))
+            await chup(pg, 'chon-anh-' + lang); await pg.close()
+
+        print('Nhân viên + đăng ký ca (chỉ mở trang)')
+        for u in ('/nv.html?view=nv&cn=CN1', '/ca.html?view=ca'):
+            pg = await trang(b, u, kich=(1280, 800))
+            kt(not pg._loi, '%s không lỗi JS %s' % (u, pg._loi)); await pg.close()
+
+        await b.close()
+    srv.shutdown()
+    print('\nKẾT QUẢ:', 'ĐẠT' if not LOI else 'LỖI %d mục:\n- %s' % (len(LOI), '\n- '.join(LOI)))
+    sys.exit(1 if LOI else 0)
+
+
+asyncio.run(main())

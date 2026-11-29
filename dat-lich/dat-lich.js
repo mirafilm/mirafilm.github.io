@@ -39,6 +39,12 @@
   // Nhãn ngày máy chủ ("Hôm nay · CN 29/11", "T3 01/12", "Ngày mai · T2 30/11") → [dòng trên ngắn, số ngày]
   // Giờ chụp chia 3 buổi: Sáng (trước 12h), Chiều (12h–17h), Tối (từ 17h)
   function buoi(g) { var x = +String(g).split(':')[0]; return x < 12 ? 'sang' : x < 17 ? 'chieu' : 'toi'; }
+  // Lưới giờ chia 3 buổi – dùng chung cho đặt mới và dời lịch (30/11). attr: data-gio / data-dgio; khoa: 'hr' / 'dhr'
+  function luoiGio(ds, chon, attr, khoa, mac) {
+    var hrs = []; ds.forEach(function (g) { var x = buoi(g); if (hrs.indexOf(x) < 0) hrs.push(x); });
+    if (hrs.indexOf(S[khoa]) < 0) { var m = buoi(chon || mac || ''); S[khoa] = (chon || mac) && hrs.indexOf(m) >= 0 ? m : hrs[0]; }
+    return '<div class="hrs">' + hrs.map(function (x) { return '<button type="button" class="hr' + (x === S[khoa] ? ' on' : '') + '" data-' + khoa + '="' + x + '">' + E(tenBuoi(x)) + '</button>'; }).join('') + '</div><div class="slots">' + ds.filter(function (g) { return buoi(g) === S[khoa]; }).map(function (g) { return '<button type="button" class="slot' + (g === chon ? ' on' : '') + '" data-' + attr + '="' + g + '">' + g + '</button>'; }).join('') + '</div>';
+  }
   function tenBuoi(k) { return en() ? { sang: 'Morning', chieu: 'Afternoon', toi: 'Evening' }[k] : { sang: 'Sáng', chieu: 'Chiều', toi: 'Tối' }[k]; }
   function nhanNgay(x) { var s = String(dich(x) || ''), m = s.match(/(\d{1,2}\/\d{1,2})\s*$/), top = s.replace(/\s*\d{1,2}\/\d{1,2}\s*$/, '').trim(); if (/·/.test(top)) top = top.split('·')[0].trim(); return [top, m ? m[1] : '']; }
   function money(n) { return en() ? Number(n || 0).toLocaleString('en-US') + ' VND' : Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
@@ -101,7 +107,7 @@
   function moi() { ls('dl_tok_' + S.cn, null); S.tok = ''; S.v = null; S.doi = null; S.moiXN = false; nav(S.cn ? '?cn=' + S.cn : ''); form(); }
   function huy() { api('dlHuy', [S.tok], xem, function (e) { S.doiErr = loi(e); render(); }); }
   function doiMo() { clearTimeout(TIMER); S.doi = { ngay: [] }; S.doiErr = ''; render(); api('dlNgayDoi', [S.tok], function (info) { S.doi = info; doiChonNgay(S.v.ngay || (info.ngay[0] && info.ngay[0].d)); }, function (e) { S.doiErr = loi(e); render(); }); }
-  function doiChonNgay(d) { S.doiNgay = d; S.doiSlots = null; S.doiGio = ''; render(); api('dlSlots', [S.cn, d, S.v.phongSo, S.v.phut, S.v.ma], function (s) { if (S.doiNgay !== d) return; S.doiSlots = s || []; render(); }, function (e) { S.doiErr = loi(e); S.doiSlots = []; render(); }); }
+  function doiChonNgay(d) { S.doiNgay = d; S.doiSlots = null; S.doiGio = ''; S.dhr = null; render(); api('dlSlots', [S.cn, d, S.v.phongSo, S.v.phut, S.v.ma], function (s) { if (S.doiNgay !== d) return; S.doiSlots = s || []; render(); }, function (e) { S.doiErr = loi(e); S.doiSlots = []; render(); }); }
   function doiGui() { S.busy = true; render(); api('dlDoi', [S.tok, S.doiNgay, S.doiGio], function () { S.busy = false; S.doi = null; xem(); }, function (e) { S.busy = false; S.doiErr = loi(e); render(); }); }
   function grab() { var a = document.getElementById('ten'); if (a) { S.ten = a.value; S.sdt = document.getElementById('sdt').value; S.ok = document.getElementById('ok').checked; } var t = document.getElementById('tim'); if (t) S.tim = t.value; }
 
@@ -124,9 +130,7 @@
     if (S.slots === null) h += '<div class="small muted">' + t.loadT + '</div>';
     else if (!S.slots.length) h += '<div class="small muted" style="padding:12px;border-radius:10px;background:var(--sunk)">' + t.none + '</div>';
     else {
-      var hrs = []; S.slots.forEach(function (g) { var x = buoi(g); if (hrs.indexOf(x) < 0) hrs.push(x); });
-      if (hrs.indexOf(S.hr) < 0) S.hr = hrs[0];
-      h += '<div class="hrs">' + hrs.map(function (x) { return '<button type="button" class="hr' + (x === S.hr ? ' on' : '') + '" data-hr="' + x + '">' + E(tenBuoi(x)) + '</button>'; }).join('') + '</div><div class="slots">' + S.slots.filter(function (g) { return buoi(g) === S.hr; }).map(function (g) { return '<button type="button" class="slot' + (g === S.gio ? ' on' : '') + '" data-gio="' + g + '">' + g + '</button>'; }).join('') + '</div>';
+      h += luoiGio(S.slots, S.gio, 'gio', 'hr');
     }
     h += '</div><div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s4 + '</h2>' +
       '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" maxlength="40" value="' + E(S.ten) + '"></label>' +
@@ -163,7 +167,7 @@
     h += '<div class="box"><div class="dl2"><span>' + t.room + '</span><span>' + E(goc(v.phong)) + '</span><span>' + t.time + '</span><span>' + E(v.gio) + ' · ' + E(dich(v.ngayNhan)) + ' · ' + v.phut + t.min + '</span><span>' + t.guest + '</span><span>' + E(v.ten) + ' · ' + E(v.sdt) + '</span>' + (v.goi ? '<span>' + t.pkgL + '</span><span>' + E(dich(v.goi)) + '</span>' : '') + '<span>' + t.dep + '</span><span>' + money(v.tien) + '</span>' + (v.gia ? '<span>' + t.price + '</span><span>' + E(dich(v.gia)) + '</span>' : '') + '<span>' + t.counter + '</span><span>' + t.rest + '</span>' + (v.doi ? '<span>' + t.moved + '</span><span>' + v.doi + '/' + v.doiMax + t.times + '</span>' : '') + '</div><div class="xs" style="color:#F3A196">' + t.nonref + '</div></div>';
     if (S.doi) {
       h += '<div class="box"><b>' + t.newDay + '</b><div class="days">' + (S.doi.ngay || []).map(function (n) { var m = nhanNgay(n.nhan); return '<button type="button" class="day' + (n.d === S.doiNgay ? ' on' : '') + '" data-dngay="' + n.d + '"><small>' + E(m[0]) + '</small><b>' + E(m[1]) + '</b></button>'; }).join('') + '</div>';
-      if (S.doiNgay) h += '<b>' + t.newTime + '</b>' + (S.doiSlots === null ? '<div class="small muted">' + t.loadT + '</div>' : !S.doiSlots.length ? '<div class="small muted">' + t.none + '</div>' : '<div class="slots">' + S.doiSlots.map(function (g) { return '<button type="button" class="slot' + (g === S.doiGio ? ' on' : '') + '" data-dgio="' + g + '">' + g + '</button>'; }).join('') + '</div>');
+      if (S.doiNgay) h += '<b>' + t.newTime + '</b>' + (S.doiSlots === null ? '<div class="small muted">' + t.loadT + '</div>' : !S.doiSlots.length ? '<div class="small muted">' + t.none + '</div>' : luoiGio(S.doiSlots, S.doiGio, 'dgio', 'dhr', S.v && S.v.gio));
       if (S.doiGio) h += '<button type="button" class="pill gold" id="doigui"' + (S.busy ? ' disabled' : '') + '>' + t.moveTo(S.doiGio) + '</button>';
       h += '<button type="button" class="lnk" id="doix">' + t.close + '</button></div>';
     }
@@ -197,6 +201,7 @@
     else if (b.id === 'doix') { S.doi = null; S.doiErr = ''; xem(); }
     else if (d.dngay) doiChonNgay(d.dngay);
     else if (d.dgio) { S.doiGio = d.dgio; render(); }
+    else if (d.dhr) { S.dhr = d.dhr; render(); }
     else if (b.id === 'doigui') doiGui();
     else if (b.id === 'moi' || b.id === 'moi2') moi();
   });
