@@ -33,5 +33,6 @@
   function page(fn) { renderFn = fn; document.documentElement.lang = L; fn(); }
   function toast(msg) { var t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 2600); }
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
-  window.MF = { LOGO: LOGO, PH: PH, BR: BR, KIND: KIND, get L() { return L; }, tr: tr, esc: esc, img: img, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang };
+  var VERT = { 'The Cabin': 1, 'The Spotlight': 1 }; // phòng đặt máy ảnh dọc → ảnh mẫu khổ dọc 2:3
+  window.MF = { VERT: VERT, LOGO: LOGO, PH: PH, BR: BR, KIND: KIND, get L() { return L; }, tr: tr, esc: esc, img: img, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang };
 })();

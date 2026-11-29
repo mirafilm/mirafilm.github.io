@@ -6,16 +6,17 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo chi tiết phòng</title>
-<link rel="stylesheet" href="demo.css?v=5">
+<link rel="stylesheet" href="demo.css?v=7">
 <style>
 .gal{display:flex;flex-direction:column;gap:6px}
 .gal img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--sunk)}
+.gal.v img{aspect-ratio:2/3;object-position:50% 50%}
 .gal .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=5"></script>
+<script src="demo.js?v=7"></script>
 <script>
 (function () {
   var name = MF.q('r') || 'The Reverie';
@@ -28,7 +29,7 @@
     if (!br) { br = MF.BR[1]; kind = 'pb'; name = 'The Reverie'; }
     var ph = MF.PH[name] || [];
     var h = MF.bar() + MF.header(name, 'trang-chu.html');
-    h += '<div style="padding:16px;display:flex;flex-direction:column;gap:16px"><div class="small muted">' + MF.tr(MF.KIND[kind]) + ' · ' + MF.tr(br.addr) + ' (' + br.d + ')</div><div class="gal">' +
+    h += '<div style="padding:16px;display:flex;flex-direction:column;gap:16px"><div class="small muted">' + MF.tr(MF.KIND[kind]) + ' · ' + MF.tr(br.addr) + ' (' + br.d + ')</div><div class="gal' + (MF.VERT[name] ? ' v' : '') + '">' +
       (ph[0] ? '<img src="' + MF.img(ph[0], true) + '" alt="' + E(name) + ' 1" style="border-radius:12px">' : '') +
       '<div class="two">' + ph.slice(1, 5).map(function (id, i) { return '<img loading="lazy" src="' + MF.img(id) + '" alt="' + E(name) + ' ' + (i + 2) + '">'; }).join('') + '</div></div>';
     if (kind === 'sb') h += '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><span class="small muted">' + t.unlimited + '</span>' + [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return '<div class="row"><span>' + p[0] + t.min + '</span><span style="font-weight:500">' + MF.money(p[1]) + '</span></div>'; }).join('') + '</div>';

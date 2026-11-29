@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo trang chủ</title>
-<link rel="stylesheet" href="demo.css?v=6">
+<link rel="stylesheet" href="demo.css?v=7">
 <style>
 .top{position:sticky;top:-24px;z-index:30;background:var(--velvet);color:var(--cream);--p:0}
 .tb{position:relative;height:72px}
@@ -16,7 +16,7 @@
 .tb .lang{position:absolute;right:16px;top:21px;transform:translateY(calc(12px * var(--p)))}
 .poster{flex:0 0 260px;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:#F7F5EE;background:#1F1512}
 .poster.oh{background:var(--velvet)}
-.poster img{width:260px;height:196px;object-fit:cover;background:#2A2421}
+.poster img{width:260px;height:196px;object-fit:cover;object-position:50% 25%;background:#2A2421}
 .posters{display:flex;gap:16px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .posters::-webkit-scrollbar{display:none}
 .poster{scroll-snap-align:start}
@@ -29,7 +29,7 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=6"></script>
+<script src="demo.js?v=7"></script>
 <script>
 (function () {
   var branch = 'q3';
