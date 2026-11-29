@@ -63,8 +63,8 @@
     }
     h += '</section>';
     h += '<section class="booth" id="bang-gia"><div class="sechead" style="padding:0"><h2 class="h2c disp">' + t.price + '</h2></div><div class="slot" aria-hidden="true"></div><div class="paperwrap"><div class="paper' + (printed ? ' out' : '') + '" id="paper">' +
-      '<div class="sub">' + t.ticket + '</div><h3>Photobooth</h3><div class="pr">' + t.perS + '</div>' + li(t.small, m(G.pb.nho)) + li(t.large, m(G.pb.lon)) + '<hr>' +
-      '<h3>Overhead</h3><div class="pr">' + t.oh + '</div>' + li(t.small, m(G.oh.nho)) + li(t.large, m(G.oh.lon)) + '<hr>' +
+      '<div class="sub">' + t.ticket + '</div><h3>Photobooth - Regular</h3><div class="pr">' + t.perS + '</div>' + li(t.small, m(G.pb.nho)) + li(t.large, m(G.pb.lon)) + '<hr>' +
+      '<h3>Photobooth - Overhead</h3><div class="pr">' + t.oh + '</div>' + li(t.small, m(G.oh.nho)) + li(t.large, m(G.oh.lon)) + '<hr>' +
       '<div class="sub">' + t.extra + '</div>' + li(t.exS, '+' + m(G.in_them_pb.nho_2_tam)) + li(t.exL, '+' + m(G.in_them_pb.lon_1_tam)) + '<hr>' +
       '<h3>Self-booth</h3><div class="pr">' + t.sb + '</div>' + R.goi().map(function (p) { return li(p.phut + t.min + ' · ' + t.cb(p.combo), m(p.gia)); }).join('') + '<hr><div class="sub">' + t.extraSb + '</div>' + li(t.cb(1), '+' + m(G.in_them_sb_moi_combo)) +
       '<div class="bars" aria-hidden="true"></div><div class="ctr">MF · ' + R.hm(open).replace(':', '') + ' · ' + R.hm(close).replace(':', '') + ' · ADMIT ONE</div></div></div></section>';

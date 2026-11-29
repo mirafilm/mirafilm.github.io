@@ -298,19 +298,19 @@
       {
         "kho": "2x6",
         "vi": "Khung nhỏ",
-        "en": "Vertical strip",
+        "en": "Small strip",
         "so_luong": 21
       },
       {
         "kho": "4x6",
         "vi": "Khung lớn dọc",
-        "en": "Large vertical",
+        "en": "Large vertical strip",
         "so_luong": 19
       },
       {
         "kho": "6x4",
         "vi": "Khung lớn ngang",
-        "en": "Large horizontal",
+        "en": "Large horizontal strip",
         "so_luong": 20
       }
     ],
