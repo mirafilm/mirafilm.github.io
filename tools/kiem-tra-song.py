@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kiểm tra web + máy chủ Mirafilm còn chạy (GitHub Action mỗi giờ).
 Lỗi -> gửi tin vào nhóm Lark (secret LARK_WEBHOOK) và làm Action đỏ (GitHub gửi email cho chủ repo)."""
-import json, os, sys, time, urllib.request
+import json, os, sys, time, urllib.error, urllib.request
 
 EXEC = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec'
 CHON_ANH = 'https://script.google.com/macros/s/AKfycbxl8dBI77yUPkthdDzZ2yw2Yepv1GX-y65FakG1LxUPD45cmOd0tEZO6x-6FVJELPCtPg/exec'
@@ -50,6 +50,24 @@ for fn, args, kt in [('dlChiNhanh', [], lambda j: len(j) >= 3),
                 loi.append('Máy chủ %s: %s' % (fn, e))
             else:
                 time.sleep(10)
+
+# chuyển hướng: http -> https và app./www. -> mirafilm.vn phải là 301 (Cloudflare)
+class _KhongTheo(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+_mo = urllib.request.build_opener(_KhongTheo)
+for u, dich in [('http://mirafilm.vn/dat-lich/', 'https://mirafilm.vn/dat-lich/'), ('https://www.mirafilm.vn/lay-so/?cn=CN1', 'https://mirafilm.vn/lay-so/?cn=CN1'),
+                ('https://app.mirafilm.vn/', 'https://mirafilm.vn/')]:
+    try:
+        _mo.open(urllib.request.Request(u, headers=UA), timeout=20)
+        loi.append('Chuyển hướng %s: không chuyển' % u)
+    except urllib.error.HTTPError as e:
+        if e.code not in (301, 308) or e.headers.get('Location') != dich:
+            loi.append('Chuyển hướng %s: %s -> %s' % (u, e.code, e.headers.get('Location')))
+        else:
+            ok.append('%s %s' % (u.split('/')[2], e.code))
+    except Exception as e:
+        loi.append('Chuyển hướng %s: %s' % (u, e))
 
 try:
     s, b, dt = lay(CHON_ANH + '?a=mo')
