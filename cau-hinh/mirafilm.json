@@ -297,20 +297,20 @@
     "photobooth": [
       {
         "kho": "2x6",
-        "vi": "2 tấm nhỏ 5×15 cm",
-        "en": "2 small strips 5×15 cm",
+        "vi": "Khung nhỏ 5x15 cm",
+        "en": "Small strip 5x15 cm",
         "so_luong": 21
       },
       {
         "kho": "4x6",
-        "vi": "Tấm lớn dọc 10×15 cm",
-        "en": "Large portrait 10×15 cm",
+        "vi": "Khung lớn dọc 10x15 cm",
+        "en": "Large portrait 10x15 cm",
         "so_luong": 19
       },
       {
         "kho": "6x4",
-        "vi": "Tấm lớn ngang 15×10 cm",
-        "en": "Large landscape 15×10 cm",
+        "vi": "Khung lớn ngang 15x10 cm",
+        "en": "Large landscape 15x10 cm",
         "so_luong": 20
       }
     ],
