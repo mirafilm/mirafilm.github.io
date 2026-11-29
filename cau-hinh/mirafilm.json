@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "NGUỒN DUY NHẤT cho quy tắc kinh doanh hiển thị cho khách. Đổi giá/giờ/phòng ở đây, không sửa trong từng trang. File công khai: KHÔNG ghi PIN, mã VA, số tài khoản, token. Trường mo/het tính bằng phút trong ngày (600 = 10:00). Thứ: 0 = CN, 1 = T2 … 6 = T7.",
+  "_ghi_chu": "NGUỒN DUY NHẤT cho quy tắc kinh doanh hiển thị cho khách. Đổi giá/giờ/phòng ở đây, không sửa trong từng trang. File công khai: KHÔNG ghi PIN, mã VA, số tài khoản, token. Trường mo/het tính bằng phút trong ngày (600 = 10:00). Thứ: 0 = CN, 1 = T2 … 6 = T7. MÁY CHỦ đặt lịch (Apps Script Boc so cho, từ Version 49 – 30/11/2026) cũng đọc file này: gio_mo_cua, dat_lich.giu_cho_phut, dat_truoc_toi_thieu_phut, bat_dau_muon_nhat, doi_lich_toi_da, coc.pb/coc.sb, ngoai_gio_tu_phut – đổi ở đây là đặt lịch thật đổi theo trong ≤ 6 giờ (chạy cfgLamMoi trong Apps Script để nhận ngay). Sửa xong kiểm tra JSON hợp lệ trước khi đẩy.",
   "phien_ban": "2026-11-29",
   "thuong_hieu": {
     "ten": "Mirafilm Photobooth",
