@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#140202">
+<title>Mirafilm – Demo trang chủ điện ảnh</title>
+<link rel="preload" href="font/anton-vi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="demo.css?v=10">
+<style>
+@font-face{font-family:"Anton VI";src:url(font/anton-vi.woff2) format("woff2");font-display:swap}
+:root{--wall:#2A0505;--night:#140202;--cream:#E9E6D7;--paper:#F4F0E3;--gold:#E8B04A;--velvet:#520A0A}
+body.cine{background:var(--night);color:var(--cream)}
+.cine .wrap{background:var(--night);max-width:480px}
+.disp{font-family:"Anton VI",Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:.92}
+.cr{font-size:10.5px;line-height:14px;letter-spacing:.14em;text-transform:uppercase;color:rgba(233,230,215,.62)}
+.cr b{display:block;font-size:12.5px;line-height:16px;letter-spacing:.08em;color:var(--gold);font-weight:700}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 1. Mở màn */
+.intro{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--cream);transition:opacity .5s ease .1s}
+.intro .mf{height:56px;opacity:0;animation:inFade .6s ease .15s forwards}
+.intro .cr{opacity:0;animation:inFade .6s ease .55s forwards}
+.intro.out{opacity:0;pointer-events:none}
+@keyframes inFade{to{opacity:1}}
+
+/* 2. Poster mở đầu */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.hero>img{position:absolute;left:0;right:0;top:0;width:100%;height:68%;object-fit:cover;object-position:50% 18%;z-index:-2;transform:scale(1.06);filter:saturate(1.05) contrast(1.05);animation:dolly 9s ease-out forwards}
+@keyframes dolly{to{transform:scale(1)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+ radial-gradient(120% 60% at 50% 30%,rgba(20,2,2,0) 35%,rgba(20,2,2,.5) 75%,rgba(20,2,2,.9) 100%),
+ linear-gradient(to bottom,rgba(20,2,2,.7) 0%,rgba(20,2,2,0) 20%,rgba(20,2,2,0) 38%,rgba(20,2,2,.9) 60%,#140202 68%)}
+.beam{position:absolute;z-index:-1;top:-20%;left:-30%;width:70%;height:160%;transform:rotate(-28deg);background:linear-gradient(90deg,rgba(232,176,74,0),rgba(232,176,74,.13) 45%,rgba(255,220,160,.2) 50%,rgba(232,176,74,0));mix-blend-mode:screen;pointer-events:none}
+.hbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.hbar .mf{height:30px;color:var(--cream)}
+.credits{display:flex;justify-content:space-between;gap:12px;padding:18px 16px 0}
+.credits .r{text-align:right}
+.hbody{margin-top:auto;padding:0 16px 20px;display:flex;flex-direction:column;gap:14px}
+.h1c{margin:0;font-size:clamp(60px,17.5vw,86px);line-height:1.04;color:var(--cream);text-shadow:0 2px 30px rgba(0,0,0,.45)}
+.h1c span{display:block;position:relative}.h1c span:first-child{z-index:1}
+.h1c .g{color:var(--gold)}
+.lead2{margin:0;font-size:15px;line-height:22px;color:rgba(233,230,215,.86);max-width:34ch;text-wrap:pretty}
+.cta2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bgold{background:var(--gold);color:#2A0404;font-weight:700}
+.bline{background:rgba(20,2,2,.35);border:1px solid rgba(233,230,215,.45);color:var(--cream);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.credrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid rgba(233,230,215,.16)}
+.scrollcue{display:flex;justify-content:center;padding:4px 0 10px;color:rgba(233,230,215,.5)}
+
+/* 3. Đang chiếu – tường poster */
+.wall{position:relative;padding:44px 0 36px;background:radial-gradient(90% 50% at 50% 0%,#4A0A08 0%,var(--wall) 55%,var(--night) 100%)}
+.sechead{padding:0 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.h2c{margin:0;font-size:44px;color:var(--cream)}
+.rap{display:flex;gap:18px;padding:16px 16px 0}
+.rap button{background:none;border:0;padding:6px 0;color:rgba(233,230,215,.55);font:600 13px/18px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid transparent}
+.rap button.on{color:var(--gold);border-color:var(--gold)}
+.frames2{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 16px 8px;scrollbar-width:none}
+.frames2::-webkit-scrollbar{display:none}
+.pf{flex:0 0 68%;scroll-snap-align:center;text-decoration:none;color:var(--cream);display:flex;flex-direction:column;align-items:center;gap:14px;position:relative}
+.pf::before{content:"";position:absolute;top:-26px;left:10%;right:10%;height:70%;background:radial-gradient(60% 60% at 50% 0%,rgba(255,200,130,.28),rgba(255,200,130,0) 70%);pointer-events:none}
+.pf .fr2{position:relative;width:100%;padding:8px;background:linear-gradient(145deg,#2B2622,#0E0C0B);border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
+.pf .fr2 img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;object-position:50% 30%;border-radius:1px}
+.pf .no{position:absolute;top:16px;left:16px;font:700 11px/14px Inter,sans-serif;letter-spacing:.14em;color:var(--gold);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.plq{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.plq .disp{font-size:26px}
+/* 4. Vé giá – giấy in từ khe máy */
+.booth{padding:44px 16px 40px;background:var(--night)}
+.slot{height:22px;border-radius:12px;background:linear-gradient(#5b5754,#2a2725 60%,#1b1918);box-shadow:inset 0 -6px 0 #0c0b0a,0 6px 16px rgba(0,0,0,.5);position:relative;z-index:2;margin:18px 0 0}
+.slot::after{content:"";position:absolute;left:8%;right:8%;top:9px;height:3px;border-radius:3px;background:#050505}
+.paperwrap{overflow:hidden;margin:-10px 6% 0;padding-bottom:18px}
+.paper{background:var(--paper);color:#1D1412;padding:28px 18px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:20px;position:relative;transform:translateY(-102%);transition:transform 1.6s cubic-bezier(.2,.7,.2,1);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.paper.out{transform:none}
+.paper::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px}
+.paper h3{margin:0 0 2px;font-family:"Anton VI",Impact,sans-serif;font-weight:400;font-size:26px;line-height:28px;text-transform:uppercase;letter-spacing:.02em;color:var(--velvet)}
+.paper .sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6B5E57}
+.paper hr{border:0;border-top:1.5px dashed rgba(29,20,18,.35);margin:12px 0}
+.pl{display:flex;gap:8px;align-items:baseline}.pl i{flex:1;border-bottom:1.5px dotted rgba(29,20,18,.35);transform:translateY(-4px)}.pl b{font-weight:700}
+.pr{font-size:11.5px;color:#6B5E57}
+.bars{height:46px;margin-top:14px;background:repeating-linear-gradient(90deg,#1D1412 0 2px,transparent 2px 4px,#1D1412 4px 5px,transparent 5px 8px,#1D1412 8px 11px,transparent 11px 12px,#1D1412 12px 13px,transparent 13px 16px)}
+.ctr{text-align:center;font-size:11px;letter-spacing:.2em;margin-top:6px}
+/* 5. Danh đề – chi nhánh & giờ */
+.endc{padding:44px 16px 28px;background:linear-gradient(var(--night),#0A0101);text-align:center;display:flex;flex-direction:column;gap:26px}
+.endc .cr b{font-size:15px;line-height:20px;margin-top:4px}
+.endc .loc2 a{color:var(--cream);font-size:13px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(233,230,215,.35)}
+.endc .acts{display:flex;justify-content:center;gap:18px;margin-top:6px}
+.endc .acts a{font-size:13px}
+.endc .acts a.go{color:var(--gold);font-weight:600;text-decoration:none}
+.hrsg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fin{font-size:30px;color:rgba(233,230,215,.9);margin-top:10px}
+.foot2{display:flex;justify-content:space-between;align-items:center;padding:20px 16px calc(96px + env(safe-area-inset-bottom));background:#0A0101;font-size:13px;color:rgba(233,230,215,.7)}
+.foot2 a{color:inherit}
+/* Thanh đặt lịch dính dưới */
+.dock{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:100%;max-width:480px;z-index:40;padding:10px 16px max(10px,calc(env(safe-area-inset-bottom) - 14px));background:linear-gradient(to top,rgba(10,1,1,.96) 60%,rgba(10,1,1,0));display:grid;grid-template-columns:1.4fr 1fr;gap:8px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.dock.on{transform:translate(-50%,0)}
+.lang.cl{border-color:rgba(233,230,215,.35)}
+@media (prefers-reduced-motion:reduce){.hero>img{animation:none;transform:none}.paper{transform:none}.intro{display:none}}
+</style>
+</head>
+<body class="cine">
+<div class="wrap" id="app"></div>
+<script src="demo.js?v=10"></script>
+<script>
+(function () {
+  var branch = MF.q('cn') || 'q3', NB = ' ', printed = false;
+  var T = {
+    vi: { pres: 'Mirafilm giới thiệu', by: 'Sản xuất bởi', at: 'Chiếu tại', l1: 'Đi chụp', l2: 'photobooth', l3: 'không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
+      book: 'Đặt lịch', queue: 'Lấy số chờ', genre: 'Thể loại', genreV: 'Photobooth<br>Self-booth', show: 'Suất chiếu', rooms: 'Phòng', roomsV: function (n) { return n + ' phòng · 3 chi nhánh'; },
+      now: 'Đang chiếu', see: 'Xem phòng', price: 'Vé & giá chụp', ticket: 'Mirafilm · Vé chụp', perS: 'mỗi lượt chụp', small: '2 tấm nhỏ 5×15' + NB + 'cm', large: '2 tấm lớn 10×15' + NB + 'cm', oh: 'Overhead – chụp góc cao', extra: 'In thêm (photobooth)', exS: 'tấm nhỏ, 2 tấm', exL: 'tấm lớn, 1 tấm', sb: 'Self-booth – chụp không giới hạn', min: ' phút', sbx: 'in thêm / combo', cod: 'Giữ vé này trong đầu, đặt lịch bên dưới',
+      cast: 'Chi nhánh', dist: 'Quận ', dir: 'Chỉ đường', bookHere: 'Đặt lịch ở đây', hours: 'Giờ mở cửa', d1: 'Thứ Hai – Thứ Năm', d2: 'Thứ Sáu', d3: 'Thứ Bảy, Chủ Nhật', fin: 'Hẹn gặp bạn ở suất sau', skip: 'Bỏ qua' },
+    en: { pres: 'Mirafilm presents', by: 'Produced by', at: 'Now showing in', l1: 'Photobooth,', l2: 'anyone', l3: 'tonight?', lead: 'Discover one-of-a-kind photo spaces at MIRAFILM, inspired by cinema, architecture and pop culture.',
+      book: 'Book a session', queue: 'Join the queue', genre: 'Genre', genreV: 'Photobooth<br>Self-booth', show: 'Showtimes', rooms: 'Rooms', roomsV: function (n) { return n + ' rooms · 3 locations'; },
+      now: 'Now showing', see: 'See room', price: 'Tickets & prices', ticket: 'Mirafilm · Photo ticket', perS: 'per session', small: '2 small strips 5×15' + NB + 'cm', large: '2 large prints 10×15' + NB + 'cm', oh: 'Overhead – high-angle shots', extra: 'Extra prints (photobooth)', exS: 'small, 2 strips', exL: 'large, 1 print', sb: 'Self-booth – unlimited shots', min: ' min', sbx: 'extra print set', cod: 'Keep this ticket in mind, book below',
+      cast: 'Locations', dist: 'District ', dir: 'Directions', bookHere: 'Book here', hours: 'Opening hours', d1: 'Monday – Thursday', d2: 'Friday', d3: 'Saturday, Sunday', fin: 'See you at the next show', skip: 'Skip' }
+  };
+  var arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+  // Mở màn: chỉ lần đầu trong phiên, chạm để bỏ qua, tắt nếu máy đang giảm chuyển động
+  function intro() {
+    var seen = false; try { seen = sessionStorage.getItem('mf_intro') === '1'; sessionStorage.setItem('mf_intro', '1'); } catch (e) {}
+    if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var d = document.createElement('div'); d.className = 'intro'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = MF.LOGO + '<span class="cr">' + T[MF.L].pres + '</span>';
+    document.body.appendChild(d);
+    var end = function () { d.classList.add('out'); setTimeout(function () { d.remove(); }, 700); };
+    d.addEventListener('click', end); setTimeout(end, 1500);
+  }
+  function render() {
+    var t = T[MF.L], E = MF.esc, m = MF.money, G = MF.CFG.gia, R = MF.R, br = MF.BR.filter(function (b) { return b.id === branch; })[0];
+    var n = 0; MF.BR.forEach(function (b) { n += b.rooms.length; });
+    var hours = MF.CFG.gio_mo_cua, open = Math.min.apply(null, hours.map(function (g) { return g.mo; })), close = Math.max.apply(null, hours.map(function (g) { return g.dong; }));
+    var hero = MF.PH['The Spotlight'][0];
+    var h = MF.bar();
+    h += '<section class="hero"><img src="' + MF.img(hero, true) + '" alt="" fetchpriority="high"><div class="beam" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>' +
+      '<div class="hbar">' + MF.LOGO + MF.langToggle().replace('class="lang', 'class="lang cl') + '</div>' +
+      '<div class="credits"><div class="cr">' + t.by + '<b>Mirafilm</b></div><div class="cr r">' + t.at + '<b>Q1 · Q3 · Q5</b></div></div>' +
+      '<div class="hbody"><h1 class="h1c disp"><span>' + t.l1 + '</span><span class="g">' + t.l2 + '</span><span>' + t.l3 + '</span></h1><p class="lead2">' + t.lead + '</p>' +
+      '<div class="cta2"><a class="btn bgold" href="dat-lich.html">' + t.book + '</a><a class="btn bline" href="lay-so.html">' + t.queue + '</a></div>' +
+      '<div class="credrow"><div class="cr">' + t.genre + '<b>' + t.genreV + '</b></div><div class="cr">' + t.show + '<b>' + R.hm(open) + ' – ' + R.hm(close) + '</b></div><div class="cr">' + t.rooms + '<b>' + t.roomsV(n) + '</b></div></div>' +
+      '<a class="scrollcue" href="#dang-chieu" aria-label="' + t.now + '">' + arrow + '</a></div></section>';
+    h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2><span class="cr">' + br.rooms.length + ' ' + t.rooms.toLowerCase() + '</span></div>' +
+      '<div class="rap" role="tablist">' + MF.BR.map(function (b) { return '<button type="button" role="tab" aria-selected="' + (b.id === branch) + '" class="' + (b.id === branch ? 'on' : '') + '" data-br="' + b.id + '">' + t.dist + b.so + '</button>'; }).join('') + '</div>' +
+      '<div class="frames2" id="fr">' + br.rooms.map(function (r, i) {
+        return '<a class="pf" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><div class="fr2"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt="' + E(r[0]) + '"><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span></div>' +
+          '<div class="plq"><span class="disp" translate="no">' + E(r[0]) + '</span><span class="cr">' + MF.tr(MF.KIND[r[1]]) + ' · ' + br.d + '</span></div></a>';
+      }).join('') + '</div></section>';
+    var li = function (a, b) { return '<div class="pl"><span>' + a + '</span><i></i><b>' + b + '</b></div>'; };
+    var rooms = function (k) { var a = []; MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { if (r[1] === k) a.push(r[0] + ' (' + b.d + ')'); }); }); return '<div class="pr" translate="no">' + E(a.join(' · ')) + '</div>'; };
+    h += '<section class="booth"><h2 class="h2c disp" style="font-size:40px">' + t.price + '</h2><div class="slot" aria-hidden="true"></div><div class="paperwrap"><div class="paper' + (printed ? ' out' : '') + '" id="paper">' +
+      '<div class="sub">' + t.ticket + '</div><h3>Photobooth</h3><div class="pr">' + t.perS + '</div>' + li(t.small, m(G.pb.nho)) + li(t.large, m(G.pb.lon)) + '<hr>' +
+      '<h3 style="font-size:20px">Overhead</h3><div class="pr">' + t.oh + '</div>' + li(t.small, m(G.oh.nho)) + li(t.large, m(G.oh.lon)) + rooms('oh') + '<hr>' +
+      '<div class="sub">' + t.extra + '</div>' + li(t.exS, '+' + m(G.in_them_pb.nho_2_tam)) + li(t.exL, '+' + m(G.in_them_pb.lon_1_tam)) + '<hr>' +
+      '<h3>Self-booth</h3><div class="pr">' + t.sb + '</div>' + R.goi().map(function (p) { return li(p.phut + t.min, m(p.gia)); }).join('') + li(t.sbx, '+' + m(G.in_them_sb_moi_combo)) + rooms('sb') +
+      '<div class="bars" aria-hidden="true"></div><div class="ctr">MF · ' + R.hm(open).replace(':', '') + ' · ' + R.hm(close).replace(':', '') + ' · ADMIT ONE</div></div></div></section>';
+    h += '<section class="endc"><div><span class="cr">' + t.cast + '</span></div>' + MF.BR.map(function (b) {
+      return '<div class="loc2 cr">' + t.dist + b.so + '<b>' + E(MF.tr(b.addr)).toUpperCase() + '</b><div style="margin-top:4px;letter-spacing:0;text-transform:none">' + E(MF.tr(b.ward)) + '</div>' +
+        '<div class="acts"><a target="_blank" rel="noopener" href="' + b.map + '">' + t.dir + '</a><a class="go" href="dat-lich.html?cn=' + b.id + '">' + t.bookHere + ' →</a></div></div>';
+    }).join('') +
+      '<div><span class="cr">' + t.hours + '</span><div class="hrsg" style="margin-top:12px">' + hours.map(function (g) { return '<div class="cr">' + (g.thu.length === 4 ? t.d1 : g.thu.length === 1 ? t.d2 : t.d3) + '<b>' + R.hm(g.mo) + ' – ' + R.hm(g.dong) + '</b></div>'; }).join('') + '</div></div>' +
+      '<div class="fin disp">' + t.fin + '</div></section>';
+    h += '<footer class="foot2">' + MF.LOGO.replace('class="mf"', 'class="mf" style="height:36px"') + '<span><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a><br><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> | <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></footer>';
+    h += '<div class="dock" id="dock"><a class="btn bgold" href="dat-lich.html">' + t.book + '</a><a class="btn bline" href="lay-so.html">' + t.queue + '</a></div>';
+    document.getElementById('app').innerHTML = h;
+    watch();
+  }
+  // Vé in ra khi cuộn tới; thanh đặt lịch hiện khi đã qua poster đầu
+  function watch() {
+    var p = document.getElementById('paper');
+    if (p && !printed && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { printed = true; p.classList.add('out'); io.disconnect(); } }, { threshold: .15 }); io.observe(p.parentNode); } else if (p) p.classList.add('out');
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var d = document.getElementById('dock'); if (d) d.classList.toggle('on', window.scrollY > window.innerHeight * .75); }); }, { passive: true });
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-br]'); if (b) { branch = b.getAttribute('data-br'); render(); } });
+  MF.ready(intro);
+  MF.page(render);
+})();
+</script>
+</body>
+</html>

@@ -75,3 +75,10 @@ body.v2 .chip{background:#3F0707}
 body.v2 input{color-scheme:dark}
 body.v2 ::placeholder{color:rgba(233,230,215,.45)}
 .dark{--primary:#E8B04A;--on-primary:#2A0404}
+
+/* Chuyển trang kiểu cắt cảnh (trình duyệt hỗ trợ: Chrome, Safari 18.2+) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.18s ease-in both vtOut}
+::view-transition-new(root){animation:.28s ease-out .05s both vtIn}
+@keyframes vtOut{to{opacity:0;filter:brightness(.2)}}
+@keyframes vtIn{from{opacity:0;filter:brightness(.2)}}
