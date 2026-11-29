@@ -1,0 +1,295 @@
+{
+  "_ghi_chu": "NGUỒN DUY NHẤT cho quy tắc kinh doanh hiển thị cho khách. Đổi giá/giờ/phòng ở đây, không sửa trong từng trang. File công khai: KHÔNG ghi PIN, mã VA, số tài khoản, token. Trường mo/het tính bằng phút trong ngày (600 = 10:00). Thứ: 0 = CN, 1 = T2 … 6 = T7.",
+  "phien_ban": "2026-11-29",
+  "thuong_hieu": {
+    "ten": "Mirafilm Photobooth",
+    "dong_mo_dau": {
+      "vi": "Photobooth | Self-booth | TP HCM",
+      "en": "Photobooth | Self-booth | Ho Chi Minh City"
+    },
+    "tieu_de": {
+      "vi": "Đi chụp photobooth không?",
+      "en": "Photobooth, anyone?"
+    },
+    "mo_ta": {
+      "vi": "Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.",
+      "en": "Discover one-of-a-kind photo spaces at MIRAFILM, inspired by cinema, architecture and pop culture."
+    },
+    "mau": {
+      "nhung_do": "#520A0A",
+      "nhung_dam": "#360505",
+      "kem": "#E9E6D7",
+      "vang_den_rap": "#E8B04A"
+    },
+    "email": "contact@mirafilm.vn",
+    "mang_xa_hoi": {
+      "instagram": "https://www.instagram.com/mirafilm.vn/",
+      "tiktok": "https://www.tiktok.com/@mirafilm.vn"
+    }
+  },
+  "loai_phong": {
+    "pb": {
+      "vi": "Photobooth",
+      "en": "Photobooth"
+    },
+    "oh": {
+      "vi": "Photobooth (Overhead)",
+      "en": "Photobooth (Overhead)"
+    },
+    "sb": {
+      "vi": "Self-booth",
+      "en": "Self-booth"
+    }
+  },
+  "chi_nhanh": [
+    {
+      "id": "q1",
+      "ma_noi_bo": "CN1",
+      "quan": "Q1",
+      "so_quan": 1,
+      "duong": {
+        "vi": "Đinh Tiên Hoàng",
+        "en": "Dinh Tien Hoang"
+      },
+      "dia_chi": {
+        "vi": "169 Đinh Tiên Hoàng",
+        "en": "169 Dinh Tien Hoang"
+      },
+      "phuong": {
+        "vi": "P. Tân Định (Q1), TP HCM",
+        "en": "Tan Dinh Ward (District 1), HCMC"
+      },
+      "ban_do": "https://maps.app.goo.gl/R5tTfhqhQQ7k7NMP8",
+      "phan_mem": "Bella",
+      "khai_truong": "2025-08-08",
+      "phong": [
+        {
+          "ten": "The Pop Art - Grunge",
+          "loai": "pb"
+        },
+        {
+          "ten": "The Velvet Noir",
+          "loai": "pb"
+        },
+        {
+          "ten": "The Elevator",
+          "loai": "oh"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "ma_noi_bo": "CN2",
+      "quan": "Q3",
+      "so_quan": 3,
+      "duong": {
+        "vi": "Võ Thị Sáu",
+        "en": "Vo Thi Sau"
+      },
+      "dia_chi": {
+        "vi": "270F Võ Thị Sáu",
+        "en": "270F Vo Thi Sau"
+      },
+      "phuong": {
+        "vi": "P. Xuân Hòa (Q3), TP HCM",
+        "en": "Xuan Hoa Ward (District 3), HCMC"
+      },
+      "ban_do": "https://maps.app.goo.gl/7kqTDypNSYaVk5xR8",
+      "phan_mem": "Bella + Selfbooth",
+      "khai_truong": "2026-02-08",
+      "phong": [
+        {
+          "ten": "The Prologue",
+          "loai": "sb"
+        },
+        {
+          "ten": "The Drama",
+          "loai": "sb"
+        },
+        {
+          "ten": "The Reverie",
+          "loai": "pb"
+        },
+        {
+          "ten": "The Classic",
+          "loai": "pb"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "ma_noi_bo": "CN3",
+      "quan": "Q5",
+      "so_quan": 5,
+      "duong": {
+        "vi": "Nguyễn Trãi",
+        "en": "Nguyen Trai"
+      },
+      "dia_chi": {
+        "vi": "706 Nguyễn Trãi",
+        "en": "706 Nguyen Trai"
+      },
+      "phuong": {
+        "vi": "P. Chợ Lớn (Q5), TP HCM",
+        "en": "Cho Lon Ward (District 5), HCMC"
+      },
+      "ban_do": "https://maps.app.goo.gl/NwVeaCZAJWM5d9t3A",
+      "phan_mem": "Unibooth",
+      "khai_truong": "2026-10-11",
+      "phong": [
+        {
+          "ten": "The Marquee",
+          "loai": "pb"
+        },
+        {
+          "ten": "The Cabin",
+          "loai": "pb",
+          "may_doc": true
+        },
+        {
+          "ten": "The Spotlight",
+          "loai": "oh",
+          "may_doc": true
+        }
+      ]
+    }
+  ],
+  "gia": {
+    "pb": {
+      "nho": 80000,
+      "lon": 110000
+    },
+    "oh": {
+      "nho": 90000,
+      "lon": 120000,
+      "ghi_chu": {
+        "vi": "chụp góc cao",
+        "en": "high-angle shots"
+      }
+    },
+    "in_them_pb": {
+      "nho_2_tam": 40000,
+      "lon_1_tam": 40000
+    },
+    "kich_thuoc": {
+      "nho": "5×15 cm",
+      "lon": "10×15 cm"
+    },
+    "sb_goi": [
+      {
+        "phut": 5,
+        "gia": 150000,
+        "combo": 1
+      },
+      {
+        "phut": 10,
+        "gia": 250000,
+        "combo": 2
+      },
+      {
+        "phut": 15,
+        "gia": 350000,
+        "combo": 3
+      }
+    ],
+    "in_them_sb_moi_combo": 90000
+  },
+  "gio_mo_cua": [
+    {
+      "thu": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "mo": 600,
+      "dong": 1320
+    },
+    {
+      "thu": [
+        5
+      ],
+      "mo": 600,
+      "dong": 1380
+    },
+    {
+      "thu": [
+        6,
+        0
+      ],
+      "mo": 540,
+      "dong": 1380
+    }
+  ],
+  "dat_lich": {
+    "coc": {
+      "pb": 80000,
+      "oh": 80000,
+      "sb": 150000
+    },
+    "coc_khong_hoan": true,
+    "o_phut": {
+      "pb": 10,
+      "oh": 10,
+      "sb": 5
+    },
+    "dem_sau_lich_sb_phut": 5,
+    "bat_dau_muon_nhat": [
+      {
+        "thu": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "phut": 1260
+      },
+      {
+        "thu": [
+          5,
+          6,
+          0
+        ],
+        "phut": 1320
+      }
+    ],
+    "dat_truoc_toi_thieu_phut": 120,
+    "ngay_dat_duoc": "hom_nay_den_chu_nhat",
+    "giu_cho_phut": 30,
+    "ngoai_gio": "đặt từ 22:00 hoặc trước giờ mở cửa → giữ đến 30 phút sau giờ mở cửa kế tiếp",
+    "doi_lich_toi_da": 3,
+    "doi_lich_truoc_phut": 120,
+    "doi_lich_toi_da_ngay": 7,
+    "noi_dung_ck": "SĐT + tên không dấu (tối đa 25 ký tự, viết tắt tên đệm)",
+    "ngoai_gio_tu_phut": 1320
+  },
+  "boc_so": {
+    "ma_quay_so_chu_so": 4,
+    "sdt": "10 số, bắt đầu bằng 0",
+    "phut_moi_luot_uoc_tinh": 10
+  },
+  "chon_anh_sb": {
+    "khung": [
+      {
+        "id": "tapchi",
+        "vi": "Tạp chí",
+        "en": "Magazine",
+        "o": 8
+      },
+      {
+        "id": "bao",
+        "vi": "Báo",
+        "en": "Newspaper",
+        "o": 9
+      },
+      {
+        "id": "valentine",
+        "vi": "Valentine",
+        "en": "Valentine",
+        "o": 9
+      }
+    ],
+    "trang_den": "cả tấm, không theo từng ảnh",
+    "tai_len_toi_da_moi_combo": 9
+  }
+}

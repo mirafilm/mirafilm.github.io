@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo xác nhận đặt lịch</title>
-<link rel="stylesheet" href="demo.css?v=8">
+<link rel="stylesheet" href="demo.css?v=9">
 <style>
 .dl{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:10px;font-size:15px}
 .dl span:nth-child(odd){color:var(--muted)}
@@ -18,19 +18,23 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
 </head>
 <body class="v2">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=8"></script>
+<script src="demo.js?v=9"></script>
 <script src="../chon-anh/qrcode.min.js"></script>
 <script>
 (function () {
   var B = null; try { B = JSON.parse(sessionStorage.getItem('mf_demo_book') || 'null'); } catch (e) {}
   if (!B || !B.dlab) B = { br: 'q3', room: 'The Reverie', kind: 'pb', dlab: 'T7 06/12', slot: '14:30', end: '14:40', pkg: 10, ten: 'Minh Thư', sdt: '0901233456', dep: 80000 };
+  var held, paid = MF.q('s') === 'ok', timer = null;
+  MF.ready(function () {
   if (!B.code) { B.code = 'MF' + Math.random().toString(36).slice(2, 6).toUpperCase();
     // dlHan_: trong giờ giữ 30 phút; đặt sau 22:00 hoặc trước giờ mở cửa → giữ đến 30 phút sau giờ mở cửa kế tiếp
-    var nw = new Date(), mins = nw.getHours() * 60 + nw.getMinutes(), op = function (d) { return (d.getDay() === 0 || d.getDay() === 6) ? 540 : 600; }, hd = new Date(nw);
-    if (mins >= 1320) { hd.setDate(hd.getDate() + 1); hd.setHours(0, op(hd) + 30, 0, 0); B.out = true; } else if (mins < op(nw)) { hd.setHours(0, op(nw) + 30, 0, 0); B.out = true; } else hd = new Date(nw.getTime() + 30 * 60000);
-    B.openAt = B.out ? (function () { var o = new Date(hd.getTime() - 30 * 60000); return o.getHours() + ':' + ('0' + o.getMinutes()).slice(-2); })() : '';
+    var nw = new Date(), mins = nw.getHours() * 60 + nw.getMinutes(), op = MF.R.mo, gc = MF.CFG.dat_lich.giu_cho_phut, hd = new Date(nw);
+    if (mins >= MF.CFG.dat_lich.ngoai_gio_tu_phut) { hd.setDate(hd.getDate() + 1); hd.setHours(0, op(hd) + gc, 0, 0); B.out = true; } else if (mins < op(nw)) { hd.setHours(0, op(nw) + gc, 0, 0); B.out = true; } else hd = new Date(nw.getTime() + gc * 60000);
+    B.openAt = B.out ? (function () { var o = new Date(hd.getTime() - gc * 60000); return o.getHours() + ':' + ('0' + o.getMinutes()).slice(-2); })() : '';
     B.held = hd; try { sessionStorage.setItem('mf_demo_book', JSON.stringify(B)); } catch (e) {} }
-  var held = new Date(B.held), paid = MF.q('s') === 'ok', timer = null;
+    held = new Date(B.held);
+  });
+
   // Nội dung CK giống web thật: tên không dấu + SĐT (bot Lark khớp đơn theo SĐT + số tiền). Tối đa 25 ký tự cho app ngân hàng.
   function khongDau(x) { return x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
   // Giống hệt dlND_ trên máy chủ đặt lịch: SĐT + tên không dấu, tối đa 25 ký tự; tên dài thì rút gọn tên đệm (VA đã xác định chi nhánh)

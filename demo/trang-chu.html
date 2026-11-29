@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo trang chủ (bản phối màu mới)</title>
-<link rel="stylesheet" href="demo.css?v=8">
+<link rel="stylesheet" href="demo.css?v=9">
 <style>
 /* 60% nhung đỏ (nền) · 30% kem (chữ, bảng giá, vé) · 10% vàng đèn rạp (nút chính, tab đang chọn, số suất) */
 body,.wrap{background:var(--velvet)}
@@ -76,7 +76,7 @@ body,.wrap{background:var(--velvet)}
 </head>
 <body class="v2">
 <div class="wrap v2" id="app"></div>
-<script src="demo.js?v=8"></script>
+<script src="demo.js?v=9"></script>
 <script>
 (function () {
   var branch = MF.q('cn') || 'q3', NB = ' ';
@@ -92,7 +92,7 @@ body,.wrap{background:var(--velvet)}
   };
   var pin = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
   function render() {
-    var t = T[MF.L], m = MF.money, E = MF.esc, br = MF.BR.filter(function (b) { return b.id === branch; })[0];
+    var t = T[MF.L], m = MF.money, E = MF.esc, G = MF.CFG.gia, R = MF.R, roomsOf = function (k) { var a = []; MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { if (r[1] === k) a.push(nm(r[0]) + ' (' + b.d + ')'); }); }); return a.join(' · '); }, br = MF.BR.filter(function (b) { return b.id === branch; })[0];
     var all = []; MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { all.push([r[0], b.d, b.id]); }); });
     var li = function (a, b) { return '<div class="li"><span>' + a + '</span><i></i><b>' + b + '</b></div>'; };
     var nm = function (s) { return '<span translate="no">' + E(s) + '</span>'; };
@@ -107,18 +107,18 @@ body,.wrap{background:var(--velvet)}
       '<div class="tabs" role="tablist">' + MF.BR.map(function (b) { return '<button type="button" role="tab" aria-selected="' + (b.id === branch) + '" class="' + (b.id === branch ? 'on' : '') + '" data-br="' + b.id + '"><b>' + b.d + '</b><span>' + MF.tr(b.street) + '</span></button>'; }).join('') + '</div>' +
       '<div class="posters">' + br.rooms.map(function (r, i) { return '<a class="poster" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt=""><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span><div class="cap"><b translate="no">' + E(r[0]) + '</b><small>' + MF.tr(MF.KIND[r[1]]) + '</small></div></a>'; }).join('') + '</div></section>';
     h += '<section class="sec2"><h2 class="h2v">' + t.prices + '</h2><div class="board">' +
-      '<div class="bd"><h3>Photobooth<small>' + t.perSession + '</small></h3>' + li(t.small, m(80000)) + li(t.large, m(110000)) + '</div><div class="cut" aria-hidden="true"><hr></div>' +
+      '<div class="bd"><h3>Photobooth<small>' + t.perSession + '</small></h3>' + li(t.small, m(G.pb.nho)) + li(t.large, m(G.pb.lon)) + '</div><div class="cut" aria-hidden="true"><hr></div>' +
       '<div class="bd"><h3>Photobooth (Overhead)<small>' + t.oh + '</small></h3>' + li(t.small, m(90000)) + li(t.large, m(120000)) + '<span class="rooms">' + nm('The Elevator') + ' (Q1) · ' + nm('The Spotlight') + ' (Q5)</span></div><div class="cut" aria-hidden="true"><hr></div>' +
-      '<div class="bd"><h3 style="font-size:15px">' + t.extra + '</h3>' + li(t.exS, '+' + m(40000) + t.perTwo) + li(t.exL, '+' + m(40000) + t.per1) + '</div></div>' +
+      '<div class="bd"><h3 style="font-size:15px">' + t.extra + '</h3>' + li(t.exS, '+' + m(G.in_them_pb.nho_2_tam) + t.perTwo) + li(t.exL, '+' + m(G.in_them_pb.lon_1_tam) + t.per1) + '</div></div>' +
       '<div class="board dk" style="background:#1A0303;color:var(--cream);border:1px solid rgba(233,230,215,.14)"><div class="bd"><h3 style="color:#F7F5EE">Self-booth<small style="color:rgba(233,230,215,.65)">' + t.unlimited + '</small></h3>' +
-      [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return li(p[0] + t.min, m(p[1])); }).join('') +
+      R.goi().map(function (p) { return li(p.phut + t.min, m(p.gia)); }).join('') +
       li(t.sbExtra, '+' + m(90000) + t.combo) + '<span class="rooms" style="color:rgba(233,230,215,.65)">' + nm('The Prologue') + ' (Q3) · ' + nm('The Drama') + ' (Q3)</span></div></div></section>';
     h += '<section class="sec2"><h2 class="h2v">' + t.locs + '</h2><div>' + MF.BR.map(function (b) {
       return '<div class="loc"><div class="row" style="align-items:flex-start"><div><div style="font-weight:500;color:#F7F5EE">' + MF.tr(b.addr) + '</div><div class="small" style="color:rgba(233,230,215,.65)">' + MF.tr(b.ward) + '</div></div><span class="q">' + t.dist + b.d.slice(1) + '</span></div>' +
         '<div style="display:flex;gap:8px"><a class="btn btn-cream-line btn-sm" target="_blank" rel="noopener" href="' + b.map + '">' + pin + t.dir + '</a><a class="btn btn-cream btn-sm" href="dat-lich.html?cn=' + b.id + '">' + t.bookHere + '</a></div></div>';
     }).join('') + '</div>' +
       '<div class="hrs"><div class="row"><span style="font-weight:600;color:#F7F5EE">' + t.hours + '</span><span class="xs" style="color:rgba(233,230,215,.6)">' + t.all + '</span></div>' +
-      [[t.d1, '10:00 – 22:00'], [t.d2, '10:00 – 23:00'], [t.d3, '9:00 – 23:00']].map(function (r) { return '<div class="row"><span style="color:rgba(233,230,215,.7)">' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div></section></main>';
+      MF.CFG.gio_mo_cua.map(function (g) { return [g.thu.length === 4 ? t.d1 : g.thu.length === 1 ? t.d2 : t.d3, R.hm(g.mo) + ' – ' + R.hm(g.dong)]; }).map(function (r) { return '<div class="row"><span style="color:rgba(233,230,215,.7)">' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div></section></main>';
     h += '<footer style="margin-top:48px;background:var(--velvet-deep);color:var(--cream)">' +
       '<div style="padding:24px 16px calc(32px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between" class="small">' + MF.LOGO.replace('class="mf"', 'class="mf" style="height:48px"') +
       '<div style="text-align:right;display:flex;flex-direction:column;gap:4px"><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a><span><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> | <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></div></div></footer>';

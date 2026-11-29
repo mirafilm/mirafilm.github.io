@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo đặt lịch</title>
-<link rel="stylesheet" href="demo.css?v=8">
+<link rel="stylesheet" href="demo.css?v=9">
 <style>
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .room{padding:0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);text-align:left}
@@ -55,7 +55,7 @@ body.v2 .legend .sel{background:var(--marquee) !important}
 </head>
 <body class="v2">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=8"></script>
+<script src="demo.js?v=9"></script>
 <script>
 (function () {
   // Quy tắc theo máy chủ đặt lịch: đặt từ hôm nay đến hết Chủ nhật tuần này; mở 10:00 (T2–T6) / 9:00 (T7, CN);
@@ -82,8 +82,8 @@ body.v2 .legend .sel{background:var(--marquee) !important}
   function hm(m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
   function dd(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
   var DAYS = (function () { var a = [], now = new Date(), n = now.getDay() === 0 ? 0 : 7 - now.getDay(); for (var i = 0; i <= n; i++) { var d = new Date(now); d.setDate(now.getDate() + i); a.push(d); } return a; })();
-  function openM(d) { var w = d.getDay(); return (w === 0 || w === 6) ? 540 : 600; }
-  function lastM(d) { var w = d.getDay(); return (w === 5 || w === 6 || w === 0) ? 1320 : 1260; }
+  function openM(d) { return MF.R.mo(d); }
+  function lastM(d) { return MF.R.het(d); }
   function busyAt(di, room, m) { var h = 0, k = room + '|' + DAYS[di].getDate() + '|' + Math.floor(m / 20); for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 997; return h % 4 === 0; }
   function cur() {
     var br = MF.BR.filter(function (b) { return b.id === S.br; })[0];
@@ -91,8 +91,8 @@ body.v2 .legend .sel{background:var(--marquee) !important}
     return { br: br, room: br.rooms.filter(function (r) { return r[0] === S.room; })[0] };
   }
   function grid(room) {
-    var d = DAYS[S.day], sb = room[1] === 'sb', step = sb ? 5 : 10, dur = sb ? S.pkg : 10, dem = sb ? 5 : 0, now = new Date();
-    var minStart = S.day === 0 ? now.getHours() * 60 + now.getMinutes() + 120 : -1, all = [];
+    var d = DAYS[S.day], sb = room[1] === 'sb', DL = MF.CFG.dat_lich, step = MF.R.o(room[1]), dur = sb ? S.pkg : step, dem = sb ? DL.dem_sau_lich_sb_phut : 0, now = new Date();
+    var minStart = S.day === 0 ? now.getHours() * 60 + now.getMinutes() + DL.dat_truoc_toi_thieu_phut : -1, all = [];
     for (var m = openM(d); m <= lastM(d); m += step) {
       if (m < minStart) continue;
       var busy = busyAt(S.day, room[0], m), ok = !busy;
@@ -114,7 +114,7 @@ body.v2 .legend .sel{background:var(--marquee) !important}
     h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s2 + '</h2><div class="rooms">' +
       br.rooms.map(function (r) { return '<button type="button" class="room' + (r[0] === S.room ? ' on' : '') + '" data-room="' + E(r[0]) + '"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt=""><div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;line-height:20px;font-weight:500">' + E(r[0]) + '</span><span class="k">' + MF.tr(MF.KIND[r[1]]) + '</span></div></button>'; }).join('') + '</div>' +
       '<div class="small muted">' + t.samples(E(room[0])) + '</div><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '" aria-label="' + E(room[0]) + ' ' + (i + 1) + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>' +
-      (g.sb ? '<div class="small" style="font-weight:500;margin-top:4px">' + t.pkg + '</div><div class="seg">' + [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return '<button type="button" class="choice' + (S.pkg === p[0] ? ' on' : '') + '" data-pkg="' + p[0] + '"><b>' + p[0] + t.min + '</b><span>' + MF.money(p[1]) + '</span><span style="opacity:.75">' + t.combo(p[0] / 5) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
+      (g.sb ? '<div class="small" style="font-weight:500;margin-top:4px">' + t.pkg + '</div><div class="seg">' + MF.R.goi().map(function (p) { return '<button type="button" class="choice' + (S.pkg === p.phut ? ' on' : '') + '" data-pkg="' + p.phut + '"><b>' + p.phut + t.min + '</b><span>' + MF.money(p.gia) + '</span><span style="opacity:.75">' + t.combo(p.combo) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
     h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s3 + '<span class="muted" style="font-weight:400">' + (g.sb ? t.s3sb : t.s3b) + '</span></h2>' +
       '<div class="days">' + DAYS.map(function (d, i) { return '<button type="button" class="day' + (i === S.day ? ' on' : '') + '" data-day="' + i + '"><small>' + (i === 0 ? t.today : t.wd[d.getDay()]) + '</small><b>' + d.getDate() + '</b></button>'; }).join('') + '</div>';
     if (!hours.length) h += '<div class="small muted" style="padding:12px;border-radius:10px;background:var(--sunk)">' + t.none + '</div>';
@@ -136,7 +136,7 @@ body.v2 .legend .sel{background:var(--marquee) !important}
     h += '<div class="card" style="margin:0 16px 24px;padding:16px;display:flex;flex-direction:column;gap:10px"><span style="font-weight:500">' + t.booked + '</span><span class="xs muted">' + t.lookP + '</span>' +
       '<div style="display:flex;gap:8px"><input id="tim" type="tel" inputmode="numeric" maxlength="10" value="' + E(S.tim) + '" style="flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font:inherit;color:var(--ink)"><button type="button" class="btn btn-outline" id="look" style="height:44px">' + t.look + '</button></div>' +
       (S.timKq === false ? '<span class="small" style="color:#A3261B">' + t.notFound + '</span>' : S.timKq ? '<a href="xac-nhan.html?s=ok" class="row small" style="text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><span>' + t.demoFound + ' · The Reverie · Q3</span><b>' + t.open + '</b></a>' : '') + '</div>';
-    var dep = g.sb ? 150000 : 80000, dlab = (S.day === 0 ? t.today : t.wd[DAYS[S.day].getDay()]) + ' ' + dd(DAYS[S.day]);
+    var dep = MF.R.coc(room[1]), dlab = (S.day === 0 ? t.today : t.wd[DAYS[S.day].getDay()]) + ' ' + dd(DAYS[S.day]);
     S._dlab = dlab; S._end = S.slot ? hm(si + g.dur) : '';
     h += '<div class="sticky-foot"><div class="small muted" style="display:flex;flex-direction:column;line-height:20px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:var(--ink);font-weight:500">' + E(room[0]) + '</b>' + (g.sb ? ' | ' + S.pkg + '′' : '') + ' | ' + br.d + '</span><span>' + dlab + (S.slot ? ' | ' + S.slot + '–' + S._end : '') + '</span></div>' +
       '<button type="button" class="btn btn-primary" id="go"' + (S.slot ? '' : ' disabled') + '>' + t.pay(MF.money(dep)) + '</button></div>';
@@ -162,7 +162,7 @@ body.v2 .legend .sel{background:var(--marquee) !important}
     else if (b.id === 'go') {
       if (S.ten.trim().length < 2 || !/^0\d{9}$/.test(S.sdt.replace(/\D/g, '')) || !S.ok) { S.err = T[MF.L].need; render(); return; }
       var c = cur();
-      try { sessionStorage.setItem('mf_demo_book', JSON.stringify({ br: S.br, room: S.room, kind: c.room[1], dlab: S._dlab, slot: S.slot, end: S._end, pkg: S.pkg, ten: S.ten.trim(), sdt: S.sdt.replace(/\D/g, ''), dep: c.room[1] === 'sb' ? 150000 : 80000 })); } catch (x) {}
+      try { sessionStorage.setItem('mf_demo_book', JSON.stringify({ br: S.br, room: S.room, kind: c.room[1], dlab: S._dlab, slot: S.slot, end: S._end, pkg: S.pkg, ten: S.ten.trim(), sdt: S.sdt.replace(/\D/g, ''), dep: MF.R.coc(c.room[1]) })); } catch (x) {}
       location.href = 'xac-nhan.html'; return;
     } else return;
     S.err = ''; render();

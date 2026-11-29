@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo chi tiết phòng</title>
-<link rel="stylesheet" href="demo.css?v=8">
+<link rel="stylesheet" href="demo.css?v=9">
 <style>
 .gal{display:flex;flex-direction:column;gap:6px}
 .gal img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--sunk)}
@@ -16,13 +16,12 @@
 </head>
 <body class="v2">
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=8"></script>
+<script src="demo.js?v=9"></script>
 <script>
 (function () {
   var name = MF.q('r') || 'The Reverie';
   var T = { vi: { small: '2 tấm nhỏ', large: '2 tấm lớn', book: 'Đặt phòng này', dir: 'Chỉ đường', min: ' phút', unlimited: 'Chụp không giới hạn' },
             en: { small: '2 small strips', large: '2 large strips', book: 'Book this room', dir: 'Directions', min: ' min', unlimited: 'Unlimited shots' } };
-  var PR = { pb: [80000, 110000], oh: [90000, 120000] };
   function render() {
     var t = T[MF.L], E = MF.esc, br, kind;
     MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { if (r[0] === name) { br = b; kind = r[1]; } }); });
@@ -32,8 +31,8 @@
     h += '<div style="padding:16px;display:flex;flex-direction:column;gap:16px"><div class="small muted">' + MF.tr(MF.KIND[kind]) + ' · ' + MF.tr(br.addr) + ' (' + br.d + ')</div><div class="gal' + (MF.VERT[name] ? ' v' : '') + '">' +
       (ph[0] ? '<img src="' + MF.img(ph[0], true) + '" alt="' + E(name) + ' 1" style="border-radius:12px">' : '') +
       '<div class="two">' + ph.slice(1, 5).map(function (id, i) { return '<img loading="lazy" src="' + MF.img(id) + '" alt="' + E(name) + ' ' + (i + 2) + '">'; }).join('') + '</div></div>';
-    if (kind === 'sb') h += '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><span class="small muted">' + t.unlimited + '</span>' + [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return '<div class="row"><span>' + p[0] + t.min + '</span><span style="font-weight:500">' + MF.money(p[1]) + '</span></div>'; }).join('') + '</div>';
-    else h += '<div style="background:' + (kind === 'oh' ? '#3F0707;border:1px solid rgba(233,230,215,.18);color:#F7F5EE' : '#E9E6D7;color:#1F1512') + ';border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px"><div class="row"><span>' + t.small + ' <span style="opacity:.7">5×15 cm</span></span><span style="font-size:18px;font-weight:500">' + MF.money(PR[kind][0]) + '</span></div><div class="row"><span>' + t.large + ' <span style="opacity:.7">10×15 cm</span></span><span style="font-size:18px;font-weight:500">' + MF.money(PR[kind][1]) + '</span></div></div>';
+    if (kind === 'sb') h += '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><span class="small muted">' + t.unlimited + '</span>' + MF.R.goi().map(function (p) { return '<div class="row"><span>' + p.phut + t.min + '</span><span style="font-weight:500">' + MF.money(p.gia) + '</span></div>'; }).join('') + '</div>';
+    else h += '<div style="background:' + (kind === 'oh' ? '#3F0707;border:1px solid rgba(233,230,215,.18);color:#F7F5EE' : '#E9E6D7;color:#1F1512') + ';border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px"><div class="row"><span>' + t.small + ' <span style="opacity:.7">5×15 cm</span></span><span style="font-size:18px;font-weight:500">' + MF.money(MF.CFG.gia[kind].nho) + '</span></div><div class="row"><span>' + t.large + ' <span style="opacity:.7">10×15 cm</span></span><span style="font-size:18px;font-weight:500">' + MF.money(MF.CFG.gia[kind].lon) + '</span></div></div>';
     h += '</div><div class="sticky-foot" style="flex-direction:row"><a class="btn btn-outline" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="btn btn-primary" style="flex:1" href="dat-lich.html?cn=' + br.id + '&r=' + encodeURIComponent(name) + '">' + t.book + '</a></div>';
     document.getElementById('app').innerHTML = h;
   }
