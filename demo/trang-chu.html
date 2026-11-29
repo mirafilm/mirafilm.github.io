@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#520A0A">
 <title>Mirafilm – Demo trang chủ</title>
-<link rel="stylesheet" href="demo.css?v=5">
+<link rel="stylesheet" href="demo.css?v=6">
 <style>
-.top{position:sticky;top:0;z-index:30;background:var(--velvet);color:var(--cream)}
-.top-full{position:relative;display:flex;justify-content:center;padding:16px}
-.top-full .lang{position:absolute;right:16px;top:16px}
-.top-mini{display:none;align-items:center;justify-content:space-between;padding:8px 16px}
-.top.mini .top-full{display:none}.top.mini .top-mini{display:flex}
+.top{position:sticky;top:-24px;z-index:30;background:var(--velvet);color:var(--cream);--p:0}
+.tb{position:relative;height:72px}
+.lg-full{position:absolute;left:50%;top:12px;height:48px;width:auto;transform-origin:50% 100%;transform:translateX(-50%) scale(calc(1 - .25 * var(--p)));opacity:calc(1 - 1.6 * var(--p))}
+.lg-mini{position:absolute;left:16px;top:30px;opacity:var(--p);transform:translateY(calc(6px - 6px * var(--p)))}
+.lg-mini .mf{display:block}
+.tb .lang{position:absolute;right:16px;top:21px;transform:translateY(calc(12px * var(--p)))}
 .poster{flex:0 0 260px;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:#F7F5EE;background:#1F1512}
 .poster.oh{background:var(--velvet)}
 .poster img{width:260px;height:196px;object-fit:cover;background:#2A2421}
@@ -28,10 +29,10 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="demo.js?v=5"></script>
+<script src="demo.js?v=6"></script>
 <script>
 (function () {
-  var mini = false, branch = 'q3';
+  var branch = 'q3';
   var T = {
     vi: { tag: 'Photobooth | Self-booth | TP HCM', h1: 'Đi chụp<br>photobooth không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
       book: 'Đặt lịch', queue: 'Lấy số chờ', qhint: 'Đang ở tiệm? Bấm “Lấy số chờ” và nhập mã quầy 4 số để bốc số.', now: 'Đang chiếu', rooms: ' phòng', prices: 'Giá chụp', perSession: 'mỗi lượt chụp', small: '2 tấm nhỏ', large: '2 tấm lớn', oh: 'chụp góc cao',
@@ -47,9 +48,8 @@
     var t = T[MF.L], m = MF.money, E = MF.esc;
     var br = MF.BR.filter(function (b) { return b.id === branch; })[0];
     var h = MF.bar();
-    h += '<div class="top' + (mini ? ' mini' : '') + '" id="top"><div class="top-full"><img src="../chon-anh/logo.png" alt="Mirafilm Photobooth" style="height:48px;width:auto">' + MF.langToggle() + '</div>' +
-      '<div class="top-mini">' + MF.LOGO + MF.langToggle() + '</div><div class="holes" aria-hidden="true">' + new Array(12).join('<span></span>') + '</div><div style="height:8px"></div></div>';
-    h += '<section class="sec" style="padding-top:32px"><span class="small muted" style="font-weight:500">' + t.tag + '</span>' +
+    h += '<div class="top" id="top"><div class="tb"><img class="lg-full" src="../chon-anh/logo.png" alt="Mirafilm Photobooth" width="91" height="48"><a class="lg-mini" href="#" aria-label="Mirafilm – lên đầu trang">' + MF.LOGO + '</a>' + MF.langToggle() + '</div><div class="holes" aria-hidden="true">' + new Array(12).join('<span></span>') + '</div></div>';
+h += '<section class="sec" style="padding-top:32px"><span class="small muted" style="font-weight:500">' + t.tag + '</span>' +
       '<h2 style="margin:0;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-.02em;color:var(--velvet)">' + t.h1 + '</h2>' +
       '<p class="muted" style="margin:0">' + t.lead + '</p><div style="display:flex;gap:8px"><a class="btn btn-primary" style="flex:1" href="dat-lich.html">' + t.book + '</a><a class="btn btn-ghost-velvet" style="flex:1" href="lay-so.html">' + t.queue + '</a></div><span class="xs muted">' + t.qhint + '</span></section>';
     h += '<section style="margin:0 0 32px;display:flex;flex-direction:column;gap:16px"><div class="row" style="padding:0 16px"><h2 class="h2">' + t.now + '</h2><span class="small muted">' + br.rooms.length + t.rooms + '</span></div>' +
@@ -74,10 +74,14 @@
     h += '<footer style="margin-top:auto;background:var(--velvet-deep);color:var(--cream)"><div class="holes" style="background:var(--velvet)" aria-hidden="true">' + new Array(12).join('<span style="background:var(--velvet-deep)"></span>') + '</div>' +
       '<div style="padding:24px 16px 32px;display:flex;align-items:flex-end;justify-content:space-between" class="small">' + MF.LOGO.replace('class="mf"', 'class="mf" style="height:48px"') +
       '<div style="text-align:right;display:flex;flex-direction:column;gap:4px"><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a><span><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> | <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></div></div></footer>';
-    document.getElementById('app').innerHTML = h;
+    document.getElementById('app').innerHTML = h; sync();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-br]'); if (b) { branch = b.getAttribute('data-br'); render(); } });
-  window.addEventListener('scroll', function () { var m = window.scrollY > 80; if (m !== mini) { mini = m; var el = document.getElementById('top'); if (el) el.classList.toggle('mini', m); } }, { passive: true });
+  // Logo đổi theo đúng vị trí cuộn (không bật/tắt), chiều cao thanh trên không đổi nên trang không bị giật
+  var raf = 0;
+  function sync() { raf = 0; var el = document.getElementById('top'); if (el) el.style.setProperty('--p', Math.min(1, Math.max(0, (window.scrollY - 8) / 50)).toFixed(3)); }
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+  document.addEventListener('click', function (e) { if (e.target.closest('.lg-mini')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
   MF.page(render);
 })();
 </script>

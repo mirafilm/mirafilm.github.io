@@ -53,3 +53,10 @@ img{display:block}
 .ticket-notch i{position:absolute;top:0;width:24px;height:24px;border-radius:999px;background:var(--notch,var(--velvet))}
 .ticket-notch i:first-child{left:-12px}.ticket-notch i:nth-child(2){right:-12px}
 .ticket-notch hr{position:absolute;left:20px;right:20px;top:11px;margin:0;border:0;border-top:2px dashed var(--line)}
+
+/* Theo Vercel Web Interface Guidelines */
+a,button,input,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--marquee);outline-offset:2px}
+.btn{transition:transform .12s ease-out,background-color .15s,opacity .15s}
+.btn:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
