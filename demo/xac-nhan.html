@@ -26,14 +26,17 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
   if (!B) B = { br: 'q3', room: 'The Reverie', kind: 'pb', day: 0, date: 28, mon: 11, slot: '14:30', pkg: 10, ten: 'Minh Thư', sdt: '0901233456', dep: 80000 };
   if (!B.code) { B.code = 'MF' + Math.random().toString(36).slice(2, 6).toUpperCase(); B.held = new Date(Date.now() + 15 * 60000); try { sessionStorage.setItem('mf_demo_book', JSON.stringify(B)); } catch (e) {} }
   var held = new Date(B.held), paid = MF.q('s') === 'ok', timer = null;
+  // Nội dung CK giống web thật: tên không dấu + SĐT (bot Lark khớp đơn theo SĐT + số tiền). Tối đa 25 ký tự cho app ngân hàng.
+  function khongDau(x) { return x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+  var ND = (khongDau(B.ten).slice(0, 24 - B.sdt.length).trim() + ' ' + B.sdt).trim();
   var T = {
     vi: { tWait: 'Chuyển khoản cọc', tOk: 'Lịch đặt của bạn', pay: 'Chuyển khoản cọc ', heldTo: 'Giữ chỗ đến ', after: '. Chuyển khoản xong, lịch tự xác nhận trong khoảng 1–2 phút – trang tự cập nhật, bạn không cần tải lại.',
-      scan: 'Quét bằng app ngân hàng – số tiền và nội dung đã điền sẵn', ref: 'Nội dung chuyển khoản', copy: 'Chép', copied: 'Đã chép nội dung.', sim: 'Giả lập: đã chuyển khoản', demoNote: 'Bản demo: mã QR không dùng để chuyển tiền thật. Trang tự chuyển sang "đã xác nhận" sau 10 giây.',
+      scan: 'Quét bằng app ngân hàng – số tiền và nội dung đã điền sẵn', ref: 'Nội dung chuyển khoản (giữ nguyên, có số điện thoại để hệ thống tự xác nhận)', copy: 'Chép', copied: 'Đã chép nội dung.', sim: 'Giả lập: đã chuyển khoản', demoNote: 'Bản demo: mã QR không dùng để chuyển tiền thật. Trang tự chuyển sang "đã xác nhận" sau 10 giây.',
       gotIt: 'Đã nhận tiền cọc!', confirmed: 'Lịch đã được xác nhận ✓', tell: function (c) { return 'Đến tiệm, báo nhân viên mã <b>' + c + '</b> hoặc số điện thoại.'; },
       room: 'Phòng', time: 'Thời gian', guest: 'Khách', pkg: 'Gói', dep: 'Tiền cọc', price: 'Giá gói', counter: 'Tại quầy', rest: 'Phần còn lại + phụ thu (nếu có)', nonref: 'Tiền cọc không hoàn lại',
       move: function (n) { return 'Dời lịch (còn ' + n + ' lần)'; }, cancelHold: 'Huỷ giữ chỗ', dir: 'Chỉ đường', newB: 'Đặt lịch mới', help: 'Muốn dời hoặc huỷ lịch: mở lại trang đặt lịch trên điện thoại đã dùng để đặt (trang tự lưu lịch của bạn), hoặc nhắn fanpage Mirafilm.', min: ' phút', days: ['T7', 'CN', 'T2', 'T3', 'T4'], demoMove: 'Bản demo: chưa dời lịch thật.' },
     en: { tWait: 'Pay the deposit', tOk: 'Your booking', pay: 'Transfer the deposit of ', heldTo: 'Slot held until ', after: '. After you transfer, the booking confirms itself in about 1–2 minutes – this page updates by itself.',
-      scan: 'Scan with your banking app – amount and reference are filled in', ref: 'Transfer reference', copy: 'Copy', copied: 'Reference copied.', sim: 'Simulate: transfer done', demoNote: 'Demo: this QR code cannot be used to pay. The page switches to "confirmed" after 10 seconds.',
+      scan: 'Scan with your banking app – amount and reference are filled in', ref: 'Transfer reference (keep as is – it contains your phone number so we can confirm automatically)', copy: 'Copy', copied: 'Reference copied.', sim: 'Simulate: transfer done', demoNote: 'Demo: this QR code cannot be used to pay. The page switches to "confirmed" after 10 seconds.',
       gotIt: 'Deposit received!', confirmed: 'Booking confirmed ✓', tell: function (c) { return 'At the studio, tell our staff the code <b>' + c + '</b> or your phone number.'; },
       room: 'Room', time: 'Time', guest: 'Guest', pkg: 'Package', dep: 'Deposit', price: 'Package price', counter: 'At the counter', rest: 'The rest + extras (if any)', nonref: 'The deposit is non-refundable',
       move: function (n) { return 'Reschedule (' + n + ' left)'; }, cancelHold: 'Cancel hold', dir: 'Directions', newB: 'New booking', help: 'To reschedule or cancel, reopen the booking page on the phone you booked with (it remembers your booking), or message the Mirafilm fanpage.', min: ' min', days: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed'], demoMove: 'Demo: nothing was rescheduled.' }
@@ -45,11 +48,11 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
     var h = MF.bar() + MF.header(paid ? t.tOk : t.tWait, 'dat-lich.html?cn=' + B.br + '&r=' + encodeURIComponent(B.room));
     h += '<div style="padding:20px 16px;display:flex;flex-direction:column;gap:16px">';
     if (!paid) {
-      var q = qrcode(0, 'M'); q.addData('DEMO MIRAFILM ' + B.code + ' ' + B.dep); q.make();
+      var q = qrcode(0, 'M'); q.addData('DEMO MIRAFILM ' + ND + ' ' + B.dep); q.make();
       h += '<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px"><div style="font-size:20px;line-height:28px;font-weight:600">' + t.pay + MF.money(B.dep) + '</div>' +
         '<div class="small muted">' + t.heldTo + '<b style="color:var(--ink)">' + hm(held) + '</b>' + t.after + '</div>' +
         '<div class="qr" aria-label="QR">' + q.createSvgTag(5, 0) + '</div><div class="xs muted" style="text-align:center">' + t.scan + '</div>' +
-        '<div><div class="xs muted">' + t.ref + '</div><div class="row" style="margin-top:4px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:10px"><code>' + B.code + '</code><button type="button" class="btn btn-outline" style="height:36px;font-size:14px" id="cp">' + t.copy + '</button></div></div></div>' +
+        '<div><div class="xs muted">' + t.ref + '</div><div class="row" style="margin-top:4px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:10px"><code style="font-size:16px">' + E(ND) + '</code><button type="button" class="btn btn-outline" style="height:36px;font-size:14px;flex:0 0 auto" id="cp">' + t.copy + '</button></div></div></div>' +
         '<div class="xs" style="padding:10px 12px;border-radius:8px;background:#F6E7C5;color:#5A4210">' + t.demoNote + '</div>' +
         '<button type="button" class="btn btn-primary" id="sim">' + t.sim + '</button><button type="button" class="btn btn-outline" id="cancel">' + t.cancelHold + '</button>';
     } else {
@@ -66,7 +69,7 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'cp') { if (navigator.clipboard) navigator.clipboard.writeText(B.code); MF.toast(T[MF.L].copied); }
+    if (b.id === 'cp') { if (navigator.clipboard) navigator.clipboard.writeText(ND); MF.toast(T[MF.L].copied); }
     else if (b.id === 'sim') { confirm_(); }
     else if (b.id === 'cancel') { location.href = 'dat-lich.html'; }
     else if (b.id === 'move') MF.toast(T[MF.L].demoMove);
