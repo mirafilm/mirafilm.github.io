@@ -1,5 +1,4 @@
 /* Mirafilm – bản demo giao diện mới. Màu, chữ, khoảng cách theo Design System "Mirafilm". */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 :root{
   --velvet:#520A0A;--velvet-deep:#360505;--cream:#E9E6D7;--marquee:#D4A95E;
   --bg:#F7F5EE;--card:#FFFFFF;--sunk:#E9E6D7;--ink:#1F1512;--muted:#5E524C;--line:#D6D1C0;
