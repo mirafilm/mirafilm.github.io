@@ -76,7 +76,12 @@ body.cine{background:var(--night);color:var(--cream)}
 .pf{flex:0 0 68%;scroll-snap-align:center;text-decoration:none;color:var(--cream);display:flex;flex-direction:column;align-items:center;gap:14px;position:relative}
 .pf::before{content:"";position:absolute;top:-26px;left:10%;right:10%;height:70%;background:radial-gradient(60% 60% at 50% 0%,rgba(255,200,130,.28),rgba(255,200,130,0) 70%);pointer-events:none}
 .pf .fr2{position:relative;width:100%;padding:8px;background:linear-gradient(145deg,#2B2622,#0E0C0B);border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
-.pf .fr2 img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;object-position:50% 30%;border-radius:1px}
+.pf .fr2 .ph{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:1px;background:#0E0C0B}
+.pf .fr2 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;transition:opacity 1.1s ease}
+.pf .fr2 .ph img.on{opacity:1}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:-4px}
+.dots i{width:5px;height:5px;border-radius:50%;background:rgba(233,230,215,.25);transition:background .4s,width .4s}
+.dots i.on{width:14px;border-radius:3px;background:var(--gold)}
 .pf .no{position:absolute;top:16px;left:16px;font:700 11px/14px Inter,sans-serif;letter-spacing:.14em;color:var(--gold);text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .plq{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .plq .disp{font-size:24px}
@@ -169,7 +174,9 @@ body.cine{background:var(--night);color:var(--cream)}
     h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2></div>' +
       '<div class="rap" role="tablist">' + MF.BR.map(function (b) { return '<button type="button" role="tab" aria-selected="' + (b.id === branch) + '" class="' + (b.id === branch ? 'on' : '') + '" data-br="' + b.id + '">' + t.dist + b.so + '</button>'; }).join('') + '</div>' +
       '<div class="frames2" id="fr">' + br.rooms.map(function (r, i) {
-        return '<a class="pf" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><div class="fr2"><img loading="lazy" decoding="async" src="' + MF.img(MF.PH[r[0]][0], true) + '" alt="' + E(r[0]) + '"><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span></div>' +
+        var ps = MF.PH[r[0]] || [];
+        return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="phong.html?r=' + encodeURIComponent(r[0]) + '"><div class="fr2"><div class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0], true) + '" alt="' + E(r[0]) + '"><img alt="" aria-hidden="true"></div><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span></div>' +
+          (ps.length > 1 ? '<div class="dots" aria-hidden="true">' + ps.map(function (x, k) { return '<i' + (k ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
           '<div class="plq"><span class="disp" translate="no">' + E(r[0]) + '</span><span class="cr">' + MF.tr(MF.KIND[r[1]]) + ' · ' + br.d + '</span></div></a>';
       }).join('') + '</div></section>';
     var li = function (a, b) { return '<div class="pl"><span>' + a + '</span><i></i><b>' + b + '</b></div>'; };
@@ -204,7 +211,27 @@ body.cine{background:var(--night);color:var(--cream)}
     });
   }
   window.addEventListener('resize', function () { ve(); });
+  // Poster phòng: tự chuyển ảnh mẫu (mờ dần) khi poster nằm trong màn hình; khách chạm/vuốt thì dừng 8 giây; máy bật giảm chuyển động thì không tự chạy
+  var thay = 0, dungDen = 0, nhin = [];
+  function slide() {
+    var fr = document.getElementById('fr'); if (!fr) return;
+    if (!thay && !matchMedia('(prefers-reduced-motion: reduce)').matches) thay = setInterval(function () {
+      if (Date.now() < dungDen || document.hidden) return;
+      nhin.forEach(function (p) {
+        var ps = MF.PH[p.getAttribute('data-r')] || []; if (ps.length < 2) return;
+        var i = (+p.getAttribute('data-i') + 1) % ps.length, im = p.querySelectorAll('.ph img'), cu = p.querySelector('.ph img.on'), moi = im[0] === cu ? im[1] : im[0];
+        moi.onload = function () { moi.classList.add('on'); cu.classList.remove('on'); p.setAttribute('data-i', i); var d = p.querySelectorAll('.dots i'); for (var k = 0; k < d.length; k++) d[k].className = k === i ? 'on' : ''; new Image().src = MF.img(ps[(i + 1) % ps.length], true); };
+        moi.src = MF.img(ps[i], true);
+      });
+    }, 3800);
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var k = nhin.indexOf(e.target); if (e.intersectionRatio >= .6 && k < 0) nhin.push(e.target); else if (e.intersectionRatio < .6 && k >= 0) nhin.splice(k, 1); }); }, { threshold: [0, .6, 1] });
+      nhin = []; Array.prototype.forEach.call(fr.querySelectorAll('.pf'), function (p) { io.observe(p); });
+    }
+    ['touchstart', 'pointerdown', 'wheel'].forEach(function (ev) { fr.addEventListener(ev, function () { dungDen = Date.now() + 8000; }, { passive: true }); });
+  }
   function watch() {
+    slide();
     ve(); if (document.fonts) document.fonts.ready.then(ve);
     var p = document.getElementById('paper');
     if (p && !printed && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { printed = true; p.classList.add('out'); io.disconnect(); } }, { threshold: .15 }); io.observe(p.parentNode); } else if (p) p.classList.add('out');
