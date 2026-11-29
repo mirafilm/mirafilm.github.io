@@ -66,14 +66,8 @@ body.cine::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:8
 
 /* ===== Biến thể "nhung đỏ" (29/11 21h45) – trang đặt lịch, chi tiết phòng, vé chờ ===== */
 body.cine.velvet{background:#2A0404 radial-gradient(130% 70% at 50% 0%,#6E1612 0%,#4C0B09 45%,#2A0404 100%) fixed;--card:rgba(52,6,5,.55);--line:rgba(212,169,94,.32);--sunk:rgba(20,2,2,.45)}
-.cine.velvet .wrap{background:transparent;position:relative;overflow:hidden}
+.cine.velvet .wrap{background:transparent}
 .cine.velvet .hdr{background:rgba(60,8,7,.82)}
-/* Dải phim trang trí */
-.film{position:absolute;width:240px;height:132px;background:url(film.svg) no-repeat center/contain;pointer-events:none;opacity:.45;z-index:0}
-.film.bl{left:-40px;bottom:-10px}
-.film.tr{right:-70px;top:70px;transform:rotate(180deg) scaleY(-1)}
-.film.br{right:-50px;bottom:0;transform:scaleX(-1)}
-.cine.velvet .wrap>*:not(.film):not(.lb){position:relative;z-index:1}
 /* Nhãn mục kiểu đánh máy có dòng chấm: "1. CHI NHÁNH ........" */
 .cine .lbl{display:flex;align-items:baseline;gap:10px;margin:0;font:500 15px/20px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cream)}
 .cine .lbl::after{content:"";flex:1;border-bottom:2px dotted rgba(212,169,94,.45);transform:translateY(-4px)}
@@ -81,7 +75,8 @@ body.cine.velvet{background:#2A0404 radial-gradient(130% 70% at 50% 0%,#6E1612 0
 /* Lựa chọn bo góc viền vàng; chọn = vàng ánh kim phát sáng */
 .cine.velvet .choice{border-radius:14px;border:1px solid rgba(212,169,94,.5);background:rgba(58,6,6,.6);min-height:64px}
 .cine.velvet .choice b{font:500 24px/28px var(--serif);color:var(--cream)}
-.cine.velvet .choice span{font-size:12.5px;color:rgba(233,230,215,.78)}
+.cine.velvet .choice{padding:10px 4px;gap:3px;min-width:0}
+.cine.velvet .choice span{font-size:11.5px;line-height:15px;letter-spacing:-.03em;color:rgba(233,230,215,.78);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .cine.velvet .choice.on{background:linear-gradient(160deg,#F3DFAE 0%,#D9B572 45%,#B78A4B 100%);border-color:#F3DFAE;box-shadow:0 0 0 1px rgba(255,230,170,.4),0 0 22px rgba(212,169,94,.45);color:#3A0A06}
 .cine.velvet .choice.on b,.cine.velvet .choice.on span{color:#3A0A06}
 /* Nút bo tròn: vàng ánh kim (chính) / viền vàng (phụ); có thể kèm icon clapper sau vạch ngăn */

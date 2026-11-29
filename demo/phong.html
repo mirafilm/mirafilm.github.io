@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#140202">
 <title>Mirafilm – Demo chi tiết phòng</title>
 <link rel="stylesheet" href="demo.css?v=13">
-<link rel="stylesheet" href="cine.css?v=2">
+<link rel="stylesheet" href="cine.css?v=3">
 <style>
 .top{padding:20px 16px 0}
 .top .ad{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(233,230,215,.85);padding-bottom:10px;border-bottom:1px solid rgba(212,169,94,.35)}
@@ -41,7 +41,7 @@
     MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { if (r[0] === name) { br = b; kind = r[1]; } }); });
     if (!br) { br = MF.BR[1]; kind = 'pb'; name = 'The Reverie'; }
     var ph = MF.PH[name] || [], G = MF.CFG.gia;
-    var h = MF.bar() + MF.header(name, 'cinema.html') + '<span class="film tr" aria-hidden="true"></span><span class="film bl" aria-hidden="true"></span>';
+    var h = MF.bar() + MF.header(name, 'cinema.html');
     h += '<div class="top"><div class="ad">' + MF.tr(MF.KIND[kind]) + ' · ' + E(MF.tr(br.addr)) + ' (' + br.d + ')</div></div>';
     // Toàn bộ ảnh mẫu của phòng (ảnh đầu to, còn lại lưới 2 cột); bấm để xem lớn
     h += '<div class="gal' + (MF.VERT[name] ? ' v' : '') + '">' + ph.map(function (id, i) { return '<a href="#" data-lb="' + i + '"><img ' + (i < 3 ? '' : 'loading="lazy" ') + 'src="' + MF.img(id, i === 0) + '" alt="' + E(name) + ' ' + (i + 1) + '"></a>'; }).join('') + '</div>';
