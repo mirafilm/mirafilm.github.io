@@ -48,7 +48,8 @@ code{font:500 18px/24px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spaci
   function hm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function render() {
     var t = T[MF.L], E = MF.esc, br = MF.BR.filter(function (b) { return b.id === B.br; })[0];
-    var when = t.days[B.day] + ' ' + B.date + '/' + B.mon + ' | ' + B.slot;
+    var endM = (function () { var p = B.slot.split(':'), m = +p[0] * 60 + +p[1] + (B.kind === 'sb' ? B.pkg : 10); return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); })();
+    var when = t.days[B.day] + ' ' + B.date + '/' + B.mon + ' | ' + B.slot + '–' + endM;
     var h = MF.bar() + MF.header(paid ? t.tOk : t.tWait, 'dat-lich.html?cn=' + B.br + '&r=' + encodeURIComponent(B.room));
     h += '<div style="padding:20px 16px;display:flex;flex-direction:column;gap:16px">';
     if (!paid) {

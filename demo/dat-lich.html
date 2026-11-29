@@ -25,6 +25,8 @@
 .slot{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
 .slot.full{background:var(--sunk);border-color:transparent;color:var(--muted);text-decoration:line-through;cursor:default}
 .slot.on{background:var(--velvet);border-color:var(--velvet);color:var(--marquee)}
+.slot.in{background:#7A2A24;border-color:#7A2A24;color:#F7F5EE}
+.slot.no{color:#B9AFA6;cursor:default}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .fld{display:flex;flex-direction:column;gap:6px}
@@ -46,10 +48,10 @@
 (function () {
   var S = { br: MF.q('cn') || 'q3', room: null, day: 0, slot: '14:30', pkg: 10, ten: '', sdt: '', ok: false, lb: -1, err: '' };
   var T = {
-    vi: { title: 'Đặt lịch', s1: '1. Chi nhánh', s2: '2. Phòng', s3: '3. Giờ chụp', s3b: ' · mỗi suất 10 phút', s4: '4. Thông tin của bạn', pkg: 'Gói self-booth', min: ' phút', samples: function (n, r) { return 'Ảnh mẫu ' + r + ' · ' + n + ' ảnh'; },
+    vi: { title: 'Đặt lịch', s1: '1. Chi nhánh', s2: '2. Phòng', s3: '3. Giờ chụp', s3b: ' · mỗi suất 10 phút', s4: '4. Thông tin của bạn', pkg: 'Gói self-booth', min: ' phút', samples: function (n, r) { return 'Ảnh mẫu ' + r; }, combo: function (n) { return n + ' combo ảnh in'; }, s3sb: ' · mỗi ô 5 phút',
       free: 'Còn trống', full: 'Đã kín', sel: 'Đang chọn', name: 'Tên', phone: 'Số điện thoại', agree: 'Tôi đã hiểu và đồng ý', nonref: 'TIỀN CỌC KHÔNG ĐƯỢC HOÀN LẠI', nonrefP: 'Bạn được dời lịch tối đa 3 lần. Phần còn lại và phụ thu (nếu có) trả tại quầy.',
       rest: 'Phần còn lại trả tại quầy', dep: 'Đặt cọc', pay: function (m) { return 'Giữ chỗ · cọc ' + m; }, need: 'Bạn điền tên, số điện thoại và tick ô đồng ý ở khung đỏ nhé.', days: ['T7', 'CN', 'T2', 'T3', 'T4'] },
-    en: { title: 'Book a session', s1: '1. Choose a branch location', s2: '2. Choose a room', s3: '3. Choose a time', s3b: ' · 10-minute slots', s4: '4. Your details', pkg: 'Self-booth package', min: ' min', samples: function (n, r) { return r + ' samples · ' + n; },
+    en: { title: 'Book a session', s1: '1. Choose a branch location', s2: '2. Choose a room', s3: '3. Choose a time', s3b: ' · 10-minute slots', s4: '4. Your details', pkg: 'Self-booth package', min: ' min', samples: function (n, r) { return r + ' samples'; }, combo: function (n) { return n + ' print set' + (n > 1 ? 's' : ''); }, s3sb: ' · 5-minute blocks',
       free: 'Available', full: 'Booked', sel: 'Selected', name: 'Name', phone: 'Phone number', agree: 'I understand and agree', nonref: 'THE DEPOSIT IS NON-REFUNDABLE', nonrefP: 'You can reschedule up to 3 times. The rest and any extras are paid at the counter.',
       rest: 'Pay the rest at the counter', dep: 'Deposit', pay: function (m) { return 'Hold my slot · deposit ' + m; }, need: 'Please enter your name and phone number and tick the box.', days: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed'] }
   };
@@ -63,24 +65,31 @@
   }
   function render() {
     var t = T[MF.L], E = MF.esc, c = cur(), br = c.br, room = c.room, ph = MF.PH[room[0]] || [];
-    var times = []; for (var hh = 14; hh < 16; hh++) for (var mm = 0; mm < 60; mm += 10) times.push(hh + ':' + (mm ? mm : '00'));
+    var sb = room[1] === 'sb', step = sb ? 5 : 10, need = sb ? S.pkg / 5 : 1, times = [];
+    for (var hh = 14; hh < 16; hh++) for (var mm = 0; mm < 60; mm += step) times.push(hh + ':' + (mm < 10 ? '0' + mm : mm));
+    var FULLX = sb ? { '14:00': 1, '14:05': 1, '14:10': 1, '14:15': 1, '14:50': 1, '14:55': 1, '15:00': 1, '15:30': 1, '15:35': 1 } : FULL;
+    var busy = function (i) { return S.day === 0 && !!FULLX[times[i]]; };
+    // self-booth: gói N phút chiếm N/5 ô liền nhau + 5 phút đệm sau mỗi lịch (dlDem_ trên máy chủ)
+    var fits = function (i) { if (busy(i)) return false; if (!sb) return true; if (i + need > times.length) return false; for (var k = 0; k <= need && i + k < times.length; k++) if (busy(i + k)) return false; return true; };
+    if (times.indexOf(S.slot) < 0 || !fits(times.indexOf(S.slot))) { for (var q = 0; q < times.length; q++) if (fits(q)) { S.slot = times[q]; break; } }
+    var si = times.indexOf(S.slot), endT = (function () { var p = S.slot.split(':'), m = +p[0] * 60 + +p[1] + (sb ? S.pkg : 10); return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); })();
     var h = MF.bar() + MF.header(t.title, 'trang-chu.html');
     h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s1 + '</h2><div class="seg">' +
       MF.BR.map(function (b) { return '<button type="button" class="choice' + (b.id === S.br ? ' on' : '') + '" data-br="' + b.id + '"><b>' + b.d + '</b><span>' + MF.tr(b.street) + '</span></button>'; }).join('') + '</div></div>';
     h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s2 + '</h2><div class="rooms">' +
       br.rooms.map(function (r) { return '<button type="button" class="room' + (r[0] === S.room ? ' on' : '') + '" data-room="' + E(r[0]) + '"><img loading="lazy" src="' + MF.img(MF.PH[r[0]][0]) + '" alt=""><div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;line-height:20px;font-weight:500">' + E(r[0]) + '</span><span class="k">' + MF.tr(MF.KIND[r[1]]) + '</span></div></button>'; }).join('') + '</div>' +
       '<div class="small muted">' + t.samples(ph.length, E(room[0])) + '</div><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '" aria-label="' + E(room[0]) + ' ' + (i + 1) + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>' +
-      (room[1] === 'sb' ? '<div class="small" style="font-weight:500;margin-top:4px">' + t.pkg + '</div><div class="seg">' + [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return '<button type="button" class="choice' + (S.pkg === p[0] ? ' on' : '') + '" data-pkg="' + p[0] + '"><b>' + p[0] + t.min + '</b><span>' + MF.money(p[1]) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
-    h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s3 + '<span class="muted" style="font-weight:400">' + t.s3b + '</span></h2>' +
+      (room[1] === 'sb' ? '<div class="small" style="font-weight:500;margin-top:4px">' + t.pkg + '</div><div class="seg">' + [[5, 150000], [10, 250000], [15, 350000]].map(function (p) { return '<button type="button" class="choice' + (S.pkg === p[0] ? ' on' : '') + '" data-pkg="' + p[0] + '"><b>' + p[0] + t.min + '</b><span>' + MF.money(p[1]) + '</span><span style="opacity:.75">' + t.combo(p[0] / 5) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
+    h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s3 + '<span class="muted" style="font-weight:400">' + (sb ? t.s3sb : t.s3b) + '</span></h2>' +
       '<div class="days">' + DATES.map(function (d, i) { return '<button type="button" class="day' + (i === S.day ? ' on' : '') + '" data-day="' + i + '"><small>' + t.days[i] + '</small><b>' + d + '</b></button>'; }).join('') + '</div>' +
-      '<div class="slots">' + times.map(function (x) { var f = S.day === 0 && FULL[x]; return '<button type="button" class="slot' + (f ? ' full' : x === S.slot ? ' on' : '') + '"' + (f ? ' disabled' : ' data-slot="' + x + '"') + '>' + x + '</button>'; }).join('') + '</div>' +
+      '<div class="slots"' + (sb ? ' style="grid-template-columns:repeat(6,minmax(0,1fr));gap:6px"' : '') + '>' + times.map(function (x, i) { var f = busy(i), no = !f && !fits(i), on = i === si, inR = sb && i > si && i < si + need; return '<button type="button" class="slot' + (f ? ' full' : on ? ' on' : inR ? ' in' : no ? ' no' : '') + '"' + (f || (no && !inR) ? ' disabled' : ' data-slot="' + x + '"') + (sb ? ' style="font-size:13px;height:40px"' : '') + '>' + x + '</button>'; }).join('') + '</div>' +
       '<div class="legend"><span><i style="border:1px solid var(--line);background:var(--card)"></i>' + t.free + '</span><span><i style="background:var(--sunk)"></i>' + t.full + '</span><span><i style="background:var(--velvet)"></i>' + t.sel + '</span></div></div>';
     h += '<div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:500">' + t.s4 + '</h2>' +
       '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" value="' + E(S.ten) + '"></label>' +
       '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" value="' + E(S.sdt) + '"></label>' +
       '<div class="warnbox"><div class="wb-h"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>' + t.nonref + '</div><div class="small">' + t.nonrefP + '</div><label class="chk"><input type="checkbox" id="ok"' + (S.ok ? ' checked' : '') + '><span>' + t.agree + '</span></label></div>' + (S.err ? '<div class="small" style="color:#A3261B">' + S.err + '</div>' : '') + '</div>';
     var dep = room[1] === 'sb' ? 150000 : 80000;
-    h += '<div class="sticky-foot" style="padding-top:8px;gap:8px"><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:var(--ink);font-weight:500">' + E(room[0]) + '</b>' + (room[1] === 'sb' ? ' | ' + S.pkg + t.min : '') + ' | ' + br.d + ' | ' + t.days[S.day] + ' ' + DATES[S.day] + (S.day < 3 ? '/11' : '/12') + ' | ' + S.slot + '</div>' +
+    h += '<div class="sticky-foot" style="padding-top:8px;gap:8px"><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:var(--ink);font-weight:500">' + E(room[0]) + '</b>' + (room[1] === 'sb' ? ' | ' + S.pkg + '′' : '') + ' | ' + br.d + ' | ' + t.days[S.day] + ' ' + DATES[S.day] + (S.day < 3 ? '/11' : '/12') + ' | ' + S.slot + '–' + endT + '</div>' +
       '<button type="button" class="btn btn-primary" id="go">' + t.pay(MF.money(dep)) + '</button></div>';
     if (S.lb >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F7F5EE"><span>' + E(room[0]) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="Close" style="font-size:24px">×</button></div>' +
       '<img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="prev">' + icL + '</button><button type="button" class="lbtn" data-lbs="1" aria-label="next">' + icR + '</button></div></div>';
