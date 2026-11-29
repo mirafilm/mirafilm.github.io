@@ -45,14 +45,20 @@ body.cine{background:var(--night);color:var(--cream)}
 .hbody{position:relative;z-index:2;margin-top:-58px;padding:0 16px 18px;display:flex;flex-direction:column;gap:14px;text-align:center}
 .h1c{margin:0;color:var(--cream);display:flex;flex-direction:column;align-items:center;position:relative}
 .h1c .a{display:block;font-family:"Playfair VI",Georgia,serif;font-weight:600;font-size:clamp(40px,11.6vw,56px);line-height:1;letter-spacing:.05em;padding-left:.05em;background:linear-gradient(180deg,rgba(241,236,222,1) 0%,rgba(241,236,222,.78) 45%,rgba(241,236,222,.22) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
-.h1c .cin{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:0;width:100%;margin-top:-2px}
-.h1c .b{display:block;font-family:"Pinyon VI",cursive;font-weight:400;font-size:clamp(72px,19.5vw,100px);line-height:1;margin-left:0;filter:drop-shadow(0 3px 10px rgba(0,0,0,.65))}
-.h1c .m{flex:0 0 auto;margin:12px 0 0 -2px;font-family:"Playfair VI",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(16px,4.5vw,21px);line-height:1;color:var(--gold);border:1.5px solid rgba(212,169,94,.8);border-radius:999px;padding:5px 11px 8px;transform:rotate(-4deg);white-space:nowrap}
+.h1c .cin{position:relative;display:block;width:100%;margin-top:-4px;text-align:center}
+.h1c .b{display:inline-block;font-family:"Pinyon VI",cursive;font-weight:400;font-size:clamp(84px,24vw,116px);line-height:1;padding:0 .08em;background:linear-gradient(165deg,#F7EBC9 0%,#E2C07E 30%,#B98C4C 62%,#7A5629 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(0,0,0,.65))}
+.h1c .m{position:absolute;right:11%;top:2px;z-index:2;font-family:"Playfair VI",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(16px,4.6vw,21px);line-height:1;color:var(--gold);border:1.5px solid rgba(212,169,94,.85);border-radius:999px;padding:5px 12px 8px;background:rgba(20,2,2,.55);white-space:nowrap;transform:rotate(-3deg)}
 .lead2{margin:0 auto;font-size:15px;line-height:22px;color:rgba(233,230,215,.86);max-width:32ch;text-wrap:pretty}
-.cta2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cta2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cine .btn{white-space:nowrap;padding-left:10px;padding-right:10px}
-.bgold{background:var(--gold);color:#2A0404;font-weight:700}
-.bline{background:rgba(20,2,2,.35);border:1px solid rgba(233,230,215,.45);color:var(--cream)}
+/* Nút dạng vé: góc khuyết, khía giữa hai cạnh, viền chỉ bên trong */
+.tk{position:relative;display:flex;align-items:center;justify-content:center;height:52px;font:600 18px/1 "Playfair VI",Georgia,serif;text-decoration:none;white-space:nowrap;--nc:#140202;--notch:radial-gradient(circle at 0 0,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 100% 0,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 0 100%,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 100% 100%,var(--nc) 9px,#0000 9.5px),radial-gradient(circle at 0 50%,var(--nc) 5px,#0000 5.5px),radial-gradient(circle at 100% 50%,var(--nc) 5px,#0000 5.5px);transition:transform .12s ease-out}
+.tk:active{transform:scale(.98)}
+.tk::after{content:"";position:absolute;inset:5px 7px;border:1.5px solid currentColor;opacity:.55;border-radius:3px;pointer-events:none}
+.bgold{background:var(--notch),linear-gradient(120deg,#F1DBA6 0%,#D9B26B 35%,#C1934F 60%,#E8C98A 85%,#C79A55 100%);color:#3A0A06}
+.bgold::after{border-color:#7A5629;opacity:.6}
+.bline{background:var(--notch),linear-gradient(180deg,#6A100E 0%,#4A0807 100%);color:#EBD9B0}
+.bline::after{border-color:var(--gold);opacity:.7}
 .credrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid rgba(233,230,215,.16)}
 .credrow .cr b{white-space:nowrap}
 .scrollcue{display:flex;justify-content:center;padding:4px 0 4px;color:rgba(233,230,215,.5)}
@@ -113,6 +119,7 @@ body.cine{background:var(--night);color:var(--cream)}
 /* Thanh đặt lịch dính dưới */
 .dock{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:100%;max-width:480px;z-index:40;padding:10px 16px max(10px,calc(env(safe-area-inset-bottom) - 14px));background:linear-gradient(to top,rgba(10,1,1,.96) 60%,rgba(10,1,1,0));display:grid;grid-template-columns:1fr 1fr;gap:8px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .dock.on{transform:translate(-50%,0)}
+.dock .tk{--nc:#0B0101}
 .lang.cl{border-color:rgba(233,230,215,.35)}
 @media (prefers-reduced-motion:reduce){.shot img{animation:none;transform:none}.paper{transform:none}.intro{display:none}}
 </style>
@@ -156,7 +163,7 @@ body.cine{background:var(--night);color:var(--cream)}
       '<div class="credits"><div class="cr">' + t.by + '<b>Mirafilm</b></div><div class="cr r">' + t.at + '<b>Q1 · Q3 · Q5</b></div></div></div>' +
       '<div class="hbody"><h1 class="h1c" aria-label="' + E(MF.tr(MF.CFG.thuong_hieu.tieu_de)) + '"><span class="a" aria-hidden="true">PHOTOBOOTH,</span><span class="cin" aria-hidden="true"><span class="b foil">Cinema.</span><span class="m">but make it</span></span></h1>' +
       '<p class="lead2">' + E(MF.tr(MF.CFG.thuong_hieu.mo_ta)) + '</p>' +
-      '<div class="cta2"><a class="btn bgold" href="dat-lich.html">' + t.book + '</a><a class="btn bline" href="lay-so.html">' + t.queue + '</a></div>' +
+      '<div class="cta2"><a class="tk bgold" href="dat-lich.html">' + t.book + '</a><a class="tk bline" href="lay-so.html">' + t.queue + '</a></div>' +
       '<div class="credrow"><div class="cr">' + t.genre + '<b>' + t.genreV + '</b></div><div class="cr">' + t.show + '<b>' + R.hm(open) + ' – ' + R.hm(close) + '</b></div><div class="cr">' + t.rooms + '<b>' + t.roomsV(n) + '</b></div></div>' +
       '<a class="scrollcue" href="#dang-chieu" aria-label="' + t.now + '">' + arrow + '</a></div></section>';
     h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2></div>' +
@@ -181,7 +188,7 @@ body.cine{background:var(--night);color:var(--cream)}
     h += '<footer class="foot2">' + MF.LOGO.replace('class="mf"', 'class="mf" style="height:36px"') + '<span><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a><br><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> | <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></footer>';
       '<div class="frow fsmall"><span><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a></span><span><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> · <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></div>' +
       '<div class="fcopy">© ' + new Date().getFullYear() + ' Mirafilm Photobooth · TP HCM</div></footer>';
-    h += '<div class="dock" id="dock"><a class="btn bgold" href="dat-lich.html">' + t.book + '</a><a class="btn bline" href="lay-so.html">' + t.queue + '</a></div>';
+    h += '<div class="dock" id="dock"><a class="tk bgold" href="dat-lich.html">' + t.book + '</a><a class="tk bline" href="lay-so.html">' + t.queue + '</a></div>';
     document.getElementById('app').innerHTML = h;
     watch();
   }
