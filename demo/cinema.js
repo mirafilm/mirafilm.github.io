@@ -69,7 +69,7 @@
       '<div class="sub">' + t.extra + '</div>' + li(t.exS, '+' + m(G.in_them_pb.nho_2_tam)) + li(t.exL, '+' + m(G.in_them_pb.lon_1_tam)) + '<hr>' +
       '<h3>Self-booth</h3><div class="pr">' + t.sb + '</div>' + R.goi().map(function (p) { return li(p.phut + t.min + ' · ' + t.cb(p.combo), m(p.gia)); }).join('') + li(t.sbx, '+' + m(G.in_them_sb_moi_combo)) + rooms('sb') +
       '<div class="bars" aria-hidden="true"></div><div class="ctr">MF · ' + R.hm(open).replace(':', '') + ' · ' + R.hm(close).replace(':', '') + ' · ADMIT ONE</div></div></div></section>';
-    h += '<section class="endc"><h2 class="h2c disp etl">' + t.cast + '</h2>' + MF.BR.map(function (b) {
+    h += '<section class="endc" id="chi-nhanh"><h2 class="h2c disp etl">' + t.cast + '</h2>' + MF.BR.map(function (b) {
       return '<div class="loc2 cr">' + t.dist + b.so + '<b>' + E(MF.tr(b.addr)).toUpperCase() + '</b><div style="margin-top:4px;letter-spacing:0;text-transform:none">' + E(MF.tr(b.ward)) + '</div>' +
         '<div class="acts"><a target="_blank" rel="noopener" href="' + b.map + '">' + pin + t.dir + '</a><a class="go" href="' + lDat(b.id) + '">' + t.bookHere + ' →</a></div></div>';
     }).join('') +
@@ -78,6 +78,7 @@
       '<div class="frow fsmall"><span><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a></span><span><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> · <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></div>' +
       '<div class="fcopy">© ' + new Date().getFullYear() + ' Mirafilm Photobooth · TP HCM</div></footer>';
     document.getElementById('app').innerHTML = h;
+    nutMenu(); if (document.querySelector('.mnu')) moMenu(true);
     watch();
   }
   // Vé in ra khi cuộn tới; thanh đặt lịch hiện khi đã qua poster đầu
@@ -131,6 +132,20 @@
   var raf = 0;
   window.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var d = document.getElementById('dock'); if (d) d.classList.toggle('on', window.scrollY > window.innerHeight * .75); }); }, { passive: true });
   // Trang thật: "Lấy số chờ" mở bảng chọn chi nhánh → ?cn=CNx (luồng bốc số thật, cần mã quầy 4 số)
+  // Menu trang chủ (☰ góc trên phải, luôn hiện): Đặt lịch · Lấy số chờ · Xem lại lịch đã đặt · các mục trong trang
+  function menuHTML() {
+    var vi = MF.L === 'vi', I = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var cal = I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), tix = I('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v12" stroke-dasharray="2 2"/>'), srch = I('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>');
+    var sec = [['#dang-chieu', vi ? 'Đang chiếu' : 'Now showing'], ['#khung', vi ? 'Khung ảnh' : 'Frames'], ['#bang-gia', vi ? 'Giá chụp' : 'Prices'], ['#chi-nhanh', vi ? 'Chi nhánh & giờ mở cửa' : 'Locations & hours']];
+    return '<div class="mnu" role="dialog" aria-modal="true" aria-label="Menu"><div class="mbox">' +
+      '<a class="mi gold" href="' + lDat() + '">' + cal + '<span>' + (vi ? 'Đặt lịch' : 'Book a session') + '</span></a>' +
+      '<a class="mi" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + tix + '<span>' + (vi ? 'Lấy số chờ' : 'Join the queue') + '<small>' + (vi ? 'Đang ở tiệm – cần mã quầy 4 số' : 'At the studio – 4-digit counter code') + '</small></span></a>' +
+      '<a class="mi" href="' + lDat() + '">' + srch + '<span>' + (vi ? 'Xem lại / dời lịch đã đặt' : 'View or reschedule my booking') + '<small>' + (vi ? 'Tra bằng số điện thoại' : 'Look up by phone number') + '</small></span></a>' +
+      '<div class="msec">' + sec.map(function (x) { return '<a href="' + x[0] + '" data-mx>' + x[1] + '</a>'; }).join('') + '</div>' +
+      '<div class="msoc"><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a><span>|</span><a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></div></div></div>';
+  }
+  function moMenu(on) { var m = document.querySelector('.mnu'), b = document.getElementById('mnb'); if (m) m.remove(); if (on) document.body.insertAdjacentHTML('beforeend', menuHTML()); if (b) { b.setAttribute('aria-expanded', on ? 'true' : 'false'); b.classList.toggle('on', !!on); } }
+  function nutMenu() { if (document.getElementById('mnb')) return; document.body.insertAdjacentHTML('beforeend', '<button type="button" class="mnb" id="mnb" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>'); }
   function bangLaySo() {
     var vi = MF.L === 'vi', E = MF.esc;
     var h = '<div class="qsh" role="dialog" aria-modal="true"><div class="qbox"><div class="qt">' + (vi ? 'Lấy số chờ' : 'Join the queue') + '</div><p>' + (vi ? 'Đang ở tiệm? Chọn chi nhánh. Bạn cần mã quầy 4 số dán ở quầy.' : 'At the studio? Choose your branch. You need the 4-digit code shown at the counter.') + '</p>' +
@@ -139,7 +154,10 @@
     document.body.insertAdjacentHTML('beforeend', h);
   }
   document.addEventListener('click', function (e) {
-    if (MF.LIVE && e.target.closest('[data-q]')) { e.preventDefault(); bangLaySo(); return; }
+    if (e.target.closest('#mnb')) { moMenu(!document.querySelector('.mnu')); return; }
+    if (e.target.closest('[data-mx]')) { moMenu(false); return; }
+    if (e.target.classList.contains('mnu')) { moMenu(false); return; }
+    if (MF.LIVE && e.target.closest('[data-q]')) { e.preventDefault(); moMenu(false); bangLaySo(); return; }
     if (e.target.closest('[data-qx]') || e.target.classList.contains('qsh')) { var q = document.querySelector('.qsh'); if (q) q.remove(); return; }
     var ft = e.target.closest('[data-ft]'); if (ft) { fTab = ft.getAttribute('data-ft'); keep(render); return; }
     var fs = e.target.closest('[data-fs]'); if (fs) { fSize = fs.getAttribute('data-fs'); keep(render); return; }

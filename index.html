@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html><head>
-<script>/* 29/11/2026: trang chủ mới (bản điện ảnh) ở /trang-chu/. Link có ?cn= (QR quầy), ?t= (vé), ?view= (đặt lịch, nhân viên) vẫn chạy ở đây như cũ. */(function(){try{var q=new URLSearchParams(location.search);if(!q.get('cn')&&!q.get('t')&&!q.get('view'))location.replace('/trang-chu/'+location.search+location.hash)}catch(e){}})();</script>
+<script>/* Trang chủ mới (bản điện ảnh) ngay tại mirafilm.vn/ khi địa chỉ không có ?cn/?t/?view (vỏ giống /trang-chu/index.html). Thẻ plaintext ẩn ở cuối nuốt phần còn lại của file này để mã trang cũ KHÔNG chạy. Link có ?cn= (QR quầy), ?t= (vé), ?view= (đặt lịch, nhân viên) vẫn chạy luồng cũ. Quay lại trang chủ cũ: xoá đoạn script này. */(function(){var q;try{q=new URLSearchParams(location.search)}catch(e){return}if(q.get('cn')||q.get('t')||q.get('view'))return;document.write('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#140202"><title>Mirafilm Photobooth – Photobooth, but make it Cinema.</title><meta name="description" content="Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM. Đặt lịch online hoặc lấy số chờ tại 3 chi nhánh Quận 1, Quận 3, Quận 5 – TP HCM."><link rel="canonical" href="https://mirafilm.vn/"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/demo/demo.css?v=16"><link rel="stylesheet" href="/demo/cine.css?v=3"><link rel="stylesheet" href="/demo/cinema.css?v=2"></head><body class="cine" style="color-scheme:dark"><div class="wrap" id="app"></div><script src="/demo/demo.js?v=16"><\/script><script src="/demo/cinema.js?v=2"><\/script><plaintext style="display:none">');})();</script>
 <title>Mirafilm Photobooth</title>
 <meta name="description" content="Đặt lịch chụp online và lấy số thứ tự tại Mirafilm Photobooth – 3 chi nhánh tại TP.HCM.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Mirafilm Photobooth">
 <meta property="og:title" content="Mirafilm Photobooth"><meta property="og:description" content="Đặt lịch chụp online · Lấy số thứ tự – 3 chi nhánh tại TP.HCM">
-<meta property="og:url" content="https://app.mirafilm.vn/"><meta property="og:image" content="https://app.mirafilm.vn/og2.jpg">
+<meta property="og:url" content="https://mirafilm.vn/"><meta property="og:image" content="https://mirafilm.vn/og2.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://app.mirafilm.vn/og2.jpg">
-<link rel="apple-touch-icon" href="https://app.mirafilm.vn/apple-touch-icon.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://mirafilm.vn/og2.jpg">
+<link rel="apple-touch-icon" href="https://mirafilm.vn/apple-touch-icon.png">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta name="theme-color" content="#520A0A">
 <script>
 (function(){
