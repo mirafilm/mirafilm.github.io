@@ -291,5 +291,48 @@
     ],
     "trang_den": "cả tấm, không theo từng ảnh",
     "tai_len_toi_da_moi_combo": 9
+  },
+  "khung_anh": {
+    "_ghi_chu": "Ảnh xem trước ở /khung/pb/<kho>-<số 2 chữ số>.jpg và /khung/sb/<id>.jpg. Thêm khung mới: thả ảnh vào thư mục rồi tăng so_luong.",
+    "photobooth": [
+      {
+        "kho": "2x6",
+        "vi": "2 tấm nhỏ 5×15 cm",
+        "en": "2 small strips 5×15 cm",
+        "so_luong": 21
+      },
+      {
+        "kho": "4x6",
+        "vi": "Tấm lớn dọc 10×15 cm",
+        "en": "Large portrait 10×15 cm",
+        "so_luong": 19
+      },
+      {
+        "kho": "6x4",
+        "vi": "Tấm lớn ngang 15×10 cm",
+        "en": "Large landscape 15×10 cm",
+        "so_luong": 20
+      }
+    ],
+    "selfbooth": [
+      {
+        "id": "tapchi",
+        "vi": "Tạp chí",
+        "en": "Magazine",
+        "o": 8
+      },
+      {
+        "id": "bao",
+        "vi": "Báo",
+        "en": "Newspaper",
+        "o": 9
+      },
+      {
+        "id": "valentine",
+        "vi": "Valentine",
+        "en": "Valentine",
+        "o": 9
+      }
+    ]
   }
 }
