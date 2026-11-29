@@ -37,7 +37,7 @@
     var h = MF.bar();
     h += '<section class="hero"><div class="shot"><img src="' + MF.img(hero, 'm') + '" srcset="' + MF.srcset(hero) + '" sizes="(max-width: 480px) 100vw, 480px" alt="" fetchpriority="high"><div class="grain" aria-hidden="true"></div></div><div class="top2">' +
       '<div class="hbar">' + MF.LOGO + MF.langToggle().replace('class="lang', 'class="lang cl') + '</div>' +
-      '<div class="credits"><div class="cr">' + t.by + '<b>Mirafilm</b></div><div class="cr r">' + t.at + '<b>Q1 · Q3 · Q5</b></div></div></div>' +
+      '<div class="credits"><div class="cr">' + t.by + '<b>Mirafilm</b></div><div class="cr r">' + t.at + '<b>' + MF.BR.map(function (b) { return b.d; }).join(' · ') + '</b></div></div></div>' +
       '<div class="hbody"><h1 class="h1c" aria-label="' + E(MF.tr(MF.CFG.thuong_hieu.tieu_de)) + '"><span class="a" aria-hidden="true">PHOTOBOOTH,</span><span class="cin" aria-hidden="true"><span class="b foil">Cinema.</span><span class="m">but make it</span></span></h1>' +
       '<p class="lead2">' + E(MF.tr(MF.CFG.thuong_hieu.mo_ta)) + '</p>' +
       '<div class="cta2"><a class="tk bgold" href="' + lDat() + '">' + t.book + '</a><a class="tk bline" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + t.queue + '</a></div>' +
@@ -56,7 +56,7 @@
     h += '<section class="frm" id="khung"><div class="sechead"><h2 class="h2c disp">' + t.frames + '</h2></div>' +
       '<div class="ftab" role="tablist"><button type="button" data-ft="pb" class="' + (fTab === 'pb' ? 'on' : '') + '">Photobooth</button><button type="button" data-ft="sb" class="' + (fTab === 'sb' ? 'on' : '') + '">Self-booth</button></div>';
     if (fTab === 'pb') {
-      h += '<div class="fsz">' + KA.photobooth.map(function (x) { return '<button type="button" data-fs="' + x.kho + '" class="' + (x.kho === fSize ? 'on' : '') + '">' + x[MF.L] + ' (' + x.so_luong + ')' + '</button>'; }).join('') + '</div>' +
+      h += '<div class="fsz">' + KA.photobooth.map(function (x) { return '<button type="button" data-fs="' + x.kho + '" class="' + (x.kho === fSize ? 'on' : '') + '">' + x[MF.L] + '</button>'; }).join('') + '</div>' +
         '<div class="fgrid ' + (fSize === '2x6' ? 'c4' : fSize === '6x4' ? 'c2' : 'c3') + '" id="fgrid">' + Array.apply(null, Array(nh.so_luong)).map(function (_, k) { var f = '../khung/pb/' + fSize + '-' + ('0' + (k + 1)).slice(-2); return '<button type="button" data-fz="' + f + '.webp" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" decoding="async" src="' + f + '_s.webp" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
     } else {
       h += '<div class="fgrid fset" id="fgrid">' + KA.selfbooth.map(function (x, k) { var f = '../khung/sb/' + x.anh.replace(/\.jpg$/, ''); return '<button type="button" data-fz="' + f + '.webp" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" decoding="async" src="' + f + '_s.webp" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';

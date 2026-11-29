@@ -4,10 +4,12 @@
   var PH = {};  // ảnh mẫu từng phòng: nạp từ cau-hinh/anh-mau.json (tự đồng bộ từ máy chủ)
   // Chi nhánh, phòng, giá, giờ… đọc từ ../cau-hinh/mirafilm.json (nguồn duy nhất). Không gõ lại ở đây.
   var CFG = null, BR = [], KIND = {}, VERT = {}, waiting = [];
+  // Mã quận: tiếng Việt 'Q1', tiếng Anh 'D1' (District) – đổi theo ngôn ngữ đang chọn
+  function quan(o) { Object.defineProperty(o, 'd', { get: function () { return L === 'en' ? 'D' + o.so : o.q; } }); return o; }
   function nap(c) {
     CFG = c; KIND = c.loai_phong;
     c.chi_nhanh.forEach(function (b) {
-      BR.push({ id: b.id, cn: b.ma_noi_bo, d: b.quan, so: b.so_quan, street: b.duong, addr: b.dia_chi, ward: b.phuong, map: b.ban_do, rooms: b.phong.map(function (p) { if (p.may_doc) VERT[p.ten] = 1; return [p.ten, p.loai]; }) });
+      BR.push(quan({ id: b.id, cn: b.ma_noi_bo, q: b.quan, so: b.so_quan, street: b.duong, addr: b.dia_chi, ward: b.phuong, map: b.ban_do, rooms: b.phong.map(function (p) { if (p.may_doc) VERT[p.ten] = 1; return [p.ten, p.loai]; }) }));
     });
     window.MF.CFG = CFG; window.MF.KIND = KIND;
     waiting.splice(0).forEach(function (f) { f(); });
