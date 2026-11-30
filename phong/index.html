@@ -10,12 +10,18 @@
 <link rel="stylesheet" href="/chung/cine.css?v=1c6588f9">
 <style>
 .top{padding:20px 16px 0}
-.top .ad{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(233,230,215,.85);padding-bottom:10px;border-bottom:1px solid rgba(212,169,94,.35)}
-.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
+.top .ad{display:flex;flex-direction:column;gap:4px;padding-bottom:12px;border-bottom:1px solid rgba(212,169,94,.35)}
+.top .ad .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#D4A95E}
+.top .ad .a{font-size:14px;letter-spacing:.04em;color:rgba(233,230,215,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ảnh giữ nguyên tỉ lệ gốc (không cắt): ảnh đầu to ở giữa, còn lại xếp 2 cột kiểu gạch so le (ảnh dọc/ngang lẫn nhau vẫn khít) */
+.gal{padding:16px}
 .gal a{display:block;border-radius:12px;overflow:hidden;border:1px solid rgba(212,169,94,.5);background:var(--sunk);box-shadow:0 -1px 10px rgba(255,196,120,.18)}
-.gal a:first-child{grid-column:1/-1;border-radius:14px;border-color:rgba(232,200,140,.75);box-shadow:0 -2px 18px rgba(255,190,110,.32),0 10px 30px rgba(0,0,0,.35)}
-.gal img{width:100%;aspect-ratio:3/2;object-fit:cover}
-.gal.v img{aspect-ratio:2/3}
+.gal img{display:block;width:100%;height:auto}
+.gal .g1{display:flex;justify-content:center;margin-bottom:12px}
+.gal .g1 a{border-radius:14px;border-color:rgba(232,200,140,.75);box-shadow:0 -2px 18px rgba(255,190,110,.32),0 10px 30px rgba(0,0,0,.35)}
+.gal .g1 img{width:auto;max-width:100%;max-height:min(72vh,640px)}
+.gal .gm{columns:2;column-gap:12px}
+.gal .gm a{break-inside:avoid;margin-bottom:12px}
 .price{margin:8px 16px 0;padding:18px 28px;display:grid;grid-template-columns:1fr auto;column-gap:22px;row-gap:10px;font-size:15px}
 .price .p{text-align:right;font-size:17px;font-weight:600;padding-left:22px;border-left:2px dashed rgba(90,40,20,.35)}
 .price .p+.l,.price .l{color:#2A0A06}
@@ -45,9 +51,10 @@
     document.title = name + ' – Mirafilm Photobooth'; try { sessionStorage.setItem('mf_br', br.id); } catch (e) {}
     var ph = MF.PH[name] || [], G = MF.CFG.gia;
     var h = MF.bar() + MF.header(name, '/#dang-chieu');
-    h += '<div class="top"><div class="ad">' + MF.tr(MF.KIND[kind]) + ' · ' + E(MF.tr(br.addr)) + ' (' + br.d + ')</div></div>';
+    h += '<div class="top"><div class="ad"><span class="k">' + MF.tr(MF.KIND[kind]) + '</span><span class="a">' + E(MF.tr(br.addr)) + ' · ' + br.d + '</span></div></div>';
     // Toàn bộ ảnh mẫu của phòng (ảnh đầu to, còn lại lưới 2 cột); bấm để xem lớn
-    h += '<div class="gal' + (MF.VERT[name] ? ' v' : '') + '">' + ph.map(function (id, i) { return '<a href="#" data-lb="' + i + '"><img ' + (i < 3 ? '' : 'loading="lazy" ') + 'src="' + MF.img(id, i === 0) + '" alt="' + E(name) + ' ' + (i + 1) + '"></a>'; }).join('') + '</div>';
+    var o = function (id, i) { return '<a href="#" data-lb="' + i + '"><img ' + (i < 5 ? '' : 'loading="lazy" ') + 'src="' + MF.img(id, i === 0 ? true : 'm') + '" alt="' + E(name) + ' ' + (i + 1) + '"></a>'; };
+    h += '<div class="gal">' + (ph.length ? '<div class="g1">' + o(ph[0], 0) + '</div>' : '') + (ph.length > 1 ? '<div class="gm">' + ph.slice(1).map(function (id, k) { return o(id, k + 1); }).join('') + '</div>' : '') + '</div>';
     var rows = kind === 'sb' ? MF.R.goi().map(function (p) { return [p.phut + t.min + '<small>' + t.cb(p.combo) + '</small>', MF.money(p.gia)]; }) : [[t.small + '<small>5×15 cm</small>', MF.money(G[kind].nho)], [t.large + '<small>10×15 cm</small>', MF.money(G[kind].lon)]];
     h += '<div class="price paper scal">' + (kind === 'sb' ? '<div class="cap">' + t.unlimited + '</div>' : '') + rows.map(function (r) { return '<span class="l">' + r[0] + '</span><span class="p">' + r[1] + '</span>'; }).join('') + '</div>';
     h += '<div class="acts"><a class="pill line" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="pill gold" href="/dat-lich/?cn=' + br.cn + '&r=' + encodeURIComponent(name) + '">' + t.book + '<span class="ic">' + MF.CLAP + '</span></a></div>';
