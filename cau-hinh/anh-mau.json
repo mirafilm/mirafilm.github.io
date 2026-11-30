@@ -1,6 +1,6 @@
 {
  "_ghi_chu": "Ảnh mẫu từng phòng (id Drive). TỰ ĐỘNG: GitHub Action tools/dong-bo-anh.py đọc bsAnh của máy chủ 'Boc so cho' mỗi 2 tiếng, tải ảnh mới vào anh/ và ghi file này. Không sửa tay.",
- "cap_nhat": "2026-11-30",
+ "cap_nhat": "2026-11-30 00:20 UTC",
  "phong": {
   "The Prologue": [
    "1Izlc7V925KSNHRbnknQanarpodtOsJHi",
@@ -15,11 +15,11 @@
    "1uoqYcJ7sEhbME7cgyyCfFdNdM0Jt77fF"
   ],
   "The Classic": [
-   "1rxcRwQe8NbjItuAFlj4PVd-LM_Y_H3fw",
+   "1gVT3rxuJeNPo9Ht64zln-4MvP4SE7_ls",
    "1v-GqERN6dADBr4faFUM8wnn661wg_RRY",
    "1ZKBvR4EOM2fpAWh0P24xEY6uuc7fUs_j",
    "1USN2KRELrFmq77wC482-fet3h193bSMu",
-   "1e82ntXipIJUc3hBYvOzG5s3Jgr-NI9m4",
+   "1rxcRwQe8NbjItuAFlj4PVd-LM_Y_H3fw",
    "1ED3gprvsavNsVwgMDnXZUtvHjUlA3qOi"
   ],
   "The Pop Art - Grunge": [
@@ -35,9 +35,8 @@
    "1Pjh3UlfUm0vMewnPbcRPM2IbY5665pqf"
   ],
   "The Drama": [
-   "1Fr0zzHnZna0fOKL70jcTqFSOwzRfA3Pt",
-   "1JYmWsp9ugE2CtCB9nLfKERiOuQssP0Tn",
    "1AdHVDlq5tDSJZNserGXsIQLymIK6NEfq",
+   "1JYmWsp9ugE2CtCB9nLfKERiOuQssP0Tn",
    "1FK3p6fvkfAOeP3q0yUtDAAGBzWjIU8VF",
    "1dH3uZESYWRyxdWa6ygokNIsMdoLYNP4R"
   ],
@@ -51,9 +50,9 @@
   ],
   "The Spotlight": [
    "1FhD-mqxhBu7gL99CnVGSxoUgk6PWQvrn",
-   "14hgk1Y7g-aMcgxMY5smb6W2TMMUVah2c",
-   "1yA3wdVQYXu9jTg-VCQ-0pWQW6q0wJI5C",
-   "15xjKaW_Z_ILXBiCCsNSD2vpPqupdoTuS"
+   "1uuJrN44wnLzM_IFMffrUjbsVOeYV8_xp",
+   "15xjKaW_Z_ILXBiCCsNSD2vpPqupdoTuS",
+   "1PsuT6vXlfYM5lz5zNAAh4llJWvgiWLDh"
   ],
   "The Reverie": [
    "13IOwFK0e6KbXQib4852s6n4yK5D9mdj-",
@@ -72,14 +71,14 @@
    "1k9-Nclv4A5IorJA2zS89lbmTGuNTZ6uf"
   ],
   "The Cabin": [
-   "1gkCM-AyexXPmHTHgg2kY-CAPFLlT26oK",
-   "1E73LzGBL1izYT2KEtU4w0BZMyccOQw0V",
-   "1huqSvyjTrqTAxrao0SdD9uvjZ2yWzKas",
+   "1veGmlMczVsU8bbzITLdZ8I2tVBzAS6uS",
    "1WTlhdoezz-QmEuL8RB37425Jng8rlZis",
    "1W6DW9miH1wJMyT4ksuj1Bt2NUUOX0xQz",
-   "1veGmlMczVsU8bbzITLdZ8I2tVBzAS6uS",
    "1qqONW_4lU1P1fdSXYO1BIroWGYnBbWBR",
-   "1EJCbtkgQdoga8wV7crcOFyVNY97bVE64"
+   "1E73LzGBL1izYT2KEtU4w0BZMyccOQw0V",
+   "1gkCM-AyexXPmHTHgg2kY-CAPFLlT26oK",
+   "1EJCbtkgQdoga8wV7crcOFyVNY97bVE64",
+   "1huqSvyjTrqTAxrao0SdD9uvjZ2yWzKas"
   ]
  }
 }
