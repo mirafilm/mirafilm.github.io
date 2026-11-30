@@ -210,7 +210,14 @@ function demo() {
     S.anh.push({ id: 'd' + i, ten: 'Mau_' + pad(i) + '.jpg', so: pad(i) });
     S.img['d' + i] = 'data:image/svg+xml,' + encodeURIComponent(s);
   }
+  if (/tapchi|bao|valentine/.test(location.hash)) S.khung = RegExp.lastMatch;
   ve();
+  // Bản giả lập: thay ảnh vẽ sẵn bằng ảnh mẫu thật của các phòng self-booth (để thấy tách nền, khuôn mặt… như khách thật)
+  fetch('../cau-hinh/anh-mau.json').then(function (r) { return r.json(); }).then(function (j) {
+    var p = j.phong || {}, ds = [].concat(p['The Prologue'] || [], p['The Drama'] || [], p['The Reverie'] || [], p['The Classic'] || []);
+    ds.slice(0, 27).forEach(function (id, k) { S.img['d' + (k + 1)] = '../anh/' + id + '.jpg'; });
+    ve();
+  }).catch(function () {});
 }
 
 // ---------- ảnh khách tự chỉnh (Xingtu, Meitu…) rồi tải lên lại để ghép khung ----------
