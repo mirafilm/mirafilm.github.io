@@ -75,7 +75,7 @@ function goi(q) { return fetch(API + '?' + q).then(function (r) { return r.json(
 function batDau() {
   doiNN(NN);
   S.f = decodeURIComponent(location.hash.replace(/^#/, ''));
-  if (!S.f || /^demo\d?$/.test(S.f)) return demo();
+  if (!S.f || /^demo/.test(S.f)) return demo();
   goi('a=mo&f=' + encodeURIComponent(S.f)).then(function (r) {
     if (!r.ok) throw new Error(r.loi);
     S.ten = r.ten; S.anh = r.anh.concat(chuanUp(r.up)); S.tim = docTim(); S.daGui = r.daGui || 0; S.tong = r.tong || 0; S.lan = r.lan || []; S.ghep = r.ghep || null;
