@@ -20,8 +20,9 @@
 .gal .g1{display:flex;justify-content:center;margin-bottom:12px}
 .gal .g1 a{border-radius:14px;border-color:rgba(232,200,140,.75);box-shadow:0 -2px 18px rgba(255,190,110,.32),0 10px 30px rgba(0,0,0,.35)}
 .gal .g1 img{width:auto;max-width:100%;max-height:min(72vh,640px)}
-.gal .gm{columns:2;column-gap:12px}
-.gal .gm a{break-inside:avoid;margin-bottom:12px}
+.gal .gc{margin:12px 0 0}.gal .gc a{border-radius:12px;border-color:rgba(212,169,94,.5);box-shadow:0 -1px 10px rgba(255,196,120,.18)}
+.gal .gm{display:flex;gap:12px;align-items:flex-start}
+.gal .cot{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
 .price{margin:8px 16px 0;padding:18px 28px;display:grid;grid-template-columns:1fr auto;column-gap:22px;row-gap:10px;font-size:15px}
 .price .p{text-align:right;font-size:17px;font-weight:600;padding-left:22px;border-left:2px dashed rgba(90,40,20,.35)}
 .price .p+.l,.price .l{color:#2A0A06}
@@ -43,7 +44,7 @@
   var name = MF.q('r') || '', cnQ = MF.q('cn') || '';
   var T = { vi: { small: '2 tấm nhỏ', large: '2 tấm lớn', book: 'Đặt phòng này', dir: 'Chỉ đường', min: ' phút', unlimited: 'Chụp không giới hạn', cb: function (n) { return n + ' combo ảnh'; } },
             en: { small: '2 small strips', large: '2 large prints', book: 'Book this room', dir: 'Directions', min: ' min', unlimited: 'Unlimited shots', cb: function (n) { return n + ' print set' + (n > 1 ? 's' : ''); } } };
-  var LB = -1;
+  var LB = -1, TL = {}, VE = 0;  // TL: tỉ lệ cao/rộng từng ảnh mẫu
   function render() {
     var t = T[MF.L], E = MF.esc, br, kind;
     MF.BR.forEach(function (b) { if (cnQ && b.cn !== cnQ) return; b.rooms.forEach(function (r) { if (r[0] === name) { br = b; kind = r[1]; } }); });
@@ -54,12 +55,30 @@
     h += '<div class="top"><div class="ad"><span class="k">' + MF.tr(MF.KIND[kind]) + '</span><span class="a">' + E(MF.tr(br.addr)) + ' · ' + br.d + '</span></div></div>';
     // Toàn bộ ảnh mẫu của phòng (ảnh đầu to, còn lại lưới 2 cột); bấm để xem lớn
     var o = function (id, i) { return '<a href="#" data-lb="' + i + '"><img ' + (i < 5 ? '' : 'loading="lazy" ') + 'src="' + MF.img(id, i === 0 ? true : 'm') + '" alt="' + E(name) + ' ' + (i + 1) + '"></a>'; };
-    h += '<div class="gal">' + (ph.length ? '<div class="g1">' + o(ph[0], 0) + '</div>' : '') + (ph.length > 1 ? '<div class="gm">' + ph.slice(1).map(function (id, k) { return o(id, k + 1); }).join('') + '</div>' : '') + '</div>';
+    // 2 cột: xếp từng ảnh vào cột đang thấp hơn (theo tỉ lệ thật của ảnh, đo khi ảnh tải xong) – không dùng CSS columns (Safari chia cột lệch)
+    var con = ph.slice(1).map(function (id, k) { return { id: id, i: k + 1, r: TL[id] || 0.75 }; }), cot = [[], []], hc = [0, 0];
+    function chia(ds) {  // chia 2 cột cao gần bằng nhau nhất (thử mọi cách chia, giữ thứ tự ảnh trong từng cột)
+      var tot = ds.reduce(function (a, x) { return a + x.r; }, 0), best = 0, bd = 1e9;
+      for (var m = 0; m < (1 << ds.length); m += 2) { var a0 = 0; ds.forEach(function (x, j) { if (!(m >> j & 1)) a0 += x.r; }); var d = Math.abs(2 * a0 - tot); if (d < bd - 1e-6) { bd = d; best = m; } }
+      return { m: best, d: bd, tb: tot / (ds.length || 1) };
+    }
+    var cuoi = null;
+    if (con.length <= 14) {
+      var c1 = chia(con);
+      if (con.length >= 3 && c1.d > 0.35 * c1.tb) { cuoi = con.pop(); c1 = chia(con); }  // lệch nhiều (vd 3 ảnh cùng chiều) → ảnh cuối nằm riêng 1 hàng, rộng hết
+      con.forEach(function (x, j) { cot[c1.m >> j & 1].push(x); });
+    } else con.forEach(function (x) { var c = hc[0] <= hc[1] + 0.01 ? 0 : 1; cot[c].push(x); hc[c] += x.r; });
+    h += '<div class="gal">' + (ph.length ? '<div class="g1">' + o(ph[0], 0) + '</div>' : '') + (con.length ? '<div class="gm">' + cot.map(function (c) { return '<div class="cot">' + c.map(function (x) { return o(x.id, x.i); }).join('') + '</div>'; }).join('') + '</div>' : '') + (cuoi ? '<div class="g1 gc">' + o(cuoi.id, cuoi.i) + '</div>' : '') + '</div>';
     var rows = kind === 'sb' ? MF.R.goi().map(function (p) { return [p.phut + t.min + '<small>' + t.cb(p.combo) + '</small>', MF.money(p.gia)]; }) : [[t.small + '<small>5×15 cm</small>', MF.money(G[kind].nho)], [t.large + '<small>10×15 cm</small>', MF.money(G[kind].lon)]];
     h += '<div class="price paper scal">' + (kind === 'sb' ? '<div class="cap">' + t.unlimited + '</div>' : '') + rows.map(function (r) { return '<span class="l">' + r[0] + '</span><span class="p">' + r[1] + '</span>'; }).join('') + '</div>';
     h += '<div class="acts"><a class="pill line" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="pill gold" href="/dat-lich/?cn=' + br.cn + '&r=' + encodeURIComponent(name) + '">' + t.book + '<span class="ic">' + MF.CLAP + '</span></a></div>';
     if (LB >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(name) + ' · ' + (LB + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="Close">×</button></div><img src="' + MF.img(ph[LB], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="prev">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="next">›</button></div></div>';
     document.getElementById('app').innerHTML = h;
+    ph.slice(1).forEach(function (id) {
+      if (id in TL) return; TL[id] = 0; var im = new Image(), xong = function () { clearTimeout(VE); VE = setTimeout(function () { if (ph.slice(1).every(function (x) { return TL[x]; })) render(); }, 60); };
+      im.onload = function () { TL[id] = im.naturalHeight / im.naturalWidth; xong(); };
+      im.onerror = function () { TL[id] = 0.75; xong(); }; im.src = MF.img(id, 'm');
+    });
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-lb],[data-lbx],[data-lbs]'); if (!b) return; e.preventDefault();
