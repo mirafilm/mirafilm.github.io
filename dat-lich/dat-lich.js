@@ -72,8 +72,14 @@
   }
   function chonCN(cn) {
     S.cn = cn; S.info = INFO[cn] || null; S.p = 0; S.slots = null; S.gio = ''; render();
-    if (!S.info) api('dlThongTin', [cn], function (info) { INFO[cn] = info; if (S.cn !== cn) return; S.info = info; if (info.loi) { S.err = info.loi; render(); return; } chonPhong((info.phong[0] || {}).i || 0); }, function (e) { S.err = loi(e); render(); });
-    else chonPhong((S.info.phong[0] || {}).i || 0);
+    if (!S.info) api('dlThongTin', [cn], function (info) { INFO[cn] = info; if (S.cn !== cn) return; S.info = info; if (info.loi) { S.err = info.loi; render(); return; } chonPhong(phongDau(info)); }, function (e) { S.err = loi(e); render(); });
+    else chonPhong(phongDau(S.info));
+  }
+  // Phòng chọn sẵn: ?r=<tên phòng> (từ trang /phong/) – chỉ áp dụng lần đầu
+  var PHONG_URL = Q.get('r') || '';
+  function phongDau(info) {
+    var w = PHONG_URL && info.phong.filter(function (x) { return goc(x.ten) === PHONG_URL; })[0]; PHONG_URL = '';
+    return w ? w.i : ((info.phong[0] || {}).i || 0);
   }
   function chonPhong(i) { S.p = i; S.goi = 0; S.gio = ''; var P = room(); if (P && isSB(P)) S.goi = Math.min(1, P.goi.length - 1); if (!S.ngay || !S.info.ngay.some(function (n) { return n.d === S.ngay; })) S.ngay = S.info.ngay[0] ? S.info.ngay[0].d : ''; taiGio(); }
   function taiGio() {

@@ -3,9 +3,9 @@
   // Đường dẫn: bản demo → các trang demo; trang thật (MF.LIVE) → luồng thật trong index.html (?view=dat, ?cn=CNx)
   function cnOf(id) { var b = MF.BR.filter(function (x) { return x.id === id; })[0]; return b ? b.cn : ''; }
   function lDat(id) { return MF.LIVE ? '/dat-lich/' + (id ? '?cn=' + cnOf(id) : '') : 'dat-lich.html' + (id ? '?cn=' + id : ''); }
-  function lRoom(id, r) { return MF.LIVE ? lDat(id) : 'phong.html?r=' + encodeURIComponent(r); }
+  function lRoom(id, r) { return MF.LIVE ? '/phong/?cn=' + cnOf(id) + '&r=' + encodeURIComponent(r) : 'phong.html?r=' + encodeURIComponent(r); }
   var fTab = 'pb', fSize = '2x6', fList = [], fIdx = -1;
-  var branch = MF.q('cn') || '', NB = ' ', printed = false;
+  var branch = MF.q('cn') || (function () { try { return sessionStorage.getItem('mf_br') || ''; } catch (e) { return ''; } })(), NB = ' ', printed = false;
   var T = {
     vi: { pres: 'Mirafilm giới thiệu', by: 'Sản xuất bởi', at: 'Chiếu tại', l1: 'Đi chụp', l2: 'photobooth', l3: 'không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
       book: 'Đặt lịch', queue: 'Lấy số chờ', genre: 'Thể loại', genreV: 'Photobooth<br>Self-booth', show: 'Suất chiếu', rooms: 'Phòng', roomsV: function (n) { return n + ' phòng'; },
