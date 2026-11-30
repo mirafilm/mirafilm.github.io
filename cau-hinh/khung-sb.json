@@ -4,7 +4,8 @@
   "Toạ độ theo khung Canva 576×768: [x, y, w, h, hình (r = chữ nhật, h = tim, s = hình đặc biệt), xoay (1 = ảnh nằm ngang trong ô)].",
   "canva_mau = id thiết kế mẫu Canva PC admin dùng tự điền; canva_o = tên ô trong mẫu Canva theo ĐÚNG thứ tự ô ở 'o' (PC admin: SLOTS trong chon_anh_worker.py phải khớp).",
   "Đổi khung trong Canva -> sửa file này, đẩy lên; tools/phien-ban.py tự tạo chung/khung-sb.js cho trang chọn ảnh + trang demo.",
-  "chu = chữ in sẵn trên khung (để khách tránh chữ đè mặt); svg = hình ô tim / đặc biệt."
+  "chu = chữ in sẵn trên khung (để khách tránh chữ đè mặt); svg = hình ô tim / đặc biệt.",
+  "phim = dải film vẽ đè lên khung (Tạp chí, 30/11, lấy từ mẫu Canva): [x, y, w, h, màu nền, màu chữ, [các ô nằm trong dải]]. Ô bìa Tạp chí: trang chọn ảnh tách nền người trên điện thoại khách để người đè lên chữ MIRAFILM (chỉ là bản xem trước)."
  ],
  "khung": {
   "valentine": {
@@ -38,6 +39,10 @@
     [296.05, 626.63, 131.31, 130.8, "r", 1],
     [432.4, 626.7, 131.3, 130.8, "r", 1]
    ],
+   "phim": [
+    [288.0, 471.0, 283.8, 147.0, "#ede9e3", "#000", [4, 5]],
+    [288.0, 618.5, 283.8, 147.0, "#000", "#fff", [6, 7]]
+   ],
    "canva_mau": "DAHbkKANg-I",
    "canva_o": ["bia", "ve1", "ve2", "ngam", "film_tren_trai", "film_tren", "film_duoi_trai", "film_duoi"]
   },
@@ -61,6 +66,17 @@
  },
  "chu": {
   "tapchi": {
+   "1": [
+    {
+     "t": "Photo Ticket",
+     "x": 319.5,
+     "y": 291.4,
+     "w": 261.3,
+     "f": 30.7,
+     "a": "center",
+     "st": "font-family:Allura,cursive;color:#fffdf3;line-height:1.17;transform:rotate(-90deg);text-shadow:none"
+    }
+   ],
    "0": [
     {
      "t": "BEYOND<br>BOLD",

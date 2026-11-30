@@ -14,7 +14,7 @@ function chuKhungHtml(o, ox, oy, k) {  // ox, oy = góc trên trái của vùng 
     return '<span class="gt" style="' + p + 'width:' + d.w * k + 'px;font-size:' + d.f * k + 'px;text-align:' + (d.a || 'left') + ';' + (d.st || '') + '">' + d.t + '</span>';
   }).join('');
 }
-var S = { tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
+var S = { tach: {}, tachCho: {}, tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
 var NN = (function () { try { var v = localStorage.getItem('mf_lang'); if (v) return v; } catch (e) {} var q = /[?&]lang=(vi|en)/.exec(location.search); if (q) return q[1]; return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; })();
 var TX = {
   vi: { tieude: 'Chọn ảnh ghép khung', tapchi: 'Tạp chí', bao: 'Báo', o: 'Ô ', tam: 'tấm #', chuaco: 'chưa có ảnh', ngang: ' · nằm ngang',
@@ -366,6 +366,36 @@ function anhSt(c, o, W, H) {
   return 'left:' + (W / 2 - c.cx * DW) + 'px;top:' + (H / 2 - c.cy * DH) + 'px;width:' + DW + 'px;height:' + DH + 'px';
 }
 
+// ---- tách nền người (ô bìa Tạp chí, chỉ để xem trước giống bản in: người đè lên chữ MIRAFILM) ----
+var dTach = null;
+function boTach() {
+  if (!dTach) dTach = import(MP + '/vision_bundle.mjs').then(function (v) {
+    return v.FilesetResolver.forVisionTasks(MP + '/wasm').then(function (fs) {
+      return v.ImageSegmenter.createFromOptions(fs, { baseOptions: { modelAssetPath:
+        'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite', delegate: 'CPU' },
+        runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false });
+    });
+  }).catch(function (e) { dTach = null; throw e; });
+  return dTach;
+}
+function tachNen(id) {
+  if (S.tach[id] !== undefined || S.tachCho[id]) return;
+  S.tachCho[id] = 1;
+  var u0 = S.lon[id] || S.img[id];
+  Promise.all([boTach(), new Promise(function (ok, loi) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = loi; im.src = u0; })]).then(function (x) {
+    var im = x[1], k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+    var cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+    g.drawImage(im, 0, 0, cv.width, cv.height);
+    var kq = x[0].segment(cv), ms = kq.confidenceMasks, m = ms[ms.length - 1], a = m.getAsFloat32Array();
+    var d = g.getImageData(0, 0, cv.width, cv.height), n = Math.min(a.length, cv.width * cv.height);
+    for (var i = 0; i < n; i++) { var t = (a[i] - 0.35) / 0.3; d.data[i * 4 + 3] = t <= 0 ? 0 : t >= 1 ? 255 : Math.round(t * 255); }
+    if (m.width !== cv.width) throw new Error('mask ' + m.width + 'x' + m.height);
+    g.putImageData(d, 0, 0); kq.close && kq.close();
+    S.tach[id] = cv.toDataURL('image/png');
+  }).catch(function (e) { console.log('[tach]', e); S.tach[id] = ''; }).then(function () { delete S.tachCho[id]; if (!S.ce) veSau(); });
+}
+
 // ---- nhận diện khuôn mặt (bản thử: chạy trên điện thoại; bản thật sẽ để PC admin làm sẵn) ----
 var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
 var dMat = null;
@@ -502,12 +532,37 @@ function oHtml(r, i, k, on, big) {
   return '<' + tag + ' class="slot' + (on ? ' on' : '') + (sh ? ' sh' : '') + (gi !== undefined && S.anh[gi] && S.anh[gi].nho ? ' nho' : '') + '" style="' + st + '"' + (big ? '' : ' data-o="' + i + '" aria-label="Chọn ' + oTen(i) + '"') + '>' +
     '<span class="in' + (sh ? '' : ' r') + '" style="font-size:' + (big ? 11 : 9) + 'px;' + (sh ? mask(r[4]) : '') + '">' + inner + '</span></' + tag + '>';
 }
+// Ảnh người đã tách nền (ô bìa khung Tạp chí) – đặt đúng vị trí/cỡ như ảnh trong ô, nằm trên chữ MIRAFILM
+function tachHtml(r, i, k) {
+  var gi = S.gan[i], a = S.anh[gi], u = a && S.tach[a.id];
+  if (!u || !src(gi)) return '';
+  var w = r[2] * k, h = r[3] * k, iw = r[5] ? h : w, ih = r[5] ? w : h;
+  return '<div class="slot tachd" style="z-index:2;pointer-events:none;overflow:hidden;left:' + r[0] * k + 'px;top:' + r[1] * k + 'px;width:' + w + 'px;height:' + h + 'px">' +
+    '<span class="phw" style="width:' + iw + 'px;height:' + ih + 'px;transform:translate(-50%,-50%)' + (r[5] ? ' rotate(-90deg)' : '') + '">' +
+    '<img class="ph" alt="" src="' + u + '" style="' + anhSt(catCua(i), i, iw, ih) + '"></span></div>';
+}
+// Dải film (khung Tạp chí): nền dải + chữ viền, chừa lỗ đúng các ô ảnh
+function phimHtml(K, k) {
+  if (!K.phim) return '';
+  var W = 576 * k, H = 768 * k, g = '';
+  K.phim.forEach(function (d) {
+    var p = 'M' + d[0] + ' ' + d[1] + 'h' + d[2] + 'v' + d[3] + 'h' + (-d[2]) + 'z';
+    d[6].forEach(function (o) { var r = K.o[o]; p += 'M' + r[0] + ' ' + r[1] + 'h' + r[2] + 'v' + r[3] + 'h' + (-r[2]) + 'z'; });
+    g += '<path fill-rule="evenodd" fill="' + d[4] + '" d="' + p + '"/>';
+    var y1 = d[1] + 5.6, y2 = d[1] + d[3] - 2.4, x0 = d[0];
+    [26, 129, 234].forEach(function (x) { g += '<text x="' + (x0 + x) + '" y="' + y1 + '" fill="' + d[5] + '" font-size="4.6" font-family="Arial,sans-serif" font-weight="700" letter-spacing=".4">FILM NEGATIVE</text>'; });
+    ['▷ 13', '▷ 13A', '▷ 14', '▷ 14A'].forEach(function (t, j) { g += '<text x="' + (x0 + 19 + j * 72) + '" y="' + y2 + '" fill="' + d[5] + '" font-size="4.6" font-family="Arial,sans-serif" font-weight="700">' + t + '</text>'; });
+  });
+  return '<svg class="phim" viewBox="0 0 576 768" width="' + W + '" height="' + H + '" style="position:absolute;left:0;top:0;z-index:2;pointer-events:none" aria-hidden="true">' + g + '</svg>';
+}
 function frameHtml(w, big) {
-  var K = KHUNG[S.khung], k = w / 576;
+  var K = KHUNG[S.khung], k = w / 576, co0 = K.chu && S.gan[0] !== undefined;
   var h = '<div class="frame' + (S.bw ? ' bw' : '') + '" data-w="' + w + '" data-big="' + (big ? 1 : 0) + '" style="width:' + w + 'px;height:' + w * 4 / 3 + 'px;background-image:url(' + K.bg + ');' + (big ? 'align-self:center' : '') + '">';
-  if (K.chu && S.gan[0] !== undefined) h += '<i style="position:absolute;left:' + 4 * k + 'px;top:' + 3 * k + 'px;width:' + 316 * k + 'px;height:' + 36 * k + 'px;background:#141414"></i>' +
-    '<img class="chu" alt="" src="chu_mirafilm.png" style="z-index:0;left:' + K.chu[0] * k + 'px;top:' + K.chu[1] * k + 'px;width:' + K.chu[2] * k + 'px;height:' + K.chu[3] * k + 'px">';
+  if (co0) { h += '<i style="position:absolute;left:' + 4 * k + 'px;top:' + 3 * k + 'px;width:' + 316 * k + 'px;height:' + 36 * k + 'px;background:#141414"></i>'; tachNen(S.anh[S.gan[0]].id); }
   K.o.forEach(function (r, i) { h += oHtml(r, i, k, !big && i === S.act, big); });
+  h += phimHtml(K, k);
+  // Chữ MIRAFILM nằm TRÊN ảnh bìa, người (đã tách nền) đè lên chữ – giống bản in
+  if (co0) h += '<img class="chu" alt="" src="chu_mirafilm.png" style="z-index:2;left:' + K.chu[0] * k + 'px;top:' + K.chu[1] * k + 'px;width:' + K.chu[2] * k + 'px;height:' + K.chu[3] * k + 'px">' + tachHtml(K.o[0], 0, k);
   if (w >= 200) Object.keys(CHU_KHUNG[S.khung] || {}).forEach(function (o) { if (S.gan[o] !== undefined) h += '<div class="gl" style="z-index:3">' + chuKhungHtml(+o, 0, 0, k) + '</div>'; });
   if (K.chu && S.gan[0] === undefined) h += '<img class="chu" alt="" src="chu_mirafilm.png" style="left:' + K.chu[0] * k + 'px;top:' + K.chu[1] * k + 'px;width:' + K.chu[2] * k + 'px;height:' + K.chu[3] * k + 'px">';
   return h + '</div>';

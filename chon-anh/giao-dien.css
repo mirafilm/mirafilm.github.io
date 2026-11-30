@@ -162,6 +162,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 /* ===== Giao diện nền đêm ===== */
 /* Giao diện điện ảnh nền đêm cho trang chọn ảnh ghép khung (29/11/2026, theo demo/chon-anh.html) – chỉ đổi màu/chữ, không đổi cách chạy.
    Nạp SAU khối <style> trong index.html nên ghi đè được. Font dùng chung ../chung/font/. */
+@font-face{font-family:Allura;src:url(../chung/font/allura.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Playfair VI";src:url(../chung/font/playfair-vi.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Playfair VI";src:url(../chung/font/playfair-italic-vi.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
 @font-face{font-family:"Playfair VI";src:url(../chung/font/playfair-so-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0030-0039}
