@@ -1,0 +1,50 @@
+﻿MIRAFILM - CÔNG CỤ MÁY CHỤP UNIBOOTH (CN3)
+==========================================
+
+CÀI ĐẶT (quản lý làm, 1 lần cho mỗi máy, ~2 phút)
+  1. Chép cả thư mục này vào máy booth (USB hoặc qua UltraViewer).
+  2. Bấm đúp CaiDat.bat.
+  3. Cửa sổ cài đặt tự dò: file PhotoboothApp.exe, Photoshop, 2 máy in DNP, thư mục Documents\Photobooth app.
+     -> Kiểm tra từng dòng, sửa nếu sai (nhất là TÊN 2 MÁY IN: ảnh nhỏ = máy "Copy 1" có cắt đôi).
+  4. Bấm LƯU VÀ CÀI ĐẶT. Công cụ được cài vào C:\MirafilmTools.
+  Trên Desktop sẽ có:
+     - "Bảng điều khiển"       (phím tắt Ctrl+Alt+M) - bảng các nút
+     - "In lại ảnh"            (phím tắt Ctrl+Alt+P) - vào thẳng màn in lại
+  Khi bật máy: công cụ tự mở Photoshop trước, chờ Photoshop chạy xong rồi mới mở app chụp.
+
+CÁC NÚT (nhân viên dùng)
+  1  IN LẠI ẢNH
+     Chọn ẢNH NHỎ hoặc ẢNH LỚN -> hiện 12 ảnh mới nhất (ảnh mới nhất ở đầu, có giờ chụp)
+     -> chạm vào ảnh khách -> chọn số tấm -> IN -> xác nhận.
+     Máy in được chọn tự động (nhỏ = DNP RX1 (Copy 1), lớn = DNP RX1).
+     Mỗi lần in lại được ghi vào C:\MirafilmTools\logs\in-lai.csv.
+
+  2  SỬA LỖI MẤT FILTER (nhanh, ~2 phút)
+     Tắt app chụp + Photoshop -> xoá %temp% -> mở Photoshop, chờ xong -> tự mở lại app.
+     Sau đó chụp thử 1 lượt.
+     Vẫn lỗi? -> nút "Sửa + khởi động lại máy": làm như trên rồi restart máy,
+     bật lên tự mở Photoshop trước, app sau.
+
+  3  DỌN BỘ NHỚ
+     Xoá ảnh/video cũ hơn 30 ngày (chỉnh được) trong: FramesVideo, Originals, Originalskhongchon,
+     Printlai, Prints, Printweb, Video và 3 thư mục trong Documents\Photobooth app. Ảnh 30 ngày gần nhất được giữ lại.
+     Báo trước số file và dung lượng sẽ xoá, phải bấm Yes mới xoá.
+
+  4  TẮT MÁY CUỐI NGÀY
+     Tắt app + Photoshop -> xoá %temp% -> tự dọn ảnh/video cũ hơn 30 ngày -> tắt máy.
+     (Thay cho việc vào Run gõ %temp% bằng tay mỗi tối.)
+
+AN TOÀN
+  - Chỉ xoá file BÊN TRONG các thư mục kể trên. Không đụng: file app, config, Droplet, Filters, ffmpeg, logs.
+  - Không xoá file .xml/.ini/.config/.db/.exe/.dll ngay cả trong các thư mục đó.
+  - Nút sửa filter / dọn bộ nhớ cảnh báo nếu vừa có ảnh mới trong 2 phút (có thể khách đang chụp).
+  - Nhật ký mọi thao tác: C:\MirafilmTools\logs\hoat-dong.log
+
+ĐỔI CÀI ĐẶT
+  Sửa C:\MirafilmTools\config.json bằng Notepad (vd KeepDays = số ngày giữ ảnh) hoặc chạy lại CaiDat.bat.
+
+TỰ CẬP NHẬT (từ 30/11/2026)
+  Mỗi lần bật máy, công cụ tự tải bản mới từ mirafilm.vn/tools/unibooth (kiểm tra mã SHA256 rồi mới thay).
+  Không đụng config.json (tên máy in, số ngày giữ ảnh... của từng máy giữ nguyên).
+  Nhật ký: C:\MirafilmTools\logs\cap-nhat.log
+  Máy mới: chép bộ công cụ + config.json từ máy khác rồi bấm đúp BAT_TU_CAP_NHAT.bat 1 lần.

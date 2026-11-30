@@ -5,7 +5,7 @@ import hashlib, json, os, sys, zipfile
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 UPDATE_FILES = ['BoothTools.ps1', 'Update.ps1', 'HUONG_DAN.txt', 'KIEM-TRA.bat']
-INSTALL_ONLY = ['Install.ps1', 'CaiDat.bat', 'BatTuCapNhat.ps1', 'BAT_TU_CAP_NHAT.bat']
+INSTALL_ONLY = ['BatTuCapNhat.ps1', 'BAT_TU_CAP_NHAT.bat']  # bo cai dat goc (Install.ps1, CaiDat.bat) khong con ban goc - may CN3 da cai tu 20/11
 
 def norm(name):
     raw = open(os.path.join(SRC, name), 'rb').read()
