@@ -42,6 +42,16 @@ def gia_lap(fn, a):
     if fn == 'bsBang':
         return {'ten': 'CN1', 'phong': [{'ten': 'The Pop Art - Grunge', 'dang': '04', 'cho': 3}, {'ten': 'The Velvet Noir', 'dang': '', 'cho': 0},
                                         {'ten': 'The Elevator', 'dang': '12', 'cho': 1}]}
+    if fn == 'dkThongTin3':
+        return {'nv': [{'ten': 'Nhân Viên A', 'cns': ['CN1', 'CN3']}], 'tuan': [{'d': '2026-11-30', 'nhan': 'Tuần này'}], 'ten': {'CN1': 'CN1', 'CN2': 'CN2', 'CN3': 'CN3'}}
+    if fn == 'dkTuan3':
+        ca = lambda r: {'r': r, 'ca': 'Ca 1', 'gio': '09:30 - 13:30', 'dm': 1, 'ds': [{'ten': 'Nhân Viên A', 'tt': 'XẾP'}], 'gc': '', 'tinh': ''}
+        ng = [{'d': '2026-11-30', 'nhan': 'T2 30/11', 'qua': True, 'ca': [ca(5), ca(6), ca(7)]}]
+        return {'trung': [], 'tuan': '2026-11-30', 'tt': 'ĐANG MỞ', 'mo': True, 'conHan': True, 'cns': {c: {'ngay': ng} for c in ('CN1', 'CN2', 'CN3')}}
+    if fn == 'dkCaToi':
+        cas = [{'d': '2026-11-0%d' % i, 'cn': 'CN3', 'ca': 'Ca 3', 'loai': 'T2-T5', 'gio': 5, 'luong': 125000, 'thuong': 0} for i in range(1, 4)]
+        return {'ten': a[0], 'luc': '13:30 01/12', 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [], 'tong': {'ca': 0, 'gio': 0, 'luong': 0, 'thuong': 0}},
+                {'ym': '2026-11', 'nhan': 'Tháng 11/2026', 'ca': cas, 'tong': {'ca': 3, 'gio': 15, 'luong': 375000, 'thuong': 0}}]}
     return None
 
 
@@ -173,6 +183,14 @@ async def main():
         for u in ('/nv.html?view=nv&cn=CN1', '/ca.html?view=ca'):
             pg = await trang(b, u, kich=(1280, 800))
             kt(not pg._loi, '%s không lỗi JS %s' % (u, pg._loi)); await pg.close()
+        pg = await trang(b, '/ca.html?view=ca')
+        await pg.wait_for_timeout(500); await pg.click('text=Nhân Viên A'); await pg.fill('#pin', '1234'); await pg.click('text=Vào'); await pg.wait_for_timeout(600)
+        kt(await pg.locator('text=Ca của tôi').count() > 0, 'đăng ký ca có nút Ca của tôi')
+        await pg.click('text=📋 Ca của tôi'); await pg.wait_for_timeout(400)
+        await pg.click('text=Tháng 11/2026'); await pg.wait_for_timeout(300)
+        kt(await pg.locator('.luoi.ct tr').count() == 4, 'Ca của tôi hiện 3 ca tháng trước')
+        kt('375.000' in await pg.inner_text('#app'), 'Ca của tôi hiện lương ước tính')
+        kt(not pg._loi, 'Ca của tôi không lỗi JS %s' % pg._loi); await chup(pg, 'ca-cua-toi'); await pg.close()
 
         await b.close()
     srv.shutdown()

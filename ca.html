@@ -81,6 +81,7 @@ input{font:inherit;font-size:18px;letter-spacing:.3em;padding:10px 12px;border:1
 .cnh{color:#fff;font-weight:700;font-size:13px;padding:8px 12px;border-radius:12px 12px 0 0;margin-top:14px;letter-spacing:.03em}.cnh+.luoi{margin-top:0;border-radius:0 0 14px 14px}
 .luoi td.le{background:#f3e8ff!important;color:#6b21a8}.lele{display:block;font-size:10px;font-weight:700;color:#6b21a8;margin-top:2px}.dh.le{background:#f3e8ff;color:#6b21a8}.leb{display:inline-block;margin-left:8px;font-size:12px;background:#6b21a8;color:#fff;border-radius:99px;padding:2px 8px}
 textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--vien);border-radius:10px;padding:8px;min-height:60px}
+.ct-tong{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;text-align:center}.ct-tong b{display:block;font-size:20px;color:var(--chu)}.ct-tong span{font-size:12px;color:var(--mo)}.luoi.ct td{text-align:center;font-size:13px;padding:7px 4px;border-top:1px solid #f0ede4}.luoi.ct th:first-child{width:auto}
 </style></head><body><div class="top"><h1>Đăng ký ca</h1><div class="cn" id="tenCN">Mirafilm</div></div><div class="wrap" id="app"><div class="card">Đang tải…</div></div>
 <script>
 var P={},QL=false,INFO=null,ME=null,TUAN='',DATA=null,MAU={},CNX='',ORD=['CN1','CN2','CN3'],CNMAU={CN1:'#3a3a3a',CN2:'#8b1a1a',CN3:'#c56a00'};
@@ -117,7 +118,7 @@ function luoi(cn,cd){var t='<div class="cnh" style="background:'+CNMAU[cn]+'">'+
     n.ca.forEach(function(c){var co=c.ds.filter(function(x){return x.tt!=='ĐỔI/NGHỈ'}).length;t+='<td class="'+(co<c.dm&&!n.qua?'thieu':'')+(n.qua?' qua':'')+'">'+(c.ds.length?c.ds.map(chipH).join(''):'<span class="trong">—</span>')+'</td>'});t+='</tr>'});
   return t+'</table>'}
 function ve(d){DATA=d;TUAN=d.tuan;var cua=QL?ORD:cnCua(ME.ten);if(!CNX||cua.indexOf(CNX)<0)CNX=cua[0]||'CN1';
-  var h='<div class="bar"><span>'+(QL?'<b>Chế độ quản lý</b>':'Xin chào <b>'+esc(ME.ten)+'</b> · '+esc(cua.join(', ')))+'</span><button class="b2 mini" onclick="ls(KEY(),null);TEN=\'\';dangNhap()">Đổi người</button></div>';
+  var h='<div class="bar"><span>'+(QL?'<b>Chế độ quản lý</b>':'Xin chào <b>'+esc(ME.ten)+'</b> · '+esc(cua.join(', ')))+'</span><span style="display:flex;gap:6px">'+(QL?'':'<button class="b1 mini" onclick="caToi()">📋 Ca của tôi</button>')+'<button class="b2 mini" onclick="ls(KEY(),null);TEN=\'\';dangNhap()">Đổi người</button></span></div>';
   h+='<div class="tabs">'+tuanDS().map(function(t){return '<button class="tab'+(t.d===d.tuan?' on':'')+'" onclick="TUAN=\''+t.d+'\';tai()">'+esc(t.nhan)+'</button>'}).join('')+'</div>';
   h+='<div class="tt'+(!d.mo?' chua':d.conHan?'':' het')+'">'+esc(d.tt)+'</div>';
   var tr=QL?d.trung:d.trung.filter(function(x){return x.ten===ME.ten});
@@ -140,6 +141,22 @@ function ve(d){DATA=d;TUAN=d.tuan;var cua=QL?ORD:cnCua(ME.ten);if(!CNX||cua.inde
       h+='</div>'});h+='</div>'});
   var y=window.scrollY;$('app').innerHTML=h;window.scrollTo(0,y)}
 function bam(cn,r,b){b.disabled=true;b.textContent='Đang lưu…';api('dkBam',[cn,r,ME.ten,ME.pin],function(d){ve(d);if(d.trung.some(function(x){return x.ten===ME.ten}))toast('Bạn đang đăng ký cùng ca ở 2 chi nhánh – quản lý sẽ chọn 1 nơi')},function(e){toast(e.message||e);tai()})}
+// "Ca của tôi" (01/12/2026): ca đã làm theo CHỐT CA tháng này + tháng trước, lương ca ước tính – nhân viên tự soát trước khi chốt lương
+var CT=null,CTI=0;
+function vnd(n){return Math.round(n||0).toLocaleString('vi-VN')+'đ'}
+function caToi(){$('app').innerHTML='<div class="card">Đang tải ca của bạn…</div>';api('dkCaToi',[ME.ten,ME.pin],function(d){CT=d;CTI=0;veCaToi()},function(e){toast(e.message||e);ve(DATA)})}
+function veCaToi(){var d=CT,m=d.thang[CTI],tg=m.tong,TH=['CN','T2','T3','T4','T5','T6','T7'];
+  var h='<div class="bar"><span><b>Ca của tôi</b> · '+esc(d.ten)+'</span><button class="b2 mini" onclick="ve(DATA)">← Về đăng ký ca</button></div>';
+  h+='<div class="tabs">'+d.thang.map(function(x,i){return '<button class="tab'+(i===CTI?' on':'')+'" onclick="CTI='+i+';veCaToi()">'+esc(x.nhan)+'</button>'}).join('')+'</div>';
+  h+='<div class="card" style="margin-top:12px"><div class="ct-tong"><div><b>'+tg.ca+'</b><span>ca</span></div><div><b>'+(Math.round(tg.gio*10)/10)+'</b><span>giờ</span></div><div><b>'+vnd(tg.luong+tg.thuong)+'</b><span>lương ca + thưởng (ước tính)</span></div></div>';
+  if(tg.thuong)h+='<div class="lbl" style="margin-top:8px">Trong đó lương ca '+vnd(tg.luong)+' · thưởng doanh thu ca '+vnd(tg.thuong)+'</div>';
+  h+='<div class="lbl" style="margin-top:8px">Tính theo <b>chốt ca thực tế</b> (người bàn giao két), cập nhật '+esc(d.luc)+'. Chưa gồm điều chỉnh công, phụ cấp, khấu trừ. Thấy sai ca nào → báo quản lý trước ngày chốt lương.</div></div>';
+  if(!m.ca.length)h+='<div class="card" style="margin-top:12px">Chưa có ca nào đã chốt trong '+esc(m.nhan.toLowerCase())+'.</div>';
+  else{h+='<table class="luoi ct"><tr><th>Ngày</th><th>CN</th><th>Ca</th><th>Giờ</th><th>Lương</th></tr>';
+    m.ca.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.ca<b.ca?-1:1}).forEach(function(c){var t=new Date(c.d+'T00:00:00'),cuoi=t.getDay()===0||t.getDay()===6;
+      h+='<tr><td class="'+(cuoi?'cuoi':'')+'">'+TH[t.getDay()]+' '+dmy(t)+'</td><td>'+esc(c.cn)+'</td><td>'+esc(c.ca.replace('Ca ',''))+(/Lễ|Nghỉ bù/.test(c.loai)?' <span class="lele">'+esc(c.loai)+'</span>':'')+'</td><td>'+c.gio+'</td><td>'+vnd(c.luong+c.thuong)+(c.thuong?'<span class="lele" style="color:#1e7e34">+thưởng</span>':'')+'</td></tr>'});
+    h+='</table>'}
+  $('app').innerHTML=h;window.scrollTo(0,0)}
 function dong(){var s=document.querySelector('.sheet');if(s)s.remove()}
 function sheet(h){dong();var d=document.createElement('div');d.className='sheet';d.onclick=function(e){if(e.target===d)dong()};d.innerHTML='<div>'+h+'</div>';document.body.appendChild(d)}
 function caOf(cn,r){var c=null;DATA.cns[cn].ngay.forEach(function(n){n.ca.forEach(function(x){if(x.r===r)c=x})});return c}
