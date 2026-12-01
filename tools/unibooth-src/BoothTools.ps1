@@ -209,8 +209,12 @@ function Get-CleanupTargets {
     if ($docs -and (Test-Path -LiteralPath $docs -PathType Container)) {
         $list += Get-ChildItem -LiteralPath $docs -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
     }
-    # Rao chan: chi nhan thu muc nam BEN TRONG Unibooth hoac Documents\PhotoboothApp
-    $roots = @((Get-Item -LiteralPath $UniDir -ErrorAction SilentlyContinue).FullName, $docs) | Where-Object { $_ }
+    # Anh ket qua cua droplet Photoshop (color1..4.exe luu vao day, Unibooth khong tu xoa) - them 01/12/2026
+    $dropDir = Join-Path $AppDir 'Droplet'
+    $dropCap = Join-Path $dropDir 'capture'
+    if (Test-Path -LiteralPath $dropCap -PathType Container) { $list += (Get-Item -LiteralPath $dropCap).FullName }
+    # Rao chan: chi nhan thu muc nam BEN TRONG Unibooth, Documents\PhotoboothApp hoac <app>\Droplet
+    $roots = @((Get-Item -LiteralPath $UniDir -ErrorAction SilentlyContinue).FullName, $docs, (Get-Item -LiteralPath $dropDir -ErrorAction SilentlyContinue).FullName) | Where-Object { $_ }
     return $list | Where-Object {
         $t = $_.TrimEnd('\','/')
         $ok = $false

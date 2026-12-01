@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "files": [
     {
       "name": "BoothTools.ps1",
-      "sha256": "3F8B2E7810D791AE05D3B56A51A39D481CF0B9B3C7760F31D367087B323F04D7"
+      "sha256": "403AB03CE3B8B2A19ACE3ADCFB11F59516C01680693692AD2D5413861F30F04A"
     },
     {
       "name": "Update.ps1",
@@ -11,7 +11,7 @@
     },
     {
       "name": "HUONG_DAN.txt",
-      "sha256": "C1A70ACA0DD91CB28153B55DADCECE0C99EFB77A163E51AC920D3D4F00817516"
+      "sha256": "7083A12427206756198F1E66FB63F7035270A306801B08A00782E7F59377AA0F"
     },
     {
       "name": "KIEM-TRA.bat",

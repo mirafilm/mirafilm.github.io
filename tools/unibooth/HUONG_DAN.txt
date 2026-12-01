@@ -29,6 +29,7 @@ CÁC NÚT (nhân viên dùng)
      Xoá ảnh/video cũ hơn 30 ngày (chỉnh được) trong: FramesVideo, Originals, Originalskhongchon,
      Printlai, Prints, Printweb, Video và 3 thư mục trong Documents\Photobooth app. Ảnh 30 ngày gần nhất được giữ lại.
      Báo trước số file và dung lượng sẽ xoá, phải bấm Yes mới xoá.
+     Từ 01/12/2026 dọn thêm ảnh kết quả của droplet Photoshop (thư mục Droplet\capture).
 
   4  TẮT MÁY CUỐI NGÀY
      Tắt app + Photoshop -> xoá %temp% -> tự dọn ảnh/video cũ hơn 30 ngày -> tắt máy.
