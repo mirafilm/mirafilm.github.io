@@ -234,9 +234,10 @@ async def main():
 
         print('Trang tải ảnh khách')
         pg = await trang(b, '/a/#abcdefgh2345')
-        await pg.wait_for_timeout(6500)
-        kt(await pg.locator('.to.chay').count() == 1, 'tải ảnh: bản ghép trượt ra khỏi khe in')
-        kt(await pg.locator('#sau.hien').count() == 1 and 'LƯU' in await pg.inner_text('#luuGhep'), 'tải ảnh: in xong hiện nút LƯU')
+        await pg.wait_for_timeout(2500)
+        kt(await pg.locator('#stage.playing').count() == 1 and await pg.evaluate("document.getElementById('photo').naturalWidth") > 0, 'tải ảnh: rèm + ảnh in thật đang chạy hiệu ứng')
+        await pg.wait_for_timeout(6000)
+        kt(await pg.locator('#stage.done').count() == 1 and 'LƯU' in await pg.inner_text('#luuGhep'), 'tải ảnh: hiệu ứng xong hiện nút LƯU ẢNH')
         kt(await pg.locator('.anh').count() == 2 and await pg.locator('video').count() == 2, 'tải ảnh: 2 ảnh gốc + 2 video')
         await pg.click('[data-tim="anh2.jpg"]'); kt('1 ẢNH' in await pg.inner_text('#luuNhieu'), 'tải ảnh: thả tim → nút lưu đếm ảnh')
         kt(not pg._loi, 'tải ảnh không lỗi JS %s' % pg._loi); await chup(pg, 'anh'); await pg.close()
