@@ -1,7 +1,7 @@
 ﻿# =====================================================================
 #  MIRAFILM - CONG CU MAY CHUP UNIBOOTH (CN3)
 #  Chay:  powershell -ExecutionPolicy Bypass -File BoothTools.ps1 [-Action <ten>]
-#  Action: Panel (mac dinh) | InLai | SuaFilter | SuaFilterRestart | DonBoNho | TatMay | KhoiDong
+#  Action: Panel (mac dinh) | InLai | SuaFilter | SuaFilterRestart | DonBoNho | TatMay | KhoiDong | DongBoKhung
 # =====================================================================
 param([string]$Action = 'Panel', [switch]$NoGui, [switch]$DryRun, [switch]$Silent)
 
@@ -293,6 +293,8 @@ function Invoke-SuaFilter([switch]$Restart) {
         shutdown.exe /r /t 5 /c "Mirafilm: khoi dong lai de sua loi filter"
         return
     }
+    Step 'Đang đồng bộ khung ảnh...'
+    try { Sync-KhungChung | Out-Null } catch { Write-Log "KHUNG CHUNG LOI: $($_.Exception.Message)" }   # mat mang thi bo qua, van mo app
     Step 'Đang mở Photoshop...'
     Start-PhotoshopAndWait | Out-Null
     Step 'Đang mở app chụp...'
@@ -304,6 +306,76 @@ function Invoke-SuaFilter([switch]$Restart) {
     Say "XONG.`n`nHãy CHỤP THỬ 1 lượt để kiểm tra filter.`nNếu vẫn mất filter: bấm nút 'Vẫn lỗi? Sửa + khởi động lại máy'."
 }
 
+
+# =====================================================================
+#  KHUNG ANH DUNG CHUNG (02/12/2026): thu muc Drive "Mirafilm – Khung booth" -> Unibooth\Frames
+#  Tren Drive: "Tất cả máy\..." = moi may; "<TEN MAY>\..." (vd DESKTOP-2DMKH39) = chi may do.
+#  Ben trong giu nguyen cau truc Frames cua Unibooth (Smallsize\Khungdoc\<ten khung>\template.xml + PNG).
+#  Chi THEM / CAP NHAT file. File da tung dong bo ma bi bo khoi Drive -> chuyen sang Unibooth\Frames-cu (khong xoa).
+#  Khung tu lam tay tren may (khong co tren Drive) giu nguyen.
+# =====================================================================
+$MayChuUrl = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec?api=1'
+function Get-FramesDir {
+    foreach ($d in @((Join-Path $UniDir 'Frames'), (Join-Path $AppDir 'Unibooth\Frames'))) { if ($d -and (Test-Path -LiteralPath $d)) { return $d } }
+    return $null
+}
+function Sync-KhungChung {
+    $fr = Get-FramesDir
+    if (-not $fr) { Write-Log 'KHUNG CHUNG: khong thay thu muc Unibooth\Frames - bo qua'; return 'Không thấy thư mục Frames' }
+    try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+    $body = '{"fn":"btKhung","args":[]}'
+    $r = Invoke-RestMethod -Uri $MayChuUrl -Method Post -Body ([Text.Encoding]::UTF8.GetBytes($body)) -ContentType 'text/plain; charset=utf-8' -TimeoutSec 60
+    if (-not $r.ok) { throw "May chu: $($r.err)" }
+    $may = $env:COMPUTERNAME
+    $ds = @()
+    foreach ($f in @($r.d.file)) {
+        $p = [string]$f.p; $i = $p.IndexOf('/'); if ($i -lt 1) { continue }
+        $nhom = $p.Substring(0, $i); $rel = $p.Substring($i + 1)
+        if ($nhom -ne 'Tất cả máy' -and $nhom -ine $may) { continue }
+        if ($rel -match '\.\.' -or $rel -match '^[\\/]') { continue }
+        $ds += [pscustomobject]@{ rel = $rel; id = [string]$f.id; n = [long]$f.n; t = [long]$f.t }
+    }
+    $stf = Join-Path $LogDir 'khung-chung.json'
+    $cu = @{}; if (Test-Path $stf) { (Get-Content $stf -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $cu[$_.Name] = [string]$_.Value } }
+    $moi = @{}; $tai = 0; $loi = 0; $bo = 0
+    foreach ($x in $ds) {
+        $dst = Join-Path $fr ($x.rel -replace '/', '\')
+        $dau = "$($x.id)|$($x.n)|$($x.t)"
+        if ($cu.ContainsKey($x.rel) -and $cu[$x.rel] -eq $dau -and (Test-Path -LiteralPath $dst) -and ((Get-Item -LiteralPath $dst).Length -eq $x.n)) { $moi[$x.rel] = $dau; continue }
+        try {
+            New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
+            $tam = "$dst.tam"
+            Invoke-WebRequest -Uri ("https://drive.usercontent.google.com/download?export=download&confirm=t&id=" + $x.id) -OutFile $tam -UseBasicParsing -TimeoutSec 300
+            if ((Get-Item -LiteralPath $tam).Length -ne $x.n) { Remove-Item -LiteralPath $tam -Force; throw "sai kich thuoc" }
+            Move-Item -LiteralPath $tam -Destination $dst -Force
+            $moi[$x.rel] = $dau; $tai++
+        } catch { $loi++; Write-Log "KHUNG CHUNG: loi tai $($x.rel): $($_.Exception.Message)" }
+    }
+    # bo khoi Drive -> chuyen sang Frames-cu (chi file do bo nay da tung tai)
+    $cuDir = Join-Path (Split-Path $fr -Parent) 'Frames-cu'
+    foreach ($k in @($cu.Keys)) {
+        if ($moi.ContainsKey($k) -or ($ds | Where-Object { $_.rel -eq $k })) { continue }
+        $src = Join-Path $fr ($k -replace '/', '\')
+        if (Test-Path -LiteralPath $src) {
+            $d2 = Join-Path $cuDir ($k -replace '/', '\'); New-Item -ItemType Directory -Force -Path (Split-Path $d2 -Parent) | Out-Null
+            Move-Item -LiteralPath $src -Destination $d2 -Force; $bo++
+        }
+    }
+    Get-ChildItem -LiteralPath $fr -Directory -Recurse -ErrorAction SilentlyContinue | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object {
+        if (-not (Get-ChildItem -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue } }
+    ($moi | ConvertTo-Json -Depth 2) | Set-Content -Path $stf -Encoding UTF8
+    $msg = "KHUNG CHUNG: $(@($ds).Count) file cho may nay, tai $tai, chuyen $bo sang Frames-cu, loi $loi"
+    Write-Log $msg
+    return $msg
+}
+function Invoke-DongBoKhung {
+    Show-Progress 'Đang đồng bộ khung ảnh...'
+    Step 'Đang tải khung mới từ Drive...'
+    $m = ''; try { $m = Sync-KhungChung } catch { $m = "Lỗi: $($_.Exception.Message)"; Write-Log "KHUNG CHUNG LOI: $($_.Exception.Message)" }
+    Close-Progress
+    if (-not $Silent) { Say "$m`n`nMở lại app chụp để thấy khung mới." }
+}
+
 function Invoke-KhoiDong {
     # Chay tu dong khi bat may: dam bao Photoshop mo XONG roi moi mo app
     Write-Log '=== KHOI DONG MAY'
@@ -313,6 +385,8 @@ function Invoke-KhoiDong {
     Step 'Đang chuẩn bị...'
     Stop-Procs (@($AppName, 'Photoshop') + @($Cfg.DropletProcesses))   # neu app tu bat truoc Photoshop thi tat di
     Clear-Temp | Out-Null
+    Step 'Đang đồng bộ khung ảnh...'
+    try { Sync-KhungChung | Out-Null } catch { Write-Log "KHUNG CHUNG LOI: $($_.Exception.Message)" }   # mat mang thi bo qua, van mo app
     Step 'Đang mở Photoshop...'
     Start-PhotoshopAndWait | Out-Null
     Step 'Đang mở app chụp...'
@@ -710,6 +784,7 @@ try {
         'TatMay'           { Invoke-TatMay }
         'KhoiDong'         { Invoke-KhoiDong }
         'KiemTra'          { Invoke-KiemTra }
+        'DongBoKhung'      { Invoke-DongBoKhung }
         default            { Show-Panel }
     }
 } catch {

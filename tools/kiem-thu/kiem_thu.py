@@ -52,6 +52,8 @@ def gia_lap(fn, a):
         cas = [{'d': '2026-11-0%d' % i, 'cn': 'CN3', 'ca': 'Ca 3', 'loai': 'T2-T5', 'gio': 5, 'luong': 125000, 'thuong': 0} for i in range(1, 4)]
         return {'ten': a[0], 'luc': '13:30 01/12', 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [], 'tong': {'ca': 0, 'gio': 0, 'luong': 0, 'thuong': 0}},
                 {'ym': '2026-11', 'nhan': 'Tháng 11/2026', 'ca': cas, 'tong': {'ca': 3, 'gio': 15, 'luong': 375000, 'thuong': 0}}]}
+    if fn == 'btKhung':
+        return {'thuMuc': 'https://drive.google.com/drive/folders/x', 'file': [{'p': 'Tất cả máy/Smallsize/Khungdoc/2x6_A/template.xml', 'id': 'a', 'n': 3, 't': 1}]}
     if fn == 'btQL':
         lenh = a[1]
         if a[0] != '123456':

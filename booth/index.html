@@ -203,8 +203,20 @@ function veGia() {
     $('gia').innerHTML = '<h2>Giá &amp; khung</h2><div class="the"><h3>Giá chụp (lấy từ cấu hình chung – máy tự cập nhật 6 tiếng/lần)</h3><table><tr><th>Loại phòng</th><th>Phòng</th><th class="r">2 ảnh nhỏ</th><th class="r">2 ảnh lớn</th></tr>' +
       ['pb', 'oh'].filter(function (k) { return g[k] }).map(function (k) { return '<tr><td>' + ten[k] + '</td><td>' + esc((ph[k] || []).join(', ')) + '</td><td class="r">' + tien(g[k].nho) + '</td><td class="r">' + tien(g[k].lon) + '</td></tr>' }).join('') +
       '</table><p class="nho">In thêm: ' + tien(t.nho_2_tam) + ' / 2 ảnh nhỏ · ' + tien(t.lon_1_tam) + ' / 1 ảnh lớn. Muốn đổi giá: nhắn Claude sửa <code>cau-hinh/mirafilm.json</code> (một chỗ cho web đặt lịch + máy booth).</p></div>' +
-      '<div class="the"><h3>Khung ảnh</h3><p class="nho">Đồng bộ khung cho mọi máy (kể cả Unibooth): đang làm – bước 2.</p></div>';
+      '<div class="the"><h3>Khung ảnh dùng chung</h3><div id="khungDs" class="nho">Đang tải…</div></div>';
+    taiKhung();
   }, function (e) { $('gia').innerHTML = ''; bao('Không tải được cấu hình: ' + e.message) });
+}
+function taiKhung() {
+  fetch(EXEC + '?api=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btKhung', args: [] }), redirect: 'follow' })
+    .then(function (r) { return r.json() }).then(function (j) {
+      if (!j.ok) throw new Error(j.err || 'Lỗi');
+      var nhom = {}; (j.d.file || []).forEach(function (f) { var p = f.p.split('/'); if (p.length < 3) return; var k = p[0], kh = p.slice(1, -1).join('/'); (nhom[k] = nhom[k] || {})[kh] = 1; });
+      $('khungDs').innerHTML = '<p>Thư mục Drive: <a href="' + esc(j.d.thuMuc) + '" target="_blank" rel="noopener">Mirafilm – Khung booth</a></p>' +
+        '<p>Cách dùng: làm khung bằng TemplateCreator → kéo cả thư mục khung (có template.xml + PNG) vào <b>Tất cả máy/Smallsize/…</b> hoặc <b>Tất cả máy/Bigsize/…</b> (giữ đúng cấu trúc thư mục Frames của Unibooth). Khung chỉ cho 1 máy: đặt trong thư mục mang tên máy (vd <b>DESKTOP-2DMKH39</b>). Thư mục bắt đầu bằng <b>_</b> (vd _nháp) bị bỏ qua.</p>' +
+        '<p>App MirafilmBooth tự tải 30 phút/lần; máy Unibooth CN3 tự tải lúc bật máy (bộ công cụ 1.0.2). Xoá khung khỏi Drive → app xoá theo, Unibooth chuyển sang thư mục Frames-cu.</p>' +
+        (Object.keys(nhom).length ? '<table><tr><th>Nhóm</th><th class="r">Số khung</th></tr>' + Object.keys(nhom).map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="r">' + Object.keys(nhom[k]).length + '</td></tr>' }).join('') + '</table>' : '<p>Chưa có khung nào trên Drive.</p>');
+    }).catch(function (e) { $('khungDs').textContent = 'Không đọc được danh sách khung: ' + e.message; });
 }
 if (PIN) goi('vao').then(moVo, function () { ra() });
 </script>

@@ -1,4 +1,4 @@
-MIRAFILM - CÔNG CỤ MÁY CHỤP UNIBOOTH (CN3)
+﻿MIRAFILM - CÔNG CỤ MÁY CHỤP UNIBOOTH (CN3)
 ==========================================
 
 CÀI ĐẶT (quản lý làm, 1 lần cho mỗi máy, ~2 phút)
@@ -49,3 +49,12 @@ TỰ CẬP NHẬT (từ 30/11/2026)
   Không đụng config.json (tên máy in, số ngày giữ ảnh... của từng máy giữ nguyên).
   Nhật ký: C:\MirafilmTools\logs\cap-nhat.log
   Máy mới: chép bộ công cụ + config.json từ máy khác rồi bấm đúp BAT_TU_CAP_NHAT.bat 1 lần.
+
+
+KHUNG ẢNH DÙNG CHUNG (từ bản 1.0.2, 02/12/2026)
+  - Lúc bật máy, công cụ tự tải khung từ thư mục Drive "Mirafilm – Khung booth" vào Unibooth\Frames
+    (nhóm "Tất cả máy" + nhóm mang tên máy này). Xem link thư mục ở mirafilm.vn/booth/ -> Giá & khung.
+  - Chỉ THÊM / CẬP NHẬT khung. Khung đã bỏ khỏi Drive được chuyển sang Unibooth\Frames-cu (không xoá).
+    Khung tự làm trên máy (không có trên Drive) giữ nguyên.
+  - Muốn tải ngay không cần khởi động lại: chạy BoothTools.ps1 -Action DongBoKhung, rồi mở lại app chụp.
+  - Nhật ký: logs\hoat-dong.log (dòng "KHUNG CHUNG").
