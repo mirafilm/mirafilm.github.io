@@ -109,7 +109,9 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   function capDay() { $('day').classList.toggle('hien', daXong && !nutTrenThay); }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { nutTrenThay = e[0].isIntersecting; capDay(); }).observe(document.getElementById('luuGhep'));
   try { TIM = JSON.parse(localStorage.getItem('mf_tim_' + ID) || '{}'); } catch (e) { }
-  var f = function (t) { return API + '/f/' + ID + '/' + t; };
+  // mirafilm.vn/a/ (khong ma) hoac #demo: ban xem thu hieu ung voi anh khung mau cong khai cua trang chu
+  var DEMO = ID === '' || ID === 'demo';
+  var f = function (t) { return DEMO ? '/khung/pb/2x6-01.jpg' : API + '/f/' + ID + '/' + t; };
   var iconT = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + (d ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>'; };
   var iconLuu = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
   function bao(s, ms) { var b = $('bao'); b.textContent = s; b.style.display = 'block'; clearTimeout(bao.t); if (ms !== 0) bao.t = setTimeout(function () { b.style.display = 'none'; }, ms || 2200); }
@@ -138,7 +140,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
     [].forEach.call(document.querySelectorAll('#lang button'), function (b) { b.classList.toggle('on', b.getAttribute('data-l') === L); });
     [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = T[L][e.getAttribute('data-t')]; });
     $('luuXem').innerHTML = iconLuu + T[L].luu; $('photo').alt = T[L].tit; $('dongXem').setAttribute('aria-label', T[L].dong);
-    if (A) { $('han').textContent = T[L].han(ngay(A.het)); demTim(); }
+    if (A) { $('han').textContent = A.het ? T[L].han(ngay(A.het)) : ''; demTim(); }
   }
   $('lang').addEventListener('click', function (e) { var l = e.target.getAttribute('data-l'); if (!l) return; L = l; try { localStorage.setItem('mf_lang', l); } catch (x) { } chu(); });
   function ngay(s) { var p = String(s).split('-'); return p.length === 3 ? p[2] + '.' + p[1] : s; }
@@ -194,6 +196,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
 
   var soLan = 0;
   async function tai() {
+    if (DEMO) { A = { luc: '', phong: L === 'vi' ? 'Bản xem thử' : 'Preview', het: '', file: [{ t: 'ghep.jpg', kb: 0 }] }; ve(); $('han').textContent = ''; return; }
     if (!/^[a-z0-9]{12}$/.test(ID)) { $('cho').textContent = T[L].khong; ve0(DAI); return; }
     try {
       var r = await fetch(API + '/album/' + ID, { cache: 'no-store' }), j = await r.json();
