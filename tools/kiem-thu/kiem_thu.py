@@ -109,6 +109,11 @@ async def trang(b, duong, kich=(390, 844), lang='vi'):
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
             except ValueError as x:
                 body = {'ok': False, 'err': str(x)}
+        elif '/album/' in req.url:   # trang tai anh /anh/: album gia lap
+            body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4')]}}
+        elif '/f/' in req.url:
+            anh = sorted(f for f in os.listdir(os.path.join(GOC, 'anh')) if f.endswith('.jpg'))[0]
+            return await route.fulfill(status=200, content_type='image/jpeg', body=open(os.path.join(GOC, 'anh', anh), 'rb').read(), headers={'Access-Control-Allow-Origin': '*'})
         else:
             body = {'loi': 'gia lap'}
         await route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': '*'})
@@ -226,6 +231,15 @@ async def main():
         await pg.click('nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=482913').count() > 0, 'quản trị booth: danh sách mã')
         kt(not pg._loi, 'quản trị booth không lỗi JS %s' % pg._loi); await chup(pg, 'booth'); await pg.close()
+
+        print('Trang tải ảnh khách')
+        pg = await trang(b, '/a/#abcdefgh2345')
+        await pg.wait_for_timeout(6500)
+        kt(await pg.locator('.to.chay').count() == 1, 'tải ảnh: bản ghép trượt ra khỏi khe in')
+        kt(await pg.locator('#sau.hien').count() == 1 and 'LƯU' in await pg.inner_text('#luuGhep'), 'tải ảnh: in xong hiện nút LƯU')
+        kt(await pg.locator('.anh').count() == 2 and await pg.locator('video').count() == 2, 'tải ảnh: 2 ảnh gốc + 2 video')
+        await pg.click('[data-tim="anh2.jpg"]'); kt('1 ẢNH' in await pg.inner_text('#luuNhieu'), 'tải ảnh: thả tim → nút lưu đếm ảnh')
+        kt(not pg._loi, 'tải ảnh không lỗi JS %s' % pg._loi); await chup(pg, 'anh'); await pg.close()
 
         await b.close()
     srv.shutdown()
