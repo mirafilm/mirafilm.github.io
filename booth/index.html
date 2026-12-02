@@ -79,7 +79,9 @@ button.n:disabled{opacity:.5;cursor:default}
 </div>
 <div id="inMa"></div>
 <script>
-var EXEC = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec';
+var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
+// máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare, 02/12); trống = Apps Script
+function mayChu() { return MC || (MC = fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json() }).then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' }, function () { return EXEC_GS + '?api=1' })); }
 var PIN = '';
 try { PIN = sessionStorage.getItem('mfbooth_pin') || ''; } catch (e) { }
 function $(i) { return document.getElementById(i) }
@@ -87,7 +89,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function 
 function tien(n) { return (Number(n) || 0).toLocaleString('vi-VN') + 'đ' }
 function ngay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) }
 function goi(lenh, a) {
-  return fetch(EXEC + '?api=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btQL', args: [PIN, lenh, a || {}] }), redirect: 'follow' })
+  return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btQL', args: [PIN, lenh, a || {}] }), redirect: 'follow' }) })
     .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) { if (/Sai mã quản lý|quá nhiều lần/.test(j.err)) { ra(); } throw new Error(j.err || 'Lỗi'); } return j.d; });
 }
 function bao(t) { $('bao').textContent = t || ''; }
@@ -208,7 +210,7 @@ function veGia() {
   }, function (e) { $('gia').innerHTML = ''; bao('Không tải được cấu hình: ' + e.message) });
 }
 function taiKhung() {
-  fetch(EXEC + '?api=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btKhung', args: [] }), redirect: 'follow' })
+  mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btKhung', args: [] }), redirect: 'follow' }) })
     .then(function (r) { return r.json() }).then(function (j) {
       if (!j.ok) throw new Error(j.err || 'Lỗi');
       var nhom = {}; (j.d.file || []).forEach(function (f) { var p = f.p.split('/'); if (p.length < 3) return; var k = p[0], kh = p.slice(1, -1).join('/'); (nhom[k] = nhom[k] || {})[kh] = 1; });
