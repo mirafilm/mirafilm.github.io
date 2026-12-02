@@ -52,6 +52,22 @@ def gia_lap(fn, a):
         cas = [{'d': '2026-11-0%d' % i, 'cn': 'CN3', 'ca': 'Ca 3', 'loai': 'T2-T5', 'gio': 5, 'luong': 125000, 'thuong': 0} for i in range(1, 4)]
         return {'ten': a[0], 'luc': '13:30 01/12', 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [], 'tong': {'ca': 0, 'gio': 0, 'luong': 0, 'thuong': 0}},
                 {'ym': '2026-11', 'nhan': 'Tháng 11/2026', 'ca': cas, 'tong': {'ca': 3, 'gio': 15, 'luong': 375000, 'thuong': 0}}]}
+    if fn == 'btQL':
+        lenh = a[1]
+        if a[0] != '123456':
+            raise ValueError('Sai mã quản lý')
+        if lenh == 'vao':
+            return {'ok': True}
+        if lenh == 'phien':
+            return [{'luc': '2026-12-02 14:01:00', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': 'Basic 4', 'kieu': 'Canon R100',
+                     'tam': 120000, 'giam': 50000, 'ma': '482913', 'tm': 70000, 'ck': 0, 'tt': 'TM', 'ghi': ''}]
+        if lenh == 'ma':
+            return [{'ma': '482913', 'gia': 50000, 'tao': '2026-12-02 14:00:00', 'het': '2027-12-02', 'ghi': 'thử', 'tt': 'Chưa dùng', 'dung': '', 'may': ''}]
+        if lenh == 'taoMa':
+            return {'ma': ['111111', '222222'], 'gia': a[2]['gia'], 'het': a[2]['het']}
+        if lenh == 'may':
+            return [{'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'tt': 'Chờ duyệt', 'pb': '0.6', 'cuoi': '2026-12-02 14:00:00', 'dk': '2026-12-02 14:00:00', 'ghi': ''}]
+        return {'ok': True}
     return None
 
 
@@ -85,7 +101,10 @@ async def trang(b, duong, kich=(390, 844), lang='vi'):
         req = route.request
         if req.method == 'POST' and 'api=1' in req.url:
             d = json.loads(req.post_data or '{}')
-            body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
+            try:
+                body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
+            except ValueError as x:
+                body = {'ok': False, 'err': str(x)}
         else:
             body = {'loi': 'gia lap'}
         await route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': '*'})
@@ -191,6 +210,17 @@ async def main():
         kt(await pg.locator('.luoi.ct tr').count() == 4, 'Ca của tôi hiện 3 ca tháng trước')
         kt('375.000' in await pg.inner_text('#app'), 'Ca của tôi hiện lương ước tính')
         kt(not pg._loi, 'Ca của tôi không lỗi JS %s' % pg._loi); await chup(pg, 'ca-cua-toi'); await pg.close()
+
+        print('Quản trị booth')
+        pg = await trang(b, '/booth/', kich=(1280, 800))
+        await pg.fill('#pin', '123456'); await pg.click('text=Vào'); await pg.wait_for_timeout(600)
+        kt('120.000' in await pg.inner_text('#tq') or '70.000' in await pg.inner_text('#tq'), 'quản trị booth: tổng quan hiện doanh thu')
+        for t in ('Phiên chụp', 'Mã ưu đãi', 'Máy booth', 'Giá & khung'):
+            await pg.click('nav >> text=' + t); await pg.wait_for_timeout(500)
+        kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
+        await pg.click('nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
+        kt(await pg.locator('text=482913').count() > 0, 'quản trị booth: danh sách mã')
+        kt(not pg._loi, 'quản trị booth không lỗi JS %s' % pg._loi); await chup(pg, 'booth'); await pg.close()
 
         await b.close()
     srv.shutdown()

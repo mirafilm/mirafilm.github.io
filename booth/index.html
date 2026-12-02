@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản trị booth – Mirafilm</title>
+<link rel="icon" href="../apple-touch-icon.png">
+<style>
+/* Trang quản trị app photobooth riêng (MirafilmBooth): mã ưu đãi chung, phiên chụp, máy booth. Gọi máy chủ "Boc so cho" (btQL, PIN quản lý). */
+:root{--nen:#0F1419;--the:#1A2029;--vien:#2a3340;--chu:#E6E9EE;--phu:#C5CCD6;--vang:#e2c08d;--xanh:#5fb3f0;--do:#ff8a80;--la:#8fd694}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+a{color:var(--xanh)}
+.vo{display:flex;min-height:100vh}
+nav{width:210px;background:#0b0f13;border-right:1px solid var(--vien);padding:18px 10px;flex-shrink:0}
+nav h1{font:600 17px/1.2 Georgia,serif;letter-spacing:.06em;color:var(--vang);margin:0 8px 22px}
+nav h1 small{display:block;font:12px system-ui;color:var(--phu);letter-spacing:0;margin-top:4px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--phu);padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer;margin-bottom:2px}
+nav button.on{background:var(--the);color:var(--chu);box-shadow:inset 3px 0 0 var(--vang)}
+nav .ra{margin-top:24px;font-size:13px}
+main{flex:1;padding:22px 26px;min-width:0}
+h2{font-size:20px;margin:0 0 16px;font-weight:600}
+h3{font-size:15px;margin:0 0 10px;color:var(--phu);font-weight:600}
+.the{background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.so{font-size:26px;font-weight:600;margin-top:4px}
+.nho{font-size:13px;color:var(--phu)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--vien);white-space:nowrap}
+th{color:var(--phu);font-weight:600;font-size:13px;position:sticky;top:0;background:var(--the)}
+td.r,th.r{text-align:right}
+.cuon{overflow:auto;max-height:62vh}
+input,select,button.n{font:inherit;color:var(--chu);background:#11161c;border:1px solid var(--vien);border-radius:8px;padding:8px 10px}
+button.n{cursor:pointer;background:#24303d}
+button.n.chinh{background:var(--vang);color:#1a1205;border-color:var(--vang);font-weight:600}
+button.n.do{background:#3a1f22;border-color:#6b2c31;color:#ffb3ab}
+button.n:disabled{opacity:.5;cursor:default}
+.hang{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.hang label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--phu)}
+.nhan{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#24303d}
+.nhan.la{background:#1f3a24;color:var(--la)}.nhan.do{background:#3a1f22;color:var(--do)}.nhan.vang{background:#3a321f;color:var(--vang)}
+.bao{min-height:20px;font-size:14px;color:var(--do);margin:6px 0}
+.cot{height:120px;display:flex;align-items:flex-end;gap:4px}
+.cot div{flex:1;background:var(--vang);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.cot div span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--phu)}
+#dangNhap{max-width:340px;margin:12vh auto;text-align:center}
+#dangNhap input{width:100%;font-size:24px;letter-spacing:.4em;text-align:center;margin:14px 0}
+/* in phiếu mã */
+#inMa{display:none}
+@media print{body *{visibility:hidden}#inMa,#inMa *{visibility:visible}#inMa{display:grid;position:absolute;left:0;top:0;width:100%;grid-template-columns:repeat(3,1fr);gap:6mm;padding:6mm;color:#000}
+  .phieu{border:1px dashed #555;padding:5mm;text-align:center;font-family:Georgia,serif;break-inside:avoid}.phieu b{display:block;font-size:26pt;letter-spacing:.15em;margin:2mm 0}}
+@media (max-width:760px){.vo{flex-direction:column}nav{width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:10px}nav h1{width:100%;margin-bottom:8px}nav button{width:auto}main{padding:14px}}
+</style>
+</head><body>
+<div id="dangNhap">
+  <h2 style="font-family:Georgia,serif;letter-spacing:.08em;color:var(--vang)">MIRAFILM BOOTH</h2>
+  <div class="nho">Trang quản trị app photobooth – nhập mã PIN quản lý</div>
+  <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+  <button class="n chinh" style="width:100%" onclick="vao()">Vào</button>
+  <div class="bao" id="baoDN"></div>
+</div>
+<div class="vo" id="vo" style="display:none">
+  <nav>
+    <h1>MIRAFILM BOOTH<small>Quản trị app photobooth</small></h1>
+    <button data-tab="tq" class="on">Tổng quan</button>
+    <button data-tab="ph">Phiên chụp</button>
+    <button data-tab="ma">Mã ưu đãi</button>
+    <button data-tab="may">Máy booth</button>
+    <button data-tab="gia">Giá &amp; khung</button>
+    <button class="ra" onclick="ra()">Đăng xuất</button>
+  </nav>
+  <main>
+    <section id="tq"></section>
+    <section id="ph" hidden></section>
+    <section id="ma" hidden></section>
+    <section id="may" hidden></section>
+    <section id="gia" hidden></section>
+    <div class="bao" id="bao"></div>
+  </main>
+</div>
+<div id="inMa"></div>
+<script>
+var EXEC = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec';
+var PIN = '';
+try { PIN = sessionStorage.getItem('mfbooth_pin') || ''; } catch (e) { }
+function $(i) { return document.getElementById(i) }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
+function tien(n) { return (Number(n) || 0).toLocaleString('vi-VN') + 'đ' }
+function ngay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) }
+function goi(lenh, a) {
+  return fetch(EXEC + '?api=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btQL', args: [PIN, lenh, a || {}] }), redirect: 'follow' })
+    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) { if (/Sai mã quản lý|quá nhiều lần/.test(j.err)) { ra(); } throw new Error(j.err || 'Lỗi'); } return j.d; });
+}
+function bao(t) { $('bao').textContent = t || ''; }
+function vao() {
+  PIN = $('pin').value.trim(); $('baoDN').textContent = '';
+  goi('vao').then(function () { try { sessionStorage.setItem('mfbooth_pin', PIN) } catch (e) { } moVo(); }, function (e) { $('baoDN').textContent = e.message; });
+}
+$('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') vao(); });
+function ra() { PIN = ''; try { sessionStorage.removeItem('mfbooth_pin') } catch (e) { } $('vo').style.display = 'none'; $('dangNhap').style.display = ''; }
+function moVo() { $('dangNhap').style.display = 'none'; $('vo').style.display = ''; tab('tq'); }
+[].forEach.call(document.querySelectorAll('nav button[data-tab]'), function (b) { b.onclick = function () { tab(b.getAttribute('data-tab')) } });
+function tab(t) {
+  [].forEach.call(document.querySelectorAll('nav button[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t) });
+  ['tq', 'ph', 'ma', 'may', 'gia'].forEach(function (x) { $(x).hidden = x !== t });
+  bao(''); ({ tq: veTq, ph: vePh, ma: veMa, may: veMay, gia: veGia })[t]();
+}
+function dangTai(id) { $(id).innerHTML = '<p class="nho">Đang tải…</p>'; }
+
+// ---------- tổng quan
+var KY = 'nay';
+function khoang(k) { var d = new Date(), tu = new Date(d); if (k === '7') tu.setDate(d.getDate() - 6); if (k === 'thang') tu.setDate(1); if (k === 'thangtruoc') { tu = new Date(d.getFullYear(), d.getMonth() - 1, 1); d = new Date(d.getFullYear(), d.getMonth(), 0); } return { tu: ngay(tu), den: ngay(d) }; }
+function veTq() {
+  dangTai('tq'); var k = khoang(KY);
+  goi('phien', k).then(function (ds) {
+    var tm = 0, ck = 0, giam = 0, tam = 0, theoMay = {}, theoNgay = {};
+    ds.forEach(function (p) { tm += p.tm; ck += p.ck; giam += p.giam; tam += p.tam; var m = theoMay[p.may] = theoMay[p.may] || { phong: p.phong, n: 0, dt: 0, to: 0 }; m.n++; m.dt += p.tm + p.ck; m.to += p.to; var n = p.luc.slice(0, 10); theoNgay[n] = (theoNgay[n] || 0) + p.tm + p.ck; });
+    var dt = tm + ck, nd = Object.keys(theoNgay).sort(), mx = Math.max.apply(null, nd.map(function (n) { return theoNgay[n] }).concat([1]));
+    var chon = [['nay', 'Hôm nay'], ['7', '7 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']].map(function (x) { return '<button class="n' + (KY === x[0] ? ' chinh' : '') + '" onclick="KY=\'' + x[0] + '\';veTq()">' + x[1] + '</button>' }).join(' ');
+    $('tq').innerHTML = '<h2>Tổng quan</h2><div class="hang">' + chon + '<span class="nho">' + k.tu + ' → ' + k.den + '</span></div>' +
+      '<div class="luoi"><div class="the"><div class="nho">Doanh thu (thực thu)</div><div class="so">' + tien(dt) + '</div><div class="nho">Tiền mặt ' + tien(tm) + ' · CK ' + tien(ck) + '</div></div>' +
+      '<div class="the"><div class="nho">Số phiên</div><div class="so">' + ds.length + '</div><div class="nho">TB ' + tien(ds.length ? Math.round(dt / ds.length) : 0) + '/phiên</div></div>' +
+      '<div class="the"><div class="nho">Giảm giá (mã ưu đãi)</div><div class="so">' + tien(giam) + '</div><div class="nho">Trước giảm ' + tien(tam) + '</div></div></div>' +
+      (nd.length > 1 ? '<div class="the"><h3>Doanh thu theo ngày</h3><div class="cot">' + nd.map(function (n) { return '<div title="' + n + ': ' + tien(theoNgay[n]) + '" style="height:' + Math.round(theoNgay[n] / mx * 100) + '%"><span>' + n.slice(8) + '</span></div>' }).join('') + '</div><div style="height:16px"></div></div>' : '') +
+      '<div class="the"><h3>Theo máy</h3><table><tr><th>Máy</th><th>Phòng</th><th class="r">Phiên</th><th class="r">Tờ in</th><th class="r">Doanh thu</th></tr>' +
+      (Object.keys(theoMay).map(function (m) { var x = theoMay[m]; return '<tr><td>' + esc(m) + '</td><td>' + esc(x.phong) + '</td><td class="r">' + x.n + '</td><td class="r">' + x.to + '</td><td class="r">' + tien(x.dt) + '</td></tr>' }).join('') || '<tr><td colspan="5" class="nho">Chưa có phiên nào trong khoảng này</td></tr>') + '</table></div>';
+  }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
+}
+// ---------- phiên chụp
+function vePh() {
+  dangTai('ph'); var k = khoang(KY === 'nay' ? '7' : KY);
+  goi('phien', k).then(function (ds) {
+    $('ph').innerHTML = '<h2>Phiên chụp</h2><p class="nho">' + k.tu + ' → ' + k.den + ' · ' + ds.length + ' phiên (mới nhất trước)</p><div class="the cuon"><table><tr><th>Lúc</th><th>Máy</th><th>Khổ</th><th class="r">SL</th><th>Khung</th><th class="r">Tạm tính</th><th class="r">Giảm</th><th>Mã</th><th class="r">Tiền mặt</th><th class="r">CK</th><th>Thanh toán</th><th>Ghi chú</th></tr>' +
+      (ds.map(function (p) { return '<tr><td>' + esc(p.luc.slice(5, 16)) + '</td><td>' + esc(p.phong || p.may) + '</td><td>' + (p.kho === 'nho' ? 'Nhỏ' : p.kho === 'lon' ? 'Lớn' : esc(p.kho)) + '</td><td class="r">' + p.sl + '</td><td>' + esc(p.khung) + '</td><td class="r">' + tien(p.tam) + '</td><td class="r">' + (p.giam ? '−' + tien(p.giam) : '') + '</td><td>' + esc(p.ma) + '</td><td class="r">' + (p.tm ? tien(p.tm) : '') + '</td><td class="r">' + (p.ck ? tien(p.ck) : '') + '</td><td>' + esc(p.tt) + '</td><td>' + (p.ghi ? '<span class="nhan do">' + esc(p.ghi) + '</span>' : '') + '</td></tr>' }).join('') || '<tr><td colspan="12" class="nho">Chưa có phiên</td></tr>') + '</table></div>';
+  }, function (e) { $('ph').innerHTML = ''; bao(e.message) });
+}
+// ---------- mã ưu đãi
+var MA_TT = 'Chưa dùng', MA_DS = [];
+function veMa() {
+  var het = new Date(); het.setFullYear(het.getFullYear() + 1);
+  $('ma').innerHTML = '<h2>Mã ưu đãi</h2><div class="the"><h3>Tạo mã mới</h3><div class="hang">' +
+    '<label>Mệnh giá<select id="mGia">' + [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120].map(function (x) { return '<option value="' + x * 1000 + '"' + (x === 50 ? ' selected' : '') + '>' + x + '.000đ</option>' }).join('') + '</select></label>' +
+    '<label>Số lượng<input id="mSl" type="number" min="1" max="200" value="10" style="width:90px"></label>' +
+    '<label>Hết hạn<input id="mHet" type="date" value="' + ngay(het) + '"></label>' +
+    '<label>Ghi chú<input id="mGhi" placeholder="vd. Bù khách in lỗi" style="width:220px"></label>' +
+    '<button class="n chinh" onclick="taoMa()">Tạo mã</button></div>' +
+    '<p class="nho">Mã 6 chữ số, dùng 1 lần, dùng được ở mọi máy chạy app MirafilmBooth. Chỉ tính là đã dùng khi khách trả tiền xong. Mã giảm bằng hoặc hơn giá gói thì khách chụp miễn phí (phần dư không hoàn).</p><div id="mMoi"></div></div>' +
+    '<div class="the"><div class="hang"><label>Trạng thái<select id="mTt" onchange="MA_TT=this.value;taiMa()">' + ['Chưa dùng', 'Đã dùng', 'Đã xoá', 'Tất cả'].map(function (x) { return '<option' + (x === MA_TT ? ' selected' : '') + '>' + x + '</option>' }).join('') + '</select></label>' +
+    '<button class="n" onclick="inDs()">In các mã đang chọn</button><button class="n do" onclick="xoaMa()">Xoá các mã đang chọn</button><span class="nho" id="mDem"></span></div><div class="cuon" id="mBang"></div></div>';
+  taiMa();
+}
+function taiMa() {
+  $('mBang').innerHTML = '<p class="nho">Đang tải…</p>';
+  goi('ma', { tt: MA_TT }).then(function (ds) {
+    MA_DS = ds; $('mDem').textContent = ds.length + ' mã';
+    $('mBang').innerHTML = '<table><tr><th><input type="checkbox" onclick="[].forEach.call(document.querySelectorAll(\'.mChon\'),function(c){c.checked=this.checked}.bind(this))"></th><th>Mã</th><th class="r">Mệnh giá</th><th>Tạo lúc</th><th>Hết hạn</th><th>Ghi chú</th><th>Trạng thái</th><th>Dùng lúc</th><th>Máy</th></tr>' +
+      (ds.map(function (m) { var c = m.tt === 'Chưa dùng' ? 'la' : m.tt === 'Đã dùng' ? 'vang' : 'do'; return '<tr><td><input type="checkbox" class="mChon" value="' + esc(m.ma) + '"></td><td style="font-family:ui-monospace,monospace;font-size:15px;letter-spacing:.08em">' + esc(m.ma) + '</td><td class="r">' + tien(m.gia) + '</td><td>' + esc(m.tao.slice(0, 16)) + '</td><td>' + esc(m.het) + '</td><td>' + esc(m.ghi) + '</td><td><span class="nhan ' + c + '">' + esc(m.tt) + '</span></td><td>' + esc(m.dung.slice(0, 16)) + '</td><td>' + esc(m.may) + '</td></tr>' }).join('') || '<tr><td colspan="9" class="nho">Không có mã</td></tr>') + '</table>';
+  }, function (e) { $('mBang').innerHTML = ''; bao(e.message) });
+}
+function taoMa() {
+  var a = { gia: +$('mGia').value, sl: +$('mSl').value, het: $('mHet').value, ghi: $('mGhi').value };
+  if (!confirm('Tạo ' + a.sl + ' mã ' + tien(a.gia) + (a.het ? ', hết hạn ' + a.het : '') + '?')) return;
+  bao(''); $('mMoi').innerHTML = '<p class="nho">Đang tạo…</p>';
+  goi('taoMa', a).then(function (r) {
+    $('mMoi').innerHTML = '<p>Đã tạo ' + r.ma.length + ' mã ' + tien(r.gia) + ': <b style="font-family:ui-monospace,monospace;letter-spacing:.06em">' + r.ma.join(' · ') + '</b></p><button class="n" onclick="inMa(' + esc(JSON.stringify(r.ma)) + ',' + r.gia + ',\'' + esc(r.het) + '\')">In phiếu</button> <button class="n" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + r.ma.join('\\n') + '\')">Sao chép</button>';
+    taiMa();
+  }, function (e) { $('mMoi').innerHTML = ''; bao(e.message) });
+}
+function chon() { return [].map.call(document.querySelectorAll('.mChon:checked'), function (c) { return c.value }); }
+function xoaMa() {
+  var ds = chon(); if (!ds.length) { bao('Chưa chọn mã nào'); return; }
+  if (!confirm('Xoá ' + ds.length + ' mã? Chỉ xoá được mã chưa dùng; mã đã xoá không dùng lại được.')) return;
+  goi('xoaMa', { ds: ds }).then(function (r) { bao(''); alert('Đã xoá ' + r.xoa + ' mã'); taiMa(); }, function (e) { bao(e.message) });
+}
+function inDs() { var ds = chon(); if (!ds.length) { bao('Chưa chọn mã nào'); return; } var m = {}; MA_DS.forEach(function (x) { m[x.ma] = x }); inPhieu(ds.map(function (x) { return m[x] })); }
+function inMa(ds, gia, het) { inPhieu(ds.map(function (x) { return { ma: x, gia: gia, het: het } })); }
+function inPhieu(ds) {
+  $('inMa').innerHTML = ds.map(function (m) { return '<div class="phieu">MIRAFILM PHOTOBOOTH<br>Mã ưu đãi ' + tien(m.gia) + '<b>' + esc(m.ma) + '</b>Nhập ở màn Thanh toán · dùng 1 lần' + (m.het ? '<br>Hạn dùng: ' + esc(m.het.split('-').reverse().join('/')) : '') + '</div>' }).join('');
+  window.print();
+}
+// ---------- máy booth
+function veMay() {
+  dangTai('may');
+  goi('may').then(function (ds) {
+    var bay = Date.now();
+    $('may').innerHTML = '<h2>Máy booth</h2><p class="nho">Máy chạy MirafilmBooth tự đăng ký khi mở app. Máy mới phải được <b>Duyệt</b> thì mới kiểm mã ưu đãi và gửi phiên được. "Đặt lại" dùng khi cài lại máy (máy sẽ đăng ký lại, cần duyệt lại).</p><div class="the cuon"><table><tr><th>Mã máy</th><th>Phòng</th><th>CN</th><th>Trạng thái</th><th>Phiên bản</th><th>Liên lạc cuối</th><th></th></tr>' +
+      (ds.filter(function (m) { return m.may && m.may.indexOf('(đã đặt lại)') !== 0 }).map(function (m) {
+        var cu = (bay - Date.parse(m.cuoi.replace(' ', 'T') + '+07:00')) / 60000, on = cu < 15;
+        var nut = m.tt === 'Chờ duyệt' ? '<button class="n chinh" onclick="doiMay(\'' + esc(m.may) + '\',\'Đang dùng\')">Duyệt</button>' : m.tt === 'Đang dùng' ? '<button class="n" onclick="doiMay(\'' + esc(m.may) + '\',\'Khoá\')">Khoá</button>' : '<button class="n" onclick="doiMay(\'' + esc(m.may) + '\',\'Đang dùng\')">Mở khoá</button>';
+        return '<tr><td>' + esc(m.may) + '</td><td>' + esc(m.phong) + '</td><td>' + esc(m.cn) + '</td><td><span class="nhan ' + (m.tt === 'Đang dùng' ? 'la' : m.tt === 'Chờ duyệt' ? 'vang' : 'do') + '">' + esc(m.tt) + '</span></td><td>' + esc(m.pb) + '</td><td>' + (on ? '<span class="nhan la">Đang mở</span> ' : '') + esc(m.cuoi.slice(5, 16)) + '</td><td>' + nut + ' <button class="n do" onclick="doiMay(\'' + esc(m.may) + '\',\'Đặt lại\')">Đặt lại</button></td></tr>';
+      }).join('') || '<tr><td colspan="7" class="nho">Chưa có máy nào đăng ký – mở app MirafilmBooth (bản 0.6 trở lên) trên máy có mạng</td></tr>') + '</table></div>';
+  }, function (e) { $('may').innerHTML = ''; bao(e.message) });
+}
+function doiMay(may, tt) {
+  if (tt === 'Đặt lại' && !confirm('Đặt lại máy ' + may + '? Máy sẽ phải đăng ký và được duyệt lại.')) return;
+  goi('doiMay', { may: may, tt: tt }).then(veMay, function (e) { bao(e.message) });
+}
+// ---------- giá & khung (chỉ xem – sửa giá trong cau-hinh/mirafilm.json)
+function veGia() {
+  dangTai('gia');
+  fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json() }).then(function (c) {
+    var g = c.gia || {}, t = g.in_them_pb || {}, ten = { pb: 'Phòng thường', oh: 'Phòng overhead' }, ph = {};
+    (c.chi_nhanh || []).forEach(function (cn) { (cn.phong || []).forEach(function (p) { if (p.loai === 'pb' || p.loai === 'oh') (ph[p.loai] = ph[p.loai] || []).push(p.ten) }) });
+    $('gia').innerHTML = '<h2>Giá &amp; khung</h2><div class="the"><h3>Giá chụp (lấy từ cấu hình chung – máy tự cập nhật 6 tiếng/lần)</h3><table><tr><th>Loại phòng</th><th>Phòng</th><th class="r">2 ảnh nhỏ</th><th class="r">2 ảnh lớn</th></tr>' +
+      ['pb', 'oh'].filter(function (k) { return g[k] }).map(function (k) { return '<tr><td>' + ten[k] + '</td><td>' + esc((ph[k] || []).join(', ')) + '</td><td class="r">' + tien(g[k].nho) + '</td><td class="r">' + tien(g[k].lon) + '</td></tr>' }).join('') +
+      '</table><p class="nho">In thêm: ' + tien(t.nho_2_tam) + ' / 2 ảnh nhỏ · ' + tien(t.lon_1_tam) + ' / 1 ảnh lớn. Muốn đổi giá: nhắn Claude sửa <code>cau-hinh/mirafilm.json</code> (một chỗ cho web đặt lịch + máy booth).</p></div>' +
+      '<div class="the"><h3>Khung ảnh</h3><p class="nho">Đồng bộ khung cho mọi máy (kể cả Unibooth): đang làm – bước 2.</p></div>';
+  }, function (e) { $('gia').innerHTML = ''; bao('Không tải được cấu hình: ' + e.message) });
+}
+if (PIN) goi('vao').then(moVo, function () { ra() });
+</script>
+</body></html>
