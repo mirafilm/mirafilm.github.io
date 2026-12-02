@@ -251,6 +251,7 @@ async def main():
         kt(await pg.evaluate("document.getElementById('photo').naturalWidth") > 0 and await pg.get_attribute('#luuGhep', 'aria-disabled') == 'true', 'tải ảnh: rèm + ảnh in thật đang chạy hiệu ứng')
         await pg.wait_for_timeout(9500)
         kt(await pg.get_attribute('#luuGhep', 'aria-disabled') == 'false' and 'LƯU' in await pg.inner_text('#luuGhep') and await pg.evaluate("document.getElementById('photo').style.transform") in ('translateY(0%)', 'translateY(0)'), 'tải ảnh: hiệu ứng xong – ảnh ra hết khe, nút LƯU ẢNH bật')
+        kt(await pg.get_attribute('#luuVideo', 'aria-disabled') == 'false', 'tải ảnh: nút LƯU VIDEO HIỆU ỨNG bật sau hiệu ứng')
         kt(await pg.locator('.anh').count() == 2 and await pg.locator('video').count() == 2, 'tải ảnh: 2 ảnh gốc + 2 video')
         await pg.click('[data-tim="anh2.jpg"]'); kt('1 ẢNH' in await pg.inner_text('#luuNhieu'), 'tải ảnh: thả tim → nút lưu đếm ảnh')
         kt(not pg._loi, 'tải ảnh không lỗi JS %s' % pg._loi); await chup(pg, 'anh'); await pg.close()

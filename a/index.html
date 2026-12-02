@@ -43,6 +43,7 @@ button{font:inherit;color:inherit}
 .actions{display:flex;gap:8px;padding:0 16px 18px;flex-wrap:wrap}
 .actions button{border:1px solid #a57942;border-radius:6px;background:#35100c;color:#f4d5a0;padding:12px 16px;cursor:pointer;font:14px var(--mono)}
 .actions button{flex:1}.actions .save{flex:1 1 100%;display:flex;white-space:nowrap;align-items:center;justify-content:center;gap:8px;background:#d6aa65;color:#260b06;font-weight:600;letter-spacing:.1em;border-radius:6px;text-decoration:none;padding:12px 16px;min-height:46px}
+.actions .vidBtn{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:.06em;min-height:46px}.actions .vidBtn[aria-disabled=true]{opacity:.45;pointer-events:none}
 .actions button:disabled{opacity:.4;cursor:default}.actions .save[aria-disabled=true]{opacity:.45;pointer-events:none}
 button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#grain{display:none}}
@@ -83,7 +84,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
  <div class="lang" id="lang"><button data-l="vi">VI</button><button data-l="en">EN</button></div>
 </section>
 <p id="status" role="status"></p>
-<div class="actions"><a id="luuGhep" class="save" href="#" aria-disabled="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span data-t="luuAnh"></span></a><button id="skip" type="button" data-t="boQua"></button><button id="replay" type="button" data-t="xemLai" disabled></button></div>
+<div class="actions"><a id="luuGhep" class="save" href="#" aria-disabled="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span data-t="luuAnh"></span></a><button id="luuVideo" class="vidBtn" type="button" aria-disabled="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span data-t="luuVid"></span></button><button id="skip" type="button" data-t="boQua"></button><button id="replay" type="button" data-t="xemLai" disabled></button></div>
 <main id="duoi">
  <div class="luoi" id="vids"></div>
  <div class="luoi" id="anhs"></div>
@@ -98,9 +99,9 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
   var ID = (location.hash || '').replace('#', '').trim().toLowerCase();
   var T = {
-    vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
+    vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
       het: 'Album đã hết hạn (ảnh chỉ lưu 7 ngày)', khong: 'Không tìm thấy album – kiểm tra lại mã QR', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', daLuu: 'Đã lưu', dong: 'Đóng' },
-    en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
+    en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
       het: 'This album has expired (photos are kept for 7 days)', khong: 'Album not found – please rescan the QR code', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', daLuu: 'Saved', dong: 'Close' }
   };
   var L = 'vi'; try { L = localStorage.getItem('mf_lang') || ((navigator.language || '').slice(0, 2) === 'vi' ? 'vi' : 'en'); } catch (e) { }
@@ -128,12 +129,61 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
     $('remT').style.transform = 'translateX(' + (-101 * mo) + '%)'; $('remP').style.transform = 'translateX(' + (101 * mo) + '%)';
     $('tua').style.opacity = tua; $('spot').style.opacity = muot(t / .7) * (1 - mo);
     ph.style.visibility = ra > 0 ? 'visible' : 'hidden'; ph.style.transform = 'translateY(' + ((ra - 1) * 100) + '%)'; hat(); }
-  function xong() { cancelAnimationFrame(raf); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
+  function xong() { cancelAnimationFrame(raf); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
     if (sanSang) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); }
   function nhip(now) { var t = (now - batDau) / 1000; if (t >= DAI) { xong(); return; } var k = Math.floor(t * 10); if (k !== khung) { khung = k; ve0(k / 10); } raf = requestAnimationFrame(nhip); }
   function chay() { if (!sanSang) return; cancelAnimationFrame(raf); if (giam.matches) { xong(); return; } khung = -1; batDau = performance.now();
-    $('luuGhep').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; ve0(0); raf = requestAnimationFrame(nhip); }
+    $('luuGhep').setAttribute('aria-disabled', 'true'); $('luuVideo').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; ve0(0); raf = requestAnimationFrame(nhip); }
   $('skip').addEventListener('click', xong); $('replay').addEventListener('click', chay);
+  // ---- video hieu ung de dang mang xa hoi: ve lai san khau tung khung len canvas 720x1279, ghi bang MediaRecorder (MP4 tren Safari/Chrome moi, WebM noi khac)
+  function kieuVid() { if (!window.MediaRecorder) return ''; var ds = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    for (var i = 0; i < ds.length; i++) if (MediaRecorder.isTypeSupported(ds[i])) return ds[i]; return ''; }
+  function coVideo() { var c = document.createElement('canvas'); return !!(kieuVid() && c.captureStream); }
+  var VID = null, dangVid = false;
+  function taiAnh(src, cors) { return new Promise(function (ok, loi) { var i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = function () { ok(i) }; i.onerror = loi; i.src = src; }); }
+  async function taoVideo() {
+    var W = 720, H = 1280, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+    var may = await taiAnh('machine.jpg'), rem = await taiAnh('curtain.png'), anh = await taiAnh(f('ghep.jpg') + (DEMO ? '' : '?v=1'), !DEMO);
+    try { await document.fonts.load('48px "Playfair VI"'); } catch (e) { }
+    var hc = document.createElement('canvas'), hx = hc.getContext('2d'); hc.width = 240; hc.height = 426;
+    var veHat = function () { var im = hx.createImageData(240, 426), d = im.data; for (var i = 0; i < d.length; i += 4) { var v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() * 65; } hx.putImageData(im, 0, 0); };
+    // vung nha anh: tu 50% chieu cao, cao 46%, anh rong toi da 76%, can giua
+    var fh = H * .46, k = Math.min(W * .76 / anh.naturalWidth, fh / anh.naturalHeight), aw = anh.naturalWidth * k, ah = anh.naturalHeight * k, ax = (W - aw) / 2, fy = H * .5;
+    function khung(t) {
+      var mo = muot((t - 2.4) / 1.65), tua = muot((t - .35) / .65) * (1 - muot((t - 1.8) / .65)), ra = muot((t - 4.6) / 2.65);
+      g.globalAlpha = 1; g.drawImage(may, 0, 0, W, H);
+      if (ra > 0) { g.save(); g.beginPath(); g.rect(0, fy, W, fh); g.clip(); g.shadowColor = 'rgba(0,0,0,.53)'; g.shadowBlur = 6; g.shadowOffsetX = 3; g.shadowOffsetY = 5; g.drawImage(anh, ax, fy + (ra - 1) * ah, aw, ah); g.restore(); }
+      var rw = W * .501, lech = rw * 1.01 * mo;
+      g.drawImage(rem, 0, 0, rem.naturalWidth / 2, rem.naturalHeight, -lech, 0, rw, H);
+      g.drawImage(rem, rem.naturalWidth / 2, 0, rem.naturalWidth / 2, rem.naturalHeight, W - rw + lech, 0, rw, H);
+      var sp = muot(t / .7) * (1 - mo); if (sp > 0) { var rg = g.createRadialGradient(W / 2, H * .38, 0, W / 2, H * .38, W * .55); rg.addColorStop(0, 'rgba(255,174,86,' + (.21 * sp) + ')'); rg.addColorStop(.43 / .55 * .55, 'rgba(255,174,86,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H); }
+      if (tua > 0) { g.save(); g.globalAlpha = tua; g.fillStyle = '#f3ce8c'; g.shadowColor = '#ffac48'; g.shadowBlur = 16; g.textAlign = 'center'; g.font = '43px "Playfair VI", Georgia, serif'; g.fillText('M I R A F I L M'.replace(/ /g, ''), W / 2, H * .38 + 40); g.font = '14px "Playfair VI", Georgia, serif'; g.fillText('P  R  E  S  E  N  T  S', W / 2, H * .38 + 72); g.restore(); }
+      veHat(); g.globalAlpha = .25; g.drawImage(hc, 0, 0, W, H); g.globalAlpha = 1;
+    }
+    var kieu = kieuVid(), st = c.captureStream(30), rec = new MediaRecorder(st, { mimeType: kieu, videoBitsPerSecond: 6e6 }), phan = [];
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) phan.push(e.data) };
+    var xongP = new Promise(function (ok) { rec.onstop = ok });
+    khung(0); rec.start(250);
+    var bd = performance.now(), cuoi = -1;
+    await new Promise(function (ok) {
+      (function buoc(now) { var t = (now - bd) / 1000; if (t >= DAI) { khung(DAI); ok(); return; }
+        var kk = Math.floor(t * 10); if (kk !== cuoi) { cuoi = kk; khung(kk / 10); $('status').textContent = T[L].taoVid(Math.round(t / DAI * 100)); } requestAnimationFrame(buoc); })(bd);
+    });
+    await new Promise(function (ok) { setTimeout(ok, 300) }); rec.stop(); await xongP;
+    var loai = kieu.split(';')[0], duoi = /mp4/.test(loai) ? 'mp4' : 'webm';
+    return new File([new Blob(phan, { type: loai })], 'mirafilm-' + (DEMO ? 'demo' : ID) + '-hieu-ung.' + duoi, { type: loai });
+  }
+  $('luuVideo').addEventListener('click', async function () {
+    if (dangVid) return; dangVid = true; var b = this; b.setAttribute('aria-disabled', 'true');
+    try {
+      if (!VID) VID = await taoVideo();
+      $('status').textContent = T[L].vidXong;
+      if (navigator.canShare && navigator.canShare({ files: [VID] })) { try { await navigator.share({ files: [VID] }); } catch (e) { if (e.name !== 'AbortError') throw e; } }
+      else { var u = URL.createObjectURL(VID), a = document.createElement('a'); a.href = u; a.download = VID.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u) }, 60000); }
+    } catch (e) { $('status').textContent = T[L].vidLoi; }
+    dangVid = false; b.setAttribute('aria-disabled', 'false');
+  });
+
   ve0(0);
   function chu() {
     document.documentElement.lang = L; document.title = 'Mirafilm · ' + T[L].tit;
