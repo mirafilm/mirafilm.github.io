@@ -50,6 +50,8 @@
   function money(n) { return L === 'vi' ? n.toLocaleString('vi-VN') + 'đ' : n.toLocaleString('en-US') + 'đ'; }
   // Trang thật (ngoài /demo/): không hiện thanh BẢN DEMO, nút dẫn vào /dat-lich/, /lay-so/
   var LIVE = !/\/demo\//.test(location.pathname);
+  // Giao diện máy tính (chung/may-tinh.css) – đang thử: ?pc=1 bật (nhớ trong máy), ?pc=0 tắt
+  try { var pcq = /[?&]pc=([01])/.exec(location.search); if (pcq) localStorage.setItem('mf_pc', pcq[1]); if (localStorage.getItem('mf_pc') === '1') document.documentElement.classList.add('pc'); } catch (e) {}
   function bar() {
     if (LIVE) return '';
     return '<div class="demo-bar">' + (L === 'vi' ? 'BẢN DEMO – dữ liệu mẫu · ' : 'DEMO – sample data · ') + '<a href="./">' + (L === 'vi' ? 'Mục lục' : 'Index') + '</a></div>';
