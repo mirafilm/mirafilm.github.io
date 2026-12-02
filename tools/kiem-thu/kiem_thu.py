@@ -62,7 +62,9 @@ def gia_lap(fn, a):
             return {'ok': True}
         if lenh == 'phien':
             return [{'luc': '2026-12-02 14:01:00', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': 'Basic 4', 'kieu': 'Canon R100',
-                     'tam': 120000, 'giam': 50000, 'ma': '482913', 'tm': 70000, 'ck': 0, 'tt': 'TM', 'ghi': ''}]
+                     'tam': 120000, 'giam': 50000, 'ma': '482913', 'tm': 70000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'DESKTOP-2DMKH39|20261202-140100', 'al': 'abcdefgh2345', 'af': ['anh1.jpg', 'ghep.jpg', 'hau-truong.mp4', 'nho.jpg'], 'mo': 2},
+                    {'luc': '2026-12-02 15:30:00', 'may': 'DESKTOP-OOIA55O', 'phong': 'The Marquee', 'cn': 'CN3', 'kho': 'nho', 'sl': 4, 'to': 2, 'khung': '2x6 Bedazzled', 'kieu': 'Fujifilm',
+                     'tam': 130000, 'giam': 0, 'ma': '', 'tm': 0, 'ck': 130000, 'tt': 'CK', 'ghi': '', 'id': 'DESKTOP-OOIA55O|20261202-153000', 'al': '', 'af': [], 'mo': 0}]
         if lenh == 'ma':
             return [{'ma': '482913', 'gia': 50000, 'tao': '2026-12-02 14:00:00', 'het': '2027-12-02', 'ghi': 'thử', 'tt': 'Chưa dùng', 'dung': '', 'may': ''}]
         if lenh == 'taoMa':
@@ -230,6 +232,17 @@ async def main():
         kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
         await pg.click('nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=482913').count() > 0, 'quản trị booth: danh sách mã')
+        await pg.click('nav >> text=Phiên chụp'); await pg.wait_for_timeout(600)
+        kt(await pg.locator('table.ph img.tn').count() == 1 and 'The Marquee' in await pg.inner_text('#ph'), 'quản trị booth: phiên chụp có ảnh nhỏ + doanh thu theo phòng')
+        await pg.click('table.ph tr.dong >> nth=0'); await pg.wait_for_timeout(300)
+        kt(await pg.locator('#phCt img.ghep').count() == 1 and 'Mở album' in await pg.inner_text('#phCt'), 'quản trị booth: chi tiết phiên có bản in + link album')
+        await pg.click('nav >> text=Analytics'); await pg.wait_for_timeout(600)
+        t = await pg.inner_text('#at'); kt('Màu ảnh theo phòng' in t and 'Bedazzled' in t and 'Giờ cao điểm' in t, 'quản trị booth: analytics màu ảnh, khung, giờ cao điểm')
+        await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.click('nav >> text=Phiên chụp'); await pg.wait_for_timeout(600)
+        await pg.click('table.ph tr.dong >> nth=0'); await pg.wait_for_timeout(300)
+        kt(await pg.evaluate("getComputedStyle(document.getElementById('phCt')).position") == 'fixed', 'quản trị booth: điện thoại – chi tiết phiên mở toàn màn hình')
+        await chup(pg, 'booth-phien-dt'); await pg.click('#phCt .dongCt'); await chup(pg, 'booth-ds-dt')
+        await pg.click('nav >> text=Analytics'); await pg.wait_for_timeout(600); await chup(pg, 'booth-at-dt')
         kt(not pg._loi, 'quản trị booth không lỗi JS %s' % pg._loi); await chup(pg, 'booth'); await pg.close()
 
         print('Trang tải ảnh khách')

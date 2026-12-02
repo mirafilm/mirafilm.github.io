@@ -160,7 +160,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   }
   $('luuGhep').addEventListener('click', function (e) { e.preventDefault(); luu(['ghep.jpg']); });
   $('luuNhieu').addEventListener('click', function (e) { e.preventDefault(); var t = Object.keys(TIM).filter(function (k) { return TIM[k]; }); luu(t.length ? t : tatCa()); });
-  function tatCa() { return A.file.map(function (x) { return x.t; }); }
+  function tatCa() { return A.file.map(function (x) { return x.t; }).filter(function (t) { return t !== 'nho.jpg'; }); }
   function demTim() { var n = Object.keys(TIM).filter(function (k) { return TIM[k]; }).length; $('luuNhieu').innerHTML = iconLuu + (n ? T[L].luuN(n) : T[L].luuTat); }
 
   // anh in that: khung dai 2x6 hep, 4x6 doc rong hon, 6x4 ngang rong nhat (khe in rong ~66% man)
