@@ -23,43 +23,29 @@ html,body{margin:0;background:var(--night);color:var(--cream);font:14px/21px var
 a{color:var(--gold)}
 button{font:inherit;color:inherit}
 .mf{fill:currentColor;display:block}
-/* san khau (theo ban motion Hao gui 03/12): lop nen rap + rem + chu MIRAFILM PRESENTS + den marquee + anh in that */
-:root{--open:2.5s;--print:4.8s}
+/* san khau (ban "Final Cinema Reveal" Hao gui 03/12): may in + rem + MIRAFILM PRESENTS + den roi + hat phim, chay theo dong thoi gian JS 10 khung/giay */
 .page{max-width:540px;margin:0 auto}
-.stage{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:941/1671;background:#270606}
-.theatre{position:absolute;inset:0;background:url('theatre.webp') center/100% 100% no-repeat}
-.marquee-dim{position:absolute;left:20%;top:24.8%;width:60%;height:18%;background:#160300;opacity:.65;mix-blend-mode:multiply;border-radius:10%;pointer-events:none}
-.output{position:absolute;left:39%;width:22%;top:50.2%;height:30%;overflow:hidden;filter:drop-shadow(3px 5px 4px #0009)}
-.output img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:top;transform:translateY(-105%)}
-.curtain{position:absolute;inset:0 auto 0 0;width:50.1%;background-image:url('curtain.webp');background-size:200% 100%;z-index:5;box-shadow:0 0 12px #0009;will-change:transform}
-.curtain.right{left:auto;right:0;background-position:right center}
-.spot{position:absolute;inset:0;z-index:6;background:radial-gradient(ellipse 48% 38% at 50% 40%,#ffbc6850,transparent 85%);opacity:0;pointer-events:none;mix-blend-mode:screen}
-.intro{position:absolute;z-index:7;top:35%;width:100%;text-align:center;opacity:0;color:#f6d08b;text-shadow:0 0 18px #ffb75a88;font-family:var(--serif);letter-spacing:.08em}
-.intro span{display:block;font-size:clamp(25px,8vw,48px)}
-.intro small{display:block;font-size:clamp(10px,3vw,16px);margin-top:10px;letter-spacing:.5em}
-.skip,.lang{position:absolute;top:max(12px,env(safe-area-inset-top));z-index:9}
-.skip{right:12px;background:#190606b0;border:1px solid #b78b55;border-radius:20px;padding:8px 14px;color:#e7bd78;font:12px var(--mono);cursor:pointer}
-.lang{left:12px;border:1px solid rgba(183,139,85,.8);border-radius:999px;display:flex;overflow:hidden;background:#190606b0}
-.lang button{background:none;border:0;padding:6px 11px;font-size:11.5px;letter-spacing:.06em;color:rgba(233,230,215,.8);cursor:pointer}
-.lang button.on{background:var(--gold);color:#2A0404}
-.actions{position:absolute;z-index:4;bottom:3.5%;left:10%;right:10%;text-align:center;opacity:0;visibility:hidden;display:flex;flex-direction:column;align-items:center;gap:6px}
-.actions .meta{font-size:12px;letter-spacing:.08em;color:#e7bd78;text-transform:uppercase;text-shadow:0 1px 4px #000}
-.save{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(#efd197,#b47b39);color:#260b06;text-decoration:none;font-weight:600;border-radius:6px;letter-spacing:.12em}
-#replay{background:none;border:0;color:#e7bd78;padding:8px;font:12px var(--mono);cursor:pointer}
-.cho{position:absolute;z-index:3;left:12%;right:12%;top:56%;text-align:center;color:#e7bd78;font-size:12.5px;text-shadow:0 1px 4px #000}
-.playing .left{animation:openLeft 1.5s var(--open) cubic-bezier(.55,.05,.25,1) forwards}
-.playing .right{animation:openRight 1.5s var(--open) cubic-bezier(.55,.05,.25,1) forwards}
-.playing .spot{animation:spot 3s both}.playing .intro{animation:title 2.5s .25s both}
-.playing .marquee-dim{animation:light .8s 4s forwards}
-.playing .output img{animation:print 2.2s var(--print) cubic-bezier(.25,.6,.3,1) forwards}
-.playing .actions{animation:show .45s 7s forwards}
-.done .curtain,.done .intro,.done .spot,.done .skip{display:none}.done .marquee-dim{opacity:0}.done .output img{transform:none}.done .actions{opacity:1;visibility:visible}
-@keyframes openLeft{to{transform:translateX(-102%)}}@keyframes openRight{to{transform:translateX(102%)}}
-@keyframes spot{20%,75%{opacity:1}100%{opacity:0}}@keyframes title{25%,75%{opacity:1}100%{opacity:0}}@keyframes light{to{opacity:0}}
-@keyframes print{0%{transform:translateY(-105%)}25%{transform:translateY(-80%)}55%{transform:translateY(-45%)}100%{transform:translateY(0)}}
-@keyframes show{to{opacity:1;visibility:visible}}
-@media(prefers-reduced-motion:reduce){.playing *{animation:none!important}.playing .curtain,.playing .intro,.playing .spot,.playing .skip{display:none}.playing .output img{transform:none}.playing .actions{opacity:1;visibility:visible}.playing .marquee-dim{opacity:0}}
+.stage{position:relative;aspect-ratio:865/1536;overflow:hidden;isolation:isolate;background:#210504}
+.machine{position:absolute;inset:0;width:100%;height:100%;display:block}
+.feed{position:absolute;top:50%;left:0;width:100%;height:46%;overflow:hidden;display:flex;justify-content:center}
+.feed img{display:block;object-fit:contain;align-self:flex-start;max-width:76%;height:auto;max-height:100%;width:auto;transform:translateY(-100%);filter:drop-shadow(3px 5px 3px #0008);visibility:hidden}
+.curtain{position:absolute;top:0;bottom:0;width:50.1%;background-image:url('curtain.png');background-size:200% 100%;will-change:transform;z-index:2}
+.curtain.left{left:0;background-position:left}.curtain.right{right:0;background-position:right}
+.spot{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#ffae5635 0%,transparent 43%);z-index:3;pointer-events:none;opacity:0}
+.intro{position:absolute;top:38%;left:0;width:100%;text-align:center;font-family:var(--serif);font-size:clamp(20px,6vw,48px);color:#f3ce8c;text-shadow:0 0 16px #ffac48;z-index:4;opacity:0;letter-spacing:.06em}
+.intro small{display:block;font-size:.33em;margin-top:.5em;letter-spacing:.5em}
+#grain{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;opacity:.25}
+.lang{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;z-index:9;border:1px solid rgba(165,121,66,.9);border-radius:999px;display:flex;overflow:hidden;background:#190606b0}
+.lang button{background:none;border:0;padding:6px 11px;font-size:11.5px;letter-spacing:.06em;color:rgba(244,213,160,.85);cursor:pointer}
+.lang button.on{background:#d6aa65;color:#260b06}
+.cho{position:absolute;z-index:1;left:12%;right:12%;top:58%;text-align:center;color:#f4d5a0;font-size:12.5px;text-shadow:0 1px 4px #000}
+#status{text-align:center;font-size:12px;letter-spacing:.08em;margin:12px 16px 10px;color:#e7bd78;text-transform:uppercase}
+.actions{display:flex;gap:8px;padding:0 16px 18px;flex-wrap:wrap}
+.actions button{border:1px solid #a57942;border-radius:6px;background:#35100c;color:#f4d5a0;padding:12px 16px;cursor:pointer;font:14px var(--mono)}
+.actions button{flex:1}.actions .save{flex:1 1 100%;display:flex;white-space:nowrap;align-items:center;justify-content:center;gap:8px;background:#d6aa65;color:#260b06;font-weight:600;letter-spacing:.1em;border-radius:6px;text-decoration:none;padding:12px 16px;min-height:46px}
+.actions button:disabled{opacity:.4;cursor:default}.actions .save[aria-disabled=true]{opacity:.45;pointer-events:none}
 button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#grain{display:none}}
 a.nut,.nut{width:100%;height:50px;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:#2A0404;font-weight:600;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}
 .nut.vien{background:var(--velvet);color:var(--cream)}
 .nut svg{flex:none}
@@ -87,17 +73,17 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
 <body>
 <div class="page">
 <section class="stage" id="stage" aria-label="MIRAFILM">
- <div class="theatre"></div><div class="marquee-dim"></div>
- <div class="output" id="output"><img id="photo" alt=""></div>
+ <img class="machine" src="machine.jpg" alt="">
+ <div class="feed"><img id="photo" alt=""></div>
  <div class="cho" id="cho"></div>
- <div class="curtain left"></div><div class="curtain right"></div><div class="spot"></div>
- <div class="intro" aria-hidden="true"><span>MIRAFILM</span><small>PRESENTS</small></div>
+ <div class="curtain left" id="remT"></div><div class="curtain right" id="remP"></div>
+ <div class="spot" id="spot"></div>
+ <div class="intro" id="tua" aria-hidden="true">MIRAFILM<small>PRESENTS</small></div>
+ <canvas id="grain" aria-hidden="true"></canvas>
  <div class="lang" id="lang"><button data-l="vi">VI</button><button data-l="en">EN</button></div>
- <button class="skip" id="skip" type="button" data-t="boQua"></button>
- <div class="actions"><div class="meta" id="meta"></div>
-  <a id="luuGhep" class="save" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span data-t="luuAnh"></span></a>
-  <button id="replay" type="button" data-t="xemLai"></button></div>
 </section>
+<p id="status" role="status"></p>
+<div class="actions"><a id="luuGhep" class="save" href="#" aria-disabled="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span data-t="luuAnh"></span></a><button id="skip" type="button" data-t="boQua"></button><button id="replay" type="button" data-t="xemLai" disabled></button></div>
 <main id="duoi">
  <div class="luoi" id="vids"></div>
  <div class="luoi" id="anhs"></div>
@@ -128,12 +114,25 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   var iconLuu = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
   function bao(s, ms) { var b = $('bao'); b.textContent = s; b.style.display = 'block'; clearTimeout(bao.t); if (ms !== 0) bao.t = setTimeout(function () { b.style.display = 'none'; }, ms || 2200); }
 
-  // san khau: rem dong + MIRAFILM PRESENTS -> rem mo -> den marquee sang -> anh in that truot ra (ban motion 03/12)
-  var stage = $('stage'), hen;
-  function xong() { clearTimeout(hen); stage.classList.remove('playing'); stage.classList.add('done'); daXong = true; capDay(); }
-  function chay() { clearTimeout(hen); stage.classList.remove('done', 'playing'); void stage.offsetWidth;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { xong(); return; } stage.classList.add('playing'); hen = setTimeout(xong, 7450); }
+  // san khau: dong thoi gian 10,8 s lay mau 10 khung/giay – chu 0,35–2,45 s, rem mo 2,4–4,05 s, anh nha 4,6–7,25 s (ban Final Cinema Reveal)
+  var DAI = 10.8, giam = matchMedia('(prefers-reduced-motion: reduce)'), raf = 0, batDau = 0, khung = -1, sanSang = false;
+  var cv = $('grain'), ctx = cv.getContext && cv.getContext('2d'); cv.width = 240; cv.height = 426;
+  var kep = function (x) { return Math.max(0, Math.min(1, x)) }, muot = function (x) { x = kep(x); return x * x * (3 - 2 * x) };
+  function hat() { if (!ctx || giam.matches) return; var im = ctx.createImageData(240, 426), d = im.data;
+    for (var i = 0; i < d.length; i += 4) { var v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() * 65; } ctx.putImageData(im, 0, 0);
+    for (var j = 0; j < 12; j++) { ctx.fillStyle = Math.random() > .5 ? '#ffe9bb99' : '#10000099'; ctx.fillRect(Math.random() * 240, Math.random() * 426, Math.random() * 1.8 + .3, Math.random() * 2 + .3); }
+    if (Math.random() < .12) { ctx.fillStyle = '#ffe5b755'; ctx.fillRect(Math.random() * 240, 0, .5, 426); } }
+  function ve0(t) { var mo = muot((t - 2.4) / 1.65), tua = muot((t - .35) / .65) * (1 - muot((t - 1.8) / .65)), ra = muot((t - 4.6) / 2.65), ph = $('photo');
+    $('remT').style.transform = 'translateX(' + (-101 * mo) + '%)'; $('remP').style.transform = 'translateX(' + (101 * mo) + '%)';
+    $('tua').style.opacity = tua; $('spot').style.opacity = muot(t / .7) * (1 - mo);
+    ph.style.visibility = ra > 0 ? 'visible' : 'hidden'; ph.style.transform = 'translateY(' + ((ra - 1) * 100) + '%)'; hat(); }
+  function xong() { cancelAnimationFrame(raf); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
+    if (sanSang) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); }
+  function nhip(now) { var t = (now - batDau) / 1000; if (t >= DAI) { xong(); return; } var k = Math.floor(t * 10); if (k !== khung) { khung = k; ve0(k / 10); } raf = requestAnimationFrame(nhip); }
+  function chay() { if (!sanSang) return; cancelAnimationFrame(raf); if (giam.matches) { xong(); return; } khung = -1; batDau = performance.now();
+    $('luuGhep').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; ve0(0); raf = requestAnimationFrame(nhip); }
   $('skip').addEventListener('click', xong); $('replay').addEventListener('click', chay);
+  ve0(0);
   function chu() {
     document.documentElement.lang = L; document.title = 'Mirafilm · ' + T[L].tit;
     [].forEach.call(document.querySelectorAll('#lang button'), function (b) { b.classList.toggle('on', b.getAttribute('data-l') === L); });
@@ -158,22 +157,16 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
     ds.forEach(function (t, i) { setTimeout(function () { var a = document.createElement('a'); a.href = f(t) + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 600); });
     bao(T[L].daLuu);
   }
-  $('luuGhep').addEventListener('click', function (e) { e.preventDefault(); luu(['ghep.jpg']); });
+  $('luuGhep').addEventListener('click', function (e) { e.preventDefault(); if (sanSang) luu(['ghep.jpg']); });
   $('luuNhieu').addEventListener('click', function (e) { e.preventDefault(); var t = Object.keys(TIM).filter(function (k) { return TIM[k]; }); luu(t.length ? t : tatCa()); });
   function tatCa() { return A.file.map(function (x) { return x.t; }).filter(function (t) { return t !== 'nho.jpg'; }); }
   function demTim() { var n = Object.keys(TIM).filter(function (k) { return TIM[k]; }).length; $('luuNhieu').innerHTML = iconLuu + (n ? T[L].luuN(n) : T[L].luuTat); }
 
-  // anh in that: khung dai 2x6 hep, 4x6 doc rong hon, 6x4 ngang rong nhat (khe in rong ~66% man)
-  var nen = ['theatre.webp', 'curtain.webp'].map(function (u) { var i = new Image(); i.src = u; return i.decode().catch(function () { }); });
+  // anh in that cua khach (ban ghep khung) – nha ra tu khe
   function inRa() {
     if (daIn) return; daIn = true;
     var img = $('photo');
-    img.onload = function () {
-      var r = img.naturalWidth / img.naturalHeight, o = $('output'), w = r < 0.5 ? 22 : r < 1 ? 34 : 56;
-      o.style.width = w + '%'; o.style.left = (50 - w / 2) + '%';
-      $('cho').textContent = '';
-      Promise.all(nen).then(chay);
-    };
+    img.onload = function () { $('cho').textContent = ''; var m = $('machine0'); (img.decode ? img.decode() : Promise.resolve()).catch(function () { }).then(function () { sanSang = true; chay(); }); };
     img.onerror = function () { daIn = false; };
     img.src = f('ghep.jpg');
   }
@@ -181,8 +174,9 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   function ve() {
     var d = A, co = {}; d.file.forEach(function (x) { co[x.t] = 1; });
     var p = String(d.luc || '').split(/[- :]/);
-    $('meta').textContent = (p.length >= 5 ? p[2] + '.' + p[1] + '.' + p[0] + ' · ' + p[3] + ':' + p[4] + ' · ' : '') + (d.phong || '');
-    if (co['ghep.jpg']) inRa(); else $('cho').textContent = T[L].dangIn;
+    var mt = (p.length >= 5 ? p[2] + '.' + p[1] + '.' + p[0] + ' · ' + p[3] + ':' + p[4] + ' · ' : '') + (d.phong || '');
+    if (!$('meta0')) { var x = document.createElement('span'); x.id = 'meta0'; x.hidden = true; document.body.appendChild(x); } $('meta0').textContent = mt; if (daXong && sanSang) $('status').textContent = mt;
+    if (co['ghep.jpg']) inRa(); else { ve0(4.2); $('cho').textContent = T[L].dangIn; }
     $('vids').innerHTML = ['hau-truong.mp4', 'video-anh.mp4'].filter(function (t) { return co[t]; }).map(function (t) {
       return '<div class="vid"><video src="' + f(t) + '#t=0.5" controls playsinline preload="metadata"></video></div>'; }).join('');
     var anh = d.file.filter(function (x) { return /^anh\d+\.jpg$/.test(x.t); });
@@ -200,10 +194,10 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
 
   var soLan = 0;
   async function tai() {
-    if (!/^[a-z0-9]{12}$/.test(ID)) { $('cho').textContent = T[L].khong; xong(); return; }
+    if (!/^[a-z0-9]{12}$/.test(ID)) { $('cho').textContent = T[L].khong; ve0(DAI); return; }
     try {
       var r = await fetch(API + '/album/' + ID, { cache: 'no-store' }), j = await r.json();
-      if (!j.ok) { $('cho').textContent = j.het ? T[L].het : T[L].khong; xong(); return; }
+      if (!j.ok) { $('cho').textContent = j.het ? T[L].het : T[L].khong; ve0(DAI); return; }
       var dem = (A ? A.file.length : -1); A = j.d;
       if (A.file.length !== dem) ve();
       var thieu = !A.file.some(function (x) { return x.t === 'hau-truong.mp4'; }) || !A.file.some(function (x) { return x.t === 'ghep.jpg'; });
