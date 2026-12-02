@@ -92,7 +92,7 @@
     if (!S.gio) { S.err = T[MF.L].pickT; render(); return; }
     S.busy = true; render();
     api('dlDat', [S.cn, S.ngay, S.p, S.gio, S.goi, S.ten, S.sdt, S.ok], function (r) {
-      S.busy = false; S.tok = r.tok; ls('dl_tok_' + S.cn, S.tok); nav('?cn=' + S.cn + '&t=' + S.tok); window.scrollTo(0, 0); xem();
+      S.busy = false; S.tok = r.tok; window.mfSK && mfSK('dl_dat_xong'); ls('dl_tok_' + S.cn, S.tok); nav('?cn=' + S.cn + '&t=' + S.tok); window.scrollTo(0, 0); xem();
     }, function (e) { S.busy = false; S.err = loi(e); if (/vừa có người/.test(String(e.message || e))) taiGio(); else render(); });
   }
   function tim() {

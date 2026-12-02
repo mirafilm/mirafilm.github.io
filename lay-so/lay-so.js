@@ -59,7 +59,7 @@
     var dv = ls('bs_dev'); if (!dv) { dv = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls('bs_dev', dv); }
     S.busy = true; render();
     api('bsLaySo', [S.cn, S.k.trim(), S.p, S.ten, S.sdt, dv], function (r) {
-      S.busy = false; if (MAS.indexOf(r.ma) < 0) MAS.push(r.ma); luuMa(); ls('bs_k_' + S.cn + '_' + hom(), S.k.trim()); ls('bs_ten', S.ten); ls('bs_sdt', S.sdt); xemVe();
+      S.busy = false; window.mfSK && mfSK('bs_lay_so_xong'); if (MAS.indexOf(r.ma) < 0) MAS.push(r.ma); luuMa(); ls('bs_k_' + S.cn + '_' + hom(), S.k.trim()); ls('bs_ten', S.ten); ls('bs_sdt', S.sdt); xemVe();
     }, function (e) { S.busy = false; S.err = loi(e); render(); });
   }
   function timVe() {
