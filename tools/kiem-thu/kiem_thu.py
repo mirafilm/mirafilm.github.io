@@ -101,7 +101,9 @@ async def trang(b, duong, kich=(390, 844), lang='vi'):
 
     async def api(route):
         req = route.request
-        if req.method == 'POST' and 'api=1' in req.url:
+        if req.method == 'OPTIONS':
+            return await route.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type'})
+        if req.method == 'POST' and ('api=1' in req.url or 'api.mirafilm.vn' in req.url):
             d = json.loads(req.post_data or '{}')
             try:
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
@@ -111,6 +113,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi'):
             body = {'loi': 'gia lap'}
         await route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': '*'})
     await pg.route('https://script.google.com/**', api)
+    await pg.route('https://api.mirafilm.vn/**', api)   # máy chủ Cloudflare (may_chu_booth)
     for host in ('https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
         await pg.route(host, lambda r: r.abort())
     await pg.add_init_script("try{localStorage.clear();localStorage.setItem('mf_lang','%s')}catch(e){}" % lang)
