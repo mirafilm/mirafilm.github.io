@@ -59,7 +59,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
 .anh img{width:100%;height:100%;object-fit:cover;display:block}
 .tim{position:absolute;right:6px;bottom:6px;width:44px;height:44px;border-radius:999px;border:0;background:rgba(20,2,2,.55);color:var(--gold);display:grid;place-items:center;cursor:pointer}
 .chan{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
-.day{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(20,2,2,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 18px max(16px,env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .4s}
+.day{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#140202;border-top:1px solid var(--line);padding:12px 18px max(16px,env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .4s}
 .day.hien{transform:none}
 .day .nut{max-width:484px;margin:0 auto}
 .xem{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
@@ -240,7 +240,8 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
       return '<div class="vid"><video src="' + f(t) + '#t=0.5" controls playsinline preload="metadata"></video></div>'; }).join('');
     var anh = d.file.filter(function (x) { return /^anh\d+\.jpg$/.test(x.t); });
     $('anhs').innerHTML = anh.map(function (x) {
-      return '<div class="anh" data-f="' + x.t + '"><img loading="lazy" src="' + f(x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
+      // lưới dùng ảnh nhỏ t-anhN.jpg (~640px) nếu máy đã gửi – ảnh 2400×3600 chỉ mở khi bấm xem (03/12: lưới ảnh to làm phóng to trang bị giật)
+      return '<div class="anh" data-f="' + x.t + '"><img loading="lazy" decoding="async" src="' + f(co['t-' + x.t] ? 't-' + x.t : x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
     chu();
   }
   $('anhs').addEventListener('click', function (e) {
