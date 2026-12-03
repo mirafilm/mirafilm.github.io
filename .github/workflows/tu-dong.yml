@@ -22,8 +22,8 @@ jobs:
   chay:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install pillow
@@ -48,16 +48,16 @@ jobs:
     needs: chay
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with: { ref: main }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: pip install playwright==1.48.0 && python -m playwright install --with-deps chromium
       - name: Mở thử các trang (máy chủ giả lập)
         run: python3 tools/kiem-thu/kiem_thu.py --anh
       - name: Lưu ảnh chụp khi lỗi
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with: { name: anh-kiem-thu, path: /tmp/kiem-thu, retention-days: 7 }
 
   dua-len:
@@ -67,12 +67,12 @@ jobs:
       name: github-pages
       url: ${{ steps.dl.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with: { ref: main }
       - name: Gói web (bỏ .git, .github)
         run: mkdir -p /tmp/web && rsync -a --exclude .git --exclude .github ./ /tmp/web/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with: { path: /tmp/web }
       - id: dl
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

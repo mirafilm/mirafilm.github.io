@@ -76,6 +76,22 @@ try:
 except Exception as e:
     loi.append('Máy chủ Chọn ảnh: %s' % e)
 
+# Máy chủ Cloudflare (04/12): đặt lịch / bốc số / đăng ký ca chạy ở đây, Apps Script kéo bản sao về Sheets 10 phút/lần
+try:
+    s, b, dt = lay('https://api.mirafilm.vn/dl')
+    d = json.loads(b)['d']
+    if d.get('bat'):
+        if d.get('phutQuet') is None or d['phutQuet'] > 5:
+            loi.append('Cloudflare: quét cọc Lark (mỗi phút) đã ngừng %s phút' % d.get('phutQuet'))
+        if d.get('phutKeo') is None or d['phutKeo'] > 40:
+            loi.append('Cloudflare: Apps Script chưa kéo bản sao về Sheets %s phút (Chốt ca, hoá đơn cuối ca sẽ thiếu)' % d.get('phutKeo'))
+    s2, b2, dt2 = lay('https://api.mirafilm.vn/', json.dumps({'fn': 'dlChiNhanh', 'args': []}).encode())
+    if not json.loads(b2).get('ok'):
+        loi.append('Cloudflare dlChiNhanh lỗi: %s' % b2[:200])
+    ok.append('Cloudflare %.1fs (quét %s′, kéo %s′ trước)' % (dt2, d.get('phutQuet'), d.get('phutKeo')))
+except Exception as e:
+    loi.append('Máy chủ Cloudflare api.mirafilm.vn: %s' % e)
+
 print('OK:', ' · '.join(ok))
 if loi:
     tin = '🔴 Mirafilm – kiểm tra web lúc %s:\n- %s\n(Chi tiết: GitHub Actions "Kiểm tra web còn chạy")' % (
