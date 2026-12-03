@@ -238,17 +238,19 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
     if (co['ghep.jpg']) inRa(); else { ve0(4.2); $('cho').textContent = T[L].dangIn; }
     $('vids').innerHTML = ['hau-truong.mp4', 'video-anh.mp4'].filter(function (t) { return co[t]; }).map(function (t) {
       return '<div class="vid"><video src="' + f(t) + '#t=0.5" controls playsinline preload="metadata"></video></div>'; }).join('');
-    var anh = d.file.filter(function (x) { return /^anh\d+\.jpg$/.test(x.t); });
+    // ảnh hiện ngay khi có bản nhỏ t-anhN hoặc bản to anhN (máy gửi từng ảnh một, 3 file song song – 03/12)
+    var so = {}; d.file.forEach(function (x) { var m = /^(?:t-)?anh(\d+)\.jpg$/.exec(x.t); if (m) so[m[1]] = 1; });
+    var anh = Object.keys(so).sort(function (a, b) { return a - b; }).map(function (n) { return { t: 'anh' + n + '.jpg' }; });
     $('anhs').innerHTML = anh.map(function (x) {
       // lưới dùng ảnh nhỏ t-anhN.jpg (~640px) nếu máy đã gửi – ảnh 2400×3600 chỉ mở khi bấm xem (03/12: lưới ảnh to làm phóng to trang bị giật)
-      return '<div class="anh" data-f="' + x.t + '"><img loading="lazy" decoding="async" src="' + f(co['t-' + x.t] ? 't-' + x.t : x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
+      return '<div class="anh" data-f="' + x.t + '"><img loading="lazy" decoding="async" src="' + f(co['t-' + x.t] || !co[x.t] ? 't-' + x.t : x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
     chu();
   }
   $('anhs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tim]');
     if (b) { var t = b.getAttribute('data-tim'); TIM[t] = !TIM[t]; b.innerHTML = iconT(TIM[t]); try { localStorage.setItem('mf_tim_' + ID, JSON.stringify(TIM)); } catch (x) { } demTim(); return; }
     var a = e.target.closest('.anh'); if (!a) return;
-    var t2 = a.getAttribute('data-f'); $('xemAnh').src = f(t2); $('xem').classList.add('on'); $('luuXem').onclick = function (ev) { ev.preventDefault(); luu([t2]); };
+    var t2 = a.getAttribute('data-f'); $('xemAnh').src = f(A.file.some(function (x) { return x.t === t2; }) ? t2 : 't-' + t2); $('xem').classList.add('on'); $('luuXem').onclick = function (ev) { ev.preventDefault(); luu([t2]); };
   });
   $('dongXem').addEventListener('click', function () { $('xem').classList.remove('on'); $('xemAnh').removeAttribute('src'); });
 
@@ -264,7 +266,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
       var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };
       var thieu = !co('hau-truong.mp4') || !co('ghep.jpg') || !co('hieu-ung.mp4');   // hieu-ung.mp4: may booth dung xong ~30 giay sau khi in
       if (daXong) $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true');
-      if (thieu && ++soLan < 60) setTimeout(tai, 5000);   // anh/video con dang gui len: hoi lai 5 giay/lan (toi da 5 phut)
+      if (thieu && ++soLan < 90) setTimeout(tai, soLan < 30 ? 2000 : 5000);   // ảnh/video còn đang gửi lên: hỏi lại 2 giây/lần trong 1 phút đầu, sau đó 5 giây (tối đa ~6 phút)
     } catch (e) { bao(T[L].loiMang); setTimeout(tai, 5000); }
   }
   chu(); tai();
