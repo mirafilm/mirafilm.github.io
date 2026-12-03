@@ -333,5 +333,6 @@
     ]
   },
   "may_chu_booth": "https://api.mirafilm.vn",
+  "may_chu_dat_lich": "https://api.mirafilm.vn",
   "_ghi_chu_may_chu_booth": "Địa chỉ máy chủ của app booth riêng + trang /booth/. Trống = Apps Script \"Boc so cho\". Điền https://api.mirafilm.vn (Cloudflare Workers, 02/12) là mọi máy booth chuyển trong ≤ 6 giờ (mở lại app để chuyển ngay); xoá đi là quay về Apps Script."
 }
