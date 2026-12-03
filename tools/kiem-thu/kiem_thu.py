@@ -54,12 +54,28 @@ def gia_lap(fn, a):
                 {'ym': '2026-11', 'nhan': 'Tháng 11/2026', 'ca': cas, 'tong': {'ca': 3, 'gio': 15, 'luong': 375000, 'thuong': 0}}]}
     if fn == 'btKhung':
         return {'thuMuc': 'https://drive.google.com/drive/folders/x', 'file': [{'p': 'Tất cả máy/Smallsize/Khungdoc/2x6_A/template.xml', 'id': 'a', 'n': 3, 't': 1}]}
+    if fn == 'btDN':   # trang /booth/: đăng nhập email + mật khẩu (03/12)
+        if a[1] != 'Matkhau123':
+            raise ValueError('Sai email hoặc mật khẩu')
+        vai = 'admin' if a[0].startswith('admin') else 'ql'
+        return {'tok': 'tok-' + vai, 'email': a[0], 'vai': vai, 'ten': 'Thử'}
+    if fn == 'btThoat':
+        return {'ok': True}
     if fn == 'btQL':
         lenh = a[1]
-        if a[0] != '123456':
-            raise ValueError('Sai mã quản lý')
+        if a[0] not in ('tok-admin', 'tok-ql'):
+            raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
+        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa'):
+            raise ValueError('Tài khoản không có quyền này')
         if lenh == 'vao':
-            return {'ok': True}
+            return {'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Thử'}
+        if lenh == 'tongQuan':
+            dt = [{'ngay': '2026-11-%02d' % d, 'cn': cn, 'tong': g, 'sb': 0, 'booth': g, 'pk': 0} for d in range(1, 31) for cn, g in (('CN1', 2000000), ('CN2', 3000000), ('CN3', 5000000))]
+            return {'hom': '2026-12-02', 'cap': '2026-12-02 10:00:00', 'dt': dt + [{'ngay': '2026-12-01', 'cn': 'CN3', 'tong': 4500000, 'sb': 0, 'booth': 4400000, 'pk': 100000}],
+                    'may': [{'ngay': '2026-12-01', 'cn': 'CN3', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'so': 12, 'tm': 900000, 'ck': 360000}]}
+        if lenh == 'taiKhoan':
+            return {'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
+                           {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
         if lenh == 'phien':
             return [{'luc': '2026-12-02 14:01:00', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': 'Basic 4', 'kieu': 'Canon R100',
                      'tam': 120000, 'giam': 50000, 'ma': '482913', 'tm': 70000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'DESKTOP-2DMKH39|20261202-140100', 'al': 'abcdefgh2345', 'af': ['anh1.jpg', 'ghep.jpg', 'hau-truong.mp4', 'nho.jpg'], 'mo': 2},
@@ -225,8 +241,15 @@ async def main():
 
         print('Quản trị booth')
         pg = await trang(b, '/booth/', kich=(1280, 800))
-        await pg.fill('#pin', '123456'); await pg.click('text=Vào'); await pg.wait_for_timeout(600)
-        kt('120.000' in await pg.inner_text('#tq') or '70.000' in await pg.inner_text('#tq'), 'quản trị booth: tổng quan hiện doanh thu')
+        await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
+        kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
+        await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
+        kt((await pg.inner_text('nav')).upper().split() == 'TỔNG QUAN PHIÊN CHỤP MÃ ƯU ĐÃI'.split(), 'quản trị booth: quản lý chỉ thấy 3 tab')
+        t = await pg.inner_text('#tq'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg, #bd2 svg, #bd3 svg').count() == 3, 'quản trị booth: tổng quan 3 biểu đồ + bảng ngày có thứ')
+        await pg.click('button.ra'); await pg.wait_for_timeout(400)
+        await pg.fill('#dnEmail', 'admin@mirafilm.vn'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
+        await pg.click('nav >> text=Tài khoản'); await pg.wait_for_timeout(500)
+        kt('hoatruc@mirafilm.vn' in await pg.inner_text('#tk') and 'Tạo 3 mã' in await pg.inner_text('#tk'), 'quản trị booth: admin thấy tab Tài khoản + nhật ký')
         for t in ('Phiên chụp', 'Mã ưu đãi', 'Máy booth', 'Giá & khung'):
             await pg.click('nav >> text=' + t); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
@@ -237,7 +260,7 @@ async def main():
         await pg.click('table.ph tr.dong >> nth=0'); await pg.wait_for_timeout(300)
         kt(await pg.locator('#phCt img.ghep').count() == 1 and 'Mở album' in await pg.inner_text('#phCt'), 'quản trị booth: chi tiết phiên có bản in + link album')
         await pg.click('nav >> text=Analytics'); await pg.wait_for_timeout(600)
-        t = await pg.inner_text('#at'); kt('Màu ảnh theo phòng' in t and 'Bedazzled' in t and 'Giờ cao điểm' in t, 'quản trị booth: analytics màu ảnh, khung, giờ cao điểm')
+        t = (await pg.inner_text('#at')).lower(); kt('màu ảnh theo phòng' in t and 'bedazzled' in t and 'giờ cao điểm' in t, 'quản trị booth: analytics màu ảnh, khung, giờ cao điểm')
         await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.click('nav >> text=Phiên chụp'); await pg.wait_for_timeout(600)
         await pg.click('table.ph tr.dong >> nth=0'); await pg.wait_for_timeout(300)
         kt(await pg.evaluate("getComputedStyle(document.getElementById('phCt')).position") == 'fixed', 'quản trị booth: điện thoại – chi tiết phiên mở toàn màn hình')
