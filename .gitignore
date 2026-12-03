@@ -1,0 +1,9 @@
+# bí mật – không bao giờ đưa lên kho (kho này CÔNG KHAI)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+.clasprc*
+credentials*.json
+node_modules/

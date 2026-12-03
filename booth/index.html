@@ -172,9 +172,9 @@ table.ph tr.dong{cursor:pointer}table.ph tr.dong:hover,table.ph tr.dong.on{backg
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 // máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare mirafilm-api)
 function mayChu() { return MC || (MC = fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json() }).then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' }, function () { return EXEC_GS + '?api=1' })); }
-// phiên đăng nhập 12 giờ: token giữ trong localStorage của trình duyệt này (Đăng xuất = xoá ở máy chủ + trình duyệt)
+// phiên đăng nhập 12 giờ nằm trong cookie httpOnly của api.mirafilm.vn – mã trên trang không đọc được (03/12). Trình duyệt chỉ nhớ cờ "đã đăng nhập" để tự vào lại.
 var TOK = '', TOI = null, DAT_T = '';
-try { TOK = localStorage.getItem('mfbooth_tok') || ''; sessionStorage.removeItem('mfbooth_pin'); } catch (e) { }
+try { TOK = localStorage.getItem('mfbooth_vao') ? 'cookie' : ''; localStorage.removeItem('mfbooth_tok'); sessionStorage.removeItem('mfbooth_pin'); } catch (e) { }
 function $(i) { return document.getElementById(i) }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
 function tien(n) { return (Number(n) || 0).toLocaleString('vi-VN') + 'đ' }
@@ -186,14 +186,14 @@ function cong(s, n) { var d = nd(s); d.setDate(d.getDate() + n); return ngay(d);
 function thuNgay(s) { var d = nd(s); return THU[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }   // "T5 03/12"
 function lucNgan(l) { return thuNgay(l) + ' ' + String(l).slice(11, 16); }
 function api(fn, args) {
-  return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' }) })
+  return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }), credentials: 'include', redirect: 'follow' }) })
     .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
 }
 function goi(lenh, a) {
-  return api('btQL', [TOK, lenh, a || {}]).catch(function (e) { if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; } throw e; });
+  return api('btQL', ['', lenh, a || {}]).catch(function (e) { if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; } throw e; });
 }
 function bao(t) { $('bao').textContent = t || ''; }
-function luuTok(d) { TOK = d.tok; try { localStorage.setItem('mfbooth_tok', TOK); localStorage.setItem('mfbooth_email', d.email) } catch (e) { } }
+function luuTok(d) { TOK = 'cookie'; try { localStorage.setItem('mfbooth_vao', '1'); if (d.email) localStorage.setItem('mfbooth_email', d.email) } catch (e) { } }
 function vao() {
   var e = $('dnEmail').value.trim(), m = $('dnMk').value; $('baoDN').textContent = '';
   if (!e || !m) { $('baoDN').textContent = 'Nhập email và mật khẩu'; return; }
@@ -213,8 +213,8 @@ function datMK() {
   api('btDatMK', [DAT_T, a]).then(function (d) { luuTok(d); history.replaceState(null, '', location.pathname); $('datForm').hidden = true; $('dnForm').hidden = false; moVo(d); }, function (x) { $('baoDN').textContent = x.message; });
 }
 function ra(chuDong) {
-  if (chuDong && TOK) api('btThoat', [TOK]).catch(function () { });
-  TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_tok') } catch (e) { }
+  if (chuDong) api('btThoat', ['']).catch(function () { });
+  TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['ma', 'Mã ưu đãi'], ['at', 'Analytics', 1], ['may', 'Máy booth', 1], ['gia', 'Giá & khung', 1], ['tk', 'Tài khoản', 1]];
@@ -383,7 +383,7 @@ function veTk() {
 }
 function tkDatMK(email, i) {
   var mk = $('tkMk' + i).value; if (!mk) { bao('Nhập mật khẩu mới'); return; }
-  goi('datMK', { email: email, mk: mk }).then(function (d) { if (d && d.tok) luuTok(d); bao(''); alert('Đã đặt mật khẩu cho ' + email + (d && d.tok ? '' : '. Gửi riêng mật khẩu cho người dùng (không gửi qua nhóm chung).')); veTk(); }, function (e) { bao(e.message) });
+  goi('datMK', { email: email, mk: mk }).then(function (d) { if (d && d.vai) luuTok(d); bao(''); alert('Đã đặt mật khẩu cho ' + email + (d && d.vai ? '' : '. Gửi riêng mật khẩu cho người dùng (không gửi qua nhóm chung).')); veTk(); }, function (e) { bao(e.message) });
 }
 function tkKhoa(email, k) { if (k && !confirm('Khoá ' + email + '? Người này bị đăng xuất ngay.')) return; goi('khoaTK', { email: email, khoa: k }).then(veTk, function (e) { bao(e.message) }); }
 function tkThem() { goi('themTK', { email: $('tkEmail').value, ten: $('tkTen').value }).then(veTk, function (e) { bao(e.message) }); }

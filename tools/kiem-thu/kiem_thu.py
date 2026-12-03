@@ -19,6 +19,7 @@ XEM = {'ma': 'MF1-1201-01', 'tt': 'da_xn', 'ttNhan': 'Đã xác nhận', 'tenCN'
        'duocDoi': True, 'hanGiu': '', 'ngoaiGio': False, 'moLuc': '', 'noiDung': 'MF1 0900000000', 'goi': '', 'gia': 80000, 'qr': '', 'qrData': ''}
 
 
+PHIEN_GIA = {'tok': ''}
 def gia_lap(fn, a):
     """Trả lời giả của máy chủ "Boc so cho" (đúng dạng {ok, d})."""
     pb = [[10, 80000, '2 ảnh nhỏ (15x5cm)'], [10, 110000, '2 ảnh lớn (15x10cm)']]
@@ -58,11 +59,15 @@ def gia_lap(fn, a):
         if a[1] != 'Matkhau123':
             raise ValueError('Sai email hoặc mật khẩu')
         vai = 'admin' if a[0].startswith('admin') else 'ql'
-        return {'tok': 'tok-' + vai, 'email': a[0], 'vai': vai, 'ten': 'Thử'}
+        PHIEN_GIA['tok'] = 'tok-' + vai   # giả lập cookie httpOnly: trang gửi token rỗng, máy chủ đọc từ "cookie"
+        return {'email': a[0], 'vai': vai, 'ten': 'Thử'}
     if fn == 'btThoat':
+        PHIEN_GIA['tok'] = ''
         return {'ok': True}
     if fn == 'btQL':
         lenh = a[1]
+        if not a[0]:
+            a = [PHIEN_GIA.get('tok', '')] + list(a[1:])
         if a[0] not in ('tok-admin', 'tok-ql'):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa'):
@@ -134,7 +139,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi'):
             return await route.fulfill(status=200, content_type='image/jpeg', body=open(os.path.join(GOC, 'anh', anh), 'rb').read(), headers={'Access-Control-Allow-Origin': '*'})
         else:
             body = {'loi': 'gia lap'}
-        await route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': '*'})
+        goc = req.headers.get('origin') or '*'   # trang /booth/ gửi kèm cookie → phải trả đúng origin + Allow-Credentials như máy chủ thật
+        await route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': goc, 'Access-Control-Allow-Credentials': 'true'})
     await pg.route('https://script.google.com/**', api)
     await pg.route('https://api.mirafilm.vn/**', api)   # máy chủ Cloudflare (may_chu_booth)
     for host in ('https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
