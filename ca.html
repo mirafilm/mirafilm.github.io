@@ -25,7 +25,7 @@ function call(fn,args,ok,fail){
   })();
 }
 // Dữ liệu ít thay đổi: gọi 1 lần/trang (tải trước song song), nhớ trên máy khách để lần sau hiện ngay
-var MEMO={},GIU={dlChiNhanh:1,bsAnh:1},NHO={dlChiNhanh:1,dlThongTin:1,bsAnh:1};
+var MEMO={},GIU={dlChiNhanh:1},NHO={dlChiNhanh:1,dlThongTin:1};
 function lsG(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function pre(fn,args){var k=fn+'|'+JSON.stringify(args);if(!MEMO[k]){MEMO[k]=new Promise(function(res,rej){call(fn,args,function(d){if(GIU[fn])lsS('mf_'+k,d);res(d)},rej)});MEMO[k].catch(function(){delete MEMO[k]})}return MEMO[k]}
@@ -36,7 +36,7 @@ function goi(fn,args,ok,fail){
   p.then(function(d){ok&&ok(d)},function(e){fail&&fail(e)});
 }
 try{var Q=new URLSearchParams(location.search),V=Q.get('view'),C=Q.get('cn');
-  if(V!=='nv'&&V!=='ca'){pre('dlChiNhanh',[]);(C?[C]:['CN1','CN2','CN3']).forEach(function(c){pre('bsAnh',[c]);if(V==='dat'||!C)pre('dlThongTin',[c])})}
+  // 04/12: bỏ tải trước bsAnh (ảnh mẫu đã là file tĩnh cau-hinh/anh-mau.json; trang này luôn mở với view=nv/ca)
 }catch(e){}
 function mk(ok,fail){return new Proxy({},{get:function(_,k){
   if(k==='withSuccessHandler')return function(f){return mk(f,fail)};
