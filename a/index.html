@@ -99,9 +99,9 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
   var ID = (location.hash || '').replace('#', '').trim().toLowerCase();
   var T = {
-    vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
+    vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
       het: 'Album đã hết hạn (ảnh chỉ lưu 7 ngày)', khong: 'Không tìm thấy album – kiểm tra lại mã QR', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', daLuu: 'Đã lưu', dong: 'Đóng' },
-    en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
+    en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
       het: 'This album has expired (photos are kept for 7 days)', khong: 'Album not found – please rescan the QR code', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', daLuu: 'Saved', dong: 'Close' }
   };
   var L = 'vi'; try { L = localStorage.getItem('mf_lang') || ((navigator.language || '').slice(0, 2) === 'vi' ? 'vi' : 'en'); } catch (e) { }
@@ -138,7 +138,9 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   // ---- video hieu ung de dang mang xa hoi: ve lai san khau tung khung len canvas 720x1279, ghi bang MediaRecorder (MP4 tren Safari/Chrome moi, WebM noi khac)
   function kieuVid() { if (!window.MediaRecorder) return ''; var ds = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
     for (var i = 0; i < ds.length; i++) if (MediaRecorder.isTypeSupported(ds[i])) return ds[i]; return ''; }
-  function coVideo() { var c = document.createElement('canvas'); return !!(kieuVid() && c.captureStream); }
+  function coVideo() { if (coHU()) return true; var c = document.createElement('canvas'); return !!(kieuVid() && c.captureStream); }
+  // video hieu ung dung san tren may booth (tu 03/12) – co thi tai thang, khong phai quay tren dien thoai
+  function coHU() { return !!(A && A.file && A.file.some(function (x) { return x.t === 'hieu-ung.mp4'; })); }
   var VID = null, dangVid = false;
   function taiAnh(src, cors) { return new Promise(function (ok, loi) { var i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = function () { ok(i) }; i.onerror = loi; i.src = src; }); }
   async function taoVideo() {
@@ -176,6 +178,11 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   $('luuVideo').addEventListener('click', async function () {
     if (dangVid) return; dangVid = true; var b = this; b.setAttribute('aria-disabled', 'true');
     try {
+      if (!VID && coHU()) {
+        $('status').textContent = T[L].taiVid;
+        var bl = await (await fetch(f('hieu-ung.mp4'))).blob();
+        VID = new File([bl], 'mirafilm-' + ID + '-hieu-ung.mp4', { type: 'video/mp4' });
+      }
       if (!VID) VID = await taoVideo();
       $('status').textContent = T[L].vidXong;
       if (navigator.canShare && navigator.canShare({ files: [VID] })) { try { await navigator.share({ files: [VID] }); } catch (e) { if (e.name !== 'AbortError') throw e; } }
@@ -253,7 +260,9 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
       if (!j.ok) { $('cho').textContent = j.het ? T[L].het : T[L].khong; ve0(DAI); return; }
       var dem = (A ? A.file.length : -1); A = j.d;
       if (A.file.length !== dem) ve();
-      var thieu = !A.file.some(function (x) { return x.t === 'hau-truong.mp4'; }) || !A.file.some(function (x) { return x.t === 'ghep.jpg'; });
+      var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };
+      var thieu = !co('hau-truong.mp4') || !co('ghep.jpg') || !co('hieu-ung.mp4');   // hieu-ung.mp4: may booth dung xong ~30 giay sau khi in
+      if (daXong) $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true');
       if (thieu && ++soLan < 60) setTimeout(tai, 5000);   // anh/video con dang gui len: hoi lai 5 giay/lan (toi da 5 phut)
     } catch (e) { bao(T[L].loiMang); setTimeout(tai, 5000); }
   }
