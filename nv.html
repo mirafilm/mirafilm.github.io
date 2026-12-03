@@ -13,10 +13,13 @@
 <script>
 (function(){
 var EXEC='https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec';
+// Bước 2 (04/12): màn nhân viên gọi Cloudflare khi cấu hình có may_chu_dat_lich (Apps Script vẫn tự chuyển lệnh nếu trang cũ)
+var DLH=/^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlXem|dlHuy|dlNgayDoi|dlDoi|bsNhanVien|bsDoiInfo|bsDoiSlots|bsDoiDL|bsLenh|bsThuThem)$/,CFGP=null;
+function mayChu(fn){if(!DLH.test(fn))return Promise.resolve(EXEC);if(!CFGP)CFGP=fetch('/cau-hinh/mirafilm.json',{cache:'no-cache'}).then(function(r){return r.json()}).catch(function(){return{}});return CFGP.then(function(c){return c&&c.may_chu_dat_lich?String(c.may_chu_dat_lich).replace(/\/+$/,'')+'/':EXEC})}
 function call(fn,args,ok,fail){
   var tries=0;
   (function go(){
-    fetch(EXEC+'?api=1',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args}),redirect:'follow'})
+    mayChu(fn).then(function(u){return fetch(u+'?api=1',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args}),redirect:'follow'})})
     .then(function(r){return r.json()})
     .then(function(j){if(j.ok){ok&&ok(j.d)}else if(/Lock timeout|another process/i.test(j.err||'')&&tries<3){tries++;setTimeout(go,1500*tries)}else{fail&&fail(new Error(/Lock timeout|another process/i.test(j.err||'')?'Hệ thống đang bận, vui lòng bấm lại sau vài giây':(j.err||'Lỗi')))}})
     .catch(function(e){if(++tries<3)return setTimeout(go,800*tries);fail&&fail(new Error('Mất kết nối – vui lòng thử lại'))});

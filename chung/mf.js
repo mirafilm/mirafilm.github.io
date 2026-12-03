@@ -107,10 +107,17 @@
     if (c && Date.now() - c.t < NHO[fn] * 60000) { setTimeout(function () { ok && ok(c.d); }, 0); if (Date.now() - c.t > 60000) pre(fn, args).catch(function () {}); return; }
     pre(fn, args).then(function (d) { ok && ok(d); }, function (e) { fail && fail(e); });
   }
+  // Bước 2 (04/12): đặt lịch + bốc số chạy trên Cloudflare khi cấu hình có may_chu_dat_lich (Apps Script vẫn tự chuyển lệnh nếu trang dùng bản cũ)
+  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlXem|dlHuy|dlNgayDoi|dlDoi)$/, CFGP = null;
+  function dlMayChu(fn) {
+    if (!DL_HAM.test(fn)) return Promise.resolve(EXEC);
+    if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
+    return CFGP.then(function (c) { return (c && c.may_chu_dat_lich) ? String(c.may_chu_dat_lich).replace(/\/+$/, '') + '/' : EXEC; });
+  }
   function goc(fn, args, ok, fail) {
     var tries = 0, ban = /Lock timeout|another process/i;
     (function go() {
-      fetch(EXEC + '?api=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' })
+      dlMayChu(fn).then(function (u) { return fetch(u + '?api=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' }); })
         .then(function (r) { return r.json(); })
         // Chỉ thử lại khi mạng lỗi hoặc máy chủ bận. Lỗi trong hàm xử lý của trang KHÔNG được gửi lại lệnh (tránh đặt lịch 2 lần).
         .then(function (j) { setTimeout(function () { if (j.ok) ok && ok(j.d); else if (ban.test(j.err || '') && tries < 3) { tries++; setTimeout(go, 1500 * tries); } else fail && fail(new Error(ban.test(j.err || '') ? 'Hệ thống đang bận, vui lòng bấm lại sau vài giây' : (j.err || 'Lỗi'))); }, 0); },
