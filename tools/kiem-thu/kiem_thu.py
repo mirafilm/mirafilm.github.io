@@ -203,7 +203,7 @@ def gia_lap(fn, a):
                     {'id': 1, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-03', 'vao': '2026-12-03 10:00:00', 'ra': '2026-12-03 15:00:00', 'ghi': ''}]
         if a[0] not in ('tok-admin', 'tok-ql'):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
-        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa'):
+        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa', 'doiSoat'):
             raise ValueError('Tài khoản không có quyền này')
         if lenh == 'vao':
             return {'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Thử'}
@@ -211,6 +211,9 @@ def gia_lap(fn, a):
             dt = [{'ngay': '2026-11-%02d' % d, 'cn': cn, 'tong': g, 'sb': 0, 'booth': g, 'pk': 0} for d in range(1, 31) for cn, g in (('CN1', 2000000), ('CN2', 3000000), ('CN3', 5000000))]
             return {'hom': '2026-12-02', 'cap': '2026-12-02 10:00:00', 'dt': dt + [{'ngay': '2026-12-01', 'cn': 'CN3', 'tong': 4500000, 'sb': 0, 'booth': 4400000, 'pk': 100000}],
                     'may': [{'ngay': '2026-12-01', 'cn': 'CN3', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'so': 12, 'tm': 900000, 'ck': 360000}]}
+        if lenh == 'doiSoat':
+            return {'nguong': 10000, 'doiSoatCn': ['CN1'], 'ds': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Kim Thoa', 'mayTM': 1450000, 'mayLuot': 15, 'ck': 220000, 'inThemTM': 40000, 'inThemCK': 0, 'pk': 50000, 'dtTM': 1410000, 'dtChot': 1720000, 'lech': -40000, 'giaiTrinh': 'Khách đổi tiền, két thiếu 40k', 'doiSoat': True, 'luc': '', 'sua': ''},
+                                                                   {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Ngọc Giàu', 'mayTM': 600000, 'mayLuot': 6, 'ck': 0, 'inThemTM': 0, 'inThemCK': 0, 'pk': 0, 'dtTM': 2100000, 'dtChot': 2100000, 'lech': 1500000, 'giaiTrinh': '', 'doiSoat': False, 'luc': '', 'sua': ''}]}
         if lenh == 'taiKhoan':
             return {'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
                            {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
@@ -537,12 +540,14 @@ async def main():
         await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN PHIÊN CHỤP MÃ ƯU ĐÃI DOANH THU CHỐT CA VÀO CA HOÁ ĐƠN CHI'.split(), 'quản trị booth: quản lý thấy 6 tab (Doanh thu chốt ca tách riêng)')
+        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN PHIÊN CHỤP MÃ ƯU ĐÃI DOANH THU CHỐT CA ĐỐI SOÁT CA VÀO CA HOÁ ĐƠN CHI'.split(), 'quản trị booth: quản lý thấy 6 tab (Doanh thu chốt ca tách riêng)')
         await pg.wait_for_timeout(500); t = await pg.inner_text('#tq')
         kt('Máy MRF' in t and '190.000' in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay (bỏ In thêm), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
         await chup(pg, 'booth-tq-pc')
         await pg.click('#nav >> text=Doanh thu chốt ca'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#cc'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg, #bd2 svg, #bd3 svg').count() == 3, 'quản trị booth: tab Doanh thu chốt ca 3 biểu đồ + bảng ngày có thứ')
+        await pg.click('#nav >> text=Đối soát ca'); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#ds'); kt('40.000' in t and 'Khách đổi tiền' in t and 'CN1' in t and '1.720.000' in t, 'quản trị booth: Đối soát ca – lệch tiền mặt máy + giải trình')
         await pg.click('#nav >> text=Phiên chụp'); await pg.wait_for_timeout(500); await pg.click('.doiXem button:nth-child(2)'); await pg.wait_for_timeout(400)
         kt(await pg.locator('.luoiPh .o').count() >= 3, 'quản trị booth: phiên dạng lưới ảnh')
         await pg.fill('#phTim', 'https://mirafilm.vn/a/#abcdefgh2345'); await pg.press('#phTim', 'Enter'); await pg.wait_for_timeout(400)

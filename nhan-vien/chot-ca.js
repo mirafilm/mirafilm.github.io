@@ -23,9 +23,11 @@
 
   function ve() {
     var d = D, v = V, cn2 = d.cn2, tongChi = d.chi.reduce(function (t, c) { return t + c.so; }, 0);
-    var phaiCon = n(v.nhan) + n(v.dtTM) + d.ckBooth + n(v.pkTM) + (cn2 ? d.sb.tm : 0) - n(v.ckDoi) - tongChi;
+    var phaiCon = n(v.nhan) + n(v.dtTM) + (d.inThemTM || 0) + d.ckBooth + n(v.pkTM) + (cn2 ? d.sb.tm : 0) - n(v.ckDoi) - tongChi;
+    // 05/12: đối soát tiền mặt máy MRF (chi nhánh đã bật trong cấu hình) – lệch quá ngưỡng phải giải trình
+    var lechMay = d.doiSoat && v.dtTM !== '' ? n(v.dtTM) - (d.mayTM || 0) : 0, quaMay = Math.abs(lechMay) > (d.lechToiDa || 10000);
     var lechNhan = v.nhan !== '' && d.caTruoc != null && n(v.nhan) !== d.caTruoc, lechBG = v.banGiao !== '' && n(v.banGiao) !== phaiCon;
-    var canGT = lechNhan || lechBG, chuaDu = v.nhan === '' || v.banGiao === '' || !v.nv.length, khoa = chuaDu || (canGT && String(v.giaiTrinh || '').trim().length < 8);
+    var canGT = lechNhan || lechBG || quaMay, chuaDu = v.nhan === '' || v.banGiao === '' || !v.nv.length, khoa = chuaDu || (canGT && String(v.giaiTrinh || '').trim().length < 8);
     var o = function (id, nhan, val, phu) { return '<label for="' + id + '">' + nhan + '</label><input id="' + id + '" class="so-lon" inputmode="numeric" value="' + (val === '' ? '' : tien(val)) + '" placeholder="0">' + (phu || ''); };
     var badge = function (dk, dung) { return dk === null ? '<div class="the-nho">—</div>' : '<div class="the-nho ' + (dung ? 'khop' : 'lech') + '">' + (dung ? 'Khớp' : 'Lệch') + '</div>'; };
     var dsCa;
@@ -52,7 +54,8 @@
     h += '<div class="the"><h2>2. Đầu ca – nhận két' + window.hoi('Đầu ca đếm tiền trong két rồi gõ số thật. Lệch với số ca trước để lại thì báo ngay người bàn giao / quản lý.') + '</h2><p class="cai" style="margin:0">Ca trước để lại</p><div class="so-lon">' + (d.caTruoc == null ? '<span class="cai">chưa có số</span>' : tien(d.caTruoc)) + '</div>' +
       '<div class="o2"><div>' + o('ccNhan', 'Nhận két (đếm thật)', v.nhan) + '</div>' + badge(v.nhan === '' || d.caTruoc == null ? null : 1, !lechNhan) + '</div></div>';
     // 3
-    h += '<div class="the"><h2>3. Tiền vào trong ca' + window.hoi('Tiền mặt máy booth: chỉ tiền mặt lấy từ hộp tiền máy. Phụ kiện: tiền bán phụ kiện theo từng cách trả. Ô CK: tổng chuyển khoản khách đổi tiền + CK trên máy booth (app gợi ý số máy booth) – dùng để xuất hoá đơn.') + '</h2>' + o('ccDT', 'Tiền mặt lấy từ máy booth (chỉ tiền mặt)', v.dtTM) +
+    h += '<div class="the"><h2>3. Tiền vào trong ca' + window.hoi('Tiền mặt máy booth: chỉ tiền mặt lấy từ hộp tiền máy. Phụ kiện: tiền bán phụ kiện theo từng cách trả. Ô CK: tổng chuyển khoản khách đổi tiền + CK trên máy booth (app gợi ý số máy booth) – dùng để xuất hoá đơn.') + '</h2>' + o('ccDT', 'Tiền mặt lấy từ máy booth (chỉ tiền mặt)', v.dtTM, d.mayLuot || d.doiSoat ? '<div class="goi-y">Máy MRF ghi nhận tiền mặt trong ca: <b>' + tien(d.mayTM || 0) + '</b> (' + (d.mayLuot || 0) + ' lượt)' + (d.doiSoat ? (v.dtTM === '' ? '' : quaMay ? ' – <b style="color:var(--do,#F08A7E)">lệch ' + tien(lechMay) + '</b>, đếm lại rồi ghi giải trình.' : ' – <b style="color:#7FD3A8">khớp</b>') : ' – chi nhánh còn máy Bella/Unibooth nên chưa đối soát.') + '</div>' : '') +
+      (d.inThemLuot ? '<div class="goi-y">In thêm tại quầy (app máy tự ghi, ' + d.inThemLuot + ' lần): tiền mặt <b>' + tien(d.inThemTM || 0) + '</b> – đã cộng vào két, không gõ vào ô trên' + (d.inThemCK ? '; CK <b>' + tien(d.inThemCK) + '</b> đã gồm trong CK máy booth' : '') + '.</div>' : '') +
       o('ccPkTM', 'Phụ kiện tiền mặt', v.pkTM) + o('ccPkCK', 'Phụ kiện chuyển khoản', v.pkCK) +
       o('ccCK', 'Khách CK đổi tiền + CK trên máy booth', v.ckDoi, '<div class="goi-y">CK trên máy booth trong ca: <b>' + tien(d.ckBooth) + '</b> (' + d.ckBoothLuot + ' lượt) – đã gồm trong ô này.</div>') +
       (cn2 ? '<p class="cai" style="margin:12px 0 0">Self-booth tiền mặt (tự cộng): <b>' + tien(d.sb.tm) + '</b> · CK: <b>' + tien(d.sb.ck) + '</b></p>' : '') + '</div>';
