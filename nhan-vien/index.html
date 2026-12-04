@@ -77,6 +77,18 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .viec input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--vang); margin: 2px 0 0; }
 .gui { position: sticky; bottom: 76px; z-index: 5; }
 .bang-ca { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+/* lượt khách */
+.kd { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--vien); }
+.the .kd:first-of-type { border-top: 0; }
+.km { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; } .km.vang { color: var(--vang); }
+.kt { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 15px; } .kt .cai { font-size: 12px; }
+.kn { padding: 9px 14px; font-size: 14px; font-weight: 600; background: var(--vang); color: #141110; border-radius: 12px; white-space: nowrap; }
+.kn2 { padding: 8px 12px; font-size: 13px; background: transparent; color: var(--kem); border: 1px solid var(--vien); border-radius: 12px; white-space: nowrap; }
+.kn:disabled, .kn2:disabled { opacity: .5; }
+.kphu { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px 74px; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal > .the { width: 100%; max-width: 420px; max-height: 90vh; overflow: auto; }
+.modal.an { display: none; }
 .xem-anh { max-width: 100%; border-radius: 10px; margin-top: 8px; display: block; }
 </style>
 </head>
@@ -116,6 +128,9 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     </form>
     <div class="bao" id="bao"></div>
     <div id="tabCa">
+    <div class="hang2" style="gap:10px;margin-bottom:12px"><div class="seg" id="segCa" style="flex:1"><button type="button" data-s="segToi" class="on">Ca của tôi</button><button type="button" data-s="segKhach">Lượt khách</button></div>
+      <button type="button" class="kn2 an" id="nQR">QR bốc số</button></div>
+    <div id="segToi">
     <div class="the" id="theCa"></div>
     <div id="khoiCN" class="an">
       <div class="the"><div class="hang2"><h2>1. Máy booth</h2><span class="cai" id="capNhat"></span></div><ul class="may" id="dsMay"></ul><ul class="may" id="dsTB" style="margin-top:6px"></ul></div>
@@ -144,6 +159,8 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     </div>
     <div class="the" style="margin-top:14px"><h2>Ca gần đây</h2><ul id="ls"></ul></div>
     </div>
+    <div id="segKhach" class="an"></div>
+    </div>
     <div id="tabChot" class="an"></div>
     <div id="tabThem" class="an">
     <div class="the" id="theCai">
@@ -157,12 +174,14 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     </div>
   </section>
 </div>
+<div class="modal an" id="khModal"></div>
 <nav class="thanh an" id="thanh">
   <button data-t="tabCa" class="on"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Ca</button>
   <button data-t="tabChot"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>Chốt ca</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="chot-ca.js?v=683f2c28"></script>
+<script src="khach.js?v=1"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -182,9 +201,18 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     ['tabCa', 'tabChot', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
     [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     if (t === 'tabChot') window.ChotCa.mo();
+    if (t === 'tabCa' && !$('segKhach').classList.contains('an')) window.Khach.mo(); else window.Khach.dung();
     window.scrollTo(0, 0);
   }
   [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.onclick = function () { chonTab(b.getAttribute('data-t')); }; });
+  function chonSeg(sg) {
+    ['segToi', 'segKhach'].forEach(function (x) { $(x).classList.toggle('an', x !== sg); });
+    [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.classList.toggle('on', b.getAttribute('data-s') === sg); });
+    $('nQR').classList.toggle('an', sg !== 'segKhach');
+    if (sg === 'segKhach') window.Khach.mo(); else window.Khach.dung();
+  }
+  [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
+  $('nQR').onclick = function () { window.Khach.qr(); };
   function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } }
 
   function veCa() {
@@ -298,7 +326,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       throw er;
     }).then(function (d) {
       NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
-      window.ChotCa.gan({ nv: nv, bao: bao, NV: d, API: API });
+      window.ChotCa.gan({ nv: nv, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, NV: d });
       if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
         $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
         $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
