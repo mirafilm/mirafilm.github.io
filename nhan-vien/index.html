@@ -4,38 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#360505">
+<meta name="theme-color" content="#141110">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mirafilm NV">
 <title>Mirafilm – Nhân viên</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-icon-180.png">
+<link rel="icon" href="icon-192.png">
 <style>
-:root { --nen: #1a0606; --the: #2a0b0b; --vien: #4a1a1a; --kem: #E9E6D7; --phu: #c9c2b0; --vang: #D4A95E; --do: #520A0A; --xanh: #5fb38a; --cam: #e0a050; }
+:root { --nen: #141110; --the: #1E1A18; --vien: #2E2724; --kem: #F1EDE2; --phu: #A89E95; --vang: #E8B04A; --do: #2E2724; --xanh: #6FBF7E; --cam: #F08A7E; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--nen); color: var(--kem); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 body { min-height: 100vh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .khung { max-width: 460px; margin: 0 auto; padding: 18px 16px 40px; }
 .dau { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-.logo { font-family: Georgia, "Times New Roman", serif; letter-spacing: .28em; font-size: 15px; color: var(--vang); }
+.logo img { width: 30px; height: 32px; display: block; }
 .ten { font-size: 13px; color: var(--phu); text-align: right; }
 h1 { font-family: Georgia, serif; font-weight: 400; font-size: 26px; margin: 4px 0 18px; }
 .the { background: var(--the); border: 1px solid var(--vien); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
 label { display: block; font-size: 13px; color: var(--phu); margin: 10px 0 4px; }
-input { width: 100%; font-size: 17px; padding: 12px; border-radius: 10px; border: 1px solid var(--vien); background: #140404; color: var(--kem); }
-input:focus { outline: 2px solid var(--vang); outline-offset: 1px; }
+input, select, textarea { width: 100%; font-family: inherit; font-size: 17px; padding: 12px; border-radius: 10px; border: 1px solid var(--vien); background: #141110; color: var(--kem); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--vang); outline-offset: 1px; }
 button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; }
-.chinh { width: 100%; padding: 15px; font-size: 18px; font-weight: 600; background: var(--vang); color: #241005; margin-top: 14px; }
+.chinh { width: 100%; padding: 15px; font-size: 18px; font-weight: 600; background: var(--vang); color: #141110; margin-top: 14px; }
 .chinh:disabled { opacity: .5; }
 .phu { background: transparent; color: var(--vang); border: 1px solid var(--vang); padding: 10px 14px; font-size: 14px; }
 .nho { background: none; color: var(--phu); text-decoration: underline; padding: 6px 0; font-size: 14px; }
 .luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
-.cn { padding: 22px 8px; font-size: 20px; font-weight: 600; background: var(--do); color: var(--kem); border: 1px solid var(--vang); }
+.cn { padding: 22px 8px; font-size: 20px; font-weight: 600; background: var(--do); color: var(--kem); border: 1px solid var(--vien); }
 .dong-ho { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 40px; text-align: center; margin: 8px 0 2px; color: var(--vang); }
 .giua { text-align: center; color: var(--phu); font-size: 14px; }
-.ra { background: var(--kem); color: #241005; }
+.ra { background: var(--kem); color: #141110; }
 .bao { min-height: 22px; font-size: 14px; color: var(--cam); margin-top: 10px; }
 .bao.ok { color: var(--xanh); }
 ul { list-style: none; padding: 0; margin: 0; }
@@ -44,12 +44,28 @@ li:first-child { border-top: 0; }
 li .ghi { color: var(--cam); font-size: 13px; }
 .an { display: none !important; }
 .cai { font-size: 13px; color: var(--phu); line-height: 1.5; }
-h2 { font-size: 15px; font-weight: 600; color: var(--vang); margin: 0 0 8px; letter-spacing: .04em; }
+h2 { font-size: 15px; font-weight: 500; color: var(--kem); margin: 0 0 8px; }
+textarea { min-height: 76px; resize: vertical; font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid var(--vien); background: #141110; color: var(--kem); }
+select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid var(--vien); background: #141110; color: var(--kem); }
+.hang2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hang2 .nho { font-size: 13px; }
+.cham { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: middle; background: var(--xanh); }
+.cham.do { background: var(--cam); } .cham.xam { background: var(--phu); }
+.may li, .gc li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.gc .nd { white-space: pre-wrap; word-break: break-word; } .gc .ai { font-size: 12px; color: var(--phu); }
+.gc li.xong .nd { color: var(--phu); text-decoration: line-through; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--vien); color: var(--phu); margin-right: 6px; }
+.tag.ql { border-color: var(--vang); color: var(--vang); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: #141110; border: 1px solid var(--vien); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { padding: 9px 6px; font-size: 14px; background: transparent; color: var(--phu); border-radius: 9px; }
+.seg button.on { background: var(--vien); color: var(--kem); }
+.suco { width: 100%; padding: 13px; font-size: 16px; background: transparent; color: var(--cam); border: 1px solid var(--cam); }
+.xem-anh { max-width: 100%; border-radius: 10px; margin-top: 8px; display: block; }
 </style>
 </head>
 <body>
 <div class="khung">
-  <div class="dau"><div class="logo">MIRAFILM</div><div class="ten" id="tenNV"></div></div>
+  <div class="dau"><div class="logo"><img src="icon-mf.svg" alt="Mirafilm"></div><div class="ten" id="tenNV"></div></div>
 
   <!-- đăng nhập -->
   <section id="mDN" class="an">
@@ -60,14 +76,49 @@ h2 { font-size: 15px; font-weight: 600; color: var(--vang); margin: 0 0 8px; let
       <button class="chinh" id="nDN">Đăng nhập</button>
       <div class="bao" id="baoDN"></div>
     </form>
-    <p class="cai">Lần đầu: nhập PIN đăng ký ca của bạn, app sẽ yêu cầu đặt mật khẩu riêng. Quên mật khẩu: báo anh Hào đặt lại.</p>
+    <p class="cai">Lần đầu: nhập PIN đăng ký ca của bạn, app sẽ yêu cầu đặt mật khẩu riêng.</p>
+    <button class="nho" id="nQuen" type="button">Quên mật khẩu?</button>
+    <form class="the an" id="fQuen">
+      <h2>Đặt lại mật khẩu bằng PIN đăng ký ca</h2>
+      <label for="qEm">Mã nhân viên (VD: NV01) hoặc email</label><input id="qEm" type="text" autocapitalize="none" required>
+      <label for="qPin">PIN đăng ký ca (4 số)</label><input id="qPin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required>
+      <label for="qMoi">Mật khẩu mới (8 ký tự trở lên, có chữ và số)</label><input id="qMoi" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="chinh" id="nQ">Đặt lại và đăng nhập</button>
+      <div class="bao" id="baoQ"></div>
+      <p class="cai">Quên cả PIN: hỏi quản lý xem trong file đăng ký ca.</p>
+    </form>
   </section>
 
   <!-- màn chính -->
   <section id="mChinh" class="an">
     <div class="the" id="theCa"></div>
     <div class="bao" id="bao"></div>
-    <div class="the"><h2>Ca gần đây</h2><ul id="ls"></ul></div>
+    <div id="khoiCN" class="an">
+      <div class="the"><div class="hang2"><h2>1. Máy booth</h2><span class="cai" id="capNhat"></span></div><ul class="may" id="dsMay"></ul><ul class="may" id="dsTB" style="margin-top:6px"></ul></div>
+      <div class="the">
+        <div class="hang2"><h2>2. Ghi chú</h2><button class="nho" id="nGhi" type="button">+ Ghi chú</button></div>
+        <form id="fGhi" class="an" style="margin-bottom:12px">
+          <div class="seg" id="segGhi"><button type="button" data-l="ca" class="on">Bàn giao ca sau</button><button type="button" data-l="ql">Gửi quản lý</button></div>
+          <p class="cai" id="goiYGhi" style="margin:8px 0 0"></p>
+          <select id="gCN" class="an" style="margin-top:8px"></select>
+          <textarea id="gND" maxlength="500" style="margin-top:8px" required></textarea>
+          <button class="chinh" id="nGhiLuu">Lưu ghi chú</button>
+        </form>
+        <ul class="gc" id="dsGhi"></ul>
+      </div>
+      <button class="suco" id="nSuCo" type="button">Báo sự cố</button>
+      <form class="the an" id="fSuCo" style="margin-top:12px">
+        <h2>3. Báo sự cố – gửi ngay nhóm Zalo quản lý</h2>
+        <label for="sCN">Chi nhánh</label><select id="sCN"></select>
+        <label for="sPhong">Phòng / khu vực</label><select id="sPhong"></select>
+        <label for="sMo">Chuyện gì, từ lúc nào, đã làm gì</label><textarea id="sMo" maxlength="800" required></textarea>
+        <label for="sAnh">Ảnh (nếu có)</label><input id="sAnh" type="file" accept="image/*">
+        <img id="sXem" class="xem-anh an" alt="">
+        <button class="chinh" id="nSuCoGui">Gửi báo sự cố</button>
+        <div class="bao" id="baoSC"></div>
+      </form>
+    </div>
+    <div class="the" style="margin-top:14px"><h2>Ca gần đây</h2><ul id="ls"></ul></div>
     <div class="the" id="theCai">
       <h2>Thêm vào màn hình chính</h2>
       <p class="cai" id="huongDan"></p>
@@ -99,7 +150,7 @@ h2 { font-size: 15px; font-weight: 600; color: var(--vang); margin: 0 0 8px; let
   function bao(t, ok) { var b = $('bao'); b.textContent = t || ''; b.classList.toggle('ok', !!ok); }
   function hhmm(l) { return String(l || '').slice(11, 16); }
   function thu(s) { var p = String(s).slice(0, 10).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + p[2] + '/' + p[1]; }
-  function moDN(t) { NV = null; clearInterval(DH); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); } catch (e) { } }
+  function moDN(t) { NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); } catch (e) { } }
 
   function veCa() {
     clearInterval(DH);
@@ -129,6 +180,73 @@ h2 { font-size: 15px; font-weight: 600; color: var(--vang); margin: 0 0 8px; let
       });
     }
   }
+  function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var TH = null, LOAI = 'ca', TT = null;
+  function cnHienTai() { return (NV && NV.dangCa && NV.dangCa.cn) || (TH && TH.cn[0]) || ''; }
+  function tinhHinh() {
+    if (!NV || NV.phaiDoi) return;
+    nv('tinhHinh').then(function (d) {
+      TH = d; $('khoiCN').classList.remove('an'); $('capNhat').textContent = 'cập nhật ' + new Date().toTimeString().slice(0, 5);
+      var nhieu = d.cn.length > 1;
+      $('dsMay').innerHTML = d.may.length ? d.may.map(function (m) {
+        var mat = m.phut < 0 || m.phut > 10, loi = !mat && m.loi, it = !mat && m.giay >= 0 && m.giay <= 30;
+        var tt = mat ? (m.phut < 0 ? 'chưa báo về' : 'mất kết nối ' + (m.phut > 120 ? Math.round(m.phut / 60) + ' giờ' : m.phut + ' phút')) : loi ? 'máy in: ' + m.loi : it ? 'còn ' + m.giay + ' tờ' : (m.giay >= 0 ? m.giay + ' tờ · ' : '') + 'ổn';
+        return '<li><span><span class="cham' + (mat ? ' xam' : loi || it ? ' do' : '') + '"></span>' + (nhieu ? e(m.cn) + ' · ' : '') + e(m.phong) + '</span><span class="cai">' + e(tt) + '</span></li>';
+      }).join('') : '<li><span class="cai">Chưa có máy nào báo về (app MirafilmBooth chưa chạy ở chi nhánh này).</span></li>';
+      var tb = d.tb.filter(function (t) { return !t.xong; }).slice(0, 8);
+      $('dsTB').innerHTML = tb.map(function (t) {
+        return '<li><span class="cai">' + hhmm(t.luc) + ' · ' + e(t.nd) + '</span>' + (d.ql ? '<button class="nho" data-tb="' + t.id + '">Đã xem</button>' : '<span></span>') + '</li>';
+      }).join('');
+      [].forEach.call(document.querySelectorAll('[data-tb]'), function (b) { b.onclick = function () { b.disabled = true; nv('xongTB', { id: +b.getAttribute('data-tb') }).then(tinhHinh, function (x) { bao(x.message); }); }; });
+      $('dsGhi').innerHTML = d.ghi.length ? d.ghi.map(function (g) {
+        var dong = !g.xong && (g.loai === 'ca' || d.ql);
+        return '<li class="' + (g.xong ? 'xong' : '') + '"><div><div class="nd"><span class="tag' + (g.loai === 'ql' ? ' ql' : '') + '">' + (g.loai === 'ql' ? 'Quản lý' : 'Bàn giao') + '</span>' + e(g.nd) + '</div><div class="ai">' + (nhieu ? e(g.cn) + ' · ' : '') + e(g.ten) + ' · ' + thu(g.luc) + ' ' + hhmm(g.luc) + (g.xong ? ' · ✓ ' + e(g.xong_boi) : '') + '</div></div>' +
+          (dong ? '<button class="nho" data-g="' + g.id + '">' + (g.loai === 'ql' ? 'Đã xử lý' : 'Đã nhận') + '</button>' : '<span></span>') + '</li>';
+      }).join('') : '<li><span class="cai">Chưa có ghi chú nào trong 7 ngày.</span></li>';
+      [].forEach.call(document.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { b.disabled = true; nv('xongGhiChu', { id: +b.getAttribute('data-g') }).then(tinhHinh, function (x) { bao(x.message); b.disabled = false; }); }; });
+      var opt = d.cn.map(function (c) { return '<option>' + c + '</option>'; }).join('');
+      ['gCN', 'sCN'].forEach(function (i) { var v = $(i).value; $(i).innerHTML = opt; $(i).value = v || cnHienTai(); });
+      $('gCN').classList.toggle('an', !nhieu); veSuCoPhong();
+    }, function () { });
+  }
+  function veSuCoPhong() {
+    var cn = $('sCN').value, v = $('sPhong').value, ds = ((TH && TH.may) || []).filter(function (m) { return m.cn === cn; }).map(function (m) { return m.phong; });
+    $('sPhong').innerHTML = ds.concat(['Quầy / sảnh', 'Khác']).map(function (p) { return '<option>' + e(p) + '</option>'; }).join(''); if (v) $('sPhong').value = v;
+  }
+  function goiYGhi() {
+    $('goiYGhi').textContent = LOAI === 'ql' ? 'Hết / sắp hết vật tư (bọc ảnh, phụ kiện, giấy in…), cần sửa gì – quản lý sẽ lên lịch đặt hàng.' : 'Việc ca sau cần biết: khách hẹn quay lại, máy vừa xử lý, đồ để đâu…';
+    $('gND').placeholder = LOAI === 'ql' ? 'VD: Còn 1 xấp bọc ảnh 6x9, hết kẹp tóc nơ đỏ' : 'VD: Khách Linh 0912… hẹn 19h lấy lại ảnh in thêm';
+  }
+  [].forEach.call(document.querySelectorAll('#segGhi button'), function (b) {
+    b.onclick = function () { LOAI = b.getAttribute('data-l'); [].forEach.call(document.querySelectorAll('#segGhi button'), function (x) { x.classList.toggle('on', x === b); }); goiYGhi(); };
+  });
+  $('nGhi').onclick = function () { $('fGhi').classList.toggle('an'); goiYGhi(); if (!$('fGhi').classList.contains('an')) $('gND').focus(); };
+  $('fGhi').onsubmit = function (ev) {
+    ev.preventDefault(); $('nGhiLuu').disabled = true;
+    nv('ghiChu', { cn: $('gCN').value || cnHienTai(), loai: LOAI, nd: $('gND').value }).then(function () { $('gND').value = ''; $('fGhi').classList.add('an'); bao(LOAI === 'ql' ? 'Đã gửi quản lý.' : 'Đã ghi bàn giao.', true); tinhHinh(); },
+      function (x) { bao(x.message); }).then(function () { $('nGhiLuu').disabled = false; });
+  };
+  var ANH = '';
+  $('nSuCo').onclick = function () { $('fSuCo').classList.toggle('an'); veSuCoPhong(); };
+  $('sCN').onchange = veSuCoPhong;
+  $('sAnh').onchange = function () {   // thu nhỏ ảnh ở máy (cạnh dài 1280px, JPEG) cho nhẹ mạng
+    var f = this.files && this.files[0]; ANH = ''; $('sXem').classList.add('an'); if (!f) return;
+    var img = new Image(), u = URL.createObjectURL(f);
+    img.onload = function () {
+      var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      ANH = c.toDataURL('image/jpeg', 0.8); $('sXem').src = ANH; $('sXem').classList.remove('an'); URL.revokeObjectURL(u);
+    };
+    img.onerror = function () { $('baoSC').textContent = 'Không đọc được ảnh này – chụp lại thử'; };
+    img.src = u;
+  };
+  $('fSuCo').onsubmit = function (ev) {
+    ev.preventDefault(); $('nSuCoGui').disabled = true; $('baoSC').textContent = 'Đang gửi…'; $('baoSC').classList.remove('ok');
+    nv('baoSuCo', { cn: $('sCN').value, phong: $('sPhong').value, mo: $('sMo').value, anh: ANH }).then(function () {
+      $('sMo').value = ''; $('sAnh').value = ''; ANH = ''; $('sXem').classList.add('an'); $('fSuCo').classList.add('an'); $('baoSC').textContent = '';
+      bao('Đã gửi nhóm Zalo quản lý và ghi vào Ghi nhận sự việc.', true);
+    }, function (x) { $('baoSC').textContent = x.message; }).then(function () { $('nSuCoGui').disabled = false; });
+  };
   function lichSu() {
     nv('lichSu').then(function (ds) {
       $('ls').innerHTML = ds.length ? ds.slice(0, 30).map(function (r) {
@@ -144,7 +262,8 @@ h2 { font-size: 15px; font-weight: 600; color: var(--vang); margin: 0 0 8px; let
         $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
         $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
       }
-      veCa(); lichSu();
+      veCa(); lichSu(); tinhHinh();
+      clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
       try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
     });
   }
@@ -155,6 +274,12 @@ h2 { font-size: 15px; font-weight: 600; color: var(--vang); margin: 0 0 8px; let
       if (d.vai !== 'nv') { api('btThoat', ['']); throw new Error('Đây là tài khoản quản lý – dùng mirafilm.vn/booth/'); }
       $('mk').value = ''; return vao();
     }).catch(function (e) { $('baoDN').textContent = e.message; }).then(function () { $('nDN').disabled = false; });
+  };
+  $('nQuen').onclick = function () { $('fQuen').classList.toggle('an'); $('qEm').value = $('qEm').value || $('em').value; };
+  $('fQuen').onsubmit = function (ev) {
+    ev.preventDefault(); $('nQ').disabled = true; $('baoQ').textContent = '';
+    api('btQuenMKNV', [$('qEm').value, $('qPin').value, $('qMoi').value]).then(function () { $('qPin').value = $('qMoi').value = ''; $('fQuen').classList.add('an'); return vao(); })
+      .catch(function (x) { $('baoQ').textContent = x.message; }).then(function () { $('nQ').disabled = false; });
   };
   $('nThoat').onclick = function () { api('btThoat', ['']).then(function () { moDN(''); }, function () { moDN(''); }); };
   $('nDoiMK').onclick = function () { $('fMK').classList.toggle('an'); };
