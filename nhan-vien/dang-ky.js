@@ -64,7 +64,12 @@
       khung(hc); ganTuanCN(); ganLoc(); henLamMoi(); return;
     }
     var me = A.NV.ten, h = locH + chonTuanCN(), ngay = (D.cns[CN] || {}).ngay || [], hom = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-    var gio = ngay.length ? ngay[0].ca.map(function (c) { return String(c.gio).slice(0, 5); }) : ['', '', ''];
+    // giờ ca khác nhau theo loại ngày (Bảng ca: T2-T5 / T6 / T7-CN, VD Ca 3 T6–CN tới 23:30) → tiêu đề ghi đủ các giờ kết thúc trong tuần
+    var gio = [0, 1, 2].map(function (i) {
+      var bd = '', kt = [];
+      ngay.forEach(function (n) { var m = /(\d\d:\d\d)\s*-\s*(\d\d:\d\d)/.exec(String((n.ca[i] || {}).gio || '')); if (m) { bd = bd || m[1]; if (kt.indexOf(m[2]) < 0) kt.push(m[2]); } });
+      kt.sort(); return bd ? bd + '–' + kt.join('/') : '';
+    });
     h += '<table class="bc"><tr><th></th>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c, i) { return '<th>' + c + '<br><span>' + e(gio[i]) + '</span></th>'; }).join('') + '</tr>' +
       ngay.map(function (n) {
         return '<tr class="' + (n.d === hom ? 'hom' : '') + (n.qua ? ' qua' : '') + '"><td class="ng">' + e(n.nhan).replace(' ', '<br>') + (n.le ? '<br><span style="color:var(--vang)">' + e(n.le.loai) + '</span>' : '') + '</td>' +
