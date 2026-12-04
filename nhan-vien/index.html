@@ -56,11 +56,11 @@ h2 { font-size: 15px; font-weight: 600; color: var(--vang); margin: 0 0 8px; let
     <h1>Xin chào</h1>
     <form class="the" id="fDN">
       <label for="em">Email (hoặc mã nhân viên, VD: NV01)</label><input id="em" type="text" autocomplete="username" autocapitalize="none" inputmode="email" required>
-      <label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password" required>
+      <label for="mk">Mật khẩu (lần đầu: PIN đăng ký ca)</label><input id="mk" type="password" autocomplete="current-password" required>
       <button class="chinh" id="nDN">Đăng nhập</button>
       <div class="bao" id="baoDN"></div>
     </form>
-    <p class="cai">Mật khẩu ban đầu anh Hào gửi riêng; lần đầu vào sẽ được yêu cầu đổi. Quên mật khẩu: báo anh Hào đặt lại.</p>
+    <p class="cai">Lần đầu: nhập PIN đăng ký ca của bạn, app sẽ yêu cầu đặt mật khẩu riêng. Quên mật khẩu: báo anh Hào đặt lại.</p>
   </section>
 
   <!-- màn chính -->
@@ -141,7 +141,7 @@ h2 { font-size: 15px; font-weight: 600; color: var(--vang); margin: 0 0 8px; let
     return nv('vao').then(function (d) {
       NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
       if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
-        $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn đang dùng mật khẩu ban đầu. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
+        $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
         $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
       }
       veCa(); lichSu();
