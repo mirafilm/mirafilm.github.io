@@ -18,7 +18,8 @@
     ghi: [{ id: 1, luc: hom() + ' 13:30:00', ten: 'Hoa Trúc', cn: 'CN1', loai: 'ca', nd: 'Khách Linh (0912…) hẹn 19h quay lại lấy ảnh in thêm – ảnh để ở ngăn kéo quầy.', xong: '', xong_boi: '' },
       { id: 2, luc: hom() + ' 11:05:00', ten: 'Bảo Hân', cn: 'CN1', loai: 'ql', nd: 'Còn 1 xấp bọc ảnh 6x9, kẹp tóc nơ đỏ hết.', xong: '', xong_boi: '' }],
     tb: [{ id: 1, luc: hom() + ' 14:10:00', cn: 'CN1', nd: '🖨️ Máy in The Elevator còn 28 tờ – chuẩn bị thay giấy.', xong: '' }],
-    suCo: [], cc: {}, chi: {}, idChi: 10, idGhi: 10,
+    suCo: [], cc: {}, chi: {}, idChi: 10, idGhi: 10, ht: null,
+    doi: [{ id: 99, luc: hom() + ' 12:40:00', ten: 'Huỳnh Như', cn: 'CN1', ngay: hom(), ca: 'Ca 3', gio: '17:30 - 22:30', loai: 'doi', thay: 'Bảo Hân', ly_do: 'Bảo Hân ốm', sau_bd: 0, tt: 'cho', ql_gc: '' }],
     dk: {}, // 'CN|r' → [{ten, tt}]
   };
   var MAY = [{ phong: 'The Pop Art - Grunge', cn: 'CN1', man: 'cho', giay: 612, loi: '', phut: 1 }, { phong: 'The Velvet Noir', cn: 'CN1', man: 'cho', giay: 340, loi: '', phut: 1 },
@@ -92,13 +93,15 @@
     return g ? { so: g.v.banGiao - (g.v.chuLay || 0), nguon: 'app' } : { so: 8000000, nguon: 'sheets' };
   }
   function ccMo(a) {
-    var ht = caHT(), cn = a.cn, ngay = a.ngay || ht.ngay, ca = a.ca || ht.ca, k = keyCC({ cn: cn, ngay: ngay, ca: ca }), tr = caTruoc(cn, ngay, ca), g = S.cc[k];
+    var ht = caHT(), cn = S.ql ? (a.cn || 'CN1') : 'CN1', ngay = S.ql ? (a.ngay || ht.ngay) : ht.ngay, ca = S.ql ? (a.ca || ht.ca) : ht.ca, k = keyCC({ cn: cn, ngay: ngay, ca: ca }), tr = caTruoc(cn, ngay, ca), g = S.cc[k];
     return { cn: cn, ngay: ngay, ca: ca, hienTai: ht, cn2: cn === 'CN2', caTruoc: tr.so, nguonTruoc: tr.nguon, ckBooth: ca === 'Ca 1' ? 180000 : ca === 'Ca 2' ? 90000 : 270000, ckBoothLuot: ca === 'Ca 2' ? 1 : ca === 'Ca 1' ? 2 : 3,
       sb: cn === 'CN2' ? { tm: 250000, ck: 550000 } : null, sheetsDaGui: false, sheetsLuc: luc(), viec: VIEC.filter(function (v) { return v.ca === 'Mọi ca' || v.ca === ca; }), khoan: KHOAN,
       chi: (S.chi[k] || []).filter(function (c) { return !c.xoa; }), dangCa: S.dangCa && S.dangCa.cn === cn ? [S.ten, cn === 'CN1' ? 'Bảo Hân' : 'Kim Thoa'] : [cn === 'CN1' ? 'Bảo Hân' : 'Kim Thoa'], dsNV: DS_NV[cn] || [],
-      ketGiu: 8000000, ghi: g ? { v: g.v, ten: g.ten, luc: g.luc, sua_luc: g.sua_luc || '', sua_boi: g.sua_boi || '' } : null };
+      ketGiu: 8000000, tenCN: { CN1: '169 Đinh Tiên Hoàng, Q1', CN2: '270F Võ Thị Sáu, Q3', CN3: 'Q5' }[cn], gio: { 'Ca 1': '09:30 – 13:30', 'Ca 2': '13:30 – 17:30', 'Ca 3': '17:30 – 22:30' }[ca],
+      moCa: S.ql ? null : [{ cn: cn, ngay: ngay, ca: ca, gio: { 'Ca 1': '09:30 – 13:30', 'Ca 2': '13:30 – 17:30', 'Ca 3': '17:30 – 22:30' }[ca] }], khoa: !!g && !S.ql, ghi: g ? { v: g.v, ten: g.ten, luc: g.luc, sua_luc: g.sua_luc || '', sua_boi: g.sua_boi || '' } : null };
   }
   function ccGui(a) {
+    if (S.cc[keyCC(a)] && !S.ql) loi('Ca này đã gửi chốt ca – chỉ quản lý được sửa');
     var d = ccMo(a), x = a.v || {}, n = function (v) { return +v || 0; }, k = keyCC(a), tongChi = d.chi.reduce(function (t, c) { return t + c.so; }, 0);
     if (!x.nv || !x.nv.length) loi('Chọn người trong ca'); if (x.nhan === '') loi('Nhập Nhận két'); if (x.banGiao === '') loi('Nhập Bàn giao két (đếm thật)');
     var phaiCon = n(x.nhan) + n(x.dtTM) + d.ckBooth + n(x.pkTM) + (d.cn2 ? d.sb.tm : 0) - n(x.ckDoi) - tongChi, lech = n(x.banGiao) - phaiCon, lechNhan = n(x.nhan) !== d.caTruoc;
@@ -151,7 +154,12 @@
     if (lenh === 'khach') {
       var ar = a.args || [];
       if (a.fn === 'bsNhanVien') return bsNV(a.cn);
-      if (a.fn === 'bsLenh') return bsLenh(a.cn, ar[0], ar[1], ar[2], ar[3]);
+      if (a.fn === 'hoanTac') { if (!S.ht || S.ht.id !== a.id) loi('Hết thời gian hoàn tác (5 phút) – nhờ quản lý'); K[a.cn] = JSON.parse(S.ht.k); S.ht = null; return bsNV(a.cn); }
+      if (a.fn === 'bsLenh' || a.fn === 'moiVao') {
+        var truoc = JSON.stringify(khoiTaoK(a.cn)), kq;
+        if (a.fn === 'moiVao') { bsLenh(a.cn, 'checkin', ar[0], ar[1]); kq = bsLenh(a.cn, 'goidl', ar[0], ar[1]); } else kq = bsLenh(a.cn, ar[0], ar[1], ar[2], ar[3]);
+        S.ht = { id: 'ht' + Date.now(), k: truoc }; kq.hoanTac = S.ht.id; return kq;
+      }
       if (a.fn === 'bsDoiInfo') { if (!S.ql) loi('Chỉ quản lý'); var v = khoiTaoK(a.cn).sap.concat(khoiTaoK(a.cn).lich).filter(function (x) { return x.ma === ar[0]; })[0];
         return { ma: v.ma, ten: v.ten, phong: v.phong, gio: v.gio, ngayNhan: ngayNhan(v.ngay), ngay: [0, 1, 2, 3].map(function (i) { return { d: cong(hom(), i), nhan: i ? ngayNhan(cong(hom(), i)) : 'Hôm nay' }; }) }; }
       if (a.fn === 'bsDoiSlots') return ['10:00', '10:30', '11:00', '14:00', '15:30', '16:00', '19:30'];
@@ -174,6 +182,20 @@
         dangCa: [{ ten: 'Bảo Hân', cn: 'CN1', vao: hom() + ' 13:28:00' }, { ten: 'Thế Hùng', cn: 'CN2', vao: hom() + ' 13:31:00' }].concat(S.dangCa ? [{ ten: S.ten, cn: S.dangCa.cn, vao: S.dangCa.vao }] : []),
         ghiQL: S.ghi.filter(function (g) { return g.loai === 'ql' && !g.xong; }), tb: S.tb.filter(function (t) { return !t.xong; }), suCo: S.suCo };
     }
+    if (lenh === 'caToi') return { ten: S.ten, luc: gioNay() + ' ' + hom().slice(8, 10) + '/' + hom().slice(5, 7), thang: [
+      { ym: hom().slice(0, 7), nhan: 'Tháng ' + hom().slice(5, 7) + '/' + hom().slice(0, 4), ca: S.caCu.map(function (c, i) { return { d: c.ngay, cn: c.cn, ca: i ? 'Ca 1' : 'Ca 2', loai: 'T2-T5', gio: 4, luong: 100000, thuong: i ? 0 : 20000 }; }), tong: { ca: S.caCu.length, gio: 4 * S.caCu.length, luong: 100000 * S.caCu.length, thuong: 20000 } },
+      { ym: 'truoc', nhan: 'Tháng trước', ca: [{ d: cong(hom(), -30), cn: 'CN1', ca: 'Ca 3', loai: 'T6', gio: 6, luong: 150000, thuong: 50000 }], tong: { ca: 1, gio: 6, luong: 150000, thuong: 50000 } }] };
+    if (lenh === 'dsDoi') return (S.doi || []).filter(function (x) { return S.ql || x.ten === S.ten; });
+    if (lenh === 'xinDoi') { S.doi = S.doi || []; if (S.doi.some(function (x) { return x.ten === S.ten && x.ngay === a.ngay && x.ca === a.ca && x.tt === 'cho'; })) loi('Bạn đã gửi yêu cầu cho ca này – chờ quản lý duyệt');
+      var bd = a.ngay === hom() && gioNay() >= ({ 'Ca 1': '09:30', 'Ca 2': '13:30', 'Ca 3': '17:30' })[a.ca];
+      S.doi.unshift({ id: S.doi.length + 1, luc: luc(), ten: S.ten, cn: a.cn, ngay: a.ngay, ca: a.ca, gio: ({ 'Ca 1': '09:30 - 13:30', 'Ca 2': '13:30 - 17:30', 'Ca 3': '17:30 - 22:30' })[a.ca], loai: a.loai, thay: a.thay || '', ly_do: a.lyDo || '', sau_bd: bd ? 1 : 0, tt: 'cho', ql_gc: '' });
+      if (!S.doi.some(function (x) { return x.ten === 'Huỳnh Như'; })) S.doi.push({ id: 99, luc: luc(), ten: 'Huỳnh Như', cn: 'CN1', ngay: hom(), ca: 'Ca 3', gio: '17:30 - 22:30', loai: 'doi', thay: 'Bảo Hân', ly_do: 'Bảo Hân ốm', sau_bd: 0, tt: 'cho', ql_gc: '' });
+      return { id: 1, sauBD: bd }; }
+    if (lenh === 'duyetDoi') { if (!S.ql) loi('Chỉ quản lý được duyệt'); var y = (S.doi || []).filter(function (x) { return x.id === a.id; })[0]; if (a.dong && y.sau_bd && String(a.gc || '').length < 5) loi('Ca đã bắt đầu khi xin – ghi chú cho phép trước khi duyệt'); y.tt = a.dong ? 'dong' : 'tuchoi'; y.ql_gc = a.gc || ''; return { ok: true }; }
+    if (lenh === 'soTay') return { cn: a.cn, luc: hom() + ' 06:00:00', dong: [
+      [{ t: '1. ĐẦU CA', b: 1, n: '#1f3a5f', l: '' }], [{ t: 'Bấm Vào ca trên app, nhận két và đếm – phải KHỚP với "Ca trước để lại".', b: 0, n: '', l: '' }], [{ t: 'Bật đèn đúng màu', b: 0, n: '', l: '' }, { t: 'Chụp test các máy', b: 0, n: '', l: '' }, { t: 'Gửi ảnh đầu ca vào nhóm', b: 0, n: '', l: '' }],
+      [{ t: '2. TRONG CA', b: 1, n: '#1f3a5f', l: '' }], [{ t: 'Khách bốc số: Ca › Lượt khách → Gọi / Mời vào. Khách đặt lịch tới: bấm Mời vào.', b: 0, n: '', l: '' }], [{ t: 'Link đặt lịch cho khách', b: 0, n: '', l: 'https://mirafilm.vn/dat-lich/' }],
+      [{ t: '3. CUỐI CA', b: 1, n: '#1f3a5f', l: '' }], [{ t: 'Chốt ca trên app: đếm két, ghi giải trình nếu lệch, gửi. Ca 3: phần két trên 8 triệu bỏ phong bì.', b: 0, n: '', l: '' }]] };
     if (lenh === 'pushKhoa' || lenh === 'pushDK') loi('Bản thử không gửi thông báo');
     loi('Bản thử chưa có: ' + lenh);
   }
