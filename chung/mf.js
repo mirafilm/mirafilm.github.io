@@ -114,10 +114,40 @@
     if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
     return CFGP.then(function (c) { return (c && c.may_chu_dat_lich) ? String(c.may_chu_dat_lich).replace(/\/+$/, '') + '/' : EXEC; });
   }
+  // Chống spam Turnstile (04/12): chỉ khi cau-hinh có turnstile.site_key; lấy token ngay trước dlDat / bsLaySo (khách thường không phải bấm gì)
+  var TS_HAM = /^(dlDat|bsLaySo)$/, TSP = null;
+  function tsKhoa() { if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; }); return CFGP.then(function (c) { return ((c && c.turnstile) || {}).site_key || ''; }); }
+  function tsNap() {
+    if (!TSP) TSP = tsKhoa().then(function (k) {
+      if (!k) return null;
+      return new Promise(function (ok) {
+        window.mfTsSan = function () { var d = document.createElement('div'); d.id = 'mf-ts'; d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999'; document.body.appendChild(d);
+          ok({ id: turnstile.render(d, { sitekey: k, appearance: 'interaction-only', execution: 'execute', language: L === 'vi' ? 'vi' : 'en' }) }); };
+        var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mfTsSan'; sc.async = true; sc.onerror = function () { ok(null); }; document.head.appendChild(sc);
+      });
+    });
+    return TSP;
+  }
+  function tsToken() {
+    return tsNap().then(function (w) {
+      if (!w || !window.turnstile) return '';
+      return new Promise(function (ok) {
+        var xong = false, h = setTimeout(function () { if (!xong) { xong = true; ok(''); } }, 15000);
+        try { turnstile.reset(w.id); } catch (e) { }
+        turnstile.execute(w.id, { callback: function (t) { if (!xong) { xong = true; clearTimeout(h); ok(t); } }, 'error-callback': function () { if (!xong) { xong = true; clearTimeout(h); ok(''); } } });
+      });
+    }).catch(function () { return ''; });
+  }
+  if (/\/(dat-lich|lay-so)\//.test(location.pathname)) setTimeout(tsNap, 1500);   // nạp sẵn lúc khách đang chọn
   function goc(fn, args, ok, fail) {
     var tries = 0, ban = /Lock timeout|another process/i;
     (function go() {
-      dlMayChu(fn).then(function (u) { return fetch(u + '?api=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' }); })
+      dlMayChu(fn).then(function (u) {
+        return (TS_HAM.test(fn) ? tsToken() : Promise.resolve('')).then(function (ts) {
+          var b = { fn: fn, args: args }; if (ts) b.ts = ts;
+          return fetch(u + '?api=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b), redirect: 'follow' });
+        });
+      })
         .then(function (r) { return r.json(); })
         // Chỉ thử lại khi mạng lỗi hoặc máy chủ bận. Lỗi trong hàm xử lý của trang KHÔNG được gửi lại lệnh (tránh đặt lịch 2 lần).
         .then(function (j) { setTimeout(function () { if (j.ok) ok && ok(j.d); else if (ban.test(j.err || '') && tries < 3) { tries++; setTimeout(go, 1500 * tries); } else fail && fail(new Error(ban.test(j.err || '') ? 'Hệ thống đang bận, vui lòng bấm lại sau vài giây' : (j.err || 'Lỗi'))); }, 0); },
