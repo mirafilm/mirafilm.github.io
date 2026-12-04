@@ -117,24 +117,29 @@
   // Chống spam Turnstile (04/12): chỉ khi cau-hinh có turnstile.site_key; lấy token ngay trước dlDat / bsLaySo (khách thường không phải bấm gì)
   var TS_HAM = /^(dlDat|bsLaySo)$/, TSP = null;
   function tsKhoa() { if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; }); return CFGP.then(function (c) { return ((c && c.turnstile) || {}).site_key || ''; }); }
-  function tsNap() {
+  function tsNap() {   // chỉ nạp thư viện; mỗi lần cần token thì dựng ô mới (callback phải gắn lúc render)
     if (!TSP) TSP = tsKhoa().then(function (k) {
       if (!k) return null;
       return new Promise(function (ok) {
-        window.mfTsSan = function () { var d = document.createElement('div'); d.id = 'mf-ts'; d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999'; document.body.appendChild(d);
-          ok({ id: turnstile.render(d, { sitekey: k, appearance: 'interaction-only', execution: 'execute', language: L === 'vi' ? 'vi' : 'en' }) }); };
+        if (window.turnstile) return ok(k);
+        window.mfTsSan = function () { ok(k); };
         var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mfTsSan'; sc.async = true; sc.onerror = function () { ok(null); }; document.head.appendChild(sc);
       });
     });
     return TSP;
   }
+  var TS_W = null;
   function tsToken() {
-    return tsNap().then(function (w) {
-      if (!w || !window.turnstile) return '';
+    return tsNap().then(function (k) {
+      if (!k || !window.turnstile) return '';
       return new Promise(function (ok) {
-        var xong = false, h = setTimeout(function () { if (!xong) { xong = true; ok(''); } }, 15000);
-        try { turnstile.reset(w.id); } catch (e) { }
-        turnstile.execute(w.id, { callback: function (t) { if (!xong) { xong = true; clearTimeout(h); ok(t); } }, 'error-callback': function () { if (!xong) { xong = true; clearTimeout(h); ok(''); } } });
+        var xong = false, h, het = function (t) { if (xong) return; xong = true; clearTimeout(h); ok(t || ''); };
+        h = setTimeout(function () { het(''); }, 6000);
+        try { if (TS_W !== null) turnstile.remove(TS_W); } catch (e) { }
+        var d = document.getElementById('mf-ts');
+        if (!d) { d = document.createElement('div'); d.id = 'mf-ts'; d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999'; document.body.appendChild(d); }
+        TS_W = turnstile.render(d, { sitekey: k, appearance: 'interaction-only', language: L === 'vi' ? 'vi' : 'en',
+          callback: function (t) { het(t); }, 'error-callback': function () { het(''); return true; }, 'timeout-callback': function () { het(''); } });
       });
     }).catch(function () { return ''; });
   }
