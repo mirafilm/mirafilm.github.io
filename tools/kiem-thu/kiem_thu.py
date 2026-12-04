@@ -405,7 +405,7 @@ async def main():
         await pg.select_option('#dkNoi [data-them="5"]', 'Vân Uyên'); await pg.wait_for_timeout(500)
         kt(['dkQL', 'CN1', 5, 'Vân Uyên', 'XẾP', True] in PHIEN_GIA['dk'] and '✓ Vân Uyên' in await pg.inner_text('#tabLich'), 'quản lý: xếp người vào ca')
         await pg.click('#thanh >> text=Thêm'); await pg.wait_for_timeout(300)
-        kt('sự cố, ghi chú gửi quản lý' in await pg.inner_text('#theDay'), 'quản lý: mục bật thông báo đẩy')
+        t = await pg.inner_text('#theDay'); kt('Thông báo trên điện thoại' in t and ('sự cố' in t or 'Đã chặn' in t), 'quản lý: mục thông báo đẩy (Chromium thử tự chặn → báo cách cho phép lại)')
         kt(not pg._loi, 'quản lý app không lỗi JS %s' % pg._loi); await chup(pg, 'quan-ly-duyet'); await pg.close(); PHIEN_GIA['ql'] = False
         PHIEN_GIA['tok'] = ''
 
