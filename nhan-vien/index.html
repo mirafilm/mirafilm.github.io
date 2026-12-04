@@ -199,6 +199,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
   var $ = function (i) { return document.getElementById(i); }, NV = null, DH = null;
   function api(fn, args) {
+    if (window.MF_DEMO) return window.MF_DEMO(fn, args);   // bản thử dữ liệu mẫu (artifact), không gọi máy chủ
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'include',
       body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }) })
       .then(function (r) { return r.json(); }, function () { throw new Error('Mất kết nối – kiểm tra mạng rồi thử lại'); })
