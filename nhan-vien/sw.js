@@ -1,0 +1,9 @@
+// Service worker web app nhân viên (04/12): chỉ giữ vỏ trang để mở được khi mạng chập chờn; dữ liệu luôn lấy mới từ máy chủ.
+var VO = 'mf-nv-v1', TEP = ['/nhan-vien/', '/nhan-vien/manifest.webmanifest', '/apple-touch-icon.png'];
+self.addEventListener('install', function (e) { e.waitUntil(caches.open(VO).then(function (c) { return c.addAll(TEP); })); self.skipWaiting(); });
+self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== VO; }).map(function (x) { return caches.delete(x); })); })); self.clients.claim(); });
+self.addEventListener('fetch', function (e) {
+  var u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || TEP.indexOf(u.pathname) < 0) return;
+  e.respondWith(fetch(e.request).then(function (r) { var c = r.clone(); caches.open(VO).then(function (x) { x.put(e.request, c); }); return r; }).catch(function () { return caches.match(e.request); }));
+});

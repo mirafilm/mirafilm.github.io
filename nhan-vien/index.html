@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#360505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mirafilm NV">
+<title>Mirafilm – Nhân viên</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/apple-touch-icon.png">
+<style>
+:root { --nen: #1a0606; --the: #2a0b0b; --vien: #4a1a1a; --kem: #E9E6D7; --phu: #c9c2b0; --vang: #D4A95E; --do: #520A0A; --xanh: #5fb38a; --cam: #e0a050; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--nen); color: var(--kem); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { min-height: 100vh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.khung { max-width: 460px; margin: 0 auto; padding: 18px 16px 40px; }
+.dau { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.logo { font-family: Georgia, "Times New Roman", serif; letter-spacing: .28em; font-size: 15px; color: var(--vang); }
+.ten { font-size: 13px; color: var(--phu); text-align: right; }
+h1 { font-family: Georgia, serif; font-weight: 400; font-size: 26px; margin: 4px 0 18px; }
+.the { background: var(--the); border: 1px solid var(--vien); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+label { display: block; font-size: 13px; color: var(--phu); margin: 10px 0 4px; }
+input { width: 100%; font-size: 17px; padding: 12px; border-radius: 10px; border: 1px solid var(--vien); background: #140404; color: var(--kem); }
+input:focus { outline: 2px solid var(--vang); outline-offset: 1px; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; }
+.chinh { width: 100%; padding: 15px; font-size: 18px; font-weight: 600; background: var(--vang); color: #241005; margin-top: 14px; }
+.chinh:disabled { opacity: .5; }
+.phu { background: transparent; color: var(--vang); border: 1px solid var(--vang); padding: 10px 14px; font-size: 14px; }
+.nho { background: none; color: var(--phu); text-decoration: underline; padding: 6px 0; font-size: 14px; }
+.luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.cn { padding: 22px 8px; font-size: 20px; font-weight: 600; background: var(--do); color: var(--kem); border: 1px solid var(--vang); }
+.dong-ho { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 40px; text-align: center; margin: 8px 0 2px; color: var(--vang); }
+.giua { text-align: center; color: var(--phu); font-size: 14px; }
+.ra { background: var(--kem); color: #241005; }
+.bao { min-height: 22px; font-size: 14px; color: var(--cam); margin-top: 10px; }
+.bao.ok { color: var(--xanh); }
+ul { list-style: none; padding: 0; margin: 0; }
+li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--vien); font-size: 15px; }
+li:first-child { border-top: 0; }
+li .ghi { color: var(--cam); font-size: 13px; }
+.an { display: none !important; }
+.cai { font-size: 13px; color: var(--phu); line-height: 1.5; }
+h2 { font-size: 15px; font-weight: 600; color: var(--vang); margin: 0 0 8px; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+<div class="khung">
+  <div class="dau"><div class="logo">MIRAFILM</div><div class="ten" id="tenNV"></div></div>
+
+  <!-- đăng nhập -->
+  <section id="mDN" class="an">
+    <h1>Xin chào</h1>
+    <form class="the" id="fDN">
+      <label for="em">Email</label><input id="em" type="email" autocomplete="username" inputmode="email" required>
+      <label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password" required>
+      <button class="chinh" id="nDN">Đăng nhập</button>
+      <div class="bao" id="baoDN"></div>
+    </form>
+    <p class="cai">Chưa có tài khoản hoặc quên mật khẩu: báo anh Hào để đặt lại.</p>
+  </section>
+
+  <!-- màn chính -->
+  <section id="mChinh" class="an">
+    <div class="the" id="theCa"></div>
+    <div class="bao" id="bao"></div>
+    <div class="the"><h2>Ca gần đây</h2><ul id="ls"></ul></div>
+    <div class="the" id="theCai">
+      <h2>Thêm vào màn hình chính</h2>
+      <p class="cai" id="huongDan"></p>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="nho" id="nDoiMK">Đổi mật khẩu</button>
+      <button class="nho" id="nThoat">Đăng xuất</button>
+    </div>
+    <form class="the an" id="fMK">
+      <label for="mkCu">Mật khẩu hiện tại</label><input id="mkCu" type="password" autocomplete="current-password" required>
+      <label for="mkMoi">Mật khẩu mới (8 ký tự trở lên)</label><input id="mkMoi" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="chinh">Lưu mật khẩu mới</button>
+      <div class="bao" id="baoMK"></div>
+    </form>
+  </section>
+</div>
+<script>
+(function () {
+  var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
+  var $ = function (i) { return document.getElementById(i); }, NV = null, DH = null;
+  function api(fn, args) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'include',
+      body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('Mất kết nối – kiểm tra mạng rồi thử lại'); })
+      .then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
+  }
+  function nv(lenh, a) { return api('btNV', ['', lenh, a || {}]).catch(function (e) { if (/Phiên đăng nhập đã hết|dành cho tài khoản nhân viên/.test(e.message)) { moDN(e.message); } throw e; }); }
+  function hien(id) { ['mDN', 'mChinh'].forEach(function (x) { $(x).classList.toggle('an', x !== id); }); }
+  function bao(t, ok) { var b = $('bao'); b.textContent = t || ''; b.classList.toggle('ok', !!ok); }
+  function hhmm(l) { return String(l || '').slice(11, 16); }
+  function thu(s) { var p = String(s).slice(0, 10).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + p[2] + '/' + p[1]; }
+  function moDN(t) { NV = null; clearInterval(DH); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); } catch (e) { } }
+
+  function veCa() {
+    clearInterval(DH);
+    var c = NV.dangCa, h = '';
+    if (c) {
+      h = '<h2>Đang trong ca · ' + c.cn + '</h2><div class="dong-ho" id="dh">0:00:00</div><div class="giua">Vào ca lúc ' + hhmm(c.vao) + ' – ' + thu(c.vao) + '</div>' +
+        '<button class="chinh ra" id="nRa">Ra ca</button>';
+      $('theCa').innerHTML = h;
+      var bd = Date.parse(c.vao.replace(' ', 'T') + '+07:00');
+      var ve = function () { var s = Math.max(0, Math.floor((Date.now() - bd) / 1000)); $('dh').textContent = Math.floor(s / 3600) + ':' + ('0' + Math.floor(s / 60) % 60).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
+      ve(); DH = setInterval(ve, 1000);
+      $('nRa').onclick = function () {
+        if (!confirm('Ra ca ở ' + c.cn + ' bây giờ?')) return;
+        this.disabled = true; bao('');
+        nv('raCa').then(function (d) { NV.dangCa = null; veCa(); bao('Đã ra ca lúc ' + hhmm(d.ra) + '. Nhớ làm Chốt ca nếu bạn bàn giao két.', true); lichSu(); }, function (e) { bao(e.message); $('nRa').disabled = false; });
+      };
+    } else {
+      if (!NV.cn.length) { $('theCa').innerHTML = '<h2>Vào ca</h2><p class="cai">Tài khoản chưa được xếp chi nhánh – báo quản lý.</p>'; return; }
+      h = '<h2>Vào ca – chọn chi nhánh bạn đang có mặt</h2><div class="luoi">' + NV.cn.map(function (x) { return '<button class="cn" data-cn="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+      $('theCa').innerHTML = h;
+      [].forEach.call(document.querySelectorAll('.cn'), function (b) {
+        b.onclick = function () {
+          var cn = b.getAttribute('data-cn'); [].forEach.call(document.querySelectorAll('.cn'), function (x) { x.disabled = true; }); bao('');
+          nv('vaoCa', { cn: cn }).then(function (d) { NV.dangCa = d; veCa(); bao('Đã vào ca ' + cn + ' lúc ' + hhmm(d.vao) + '.', true); lichSu(); },
+            function (e) { bao(e.message); veCa(); });
+        };
+      });
+    }
+  }
+  function lichSu() {
+    nv('lichSu').then(function (ds) {
+      $('ls').innerHTML = ds.length ? ds.slice(0, 30).map(function (r) {
+        var ra = /^\d{4}-/.test(r.ra) ? hhmm(r.ra) : (r.ra ? r.ra : '…');
+        return '<li><span>' + thu(r.ngay) + ' · ' + r.cn + '</span><span>' + hhmm(r.vao) + ' – ' + ra + (r.ghi ? ' <span class="ghi">' + r.ghi + '</span>' : '') + '</span></li>';
+      }).join('') : '<li><span class="cai">Chưa có ca nào.</span></li>';
+    }, function () { });
+  }
+  function vao() {
+    return nv('vao').then(function (d) {
+      NV = d; $('tenNV').textContent = d.ten; hien('mChinh'); veCa(); lichSu();
+      try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
+    });
+  }
+
+  $('fDN').onsubmit = function (e) {
+    e.preventDefault(); $('nDN').disabled = true; $('baoDN').textContent = '';
+    api('btDN', [$('em').value, $('mk').value]).then(function (d) {
+      if (d.vai !== 'nv') { api('btThoat', ['']); throw new Error('Đây là tài khoản quản lý – dùng mirafilm.vn/booth/'); }
+      $('mk').value = ''; return vao();
+    }).catch(function (e) { $('baoDN').textContent = e.message; }).then(function () { $('nDN').disabled = false; });
+  };
+  $('nThoat').onclick = function () { api('btThoat', ['']).then(function () { moDN(''); }, function () { moDN(''); }); };
+  $('nDoiMK').onclick = function () { $('fMK').classList.toggle('an'); };
+  $('fMK').onsubmit = function (e) {
+    e.preventDefault(); $('baoMK').textContent = '';
+    nv('doiMK', { cu: $('mkCu').value, moi: $('mkMoi').value }).then(function () { $('mkCu').value = $('mkMoi').value = ''; $('fMK').classList.add('an'); bao('Đã đổi mật khẩu. Các máy khác đã bị đăng xuất.', true); },
+      function (e) { $('baoMK').textContent = e.message; });
+  };
+
+  // hướng dẫn "thêm vào màn hình chính" (ẩn khi đã mở như app)
+  var app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (app) $('theCai').classList.add('an');
+  else $('huongDan').innerHTML = /iPhone|iPad/.test(navigator.userAgent)
+    ? 'Safari: bấm nút Chia sẻ (ô vuông có mũi tên) → <b>Thêm vào MH chính</b>. Lần sau mở Mirafilm NV như một ứng dụng.'
+    : 'Chrome: bấm ⋮ (góc trên) → <b>Thêm vào màn hình chính</b> / <b>Cài đặt ứng dụng</b>.';
+  if ('serviceWorker' in navigator && location.hostname === 'mirafilm.vn') navigator.serviceWorker.register('sw.js', { scope: '/nhan-vien/' }).catch(function () { });
+
+  vao().catch(function () { moDN(''); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && NV) vao().catch(function () { }); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Mirafilm – Nhân viên",
+  "short_name": "Mirafilm NV",
+  "start_url": "/nhan-vien/",
+  "scope": "/nhan-vien/",
+  "display": "standalone",
+  "background_color": "#1a0606",
+  "theme_color": "#360505",
+  "lang": "vi",
+  "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }]
+}
