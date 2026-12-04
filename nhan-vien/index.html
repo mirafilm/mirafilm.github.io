@@ -166,6 +166,11 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     <div id="tabLich" class="an"><h1 style="margin:4px 0 10px">Lịch ca</h1><div id="dkNoi"></div></div>
     <div id="tabDuyet" class="an"></div>
     <div id="tabThem" class="an">
+    <div class="the" id="theDay">
+      <h2>Thông báo trên điện thoại</h2>
+      <p class="cai" id="dayMo"></p>
+      <button class="phu" id="nDay" type="button">Bật thông báo</button>
+    </div>
     <div class="the" id="theCai">
       <h2>Thêm vào màn hình chính</h2>
       <p class="cai" id="huongDan"></p>
@@ -186,9 +191,9 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="chot-ca.js?v=683f2c28"></script>
-<script src="khach.js?v=1"></script>
-<script src="dang-ky.js?v=1"></script>
-<script src="duyet.js?v=1"></script>
+<script src="khach.js?v=69c1cd4b"></script>
+<script src="dang-ky.js?v=30975af6"></script>
+<script src="duyet.js?v=aabf50a4"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -343,7 +348,9 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       }
       $('thanh').classList.remove('an'); document.body.classList.add('co-thanh'); window.ChotCa.guiHop();
       if (!$('tabChot').classList.contains('an')) window.ChotCa.mo();
-      veCa(); lichSu(); tinhHinh();
+      veCa(); lichSu(); tinhHinh(); veDay();
+      if (window.Notification && Notification.permission === 'granted') batDay(false);   // giữ đăng ký luôn mới (đổi máy / hết hạn)
+      if (/#duyet/.test(location.hash) && d.ql) chonTab('tabDuyet');
       clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
       try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
     });
@@ -370,6 +377,28 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       function (e) { $('baoMK').textContent = e.message; });
   };
 
+  // thông báo đẩy: cần service worker; iPhone chỉ nhận khi đã "Thêm vào MH chính" (iOS 16.4+)
+  function b64(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function veDay() {
+    var co = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    if (!co) { $('dayMo').textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone: thêm app vào màn hình chính (mục dưới) rồi mở từ biểu tượng Mirafilm NV để bật thông báo.' : 'Trình duyệt này không hỗ trợ thông báo.'; $('nDay').classList.add('an'); return; }
+    var q = Notification.permission;
+    $('dayMo').textContent = q === 'granted' ? 'Đang bật. ' + (NV && NV.ql ? 'Bạn nhận: sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth.' : 'Bạn nhận: cảnh báo máy booth khi đang trong ca.') : q === 'denied' ? 'Đã chặn thông báo – mở Cài đặt của trình duyệt / điện thoại để cho phép lại.' : NV && NV.ql ? 'Nhận ngay sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth.' : 'Nhận cảnh báo máy booth (hết giấy, lỗi máy in) khi đang trong ca.';
+    $('nDay').textContent = q === 'granted' ? 'Gửi lại đăng ký' : 'Bật thông báo'; $('nDay').classList.toggle('an', q === 'denied');
+  }
+  function batDay(hoi) {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.resolve();
+    return navigator.serviceWorker.ready.then(function (reg) {
+      return (hoi ? Notification.requestPermission() : Promise.resolve(Notification.permission)).then(function (q) {
+        if (q !== 'granted') return;
+        return nv('pushKhoa').then(function (k) {
+          return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.k) }); });
+        }).then(function (s) { var j = s.toJSON(); return nv('pushDK', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }); });
+      });
+    }).then(veDay, function (e) { $('dayMo').textContent = 'Chưa bật được: ' + (e.message || e); });
+  }
+  $('nDay').onclick = function () { batDay(true); };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) { if (ev.data && /#duyet/.test(ev.data.mo || '') && NV && NV.ql) chonTab('tabDuyet'); });
   // hướng dẫn "thêm vào màn hình chính" (ẩn khi đã mở như app)
   var app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (app) $('theCai').classList.add('an');

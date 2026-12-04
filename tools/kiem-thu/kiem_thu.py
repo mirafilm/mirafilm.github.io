@@ -404,6 +404,8 @@ async def main():
         kt('Xếp ca' in await pg.inner_text('#tabLich') and any(c[0] == 'dkTuan3' and c[-1] for c in PHIEN_GIA['dk']), 'quản lý: Lịch mở sẵn Xếp ca')
         await pg.select_option('#dkNoi [data-them="5"]', 'Vân Uyên'); await pg.wait_for_timeout(500)
         kt(['dkQL', 'CN1', 5, 'Vân Uyên', 'XẾP', True] in PHIEN_GIA['dk'] and '✓ Vân Uyên' in await pg.inner_text('#tabLich'), 'quản lý: xếp người vào ca')
+        await pg.click('#thanh >> text=Thêm'); await pg.wait_for_timeout(300)
+        kt('sự cố, ghi chú gửi quản lý' in await pg.inner_text('#theDay'), 'quản lý: mục bật thông báo đẩy')
         kt(not pg._loi, 'quản lý app không lỗi JS %s' % pg._loi); await chup(pg, 'quan-ly-duyet'); await pg.close(); PHIEN_GIA['ql'] = False
         PHIEN_GIA['tok'] = ''
 
