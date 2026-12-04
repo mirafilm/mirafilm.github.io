@@ -73,9 +73,23 @@ def gia_lap(fn, a):
             PHIEN_GIA['ca'] = {'id': 1, 'cn': a[2]['cn'], 'vao': '2026-12-04 09:58:00'}; return PHIEN_GIA['ca']
         if lenh == 'raCa':
             c = PHIEN_GIA.pop('ca'); c['ra'] = '2026-12-04 15:02:00'; return c
+        if lenh == 'tinhHinh':
+            return {'cn': ['CN1', 'CN3'], 'ql': False,
+                    'may': [{'phong': 'The Pop Art', 'cn': 'CN1', 'man': 'cho', 'giay': 640, 'loi': '', 'phut': 1}, {'phong': 'The Elevator', 'cn': 'CN1', 'man': '', 'giay': 12, 'loi': '', 'phut': 2},
+                            {'phong': 'The Spotlight', 'cn': 'CN3', 'man': '', 'giay': -1, 'loi': '', 'phut': 35}],
+                    'tb': [{'id': 1, 'luc': '2026-12-04 14:10:00', 'cn': 'CN1', 'nd': '🖨️ Máy in The Elevator còn 12 tờ – chuẩn bị thay giấy.', 'xong': ''}],
+                    'ghi': PHIEN_GIA.setdefault('ghi', [{'id': 1, 'luc': '2026-12-04 13:30:00', 'ten': 'Hoa Trúc', 'cn': 'CN1', 'loai': 'ca', 'nd': 'Khách <b>Linh</b> hẹn 19h lấy ảnh', 'xong': '', 'xong_boi': ''}])}
+        if lenh == 'ghiChu':
+            PHIEN_GIA['ghi'].insert(0, {'id': 2, 'luc': '2026-12-04 15:00:00', 'ten': 'Vân Uyên', 'cn': a[2]['cn'], 'loai': a[2]['loai'], 'nd': a[2]['nd'], 'xong': '', 'xong_boi': ''}); return {'id': 2}
+        if lenh == 'baoSuCo':
+            PHIEN_GIA['suco'] = a[2]; return {'id': 1, 'anh': ''}
         if lenh == 'lichSu':
             return [{'cn': 'CN3', 'ngay': '2026-12-03', 'vao': '2026-12-03 10:00:00', 'ra': '2026-12-03 15:00:00', 'ghi': ''}]
         return {'ok': True}
+    if fn == 'btQuenMKNV':
+        if a[1] != '1234':
+            raise ValueError('Mã nhân viên hoặc PIN chưa đúng')
+        PHIEN_GIA['tok'] = 'tok-nv'; return {'tok': 'tok-nv', 'vai': 'nv'}
     if fn == 'btThoat':
         PHIEN_GIA['tok'] = ''
         return {'ok': True}
@@ -278,7 +292,23 @@ async def main():
         await pg.click('#nRa'); await pg.wait_for_timeout(600)
         kt('Đã ra ca lúc 15:02' in await pg.inner_text('#bao') and await pg.locator('button.cn').count() == 2, 'nhân viên: ra ca → báo giờ, quay về chọn chi nhánh')
         kt('T5 03/12 · CN3' in await pg.inner_text('#ls'), 'nhân viên: lịch sử ca')
+        t = await pg.inner_text('#dsMay')
+        kt('còn 12 tờ' in t and 'mất kết nối 35 phút' in t and 'CN3 · The Spotlight' in t, 'nhân viên: tình trạng máy booth từng phòng')
+        kt('Máy in The Elevator còn 12 tờ' in await pg.inner_text('#dsTB'), 'nhân viên: cảnh báo máy hiện trong app (thay Zalo)')
+        kt(await pg.locator('#dsGhi b').count() == 0 and '<b>Linh</b>' in await pg.inner_text('#dsGhi'), 'nhân viên: ghi chú bàn giao hiện, không chèn HTML')
+        await pg.click('#nGhi'); await pg.click('#segGhi >> text=Gửi quản lý'); await pg.fill('#gND', 'Còn 1 xấp bọc ảnh'); await pg.click('#nGhiLuu'); await pg.wait_for_timeout(500)
+        kt('Đã gửi quản lý' in await pg.inner_text('#bao') and 'Quản lý' in await pg.inner_text('#dsGhi') and 'Còn 1 xấp bọc ảnh' in await pg.inner_text('#dsGhi'), 'nhân viên: ghi chú gửi quản lý')
+        await pg.click('#nSuCo'); await pg.select_option('#sCN', 'CN1')
+        kt(await pg.locator('#sPhong option').count() == 4, 'sự cố: chọn phòng theo chi nhánh')
+        await pg.fill('#sMo', 'Đèn trần phòng chớp liên tục'); await pg.click('#nSuCoGui'); await pg.wait_for_timeout(500)
+        kt('Đã gửi nhóm Zalo' in await pg.inner_text('#bao') and PHIEN_GIA.get('suco', {}).get('phong') == 'The Pop Art', 'nhân viên: báo sự cố')
         kt(not pg._loi, 'nhân viên không lỗi JS %s' % pg._loi); await chup(pg, 'nhan-vien'); await pg.close()
+        PHIEN_GIA['tok'] = ''
+        pg = await trang(b, '/nhan-vien/', kich=(390, 844))
+        await pg.wait_for_selector('#fDN', state='visible'); await pg.click('#nQuen')
+        await pg.fill('#qEm', 'NV01'); await pg.fill('#qPin', '1234'); await pg.fill('#qMoi', 'Moi2026ab'); await pg.click('#nQ'); await pg.wait_for_timeout(600)
+        kt(await pg.locator('#mChinh:not(.an)').count() == 1, 'nhân viên: quên mật khẩu → PIN đặt lại, vào app luôn')
+        kt(not pg._loi, 'quên mật khẩu không lỗi JS %s' % pg._loi); await pg.close()
         PHIEN_GIA['tok'] = ''
 
         print('Quản trị booth')
