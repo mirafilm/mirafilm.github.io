@@ -1,0 +1,16 @@
+{
+  "name": "Mirafilm Booth – Quản trị",
+  "short_name": "MRF Booth",
+  "start_url": "/booth/",
+  "scope": "/booth/",
+  "display": "standalone",
+  "background_color": "#520A0A",
+  "theme_color": "#520A0A",
+  "lang": "vi",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

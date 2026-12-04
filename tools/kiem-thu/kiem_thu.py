@@ -215,7 +215,13 @@ def gia_lap(fn, a):
             return {'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
                            {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
         if lenh == 'phien':
-            return [{'luc': '2026-12-02 14:01:00', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': 'Basic 4', 'kieu': 'Canon R100',
+            import datetime as _d
+            nay = _d.datetime.now(); hq = nay - _d.timedelta(days=1); f = lambda t, h: t.replace(hour=h, minute=5).strftime('%Y-%m-%d %H:%M:%S')
+            moi = [{'luc': f(nay, 9), 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'nho', 'sl': 2, 'to': 1, 'khung': '2x6', 'kieu': 'Canon R100', 'tam': 80000, 'giam': 0, 'ma': '', 'tm': 80000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'A|1', 'al': 'zzzzzzzzzzz1', 'af': ['nho.jpg'], 'mo': 0},
+                   {'luc': f(nay, 9), 'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': '4x6', 'kieu': 'Canon R100', 'tam': 130000, 'giam': 20000, 'ma': '1', 'tm': 0, 'ck': 110000, 'tt': 'CK', 'ghi': '', 'id': 'B|1', 'al': 'zzzzzzzzzzz2', 'af': ['nho.jpg'], 'mo': 0},
+                   {'luc': f(nay, 9), 'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'kho': 'lon', 'sl': 1, 'to': 1, 'khung': '', 'kieu': '', 'tam': 40000, 'giam': 0, 'ma': '', 'tm': 40000, 'ck': 0, 'tt': 'In thêm · TM tại quầy', 'ghi': '', 'id': 'B|1-them', 'al': '', 'af': [], 'mo': 0},
+                   {'luc': f(hq, 8), 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'nho', 'sl': 2, 'to': 1, 'khung': '2x6', 'kieu': 'Canon R100', 'tam': 80000, 'giam': 0, 'ma': '', 'tm': 80000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'A|0', 'al': '', 'af': [], 'mo': 0}]
+            return moi + [{'luc': '2026-12-02 14:01:00', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': 'Basic 4', 'kieu': 'Canon R100',
                      'tam': 120000, 'giam': 50000, 'ma': '482913', 'tm': 70000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'DESKTOP-2DMKH39|20261202-140100', 'al': 'abcdefgh2345', 'af': ['anh1.jpg', 'ghep.jpg', 'hau-truong.mp4', 'nho.jpg'], 'mo': 2},
                     {'luc': '2026-12-02 15:30:00', 'may': 'DESKTOP-OOIA55O', 'phong': 'The Marquee', 'cn': 'CN3', 'kho': 'nho', 'sl': 4, 'to': 2, 'khung': '2x6 Bedazzled', 'kieu': 'Fujifilm',
                      'tam': 130000, 'giam': 0, 'ma': '', 'tm': 0, 'ck': 130000, 'tt': 'CK', 'ghi': '', 'id': 'DESKTOP-OOIA55O|20261202-153000', 'al': '', 'af': [], 'mo': 0}]
@@ -531,8 +537,17 @@ async def main():
         await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        kt((await pg.inner_text('nav')).upper().split() == 'TỔNG QUAN PHIÊN CHỤP MÃ ƯU ĐÃI VÀO CA HOÁ ĐƠN CHI'.split(), 'quản trị booth: quản lý chỉ thấy 5 tab (thêm Hoá đơn chi)')
-        t = await pg.inner_text('#tq'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg, #bd2 svg, #bd3 svg').count() == 3, 'quản trị booth: tổng quan 3 biểu đồ + bảng ngày có thứ')
+        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN PHIÊN CHỤP MÃ ƯU ĐÃI DOANH THU CHỐT CA VÀO CA HOÁ ĐƠN CHI'.split(), 'quản trị booth: quản lý thấy 6 tab (Doanh thu chốt ca tách riêng)')
+        await pg.wait_for_timeout(500); t = await pg.inner_text('#tq')
+        kt('Máy MRF' in t and '190.000' in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay (bỏ In thêm), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
+        await chup(pg, 'booth-tq-pc')
+        await pg.click('#nav >> text=Doanh thu chốt ca'); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#cc'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg, #bd2 svg, #bd3 svg').count() == 3, 'quản trị booth: tab Doanh thu chốt ca 3 biểu đồ + bảng ngày có thứ')
+        await pg.click('#nav >> text=Phiên chụp'); await pg.wait_for_timeout(500); await pg.click('.doiXem button:nth-child(2)'); await pg.wait_for_timeout(400)
+        kt(await pg.locator('.luoiPh .o').count() >= 3, 'quản trị booth: phiên dạng lưới ảnh')
+        await pg.fill('#phTim', 'https://mirafilm.vn/a/#abcdefgh2345'); await pg.press('#phTim', 'Enter'); await pg.wait_for_timeout(400)
+        kt(await pg.locator('.luoiPh .o').count() == 1, 'quản trị booth: tìm theo link album')
+        await pg.fill('#phTim', ''); await pg.press('#phTim', 'Enter'); await pg.click('.doiXem button:nth-child(1)'); await pg.click('#nav >> text=Tổng quan')
         await pg.click('button.ra'); await pg.wait_for_timeout(400)
         await pg.fill('#dnEmail', 'na@gmail.com'); await pg.fill('#dnMk', '6060'); await pg.click('#dnNut'); await pg.wait_for_timeout(600)
         kt(await pg.is_visible('#doiForm') and not await pg.is_visible('#vo') and not await pg.is_visible('#doiCu'), 'quản trị booth: quản lý vào bằng PIN → bắt đặt mật khẩu riêng, không thấy dữ liệu')
@@ -540,30 +555,34 @@ async def main():
         kt(await pg.is_visible('#vo') and not await pg.is_visible('#doiForm'), 'quản trị booth: đặt mật khẩu xong vào thẳng trang quản trị')
         await pg.click('button.ra'); await pg.wait_for_timeout(400)
         await pg.fill('#dnEmail', 'admin@mirafilm.vn'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        await pg.click('nav >> text=Tài khoản'); await pg.wait_for_timeout(500)
+        await pg.click('#nav >> text=Tài khoản'); await pg.wait_for_timeout(500)
         kt('hoatruc@mirafilm.vn' in await pg.inner_text('#tk') and 'Tạo 3 mã' in await pg.inner_text('#tk'), 'quản trị booth: admin thấy tab Tài khoản + nhật ký')
-        for t in ('Phiên chụp', 'Mã ưu đãi', 'Máy booth', 'Giá & khung'):
-            await pg.click('nav >> text=' + t); await pg.wait_for_timeout(500)
+        for t in ('Phiên chụp', 'Mã ưu đãi', 'Máy chụp', 'Giá & khung'):
+            await pg.click('#nav >> text=' + t); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
-        await pg.click('nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
+        await pg.click('#nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=482913').count() > 0, 'quản trị booth: danh sách mã')
-        await pg.click('nav >> text=Vào ca'); await pg.wait_for_timeout(500)
+        await pg.click('#nav >> text=Vào ca'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#vc'); kt('ĐANG TRONG CA (1)' in t.upper() and '5.0' in t, 'quản trị booth: tab Vào ca – đang ca + số giờ')
-        await pg.click('nav >> text=Hoá đơn chi'); await pg.wait_for_timeout(500)
+        await pg.click('#nav >> text=Hoá đơn chi'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#hd'); kt('504.000' in t and '1/2' in t and 'CN1' in t and 'chưa ảnh' in t and await pg.locator('#hd img').count() == 1, 'quản trị booth: Hoá đơn chi theo tháng/tuần/chi nhánh, ảnh hoá đơn')
-        await pg.click('nav >> text=Tài khoản'); await pg.wait_for_timeout(500)
+        await pg.click('#nav >> text=Tài khoản'); await pg.wait_for_timeout(500)
         kt(await pg.locator('.nvCn').count() == 3, 'quản trị booth: form thêm tài khoản nhân viên')
-        await pg.click('nav >> text=Phiên chụp'); await pg.wait_for_timeout(600)
-        kt(await pg.locator('table.ph img.tn').count() == 1 and 'The Marquee' in await pg.inner_text('#ph'), 'quản trị booth: phiên chụp có ảnh nhỏ + doanh thu theo phòng')
-        await pg.click('table.ph tr.dong >> nth=0'); await pg.wait_for_timeout(300)
+        await pg.click('#nav >> text=Phiên chụp'); await pg.wait_for_timeout(600)
+        kt(await pg.locator('table.ph img.tn').count() >= 1 and 'The Marquee' in await pg.inner_text('#ph'), 'quản trị booth: phiên chụp có ảnh nhỏ + doanh thu theo phòng')
+        await pg.click('table.ph tr.dong:has-text("Basic 4")'); await pg.wait_for_timeout(300)
         kt(await pg.locator('#phCt img.ghep').count() == 1 and 'Mở album' in await pg.inner_text('#phCt'), 'quản trị booth: chi tiết phiên có bản in + link album')
-        await pg.click('nav >> text=Analytics'); await pg.wait_for_timeout(600)
+        await pg.click('#nav >> text=Analytics'); await pg.wait_for_timeout(600)
         t = (await pg.inner_text('#at')).lower(); kt('màu ảnh theo phòng' in t and 'bedazzled' in t and 'giờ cao điểm' in t, 'quản trị booth: analytics màu ảnh, khung, giờ cao điểm')
-        await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.click('nav >> text=Phiên chụp'); await pg.wait_for_timeout(600)
+        await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
+        kt(await pg.is_visible('#navDuoi') and not await pg.is_visible('#nav'), 'quản trị booth: điện thoại – thanh dưới thay menu trên')
+        await pg.click('#navDuoi >> text=Tổng quan'); await pg.wait_for_timeout(600); await chup(pg, 'booth-tq-dt')
+        await pg.click('#navDuoi >> text=Thêm'); await pg.wait_for_timeout(200); kt(await pg.is_visible('#themSheet') and 'Analytics' in await pg.inner_text('#themDs'), 'quản trị booth: điện thoại – Thêm mở danh sách mục còn lại'); await chup(pg, 'booth-them-dt'); await pg.click('#themDs >> text=Mã ưu đãi'); await pg.wait_for_timeout(300)
+        await pg.click('#navDuoi >> text=Phiên chụp'); await pg.wait_for_timeout(600)
         await pg.click('table.ph tr.dong >> nth=0'); await pg.wait_for_timeout(300)
         kt(await pg.evaluate("getComputedStyle(document.getElementById('phCt')).position") == 'fixed', 'quản trị booth: điện thoại – chi tiết phiên mở toàn màn hình')
         await chup(pg, 'booth-phien-dt'); await pg.click('#phCt .dongCt'); await chup(pg, 'booth-ds-dt')
-        await pg.click('nav >> text=Analytics'); await pg.wait_for_timeout(600); await chup(pg, 'booth-at-dt')
+        await pg.click('#navDuoi >> text=Thêm'); await pg.click('#themDs >> text=Analytics'); await pg.wait_for_timeout(600); await chup(pg, 'booth-at-dt')
         kt(not pg._loi, 'quản trị booth không lỗi JS %s' % pg._loi); await chup(pg, 'booth'); await pg.close()
 
         print('Trang tải ảnh khách')
