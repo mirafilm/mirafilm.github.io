@@ -60,6 +60,23 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .seg button { padding: 9px 6px; font-size: 14px; background: transparent; color: var(--phu); border-radius: 9px; }
 .seg button.on { background: var(--vien); color: var(--kem); }
 .suco { width: 100%; padding: 13px; font-size: 16px; background: transparent; color: var(--cam); border: 1px solid var(--cam); }
+.thanh { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); background: #141110; border-top: 1px solid var(--vien); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 10; }
+.thanh button { background: none; color: var(--phu); font-size: 12px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.thanh button.on { color: var(--vang); }
+.thanh svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.co-thanh .khung { padding-bottom: 96px; }
+/* chốt ca */
+.o2 { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 10px; align-items: end; }
+.o2 .the-nho { height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 13px; font-weight: 600; border: 1px solid var(--vien); color: var(--phu); }
+.the-nho.khop { color: var(--xanh); border-color: var(--xanh); } .the-nho.lech { color: var(--cam); border-color: var(--cam); }
+.so-lon { font-size: 22px; font-variant-numeric: tabular-nums; } .goi-y { font-size: 13px; color: var(--phu); margin-top: 4px; }
+.goi-y button { background: none; color: var(--vang); text-decoration: underline; padding: 0; font-size: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--vien); margin: 0 6px 6px 0; font-size: 14px; background: none; color: var(--kem); }
+.chip.on { border-color: var(--vang); } .chip .x { color: var(--phu); }
+.viec li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
+.viec input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--vang); margin: 2px 0 0; }
+.gui { position: sticky; bottom: 76px; z-index: 5; }
+.bang-ca { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 .xem-anh { max-width: 100%; border-radius: 10px; margin-top: 8px; display: block; }
 </style>
 </head>
@@ -91,8 +108,15 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 
   <!-- màn chính -->
   <section id="mChinh" class="an">
-    <div class="the" id="theCa"></div>
+    <form class="the an" id="fMK">
+      <label for="mkCu">Mật khẩu hiện tại</label><input id="mkCu" type="password" autocomplete="current-password" required>
+      <label for="mkMoi">Mật khẩu mới (8 ký tự trở lên)</label><input id="mkMoi" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="chinh">Lưu mật khẩu mới</button>
+      <div class="bao" id="baoMK"></div>
+    </form>
     <div class="bao" id="bao"></div>
+    <div id="tabCa">
+    <div class="the" id="theCa"></div>
     <div id="khoiCN" class="an">
       <div class="the"><div class="hang2"><h2>1. Máy booth</h2><span class="cai" id="capNhat"></span></div><ul class="may" id="dsMay"></ul><ul class="may" id="dsTB" style="margin-top:6px"></ul></div>
       <div class="the">
@@ -119,6 +143,9 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       </form>
     </div>
     <div class="the" style="margin-top:14px"><h2>Ca gần đây</h2><ul id="ls"></ul></div>
+    </div>
+    <div id="tabChot" class="an"></div>
+    <div id="tabThem" class="an">
     <div class="the" id="theCai">
       <h2>Thêm vào màn hình chính</h2>
       <p class="cai" id="huongDan"></p>
@@ -127,14 +154,15 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       <button class="nho" id="nDoiMK">Đổi mật khẩu</button>
       <button class="nho" id="nThoat">Đăng xuất</button>
     </div>
-    <form class="the an" id="fMK">
-      <label for="mkCu">Mật khẩu hiện tại</label><input id="mkCu" type="password" autocomplete="current-password" required>
-      <label for="mkMoi">Mật khẩu mới (8 ký tự trở lên)</label><input id="mkMoi" type="password" autocomplete="new-password" minlength="8" required>
-      <button class="chinh">Lưu mật khẩu mới</button>
-      <div class="bao" id="baoMK"></div>
-    </form>
+    </div>
   </section>
 </div>
+<nav class="thanh an" id="thanh">
+  <button data-t="tabCa" class="on"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Ca</button>
+  <button data-t="tabChot"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>Chốt ca</button>
+  <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
+</nav>
+<script src="chot-ca.js?v=1"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -150,7 +178,14 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   function bao(t, ok) { var b = $('bao'); b.textContent = t || ''; b.classList.toggle('ok', !!ok); }
   function hhmm(l) { return String(l || '').slice(11, 16); }
   function thu(s) { var p = String(s).slice(0, 10).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + p[2] + '/' + p[1]; }
-  function moDN(t) { NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); } catch (e) { } }
+  function chonTab(t) {
+    ['tabCa', 'tabChot', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
+    [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    if (t === 'tabChot') window.ChotCa.mo();
+    window.scrollTo(0, 0);
+  }
+  [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.onclick = function () { chonTab(b.getAttribute('data-t')); }; });
+  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } }
 
   function veCa() {
     clearInterval(DH);
@@ -256,12 +291,20 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     }, function () { });
   }
   function vao() {
-    return nv('vao').then(function (d) {
+    return nv('vao').then(function (d) { try { localStorage.setItem('mfnv_nv', JSON.stringify(d)); } catch (x) { }
+      return d; }, function (er) {   // mất mạng: dùng thông tin lần trước để vẫn mở được Chốt ca (nháp)
+      var cu = null; try { cu = JSON.parse(localStorage.getItem('mfnv_nv') || 'null'); } catch (x) { }
+      if (/Mất kết nối/.test(er.message) && cu) { setTimeout(function () { bao('Đang mất mạng – Chốt ca vẫn lưu nháp trong máy, có mạng sẽ tự gửi.'); }, 0); return cu; }
+      throw er;
+    }).then(function (d) {
       NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
+      window.ChotCa.gan({ nv: nv, bao: bao, NV: d, API: API });
       if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
         $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
         $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
       }
+      $('thanh').classList.remove('an'); document.body.classList.add('co-thanh'); window.ChotCa.guiHop();
+      if (!$('tabChot').classList.contains('an')) window.ChotCa.mo();
       veCa(); lichSu(); tinhHinh();
       clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
       try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }

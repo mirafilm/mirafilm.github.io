@@ -81,6 +81,19 @@ def gia_lap(fn, a):
                     'ghi': PHIEN_GIA.setdefault('ghi', [{'id': 1, 'luc': '2026-12-04 13:30:00', 'ten': 'Hoa Trúc', 'cn': 'CN1', 'loai': 'ca', 'nd': 'Khách <b>Linh</b> hẹn 19h lấy ảnh', 'xong': '', 'xong_boi': ''}])}
         if lenh == 'ghiChu':
             PHIEN_GIA['ghi'].insert(0, {'id': 2, 'luc': '2026-12-04 15:00:00', 'ten': 'Vân Uyên', 'cn': a[2]['cn'], 'loai': a[2]['loai'], 'nd': a[2]['nd'], 'xong': '', 'xong_boi': ''}); return {'id': 2}
+        if lenh == 'ccMo':
+            g = PHIEN_GIA.get('cc')
+            return {'cn': a[2].get('cn') or 'CN1', 'ngay': '2026-12-04', 'ca': a[2].get('ca') or 'Ca 2', 'hienTai': {'ngay': '2026-12-04', 'ca': 'Ca 2'}, 'cn2': False,
+                    'caTruoc': 8000000, 'nguonTruoc': 'sheets', 'ckBooth': 90000, 'ckBoothLuot': 1, 'sb': None, 'sheetsDaGui': False, 'sheetsLuc': '',
+                    'viec': [{'c': 'F', 'ten': 'TRONG CA', 'mo': 'Lau gương', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': []}, {'c': 'I', 'ten': 'ẢNH KHÁCH', 'mo': '', 'ca': 'Mọi ca', 'loai': 'ds', 'ds': ['Đã gửi Zalo', 'Vắng khách']}],
+                    'khoan': ['Rác', 'Mua hàng Shopee', 'Khác'], 'chi': PHIEN_GIA.setdefault('chi', []), 'dangCa': ['Vân Uyên', 'Thế Hùng'], 'dsNV': ['Thế Hùng', 'Thu Tâm', 'Vân Uyên'],
+                    'ketGiu': 8000000, 'ghi': {'v': g, 'ten': 'Vân Uyên', 'luc': '2026-12-04 17:31:00', 'sua_luc': '', 'sua_boi': ''} if g else None}
+        if lenh == 'chiThem':
+            PHIEN_GIA['chi'].append({'id': len(PHIEN_GIA['chi']) + 1, 'so': a[2]['so'], 'khoan': a[2]['khoan'], 'nd': a[2]['nd'], 'nguoi': 'Vân Uyên', 'gio': '15:02', 'anh': '', 'cuaToi': True}); return {'id': 1}
+        if lenh == 'ccGui':
+            if PHIEN_GIA.get('matMang'):
+                raise ConnectionError()
+            PHIEN_GIA['cc'] = a[2]['v']; return {'ok': True, 'phaiCon': 0, 'lech': 0}
         if lenh == 'baoSuCo':
             PHIEN_GIA['suco'] = a[2]; return {'id': 1, 'anh': ''}
         if lenh == 'lichSu':
@@ -164,6 +177,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi'):
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
             except ValueError as x:
                 body = {'ok': False, 'err': str(x)}
+            except ConnectionError:   # giả lập mất mạng
+                return await route.abort()
         elif '/album/' in req.url:   # trang tai anh /anh/: album gia lap
             body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4')]}}
         elif '/f/' in req.url:
@@ -308,7 +323,33 @@ async def main():
         await pg.wait_for_selector('#fDN', state='visible'); await pg.click('#nQuen')
         await pg.fill('#qEm', 'NV01'); await pg.fill('#qPin', '1234'); await pg.fill('#qMoi', 'Moi2026ab'); await pg.click('#nQ'); await pg.wait_for_timeout(600)
         kt(await pg.locator('#mChinh:not(.an)').count() == 1, 'nhân viên: quên mật khẩu → PIN đặt lại, vào app luôn')
-        kt(not pg._loi, 'quên mật khẩu không lỗi JS %s' % pg._loi); await pg.close()
+        kt(not pg._loi, 'quên mật khẩu không lỗi JS %s' % pg._loi)
+        # Chốt ca
+        await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#tabChot')
+        kt('Ca 2' in t and '8.000.000' in t and 'Vân Uyên · giữ két' in t and 'Thế Hùng' in t, 'chốt ca: mở ca hiện tại, ca trước để lại, người đang trong ca')
+        kt(await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: chưa điền đủ thì khoá nút Gửi')
+        await pg.fill('#ccNhan', '8000000'); await pg.press('#ccNhan', 'Tab'); await pg.wait_for_timeout(200)
+        kt('Khớp' in await pg.inner_text('#tabChot'), 'chốt ca: nhận két khớp')
+        await pg.fill('#ccDT', '500000'); await pg.fill('#ccCK', '290000'); await pg.press('#ccCK', 'Tab'); await pg.wait_for_timeout(200)
+        kt('8.300.000' in await pg.inner_text('#tabChot'), 'chốt ca: két phải còn tính cả CK máy booth')   # 8.000.000 + 500.000 + 90.000 − 290.000
+        await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '50000'); await pg.select_option('#ccChiK', 'Rác'); await pg.click('#ccChiLuu'); await pg.wait_for_timeout(500)
+        kt('8.250.000' in await pg.inner_text('#tabChot') and 'Rác' in await pg.inner_text('#tabChot'), 'chốt ca: thêm khoản chi → trừ két')
+        await pg.fill('#ccBG', '8200000'); await pg.press('#ccBG', 'Tab'); await pg.wait_for_timeout(200)
+        t = await pg.inner_text('#tabChot')
+        kt('Lệch' in t and await pg.locator('#ccGT').count() == 1 and await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: bàn giao lệch → bắt giải trình, khoá Gửi')
+        await pg.fill('#ccGT', 'Thối nhầm khách 50k lúc 16:40')
+        kt(await pg.locator('#ccGui:not([disabled])').count() == 1, 'chốt ca: ghi giải trình → mở Gửi')
+        await pg.click('#thanh >> text=Ca'); await pg.evaluate("document.getElementById('tabChot').innerHTML=''"); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
+        kt(await pg.input_value('#ccBG') == '8.200.000' and 'mfcc|CN1|2026-12-04|Ca 2' in await pg.evaluate('Object.keys(localStorage).join()'), 'chốt ca: nháp tự lưu trong máy (mở lại vẫn còn)')
+        pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        PHIEN_GIA['matMang'] = True
+        await pg.click('#ccGui'); await pg.wait_for_timeout(500)
+        kt('mất mạng' in (await pg.inner_text('#bao')).lower() and 'chưa gửi được' in await pg.inner_text('#tabChot'), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
+        PHIEN_GIA['matMang'] = False
+        await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
+        t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and 'Đã gửi 17:31' in t and 'chưa gửi được' not in t and 'Gửi lại chốt ca' in t, 'chốt ca: có mạng lại → tự gửi, hiện đã gửi')
+        kt(not pg._loi, 'chốt ca không lỗi JS %s' % pg._loi); await chup(pg, 'chot-ca'); await pg.close()
         PHIEN_GIA['tok'] = ''
 
         print('Quản trị booth')
