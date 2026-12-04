@@ -58,7 +58,7 @@ def gia_lap(fn, a):
     if fn == 'btDN':   # trang /booth/: đăng nhập email + mật khẩu (03/12)
         if a[1] != 'Matkhau123':
             raise ValueError('Sai email hoặc mật khẩu')
-        vai = 'admin' if a[0].startswith('admin') else 'nv' if a[0].startswith('nv') else 'ql'
+        vai = 'admin' if a[0].startswith('admin') else 'nv' if a[0].lower().startswith('nv') else 'ql'
         PHIEN_GIA['tok'] = 'tok-' + vai   # giả lập cookie httpOnly: trang gửi token rỗng, máy chủ đọc từ "cookie"
         return {'email': a[0], 'vai': vai, 'ten': 'Thử'}
     if fn == 'btNV':   # web app nhân viên (04/12)
@@ -66,7 +66,9 @@ def gia_lap(fn, a):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         lenh = a[1]
         if lenh == 'vao':
-            return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'dangCa': PHIEN_GIA.get('ca')}
+            return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True)}
+        if lenh == 'doiMK':
+            PHIEN_GIA['phaiDoi'] = False; return {'tok': 'tok-nv', 'vai': 'nv'}
         if lenh == 'vaoCa':
             PHIEN_GIA['ca'] = {'id': 1, 'cn': a[2]['cn'], 'vao': '2026-12-04 09:58:00'}; return PHIEN_GIA['ca']
         if lenh == 'raCa':
@@ -264,9 +266,11 @@ async def main():
         print('Web app nhân viên')
         pg = await trang(b, '/nhan-vien/', kich=(390, 844))
         await pg.wait_for_selector('#fDN', state='visible')
-        await pg.fill('#em', 'nv@mirafilm.vn'); await pg.fill('#mk', 'sai'); await pg.click('#nDN'); await pg.wait_for_timeout(500)
+        await pg.fill('#em', 'NV01'); await pg.fill('#mk', 'sai'); await pg.click('#nDN'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'nhân viên: sai mật khẩu bị từ chối')
         await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(700)
+        kt(await pg.locator('#fMK:not(.an)').count() == 1 and await pg.locator('button.cn').count() == 0, 'nhân viên: lần đầu bắt đổi mật khẩu ban đầu')
+        await pg.fill('#mkCu', 'Matkhau123'); await pg.fill('#mkMoi', 'Rieng2026a'); await pg.click('#fMK button'); await pg.wait_for_timeout(700)
         kt(await pg.locator('button.cn').count() == 2 and 'Vân Uyên' in await pg.inner_text('#tenNV'), 'nhân viên: đăng nhập → nút Vào ca 2 chi nhánh được xếp')
         await pg.click('button.cn >> text=CN3'); await pg.wait_for_timeout(600)
         kt('Đang trong ca · CN3' in await pg.inner_text('#theCa') and await pg.locator('#nRa').count() == 1, 'nhân viên: vào ca → đồng hồ + nút Ra ca')
