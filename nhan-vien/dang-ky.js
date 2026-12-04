@@ -2,7 +2,7 @@
 // Máy chủ: btNV 'dk' {fn: dkThongTin3 | dkTuan3 | dkBam | dkQL | dkGhi} → Durable Object (tên = tài khoản, PIN máy chủ tự điền);
 //          btNV 'caToi' (Apps Script dkCaToi) · 'xinDoi' / 'dsDoi' (doi-ca.js).
 (function () {
-  var A = null, INFO = null, D = null, TUAN = '', CN = '', CHE = 'toi', MENU = '', T = null, $ = function (i) { return document.getElementById(i); };
+  var A = null, INFO = null, D = null, TUAN = '', CN = '', CHE = 'toi', MENU = '', T = null, LOC = 'cn', $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function dk(fn, args, ql) { return A.nv('dk', { fn: fn, args: args || [], ql: !!ql }); }
@@ -39,18 +39,47 @@
     else st = 'background:' + m[0] + ';color:' + m[1] + ';border-color:' + m[0];
     return '<span class="tn" style="' + st + (x.ten === me ? ';box-shadow:0 0 0 2px var(--vang)' : '') + '">' + (x.tt === 'XẾP' ? '✓' : x.tt === 'XOAY GẤP' ? '⚡' : '') + e(x.ten) + '</span>';
   }
+  function coTen() { return INFO.nv.some(function (x) { return x.ten === A.NV.ten; }); }
+  // Lọc "Chỉ ca của tôi" (04/12 Hào): gom ca của mình ở cả 3 chi nhánh trong tuần – như bộ lọc tab Lịch tuần trên Sheets
+  function veCuaToi() {
+    var me = A.NV.ten, hom = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), ds = [];
+    ['CN1', 'CN2', 'CN3'].forEach(function (cn) { ((D.cns[cn] || {}).ngay || []).forEach(function (n) { n.ca.forEach(function (c, i) { c.ds.forEach(function (x) { if (x.ten === me) ds.push({ d: n.d, nhan: n.nhan, qua: n.qua, ca: i + 1, gio: String(c.gio || ''), cn: cn, tt: x.tt, le: n.le }); }); }); }); });
+    ds.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.ca - b.ca; });
+    var xep = ds.filter(function (x) { return x.tt === 'XẾP' || x.tt === 'XOAY GẤP'; }).length, dk = ds.filter(function (x) { return x.tt === 'ĐK'; }).length;
+    var h = '<p class="cai" style="margin:0 0 8px">' + (ds.length ? 'Tuần này bạn có <b style="color:var(--kem)">' + xep + ' ca đã xếp</b>' + (dk ? ' · ' + dk + ' ca mới đăng ký (chờ quản lý xếp)' : '') : 'Tuần này bạn chưa có ca nào ở cả 3 chi nhánh.') + '</p>';
+    if (ds.length) h += '<div class="the" style="padding:4px 16px">' + ds.map(function (x, i) {
+      var mot = i === 0 || ds[i - 1].d !== x.d, m = KY[x.tt] || ['', x.tt];
+      return '<div style="display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:' + (i ? '1px solid var(--vien)' : '0') + ';' + (x.qua ? 'opacity:.5;' : '') + '">' +
+        '<div style="font-size:13.5px;' + (x.d === hom ? 'color:var(--vang);font-weight:600' : 'color:var(--phu)') + '">' + (mot ? e(x.nhan).replace(' ', '<br>') : '') + '</div>' +
+        '<div><b style="font-weight:600">Ca ' + x.ca + '</b> <span class="cai">' + e(x.gio) + '</span><div style="font-size:13.5px">' + e(INFO.ten[x.cn] || x.cn) + '</div></div>' +
+        '<span class="tag" style="' + (x.tt === 'ĐK' ? 'border-style:dashed' : x.tt === 'ĐỔI/NGHỈ' ? 'text-decoration:line-through;color:var(--phu)' : 'border-color:var(--vang);color:var(--vang)') + '">' + e(m[0] + m[1]) + '</span></div>';
+    }).join('') + '</div>';
+    return h;
+  }
   function veChung() {
-    var me = A.NV.ten, h = chonTuanCN(), ngay = (D.cns[CN] || {}).ngay || [], hom = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-    var gio = ngay.length ? ngay[0].ca.map(function (c) { return String(c.gio).slice(0, 5); }) : ['', '', ''];
+    if (LOC === 'toi' && !coTen()) LOC = 'cn';
+    var locH = coTen() ? '<div class="seg" style="margin-bottom:10px"><button type="button" data-loc="cn" class="' + (LOC === 'cn' ? 'on' : '') + '">Cả chi nhánh</button><button type="button" data-loc="toi" class="' + (LOC === 'toi' ? 'on' : '') + '">Chỉ ca của tôi (3 CN)</button></div>' : '';
+    if (LOC === 'toi') {
+      var hc = '<div class="bang-ca">' + INFO.tuan.map(function (t) { return '<button class="chip' + (t.d === TUAN ? ' on' : '') + '" data-tuan="' + t.d + '">' + e(t.nhan) + '</button>'; }).join('') + '</div>' + locH + veCuaToi();
+      khung(hc); ganTuanCN(); ganLoc(); henLamMoi(); return;
+    }
+    var me = A.NV.ten, h = locH + chonTuanCN(), ngay = (D.cns[CN] || {}).ngay || [], hom = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    // giờ ca khác nhau theo loại ngày (Bảng ca: T2-T5 / T6 / T7-CN, VD Ca 3 T6–CN tới 23:30) → tiêu đề ghi đủ các giờ kết thúc trong tuần
+    var gio = [0, 1, 2].map(function (i) {
+      var bd = '', kt = [];
+      ngay.forEach(function (n) { var m = /(\d\d:\d\d)\s*-\s*(\d\d:\d\d)/.exec(String((n.ca[i] || {}).gio || '')); if (m) { bd = bd || m[1]; if (kt.indexOf(m[2]) < 0) kt.push(m[2]); } });
+      kt.sort(); return bd ? bd + '–' + kt.join('/') : '';
+    });
     h += '<table class="bc"><tr><th></th>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c, i) { return '<th>' + c + '<br><span>' + e(gio[i]) + '</span></th>'; }).join('') + '</tr>' +
       ngay.map(function (n) {
         return '<tr class="' + (n.d === hom ? 'hom' : '') + (n.qua ? ' qua' : '') + '"><td class="ng">' + e(n.nhan).replace(' ', '<br>') + (n.le ? '<br><span style="color:var(--vang)">' + e(n.le.loai) + '</span>' : '') + '</td>' +
           n.ca.map(function (c) { var co = c.ds.filter(function (x) { return x.tt !== 'ĐỔI/NGHỈ'; }).length; return '<td class="' + (co < c.dm && !n.qua ? 'thieu' : '') + '">' + (c.ds.length ? c.ds.map(function (x) { return the(x, me); }).join('') : '<span class="cai">—</span>') + '</td>'; }).join('') + '</tr>';
       }).join('') + '</table>';
     h += '<p class="cai" style="margin-top:8px">Màu đậm ✓ đã xếp · ⚡ xoay gấp · viền gạch = mới đăng ký · gạch ngang = đổi/nghỉ · ô viền cam = còn thiếu người. Tự cập nhật mỗi 20 giây.</p>';
-    khung(h); ganTuanCN();
-    clearTimeout(T); T = setTimeout(function () { if (dangXem() && CHE === 'chung') dk('dkTuan3', [TUAN], false).then(function (d) { D = d; if (CHE === 'chung') veChung(); }); }, 20000);
+    khung(h); ganTuanCN(); ganLoc(); henLamMoi();
   }
+  function ganLoc() { [].forEach.call(document.querySelectorAll('#dkNoi [data-loc]'), function (b) { b.onclick = function () { LOC = b.getAttribute('data-loc'); veChung(); }; }); }
+  function henLamMoi() { clearTimeout(T); T = setTimeout(function () { if (dangXem() && CHE === 'chung') dk('dkTuan3', [TUAN], !!A.NV.ql).then(function (d) { D = d; if (CHE === 'chung') veChung(); }); }, 20000); }
   function dangXem() { return !document.hidden && $('tabLich') && !$('tabLich').classList.contains('an'); }
   // ---- Đăng ký (nhân viên) / Xếp ca (quản lý)
   function veDK() {
@@ -146,9 +175,10 @@
     if (!D && CHE !== 'toi') $('dkNoi').innerHTML = '<p class="cai">Đang tải lịch…</p>';
     (INFO ? Promise.resolve(INFO) : dk('dkThongTin3')).then(function (i) {
       INFO = i; if (!TUAN) TUAN = (i.tuan[0] || {}).d;
+      if (CHE === 'toi' && A.NV.ql && !coTen()) CHE = 'chung';   // tài khoản admin / quản lý không có tên trong file Đăng ký ca → mở thẳng Bảng chung
       if (CHE === 'toi') { veToi(); taiToi(); return; }
       if (CHE === 'dk' && DK_DAU && i.tuan[1]) { DK_DAU = false; TUAN = i.tuan[1].d; }   // lần đầu mở Đăng ký: mặc định tuần sau
-      return dk('dkTuan3', [TUAN], CHE === 'ql').then(function (d) { D = d; ve(); });
+      return dk('dkTuan3', [TUAN], CHE === 'ql' || (CHE === 'chung' && !!A.NV.ql)).then(function (d) { D = d; ve(); });   // quản lý / admin xem Bảng chung bằng quyền quản lý
     }).catch(function (er) { $('dkNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
   window.MoXinDoi = function () { CHE = 'toi'; if (window.chonTabNV) window.chonTabNV('tabLich'); setTimeout(function () { if ($('xdMo')) xinDoiForm(); }, 600); };
