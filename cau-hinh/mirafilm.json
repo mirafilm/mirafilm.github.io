@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "NGUỒN DUY NHẤT cho quy tắc kinh doanh hiển thị cho khách. Đổi giá/giờ/phòng ở đây, không sửa trong từng trang. File công khai: KHÔNG ghi PIN, mã VA, số tài khoản, token. Trường mo/het tính bằng phút trong ngày (600 = 10:00). Thứ: 0 = CN, 1 = T2 … 6 = T7. MÁY CHỦ đặt lịch (Apps Script Boc so cho, từ Version 49 – 30/11/2026) cũng đọc file này: gio_mo_cua, dat_lich.giu_cho_phut, dat_truoc_toi_thieu_phut, bat_dau_muon_nhat, doi_lich_toi_da, coc.pb/coc.sb, ngoai_gio_tu_phut, dat_lich.o_phut, gia.pb / gia.oh (nho, lon), gia.sb_goi, loai của từng phòng (từ Version 50: gói + giá đặt lịch) – đổi ở đây là đặt lịch thật đổi theo trong ≤ 6 giờ (chạy cfgLamMoi trong Apps Script để nhận ngay). Sửa xong kiểm tra JSON hợp lệ trước khi đẩy.",
+  "_ghi_chu": "NGUỒN DUY NHẤT cho quy tắc kinh doanh hiển thị cho khách. Đổi giá/giờ/phòng ở đây, không sửa trong từng trang. File công khai: KHÔNG ghi PIN, mã VA, số tài khoản, token. Trường mo/het tính bằng phút trong ngày (600 = 10:00). Thứ: 0 = CN, 1 = T2 … 6 = T7. MÁY CHỦ đặt lịch (Apps Script Boc so cho, từ Version 49 – 30/11/2026) cũng đọc file này: gio_mo_cua, dat_lich.giu_cho_phut, dat_truoc_toi_thieu_phut, bat_dau_muon_nhat, doi_lich_toi_da, coc.pb/coc.sb, ngoai_gio_tu_phut, dat_lich.o_phut, gia.pb / gia.oh (nho, lon), gia.sb_goi, loai của từng phòng (từ Version 50: gói + giá đặt lịch) – đổi ở đây là đặt lịch thật đổi theo trong ≤ 6 giờ (chạy cfgLamMoi trong Apps Script để nhận ngay). Sửa xong kiểm tra JSON hợp lệ trước khi đẩy. Từ 04/12/2026 thêm: chi_nhanh[].dat_online (mở đặt lịch online từng chi nhánh), luu_anh (số ngày giữ ảnh), chon_anh_sb.tai_len_toi_da_moi_combo / anh_nho_canh_px / anh_lon_canh_px (trang chọn ảnh + Apps Script chọn ảnh đọc).",
   "phien_ban": "2026-11-29",
   "thuong_hieu": {
     "ten": "Mirafilm Photobooth",
@@ -75,7 +75,8 @@
           "ten": "The Elevator",
           "loai": "oh"
         }
-      ]
+      ],
+      "dat_online": true
     },
     {
       "id": "q3",
@@ -114,7 +115,8 @@
           "ten": "The Classic",
           "loai": "pb"
         }
-      ]
+      ],
+      "dat_online": true
     },
     {
       "id": "q5",
@@ -151,7 +153,8 @@
           "loai": "oh",
           "may_doc": true
         }
-      ]
+      ],
+      "dat_online": true
     }
   ],
   "gia": {
@@ -290,7 +293,16 @@
       }
     ],
     "trang_den": "cả tấm, không theo từng ảnh",
-    "tai_len_toi_da_moi_combo": 9
+    "tai_len_toi_da_moi_combo": 9,
+    "anh_nho_canh_px": 1200,
+    "anh_lon_canh_px": 3000
+  },
+  "luu_anh": {
+    "_ghi_chu": "Số ngày giữ ảnh khách rồi xoá hẳn (04/12/2026). Đọc bởi: Worker api.mirafilm.vn (album QR app booth), trang /a/ (câu hết hạn), PC admin selfbooth (PNG chọn ảnh + Canva), Apps Script Cầu nối Bella (donCu). Đổi ở đây, các nơi tự nhận trong ≤ 1 ngày.",
+    "album_booth_ngay": 7,
+    "self_booth_ngay": 7,
+    "canva_ngay": 30,
+    "bella_ngay": 30
   },
   "khung_anh": {
     "_ghi_chu": "Ảnh xem trước ở /khung/pb/<kho>-<số 2 chữ số>.jpg và /khung/sb/<anh>. Self-booth: ảnh bộ khung (B&W = Tạp chí, Icon = Báo, Valentine). Thêm khung mới: thả ảnh vào thư mục rồi cập nhật danh sách.",

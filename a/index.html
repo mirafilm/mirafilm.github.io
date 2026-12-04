@@ -100,9 +100,9 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   var ID = (location.hash || '').replace('#', '').trim().toLowerCase();
   var T = {
     vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
-      het: 'Album đã hết hạn (ảnh chỉ lưu 7 ngày)', khong: 'Không tìm thấy album – kiểm tra lại mã QR', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', daLuu: 'Đã lưu', dong: 'Đóng' },
+      het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album – kiểm tra lại mã QR', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', daLuu: 'Đã lưu', dong: 'Đóng' },
     en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
-      het: 'This album has expired (photos are kept for 7 days)', khong: 'Album not found – please rescan the QR code', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', daLuu: 'Saved', dong: 'Close' }
+      het: function (n) { return 'This album has expired (photos are kept for ' + n + ' days)'; }, khong: 'Album not found – please rescan the QR code', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', daLuu: 'Saved', dong: 'Close' }
   };
   var L = 'vi'; try { L = localStorage.getItem('mf_lang') || ((navigator.language || '').slice(0, 2) === 'vi' ? 'vi' : 'en'); } catch (e) { }
   var $ = function (i) { return document.getElementById(i); }, A = null, daIn = false, TIM = {}, daXong = false, nutTrenThay = true;
@@ -260,7 +260,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
     if (!/^[a-z0-9]{12}$/.test(ID)) { $('cho').textContent = T[L].khong; ve0(DAI); return; }
     try {
       var r = await fetch(API + '/album/' + ID, { cache: 'no-store' }), j = await r.json();
-      if (!j.ok) { $('cho').textContent = j.het ? T[L].het : T[L].khong; ve0(DAI); return; }
+      if (!j.ok) { $('cho').textContent = j.het ? T[L].het(+j.ngay || 7) : T[L].khong; ve0(DAI); return; }
       var dem = (A ? A.file.length : -1); A = j.d;
       if (A.file.length !== dem) ve();
       var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };

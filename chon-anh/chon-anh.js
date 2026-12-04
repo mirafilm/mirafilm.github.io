@@ -224,6 +224,13 @@ function demo() {
 // Máy chủ "Chon anh": POST a=tailen lưu vào "<thư mục khách>/Ảnh khách chỉnh/Chinh_NN.jpg", a=xoaup bỏ ảnh tải nhầm; a=mo trả thêm r.up.
 // PC admin (chon_anh_worker) tự lấy ảnh Chinh_NN.jpg khi ghép Canva.
 var UP_MOI_COMBO = 9, UP_NHO = 1200, UP_CANH = 3000;   // cạnh ngắn < 1200px -> cảnh báo in không nét; ảnh lớn thu về cạnh dài 3000px
+// 04/12: ba số trên đọc từ cau-hinh/mirafilm.json › chon_anh_sb (một quy tắc – một chỗ); số trên chỉ là dự phòng khi không tải được
+fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+  var c = j.chon_anh_sb || {};
+  if (+c.tai_len_toi_da_moi_combo > 0) UP_MOI_COMBO = +c.tai_len_toi_da_moi_combo;
+  if (+c.anh_nho_canh_px > 0) UP_NHO = +c.anh_nho_canh_px;
+  if (+c.anh_lon_canh_px > 0) UP_CANH = +c.anh_lon_canh_px;
+}).catch(function () {});
 function chuanUp(ds) { return (ds || []).map(function (u) { return { id: u.id, ten: u.ten, so: u.so, up: 1, w: u.w, h: u.h, nho: u.w && u.h && Math.min(u.w, u.h) < UP_NHO ? 1 : 0 }; }); }
 function upToiDa() { return UP_MOI_COMBO * Math.max(1, S.tong || 1); }
 function nUp() { return S.anh.filter(function (a) { return a.up; }).length; }
