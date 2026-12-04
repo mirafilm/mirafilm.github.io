@@ -190,6 +190,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     <div id="tabLich" class="an"><h1 style="margin:4px 0 10px">Lịch ca</h1><div id="dkNoi"></div></div>
     <div id="tabDuyet" class="an"></div>
     <div id="tabSoTay" class="an"></div>
+    <div id="tabUuDai" class="an"></div>
     <div id="tabThem" class="an">
     <div class="the an" id="theViTri"><h2>Vị trí chi nhánh (cho Vào ca)</h2><p class="cai" id="vtTT" style="margin:0 0 8px"></p><div class="luoi" id="vtNut"></div><div class="bao" id="vtBao"></div></div>
     <div class="the an" id="theSoTayQL"><div class="hang2"><h2>Sổ tay chi nhánh</h2><button class="kn2" type="button" id="nSoTayQL">Mở</button></div></div>
@@ -215,7 +216,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   <button data-t="tabChot"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>Chốt ca</button>
   <button data-t="tabLich"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h2M13 14h2M9 17h2"/></svg>Lịch</button>
   <button data-t="tabDuyet" class="an" id="nDuyet"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Duyệt</button>
-  <button data-t="tabSoTay" id="nSoTay"><svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>Sổ tay</button>
+  <button data-t="tabUuDai" id="nUuDai"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="chot-ca.js?v=f7eac3fa"></script>
@@ -223,6 +224,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 <script src="dang-ky.js?v=0892283c"></script>
 <script src="duyet.js?v=f63532a4"></script>
 <script src="so-tay.js?v=664bf7c7"></script>
+<script src="uu-dai.js?v=030f97fd"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -245,12 +247,13 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     b._t = setTimeout(function () { b.removeAttribute('data-chac'); b.classList.remove('chac'); b.innerHTML = cu; }, 4000);
   };
   function chonTab(t) {
-    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
+    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabUuDai', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
     [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     if (t === 'tabChot') window.ChotCa.mo();
     if (t === 'tabLich') window.DangKy.mo();
     if (t === 'tabDuyet') window.Duyet.mo();
     if (t === 'tabSoTay') window.SoTay.mo();
+    if (t === 'tabUuDai') window.UuDai.mo();
     if (t === 'tabCa' && !$('segKhach').classList.contains('an')) window.Khach.mo(); else window.Khach.dung();
     window.scrollTo(0, 0);
   }
@@ -412,7 +415,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     }).then(function (d) {
       NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
       window.ChotCa.gan({ nv: nv, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, NV: d }); window.DangKy.gan({ nv: nv, NV: d }); window.Duyet.gan({ nv: nv, NV: d });
-      $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql) veViTri(); $('nSoTay').classList.toggle('an', !!d.ql); $('theSoTayQL').classList.toggle('an', !d.ql); window.SoTay.gan({ nv: nv, NV: d });
+      $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, NV: d }); window.UuDai.gan({ nv: nv, NV: d });
       if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
         $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
         $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
