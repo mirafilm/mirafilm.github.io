@@ -54,10 +54,14 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .hang2 .nho { font-size: 13px; }
 .cham { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: middle; background: var(--xanh); }
 .cham.do { background: var(--cam); } .cham.xam { background: var(--phu); }
-.may li, .gc li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.gc .nd { white-space: pre-wrap; word-break: break-word; } .gc .ai { font-size: 12px; color: var(--phu); }
+.may li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.gc li { display: block; }
+.gc .gc-dau { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .gc .gc-dau .ai { margin-left: auto; text-align: right; }
+.gc .nd { white-space: pre-wrap; word-break: break-word; line-height: 1.45; } .gc .ai { font-size: 12px; color: var(--phu); }
+.gc .gc-cuoi { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 8px; min-height: 0; }
 .gc li.xong .nd { color: var(--phu); text-decoration: line-through; }
-.tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--vien); color: var(--phu); margin-right: 6px; }
+.chac { background: var(--cam) !important; color: #141110 !important; border-color: var(--cam) !important; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--vien); color: var(--phu); white-space: nowrap; }
 .tag.ql { border-color: var(--vang); color: var(--vang); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: #141110; border: 1px solid var(--vien); border-radius: 12px; padding: 4px; gap: 4px; }
 .seg button { padding: 9px 6px; font-size: 14px; background: transparent; color: var(--phu); border-radius: 9px; }
@@ -81,6 +85,14 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .viec input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--vang); margin: 2px 0 0; }
 .gui { position: sticky; bottom: 76px; z-index: 5; }
 .bang-ca { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+/* bảng chung lịch ca */
+.bc { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--the); border: 1px solid var(--vien); border-radius: 12px; overflow: hidden; }
+.bc th { font-size: 12px; font-weight: 600; padding: 6px 2px; color: var(--kem); border-bottom: 1px solid var(--vien); } .bc th span { font-weight: 400; color: var(--phu); font-size: 11px; }
+.bc th:first-child, .bc td.ng { width: 46px; }
+.bc td { vertical-align: top; padding: 4px 3px; border-top: 1px solid var(--vien); border-left: 1px solid var(--vien); } .bc td.ng { border-left: 0; font-size: 11.5px; color: var(--phu); text-align: center; line-height: 1.25; }
+.bc tr.hom td { background: rgba(232,176,74,.08); } .bc tr.hom td.ng { color: var(--vang); font-weight: 600; } .bc tr.qua td { opacity: .5; }
+.bc td.thieu { box-shadow: inset 0 0 0 1.5px rgba(240,138,126,.6); }
+.tn { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 600; padding: 2px 6px; margin: 1px 0; border-radius: 999px; border: 1.5px solid transparent; line-height: 1.3; }
 /* lượt khách */
 .kd { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--vien); }
 .the .kd:first-of-type { border-top: 0; }
@@ -90,6 +102,11 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .kn2 { padding: 8px 12px; font-size: 13px; background: transparent; color: var(--kem); border: 1px solid var(--vien); border-radius: 12px; white-space: nowrap; }
 .kn:disabled, .kn2:disabled { opacity: .5; }
 .kphu { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px 74px; }
+.kh { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--vien); }
+.hang2 + .kh, .the > .kh:first-child { border-top: 0; }
+.kh .kt > span:first-child { font-size: 15px; } .kh .kc { justify-self: end; text-align: right; }
+.kh .kphu { grid-column: 2 / -1; padding: 0; }
+.kh.mo .km { color: var(--xanh); }
 .qr-noi { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 9; display: flex; align-items: center; gap: 8px; padding: 13px 18px; border-radius: 999px; background: var(--vang); color: #141110; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
 .qr-noi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .kht { position: fixed; left: 16px; right: 16px; bottom: calc(146px + env(safe-area-inset-bottom)); z-index: 9; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--kem); color: #141110; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
@@ -167,7 +184,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     </div>
     <div class="the" style="margin-top:14px"><h2>Ca gần đây</h2><ul id="ls"></ul></div>
     </div>
-    <div id="segKhach" class="an"></div>
+    <div id="segKhach" class="an" style="padding-bottom:72px"></div>
     </div>
     <div id="tabChot" class="an"></div>
     <div id="tabLich" class="an"><h1 style="margin:4px 0 10px">Lịch ca</h1><div id="dkNoi"></div></div>
@@ -221,6 +238,11 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   function bao(t, ok) { var b = $('bao'); b.textContent = t || ''; b.classList.toggle('ok', !!ok); }
   function hhmm(l) { return String(l || '').slice(11, 16); }
   function thu(s) { var p = String(s).slice(0, 10).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + p[2] + '/' + p[1]; }
+  window.hai = function (b, chu, fn) {   // bấm 1 lần → nút đổi thành "chu" (màu cam) 4 giây; bấm lần 2 mới làm
+    if (b.getAttribute('data-chac') === '1') { b.removeAttribute('data-chac'); b.classList.remove('chac'); clearTimeout(b._t); fn(); return; }
+    var cu = b.innerHTML; b.setAttribute('data-chac', '1'); b.classList.add('chac'); b.innerHTML = chu;
+    b._t = setTimeout(function () { b.removeAttribute('data-chac'); b.classList.remove('chac'); b.innerHTML = cu; }, 4000);
+  };
   function chonTab(t) {
     ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
     [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
@@ -254,10 +276,10 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       var ve = function () { var s = Math.max(0, Math.floor((Date.now() - bd) / 1000)); $('dh').textContent = Math.floor(s / 3600) + ':' + ('0' + Math.floor(s / 60) % 60).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
       ve(); DH = setInterval(ve, 1000);
       $('nRa').onclick = function () {
-        if (!confirm('Ra ca ở ' + c.cn + ' bây giờ?')) return;
-        this.disabled = true; bao('');
+        var nut = this; window.hai(nut, 'Bấm lần nữa để Ra ca', function () {
+        nut.disabled = true; bao('');
         nv('raCa').then(function (d) { NV.dangCa = null; veCa(); bao('Đã ra ca lúc ' + hhmm(d.ra) + '. Nhớ làm Chốt ca nếu bạn bàn giao két.', true); lichSu(); }, function (e) { bao(e.message); $('nRa').disabled = false; });
-      };
+      }); };
     } else {
       if (!NV.cn.length) { $('theCa').innerHTML = '<h2>Vào ca</h2><p class="cai">Tài khoản chưa được xếp chi nhánh – báo quản lý.</p>'; return; }
       h = '<h2>Vào ca – chọn chi nhánh bạn đang có mặt</h2><div class="luoi">' + NV.cn.map(function (x) { return '<button class="cn" data-cn="' + x + '">' + x + '</button>'; }).join('') + '</div>';
@@ -291,8 +313,9 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       [].forEach.call(document.querySelectorAll('[data-tb]'), function (b) { b.onclick = function () { b.disabled = true; nv('xongTB', { id: +b.getAttribute('data-tb') }).then(tinhHinh, function (x) { bao(x.message); }); }; });
       $('dsGhi').innerHTML = d.ghi.length ? d.ghi.map(function (g) {
         var dong = !g.xong && (g.loai === 'ca' || d.ql);
-        return '<li class="' + (g.xong ? 'xong' : '') + '"><div><div class="nd"><span class="tag' + (g.loai === 'ql' ? ' ql' : '') + '">' + (g.loai === 'ql' ? 'Quản lý' : 'Bàn giao') + '</span>' + e(g.nd) + '</div><div class="ai">' + (nhieu ? e(g.cn) + ' · ' : '') + e(g.ten) + ' · ' + thu(g.luc) + ' ' + hhmm(g.luc) + (g.xong ? ' · ✓ ' + e(g.xong_boi) : '') + '</div></div>' +
-          (dong ? '<button class="nho" data-g="' + g.id + '">' + (g.loai === 'ql' ? 'Đã xử lý' : 'Đã nhận') + '</button>' : '<span></span>') + '</li>';
+        return '<li class="' + (g.xong ? 'xong' : '') + '"><div class="gc-dau"><span class="tag' + (g.loai === 'ql' ? ' ql' : '') + '">' + (g.loai === 'ql' ? 'Gửi quản lý' : 'Bàn giao') + '</span><span class="ai">' + (nhieu ? e(g.cn) + ' · ' : '') + e(g.ten) + ' · ' + thu(g.luc) + ' ' + hhmm(g.luc) + '</span></div>' +
+          '<div class="nd">' + e(g.nd) + '</div>' +
+          (g.xong || dong ? '<div class="gc-cuoi">' + (g.xong ? '<span class="ai">✓ ' + (g.loai === 'ql' ? 'Đã xử lý' : 'Đã nhận') + ' · ' + e(g.xong_boi) + '</span>' : '<button class="kn2" data-g="' + g.id + '">' + (g.loai === 'ql' ? 'Đã xử lý' : 'Đã nhận') + '</button>') + '</div>' : '') + '</li>';
       }).join('') : '<li><span class="cai">Chưa có ghi chú nào trong 7 ngày.</span></li>';
       [].forEach.call(document.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { b.disabled = true; nv('xongGhiChu', { id: +b.getAttribute('data-g') }).then(tinhHinh, function (x) { bao(x.message); b.disabled = false; }); }; });
       var opt = d.cn.map(function (c) { return '<option>' + c + '</option>'; }).join('');

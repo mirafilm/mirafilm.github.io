@@ -10,15 +10,18 @@
   function nut(txt, lenh, p, ma, x, chinh) { return '<button class="' + (chinh ? 'kn' : 'kn2') + '" data-l="' + lenh + '" data-p="' + (p || 0) + '" data-ma="' + e(ma || '') + '" data-x="' + e(x || '') + '">' + txt + '</button>'; }
   var TT = { cho_ck: 'Chờ tiền', het_han: 'Hết giữ chỗ', da_xn: 'Đã cọc', checkin: 'Đã đến', goi: 'Đang chụp', xong: 'Xong', khong_den: 'Không đến', huy: 'Đã huỷ' };
 
+  // Mỗi khách 1 khối thẳng hàng: [số / giờ] [tên + trạng thái] [nút chính]; nút phụ (Đôn lên, Dời giờ, Bỏ xác nhận…) LUÔN hiện ở dòng dưới, thụt đúng cột tên
+  function dong(trai, mau, ten, phu, chinh, nutPhu, mo) {
+    return '<div class="kh' + (mo ? ' mo' : '') + '"><span class="km' + (mau ? ' vang' : '') + '">' + trai + '</span><div class="kt"><span>' + ten + '</span>' + (phu ? '<span class="cai">' + phu + '</span>' : '') + '</div><span class="kc">' + (chinh || '') + '</span>' +
+      (nutPhu ? '<div class="kphu">' + nutPhu + '</div>' : '') + '</div>';
+  }
   function dongLich(x, p, ql) {
     var chinh = '', phu = '';
     // khách đặt lịch tới: 1 nút "Mời vào" (= khách đến + mời vào phòng). Quá giờ hẹn 30′ chưa mời → máy chủ tự chuyển Vắng.
-    if (x.tt === 'da_xn' || x.tt === 'checkin') chinh = x.xh ? '<span class="cai" style="color:var(--cam)">trễ &gt;15′ – đã xếp số cuối</span>' : '<button class="kn" data-moi="' + e(x.ma) + '" data-p="' + p + '">Mời vào</button>';
+    if (x.tt === 'da_xn' || x.tt === 'checkin') chinh = x.xh ? '<span class="cai" style="color:var(--cam)">trễ &gt;15′</span>' : '<button class="kn" data-moi="' + e(x.ma) + '" data-p="' + p + '">Mời vào</button>';
     if (ql && (x.tt === 'da_xn' || x.tt === 'khong_den')) phu += '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>';
-    if (ql && (x.tt === 'da_xn' || x.tt === 'checkin' || x.tt === 'khong_den')) phu += nut(x.tt === 'da_xn' ? 'Bỏ xác nhận' : 'Hoàn tác', 'boxn', p, x.ma);
-    var id = 'l' + x.ma;
-    return '<div class="kd"><span class="km vang">' + e(x.gio) + '</span><div class="kt" data-mo="' + id + '"><span>' + e(x.ten) + ' – đặt lịch ' + x.phut + '′</span><span class="cai">' + e(TT[x.tt] || x.tt) + ' · cọc ' + tien(x.tien) + (x.tq ? ' · đã thu thêm ' + tien(x.tq) : '') + (x.ra && x.tt !== 'xong' ? ' · xong ~' + e(x.ra) : '') + (phu ? ' · ⋯' : '') + '</span></div><span>' + chinh + '</span></div>' +
-      (phu ? '<div class="kphu' + (MO[id] ? '' : ' an') + '" id="' + id + '">' + phu + '</div>' : '');
+    if (ql && (x.tt === 'da_xn' || x.tt === 'checkin' || x.tt === 'khong_den')) phu += nut(x.tt === 'da_xn' ? 'Bỏ xác nhận' : 'Hoàn tác đơn', 'boxn', p, x.ma);
+    return dong(e(x.gio), 1, e(x.ten) + ' · đặt lịch ' + x.phut + '′', e(TT[x.tt] || x.tt) + ' · cọc ' + tien(x.tien) + (x.tq ? ' · thu thêm ' + tien(x.tq) : '') + (x.xh ? ' · đã xếp số cuối hàng' : ''), chinh, phu);
   }
   function ve() {
     var d = D, ql = !!A.NV.ql, h = '';
@@ -28,9 +31,9 @@
     // 1. cọc
     h += '<div class="hang2"><h2>1. Cọc đặt lịch hôm nay</h2><span class="cai">Lark tự xác nhận</span></div><div class="the" style="padding:4px 16px">';
     h += d.choCK.length ? d.choCK.map(function (x) {
-      var tt = x.gy ? '<span style="color:var(--cam)">Có CK lúc ' + e(x.gy) + ' – chờ quản lý</span>' : x.tt === 'het_han' ? '<span style="color:var(--cam)">Hết giữ chỗ</span>' : 'đang chờ tiền về';
+      var tt = x.gy ? '<span style="color:var(--cam)">có CK lúc ' + e(x.gy) + ' – chờ quản lý</span>' : x.tt === 'het_han' ? '<span style="color:var(--cam)">hết giữ chỗ</span>' : 'chờ tiền về';
       var b = ql ? (x.gy ? nut('Xác nhận', 'xn', 0, x.ma, '', 1) : nut('QL xác nhận', 'xnql', 0, x.ma, '', 0)) : '<span class="cai">' + (x.gy ? 'Đã báo QL' : 'Chờ tiền') + '</span>';
-      return '<div class="kd"><span class="km vang">' + e(x.gio) + '</span><div class="kt"><span>' + e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + e(x.ten) + '</span><span class="cai">' + e(x.ma) + ' · cọc ' + tien(x.tien) + ' · ' + tt + '</span></div><span>' + b + '</span></div>';
+      return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + e(x.ten), e(x.ma) + ' · cọc ' + tien(x.tien) + ' · ' + tt, b, '');
     }).join('') : '<p class="cai">Không có lịch nào đang chờ tiền.</p>';
     h += '</div>';
     // 2. từng phòng
@@ -40,18 +43,16 @@
       h += '<div class="the"><div class="hang2"><span style="font-weight:500">' + e(p.ten) + '</span><span class="cai" style="color:' + (dg ? 'var(--phu)' : 'var(--xanh)') + '">' + (dg ? 'Đang chụp' + (dg.ra ? ' · xong ~' + e(dg.ra) : '') : 'Trống') + '</span></div>';
       if (dg) {
         var dl = /^Đặt /.test(dg.nhan);
-        h += '<div class="kd"><span class="km">' + e(dl ? dg.nhan.slice(5) : 'Số ' + dg.nhan) + '</span><div class="kt"><span>Đang chụp' + (dl ? ' – đặt lịch' : '') + '</span><span class="cai">' + e(dg.ten) + (dg.vao ? ' · vào ' + e(dg.vao) : '') + '</span></div><span></span></div>';
-        if (p.sb && p.sb.length) h += '<div class="kphu">' + p.sb.map(function (n) { return nut(n + '′', 'phut', p.p, dg.ma, n, dg.p === n); }).join('') + '</div>';
+        h += dong(e(dl ? dg.nhan.slice(5) : 'Số ' + dg.nhan), dl, 'Đang chụp' + (dl ? ' · đặt lịch' : ''), e(dg.ten) + (dg.vao ? ' · vào ' + e(dg.vao) : '') + (dg.ra ? ' · xong ~' + e(dg.ra) : ''), p.cho.length ? '' : nut('Xong', 'goi', p.p, '', '', 0),
+          (p.sb && p.sb.length ? p.sb.map(function (n) { return nut(n + '′', 'phut', p.p, dg.ma, n, dg.p === n); }).join('') : '') + nut('Bỏ qua – khách không có mặt', 'boqua', p.p), 1);
       }
       lich.forEach(function (x) { h += dongLich(x, p.p, ql); });
       p.cho.forEach(function (x, i) {
-        var id = 's' + x.ma;
-        h += '<div class="kd"><span class="km">Số ' + e(x.nhan) + '</span><div class="kt" data-mo="' + id + '"><span>Đang chờ' + (x.vao ? ' · vào ~' + e(x.vao) : '') + '</span><span class="cai">' + e(x.ten) + (x.sdt ? ' · ' + e(x.sdt) : '') + ' · bốc ' + e(String(x.bc).slice(0, 5)) + (i ? ' · ⋯' : '') + '</span></div><span>' + (i === 0 ? nut(dg ? 'Xong → gọi' : 'Gọi', 'goi', p.p, '', '', 1) : '') + '</span></div>' +
-          (i ? '<div class="kphu' + (MO[id] ? '' : ' an') + '" id="' + id + '">' + nut('Đôn lên đầu', 'don', p.p, x.ma) + '</div>' : '');
+        h += dong('Số ' + e(x.nhan), 0, (x.ten ? e(x.ten) : 'Khách') + (x.vao ? ' · vào ~' + e(x.vao) : ''), (x.sdt ? e(x.sdt) + ' · ' : '') + 'bốc ' + e(String(x.bc).slice(0, 5)),
+          i === 0 ? nut(dg ? 'Xong → gọi' : 'Gọi', 'goi', p.p, '', '', 1) : '', i ? nut('Đôn lên đầu', 'don', p.p, x.ma) : '');
       });
-      p.boQua.forEach(function (x) { h += '<div class="kd" style="opacity:.7"><span class="km">Số ' + e(x.nhan) + '</span><div class="kt"><span>Đã bỏ qua</span><span class="cai">' + e(x.ten) + '</span></div><span>' + nut('Gọi lại', 'goilai', p.p, x.ma) + '</span></div>'; });
+      p.boQua.forEach(function (x) { h += dong('Số ' + e(x.nhan), 0, 'Đã bỏ qua', e(x.ten || ''), nut('Gọi lại', 'goilai', p.p, x.ma)); });
       if (!dg && !lich.length && !p.cho.length && !p.boQua.length) h += '<p class="cai" style="margin:8px 0 0">Chưa có khách chờ.</p>';
-      if (dg) h += '<div class="kphu">' + (p.cho.length ? '' : nut('Xong', 'goi', p.p, '', '', 0)) + nut('Bỏ qua (khách không có mặt)', 'boqua', p.p) + '</div>';
       if (p.xong) h += '<p class="cai" style="margin:6px 0 0">Đã chụp xong hôm nay: ' + p.xong + '</p>';
       h += '</div>';
     });
@@ -59,8 +60,8 @@
     var theoNgay = {}; d.sap.forEach(function (x) { (theoNgay[x.ngayNhan] = theoNgay[x.ngayNhan] || []).push(x); });
     h += '<h2 style="margin-top:16px">3. Đặt lịch các ngày tới</h2><div class="the" style="padding:4px 16px">' + (Object.keys(theoNgay).length ? Object.keys(theoNgay).map(function (n) {
       var ds = theoNgay[n];
-      return '<div class="kd" data-ngay="' + e(n) + '" style="cursor:pointer"><span class="km">' + e(n) + '</span><div class="kt"><span>' + ds.length + ' lịch đã cọc</span></div><span class="cai">' + (NGAY_MO[n] ? '▴' : '▾') + '</span></div>' +
-        (NGAY_MO[n] ? ds.map(function (x) { return '<div class="kd" style="padding-left:12px"><span class="km vang">' + e(x.gio) + '</span><div class="kt"><span>' + e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + x.phut + '′</span><span class="cai">' + e(x.ten) + '</span></div><span>' + (ql ? '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>' : '') + '</span></div>'; }).join('') : '');
+      return '<div class="kh" data-ngay="' + e(n) + '" style="cursor:pointer"><span class="km">' + e(n) + '</span><div class="kt"><span>' + ds.length + ' lịch đã cọc</span></div><span class="kc cai">' + (NGAY_MO[n] ? 'Thu gọn ▴' : 'Xem ▾') + '</span></div>' +
+        (NGAY_MO[n] ? ds.map(function (x) { return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + x.phut + '′', e(x.ten), ql ? '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>' : ''); }).join('') : '');
     }).join('') : '<p class="cai">Chưa có lịch đã cọc các ngày tới.</p>') + '</div>';
     h += '<div class="kht an" id="khHT"></div><button type="button" class="qr-noi" id="khQRn" aria-label="QR bốc số"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z"/></svg>QR bốc số</button>';
     $('segKhach').innerHTML = h; gan(); veHT(); $('khQRn').onclick = qr;
@@ -84,12 +85,12 @@
     [].forEach.call(document.querySelectorAll('#segKhach [data-l]'), function (b) {
       b.onclick = function () {
         var l = b.getAttribute('data-l');
-        if ((l === 'boqua' || l === 'boxn') && !confirm(l === 'boqua' ? 'Bỏ qua khách đang gọi?' : 'Đưa đơn về bước trước?')) return;
+        if ((l === 'boqua' || l === 'boxn') && b.getAttribute('data-chac') !== '1') { window.hai(b, l === 'boqua' ? 'Bấm lần nữa để bỏ qua' : 'Bấm lần nữa để xác nhận', function () { b.click(); }); return; }
+        clearTimeout(b._t); b.removeAttribute('data-chac');
         [].forEach.call(document.querySelectorAll('#segKhach button'), function (x) { x.disabled = true; });
         goi('bsLenh', [l, +b.getAttribute('data-p'), b.getAttribute('data-ma'), b.getAttribute('data-x')]).then(function (d) { sauLenh(d, TEN_L[l] || 'Đã cập nhật'); }, function (er) { bao(er.message); tai(); });
       };
     });
-    [].forEach.call(document.querySelectorAll('#segKhach [data-mo]'), function (el) { el.onclick = function () { var id = el.getAttribute('data-mo'), x = $(id); if (!x) return; MO[id] = !MO[id]; x.classList.toggle('an', !MO[id]); }; });
     [].forEach.call(document.querySelectorAll('#segKhach [data-ngay]'), function (el) { el.onclick = function () { var n = el.getAttribute('data-ngay'); NGAY_MO[n] = !NGAY_MO[n]; ve(); }; });
     [].forEach.call(document.querySelectorAll('#segKhach [data-doi]'), function (b) { b.onclick = function (ev) { ev.stopPropagation(); doiGio(b.getAttribute('data-doi')); }; });
     if ($('khCN')) $('khCN').onchange = function () { CN = this.value; D = null; tai(); };

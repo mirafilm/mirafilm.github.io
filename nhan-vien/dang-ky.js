@@ -28,19 +28,26 @@
     [].forEach.call(document.querySelectorAll('#dkNoi [data-cn]'), function (b) { b.onclick = function () { CN = b.getAttribute('data-cn'); MENU = ''; ve(); }; });
   }
   // ---- Bảng chung: cả tuần, 3 ca, ai đăng ký / được xếp – tự làm mới 20 giây
+  // màu tên giống trang Đăng ký ca (ca.html): mỗi người 1 màu cố định theo thứ tự danh sách
+  var PAL = [['#f8d7da', '#842029'], ['#ffe5cc', '#8a4b08'], ['#fff3bf', '#7a5d00'], ['#d3f9d8', '#1b5e20'], ['#d0ebff', '#0b4f8a'], ['#e5dbff', '#4b2a8f'], ['#ffdeeb', '#8a1c4a'], ['#c3fae8', '#0b6b52'],
+    ['#e9ecef', '#343a40'], ['#fde2c8', '#7c3a00'], ['#d8f5a2', '#3d6b00'], ['#bac8ff', '#2b3a8f'], ['#ffc9c9', '#8a1111'], ['#99e9f2', '#0b5f6b'], ['#eebefa', '#6b1f7a'], ['#ffd8a8', '#7a4100'], ['#b2f2bb', '#1e6b2e'], ['#a5d8ff', '#114a7a']];
+  function mau(t) { var i = INFO.nv.map(function (x) { return x.ten; }).indexOf(t); return PAL[(i < 0 ? PAL.length - 1 : i) % PAL.length]; }
+  function the(x, me) {
+    var m = mau(x.ten), st;
+    if (x.tt === 'ĐỔI/NGHỈ') st = 'background:transparent;color:var(--phu);border-color:var(--vien);text-decoration:line-through';
+    else if (x.tt === 'ĐK') st = 'background:transparent;color:' + m[0] + ';border:1.5px dashed ' + m[0];
+    else st = 'background:' + m[0] + ';color:' + m[1] + ';border-color:' + m[0];
+    return '<span class="tn" style="' + st + (x.ten === me ? ';box-shadow:0 0 0 2px var(--vang)' : '') + '">' + (x.tt === 'XẾP' ? '✓' : x.tt === 'XOAY GẤP' ? '⚡' : '') + e(x.ten) + '</span>';
+  }
   function veChung() {
-    var me = A.NV.ten, h = chonTuanCN();
-    ((D.cns[CN] || {}).ngay || []).forEach(function (n) {
-      h += '<div class="the" style="padding:10px 14px' + (n.qua ? ';opacity:.55' : '') + '"><div class="hang2"><b style="font-weight:600">' + e(n.nhan) + '</b>' + (n.le ? '<span class="cai" style="color:var(--vang)">' + e(n.le.ten || n.le.loai) + '</span>' : '') + '</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px">' + n.ca.map(function (c) {
-          var co = c.ds.filter(function (x) { return x.tt !== 'ĐỔI/NGHỈ'; }).length;
-          return '<div><div class="cai" style="font-size:12px">' + e(c.ca) + ' · ' + co + '/' + c.dm + (co < c.dm && !n.qua ? ' <b style="color:var(--cam)">thiếu</b>' : '') + '</div>' + (c.ds.length ? c.ds.map(function (x) {
-            var k = KY[x.tt] || ['', x.tt];
-            return '<div style="font-size:13px;margin-top:3px;' + (x.ten === me ? 'color:var(--vang);font-weight:600;' : '') + (x.tt === 'ĐỔI/NGHỈ' ? 'text-decoration:line-through;opacity:.6;' : '') + (x.tt === 'ĐK' ? 'opacity:.75;' : '') + '">' + k[0] + e(x.ten) + (x.tt === 'ĐK' ? ' <span class="cai">ĐK</span>' : '') + '</div>';
-          }).join('') : '<div class="cai" style="font-size:13px;margin-top:3px">—</div>') + '</div>';
-        }).join('') + '</div></div>';
-    });
-    h += '<p class="cai">✓ đã xếp · ⚡ xoay gấp · ĐK = mới đăng ký · gạch = đổi/nghỉ. Tự cập nhật mỗi 20 giây.</p>';
+    var me = A.NV.ten, h = chonTuanCN(), ngay = (D.cns[CN] || {}).ngay || [], hom = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    var gio = ngay.length ? ngay[0].ca.map(function (c) { return String(c.gio).slice(0, 5); }) : ['', '', ''];
+    h += '<table class="bc"><tr><th></th>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c, i) { return '<th>' + c + '<br><span>' + e(gio[i]) + '</span></th>'; }).join('') + '</tr>' +
+      ngay.map(function (n) {
+        return '<tr class="' + (n.d === hom ? 'hom' : '') + (n.qua ? ' qua' : '') + '"><td class="ng">' + e(n.nhan).replace(' ', '<br>') + (n.le ? '<br><span style="color:var(--vang)">' + e(n.le.loai) + '</span>' : '') + '</td>' +
+          n.ca.map(function (c) { var co = c.ds.filter(function (x) { return x.tt !== 'ĐỔI/NGHỈ'; }).length; return '<td class="' + (co < c.dm && !n.qua ? 'thieu' : '') + '">' + (c.ds.length ? c.ds.map(function (x) { return the(x, me); }).join('') : '<span class="cai">—</span>') + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</table>';
+    h += '<p class="cai" style="margin-top:8px">Màu đậm ✓ đã xếp · ⚡ xoay gấp · viền gạch = mới đăng ký · gạch ngang = đổi/nghỉ · ô viền cam = còn thiếu người. Tự cập nhật mỗi 20 giây.</p>';
     khung(h); ganTuanCN();
     clearTimeout(T); T = setTimeout(function () { if (dangXem() && CHE === 'chung') dk('dkTuan3', [TUAN], false).then(function (d) { D = d; if (CHE === 'chung') veChung(); }); }, 20000);
   }

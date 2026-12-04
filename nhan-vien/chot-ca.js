@@ -122,11 +122,11 @@
       A.nv('chiThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua($('ccChiSo').value), khoan: $('ccChiK').value, nd: $('ccChiND').value, anh: ANH })
         .then(function () { mo(); }, function (er) { $('ccChiBao').textContent = mangLoi(er) ? 'Mất mạng – khoản chi cần mạng để lưu ảnh, thử lại sau.' : er.message; $('ccChiLuu').disabled = false; });
     };
-    [].forEach.call(document.querySelectorAll('[data-xoachi]'), function (b) { b.onclick = function () { if (!confirm('Xoá khoản chi này?')) return; b.disabled = true; A.nv('chiXoa', { cn: D.cn, ngay: D.ngay, ca: D.ca, id: +b.getAttribute('data-xoachi') }).then(mo, function (er) { A.bao(er.message); b.disabled = false; }); }; });
+    [].forEach.call(document.querySelectorAll('[data-xoachi]'), function (b) { b.onclick = function () { window.hai(b, 'Xoá?', function () { b.disabled = true; A.nv('chiXoa', { cn: D.cn, ngay: D.ngay, ca: D.ca, id: +b.getAttribute('data-xoachi') }).then(mo, function (er) { A.bao(er.message); b.disabled = false; }); }); }; });
     if ($('ccGui')) $('ccGui').onclick = function () {
       var b = this, x = { cn: D.cn, ngay: D.ngay, ca: D.ca, v: { nv: V.nv, nhan: V.nhan, dtTM: V.dtTM, pkTM: V.pkTM, pkCK: V.pkCK, ckDoi: V.ckDoi, banGiao: V.banGiao, chuLay: V.chuLay, giaiTrinh: V.giaiTrinh, viec: V.viec } };
-      if (!confirm('Gửi chốt ca ' + D.ca + ' ' + D.cn + '? Bàn giao két ' + tien(n(V.banGiao)) + '.')) return;
-      b.disabled = true; b.textContent = 'Đang gửi…';
+      if (b.getAttribute('data-chac') !== '1') { window.hai(b, 'Bấm lần nữa để gửi – bàn giao ' + tien(n(V.banGiao)), function () { b.click(); }); return; }
+      clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…';
       A.nv('ccGui', x).then(function (r) { ls(KEY, null); A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.', true); mo(); window.scrollTo(0, 0); },
         function (er) {
           if (mangLoi(er)) { var h = hop().filter(function (y) { return !(y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca); }); h.push(x); ls('mfcc_hop', h); A.bao('Mất mạng – đã giữ chốt ca trong máy, app tự gửi khi có mạng.'); ve(); }
