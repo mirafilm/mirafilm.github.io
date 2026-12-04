@@ -83,7 +83,11 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .chip.on { border-color: var(--vang); } .chip .x { color: var(--phu); }
 .viec li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
 .viec input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--vang); margin: 2px 0 0; }
-.gui { position: sticky; bottom: 76px; z-index: 5; }
+.gui { margin: 6px 0 4px; }
+.hoi { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; border-radius: 50%; border: 1px solid var(--phu); background: none; color: var(--phu); font-size: 11.5px; font-weight: 600; padding: 0; margin-left: 7px; vertical-align: 2px; line-height: 1; }
+.hoi.on { border-color: var(--vang); color: var(--vang); }
+.hoi-nd { font-size: 13px; color: var(--kem); background: #141110; border: 1px solid var(--vien); border-radius: 10px; padding: 8px 11px; margin: 0 0 10px; line-height: 1.5; }
+.dau-cc .dau-ca-to { margin: 4px 0 2px; }
 .bang-ca { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 /* bảng chung lịch ca */
 .bc { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--the); border: 1px solid var(--vien); border-radius: 12px; overflow: hidden; }
@@ -158,10 +162,10 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     <div id="segToi">
     <div class="the" id="theCa"></div>
     <div id="khoiCN" class="an">
-      <div class="the"><div class="hang2"><h2>1. Máy booth</h2><span class="cai" id="capNhat"></span></div><ul class="may" id="dsMay"></ul><ul class="may" id="dsTB" style="margin-top:6px"></ul></div>
+      <div class="the"><div class="hang2"><h2>1. Máy booth<button type="button" class="hoi" data-hoi="Máy booth của chi nhánh: đang chạy hay mất kết nối, còn bao nhiêu giấy, lỗi máy in. Có lỗi thì xử lý theo Sổ tay hoặc Báo sự cố.">?</button></h2><span class="cai" id="capNhat"></span></div><ul class="may" id="dsMay"></ul><ul class="may" id="dsTB" style="margin-top:6px"></ul></div>
       <div class="the">
-        <div class="hang2"><h2>2. Ghi chú</h2><button class="nho" id="nGhi" type="button">+ Ghi chú</button></div>
-        <form id="fGhi" class="an" style="margin-bottom:12px">
+        <h2>2. Ghi chú<button type="button" class="hoi" data-hoi="Bàn giao ca sau: việc dở dang, khách hẹn quay lại, máy cần để ý… – ca sau đọc và bấm Đã nhận. Gửi quản lý: hết bọc ảnh / phụ kiện, đồ hỏng cần sửa – quản lý xử lý và đánh dấu.">?</button></h2>
+        <form id="fGhi" style="margin-bottom:12px">
           <div class="seg" id="segGhi"><button type="button" data-l="ca" class="on">Bàn giao ca sau</button><button type="button" data-l="ql">Gửi quản lý</button></div>
           <p class="cai" id="goiYGhi" style="margin:8px 0 0"></p>
           <select id="gCN" class="an" style="margin-top:8px"></select>
@@ -219,12 +223,12 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   <button data-t="tabUuDai" id="nUuDai"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
-<script src="chot-ca.js?v=f7eac3fa"></script>
-<script src="khach.js?v=4e5a463a"></script>
-<script src="dang-ky.js?v=0892283c"></script>
+<script src="chot-ca.js?v=5a91b6ba"></script>
+<script src="khach.js?v=ab5c07f9"></script>
+<script src="dang-ky.js?v=9149f0bc"></script>
 <script src="duyet.js?v=f63532a4"></script>
 <script src="so-tay.js?v=664bf7c7"></script>
-<script src="uu-dai.js?v=030f97fd"></script>
+<script src="uu-dai.js?v=5ff37ae6"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -371,10 +375,20 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   [].forEach.call(document.querySelectorAll('#segGhi button'), function (b) {
     b.onclick = function () { LOAI = b.getAttribute('data-l'); [].forEach.call(document.querySelectorAll('#segGhi button'), function (x) { x.classList.toggle('on', x === b); }); goiYGhi(); };
   });
-  $('nGhi').onclick = function () { $('fGhi').classList.toggle('an'); goiYGhi(); if (!$('fGhi').classList.contains('an')) $('gND').focus(); };
+  goiYGhi();
+  // dấu ? cạnh tiêu đề: bấm để hiện / ẩn giải thích ngắn (04/12 Hào)
+  window.hoi = function (t) { return '<button type="button" class="hoi" data-hoi="' + String(t).replace(/"/g, '&quot;') + '">?</button>'; };
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.hoi'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var neo = b.closest('h1, h2'); if (neo && neo.parentNode.classList.contains('hang2')) neo = neo.parentNode; neo = neo || b;
+    var sau = neo.nextElementSibling;
+    if (sau && sau.classList.contains('hoi-nd')) { sau.remove(); b.classList.remove('on'); return; }
+    var p = document.createElement('p'); p.className = 'hoi-nd'; p.textContent = b.getAttribute('data-hoi'); neo.parentNode.insertBefore(p, neo.nextSibling); b.classList.add('on');
+  }, true);
   $('fGhi').onsubmit = function (ev) {
     ev.preventDefault(); $('nGhiLuu').disabled = true;
-    nv('ghiChu', { cn: $('gCN').value || cnHienTai(), loai: LOAI, nd: $('gND').value }).then(function () { $('gND').value = ''; $('fGhi').classList.add('an'); bao(LOAI === 'ql' ? 'Đã gửi quản lý.' : 'Đã ghi bàn giao.', true); tinhHinh(); },
+    nv('ghiChu', { cn: $('gCN').value || cnHienTai(), loai: LOAI, nd: $('gND').value }).then(function () { $('gND').value = ''; bao(LOAI === 'ql' ? 'Đã gửi quản lý.' : 'Đã ghi bàn giao.', true); tinhHinh(); },
       function (x) { bao(x.message); }).then(function () { $('nGhiLuu').disabled = false; });
   };
   var ANH = '';

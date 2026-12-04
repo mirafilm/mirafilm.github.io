@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Kiểm thử tự động giao diện mirafilm.vn – chạy trước khi đưa web lên (GitHub Action "Kiểm thử + đưa web lên").
 
@@ -404,7 +405,7 @@ async def main():
         kt('còn 12 tờ' in t and 'mất kết nối 35 phút' in t and 'CN3 · The Spotlight' in t, 'nhân viên: tình trạng máy booth từng phòng')
         kt('Máy in The Elevator còn 12 tờ' in await pg.inner_text('#dsTB'), 'nhân viên: cảnh báo máy hiện trong app (thay Zalo)')
         kt(await pg.locator('#dsGhi b').count() == 0 and '<b>Linh</b>' in await pg.inner_text('#dsGhi'), 'nhân viên: ghi chú bàn giao hiện, không chèn HTML')
-        await pg.click('#nGhi'); await pg.click('#segGhi >> text=Gửi quản lý'); await pg.fill('#gND', 'Còn 1 xấp bọc ảnh'); await pg.click('#nGhiLuu'); await pg.wait_for_timeout(500)
+        await pg.click('#segGhi >> text=Gửi quản lý'); await pg.fill('#gND', 'Còn 1 xấp bọc ảnh'); await pg.click('#nGhiLuu'); await pg.wait_for_timeout(500)
         kt('Đã gửi quản lý' in await pg.inner_text('#bao') and 'Gửi quản lý' in await pg.inner_text('#dsGhi') and 'Còn 1 xấp bọc ảnh' in await pg.inner_text('#dsGhi'), 'nhân viên: ghi chú gửi quản lý')
         await pg.click('#nSuCo'); await pg.select_option('#sCN', 'CN1')
         kt(await pg.locator('#sPhong option').count() == 4, 'sự cố: chọn phòng theo chi nhánh')
@@ -439,6 +440,9 @@ async def main():
         kt('Chờ quản lý duyệt' in await pg.inner_text('#tabLich'), 'lịch: gửi xin xoay gấp → chờ quản lý duyệt')
         await pg.click('#dkChe >> text=Bảng chung'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabLich'); kt(await pg.locator('#tabLich table.bc tr').count() == 3 and await pg.locator('#tabLich .tn:has-text("Thu Tâm")').count() >= 1, 'lịch: bảng chung rút gọn, tên thẻ màu')
+        await pg.click('#dkNoi [data-loc="toi"]'); await pg.wait_for_timeout(300)
+        t = await pg.inner_text('#tabLich'); kt('Chỉ ca của tôi' in t and 'Thu Tâm' not in t and ('Tuần này bạn' in t), 'lịch: lọc Chỉ ca của tôi (gom 3 chi nhánh, ẩn người khác)')
+        await pg.click('#dkNoi [data-loc="cn"]'); await pg.wait_for_timeout(300)
         await pg.click('#dkChe >> text=Đăng ký'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabLich'); kt('Tuần sau' in t and 'T2 07/12' in t and 'Thu Tâm' in t and 'Xếp ca' not in t, 'lịch: đăng ký ca tuần sau theo chi nhánh của mình')
         await pg.click('#dkNoi [data-bam="5"]'); await pg.wait_for_timeout(500)
@@ -450,7 +454,8 @@ async def main():
         PHIEN_GIA['khongCa'] = False
         await pg.click('#thanh >> text=Ca'); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabChot')
-        kt('Ca 2 · 13:30 – 17:30' in t and '169 Đinh Tiên Hoàng' in t and await pg.locator('#ccCN').count() == 0, 'chốt ca: đầu trang to ngày · ca · giờ · chi nhánh, không chọn chi nhánh')
+        if os.environ.get('CHUP'): await pg.screenshot(path='/tmp/chot-ca-dau.png'); await pg.evaluate('window.scrollTo(0, document.body.scrollHeight)'); await pg.wait_for_timeout(200); await pg.screenshot(path='/tmp/chot-ca-cuoi.png'); await pg.evaluate('window.scrollTo(0,0)')
+        kt('Ca 2 13:30 – 17:30' in t and 'CHỐT CA' in t.upper() and '169 Đinh Tiên Hoàng' in t and await pg.locator('#ccCN').count() == 0, 'chốt ca: đầu trang to ngày · ca · giờ · chi nhánh, không chọn chi nhánh')
         kt('Ca 2' in t and '8.000.000' in t and 'Vân Uyên · giữ két' in t and 'Thế Hùng' in t, 'chốt ca: mở ca hiện tại, ca trước để lại, người đang trong ca')
         kt(await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: chưa điền đủ thì khoá nút Gửi')
         await pg.fill('#ccNhan', '8000000'); await pg.press('#ccNhan', 'Tab'); await pg.wait_for_timeout(200)
@@ -492,6 +497,8 @@ async def main():
         kt('Đã dùng 04/12/2026' in await pg.inner_text('#kmDs'), 'KM chờ: đánh dấu đã dùng (bấm 2 lần)')
         await pg.click('#kmMoThem'); await pg.fill('#kmTen', 'Khách Mới'); await pg.fill('#kmSdt', '0912 345 678'); await pg.click('#tabUuDai [data-dv="Self-booth"]'); await pg.fill('#kmGiam', '100'); await pg.fill('#kmGhi', '5p SB'); await pg.click('#kmLuu'); await pg.wait_for_timeout(900)
         t = await pg.inner_text('#kmDs'); kt('Khách Mới' in t and 'Self-booth · 100%' in t and 'mới thêm' in t, 'KM chờ: thêm khách mới, hiện ngay')
+        await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 1, 'dấu ? mở giải thích ngắn')
+        await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 0, 'bấm lại dấu ? thì ẩn')
         kt(not pg._loi, 'ưu đãi không lỗi JS %s' % pg._loi)
         kt(not pg._loi, 'chốt ca không lỗi JS %s' % pg._loi); await chup(pg, 'chot-ca'); await pg.close()
         # Quản lý: Duyệt + Xếp ca
