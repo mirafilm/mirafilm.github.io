@@ -66,13 +66,29 @@ def gia_lap(fn, a):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         lenh = a[1]
         if lenh == 'vao':
-            return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'ql': PHIEN_GIA.get('ql', False), 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True)}
+            return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'ql': PHIEN_GIA.get('ql', False), 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True),
+                    'caMo': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}, {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}]}
         if lenh == 'doiMK':
             PHIEN_GIA['phaiDoi'] = False; return {'tok': 'tok-nv', 'vai': 'nv'}
         if lenh == 'vaoCa':
-            PHIEN_GIA['ca'] = {'id': 1, 'cn': a[2]['cn'], 'vao': '2026-12-04 09:58:00'}; return PHIEN_GIA['ca']
+            PHIEN_GIA['vaoVT'] = a[2]
+            PHIEN_GIA['ca'] = {'id': 1, 'cn': a[2]['cn'], 'vao': '2026-12-04 09:58:00', 'ca': 'Ca 1', 'kt': '2026-12-04 13:30:00', 'vt': 'ok'}; return PHIEN_GIA['ca']
         if lenh == 'raCa':
-            c = PHIEN_GIA.pop('ca'); c['ra'] = '2026-12-04 15:02:00'; return c
+            if not a[2].get('lyDo'):
+                return {'canLyDo': True, 'them': 92, 'som': 0, 'kt': '2026-12-04 13:30:00'}
+            PHIEN_GIA['lyDoRa'] = a[2]['lyDo']; c = PHIEN_GIA.pop('ca'); c['ra'] = '2026-12-04 15:02:00'; c['them'] = 92; return c
+        if lenh == 'dsGio':
+            return PHIEN_GIA.setdefault('gio', [{'id': 7, 'ten': 'Bảo Hân', 'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'vao': '2026-12-04 13:25:00', 'ra': '2026-12-04 18:10:00', 'kt': '2026-12-04 17:30:00', 'vt': {'tt': 'ok'}, 'ly_do': 'Khách đông', 'them': 40, 'som': 0, 'duyet': 'cho', 'ghi': ''},
+                                                {'id': 8, 'ten': 'Tú', 'cn': 'CN2', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'vao': '2026-12-04 09:25:00', 'ra': '', 'kt': '2026-12-04 13:30:00', 'vt': {'tt': 'khong', 'loi': 'chưa cho phép định vị'}, 'ly_do': '', 'them': 0, 'som': 0, 'duyet': '', 'ghi': ''}])
+        if lenh == 'duyetGio':
+            PHIEN_GIA['duyetGio'] = a[2]
+            for r in PHIEN_GIA.get('gio', []):
+                if r['id'] == a[2]['id']: r['duyet'] = 'dong' if a[2].get('dong') else 'tuchoi'
+            return {'ok': True}
+        if lenh == 'toaDo':
+            return PHIEN_GIA.setdefault('toaDo', {})
+        if lenh == 'ghimViTri':
+            PHIEN_GIA.setdefault('toaDo', {})[a[2]['cn']] = {'boi': 'Thử', 'luc': '2026-12-04 14:50:00'}; return {'ok': True}
         if lenh == 'tinhHinh':
             return {'cn': ['CN1', 'CN3'], 'ql': False,
                     'may': [{'phong': 'The Pop Art', 'cn': 'CN1', 'man': 'cho', 'giay': 640, 'loi': '', 'phut': 1}, {'phong': 'The Elevator', 'cn': 'CN1', 'man': '', 'giay': 12, 'loi': '', 'phut': 2},
@@ -342,13 +358,17 @@ async def main():
         kt(await pg.locator('#fMK:not(.an)').count() == 1 and await pg.locator('button.cn').count() == 0, 'nhân viên: lần đầu bắt đổi mật khẩu ban đầu')
         await pg.fill('#mkCu', 'Matkhau123'); await pg.fill('#mkMoi', 'Rieng2026a'); await pg.click('#fMK button'); await pg.wait_for_timeout(700)
         kt(await pg.locator('button.cn').count() == 2 and 'Vân Uyên' in await pg.inner_text('#tenNV'), 'nhân viên: đăng nhập → nút Vào ca 2 chi nhánh được xếp')
-        await pg.click('button.cn >> text=CN3'); await pg.wait_for_timeout(600)
-        kt('Đang trong ca · CN3' in await pg.inner_text('#theCa') and await pg.locator('#nRa').count() == 1, 'nhân viên: vào ca → đồng hồ + nút Ra ca')
+        await pg.click('button.cn >> text=CN3'); await pg.wait_for_timeout(1500)
+        kt('Đang trong ca · Ca 1 · CN3' in await pg.inner_text('#theCa') and await pg.locator('#nRa').count() == 1, 'nhân viên: vào ca → đồng hồ + nút Ra ca')
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pg.click('#nRa'); await pg.wait_for_timeout(200)
         kt('Bấm lần nữa' in await pg.inner_text('#nRa') and not PHIEN_GIA.get('raDaBam'), 'nhân viên: Ra ca cần bấm 2 lần (không dùng hộp thoại)')
         await pg.click('#nRa'); await pg.wait_for_timeout(600)
-        kt('Đã ra ca lúc 15:02' in await pg.inner_text('#bao') and await pg.locator('button.cn').count() == 2, 'nhân viên: ra ca → báo giờ, quay về chọn chi nhánh')
+        kt('ra muộn 92 phút' in await pg.inner_text('#raLyTb'), 'nhân viên: ra muộn hơn giờ hết ca → hỏi lý do làm thêm')
+        await pg.fill('#raLyND', 'Khách đông, chị Trúc nhờ ở lại'); await pg.click('#nRa'); await pg.wait_for_timeout(600)
+        kt(PHIEN_GIA.get('lyDoRa') == 'Khách đông, chị Trúc nhờ ở lại' and 'làm thêm 92 phút' in await pg.inner_text('#bao'), 'nhân viên: gửi lý do → ra ca, chờ quản lý duyệt làm thêm')
+        kt('Đã ra ca lúc 15:02' in await pg.inner_text('#bao') and await pg.locator('button.cn').count() == 2 and 'Ca 1 · CN1' in await pg.inner_text('#theCa'), 'nhân viên: ra ca → nút Vào ca theo ca đang mở trong lịch')
+        kt('vt' in PHIEN_GIA.get('vaoVT', {}) and 'vtLoi' in PHIEN_GIA.get('vaoVT', {}), 'nhân viên: Vào ca gửi kèm vị trí (hoặc lý do không lấy được)')
         kt('T5 03/12 · CN3' in await pg.inner_text('#ls'), 'nhân viên: lịch sử ca')
         t = await pg.inner_text('#dsMay')
         kt('còn 12 tờ' in t and 'mất kết nối 35 phút' in t and 'CN3 · The Spotlight' in t, 'nhân viên: tình trạng máy booth từng phòng')
@@ -434,6 +454,9 @@ async def main():
         await pg.click('#thanh >> text=Duyệt'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabDuyet')
         kt('Cần duyệt' in t and 'xoay gấp' in t, 'quản lý: thấy yêu cầu xoay gấp chờ duyệt')
+        kt('làm thêm 40 phút' in t and 'vào ca không xác minh vị trí' in t, 'quản lý: làm thêm chờ duyệt + vào ca không xác minh vị trí')
+        await pg.fill('#dgP7', '30'); await pg.click('#tabDuyet [data-gd="7"]'); await pg.wait_for_timeout(500)
+        kt(PHIEN_GIA.get('duyetGio') == {'id': 7, 'dong': True, 'phut': 30}, 'quản lý: duyệt làm thêm 30 phút')
         await pg.click('#tabDuyet [data-dd="1"]'); await pg.wait_for_timeout(500)
         kt(PHIEN_GIA['doi'][0]['tt'] == 'dong' and 'Cần duyệt' not in await pg.inner_text('#tabDuyet'), 'quản lý: duyệt yêu cầu')
         kt('Lệch −50.000' in t and 'Thối nhầm 50k' in t and 'Bảo Hân' in t and 'Còn 1 xấp bọc ảnh' in t and 'Đã gửi' in t, 'quản lý: tab Duyệt – chốt ca 3 CN, ca lệch, đang trong ca, đặt hàng')
@@ -444,6 +467,7 @@ async def main():
         await pg.click('#thanh >> text=Thêm'); await pg.wait_for_timeout(300)
         t = await pg.inner_text('#theDay'); kt('Thông báo trên điện thoại' in t and ('sự cố' in t or 'Đã chặn' in t), 'quản lý: mục thông báo đẩy (Chromium thử tự chặn → báo cách cho phép lại)')
         kt(await pg.locator('#nSoTay:visible').count() == 0 and await pg.locator('#theSoTayQL:visible').count() == 1, 'quản lý: Sổ tay nằm trong Thêm')
+        kt('CN1: chưa ghim' in await pg.inner_text('#vtTT') and await pg.locator('#vtNut [data-vt]').count() == 3, 'quản lý: mục ghim vị trí 3 chi nhánh')
         kt(not pg._loi, 'quản lý app không lỗi JS %s' % pg._loi); await chup(pg, 'quan-ly-duyet'); await pg.close(); PHIEN_GIA['ql'] = False
         PHIEN_GIA['tok'] = ''
 

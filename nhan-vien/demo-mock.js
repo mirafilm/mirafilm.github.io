@@ -136,9 +136,20 @@
 
   function btNV(lenh, a) {
     a = a || {};
-    if (lenh === 'vao') return { email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, dangCa: S.dangCa, phaiDoi: false };
-    if (lenh === 'vaoCa') { S.dangCa = { id: 1, cn: a.cn, vao: luc() }; return S.dangCa; }
-    if (lenh === 'raCa') { var c = S.dangCa; if (!c) loi('Bạn chưa vào ca'); S.dangCa = null; S.caCu.unshift({ cn: c.cn, ngay: c.vao.slice(0, 10), vao: c.vao, ra: luc(), ghi: '' }); return Object.assign({}, c, { ra: luc() }); }
+    var ht = caHT(), GIO = { 'Ca 1': ['09:30', '13:30'], 'Ca 2': ['13:30', '17:30'], 'Ca 3': ['17:30', '22:30'] };
+    if (lenh === 'vao') return { email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, dangCa: S.dangCa, phaiDoi: false,
+      caMo: [{ cn: 'CN1', ngay: ht.ngay, ca: ht.ca, gio: GIO[ht.ca].join(' – ') }] };
+    if (lenh === 'vaoCa') { S.dangCa = { id: 1, cn: a.cn, vao: luc(), ca: ht.ca, kt: ht.ngay + ' ' + GIO[ht.ca][1] + ':00', vt: a.vt ? 'ok' : 'khong' }; return S.dangCa; }
+    if (lenh === 'raCa') { var c = S.dangCa; if (!c) loi('Bạn chưa vào ca');
+      var lech = Math.round((Date.parse(luc().replace(' ', 'T') + 'Z') - Date.parse(c.kt.replace(' ', 'T') + 'Z')) / 60e3), them = lech > 15 ? lech : 0, som = lech < -15 ? -lech : 0;
+      if ((them || som) && String(a.lyDo || '').length < 5) return { canLyDo: true, them: them, som: som, kt: c.kt };
+      S.dangCa = null; S.caCu.unshift({ cn: c.cn, ngay: c.vao.slice(0, 10), vao: c.vao, ra: luc(), ghi: a.lyDo || '' }); return Object.assign({}, c, { ra: luc(), them: them, som: som }); }
+    if (lenh === 'toaDo') return S.toaDo || (S.toaDo = { CN1: { boi: 'Ngọc Anh', luc: hom() + ' 09:00:00' } });
+    if (lenh === 'ghimViTri') { (S.toaDo = S.toaDo || {})[a.cn] = { boi: S.ten, luc: luc() }; return { ok: true }; }
+    if (lenh === 'dsGio') return S.gio || (S.gio = [{ id: 7, ten: 'Bảo Hân', cn: 'CN1', ngay: hom(), ca: 'Ca 2', vao: hom() + ' 13:25:00', ra: hom() + ' 18:10:00', kt: hom() + ' 17:30:00', vt: { tt: 'ok' }, ly_do: 'Khách đông, chị Trúc nhờ ở lại', them: 40, som: 0, duyet: 'cho', ghi: '' },
+      { id: 8, ten: 'Thế Hùng', cn: 'CN2', ngay: hom(), ca: 'Ca 1', vao: hom() + ' 09:25:00', ra: hom() + ' 12:40:00', kt: hom() + ' 13:30:00', vt: { tt: 'ok' }, ly_do: 'Ốm, Thu Tâm trông thay', them: 0, som: 50, duyet: 'cho', ghi: '' },
+      { id: 9, ten: 'Tú', cn: 'CN2', ngay: hom(), ca: 'Ca 1', vao: hom() + ' 09:27:00', ra: '', kt: hom() + ' 13:30:00', vt: { tt: 'khong', loi: 'chưa cho phép định vị' }, ly_do: '', them: 0, som: 0, duyet: '', ghi: '' }]);
+    if (lenh === 'duyetGio') { (S.gio || []).forEach(function (r) { if (r.id === a.id) r.duyet = a.dong ? 'dong' : 'tuchoi'; }); return { ok: true }; }
     if (lenh === 'lichSu') return S.caCu;
     if (lenh === 'doiMK') return { tok: 'demo', vai: 'nv' };
     if (lenh === 'tinhHinh') { var dsCN = S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3']; return { cn: dsCN, ql: S.ql, may: MAY.filter(function (m) { return dsCN.indexOf(m.cn) >= 0; }), tb: S.tb, ghi: S.ghi }; }

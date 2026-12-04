@@ -15,6 +15,15 @@
         '<input id="dyGc' + x.id + '" placeholder="' + (x.sau_bd ? 'Ghi chú cho phép (bắt buộc)' : 'Ghi chú (không bắt buộc)') + '" maxlength="150" style="padding:9px;font-size:15px">' +
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="kn" data-dd="' + x.id + '">Duyệt</button><button class="kn2" data-dt="' + x.id + '">Không duyệt</button></div></div>';
     }).join('') + '</div>';
+    // giờ làm: làm thêm / về sớm chờ duyệt, quên ra ca, vào ca chưa xác minh vị trí
+    var gio = d.gio || [], choG = gio.filter(function (r) { return r.duyet === 'cho'; }), khac = gio.filter(function (r) { return r.duyet !== 'cho'; }).slice(0, 12);
+    if (choG.length) h += '<h2>Cần duyệt – làm thêm / về sớm (' + choG.length + ')</h2><div class="the" style="border-color:var(--vang)">' + choG.map(function (r) {
+      var them = r.them > 0, ph = them ? r.them : r.som;
+      return '<div style="padding:8px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(r.ten) + ' · ' + (them ? 'làm thêm ' : 'về sớm ') + ph + ' phút</b><span class="cai">' + e(r.cn) + ' ' + e(r.ca) + ' ' + thu(r.ngay) + '</span></div>' +
+        '<p class="cai" style="margin:2px 0 6px">Hết ca ' + e(String(r.kt).slice(11, 16)) + ', ra ' + e(String(r.ra).slice(11, 16)) + ' · ' + e(r.ly_do || r.ghi || '') + '</p>' +
+        '<div style="display:flex;gap:8px;align-items:center"><input id="dgP' + r.id + '" type="number" inputmode="numeric" value="' + ph + '" style="width:90px;padding:8px;font-size:15px"><span class="cai">phút ' + (them ? 'cộng' : 'trừ') + '</span>' +
+        '<button class="kn" data-gd="' + r.id + '" data-am="' + (them ? 0 : 1) + '">Duyệt</button><button class="kn2" data-gt="' + r.id + '">Không</button></div></div>';
+    }).join('') + '<p class="cai" style="margin:8px 0 0">Duyệt xong tự thêm dòng vào tab Điều chỉnh công của chi nhánh (≤ 10 phút).</p></div>';
     // 1. chốt ca hôm nay
     h += '<h2>1. Chốt ca hôm nay</h2><div class="the">';
     ['CN1', 'CN2', 'CN3'].forEach(function (cn) {
@@ -34,6 +43,12 @@
     // 3. đang trong ca
     h += '<h2>' + (lech.length ? '3' : '2') + '. Đang trong ca</h2><div class="the">' + (d.dangCa.length ? d.dangCa.map(function (r) { return '<div class="kd"><span class="km">' + e(r.cn) + '</span><div class="kt"><span>' + e(r.ten) + '</span><span class="cai">vào ' + e(String(r.vao).slice(11, 16)) + '</span></div><span></span></div>'; }).join('') : '<p class="cai">Chưa ai bấm Vào ca.</p>') + '</div>';
     var so = lech.length ? 4 : 3;
+    if (khac.length) h += '<h2>' + (so++) + '. Giờ làm cần lưu ý</h2><div class="the">' + khac.map(function (r) {
+      var lydo = r.vt && r.vt.tt !== 'ok' ? (r.vt.tt === 'chua_ghim' ? 'chưa ghim vị trí ' + r.cn : 'vào ca không xác minh vị trí' + (r.vt.loi ? ' (' + r.vt.loi + ')' : '')) : '';
+      if (/^Quên/.test(r.ghi || '')) lydo = (lydo ? lydo + ' · ' : '') + 'quên ra ca';
+      if (r.duyet === 'dong' || r.duyet === 'tuchoi') lydo = (lydo ? lydo + ' · ' : '') + (r.them ? 'làm thêm ' + r.them + '′' : 'về sớm ' + r.som + '′') + (r.duyet === 'dong' ? ' – đã duyệt' : ' – không duyệt');
+      return '<div class="kd"><span class="km">' + e(r.cn) + '</span><div class="kt"><span>' + e(r.ten) + ' · ' + e(r.ca || '') + ' ' + thu(r.ngay) + '</span><span class="cai">' + e(lydo) + '</span></div><span></span></div>';
+    }).join('') + '</div>';
     // ghi chú đặt hàng
     h += '<h2>' + (so++) + '. Gửi quản lý (đặt hàng, sửa chữa)</h2><div class="the">' + (d.ghiQL.length ? d.ghiQL.map(function (g) {
       return '<div class="kd"><span class="km">' + e(g.cn) + '</span><div class="kt"><span style="white-space:pre-wrap">' + e(g.nd) + '</span><span class="cai">' + e(g.ten) + ' · ' + thu(g.luc.slice(0, 10)) + ' ' + e(g.luc.slice(11, 16)) + '</span></div><span><button class="kn2" data-g="' + g.id + '">Đã xử lý</button></span></div>';
@@ -45,6 +60,10 @@
       return '<div class="kd"><span class="km" style="color:var(--cam)">' + e(s.cn) + '</span><div class="kt"><span>🚨 ' + e(s.phong) + ' – ' + e(s.mo) + '</span><span class="cai">' + e(s.ten) + ' · ' + e(s.luc.slice(11, 16)) + (s.anh ? ' · <a href="https://api.mirafilm.vn/su-co/' + e(s.anh) + '.jpg" target="_blank" style="color:var(--vang)">ảnh</a>' : '') + '</span></div><span></span></div>';
     }).join('') : '<p class="cai">Không có cảnh báo.</p>') + '</div>';
     $('tabDuyet').innerHTML = h;
+    [].forEach.call(document.querySelectorAll('#tabDuyet [data-gd], #tabDuyet [data-gt]'), function (b) {
+      b.onclick = function () { var id = +(b.getAttribute('data-gd') || b.getAttribute('data-gt')), dong = b.hasAttribute('data-gd'), ph = Math.abs(+(($('dgP' + id) || {}).value || 0)); b.disabled = true;
+        A.nv('duyetGio', { id: id, dong: dong, phut: b.getAttribute('data-am') === '1' ? -ph : ph }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
+    });
     [].forEach.call(document.querySelectorAll('#tabDuyet [data-dd], #tabDuyet [data-dt]'), function (b) {
       b.onclick = function () { var id = +(b.getAttribute('data-dd') || b.getAttribute('data-dt')), dong = b.hasAttribute('data-dd'); b.disabled = true;
         A.nv('duyetDoi', { id: id, dong: dong, gc: ($('dyGc' + id) || {}).value || '' }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
@@ -55,7 +74,7 @@
   function mo() {
     if (!A || !A.NV || !A.NV.ql) return;
     if (!$('tabDuyet').innerHTML) $('tabDuyet').innerHTML = '<p class="cai">Đang tải…</p>';
-    Promise.all([A.nv('duyet'), A.nv('dsDoi').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; ve(r[0]); }, function (er) { $('tabDuyet').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    Promise.all([A.nv('duyet'), A.nv('dsDoi').catch(function () { return []; }), A.nv('dsGio').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; ve(r[0]); }, function (er) { $('tabDuyet').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
   window.Duyet = { gan: function (ctx) { A = ctx; }, mo: mo };
 })();

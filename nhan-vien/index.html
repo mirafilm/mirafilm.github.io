@@ -191,6 +191,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     <div id="tabDuyet" class="an"></div>
     <div id="tabSoTay" class="an"></div>
     <div id="tabThem" class="an">
+    <div class="the an" id="theViTri"><h2>Vị trí chi nhánh (cho Vào ca)</h2><p class="cai" id="vtTT" style="margin:0 0 8px"></p><div class="luoi" id="vtNut"></div><div class="bao" id="vtBao"></div></div>
     <div class="the an" id="theSoTayQL"><div class="hang2"><h2>Sổ tay chi nhánh</h2><button class="kn2" type="button" id="nSoTayQL">Mở</button></div></div>
     <div class="the" id="theDay">
       <h2>Thông báo trên điện thoại</h2>
@@ -265,33 +266,66 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 
   function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } }
 
+  // Vào ca: theo lịch (máy chủ kiểm) + GPS trong 150 m quanh tiệm (quản lý ghim vị trí ở Thêm). Ra ca lệch giờ hết ca > 15′ → ghi lý do.
+  function layViTri() {
+    return new Promise(function (ok) {
+      if (!navigator.geolocation) return ok({ loi: 'máy không có định vị' });
+      navigator.geolocation.getCurrentPosition(function (p) { ok({ vt: { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy } }); },
+        function (er) { ok({ loi: er.code === 1 ? 'chưa cho phép định vị' : er.code === 3 ? 'định vị quá lâu' : 'không lấy được vị trí' }); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+    });
+  }
+  function gioKT(c) { return c.kt ? String(c.kt).slice(11, 16) : ''; }
   function veCa() {
     clearInterval(DH);
     var c = NV.dangCa, h = '';
     if (c) {
-      h = '<h2>Đang trong ca · ' + c.cn + '</h2><div class="dong-ho" id="dh">0:00:00</div><div class="giua">Vào ca lúc ' + hhmm(c.vao) + ' – ' + thu(c.vao) + '</div>' +
-        '<button class="chinh ra" id="nRa">Ra ca</button>';
+      h = '<h2>Đang trong ca · ' + e(c.ca ? c.ca + ' · ' : '') + c.cn + '</h2><div class="dong-ho" id="dh">0:00:00</div><div class="giua">Vào ca lúc ' + hhmm(c.vao) + ' – ' + thu(c.vao) + (gioKT(c) ? ' · hết ca ' + gioKT(c) : '') + '</div>' +
+        '<div id="raLy" class="an"><p class="cai" id="raLyTb" style="margin:12px 0 6px"></p><textarea id="raLyND" maxlength="200"></textarea></div>' +
+        '<button class="chinh ra" id="nRa">Ra ca</button><p class="cai" style="text-align:center;margin:8px 0 0">Gửi chốt ca là tự ra ca – không cần bấm.</p>';
       $('theCa').innerHTML = h;
       var bd = Date.parse(c.vao.replace(' ', 'T') + '+07:00');
       var ve = function () { var s = Math.max(0, Math.floor((Date.now() - bd) / 1000)); $('dh').textContent = Math.floor(s / 3600) + ':' + ('0' + Math.floor(s / 60) % 60).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
       ve(); DH = setInterval(ve, 1000);
       $('nRa').onclick = function () {
-        var nut = this; window.hai(nut, 'Bấm lần nữa để Ra ca', function () {
-        nut.disabled = true; bao('');
-        nv('raCa').then(function (d) { NV.dangCa = null; veCa(); bao('Đã ra ca lúc ' + hhmm(d.ra) + '. Nhớ làm Chốt ca nếu bạn bàn giao két.', true); lichSu(); }, function (e) { bao(e.message); $('nRa').disabled = false; });
-      }); };
+        var nut = this, canLy = !$('raLy').classList.contains('an');
+        var lam = function () {
+          nut.disabled = true; bao('');
+          nv('raCa', canLy ? { lyDo: $('raLyND').value } : {}).then(function (d) {
+            if (d.canLyDo) {   // ra lệch giờ hết ca > 15′
+              $('raLy').classList.remove('an'); $('raLyTb').textContent = d.them ? 'Bạn ra muộn ' + d.them + ' phút so với giờ hết ca ' + String(d.kt).slice(11, 16) + ' – ghi lý do làm thêm (quản lý duyệt mới tính công):' : 'Bạn ra sớm ' + d.som + ' phút so với giờ hết ca ' + String(d.kt).slice(11, 16) + ' – bắt buộc ghi lý do:';
+              $('raLyND').placeholder = d.them ? 'VD: khách đông, chị Trúc nhờ ở lại' : 'VD: ốm, đã báo chị Trúc, Bảo Hân trông thay'; nut.disabled = false; nut.textContent = 'Gửi lý do và Ra ca'; $('raLyND').focus(); return;
+            }
+            NV.dangCa = null; veCa(); bao('Đã ra ca lúc ' + hhmm(d.ra) + (d.them ? ' · làm thêm ' + d.them + ' phút (chờ quản lý duyệt)' : d.som ? ' · về sớm ' + d.som + ' phút (đã báo quản lý)' : '') + '.', true); lichSu();
+          }, function (er) { bao(er.message); nut.disabled = false; });
+        };
+        if (canLy) { if ($('raLyND').value.trim().length < 5) { bao('Ghi lý do rõ hơn một chút'); return; } lam(); }
+        else window.hai(nut, 'Bấm lần nữa để Ra ca', lam);
+      };
     } else {
-      if (!NV.cn.length) { $('theCa').innerHTML = '<h2>Vào ca</h2><p class="cai">Tài khoản chưa được xếp chi nhánh – báo quản lý.</p>'; return; }
-      h = '<h2>Vào ca – chọn chi nhánh bạn đang có mặt</h2><div class="luoi">' + NV.cn.map(function (x) { return '<button class="cn" data-cn="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+      var mo = (NV.caMo || []), ds = mo.map(function (x) { return { cn: x.cn, nhan: x.ca + ' · ' + x.cn, phu: x.gio }; });
+      if (NV.ql) NV.cn.concat(['CN1', 'CN2', 'CN3']).forEach(function (cn) { if (!ds.some(function (y) { return y.cn === cn; })) ds.push({ cn: cn, nhan: cn, phu: 'ngoài lịch' }); });
+      if (!ds.length) { $('theCa').innerHTML = '<h2>Vào ca</h2><p class="cai">Chưa tới ca của bạn theo lịch xếp ca (vào được từ 30 phút trước giờ ca). Làm thay / xoay gấp: gửi yêu cầu ở tab Lịch để quản lý duyệt.</p><button class="phu" id="nXinDoi2">Xin đổi ca / xoay gấp</button>'; $('nXinDoi2').onclick = function () { if (window.MoXinDoi) window.MoXinDoi(); }; return; }
+      h = '<h2>Vào ca</h2><div class="luoi">' + ds.map(function (x, i) { return '<button class="cn" data-i="' + i + '">' + e(x.nhan) + '<br><span style="font-size:13px;font-weight:400;color:var(--phu)">' + e(x.phu) + '</span></button>'; }).join('') + '</div>' +
+        '<p class="cai" style="margin:10px 0 0">App lấy vị trí điện thoại để xác nhận bạn đang ở tiệm (trong 150 m).</p>';
       $('theCa').innerHTML = h;
-      [].forEach.call(document.querySelectorAll('.cn'), function (b) {
+      [].forEach.call(document.querySelectorAll('#theCa .cn'), function (b) {
         b.onclick = function () {
-          var cn = b.getAttribute('data-cn'); [].forEach.call(document.querySelectorAll('.cn'), function (x) { x.disabled = true; }); bao('');
-          nv('vaoCa', { cn: cn }).then(function (d) { NV.dangCa = d; veCa(); bao('Đã vào ca ' + cn + ' lúc ' + hhmm(d.vao) + '.', true); lichSu(); },
-            function (e) { bao(e.message); veCa(); });
+          var x = ds[+b.getAttribute('data-i')]; [].forEach.call(document.querySelectorAll('#theCa .cn'), function (y) { y.disabled = true; }); bao('Đang lấy vị trí…');
+          layViTri().then(function (v) { return nv('vaoCa', { cn: x.cn, vt: v.vt || null, vtLoi: v.loi || '' }); })
+            .then(function (d) { NV.dangCa = d; veCa(); bao('Đã vào ca ' + (d.ca ? d.ca + ' ' : '') + x.cn + ' lúc ' + hhmm(d.vao) + (d.vt === 'khong' ? ' – chưa xác minh được vị trí (đã báo quản lý). Lần sau bật định vị cho trình duyệt.' : '') + '.', d.vt !== 'khong'); lichSu(); },
+              function (er) { bao(er.message); veCa(); });
         };
       });
     }
+  }
+  function veViTri() {
+    nv('toaDo').then(function (t) {
+      $('vtTT').innerHTML = ['CN1', 'CN2', 'CN3'].map(function (c) { return c + ': ' + (t[c] ? 'đã ghim (' + e(t[c].boi) + ', ' + e(String(t[c].luc).slice(0, 10)) + ')' : '<b style="color:var(--cam)">chưa ghim</b>'); }).join(' · ') + '. Đứng trong tiệm, bấm đúng chi nhánh để ghim.';
+      $('vtNut').innerHTML = ['CN1', 'CN2', 'CN3'].map(function (c) { return '<button class="cn" data-vt="' + c + '" style="padding:14px 6px;font-size:16px">Ghim ' + c + '</button>'; }).join('');
+      [].forEach.call(document.querySelectorAll('[data-vt]'), function (b) { b.onclick = function () { var cn = b.getAttribute('data-vt'); window.hai(b, 'Đang ở ' + cn + '? Bấm lần nữa', function () { $('vtBao').textContent = 'Đang lấy vị trí…';
+        layViTri().then(function (v) { if (!v.vt) throw new Error('Không lấy được vị trí: ' + v.loi); return nv('ghimViTri', { cn: cn, lat: v.vt.lat, lng: v.vt.lng, acc: v.vt.acc }); })
+          .then(function () { $('vtBao').textContent = 'Đã ghim vị trí ' + cn + '.'; $('vtBao').classList.add('ok'); veViTri(); }, function (er) { $('vtBao').textContent = er.message; $('vtBao').classList.remove('ok'); }); }); }; });
+    }, function () { });
   }
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var TH = null, LOAI = 'ca', TT = null;
@@ -378,7 +412,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     }).then(function (d) {
       NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
       window.ChotCa.gan({ nv: nv, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, NV: d }); window.DangKy.gan({ nv: nv, NV: d }); window.Duyet.gan({ nv: nv, NV: d });
-      $('nDuyet').classList.toggle('an', !d.ql); $('nSoTay').classList.toggle('an', !!d.ql); $('theSoTayQL').classList.toggle('an', !d.ql); window.SoTay.gan({ nv: nv, NV: d });
+      $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql) veViTri(); $('nSoTay').classList.toggle('an', !!d.ql); $('theSoTayQL').classList.toggle('an', !d.ql); window.SoTay.gan({ nv: nv, NV: d });
       if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
         $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
         $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
