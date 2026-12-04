@@ -163,6 +163,7 @@ table.ph tr.dong{cursor:pointer}table.ph tr.dong:hover,table.ph tr.dong.on{backg
     <section id="may" hidden></section>
     <section id="gia" hidden></section>
     <section id="vc" hidden></section>
+    <section id="hd" hidden></section>
     <section id="tk" hidden></section>
     <div class="bao" id="bao"></div>
   </main>
@@ -218,7 +219,7 @@ function ra(chuDong) {
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
-var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['ma', 'Mã ưu đãi'], ['at', 'Analytics', 1], ['may', 'Máy booth', 1], ['gia', 'Giá & khung', 1], ['vc', 'Vào ca'], ['tk', 'Tài khoản', 1]];
+var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['ma', 'Mã ưu đãi'], ['at', 'Analytics', 1], ['may', 'Máy booth', 1], ['gia', 'Giá & khung', 1], ['vc', 'Vào ca'], ['hd', 'Hoá đơn chi'], ['tk', 'Tài khoản', 1]];
 function moVo(d) {
   if (d.vai === 'nv') {   // tài khoản nhân viên: chỉ vào được nếu được tick Quản lý ở DS nhân viên (04/12)
     if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên – dùng mirafilm.vn/nhan-vien/'; return; }
@@ -233,7 +234,7 @@ function moVo(d) {
 function tab(t) {
   [].forEach.call(document.querySelectorAll('nav button[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t) });
   TABS.forEach(function (x) { $(x[0]).hidden = x[0] !== t });
-  bao(''); ({ tq: veTq, ph: vePh, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, tk: veTk })[t]();
+  bao(''); ({ tq: veTq, ph: vePh, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, tk: veTk })[t]();
 }
 function dangTai(id) { $(id).innerHTML = '<p class="nho">Đang tải…</p>'; }
 function khoang(k) { var d = new Date(), tu = new Date(d); if (k === '7') tu.setDate(d.getDate() - 6); if (k === 'thang') tu.setDate(1); if (k === 'thangtruoc') { tu = new Date(d.getFullYear(), d.getMonth() - 1, 1); d = new Date(d.getFullYear(), d.getMonth(), 0); } return { tu: ngay(tu), den: ngay(d) }; }
@@ -414,6 +415,40 @@ function veVc() {
     }).join('') : '<tr><td colspan="7" class="nho">Chưa có lượt nào.</td></tr>') + '</table></div>';
     $('vc').innerHTML = h;
   }, function (e) { $('vc').innerHTML = ''; bao(e.message) });
+}
+// Hoá đơn chi tiền mặt (app nhân viên, 04/12): ảnh lưu riêng 13 tháng, xếp theo tháng → tuần → chi nhánh
+var HD_KY = 'thang', HD_CN = '';
+function veHd() {
+  dangTai('hd'); var d = new Date(), tu = ngay(new Date(d.getFullYear(), d.getMonth(), 1)), den = ngay(d);
+  if (HD_KY === 'thangtruoc') { tu = ngay(new Date(d.getFullYear(), d.getMonth() - 1, 1)); den = ngay(new Date(d.getFullYear(), d.getMonth(), 0)); }
+  if (HD_KY === '3thang') tu = ngay(new Date(d.getFullYear(), d.getMonth() - 2, 1));
+  if (HD_KY === 'nam') tu = ngay(new Date(d.getFullYear(), d.getMonth() - 12, 1));
+  Promise.all([goi('hoaDon', { tu: tu, den: den }), goc()]).then(function (r) {
+    var G = r[1], ds = r[0].filter(function (x) { return !HD_CN || x.cn === HD_CN; });
+    var dauTuan = function (s) { var x = nd(s), w = (x.getDay() + 6) % 7; x.setDate(x.getDate() - w); return ngay(x); };
+    var nhom = {}; ds.forEach(function (x) { var th = x.ngay.slice(0, 7), tu2 = dauTuan(x.ngay); ((nhom[th] = nhom[th] || {})[tu2] = nhom[th][tu2] || []).push(x); });
+    var h = '<h2>Hoá đơn chi</h2><p class="nho" style="margin:-8px 0 16px">Nhân viên ghi khoản chi tiền mặt + chụp hoá đơn trong Chốt ca của app. Ảnh lưu riêng (không có link công khai), tự xoá sau 13 tháng. Số tiền cũng đã vào tab Chi tiền mặt của từng chi nhánh.</p>' +
+      '<div class="chip">' + [['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước'], ['3thang', '3 tháng'], ['nam', '13 tháng']].map(function (x) { return '<button class="' + (HD_KY === x[0] ? 'on' : '') + '" onclick="HD_KY=\'' + x[0] + '\';veHd()">' + x[1] + '</button>'; }).join('') +
+      '<select onchange="HD_CN=this.value;veHd()"><option value="">Mọi chi nhánh</option>' + ['CN1', 'CN2', 'CN3'].map(function (c) { return '<option' + (c === HD_CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>';
+    var tong = ds.reduce(function (t, x) { return t + x.so; }, 0), coAnh = ds.filter(function (x) { return x.anh; }).length;
+    h += '<div class="kpi"><div><span>Tổng chi</span><b>' + tien(tong) + '</b><span>' + ds.length + ' khoản</span></div><div><span>Có ảnh hoá đơn</span><b>' + coAnh + '/' + ds.length + '</b><span>thiếu ảnh: ' + (ds.length - coAnh) + '</span></div></div>';
+    if (!ds.length) h += '<div class="the"><p class="nho">Chưa có khoản chi nào trong kỳ này.</p></div>';
+    Object.keys(nhom).sort().reverse().forEach(function (th) {
+      var tt = 0; Object.keys(nhom[th]).forEach(function (w) { nhom[th][w].forEach(function (x) { tt += x.so; }); });
+      h += '<h3 style="margin:20px 0 8px">Tháng ' + th.slice(5) + '/' + th.slice(0, 4) + ' · ' + tien(tt) + '</h3>';
+      Object.keys(nhom[th]).sort().reverse().forEach(function (w) {
+        var dsW = nhom[th][w], theoCN = {}; dsW.forEach(function (x) { (theoCN[x.cn] = theoCN[x.cn] || []).push(x); });
+        h += '<div class="the"><h3>Tuần từ ' + esc(thuNgay(w)) + '</h3>' + Object.keys(theoCN).sort().map(function (c) {
+          var t = theoCN[c].reduce(function (a, x) { return a + x.so; }, 0);
+          return '<p class="nho" style="margin:12px 0 6px"><b>' + c + '</b> · ' + tien(t) + '</p><div class="cuon"><table>' + theoCN[c].map(function (x) {
+            return '<tr><td class="thu">' + esc(thuNgay(x.ngay)) + ' · ' + esc(x.ca) + '</td><td>' + esc(x.khoan) + (x.nd ? ' – ' + esc(x.nd) : '') + '<br><span class="nho">' + esc(x.nguoi) + '</span></td><td style="text-align:right">' + tien(x.so) + '</td><td>' +
+              (x.anh ? '<a href="' + G + x.anh + '" target="_blank"><img src="' + G + x.anh + '" alt="Hoá đơn" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:6px;display:block"></a>' : '<span class="nhan vang">chưa ảnh</span>') + '</td></tr>';
+          }).join('') + '</table></div>';
+        }).join('') + '</div>';
+      });
+    });
+    $('hd').innerHTML = h;
+  }, function (e) { $('hd').innerHTML = ''; bao(e.message); });
 }
 function tkThem() { goi('themTK', { email: $('tkEmail').value, ten: $('tkTen').value }).then(veTk, function (e) { bao(e.message) }); }
 // ---------- phiên chụp

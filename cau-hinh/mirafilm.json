@@ -302,7 +302,12 @@
     "album_booth_ngay": 7,
     "self_booth_ngay": 7,
     "canva_ngay": 30,
-    "bella_ngay": 30
+    "bella_ngay": 30,
+    "hoa_don_thang": 13
+  },
+  "chot_ca": {
+    "_ghi_chu": "App nhân viên – Chốt ca (04/12): két giữ lại cuối Ca 3, phần trên số này bỏ phong bì (Chủ lấy đi).",
+    "ket_giu_lai": 8000000
   },
   "khung_anh": {
     "_ghi_chu": "Ảnh xem trước ở /khung/pb/<kho>-<số 2 chữ số>.jpg và /khung/sb/<anh>. Self-booth: ảnh bộ khung (B&W = Tạp chí, Icon = Báo, Valentine). Thêm khung mới: thả ảnh vào thư mục rồi cập nhật danh sách.",
