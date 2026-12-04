@@ -220,6 +220,10 @@ function ra(chuDong) {
 }
 var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['ma', 'Mã ưu đãi'], ['at', 'Analytics', 1], ['may', 'Máy booth', 1], ['gia', 'Giá & khung', 1], ['vc', 'Vào ca'], ['tk', 'Tài khoản', 1]];
 function moVo(d) {
+  if (d.vai === 'nv') {   // tài khoản nhân viên: chỉ vào được nếu được tick Quản lý ở DS nhân viên (04/12)
+    if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên – dùng mirafilm.vn/nhan-vien/'; return; }
+    d = Object.assign({}, d, { vai: 'ql' });
+  }
   TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = '';
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
   $('toiVai').textContent = d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
