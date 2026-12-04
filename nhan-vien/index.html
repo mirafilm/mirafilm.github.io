@@ -430,7 +430,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   $('fDN').onsubmit = function (e) {
     e.preventDefault(); $('nDN').disabled = true; $('baoDN').textContent = '';
     api('btDN', [$('em').value, $('mk').value]).then(function (d) {
-      if (d.vai !== 'nv') { api('btThoat', ['']); throw new Error('Đây là tài khoản quản lý – dùng mirafilm.vn/booth/'); }
+      if (d.vai !== 'nv' && d.vai !== 'admin') { api('btThoat', ['']); throw new Error('Đây là tài khoản quản lý – dùng mirafilm.vn/booth/'); }   // admin vào để kiểm tra app (04/12)
       $('mk').value = ''; return vao();
     }).catch(function (e) { $('baoDN').textContent = e.message; }).then(function () { $('nDN').disabled = false; });
   };
