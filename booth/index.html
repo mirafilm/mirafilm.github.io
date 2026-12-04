@@ -146,6 +146,13 @@ table.ph tr.dong{cursor:pointer}table.ph tr.dong:hover,table.ph tr.dong.on{backg
     <input id="datMk2" type="password" placeholder="Nhập lại" autocomplete="new-password">
     <button class="n chinh" onclick="datMK()">Lưu mật khẩu</button>
   </div>
+  <div id="doiForm" hidden>
+    <p class="nho" style="margin:0 0 14px">Em đang đăng nhập bằng PIN đăng ký ca. Đặt mật khẩu riêng (ít nhất 8 ký tự, có cả chữ và số) – dùng chung cho app nhân viên.</p>
+    <input id="doiCu" type="password" placeholder="PIN đăng ký ca (4 số)" inputmode="numeric" autocomplete="current-password">
+    <input id="doiMk1" type="password" placeholder="Mật khẩu mới" autocomplete="new-password">
+    <input id="doiMk2" type="password" placeholder="Nhập lại" autocomplete="new-password">
+    <button class="n chinh" onclick="doiMK()">Lưu mật khẩu</button>
+  </div>
   <div class="bao" id="baoDN" style="margin-top:14px"></div>
 </div>
 <div id="vo" style="display:none">
@@ -200,7 +207,7 @@ function vao() {
   var e = $('dnEmail').value.trim(), m = $('dnMk').value; $('baoDN').textContent = '';
   if (!e || !m) { $('baoDN').textContent = 'Nhập email và mật khẩu'; return; }
   $('dnNut').disabled = true;
-  api('btDN', [e, m]).then(function (d) { luuTok(d); $('dnMk').value = ''; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
+  api('btDN', [e, m]).then(function (d) { luuTok(d); $('dnMk').value = ''; if (d.doiMK && /^\d{4}$/.test(m)) $('doiCu').value = m; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
 }
 $('dnMk').addEventListener('keydown', function (e) { if (e.key === 'Enter') vao(); });
 $('dnEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('dnMk').focus(); });
@@ -214,13 +221,26 @@ function datMK() {
   if (a !== b) { $('baoDN').textContent = 'Hai lần nhập chưa giống nhau'; return; }
   api('btDatMK', [DAT_T, a]).then(function (d) { luuTok(d); history.replaceState(null, '', location.pathname); $('datForm').hidden = true; $('dnForm').hidden = false; moVo(d); }, function (x) { $('baoDN').textContent = x.message; });
 }
+function hienDoiMK() {   // đăng nhập bằng PIN → bắt đặt mật khẩu riêng trước khi vào (04/12)
+  $('dangNhap').style.display = ''; $('vo').style.display = 'none'; $('dnForm').hidden = true; $('doiForm').hidden = false;
+  $('doiCu').hidden = !!$('doiCu').value; (($('doiCu').hidden) ? $('doiMk1') : $('doiCu')).focus();
+}
+function doiMK() {
+  var cu = $('doiCu').value, a = $('doiMk1').value, b = $('doiMk2').value; $('baoDN').textContent = '';
+  if (a !== b) { $('baoDN').textContent = 'Hai lần nhập chưa giống nhau'; return; }
+  api('btNV', ['', 'doiMK', { cu: cu, moi: a }]).then(function (d) {
+    luuTok(d); $('doiCu').value = $('doiMk1').value = $('doiMk2').value = ''; $('doiForm').hidden = true; $('dnForm').hidden = false; moVo(d);
+  }, function (x) { $('baoDN').textContent = x.message; if (/cũ/.test(x.message)) { $('doiCu').hidden = false; $('doiCu').value = ''; $('doiCu').focus(); } });
+}
 function ra(chuDong) {
+  $('doiForm').hidden = true; $('dnForm').hidden = false;
   if (chuDong) api('btThoat', ['']).catch(function () { });
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['ma', 'Mã ưu đãi'], ['at', 'Analytics', 1], ['may', 'Máy booth', 1], ['gia', 'Giá & khung', 1], ['vc', 'Vào ca'], ['hd', 'Hoá đơn chi'], ['tk', 'Tài khoản', 1]];
 function moVo(d) {
+  if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
   if (d.vai === 'nv') {   // tài khoản nhân viên: chỉ vào được nếu được tick Quản lý ở DS nhân viên (04/12)
     if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên – dùng mirafilm.vn/nhan-vien/'; return; }
     d = Object.assign({}, d, { vai: 'ql' });

@@ -56,12 +56,17 @@ def gia_lap(fn, a):
     if fn == 'btKhung':
         return {'thuMuc': 'https://drive.google.com/drive/folders/x', 'file': [{'p': 'Tất cả máy/Smallsize/Khungdoc/2x6_A/template.xml', 'id': 'a', 'n': 3, 't': 1}]}
     if fn == 'btDN':   # trang /booth/: đăng nhập email + mật khẩu (03/12)
+        if a[1] == '6060':   # quản lý đăng nhập /booth/ bằng PIN → phải đặt mật khẩu riêng (04/12)
+            PHIEN_GIA['tok'] = 'tok-qlpin'; return {'email': a[0], 'vai': 'nv', 'ql': True, 'doiMK': True, 'ten': 'Ngọc Anh'}
         if a[1] != 'Matkhau123':
             raise ValueError('Sai email hoặc mật khẩu')
         vai = 'admin' if a[0].startswith('admin') else 'nv' if a[0].lower().startswith('nv') else 'ql'
         PHIEN_GIA['tok'] = 'tok-' + vai   # giả lập cookie httpOnly: trang gửi token rỗng, máy chủ đọc từ "cookie"
         return {'email': a[0], 'vai': vai, 'ten': 'Thử'}
     if fn == 'btNV':   # web app nhân viên (04/12)
+        if PHIEN_GIA.get('tok') == 'tok-qlpin' and a[1] == 'doiMK':
+            if a[2].get('cu') != '6060': raise ValueError('Mật khẩu cũ chưa đúng')
+            PHIEN_GIA['tok'] = 'tok-ql'; return {'email': 'na@gmail.com', 'vai': 'nv', 'ql': True, 'doiMK': False, 'ten': 'Ngọc Anh'}
         if PHIEN_GIA.get('tok') != 'tok-nv':
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         lenh = a[1]
@@ -164,6 +169,9 @@ def gia_lap(fn, a):
         lenh = a[1]
         if not a[0]:
             a = [PHIEN_GIA.get('tok', '')] + list(a[1:])
+        if a[0] == 'tok-qlpin':
+            if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
+            raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
         if lenh == 'hoaDon':
             return [{'id': 2, 'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'so': 70000, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'anh': '/hd/hoa-don/2026-12/CN1/' + 'a' * 48 + '.jpg', 'luc': ''},
                     {'id': 1, 'cn': 'CN3', 'ngay': '2026-12-01', 'ca': 'Ca 1', 'so': 434000, 'khoan': 'Mua hàng Shopee', 'nd': 'Bọc ảnh', 'nguoi': 'Hoa Trúc', 'anh': '', 'luc': ''}]
@@ -478,6 +486,11 @@ async def main():
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
         kt((await pg.inner_text('nav')).upper().split() == 'TỔNG QUAN PHIÊN CHỤP MÃ ƯU ĐÃI VÀO CA HOÁ ĐƠN CHI'.split(), 'quản trị booth: quản lý chỉ thấy 5 tab (thêm Hoá đơn chi)')
         t = await pg.inner_text('#tq'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg, #bd2 svg, #bd3 svg').count() == 3, 'quản trị booth: tổng quan 3 biểu đồ + bảng ngày có thứ')
+        await pg.click('button.ra'); await pg.wait_for_timeout(400)
+        await pg.fill('#dnEmail', 'na@gmail.com'); await pg.fill('#dnMk', '6060'); await pg.click('#dnNut'); await pg.wait_for_timeout(600)
+        kt(await pg.is_visible('#doiForm') and not await pg.is_visible('#vo') and not await pg.is_visible('#doiCu'), 'quản trị booth: quản lý vào bằng PIN → bắt đặt mật khẩu riêng, không thấy dữ liệu')
+        await pg.fill('#doiMk1', 'NgocAnh2026'); await pg.fill('#doiMk2', 'NgocAnh2026'); await pg.click('#doiForm button'); await pg.wait_for_timeout(800)
+        kt(await pg.is_visible('#vo') and not await pg.is_visible('#doiForm'), 'quản trị booth: đặt mật khẩu xong vào thẳng trang quản trị')
         await pg.click('button.ra'); await pg.wait_for_timeout(400)
         await pg.fill('#dnEmail', 'admin@mirafilm.vn'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
         await pg.click('nav >> text=Tài khoản'); await pg.wait_for_timeout(500)
