@@ -21,7 +21,10 @@ body { min-height: 100vh; padding: env(safe-area-inset-top) 0 env(safe-area-inse
 .dau { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .logo img { width: 30px; height: 32px; display: block; }
 .ten { font-size: 13px; color: var(--phu); text-align: right; }
-h1 { font-family: Georgia, serif; font-weight: 400; font-size: 26px; margin: 4px 0 18px; }
+h1 { font-weight: 600; font-size: 24px; letter-spacing: -0.01em; margin: 4px 0 18px; }
+.dau-ca { font-size: 13px; color: var(--phu); text-transform: uppercase; letter-spacing: .06em; margin: 0; }
+.dau-ca-to { font-size: 28px; font-weight: 600; line-height: 1.15; margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+.dau-ca-cn { font-size: 17px; font-weight: 500; margin: 0; }
 .the { background: var(--the); border: 1px solid var(--vien); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
 label { display: block; font-size: 13px; color: var(--phu); margin: 10px 0 4px; }
 input, select, textarea { width: 100%; font-family: inherit; font-size: 17px; padding: 12px; border-radius: 10px; border: 1px solid var(--vien); background: #141110; color: var(--kem); }
@@ -87,6 +90,10 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .kn2 { padding: 8px 12px; font-size: 13px; background: transparent; color: var(--kem); border: 1px solid var(--vien); border-radius: 12px; white-space: nowrap; }
 .kn:disabled, .kn2:disabled { opacity: .5; }
 .kphu { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px 74px; }
+.qr-noi { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 9; display: flex; align-items: center; gap: 8px; padding: 13px 18px; border-radius: 999px; background: var(--vang); color: #141110; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+.qr-noi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.kht { position: fixed; left: 16px; right: 16px; bottom: calc(146px + env(safe-area-inset-bottom)); z-index: 9; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--kem); color: #141110; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+.kht.an { display: none; } .kht button { background: none; color: #141110; font-weight: 700; text-decoration: underline; font-size: 14px; padding: 4px; }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .modal > .the { width: 100%; max-width: 420px; max-height: 90vh; overflow: auto; }
 .modal.an { display: none; }
@@ -130,7 +137,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     <div class="bao" id="bao"></div>
     <div id="tabCa">
     <div class="hang2" style="gap:10px;margin-bottom:12px"><div class="seg" id="segCa" style="flex:1"><button type="button" data-s="segToi" class="on">Ca của tôi</button><button type="button" data-s="segKhach">Lượt khách</button></div>
-      <button type="button" class="kn2 an" id="nQR">QR bốc số</button></div>
+      </div>
     <div id="segToi">
     <div class="the" id="theCa"></div>
     <div id="khoiCN" class="an">
@@ -165,7 +172,9 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     <div id="tabChot" class="an"></div>
     <div id="tabLich" class="an"><h1 style="margin:4px 0 10px">Lịch ca</h1><div id="dkNoi"></div></div>
     <div id="tabDuyet" class="an"></div>
+    <div id="tabSoTay" class="an"></div>
     <div id="tabThem" class="an">
+    <div class="the an" id="theSoTayQL"><div class="hang2"><h2>Sổ tay chi nhánh</h2><button class="kn2" type="button" id="nSoTayQL">Mở</button></div></div>
     <div class="the" id="theDay">
       <h2>Thông báo trên điện thoại</h2>
       <p class="cai" id="dayMo"></p>
@@ -188,12 +197,14 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   <button data-t="tabChot"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>Chốt ca</button>
   <button data-t="tabLich"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h2M13 14h2M9 17h2"/></svg>Lịch</button>
   <button data-t="tabDuyet" class="an" id="nDuyet"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Duyệt</button>
+  <button data-t="tabSoTay" id="nSoTay"><svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>Sổ tay</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="chot-ca.js?v=683f2c28"></script>
 <script src="khach.js?v=69c1cd4b"></script>
 <script src="dang-ky.js?v=30975af6"></script>
 <script src="duyet.js?v=aabf50a4"></script>
+<script src="so-tay.js?v=1"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -211,23 +222,25 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   function hhmm(l) { return String(l || '').slice(11, 16); }
   function thu(s) { var p = String(s).slice(0, 10).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + p[2] + '/' + p[1]; }
   function chonTab(t) {
-    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
+    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
     [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     if (t === 'tabChot') window.ChotCa.mo();
     if (t === 'tabLich') window.DangKy.mo();
     if (t === 'tabDuyet') window.Duyet.mo();
+    if (t === 'tabSoTay') window.SoTay.mo();
     if (t === 'tabCa' && !$('segKhach').classList.contains('an')) window.Khach.mo(); else window.Khach.dung();
     window.scrollTo(0, 0);
   }
   [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.onclick = function () { chonTab(b.getAttribute('data-t')); }; });
+  window.chonTabNV = chonTab;
+  $('nSoTayQL').onclick = function () { chonTab('tabSoTay'); };
   function chonSeg(sg) {
     ['segToi', 'segKhach'].forEach(function (x) { $(x).classList.toggle('an', x !== sg); });
     [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.classList.toggle('on', b.getAttribute('data-s') === sg); });
-    $('nQR').classList.toggle('an', sg !== 'segKhach');
     if (sg === 'segKhach') window.Khach.mo(); else window.Khach.dung();
   }
   [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
-  $('nQR').onclick = function () { window.Khach.qr(); };
+
   function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } }
 
   function veCa() {
@@ -342,7 +355,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     }).then(function (d) {
       NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
       window.ChotCa.gan({ nv: nv, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, NV: d }); window.DangKy.gan({ nv: nv, NV: d }); window.Duyet.gan({ nv: nv, NV: d });
-      $('nDuyet').classList.toggle('an', !d.ql);
+      $('nDuyet').classList.toggle('an', !d.ql); $('nSoTay').classList.toggle('an', !!d.ql); $('theSoTayQL').classList.toggle('an', !d.ql); window.SoTay.gan({ nv: nv, NV: d });
       if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
         $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
         $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;

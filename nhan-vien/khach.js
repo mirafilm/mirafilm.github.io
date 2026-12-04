@@ -12,8 +12,8 @@
 
   function dongLich(x, p, ql) {
     var chinh = '', phu = '';
-    if (x.tt === 'da_xn') chinh = nut('Khách đến', 'checkin', p, x.ma, '', 1);
-    else if (x.tt === 'checkin') chinh = x.xh ? '<span class="cai" style="color:var(--cam)">trễ &gt;15′ – đã xếp số cuối</span>' : nut('Mời vào', 'goidl', p, x.ma, '', 1);
+    // khách đặt lịch tới: 1 nút "Mời vào" (= khách đến + mời vào phòng). Quá giờ hẹn 30′ chưa mời → máy chủ tự chuyển Vắng.
+    if (x.tt === 'da_xn' || x.tt === 'checkin') chinh = x.xh ? '<span class="cai" style="color:var(--cam)">trễ &gt;15′ – đã xếp số cuối</span>' : '<button class="kn" data-moi="' + e(x.ma) + '" data-p="' + p + '">Mời vào</button>';
     if (ql && (x.tt === 'da_xn' || x.tt === 'khong_den')) phu += '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>';
     if (ql && (x.tt === 'da_xn' || x.tt === 'checkin' || x.tt === 'khong_den')) phu += nut(x.tt === 'da_xn' ? 'Bỏ xác nhận' : 'Hoàn tác', 'boxn', p, x.ma);
     var id = 'l' + x.ma;
@@ -62,15 +62,31 @@
       return '<div class="kd" data-ngay="' + e(n) + '" style="cursor:pointer"><span class="km">' + e(n) + '</span><div class="kt"><span>' + ds.length + ' lịch đã cọc</span></div><span class="cai">' + (NGAY_MO[n] ? '▴' : '▾') + '</span></div>' +
         (NGAY_MO[n] ? ds.map(function (x) { return '<div class="kd" style="padding-left:12px"><span class="km vang">' + e(x.gio) + '</span><div class="kt"><span>' + e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + x.phut + '′</span><span class="cai">' + e(x.ten) + '</span></div><span>' + (ql ? '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>' : '') + '</span></div>'; }).join('') : '');
     }).join('') : '<p class="cai">Chưa có lịch đã cọc các ngày tới.</p>') + '</div>';
-    $('segKhach').innerHTML = h; gan();
+    h += '<div class="kht an" id="khHT"></div><button type="button" class="qr-noi" id="khQRn" aria-label="QR bốc số"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z"/></svg>QR bốc số</button>';
+    $('segKhach').innerHTML = h; gan(); veHT(); $('khQRn').onclick = qr;
   }
+  var HT = null, HT_T = null;   // hoàn tác thao tác vừa bấm (máy chủ giữ 5 phút)
+  function veHT() {
+    var b = $('khHT'); if (!b) return;
+    if (!HT) { b.classList.add('an'); return; }
+    b.classList.remove('an'); b.innerHTML = '<span>' + e(HT.ten) + '</span><button type="button" id="khHTn">Hoàn tác</button>';
+    $('khHTn').onclick = function () { var id = HT.id; HT = null; veHT(); A.nv('khach', { cn: CN, fn: 'hoanTac', id: id }).then(function (d) { D = d; ve(); bao('Đã hoàn tác.', true); }, function (er) { bao(er.message); }); };
+  }
+  function sauLenh(d, ten) { D = d; bao(''); HT = d.hoanTac ? { id: d.hoanTac, ten: ten } : null; clearTimeout(HT_T); if (HT) HT_T = setTimeout(function () { HT = null; veHT(); }, 5 * 60e3); ve(); veHT(); }
+  var TEN_L = { goi: 'Đã gọi lượt tiếp', boqua: 'Đã bỏ qua', goilai: 'Đã gọi lại', don: 'Đã đôn lên', phut: 'Đã chọn gói', xnql: 'Đã xác nhận cọc', xn: 'Đã xác nhận cọc', boxn: 'Đã hoàn tác đơn' };
   function gan() {
+    [].forEach.call(document.querySelectorAll('#segKhach [data-moi]'), function (b) {
+      b.onclick = function () {
+        [].forEach.call(document.querySelectorAll('#segKhach button'), function (x) { x.disabled = true; });
+        goi('moiVao', [+b.getAttribute('data-p'), b.getAttribute('data-moi')]).then(function (d) { sauLenh(d, 'Đã mời ' + b.getAttribute('data-moi') + ' vào'); }, function (er) { bao(er.message); tai(); });
+      };
+    });
     [].forEach.call(document.querySelectorAll('#segKhach [data-l]'), function (b) {
       b.onclick = function () {
         var l = b.getAttribute('data-l');
         if ((l === 'boqua' || l === 'boxn') && !confirm(l === 'boqua' ? 'Bỏ qua khách đang gọi?' : 'Đưa đơn về bước trước?')) return;
         [].forEach.call(document.querySelectorAll('#segKhach button'), function (x) { x.disabled = true; });
-        goi('bsLenh', [l, +b.getAttribute('data-p'), b.getAttribute('data-ma'), b.getAttribute('data-x')]).then(function (d) { D = d; bao(''); ve(); }, function (er) { bao(er.message); tai(); });
+        goi('bsLenh', [l, +b.getAttribute('data-p'), b.getAttribute('data-ma'), b.getAttribute('data-x')]).then(function (d) { sauLenh(d, TEN_L[l] || 'Đã cập nhật'); }, function (er) { bao(er.message); tai(); });
       };
     });
     [].forEach.call(document.querySelectorAll('#segKhach [data-mo]'), function (el) { el.onclick = function () { var id = el.getAttribute('data-mo'), x = $(id); if (!x) return; MO[id] = !MO[id]; x.classList.toggle('an', !MO[id]); }; });
