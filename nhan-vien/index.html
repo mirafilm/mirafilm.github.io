@@ -60,7 +60,8 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .seg button { padding: 9px 6px; font-size: 14px; background: transparent; color: var(--phu); border-radius: 9px; }
 .seg button.on { background: var(--vien); color: var(--kem); }
 .suco { width: 100%; padding: 13px; font-size: 16px; background: transparent; color: var(--cam); border: 1px solid var(--cam); }
-.thanh { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); background: #141110; border-top: 1px solid var(--vien); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 10; }
+.thanh { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #141110; border-top: 1px solid var(--vien); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 10; }
+.thanh button.an { display: none; }
 .thanh button { background: none; color: var(--phu); font-size: 12px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .thanh button.on { color: var(--vang); }
 .thanh svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -162,6 +163,8 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     <div id="segKhach" class="an"></div>
     </div>
     <div id="tabChot" class="an"></div>
+    <div id="tabLich" class="an"><h1 style="margin:4px 0 10px">Lịch ca</h1><div id="dkNoi"></div></div>
+    <div id="tabDuyet" class="an"></div>
     <div id="tabThem" class="an">
     <div class="the" id="theCai">
       <h2>Thêm vào màn hình chính</h2>
@@ -178,10 +181,14 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 <nav class="thanh an" id="thanh">
   <button data-t="tabCa" class="on"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Ca</button>
   <button data-t="tabChot"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>Chốt ca</button>
+  <button data-t="tabLich"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h2M13 14h2M9 17h2"/></svg>Lịch</button>
+  <button data-t="tabDuyet" class="an" id="nDuyet"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Duyệt</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="chot-ca.js?v=683f2c28"></script>
 <script src="khach.js?v=1"></script>
+<script src="dang-ky.js?v=1"></script>
+<script src="duyet.js?v=1"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -198,9 +205,11 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   function hhmm(l) { return String(l || '').slice(11, 16); }
   function thu(s) { var p = String(s).slice(0, 10).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + p[2] + '/' + p[1]; }
   function chonTab(t) {
-    ['tabCa', 'tabChot', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
+    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
     [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     if (t === 'tabChot') window.ChotCa.mo();
+    if (t === 'tabLich') window.DangKy.mo();
+    if (t === 'tabDuyet') window.Duyet.mo();
     if (t === 'tabCa' && !$('segKhach').classList.contains('an')) window.Khach.mo(); else window.Khach.dung();
     window.scrollTo(0, 0);
   }
@@ -326,7 +335,8 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       throw er;
     }).then(function (d) {
       NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
-      window.ChotCa.gan({ nv: nv, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, NV: d });
+      window.ChotCa.gan({ nv: nv, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, NV: d }); window.DangKy.gan({ nv: nv, NV: d }); window.Duyet.gan({ nv: nv, NV: d });
+      $('nDuyet').classList.toggle('an', !d.ql);
       if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
         $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
         $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
