@@ -162,6 +162,7 @@ table.ph tr.dong{cursor:pointer}table.ph tr.dong:hover,table.ph tr.dong.on{backg
     <section id="ma" hidden></section>
     <section id="may" hidden></section>
     <section id="gia" hidden></section>
+    <section id="vc" hidden></section>
     <section id="tk" hidden></section>
     <div class="bao" id="bao"></div>
   </main>
@@ -217,7 +218,7 @@ function ra(chuDong) {
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
-var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['ma', 'Mã ưu đãi'], ['at', 'Analytics', 1], ['may', 'Máy booth', 1], ['gia', 'Giá & khung', 1], ['tk', 'Tài khoản', 1]];
+var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['ma', 'Mã ưu đãi'], ['at', 'Analytics', 1], ['may', 'Máy booth', 1], ['gia', 'Giá & khung', 1], ['vc', 'Vào ca'], ['tk', 'Tài khoản', 1]];
 function moVo(d) {
   TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = '';
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
@@ -228,7 +229,7 @@ function moVo(d) {
 function tab(t) {
   [].forEach.call(document.querySelectorAll('nav button[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t) });
   TABS.forEach(function (x) { $(x[0]).hidden = x[0] !== t });
-  bao(''); ({ tq: veTq, ph: vePh, at: veAt, ma: veMa, may: veMay, gia: veGia, tk: veTk })[t]();
+  bao(''); ({ tq: veTq, ph: vePh, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, tk: veTk })[t]();
 }
 function dangTai(id) { $(id).innerHTML = '<p class="nho">Đang tải…</p>'; }
 function khoang(k) { var d = new Date(), tu = new Date(d); if (k === '7') tu.setDate(d.getDate() - 6); if (k === 'thang') tu.setDate(1); if (k === 'thangtruoc') { tu = new Date(d.getFullYear(), d.getMonth() - 1, 1); d = new Date(d.getFullYear(), d.getMonth(), 0); } return { tu: ngay(tu), den: ngay(d) }; }
@@ -371,12 +372,15 @@ function veTk() {
     var h = '<h2>Tài khoản</h2><p class="nho" style="margin:-8px 0 16px">Quản lý chỉ thấy Tổng quan, Phiên chụp, Mã ưu đãi (chặn ở máy chủ). Mật khẩu lưu dạng băm – không ai xem lại được; quên thì đặt mật khẩu mới. Đặt mật khẩu mới = tài khoản đó bị đăng xuất mọi nơi. Phiên đăng nhập 12 giờ; sai 5 lần khoá 10 phút.</p>';
     h += '<div class="the cuon"><table><tr><th>Tài khoản</th><th>Vai</th><th>Mật khẩu</th><th>Đăng nhập cuối</th><th></th></tr>' + d.ds.map(function (t, i) {
       var la = TOI && t.email === TOI.email;
-      return '<tr><td><b style="font-weight:500">' + esc(t.ten || '') + '</b><div class="nho">' + esc(t.email) + '</div></td><td><span class="nhan ' + (t.vai === 'admin' ? 'vang' : '') + '">' + (t.vai === 'admin' ? 'Quản trị' : 'Quản lý') + '</span>' + (t.khoa ? ' <span class="nhan do">Đang khoá</span>' : '') + '</td>' +
+      return '<tr><td><b style="font-weight:500">' + esc(t.ten || '') + '</b><div class="nho">' + esc(t.email) + '</div></td><td><span class="nhan ' + (t.vai === 'admin' ? 'vang' : '') + '">' + (t.vai === 'admin' ? 'Quản trị' : t.vai === 'nv' ? 'Nhân viên' : 'Quản lý') + '</span>' + (t.khoa ? ' <span class="nhan do">Đang khoá</span>' : '') + '</td>' +
         '<td>' + (t.coMK ? 'Đã đặt' + (t.doi ? '<div class="nho">' + esc(lucNgan(t.doi)) + '</div>' : '') : '<span class="nhan do">Chưa có</span>') + '</td><td>' + (t.cuoi ? esc(lucNgan(t.cuoi)) : '<span class="nho">–</span>') + '</td>' +
         '<td style="white-space:normal">' + (t.vai !== 'admin' || la ? '<input type="password" id="tkMk' + i + '" placeholder="Mật khẩu mới" autocomplete="new-password" style="width:170px"> <button class="n chinh" onclick="tkDatMK(\'' + esc(t.email) + '\',' + i + ')">Đặt</button> ' : '') +
         (t.vai !== 'admin' ? '<button class="n' + (t.khoa ? '' : ' do') + '" onclick="tkKhoa(\'' + esc(t.email) + '\',' + (t.khoa ? 0 : 1) + ')">' + (t.khoa ? 'Mở khoá' : 'Khoá') + '</button>' : '') + '</td></tr>';
     }).join('') + '</table></div>';
     h += '<div class="the"><h3>Thêm tài khoản quản lý</h3><div class="hang"><label>Email<input id="tkEmail" placeholder="ten@mirafilm.vn" style="width:230px"></label><label>Tên<input id="tkTen" style="width:160px"></label><button class="n" onclick="tkThem()">Thêm</button></div><p class="nho">Thêm xong thì đặt mật khẩu ở bảng trên rồi gửi riêng cho người đó.</p></div>';
+    h += '<div class="the"><h3>Thêm / sửa tài khoản nhân viên</h3><div class="hang"><label>Email<input id="nvEmail" placeholder="ten@gmail.com" style="width:230px"></label><label>Tên (đúng như DS nhân viên)<input id="nvTen" style="width:160px"></label>' +
+      ['CN1', 'CN2', 'CN3'].map(function (c) { return '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" class="nvCn" value="' + c + '">' + c + '</label>'; }).join('') +
+      '<button class="n" onclick="nvThem()">Lưu</button></div><p class="nho">Nhân viên đăng nhập ở <b>mirafilm.vn/nhan-vien/</b> (thêm vào màn hình chính như app): Vào ca / Ra ca ở chi nhánh được tick. Lưu xong thì đặt mật khẩu ban đầu ở bảng trên và gửi riêng cho nhân viên; nhân viên tự đổi được. Email đã có thì Lưu = sửa tên / chi nhánh.</p></div>';
     h += '<div class="the"><h3>Nhật ký thao tác (100 gần nhất)</h3><div class="cuon" style="max-height:40vh"><table><tr><th>Lúc</th><th>Ai</th><th>Việc</th></tr>' + (d.nk.map(function (n) { return '<tr><td class="thu">' + esc(lucNgan(n.luc)) + '</td><td>' + esc(n.email) + '</td><td style="white-space:normal">' + esc(n.viec) + '</td></tr>' }).join('') || '<tr><td colspan="3" class="nho">Chưa có</td></tr>') + '</table></div></div>';
     $('tk').innerHTML = h;
   }, function (e) { $('tk').innerHTML = ''; bao(e.message) });
@@ -386,6 +390,27 @@ function tkDatMK(email, i) {
   goi('datMK', { email: email, mk: mk }).then(function (d) { if (d && d.vai) luuTok(d); bao(''); alert('Đã đặt mật khẩu cho ' + email + (d && d.vai ? '' : '. Gửi riêng mật khẩu cho người dùng (không gửi qua nhóm chung).')); veTk(); }, function (e) { bao(e.message) });
 }
 function tkKhoa(email, k) { if (k && !confirm('Khoá ' + email + '? Người này bị đăng xuất ngay.')) return; goi('khoaTK', { email: email, khoa: k }).then(veTk, function (e) { bao(e.message) }); }
+function nvThem() {
+  var cn = [].filter.call(document.querySelectorAll('.nvCn'), function (x) { return x.checked; }).map(function (x) { return x.value; }).join(',');
+  if (!cn) { bao('Tick ít nhất 1 chi nhánh'); return; }
+  goi('themTK', { email: $('nvEmail').value, ten: $('nvTen').value, vai: 'nv', cn: cn }).then(veTk, function (e) { bao(e.message) });
+}
+// Vào ca (web app nhân viên, 04/12): quản lý + admin xem; lương vẫn theo Chốt ca – bảng này để soát
+var VC_TU = '';
+function veVc() {
+  dangTai('vc'); if (!VC_TU) VC_TU = cong(ngay(new Date()), -6);
+  goi('chamCong', { tu: VC_TU }).then(function (ds) {
+    var h = '<h2>Vào ca</h2><p class="nho" style="margin:-8px 0 16px">Nhân viên bấm Vào ca / Ra ca trên mirafilm.vn/nhan-vien/ (giờ máy chủ). Lương vẫn tính theo Chốt ca – bảng này để soát. Bản sao trong Tổng hợp tháng › tab \'Vào ca (web)\'.</p>' +
+      '<div class="hang" style="margin-bottom:12px"><label>Từ ngày<input type="date" id="vcTu" value="' + VC_TU + '" onchange="VC_TU=this.value;veVc()"></label></div>';
+    var mo = ds.filter(function (r) { return !r.ra; });
+    if (mo.length) h += '<div class="the"><h3>Đang trong ca (' + mo.length + ')</h3>' + mo.map(function (r) { return '<div>' + esc(r.ten) + ' · ' + esc(r.cn) + ' · từ ' + esc(String(r.vao).slice(11, 16)) + '</div>'; }).join('') + '</div>';
+    h += '<div class="the cuon"><table><tr><th>Ngày</th><th>CN</th><th>Nhân viên</th><th>Vào</th><th>Ra</th><th>Giờ</th><th></th></tr>' + (ds.length ? ds.map(function (r) {
+      var raOk = /^\d{4}-/.test(r.ra), gio = raOk ? ((Date.parse(r.ra.replace(' ', 'T')) - Date.parse(r.vao.replace(' ', 'T'))) / 36e5).toFixed(1) : '';
+      return '<tr><td class="thu">' + esc(thuNgay(r.ngay)) + '</td><td>' + esc(r.cn) + '</td><td>' + esc(r.ten) + '</td><td>' + esc(String(r.vao).slice(11, 16)) + '</td><td>' + (raOk ? esc(r.ra.slice(11, 16)) : '<span class="nhan ' + (r.ra ? 'do' : 'vang') + '">' + (r.ra ? esc(r.ra) : 'đang ca') + '</span>') + '</td><td>' + gio + '</td><td class="nho">' + esc(r.ghi || '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="nho">Chưa có lượt nào.</td></tr>') + '</table></div>';
+    $('vc').innerHTML = h;
+  }, function (e) { $('vc').innerHTML = ''; bao(e.message) });
+}
 function tkThem() { goi('themTK', { email: $('tkEmail').value, ten: $('tkTen').value }).then(veTk, function (e) { bao(e.message) }); }
 // ---------- phiên chụp
 // ---------- phiên chụp (ảnh khách từ album R2)

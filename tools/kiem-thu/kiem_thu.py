@@ -81,6 +81,9 @@ def gia_lap(fn, a):
         lenh = a[1]
         if not a[0]:
             a = [PHIEN_GIA.get('tok', '')] + list(a[1:])
+        if lenh == 'chamCong':
+            return [{'id': 2, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-04', 'vao': '2026-12-04 09:58:00', 'ra': '', 'ghi': ''},
+                    {'id': 1, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-03', 'vao': '2026-12-03 10:00:00', 'ra': '2026-12-03 15:00:00', 'ghi': ''}]
         if a[0] not in ('tok-admin', 'tok-ql'):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa'):
@@ -279,7 +282,7 @@ async def main():
         await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        kt((await pg.inner_text('nav')).upper().split() == 'TỔNG QUAN PHIÊN CHỤP MÃ ƯU ĐÃI'.split(), 'quản trị booth: quản lý chỉ thấy 3 tab')
+        kt((await pg.inner_text('nav')).upper().split() == 'TỔNG QUAN PHIÊN CHỤP MÃ ƯU ĐÃI VÀO CA'.split(), 'quản trị booth: quản lý chỉ thấy 4 tab')
         t = await pg.inner_text('#tq'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg, #bd2 svg, #bd3 svg').count() == 3, 'quản trị booth: tổng quan 3 biểu đồ + bảng ngày có thứ')
         await pg.click('button.ra'); await pg.wait_for_timeout(400)
         await pg.fill('#dnEmail', 'admin@mirafilm.vn'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
@@ -290,6 +293,10 @@ async def main():
         kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
         await pg.click('nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=482913').count() > 0, 'quản trị booth: danh sách mã')
+        await pg.click('nav >> text=Vào ca'); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#vc'); kt('ĐANG TRONG CA (1)' in t.upper() and '5.0' in t, 'quản trị booth: tab Vào ca – đang ca + số giờ')
+        await pg.click('nav >> text=Tài khoản'); await pg.wait_for_timeout(500)
+        kt(await pg.locator('.nvCn').count() == 3, 'quản trị booth: form thêm tài khoản nhân viên')
         await pg.click('nav >> text=Phiên chụp'); await pg.wait_for_timeout(600)
         kt(await pg.locator('table.ph img.tn').count() == 1 and 'The Marquee' in await pg.inner_text('#ph'), 'quản trị booth: phiên chụp có ảnh nhỏ + doanh thu theo phòng')
         await pg.click('table.ph tr.dong >> nth=0'); await pg.wait_for_timeout(300)
