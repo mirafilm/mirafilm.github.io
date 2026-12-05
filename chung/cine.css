@@ -131,3 +131,6 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webki
 .rap button,.ftab button,.fsz button{z-index:1}
 .rap button::after,.ftab button::after,.fsz button::after{content:"";position:absolute;inset:-7px 0}
 .scrollcue::after{content:"";position:absolute;inset:-9px 0}
+/* 06/12 màn hẹp 320px: giờ mở cửa không bị bóp tràn */
+.hrow b{white-space:nowrap;flex:0 0 auto}
+@media (max-width:359px){.credrow .cr b{letter-spacing:0;font-size:12px}}

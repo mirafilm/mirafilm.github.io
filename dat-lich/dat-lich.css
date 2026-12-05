@@ -35,3 +35,7 @@
 
 .cine .days .day{flex:0 0 auto;min-width:64px;max-width:none;padding:8px 12px;white-space:nowrap}
 .cine .hrs{gap:8px}.cine .hrs .hr{flex:1 1 0;min-width:0;height:40px;padding:0 8px}
+/* 06/12 dữ liệu xấu: mã lịch không bao giờ gãy dòng; tên phòng dài nhường chỗ cho mã */
+.okt .b .ma{white-space:nowrap;flex:0 0 auto}
+.okt .b>:first-child{min-width:0}
+@media (max-width:359px){.okt .b{flex-wrap:wrap;align-items:flex-start;gap:6px 12px}.okt .b .ma{font-size:22px}}

@@ -44,8 +44,32 @@ def tao_preload_hero():
     if moi != s:
         open(p, 'w', encoding='utf-8').write(moi); print('  preload ảnh hero', hid)
 
+def tao_ty_le_anh():
+    """Ghi tỉ lệ rộng/cao từng ảnh mẫu vào cau-hinh/anh-mau.json (khoá "ty_le") để trang giữ chỗ đúng cỡ trước khi ảnh tải xong (chống nhảy bố cục)."""
+    import json
+    try:
+        from PIL import Image
+    except ImportError:
+        return
+    f = os.path.join(GOC, 'cau-hinh', 'anh-mau.json')
+    j = json.load(open(f, encoding='utf-8'))
+    tl = {}
+    for ids in j.get('phong', {}).values():
+        for i in ids:
+            for duoi in ('_s.webp', '_s.jpg', '.jpg'):
+                a = os.path.join(GOC, 'anh', i + duoi)
+                if os.path.isfile(a):
+                    w, h = Image.open(a).size
+                    tl[i] = round(w / h, 3)
+                    break
+    if j.get('ty_le') != tl:
+        j['ty_le'] = tl
+        json.dump(j, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('  cập nhật tỉ lệ ảnh mẫu (%d ảnh)' % len(tl))
+
 def chay():
     tao_khung_sb()
+    tao_ty_le_anh()
     tao_preload_hero()
     doi = 0
     for thu_muc, dirs, files in os.walk(GOC):
