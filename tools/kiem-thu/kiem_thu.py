@@ -268,8 +268,9 @@ def kt(dk, ten):
         LOI.append(ten)
 
 
-async def trang(b, duong, kich=(390, 844), lang='vi'):
-    pg = await b.new_page(viewport={'width': kich[0], 'height': kich[1]})
+async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
+    pg = await (b.new_page(viewport={'width': kich[0], 'height': kich[1]}, user_agent=ua) if ua else b.new_page(viewport={'width': kich[0], 'height': kich[1]}))
+    if init: await pg.add_init_script(init)
     pg._loi = []
     pg.on('pageerror', lambda e: pg._loi.append(str(e)[:200]))
 
@@ -289,7 +290,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi'):
             body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4')]}}
         elif '/f/' in req.url:
             anh = sorted(f for f in os.listdir(os.path.join(GOC, 'anh')) if f.endswith('.jpg'))[0]
-            return await route.fulfill(status=200, content_type='image/jpeg', body=open(os.path.join(GOC, 'anh', anh), 'rb').read(), headers={'Access-Control-Allow-Origin': '*'})
+            return await route.fulfill(status=200, content_type='image/jpeg', body=open(os.path.join(GOC, 'anh', anh), 'rb').read(), headers=dict({'Access-Control-Allow-Origin': '*'}, **({'Content-Disposition': 'attachment; filename="mirafilm-' + req.url.split('/')[-1].split('?')[0] + '"'} if 'tai=1' in req.url else {})))
         else:
             body = {'loi': 'gia lap'}
         goc = req.headers.get('origin') or '*'   # trang /booth/ gửi kèm cookie → phải trả đúng origin + Allow-Credentials như máy chủ thật
@@ -634,7 +635,23 @@ async def main():
         kt(await pg.get_attribute('#luuVideo', 'aria-disabled') == 'false', 'tải ảnh: nút LƯU VIDEO HIỆU ỨNG bật sau hiệu ứng')
         kt(await pg.locator('.anh').count() == 2 and await pg.locator('video').count() == 2, 'tải ảnh: 2 ảnh gốc + 2 video')
         await pg.click('[data-tim="anh2.jpg"]'); kt('1 ẢNH' in await pg.inner_text('#luuNhieu'), 'tải ảnh: thả tim → nút lưu đếm ảnh')
+        await pg.click('.anh[data-f="anh1.jpg"] img')
+        async with pg.expect_download() as tai: await pg.click('#luuXem')
+        kt('anh1.jpg' in (await tai.value).suggested_filename, 'tải ảnh: máy tính bấm LƯU → tải thẳng file, không mở bảng chia sẻ')
         kt(not pg._loi, 'tải ảnh không lỗi JS %s' % pg._loi); await chup(pg, 'anh'); await pg.close()
+
+        print('Trang tải ảnh – iPhone (bảng Lưu ảnh)')
+        GIA_SHARE = "window.__share=[];Object.defineProperty(navigator,'canShare',{value:function(d){return !!(d&&d.files&&d.files.length)}});Object.defineProperty(navigator,'share',{value:function(d){if(!navigator.userActivation||!navigator.userActivation.isActive)return Promise.reject(new DOMException('x','NotAllowedError'));window.__share.push(d.files.map(function(f){return f.name+'|'+f.type}));return Promise.resolve()}});"
+        pg = await trang(b, '/a/#abcdefgh2345', ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1', init=GIA_SHARE)
+        await pg.wait_for_timeout(12500)
+        await pg.click('.anh[data-f="anh2.jpg"] img'); await pg.wait_for_timeout(800)
+        await pg.click('#luuXem'); await pg.wait_for_timeout(500)
+        sh = await pg.evaluate('window.__share')
+        kt(len(sh) == 1 and sh[0][0].endswith('anh2.jpg|image/jpeg'), 'tải ảnh iPhone: ảnh tải sẵn → bấm LƯU mở ngay bảng Lưu ảnh (%s)' % sh)
+        await pg.click('#dongXem'); await pg.click('[data-tim="anh1.jpg"]'); await pg.wait_for_timeout(300); await pg.click('#luuNhieu'); await pg.wait_for_timeout(800)
+        sh = await pg.evaluate('window.__share')
+        kt(len(sh) == 2 and len(sh[1]) == 1 and sh[1][0].endswith('anh1.jpg|image/jpeg'), 'tải ảnh iPhone: lưu ảnh đã thả tim qua bảng chia sẻ (%s)' % sh)
+        kt(not pg._loi, 'tải ảnh iPhone không lỗi JS %s' % pg._loi); await pg.close()
 
         await b.close()
     srv.shutdown()

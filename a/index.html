@@ -100,9 +100,9 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   var ID = (location.hash || '').replace('#', '').trim().toLowerCase();
   var T = {
     vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
-      het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album – kiểm tra lại mã QR', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', daLuu: 'Đã lưu', dong: 'Đóng' },
+      het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album – kiểm tra lại mã QR', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', bamLai: 'Ảnh đã sẵn sàng – bấm LƯU lần nữa để lưu vào Ảnh', daLuu: 'Đã lưu', dong: 'Đóng' },
     en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
-      het: function (n) { return 'This album has expired (photos are kept for ' + n + ' days)'; }, khong: 'Album not found – please rescan the QR code', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', daLuu: 'Saved', dong: 'Close' }
+      het: function (n) { return 'This album has expired (photos are kept for ' + n + ' days)'; }, khong: 'Album not found – please rescan the QR code', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', bamLai: 'Photos ready – tap SAVE again to save to Photos', daLuu: 'Saved', dong: 'Close' }
   };
   var L = 'vi'; try { L = localStorage.getItem('mf_lang') || ((navigator.language || '').slice(0, 2) === 'vi' ? 'vi' : 'en'); } catch (e) { }
   var $ = function (i) { return document.getElementById(i); }, A = null, daIn = false, TIM = {}, daXong = false, nutTrenThay = true;
@@ -202,19 +202,40 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   $('lang').addEventListener('click', function (e) { var l = e.target.getAttribute('data-l'); if (!l) return; L = l; try { localStorage.setItem('mf_lang', l); } catch (x) { } chu(); });
   function ngay(s) { var p = String(s).split('-'); return p.length === 3 ? p[2] + '.' + p[1] : s; }
 
-  // luu: dien thoai ho tro chia se file -> "Luu anh" vao thu vien; khong thi tai tung file
+  // luu (05/12): dien thoai -> bang chia se "Luu anh" vao Anh (Photos). iPhone chi mo bang chia se khi goi NGAY trong lan bam,
+  // nen tai truoc file vao KHO (luc mo album / mo anh); file chua san thi tai xong roi moi share, bi chan thi bao bam lai.
+  // May tinh: tai thang file ve (khong mo bang chia se cua Windows).
+  var DT = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  var KHO = {}, XONG = {};
+  function layFile(t) {
+    if (!KHO[t]) KHO[t] = fetch(f(t)).then(function (r) { if (!r.ok) throw new Error('tai ' + r.status); return r.blob(); })
+      .then(function (b) { var x = new File([b], 'mirafilm-' + ID + '-' + t, { type: b.type || (/\.mp4$/.test(t) ? 'video/mp4' : 'image/jpeg') }); XONG[t] = x; return x; })
+      .catch(function (e) { delete KHO[t]; throw e; });
+    return KHO[t];
+  }
+  function taiTruoc(ds) { if (!DT || !navigator.canShare || !window.File) return; ds.filter(function (t) { return /\.jpg$/.test(t) && !/^(t-|nho)/.test(t); }).reduce(function (p, t) { return p.then(function () { return layFile(t).catch(function () { }); }); }, Promise.resolve()); }
+  function taiVe(ds) { ds.forEach(function (t, i) { setTimeout(function () { var a = document.createElement('a'); a.href = f(t) + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 600); }); bao(T[L].daLuu); }
+  function chiaSe(files) { return navigator.share({ files: files }); }
   async function luu(ds) {
     if (!ds.length) return;
-    try {
-      if (navigator.canShare && window.File) {
-        bao(T[L].dangLuu, 0);
-        var files = await Promise.all(ds.map(async function (t) { var b = await (await fetch(f(t))).blob(); return new File([b], 'mirafilm-' + ID + '-' + t, { type: b.type }); }));
-        $('bao').style.display = 'none';
-        if (navigator.canShare({ files: files })) { await navigator.share({ files: files }); return; }
-      }
-    } catch (e) { $('bao').style.display = 'none'; if (e && e.name === 'AbortError') return; }
-    ds.forEach(function (t, i) { setTimeout(function () { var a = document.createElement('a'); a.href = f(t) + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 600); });
-    bao(T[L].daLuu);
+    if (!DT || !navigator.canShare || !window.File) return taiVe(ds);
+    var san = ds.every(function (t) { return XONG[t]; });
+    if (san) {   // goi share ngay trong lan bam – khong await gi truoc
+      var fs = ds.map(function (t) { return XONG[t]; });
+      if (!navigator.canShare({ files: fs })) return taiVe(ds);
+      try { await chiaSe(fs); } catch (e) { if (e && e.name !== 'AbortError') taiVe(ds); }
+      return;
+    }
+    var files;
+    try { bao(T[L].dangLuu, 0); files = await Promise.all(ds.map(layFile)); $('bao').style.display = 'none'; }
+    catch (e) { $('bao').style.display = 'none'; return taiVe(ds); }
+    if (!navigator.canShare({ files: files })) return taiVe(ds);
+    try { await chiaSe(files); }
+    catch (e) {
+      if (e && e.name === 'AbortError') return;
+      if (e && e.name === "NotAllowedError") return bao(T[L].bamLai, 5000);   // het "luot bam" vi cho tai – file da san, bam lai la mo bang Luu anh
+      taiVe(ds);
+    }
   }
   $('luuGhep').addEventListener('click', function (e) { e.preventDefault(); if (sanSang) luu(['ghep.jpg']); });
   $('luuNhieu').addEventListener('click', function (e) { e.preventDefault(); var t = Object.keys(TIM).filter(function (k) { return TIM[k]; }); luu(t.length ? t : tatCa()); });
@@ -250,7 +271,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
     var b = e.target.closest('[data-tim]');
     if (b) { var t = b.getAttribute('data-tim'); TIM[t] = !TIM[t]; b.innerHTML = iconT(TIM[t]); try { localStorage.setItem('mf_tim_' + ID, JSON.stringify(TIM)); } catch (x) { } demTim(); return; }
     var a = e.target.closest('.anh'); if (!a) return;
-    var t2 = a.getAttribute('data-f'); $('xemAnh').src = f(A.file.some(function (x) { return x.t === t2; }) ? t2 : 't-' + t2); $('xem').classList.add('on'); $('luuXem').onclick = function (ev) { ev.preventDefault(); luu([t2]); };
+    var t2 = a.getAttribute('data-f'); $('xemAnh').src = f(A.file.some(function (x) { return x.t === t2; }) ? t2 : 't-' + t2); $('xem').classList.add('on'); $('luuXem').onclick = function (ev) { ev.preventDefault(); luu([t2]); }; taiTruoc([t2]);
   });
   $('dongXem').addEventListener('click', function () { $('xem').classList.remove('on'); $('xemAnh').removeAttribute('src'); });
 
@@ -262,7 +283,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
       var r = await fetch(API + '/album/' + ID, { cache: 'no-store' }), j = await r.json();
       if (!j.ok) { $('cho').textContent = j.het ? T[L].het(+j.ngay || 7) : T[L].khong; ve0(DAI); return; }
       var dem = (A ? A.file.length : -1); A = j.d;
-      if (A.file.length !== dem) ve();
+      if (A.file.length !== dem) { ve(); taiTruoc(['ghep.jpg'].concat(A.file.map(function (x) { return x.t; }).filter(function (t) { return t !== 'ghep.jpg'; }))); }
       var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };
       var thieu = !co('hau-truong.mp4') || !co('ghep.jpg') || !co('hieu-ung.mp4');   // hieu-ung.mp4: may booth dung xong ~30 giay sau khi in
       if (daXong) $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true');
