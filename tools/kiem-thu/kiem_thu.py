@@ -73,7 +73,7 @@ def gia_lap(fn, a):
         lenh = a[1]
         PHIEN_GIA.setdefault('xemNhu', []).append(a[2].get('xemNhu', ''))
         if lenh == 'dsXem':
-            return [{'email': 'na@gmail.com', 'ten': 'Ngọc Anh', 'cn': 'CN1', 'ql': True}, {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': 'CN1,CN3', 'ql': False}]
+            return [{'email': 'na@gmail.com', 'ten': 'Ngọc Anh', 'cn': 'CN1,CN2,CN3', 'ql': True, 'qlCN': ['CN1', 'CN3']}, {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': 'CN1,CN3', 'ql': False}]
         if lenh == 'vao' and PHIEN_GIA.get('admin'):
             return {'email': a[2].get('xemNhu') or 'admin@mirafilm.vn', 'ten': 'Vân Uyên' if a[2].get('xemNhu') else 'Hào', 'cn': ['CN1', 'CN3'], 'ql': not a[2].get('xemNhu'), 'dangCa': None, 'phaiDoi': False, 'admin': True, 'chiXem': True, 'caMo': []}
         if lenh == 'vao' and PHIEN_GIA.get('moTu'):
@@ -547,6 +547,7 @@ async def main():
         await pg.close(); PHIEN_GIA['moTu'] = False; PHIEN_GIA['admin'] = True
         pg = await trang(b, '/nhan-vien/', kich=(390, 844)); await pg.wait_for_timeout(900)
         kt(await pg.locator('#chonXem option').count() == 3, 'admin: danh sách xem như (QL + nhân viên)')
+        kt('★ QL CN1, CN3 · Ngọc Anh' in await pg.inner_text('#chonXem'), 'admin: xem như ghi đúng chi nhánh quản lý (CN1, CN3)')
         PHIEN_GIA['xemNhu'] = []
         async with pg.expect_navigation(timeout=3000):   # chọn → lưu lựa chọn rồi tải lại app (khung kiểm thử xoá localStorage mỗi lần nạp nên nạp lại bên dưới)
             await pg.select_option('#chonXem', 'nv@mirafilm.vn')

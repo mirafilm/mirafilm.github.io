@@ -64,7 +64,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--vien); color: var(--phu); white-space: nowrap; }
 .tag.ql { border-color: var(--vang); color: var(--vang); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: #141110; border: 1px solid var(--vien); border-radius: 12px; padding: 4px; gap: 4px; }
-.seg button { padding: 9px 6px; font-size: 14px; background: transparent; color: var(--phu); border-radius: 9px; }
+.seg button { padding: 9px 4px; font-size: 14px; white-space: nowrap; background: transparent; color: var(--phu); border-radius: 9px; }
 .seg button.on { background: var(--vien); color: var(--kem); }
 .seg.tuan button { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.25; } .seg.tuan button b { font-weight: 600; font-size: 14px; } .seg.tuan button span { font-size: 12px; font-variant-numeric: tabular-nums; } .seg.tuan button.on { box-shadow: inset 0 0 0 1px var(--vang); }
 .suco { width: 100%; padding: 13px; font-size: 16px; background: transparent; color: var(--cam); border: 1px solid var(--cam); }
@@ -446,7 +446,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       h.innerHTML = '<b>👁 Chế độ XEM NHƯ</b> <span class="cai">– admin chỉ xem, không ghi vào chốt ca / đăng ký ca / chấm công.</span><br><select id="chonXem" style="margin-top:8px;width:100%"><option value="">Đang tải danh sách…</option></select>';
       nv('dsXem', { xemNhu: '' }).then(function (ds) {
         var o = '<option value="">— Chọn nhân viên / quản lý —</option>';
-        ds.forEach(function (x) { o += '<option value="' + x.email + '"' + (x.email === XEM ? ' selected' : '') + '>' + (x.ql ? '★ QL · ' : '') + x.ten + (x.cn ? ' · ' + x.cn : '') + '</option>'; });
+        ds.forEach(function (x) { o += '<option value="' + x.email + '"' + (x.email === XEM ? ' selected' : '') + '>' + (x.ql ? '★ QL ' + (x.qlCN && x.qlCN.length ? x.qlCN.join(', ') : 'CN1, CN2, CN3') + ' · ' + x.ten : x.ten + (x.cn ? ' · ' + x.cn.split(',').join(', ') : '')) + '</option>'; });
         $('chonXem').innerHTML = o;
       }, function (e) { $('chonXem').innerHTML = '<option>' + e.message + '</option>'; });
       h.onchange = (function (ev) { if (ev.target.id !== 'chonXem') return; try { localStorage.setItem('mfnv_xem', ev.target.value); } catch (e) { } location.reload(); });
