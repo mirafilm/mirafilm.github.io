@@ -306,7 +306,7 @@
     "hoa_don_thang": 13
   },
   "app_nv": {
-    "_ghi_chu": "Trước mo_tu: nhân viên chỉ XEM trong app Mirafilm NV (không vào ca, chốt ca, đăng ký ca, lấy mã…). Bỏ trống = mở luôn.",
+    "_ghi_chu": "Trước mo_tu: nhân viên chỉ XEM trong app Mirafilm NV (không vào ca, chốt ca, đăng ký ca, thao tác Lượt khách; Ưu đãi vẫn dùng được). Bỏ trống = mở luôn.",
     "mo_tu": "2026-12-07T00:00:00+07:00"
   },
   "chot_ca": {
