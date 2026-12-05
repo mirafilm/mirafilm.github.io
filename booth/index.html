@@ -205,6 +205,7 @@ table.ph tr.dong{cursor:pointer}table.ph tr.dong:hover,table.ph tr.dong.on{backg
     <section id="ph" hidden></section>
     <section id="at" hidden></section>
     <section id="cc" hidden></section>
+    <section id="ds" hidden></section>
     <section id="ma" hidden></section>
     <section id="may" hidden></section>
     <section id="gia" hidden></section>
@@ -279,7 +280,7 @@ function ra(chuDong) {
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
-var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['may', 'Máy chụp', 1], ['ma', 'Mã ưu đãi'], ['cc', 'Doanh thu chốt ca'], ['at', 'Analytics', 1], ['gia', 'Giá & khung', 1], ['vc', 'Vào ca'], ['hd', 'Hoá đơn chi'], ['tk', 'Tài khoản', 1]];
+var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['may', 'Máy chụp', 1], ['ma', 'Mã ưu đãi'], ['cc', 'Doanh thu chốt ca'], ['ds', 'Đối soát ca'], ['at', 'Analytics', 1], ['gia', 'Giá & khung', 1], ['vc', 'Vào ca'], ['hd', 'Hoá đơn chi'], ['tk', 'Tài khoản', 1]];
 function moVo(d) {
   if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
   if (d.vai === 'nv') {   // tài khoản nhân viên: chỉ vào được nếu được tick Quản lý ở DS nhân viên (04/12)
@@ -298,12 +299,38 @@ function tab(t) {
   TABS.forEach(function (x) { $(x[0]).hidden = x[0] !== t });
   [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t || (b.getAttribute('data-tab') === 'them' && NAV_DUOI.indexOf(t) < 0)) });
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
-  bao(''); ({ tq: veTq, cc: veCc, ph: vePh, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, tk: veTk })[t]();
+  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, tk: veTk })[t]();
 }
 function dangTai(id) { $(id).innerHTML = '<p class="nho">Đang tải…</p>'; }
 function khoang(k) { var d = new Date(), tu = new Date(d); if (k === '7') tu.setDate(d.getDate() - 6); if (k === 'thang') tu.setDate(1); if (k === 'thangtruoc') { tu = new Date(d.getFullYear(), d.getMonth() - 1, 1); d = new Date(d.getFullYear(), d.getMonth(), 0); } return { tu: ngay(tu), den: ngay(d) }; }
 
 
+
+// ================= ĐỐI SOÁT CA (05/12, Hào OK) =================
+// DT booth chốt ca = tiền mặt nhân viên đếm từ máy + in thêm tiền mặt tại quầy + CK máy booth + phụ kiện.
+// Đối soát: tiền mặt nhân viên đếm so với tiền mặt máy MRF ghi nhận trong khung giờ ca; lệch quá ngưỡng → nhân viên phải giải trình khi gửi chốt ca.
+var DS_KY = '7', DS_CN = '';
+function veDs() {
+  dangTai('ds'); var k = khoang(DS_KY);
+  goi('doiSoat', { tu: k.tu, den: k.den, cn: DS_CN }).then(function (d) {
+    var lechN = d.ds.filter(function (r) { return r.doiSoat && Math.abs(r.lech) > d.nguong }).length;
+    var h = '<h2>Đối soát ca</h2><p class="nho" style="margin:-8px 0 14px">DT booth chốt ca = tiền mặt đếm từ máy + in thêm tại quầy + CK máy booth + phụ kiện. Cột "Lệch TM" = tiền mặt nhân viên đếm − tiền mặt máy MRF ghi nhận; lệch quá ' + tien(d.nguong) + ' phải giải trình. ' +
+      (d.doiSoatCn.length ? 'Đang bắt đối soát: ' + esc(d.doiSoatCn.join(', ')) + '.' : 'Chưa chi nhánh nào bật đối soát (còn máy Bella/Unibooth) – bật trong cấu hình chot_ca.doi_soat_cn khi mọi máy của chi nhánh đã chạy app MRF.') + '</p>' +
+      '<div class="chip">' + chipKy('DS_KY', 'veDs') + '</div><div class="chip">' + [['', 'Tất cả']].concat(CN.map(function (c) { return [c, c] })).map(function (x) { return '<button class="' + (DS_CN === x[0] ? 'on' : '') + '" onclick="DS_CN=\'' + x[0] + '\';veDs()">' + x[1] + '</button>' }).join('') + '</div>' +
+      '<div class="kpi"><div><span>Ca đã chốt trong app</span><b>' + d.ds.length + '</b></div><div><span>Ca lệch tiền mặt máy</span><b>' + lechN + '</b><span>Chi nhánh đã bật đối soát</span></div>' +
+      '<div><span>In thêm tại quầy</span><b>' + tien(d.ds.reduce(function (s, r) { return s + r.inThemTM + r.inThemCK }, 0)) + '</b><span>TM ' + tien(d.ds.reduce(function (s, r) { return s + r.inThemTM }, 0)) + '</span></div></div>';
+    h += '<div class="the" style="padding:6px 8px"><div class="cuon"><table><tr><th>Ca</th><th class="r">Máy MRF – TM</th><th class="r">CK máy</th><th class="r">In thêm</th><th class="r">Phụ kiện</th><th class="r">DT booth chốt ca</th><th class="r">Lệch TM</th><th>Giải trình</th></tr>' +
+      (d.ds.map(function (r) {
+        var qua = Math.abs(r.lech) > d.nguong;
+        return '<tr><td><b style="font-weight:500">' + esc(thuNgay(r.ngay)) + ' · ' + esc(r.ca) + '</b><div class="nho">' + esc(r.cn) + ' · ' + esc(r.ten) + (r.sua ? ' · sửa: ' + esc(r.sua) : '') + '</div></td>' +
+          '<td class="r">' + tien(r.mayTM) + '<div class="nho">' + r.mayLuot + ' lượt</div></td><td class="r">' + tien(r.ck) + '</td><td class="r">' + tien(r.inThemTM + r.inThemCK) + (r.inThemCK ? '<div class="nho">CK ' + tien(r.inThemCK) + '</div>' : '') + '</td><td class="r">' + tien(r.pk) + '</td>' +
+          '<td class="r"><b style="font-weight:500">' + tien(r.dtChot) + '</b><div class="nho">NV đếm ' + tien(r.dtTM) + '</div></td>' +
+          '<td class="r" style="color:' + (!r.doiSoat ? 'var(--phu)' : qua ? 'var(--do)' : 'var(--la)') + '">' + (r.doiSoat ? (r.lech ? (r.lech > 0 ? '+' : '') + tien(r.lech) : 'Khớp') : '<span title="Chi nhánh chưa bật đối soát">' + (r.lech > 0 ? '+' : '') + tien(r.lech) + '*</span>') + '</td>' +
+          '<td style="max-width:280px">' + (r.giaiTrinh ? esc(r.giaiTrinh) : '<span class="nho">—</span>') + '</td></tr>' }).join('') || '<tr><td colspan="8" class="nho" style="padding:14px">Chưa có ca nào chốt trong app ở kỳ này.</td></tr>') +
+      '</table></div></div><p class="nho">* Chi nhánh chưa bật đối soát: lệch chỉ để tham khảo (tiền mặt đếm còn gồm máy Bella/Unibooth).</p>';
+    $('ds').innerHTML = h;
+  }, function (e) { $('ds').innerHTML = ''; bao(e.message) });
+}
 // ================= TỔNG QUAN "MÁY MRF" (05/12, Hào chốt) =================
 // Chỉ số từ máy: tiền mặt đầu nhận tiền + chuyển khoản trên máy (bảng phien). Không trộn chốt ca, không tính dòng In thêm/In lại tại quầy.
 // So sánh: hôm qua TỚI CÙNG GIỜ (không phải cả ngày hôm qua).
