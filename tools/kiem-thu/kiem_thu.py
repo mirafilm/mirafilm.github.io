@@ -114,7 +114,7 @@ def gia_lap(fn, a):
         if lenh == 'dk':
             x = a[2]; PHIEN_GIA.setdefault('dk', []).append([x.get('fn')] + list(x.get('args') or []) + [x.get('ql')])
             if x.get('fn') == 'dkThongTin3':
-                return {'nv': [{'ten': 'Vân Uyên', 'cns': ['CN1', 'CN3']}, {'ten': 'Thu Tâm', 'cns': ['CN1']}], 'tuan': [{'d': '2026-11-30', 'nhan': 'Tuần này'}, {'d': '2026-12-07', 'nhan': 'Tuần sau'}], 'ten': {'CN1': 'Q1', 'CN2': 'Q3', 'CN3': 'Q5'}}
+                return {'nv': [{'ten': 'Vân Uyên', 'cns': ['CN1', 'CN3']}, {'ten': 'Thu Tâm', 'cns': ['CN1']}], 'tuan': [{'d': '2026-11-30', 'nhan': 'Tuần này · 30/11–06/12'}, {'d': '2026-12-07', 'nhan': 'Tuần sau · 07/12–13/12'}], 'ten': {'CN1': 'CN 169 Đinh Tiên Hoàng, Q1', 'CN2': 'CN 270F Võ Thị Sáu, Q3', 'CN3': 'CN 706 Nguyễn Trãi, Q5'}}
             ds = [{'ten': 'Thu Tâm', 'tt': 'ĐK'}] + ([{'ten': 'Vân Uyên', 'tt': 'XẾP' if any(c[0] == 'dkQL' for c in PHIEN_GIA['dk']) else 'ĐK'}] if any(c[0] in ('dkBam', 'dkQL') for c in PHIEN_GIA['dk']) else [])
             ca = lambda r, i: {'r': r, 'ca': 'Ca %d' % i, 'gio': '09:30 - 13:30', 'dm': 2, 'ds': ds if r == 5 else [], 'gc': ''}
             ng = [{'d': '2026-12-0%d' % (7 + k), 'nhan': 'T%d 0%d/12' % (k + 2, 7 + k), 'qua': False, 'ca': [ca(5 + k * 3, 1), ca(6 + k * 3, 2), ca(7 + k * 3, 3)], 'le': None} for k in range(2)]

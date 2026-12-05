@@ -25,15 +25,15 @@
   }
   function ve() {
     var d = D, ql = !!A.NV.ql && (!A.NV.qlCN || !A.NV.qlCN.length || A.NV.qlCN.indexOf(CN) >= 0), h = '';   // quản lý chỉ ở chi nhánh mình phụ trách (05/12)
-    h += '<div class="hang2" style="margin:2px 0 10px"><span class="cai">' + e(d.ten) + ' · cập nhật ' + String(d.gio).slice(0, 5) + '</span>' +
+    h += '<div class="hang2" style="margin:2px 0 10px"><span class="cai">Cập nhật ' + String(d.gio).slice(0, 5) + '</span>' +
       ((ql || A.NV.cn.length > 1) ? '<select id="khCN" style="width:auto;padding:6px 10px">' + (ql ? ['CN1', 'CN2', 'CN3'] : A.NV.cn).map(function (c) { return '<option' + (c === CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' : '') + '</div>';
     h += '<div class="bao" id="khBao"></div>';
     // 1. cọc
     h += '<div class="hang2"><h2>1. Cọc đặt lịch hôm nay' + window.hoi('Khách đặt lịch online hôm nay. Lark tự xác nhận cọc khi tiền về; chỉ quản lý sửa khi tiền lệch hoặc khách chuyển trễ.') + '</h2><span class="cai">Lark tự xác nhận</span></div><div class="the" style="padding:4px 16px">';
     h += d.choCK.length ? d.choCK.map(function (x) {
-      var tt = x.gy ? '<span style="color:var(--cam)">có CK lúc ' + e(x.gy) + ' – chờ quản lý</span>' : x.tt === 'het_han' ? '<span style="color:var(--cam)">hết giữ chỗ</span>' : 'chờ tiền về';
+      var tt = x.gy ? '<span style="color:var(--cam)">có CK lúc ' + e(x.gy) + ' – chờ quản lý</span>' : x.tt === 'het_han' ? '<span style="color:var(--cam)">hết giữ chỗ</span>' : (ql ? 'chờ tiền về' : '');
       var b = ql ? (x.gy ? nut('Xác nhận', 'xn', 0, x.ma, '', 1) : nut('QL xác nhận', 'xnql', 0, x.ma, '', 0)) : '<span class="cai">' + (x.gy ? 'Đã báo QL' : 'Chờ tiền') + '</span>';
-      return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + e(x.ten), e(x.ma) + ' · cọc ' + tien(x.tien) + ' · ' + tt, b, '');
+      return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + e(x.ten), e(x.ma) + ' · cọc ' + tien(x.tien) + (tt ? ' · ' + tt : ''), b, '');
     }).join('') : '<p class="cai">Không có lịch nào đang chờ tiền.</p>';
     h += '</div>';
     // 2. từng phòng
@@ -48,7 +48,7 @@
       }
       lich.forEach(function (x) { h += dongLich(x, p.p, ql); });
       p.cho.forEach(function (x, i) {
-        h += dong('Số ' + e(x.nhan), 0, (x.ten ? e(x.ten) : 'Khách') + (x.vao ? ' · vào ~' + e(x.vao) : ''), (x.sdt ? e(x.sdt) + ' · ' : '') + 'bốc ' + e(String(x.bc).slice(0, 5)),
+        h += dong('Số ' + e(x.nhan), 0, (x.ten ? e(x.ten) : 'Khách'), (x.vao ? 'vào ~' + e(x.vao) + ' · ' : '') + 'bốc ' + e(String(x.bc).slice(0, 5)) + (x.sdt ? ' · ' + e(x.sdt) : ''),
           i === 0 ? nut(dg ? 'Xong → gọi' : 'Gọi', 'goi', p.p, '', '', 1) : '', i ? nut('Đôn lên đầu', 'don', p.p, x.ma) : '');
       });
       p.boQua.forEach(function (x) { h += dong('Số ' + e(x.nhan), 0, 'Đã bỏ qua', e(x.ten || ''), nut('Gọi lại', 'goilai', p.p, x.ma)); });
