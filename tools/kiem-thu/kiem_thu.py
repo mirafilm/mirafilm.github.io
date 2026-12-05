@@ -77,7 +77,8 @@ def gia_lap(fn, a):
         if lenh == 'vao' and PHIEN_GIA.get('admin'):
             return {'email': a[2].get('xemNhu') or 'admin@mirafilm.vn', 'ten': 'Vân Uyên' if a[2].get('xemNhu') else 'Hào', 'cn': ['CN1', 'CN3'], 'ql': not a[2].get('xemNhu'), 'dangCa': None, 'phaiDoi': False, 'admin': True, 'chiXem': True, 'caMo': []}
         if lenh == 'vao' and PHIEN_GIA.get('moTu'):
-            return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1'], 'ql': False, 'dangCa': None, 'phaiDoi': False, 'moTu': 1796576400000, 'caMo': []}
+            return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1'], 'ql': False, 'dangCa': None, 'phaiDoi': False, 'moTu': 1796576400000, 'caMo': [],
+                    'caToi': {'cn': 'CN1', 'ngay': '2026-12-07', 'ca': 'Ca 1', 'gio': '09:30 – 13:30', 'mo': 1796608800000}}
         if lenh == 'vao':
             return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'ql': PHIEN_GIA.get('ql', False), 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True),
                     'caMo': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}, {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}]}
@@ -525,6 +526,7 @@ async def main():
         PHIEN_GIA['moTu'] = True
         pg = await trang(b, '/nhan-vien/', kich=(390, 844)); await pg.wait_for_timeout(900)
         kt('chế độ xem' in (await pg.inner_text('#theXem')) and 'T2 07/12' in await pg.inner_text('#theXem'), 'nhân viên: banner app chỉ xem tới T2 07/12')
+        t = await pg.inner_text('#theCa'); kt('CA TỚI' in t and 'T2 07/12 · Ca 1 · CN1' in t and 'mở lúc 09:00' in t, 'nhân viên: chưa tới ca → hiện Ca tới + giờ mở Vào ca')
         await pg.close(); PHIEN_GIA['moTu'] = False; PHIEN_GIA['admin'] = True
         pg = await trang(b, '/nhan-vien/', kich=(390, 844)); await pg.wait_for_timeout(900)
         kt(await pg.locator('#chonXem option').count() == 3, 'admin: danh sách xem như (QL + nhân viên)')
