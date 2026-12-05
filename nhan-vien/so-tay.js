@@ -28,8 +28,8 @@
   function mo() {
     if (!A || !A.NV) return;
     if (!CN) CN = (A.NV.dangCa && A.NV.dangCa.cn) || A.NV.cn[0] || 'CN1';
-    $('tabSoTay').innerHTML = '<p class="cai">Đang tải Sổ tay…</p>';
-    A.nv('soTay', { cn: CN }).then(ve, function (er) { $('tabSoTay').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    $('tabSoTay').innerHTML = '<p class="cai">Đang tải Sổ tay…</p>'; var coCu = false;
+    A.nho('soTay', { cn: CN }, function (d, cu) { coCu = coCu || cu; ve(d); }).catch(function (er) { if (coCu) return; $('tabSoTay').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
   window.SoTay = { gan: function (ctx) { A = ctx; }, mo: mo };
 })();

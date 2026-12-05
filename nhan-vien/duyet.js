@@ -74,7 +74,9 @@
   function mo() {
     if (!A || !A.NV || !A.NV.ql) return;
     if (!$('tabDuyet').innerHTML) $('tabDuyet').innerHTML = '<p class="cai">Đang tải…</p>';
-    Promise.all([A.nv('duyet'), A.nv('dsDoi').catch(function () { return []; }), A.nv('dsGio').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; ve(r[0]); }, function (er) { $('tabDuyet').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    var cu = A.nhoDoc && A.nhoDoc('duyet'), sCu = '';   // 05/12: hiện ngay danh sách lần trước, rồi thay bằng số mới
+    if (cu) { cu.doi = A.nhoDoc('dsDoi') || []; cu.gio = A.nhoDoc('dsGio') || []; sCu = JSON.stringify(cu); ve(cu); }
+    Promise.all([A.nho('duyet'), A.nho('dsDoi').catch(function () { return []; }), A.nho('dsGio').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; if (JSON.stringify(r[0]) !== sCu) ve(r[0]); }, function (er) { if (!cu) $('tabDuyet').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
   window.Duyet = { gan: function (ctx) { A = ctx; }, mo: mo };
 })();

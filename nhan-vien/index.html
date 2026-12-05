@@ -225,11 +225,11 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="chot-ca.js?v=26c2f02c"></script>
-<script src="khach.js?v=09e0b5d9"></script>
-<script src="dang-ky.js?v=850b2386"></script>
-<script src="duyet.js?v=f63532a4"></script>
-<script src="so-tay.js?v=664bf7c7"></script>
-<script src="uu-dai.js?v=5ff37ae6"></script>
+<script src="khach.js?v=3b6f6eac"></script>
+<script src="dang-ky.js?v=28f0c3c4"></script>
+<script src="duyet.js?v=68ccfb28"></script>
+<script src="so-tay.js?v=a5d21a31"></script>
+<script src="uu-dai.js?v=facf411b"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -243,6 +243,19 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   }
   var XEM = ''; try { XEM = localStorage.getItem('mfnv_xem') || ''; } catch (e) { }   // admin: "xem như" ai (05/12)
   function nv(lenh, a) { a = a || {}; if (XEM && !a.xemNhu) a.xemNhu = XEM; return api('btNV', ['', lenh, a]).catch(function (e) { if (/Phiên đăng nhập đã hết|dành cho tài khoản nhân viên/.test(e.message)) { moDN(e.message); } throw e; }); }
+  // 05/12 nhanh hơn: lệnh chỉ đọc → hiện NGAY dữ liệu lần trước (lưu trong máy), rồi tự thay bằng số mới khi máy chủ trả về.
+  // ve(d, cu): cu = true khi đang là dữ liệu cũ. Mất mạng mà có dữ liệu cũ → giữ nguyên, không báo lỗi đè lên.
+  function nhoK(lenh, a) { return 'mfnv_c|' + XEM + '|' + lenh + '|' + JSON.stringify(a || {}); }
+  function nho(lenh, a, ve) {
+    a = a || {}; var k = nhoK(lenh, a), cu = null; try { cu = JSON.parse(localStorage.getItem(k) || 'null'); } catch (x) { }
+    if (cu && ve) try { ve(cu.d, true); } catch (x) { console.error(x); }
+    return nv(lenh, a).then(function (d) {
+      var s = JSON.stringify(d); try { localStorage.setItem(k, JSON.stringify({ d: d })); } catch (x) { }
+      if (ve && (!cu || JSON.stringify(cu.d) !== s)) ve(d, false); return d;
+    }, function (er) { if (cu && /Mất kết nối/.test(er.message)) { bao('Đang mất mạng – đang hiện số liệu lần trước.'); return cu.d; } throw er; });
+  }
+  function nhoDoc(lenh, a) { try { var x = JSON.parse(localStorage.getItem(nhoK(lenh, a || {})) || 'null'); return x && x.d; } catch (e) { return null; } }
+  function xoaNho() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mfnv_c|') === 0) localStorage.removeItem(k); }); } catch (x) { } }
   function hien(id) { ['mDN', 'mChinh'].forEach(function (x) { $(x).classList.toggle('an', x !== id); }); }
   function bao(t, ok) { var b = $('bao'); b.textContent = t || ''; b.classList.toggle('ok', !!ok); }
   function hhmm(l) { return String(l || '').slice(11, 16); }
@@ -273,7 +286,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   }
   [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
 
-  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } }
+  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
 
   // Vào ca: theo lịch (máy chủ kiểm) + GPS trong 150 m quanh tiệm (quản lý ghim vị trí ở Thêm). Ra ca lệch giờ hết ca > 15′ → ghi lý do.
   function layViTri() {
@@ -343,7 +356,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   function cnHienTai() { return (NV && NV.dangCa && NV.dangCa.cn) || (TH && TH.cn[0]) || ''; }
   function tinhHinh() {
     if (!NV || NV.phaiDoi) return;
-    nv('tinhHinh').then(function (d) {
+    nho('tinhHinh', {}, function (d) {
       TH = d; $('khoiCN').classList.remove('an'); $('capNhat').textContent = 'cập nhật ' + new Date().toTimeString().slice(0, 5);
       var nhieu = d.cn.length > 1;
       $('dsMay').innerHTML = d.may.length ? d.may.map(function (m) {
@@ -366,7 +379,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       var opt = d.cn.map(function (c) { return '<option>' + c + '</option>'; }).join('');
       ['gCN', 'sCN'].forEach(function (i) { var v = $(i).value; $(i).innerHTML = opt; $(i).value = v || cnHienTai(); });
       $('gCN').classList.toggle('an', !nhieu); veSuCoPhong();
-    }, function () { });
+    }).catch(function () { });
   }
   function veSuCoPhong() {
     var cn = $('sCN').value, v = $('sPhong').value, ds = ((TH && TH.may) || []).filter(function (m) { return m.cn === cn; }).map(function (m) { return m.phong; });
@@ -417,12 +430,12 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     }, function (x) { $('baoSC').textContent = x.message; }).then(function () { $('nSuCoGui').disabled = false; });
   };
   function lichSu() {
-    nv('lichSu').then(function (ds) {
+    nho('lichSu', {}, function (ds) {
       $('ls').innerHTML = ds.length ? ds.slice(0, 30).map(function (r) {
         var ra = /^\d{4}-/.test(r.ra) ? hhmm(r.ra) : (r.ra ? r.ra : '…');
         return '<li><span>' + thu(r.ngay) + ' · ' + r.cn + '</span><span>' + hhmm(r.vao) + ' – ' + ra + (r.ghi ? ' <span class="ghi">' + r.ghi + '</span>' : '') + '</span></li>';
       }).join('') : '<li><span class="cai">Chưa có ca nào.</span></li>';
-    }, function () { });
+    }).catch(function () { });
   }
   function veXem(d) {   // 05/12: admin = chỉ xem, chọn xem như nhân viên/quản lý; nhân viên: báo app chỉ xem tới ngày mở
     var h = $('theXem'), mo = d.moTu ? new Date(d.moTu + 7 * 3600e3) : null, ngay = mo ? mo.toISOString().slice(8, 10) + '/' + mo.toISOString().slice(5, 7) : '';   // ngày theo giờ VN, máy ở múi nào cũng đúng
@@ -435,35 +448,43 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
         ds.forEach(function (x) { o += '<option value="' + x.email + '"' + (x.email === XEM ? ' selected' : '') + '>' + (x.ql ? '★ QL · ' : '') + x.ten + (x.cn ? ' · ' + x.cn : '') + '</option>'; });
         $('chonXem').innerHTML = o;
       }, function (e) { $('chonXem').innerHTML = '<option>' + e.message + '</option>'; });
-      h.addEventListener('change', function (ev) { if (ev.target.id !== 'chonXem') return; try { localStorage.setItem('mfnv_xem', ev.target.value); } catch (e) { } location.reload(); });
+      h.onchange = (function (ev) { if (ev.target.id !== 'chonXem') return; try { localStorage.setItem('mfnv_xem', ev.target.value); } catch (e) { } location.reload(); });
     } else if (mo) {
       h.classList.remove('an');
       h.innerHTML = '<b>🔒 App đang ở chế độ xem</b><br><span class="cai">Từ T2 ' + ngay + ' mới dùng Vào ca, Chốt ca, Đăng ký ca, Lượt khách trên app. Hiện tại các em vẫn làm như cũ. Lịch, Ca của tôi, Ưu đãi xem thoải mái.</span>';
     } else h.classList.add('an');
   }
+  function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
+    NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
+    veXem(d);
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
+    $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
+    if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
+      $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
+      $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
+    }
+    $('thanh').classList.remove('an'); document.body.classList.add('co-thanh');
+    veCa();
+    if (!daTai.ls) { daTai.ls = 1; lichSu(); tinhHinh(); }   // chạy song song với lúc chờ hồ sơ mới
+    if (cu) return;
+    window.ChotCa.guiHop();
+    if (!$('tabChot').classList.contains('an')) window.ChotCa.mo();
+    veDay();
+    if (window.Notification && Notification.permission === 'granted') batDay(false);   // giữ đăng ký luôn mới (đổi máy / hết hạn)
+    if (/#duyet/.test(location.hash) && d.ql) chonTab('tabDuyet');
+    clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
+    try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
+  }
   function vao() {
-    return nv('vao').then(function (d) { try { localStorage.setItem('mfnv_nv', JSON.stringify(d)); } catch (x) { }
-      return d; }, function (er) {   // mất mạng: dùng thông tin lần trước để vẫn mở được Chốt ca (nháp)
+    var daTai = {};
+    return nho('vao', {}, function (d, cu) { if (cu) apDung(d, true, daTai); }).then(function (d) {
+      try { localStorage.setItem('mfnv_nv', JSON.stringify(d)); } catch (x) { }
+      return d;
+    }, function (er) {   // mất mạng: dùng thông tin lần trước để vẫn mở được Chốt ca (nháp)
       var cu = null; try { cu = JSON.parse(localStorage.getItem('mfnv_nv') || 'null'); } catch (x) { }
       if (/Mất kết nối/.test(er.message) && cu) { setTimeout(function () { bao('Đang mất mạng – Chốt ca vẫn lưu nháp trong máy, có mạng sẽ tự gửi.'); }, 0); return cu; }
       throw er;
-    }).then(function (d) {
-      NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
-      veXem(d);
-      window.ChotCa.gan({ nv: nv, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, NV: d }); window.DangKy.gan({ nv: nv, NV: d }); window.Duyet.gan({ nv: nv, NV: d });
-      $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, NV: d }); window.UuDai.gan({ nv: nv, NV: d });
-      if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
-        $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
-        $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
-      }
-      $('thanh').classList.remove('an'); document.body.classList.add('co-thanh'); window.ChotCa.guiHop();
-      if (!$('tabChot').classList.contains('an')) window.ChotCa.mo();
-      veCa(); lichSu(); tinhHinh(); veDay();
-      if (window.Notification && Notification.permission === 'granted') batDay(false);   // giữ đăng ký luôn mới (đổi máy / hết hạn)
-      if (/#duyet/.test(location.hash) && d.ql) chonTab('tabDuyet');
-      clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
-      try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
-    });
+    }).then(function (d) { apDung(d, false, daTai); });
   }
 
   $('fDN').onsubmit = function (e) {
@@ -508,7 +529,13 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     }).then(veDay, function (e) { $('dayMo').textContent = 'Chưa bật được: ' + (e.message || e); });
   }
   $('nDay').onclick = function () { batDay(true); };
-  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) { if (ev.data && /#duyet/.test(ev.data.mo || '') && NV && NV.ql) chonTab('tabDuyet'); });
+  // 05/12: app mở bằng bản lưu trong máy; có bản mới trên web → mới mở (chưa bấm gì) thì tự tải lại, đang dùng thì tải lại lần sau quay lại app
+  var BAT_DAU = Date.now(), DA_BAM = false, CO_BAN_MOI = false;
+  document.addEventListener('pointerdown', function () { DA_BAM = true; }, true);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) {
+    if (ev.data && ev.data.banMoi) { if (!DA_BAM && Date.now() - BAT_DAU < 10000) location.reload(); else CO_BAN_MOI = true; return; }
+    if (ev.data && /#duyet/.test(ev.data.mo || '') && NV && NV.ql) chonTab('tabDuyet');
+  });
   // hướng dẫn "thêm vào màn hình chính" (ẩn khi đã mở như app)
   var app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (app) $('theCai').classList.add('an');
@@ -518,7 +545,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   if ('serviceWorker' in navigator && location.hostname === 'mirafilm.vn') navigator.serviceWorker.register('sw.js', { scope: '/nhan-vien/' }).catch(function () { });
 
   vao().catch(function () { moDN(''); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && NV) vao().catch(function () { }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && CO_BAN_MOI) { location.reload(); return; } if (!document.hidden && NV) vao().catch(function () { }); });
 })();
 </script>
 </body>

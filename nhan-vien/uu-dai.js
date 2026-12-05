@@ -67,7 +67,7 @@
     }; });
   }
   function alertNho(t) { var p = document.createElement('p'); p.className = 'bao'; p.textContent = t; $('tabUuDai').insertBefore(p, $('tabUuDai').children[1] || null); setTimeout(function () { p.remove(); }, 6000); }
-  function taiMa() { return A.nv('udMa', {}).then(function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; veMa(); window.scrollTo(0, 0); }, function (er) { khung(dau() + '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'); ganDau(); }); }
+  function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan) return; khung(dau() + '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'); ganDau(); }); }   // 05/12: hiện mã lần trước ngay
 
   // ---------- KM chờ ----------
   var KM = null, THEM = false;

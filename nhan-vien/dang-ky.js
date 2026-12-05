@@ -6,6 +6,7 @@
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function dk(fn, args, ql) { return A.nv('dk', { fn: fn, args: args || [], ql: !!ql }); }
+  function dkNho(fn, args, ql, ve) { return A.nho('dk', { fn: fn, args: args || [], ql: !!ql }, ve); }   // 05/12: hiện lịch lần trước ngay, rồi thay bằng lịch mới
   function bao(t, ok) { var b = $('dkBao'); if (b) { b.textContent = t || ''; b.classList.toggle('ok', !!ok); } }
   function thu(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] + ' ' + p[2] + '/' + p[1]; }
   var KY = { 'ĐK': ['', 'đăng ký'], 'XẾP': ['✓ ', 'đã xếp'], 'XOAY GẤP': ['⚡ ', 'xoay gấp'], 'ĐỔI/NGHỈ': ['', 'đổi / nghỉ'] };
@@ -166,20 +167,31 @@
     };
   }
   function taiToi() {
-    A.nv('dsDoi').then(function (d) { DOI = d; if (CHE === 'toi') veToi(); }, function () { });
-    A.nv('caToi').then(function (d) { CT = d; if (CHE === 'toi') veToi(); }, function (er) { CT = { loi: er.message }; if (CHE === 'toi') veToi(); });
+    A.nho('dsDoi', {}, function (d) { DOI = d; if (CHE === 'toi') veToi(); }).catch(function () { });
+    var coCT = false;
+    A.nho('caToi', {}, function (d) { coCT = true; CT = d; if (CHE === 'toi') veToi(); }).catch(function (er) { if (coCT) return; CT = { loi: er.message }; if (CHE === 'toi') veToi(); });
   }
   function ve() { if (CHE === 'toi') veToi(); else if (CHE === 'chung') veChung(); else veDK(); }
   function tai() {
     if (!A || !A.NV) return; clearTimeout(T);
     if (!D && CHE !== 'toi') $('dkNoi').innerHTML = '<p class="cai">Đang tải lịch…</p>';
-    (INFO ? Promise.resolve(INFO) : dk('dkThongTin3')).then(function (i) {
+    var coD = false, tuCu = '';
+    var tiep = function (i) {
       INFO = i; if (!TUAN) TUAN = (i.tuan[0] || {}).d;
       if (CHE === 'toi' && A.NV.ql && !coTen()) CHE = 'chung';   // tài khoản admin / quản lý không có tên trong file Đăng ký ca → mở thẳng Bảng chung
-      if (CHE === 'toi') { veToi(); taiToi(); return; }
+      if (CHE === 'toi') { veToi(); taiToi(); return Promise.resolve(); }
       if (CHE === 'dk' && DK_DAU && i.tuan[1]) { DK_DAU = false; TUAN = i.tuan[1].d; }   // lần đầu mở Đăng ký: mặc định tuần sau
-      return dk('dkTuan3', [TUAN], CHE === 'ql' || (CHE === 'chung' && !!A.NV.ql)).then(function (d) { D = d; ve(); });   // quản lý / admin xem Bảng chung bằng quyền quản lý
-    }).catch(function (er) { $('dkNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+      return dkNho('dkTuan3', [TUAN], CHE === 'ql' || (CHE === 'chung' && !!A.NV.ql), function (d) { coD = true; D = d; ve(); });   // quản lý / admin xem Bảng chung bằng quyền quản lý
+    };
+    var loi = function (er) { if (coD) return; $('dkNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; };
+    if (INFO) { tiep(INFO).catch(loi); return; }
+    // 05/12: có thông tin tuần lưu lần trước → tải lịch luôn, không chờ; thông tin mới khác tuần (sang tuần mới) → tải lại theo tuần mới
+    dkNho('dkThongTin3', [], false, function (i, cu) {
+      if (cu) { tuCu = !TUAN ? (i.tuan[0] || {}).d : ''; tiep(i).catch(loi); return; }
+      var dauMoi = (i.tuan[0] || {}).d;
+      if (tuCu && dauMoi !== tuCu) { TUAN = ''; DK_DAU = true; }
+      tiep(i).catch(loi);
+    }).catch(loi);
   }
   window.MoXinDoi = function () { CHE = 'toi'; if (window.chonTabNV) window.chonTabNV('tabLich'); setTimeout(function () { if ($('xdMo')) xinDoiForm(); }, 600); };
   window.DangKy = { gan: function (ctx) { A = ctx; }, mo: tai };

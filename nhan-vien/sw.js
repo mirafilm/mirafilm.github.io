@@ -1,11 +1,35 @@
-// Service worker web app nhân viên (04/12): chỉ giữ vỏ trang để mở được khi mạng chập chờn; dữ liệu luôn lấy mới từ máy chủ.
-var VO = 'mf-nv-v8', TEP = ['/nhan-vien/', '/nhan-vien/so-tay.js', '/nhan-vien/uu-dai.js', '/nhan-vien/chot-ca.js', '/nhan-vien/khach.js', '/nhan-vien/dang-ky.js', '/nhan-vien/duyet.js', '/nhan-vien/manifest.webmanifest', '/nhan-vien/icon-mf.svg', '/nhan-vien/icon-192.png', '/nhan-vien/apple-icon-180.png'];
+// Service worker web app nhân viên (04/12; 05/12 nhanh hơn): vỏ trang + file JS lấy NGAY từ bộ nhớ máy, đồng thời tải bản mới ngầm.
+// File .js có ?v=<băm> → đổi nội dung là đổi địa chỉ, giữ hẳn. Trang /nhan-vien/ đổi → báo trang "có bản mới" để tự tải lại.
+// Dữ liệu (api.mirafilm.vn) không đi qua đây – luôn lấy mới từ máy chủ.
+var VO = 'mf-nv-v9', TEP = ['/nhan-vien/', '/nhan-vien/manifest.webmanifest', '/nhan-vien/icon-mf.svg', '/nhan-vien/icon-192.png', '/nhan-vien/apple-icon-180.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VO).then(function (c) { return c.addAll(TEP); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== VO; }).map(function (x) { return caches.delete(x); })); })); self.clients.claim(); });
+function baoBanMoi() { self.clients.matchAll({ type: 'window' }).then(function (ds) { ds.forEach(function (c) { c.postMessage({ banMoi: 1 }); }); }); }
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || TEP.indexOf(u.pathname) < 0) return;
-  e.respondWith(fetch(e.request).then(function (r) { var c = r.clone(); caches.open(VO).then(function (x) { x.put(e.request, c); }); return r; }).catch(function () { return caches.match(e.request); }));
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.indexOf('/nhan-vien/') !== 0 || /sw\.js$/.test(u.pathname)) return;
+  var trang = e.request.mode === 'navigate' || u.pathname === '/nhan-vien/' || u.pathname === '/nhan-vien/index.html';
+  var khoa = trang ? '/nhan-vien/' : u.pathname + u.search;
+  e.respondWith(caches.open(VO).then(function (c) {
+    return c.match(khoa).then(function (cu) {
+      if (cu && u.search && !trang) return cu;   // file có ?v= đã có → không cần tải lại
+      var moi = fetch(e.request, { cache: 'no-cache' }).then(function (r) {
+        if (!r || !r.ok || r.type === 'opaqueredirect') return r;
+        var r2 = r.clone();
+        if (trang) {   // trang đổi (thường do đẩy bản mới) → lưu + báo trang
+          Promise.all([cu ? cu.clone().text() : Promise.resolve(''), r.clone().text()]).then(function (t) {
+            c.put(khoa, r2); if (cu && t[0] !== t[1]) baoBanMoi();
+          });
+        } else {
+          c.put(khoa, r2);
+          if (u.search) c.keys().then(function (ks) { ks.forEach(function (k) { var x = new URL(k.url); if (x.pathname === u.pathname && x.search !== u.search) c.delete(k); }); });   // xoá bản ?v cũ
+        }
+        return r;
+      });
+      if (cu) { e.waitUntil(moi.catch(function () { })); return cu; }   // có sẵn → trả ngay, cập nhật ngầm
+      return moi.catch(function () { return caches.match(e.request); });
+    });
+  }));
 });
 // thông báo đẩy (04/12): máy chủ gửi {t, b, u, tag} đã mã hoá
 self.addEventListener('push', function (e) {

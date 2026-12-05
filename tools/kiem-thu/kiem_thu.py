@@ -283,6 +283,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi'):
             return await route.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type'})
         if req.method == 'POST' and ('api=1' in req.url or 'api.mirafilm.vn' in req.url):
             d = json.loads(req.post_data or '{}')
+            if PHIEN_GIA.get('tre'):   # giả lập mạng chậm (giây)
+                await asyncio.sleep(PHIEN_GIA['tre'])
             try:
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
             except ValueError as x:
@@ -302,7 +304,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi'):
     await pg.route('https://api.mirafilm.vn/**', api)   # máy chủ Cloudflare (may_chu_booth)
     for host in ('https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
         await pg.route(host, lambda r: r.abort())
-    await pg.add_init_script("try{localStorage.clear();localStorage.setItem('mf_lang','%s')}catch(e){}" % lang)
+    await pg.add_init_script("try{if(!sessionStorage.getItem('_kt')){sessionStorage.setItem('_kt','1');localStorage.clear();localStorage.setItem('mf_lang','%s')}}catch(e){}" % lang)   # xoá 1 lần/trang, tải lại vẫn giữ (kiểm thử mở từ bộ nhớ)
     await pg.goto('http://127.0.0.1:%d%s' % (CONG, duong))
     await pg.wait_for_timeout(1200)
     return pg
@@ -441,7 +443,12 @@ async def main():
         kt(await pg.locator('#sPhong option').count() == 4, 'sự cố: chọn phòng theo chi nhánh')
         await pg.fill('#sMo', 'Đèn trần phòng chớp liên tục'); await pg.click('#nSuCoGui'); await pg.wait_for_timeout(500)
         kt('Đã gửi nhóm Zalo' in await pg.inner_text('#bao') and PHIEN_GIA.get('suco', {}).get('phong') == 'The Pop Art', 'nhân viên: báo sự cố')
-        kt(not pg._loi, 'nhân viên không lỗi JS %s' % pg._loi); await chup(pg, 'nhan-vien'); await pg.close()
+        kt(not pg._loi, 'nhân viên không lỗi JS %s' % pg._loi); await chup(pg, 'nhan-vien')
+        PHIEN_GIA['tre'] = 3; await pg.reload(); await pg.wait_for_timeout(600)   # 05/12: mạng chậm → app hiện ngay dữ liệu lần trước
+        kt(await pg.locator('#mChinh:not(.an)').count() == 1 and 'Vân Uyên' in await pg.inner_text('#tenNV') and 'T5 03/12 · CN3' in await pg.inner_text('#ls') and 'còn 12 tờ' in await pg.inner_text('#dsMay'),
+           'nhân viên: mạng chậm 3 giây → mở app hiện ngay hồ sơ, lịch sử ca, máy booth lần trước')
+        PHIEN_GIA['tre'] = 0; await pg.wait_for_timeout(3500)
+        kt(not pg._loi, 'nhân viên (mở từ bộ nhớ) không lỗi JS %s' % pg._loi); await pg.close()
         PHIEN_GIA['tok'] = ''
         pg = await trang(b, '/nhan-vien/', kich=(390, 844))
         await pg.wait_for_selector('#fDN', state='visible'); await pg.click('#nQuen')
