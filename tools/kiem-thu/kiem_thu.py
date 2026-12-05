@@ -67,7 +67,7 @@ def gia_lap(fn, a):
     if fn == 'btNV':   # web app nhân viên (04/12)
         if PHIEN_GIA.get('tok') == 'tok-qlpin' and a[1] == 'doiMK':
             if a[2].get('cu') != '6060': raise ValueError('Mật khẩu cũ chưa đúng')
-            PHIEN_GIA['tok'] = 'tok-ql'; return {'email': 'na@gmail.com', 'vai': 'nv', 'ql': True, 'doiMK': False, 'ten': 'Ngọc Anh'}
+            PHIEN_GIA['tok'] = 'tok-ql'; return {'email': 'na@gmail.com', 'vai': 'nv', 'ql': True, 'doiMK': False, 'ten': 'Ngọc Anh', 'pv': ['CN1', 'CN3']}
         if PHIEN_GIA.get('tok') != 'tok-nv':
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         lenh = a[1]
@@ -212,6 +212,8 @@ def gia_lap(fn, a):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa', 'doiSoat'):
             raise ValueError('Tài khoản không có quyền này')
+        if lenh == 'vao' and a[0] == 'tok-ql':
+            return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'ten': 'Ngọc Anh', 'pv': ['CN1', 'CN3']}
         if lenh == 'vao':
             return {'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Thử'}
         if lenh == 'tongQuan':
@@ -583,6 +585,8 @@ async def main():
         kt(await pg.is_visible('#doiForm') and not await pg.is_visible('#vo') and not await pg.is_visible('#doiCu'), 'quản trị booth: quản lý vào bằng PIN → bắt đặt mật khẩu riêng, không thấy dữ liệu')
         await pg.fill('#doiMk1', 'NgocAnh2026'); await pg.fill('#doiMk2', 'NgocAnh2026'); await pg.click('#doiForm button'); await pg.wait_for_timeout(800)
         kt(await pg.is_visible('#vo') and not await pg.is_visible('#doiForm'), 'quản trị booth: đặt mật khẩu xong vào thẳng trang quản trị')
+        await pg.wait_for_timeout(500); t = await pg.inner_text('#vo')
+        kt('CN1' in t and 'CN3' in t and await pg.locator('#vo button:text-is("CN2"):visible').count() == 0, 'quản trị booth: quản lý CN1+CN3 không thấy nút CN2')
         await pg.click('button.ra'); await pg.wait_for_timeout(400)
         await pg.fill('#dnEmail', 'admin@mirafilm.vn'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
         await pg.click('#nav >> text=Tài khoản'); await pg.wait_for_timeout(500)

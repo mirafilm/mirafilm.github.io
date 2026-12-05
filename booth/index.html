@@ -283,6 +283,7 @@ function ra(chuDong) {
 var TABS = [['tq', 'Tổng quan'], ['ph', 'Phiên chụp'], ['may', 'Máy chụp', 1], ['ma', 'Mã ưu đãi'], ['cc', 'Doanh thu chốt ca'], ['ds', 'Đối soát ca'], ['at', 'Analytics', 1], ['gia', 'Giá & khung', 1], ['vc', 'Vào ca'], ['hd', 'Hoá đơn chi'], ['tk', 'Tài khoản', 1]];
 function moVo(d) {
   if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
+  if (d.pv && d.pv.length && d.pv.length < 3) { CN = d.pv.slice(); if (typeof TQ_CN !== 'undefined' && CN.indexOf(TQ_CN) < 0) TQ_CN = CN[0]; }   // quản lý: chỉ chi nhánh mình phụ trách (05/12)
   if (d.vai === 'nv') {   // tài khoản nhân viên: chỉ vào được nếu được tick Quản lý ở DS nhân viên (04/12)
     if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên – dùng mirafilm.vn/nhan-vien/'; return; }
     d = Object.assign({}, d, { vai: 'ql' });
@@ -621,7 +622,7 @@ function veHd() {
     var nhom = {}; ds.forEach(function (x) { var th = x.ngay.slice(0, 7), tu2 = dauTuan(x.ngay); ((nhom[th] = nhom[th] || {})[tu2] = nhom[th][tu2] || []).push(x); });
     var h = '<h2>Hoá đơn chi</h2><p class="nho" style="margin:-8px 0 16px">Nhân viên ghi khoản chi tiền mặt + chụp hoá đơn trong Chốt ca của app. Ảnh lưu riêng (không có link công khai), tự xoá sau 13 tháng. Số tiền cũng đã vào tab Chi tiền mặt của từng chi nhánh.</p>' +
       '<div class="chip">' + [['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước'], ['3thang', '3 tháng'], ['nam', '13 tháng']].map(function (x) { return '<button class="' + (HD_KY === x[0] ? 'on' : '') + '" onclick="HD_KY=\'' + x[0] + '\';veHd()">' + x[1] + '</button>'; }).join('') +
-      '<select onchange="HD_CN=this.value;veHd()"><option value="">Mọi chi nhánh</option>' + ['CN1', 'CN2', 'CN3'].map(function (c) { return '<option' + (c === HD_CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>';
+      '<select onchange="HD_CN=this.value;veHd()"><option value="">Mọi chi nhánh</option>' + CN.map(function (c) { return '<option' + (c === HD_CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>';
     var tong = ds.reduce(function (t, x) { return t + x.so; }, 0), coAnh = ds.filter(function (x) { return x.anh; }).length;
     h += '<div class="kpi"><div><span>Tổng chi</span><b>' + tien(tong) + '</b><span>' + ds.length + ' khoản</span></div><div><span>Có ảnh hoá đơn</span><b>' + coAnh + '/' + ds.length + '</b><span>thiếu ảnh: ' + (ds.length - coAnh) + '</span></div></div>';
     if (!ds.length) h += '<div class="the"><p class="nho">Chưa có khoản chi nào trong kỳ này.</p></div>';
