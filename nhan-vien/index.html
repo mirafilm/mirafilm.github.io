@@ -120,6 +120,13 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .modal > .the { width: 100%; max-width: 420px; max-height: 90vh; overflow: auto; }
 .modal.an { display: none; }
 .xem-anh { max-width: 100%; border-radius: 10px; margin-top: 8px; display: block; }
+/* Đánh bóng 06/12 (make-interfaces-feel-better + mobile-native) */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { min-height: 100svh; }
+h1, h2, h3 { text-wrap: balance; } p { text-wrap: pretty; }
+button { touch-action: manipulation; -webkit-user-select: none; user-select: none; transition-property: scale, background-color, color, opacity; transition-duration: .12s; transition-timing-function: ease-out; }
+button:not([disabled]):not(.thanh button):not(.seg button):active { scale: .96; }
+body { font-variant-numeric: tabular-nums; }   /* giờ, tiền, đồng hồ ca không nhảy chữ */
 </style>
 </head>
 <body>

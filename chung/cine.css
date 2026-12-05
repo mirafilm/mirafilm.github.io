@@ -97,3 +97,37 @@ body.cine.velvet{background:#2A0404 radial-gradient(130% 70% at 50% 0%,#6E1612 0
 .scal{-webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) left/51% 16px repeat-y,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) right/51% 16px repeat-y;mask:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) left/51% 16px repeat-y,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) right/51% 16px repeat-y}
 .paper{background:linear-gradient(160deg,#F8EEDB 0%,#EFDDBC 55%,#E6CDA2 100%);color:#2A0A06}
 body.cine{font-variant-numeric:lining-nums tabular-nums}
+
+/* ===== Đánh bóng 06/12 (make-interfaces-feel-better + mobile-native) ===== */
+/* chữ mịn hơn trên máy Apple; tiêu đề cân dòng, đoạn văn không rớt 1 chữ */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent}
+.cine h1,.cine h2,.cine h3,.cine .h2{text-wrap:balance}
+.cine p{text-wrap:pretty}
+/* iPhone tự phóng to trang khi ô nhập < 16px và không thu lại → giữ tối thiểu 16px */
+.cine input,.cine select,.cine textarea{font-size:16px!important}
+/* chiều cao màn hình đúng trên điện thoại (100vh tính cả thanh địa chỉ đang ẩn) */
+.wrap{min-height:100svh}
+/* bấm nút: phản hồi ngay khi chạm (lún 0,96), không bôi chọn chữ khi giữ lâu */
+.cine button,.cine .btn,.cine .pill,.cine .choice,.cine a.pf{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.cine button:not([disabled]),.cine .btn:not([disabled]),.cine .pill,.cine .choice{transition-property:scale,background-color,border-color,color,opacity,box-shadow;transition-duration:.12s;transition-timing-function:ease-out}
+.cine button:not([disabled]):active,.cine .btn:not([disabled]):active,.cine .pill:active,.cine .choice:active{scale:.96}
+.cine .btn:active,.cine .pill:active,.pa:active{transform:none}
+/* vùng bấm tối thiểu 44×44 trên màn cảm ứng (mở rộng vô hình, không đổi giao diện) */
+.cine .lang{overflow:visible}
+.cine .lang button{position:relative;border-radius:999px}
+.cine .lang button::after,.hdr-row>a[aria-label]::after,.pa::after,.endc .acts a::after,.foot2 a::after,.frow a::after{content:"";position:absolute;inset:-8px}
+.hdr-row>a[aria-label],.endc .acts a,.foot2 a,.frow a{position:relative}
+.cine .lang button::after{inset:-7px -2px}
+.pa::after{inset:-4px}
+.hdr-row>a[aria-label]::after{inset:-10px}
+.endc .acts a::after{inset:-15px -4px}
+@media (pointer:coarse){.cine .slot,.cine .hrs .hr{height:44px}}
+/* ảnh chụp: viền sáng rất mờ để ảnh không "chìm" vào nền nhung */
+.cine img[src*="/anh/"]{outline:1px solid rgba(255,255,255,.1);outline-offset:-1px}
+.foot2 span{line-height:44px}
+.foot2 a::after{inset:-12px -4px}
+.frow a::after{inset:-12px -4px}
+.rap button,.ftab button,.fsz button,.scrollcue{position:relative}
+.rap button,.ftab button,.fsz button{z-index:1}
+.rap button::after,.ftab button::after,.fsz button::after{content:"";position:absolute;inset:-7px 0}
+.scrollcue::after{content:"";position:absolute;inset:-9px 0}
