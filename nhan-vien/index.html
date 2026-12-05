@@ -423,7 +423,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
     }, function () { });
   }
   function veXem(d) {   // 05/12: admin = chỉ xem, chọn xem như nhân viên/quản lý; nhân viên: báo app chỉ xem tới ngày mở
-    var h = $('theXem'), mo = d.moTu ? new Date(d.moTu) : null, ngay = mo ? ('0' + mo.getDate()).slice(-2) + '/' + ('0' + (mo.getMonth() + 1)).slice(-2) : '';
+    var h = $('theXem'), mo = d.moTu ? new Date(d.moTu + 7 * 3600e3) : null, ngay = mo ? mo.toISOString().slice(8, 10) + '/' + mo.toISOString().slice(5, 7) : '';   // ngày theo giờ VN, máy ở múi nào cũng đúng
     document.body.classList.toggle('chi-xem', !!(d.chiXem || mo));
     if (d.admin) {
       h.classList.remove('an');
