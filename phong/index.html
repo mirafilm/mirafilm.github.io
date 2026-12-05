@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#140202">
 <title>Phòng chụp – Mirafilm Photobooth</title>
 <!-- Trang chi tiết phòng THẬT (30/11/2026): /phong/?cn=CNx&r=<tên phòng>. Toàn bộ ảnh mẫu (cau-hinh/anh-mau.json), giá (cau-hinh/mirafilm.json), nút Đặt phòng này → /dat-lich/?cn=CNx&r=<tên> (chọn sẵn phòng). Bản demo: demo/phong.html -->
-<link rel="stylesheet" href="/chung/mf.css?v=c4d248ab">
+<link rel="stylesheet" href="/chung/mf.css?v=f5ffefdd">
 <link rel="stylesheet" href="/chung/cine.css?v=82bbdecb">
 <style>
 .top{padding:20px 16px 0}
@@ -20,6 +20,7 @@
 .gal .g1{display:flex;justify-content:center;margin-bottom:12px}
 .gal .g1 a{border-radius:14px;border-color:rgba(232,200,140,.75);box-shadow:0 -2px 18px rgba(255,190,110,.32),0 10px 30px rgba(0,0,0,.35)}
 .gal .g1 img{width:auto;max-width:100%;max-height:min(72vh,640px)}
+.gal .g1 img[style*="--ar"]{width:min(100%,calc(min(72vh,640px)*var(--ar)));height:auto}
 .gal .gc{margin:12px 0 0}.gal .gc a{border-radius:12px;border-color:rgba(212,169,94,.5);box-shadow:0 -1px 10px rgba(255,196,120,.18)}
 .gal .gm{display:flex;gap:12px;align-items:flex-start}
 .gal .cot{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
@@ -36,10 +37,11 @@
 .lbtn{width:44px;height:44px;border-radius:999px;border:1px solid rgba(212,169,94,.5);background:rgba(60,8,7,.6);color:#F1E6CC;font-size:22px}
 </style>
 <link rel="stylesheet" href="/chung/may-tinh.css">
+<link rel="expect" href="#da-ve" blocking="render">
 </head>
 <body class="cine velvet trang-phong">
 <div class="wrap" id="app"></div>
-<script src="/chung/mf.js?v=7d0203cb"></script>
+<script src="/chung/mf.js?v=012ef5e1" data-nhanh></script>
 <script>
 (function () {
   var name = MF.q('r') || '', cnQ = MF.q('cn') || '';
@@ -55,7 +57,9 @@
     var h = MF.bar() + MF.header(name, '/#dang-chieu');
     h += '<div class="top"><div class="ad"><span class="k">' + MF.tr(MF.KIND[kind]) + '</span><span class="a">' + E(MF.tr(br.addr)) + ' · ' + br.d + '</span></div></div>';
     // Toàn bộ ảnh mẫu của phòng (ảnh đầu to, còn lại lưới 2 cột); bấm để xem lớn
-    var o = function (id, i) { return '<a href="#" data-lb="' + i + '"><img ' + (i < 5 ? '' : 'loading="lazy" ') + 'src="' + MF.img(id, i === 0 ? true : 'm') + '" alt="' + E(name) + ' ' + (i + 1) + '"></a>'; };
+    // Ảnh đầu: giữ sẵn khung đúng tỉ lệ (không nhảy bố cục); đến từ trang chủ thì lót bản vừa (đã có sẵn) dưới ảnh lớn để hiệu ứng nối ảnh không bị trống
+    var tu = ''; try { tu = sessionStorage.getItem('mf_vt'); } catch (e) {}
+    var o = function (id, i) { var st = i === 0 && MF.TL[id] ? ' style="--ar:' + MF.TL[id] + ';aspect-ratio:' + MF.TL[id] + (tu === name ? ';background:#0E0C0B url(' + MF.img(id, 'm') + ') center/cover' : '') + '"' : ''; return '<a href="#" data-lb="' + i + '"><img ' + (i < 5 ? '' : 'loading="lazy" ') + 'src="' + MF.img(id, i === 0 ? true : 'm') + '"' + st + ' alt="' + E(name) + ' ' + (i + 1) + '"></a>'; };
     // 2 cột: xếp từng ảnh vào cột đang thấp hơn (theo tỉ lệ thật của ảnh, đo khi ảnh tải xong) – không dùng CSS columns (Safari chia cột lệch)
     var con = ph.slice(1).map(function (id, k) { return { id: id, i: k + 1, r: TL[id] || 0.75 }; }), cot = [[], []], hc = [0, 0];
     function chia(ds) {  // chia 2 cột cao gần bằng nhau nhất (thử mọi cách chia, giữ thứ tự ảnh trong từng cột)
@@ -90,6 +94,7 @@
   MF.page(render);
 })();
 </script>
+<i id="da-ve" hidden></i>
 <script src="/chung/do-luong.js" defer></script>
 </body>
 </html>

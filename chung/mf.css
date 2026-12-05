@@ -67,3 +67,7 @@ a,button,input,label{touch-action:manipulation;-webkit-tap-highlight-color:trans
 ::view-transition-new(root){animation:.28s ease-out .05s both vtIn}
 @keyframes vtOut{to{opacity:0;filter:brightness(.2)}}
 @keyframes vtIn{from{opacity:0;filter:brightness(.2)}}
+/* 06/12: ảnh phòng bay từ trang chủ sang trang Phòng (đặt tên ở mf.js) */
+::view-transition-group(anh-phong){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(anh-phong),::view-transition-new(anh-phong){height:100%;object-fit:cover;animation-duration:.42s}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

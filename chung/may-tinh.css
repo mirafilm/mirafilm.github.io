@@ -72,6 +72,7 @@ html.pc body.trang-phong .gal{grid-column:1;grid-row:2/6;padding:24px 0 0}
 html.pc body.trang-phong .gal .gm{gap:16px}
 html.pc body.trang-phong .gal .cot{gap:16px}
 html.pc body.trang-phong .gal .g1 img{max-height:min(78vh,760px)}
+html.pc body.trang-phong .gal .g1 img[style*="--ar"]{width:min(100%,calc(min(78vh,760px)*var(--ar)))}
 html.pc body.trang-phong .top{grid-column:2;grid-row:2;padding:32px 0 0}
 html.pc body.trang-phong .price{grid-column:2;grid-row:3;margin:16px 0 0}
 html.pc body.trang-phong .acts{grid-column:2;grid-row:4;padding:18px 0 0;align-self:start}

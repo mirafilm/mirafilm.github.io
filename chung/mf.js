@@ -165,5 +165,44 @@
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
   window.MF = { api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, CLAP: CLAP, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang };
   function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.json(); }); }
-  Promise.all([lay('../cau-hinh/mirafilm.json'), lay('../cau-hinh/anh-mau.json').catch(function () { return { phong: {} }; })]).then(function (x) { var p = x[1].phong || {}; Object.keys(p).forEach(function (k) { PH[k] = p[k]; }); var tl = x[1].ty_le || {}; Object.keys(tl).forEach(function (k) { TL[k] = tl[k]; }); nap(x[0]); }).catch(function () { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:16px">Không tải được cấu hình. Tải lại trang giúp mình nhé.</p>'); });
+  // 06/12: trang có data-nhanh (trang chủ, Phòng) vẽ ngay từ bản cấu hình đã lưu trong phiên (sessionStorage), rồi vẫn tải bản mới;
+  // bản mới khác thì vẽ lại. Nhờ vậy trang hiện ngay khi chuyển trang và hiệu ứng ảnh phòng nối được giữa 2 trang.
+  var NHANH = !!(document.currentScript && document.currentScript.hasAttribute('data-nhanh')), DA = '';
+  function napDu(x) { Object.keys(PH).forEach(function (k) { delete PH[k]; }); Object.keys(TL).forEach(function (k) { delete TL[k]; }); BR.length = 0; Object.keys(VERT).forEach(function (k) { delete VERT[k]; });
+    var p = x[1].phong || {}; Object.keys(p).forEach(function (k) { PH[k] = p[k]; }); var tl = x[1].ty_le || {}; Object.keys(tl).forEach(function (k) { TL[k] = tl[k]; }); nap(x[0]); }
+  if (NHANH) try { DA = sessionStorage.getItem('mf_cfg') || ''; if (DA) napDu(JSON.parse(DA)); } catch (e) { DA = ''; }
+  Promise.all([lay('../cau-hinh/mirafilm.json'), lay('../cau-hinh/anh-mau.json').catch(function () { return { phong: {} }; })]).then(function (x) {
+    var moi = JSON.stringify(x); if (NHANH) try { sessionStorage.setItem('mf_cfg', moi); } catch (e) {}
+    if (DA === moi) return;
+    var cu = !!DA; napDu(x); if (cu && renderFn) renderFn();
+  }).catch(function () { if (!DA) document.body.insertAdjacentHTML('afterbegin', '<p style="padding:16px">Không tải được cấu hình. Tải lại trang giúp mình nhé.</p>'); });
+  // 06/12: ảnh phòng "bay" từ thẻ phòng ở trang chủ sang ảnh lớn đầu trang Phòng (và ngược lại khi quay lại).
+  // Dùng View Transitions giữa 2 trang (Chrome 126+, Safari 18.2+); trình duyệt khác hoặc khách bật "giảm chuyển động" thì chỉ mờ chuyển như cũ.
+  (function () {
+    if (!('onpagereveal' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var TEN = 'anh-phong';
+    function vao(el) { if (!el) return null; var r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight ? el : null; }
+    function the(R) { var a = [].filter.call(document.querySelectorAll('a.pf[data-i="0"]'), function (x) { return x.getAttribute('data-r') === R; })[0]; return vao(a && a.querySelector('.ph img.on')); }
+    function hero() { return vao(document.querySelector('body.trang-phong .gal .g1 img')); }
+    function phongCua(u) { return /\/phong\/|phong\.html/.test(u.pathname) ? new URLSearchParams(u.search).get('r') : null; }
+    function bo() { [].forEach.call(document.querySelectorAll('[data-vt]'), function (x) { x.style.viewTransitionName = ''; x.removeAttribute('data-vt'); }); }
+    function dat(el) { el.style.viewTransitionName = TEN; el.setAttribute('data-vt', ''); }
+    addEventListener('pageswap', function (e) {
+      bo(); try { sessionStorage.removeItem('mf_vt'); } catch (x) {}
+      if (!e.viewTransition || !e.activation || !e.activation.entry) return;
+      var u = new URL(e.activation.entry.url), R = phongCua(u), el = null;
+      if (R && document.body.classList.contains('trang-chu')) el = the(R);
+      else if (!R && document.body.classList.contains('trang-phong') && /^\/(index\.html)?$/.test(u.pathname)) { R = q('r'); el = hero(); }
+      if (!el) return;
+      dat(el); try { sessionStorage.setItem('mf_vt', R); } catch (x) {}
+    });
+    addEventListener('pageshow', function (e) { if (e.persisted) bo(); });
+    addEventListener('pagereveal', function (e) {
+      var R = null; try { R = sessionStorage.getItem('mf_vt'); sessionStorage.removeItem('mf_vt'); } catch (x) {}
+      if (!e.viewTransition || !R) return;
+      var el = document.body.classList.contains('trang-phong') ? (q('r') === R ? hero() : null) : document.body.classList.contains('trang-chu') ? the(R) : null;
+      if (!el) return;
+      dat(el); e.viewTransition.finished.finally(bo);
+    });
+  })();
 })();
