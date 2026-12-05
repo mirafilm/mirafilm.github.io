@@ -24,7 +24,7 @@
     return dong(e(x.gio), 1, e(x.ten) + ' · đặt lịch ' + x.phut + '′', e(TT[x.tt] || x.tt) + ' · cọc ' + tien(x.tien) + (x.tq ? ' · thu thêm ' + tien(x.tq) : '') + (x.xh ? ' · đã xếp số cuối hàng' : ''), chinh, phu);
   }
   function ve() {
-    var d = D, ql = !!A.NV.ql, h = '';
+    var d = D, ql = !!A.NV.ql && (!A.NV.qlCN || !A.NV.qlCN.length || A.NV.qlCN.indexOf(CN) >= 0), h = '';   // quản lý chỉ ở chi nhánh mình phụ trách (05/12)
     h += '<div class="hang2" style="margin:2px 0 10px"><span class="cai">' + e(d.ten) + ' · cập nhật ' + String(d.gio).slice(0, 5) + '</span>' +
       ((ql || A.NV.cn.length > 1) ? '<select id="khCN" style="width:auto;padding:6px 10px">' + (ql ? ['CN1', 'CN2', 'CN3'] : A.NV.cn).map(function (c) { return '<option' + (c === CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' : '') + '</div>';
     h += '<div class="bao" id="khBao"></div>';
@@ -120,7 +120,7 @@
   }
   function tai() {
     clearTimeout(T); if (!A || !A.NV) return;
-    if (!CN) CN = (A.NV.dangCa && A.NV.dangCa.cn) || A.NV.cn[0] || (A.NV.ql ? 'CN1' : '');
+    if (!CN) CN = (A.NV.dangCa && A.NV.dangCa.cn) || A.NV.cn[0] || (A.NV.ql ? ((A.NV.qlCN || [])[0] || 'CN1') : '');
     if (!CN) { $('segKhach').innerHTML = '<p class="cai">Tài khoản chưa được xếp chi nhánh.</p>'; return; }
     if (!D) $('segKhach').innerHTML = '<p class="cai">Đang tải lượt khách…</p>';
     goi('bsNhanVien').then(function (d) { D = d; if (!$('khModal').classList.contains('an')) return; ve(); }, function (er) { if (!D) $('segKhach').innerHTML = '<p class="bao">' + e(er.message) + '</p>'; else bao(er.message); })

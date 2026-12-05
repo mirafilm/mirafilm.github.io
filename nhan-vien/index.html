@@ -224,8 +224,8 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
   <button data-t="tabUuDai" id="nUuDai"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
-<script src="chot-ca.js?v=6d36f2db"></script>
-<script src="khach.js?v=ab5c07f9"></script>
+<script src="chot-ca.js?v=26c2f02c"></script>
+<script src="khach.js?v=09e0b5d9"></script>
 <script src="dang-ky.js?v=850b2386"></script>
 <script src="duyet.js?v=f63532a4"></script>
 <script src="so-tay.js?v=664bf7c7"></script>
@@ -312,25 +312,26 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       };
     } else {
       var mo = (NV.caMo || []), ds = mo.map(function (x) { return { cn: x.cn, nhan: x.ca + ' · ' + x.cn, phu: x.gio }; });
-      if (NV.ql) NV.cn.concat(['CN1', 'CN2', 'CN3']).forEach(function (cn) { if (!ds.some(function (y) { return y.cn === cn; })) ds.push({ cn: cn, nhan: cn, phu: 'ngoài lịch' }); });
+      if (NV.ql) (NV.qlCN && NV.qlCN.length ? NV.qlCN : ['CN1', 'CN2', 'CN3']).forEach(function (cn) {   // quản lý: vào ngoài lịch chỉ ở chi nhánh mình phụ trách (05/12)
+        if (!ds.some(function (y) { return y.cn === cn; })) ds.push({ cn: cn, nhan: cn, phu: 'ngoài lịch' }); });
       if (!ds.length) { $('theCa').innerHTML = '<h2>Vào ca</h2><p class="cai">Chưa tới ca của bạn theo lịch xếp ca (vào được từ 30 phút trước giờ ca). Làm thay / xoay gấp: gửi yêu cầu ở tab Lịch để quản lý duyệt.</p><button class="phu" id="nXinDoi2">Xin đổi ca / xoay gấp</button>'; $('nXinDoi2').onclick = function () { if (window.MoXinDoi) window.MoXinDoi(); }; return; }
       h = '<h2>Vào ca</h2><div class="luoi">' + ds.map(function (x, i) { return '<button class="cn" data-i="' + i + '">' + e(x.nhan) + '<br><span style="font-size:13px;font-weight:400;color:var(--phu)">' + e(x.phu) + '</span></button>'; }).join('') + '</div>' +
         '<p class="cai" style="margin:10px 0 0">App lấy vị trí điện thoại để xác nhận bạn đang ở tiệm (trong 150 m).</p>';
       $('theCa').innerHTML = h;
       [].forEach.call(document.querySelectorAll('#theCa .cn'), function (b) {
-        b.onclick = function () {
-          var x = ds[+b.getAttribute('data-i')]; [].forEach.call(document.querySelectorAll('#theCa .cn'), function (y) { y.disabled = true; }); bao('Đang lấy vị trí…');
+        b.onclick = function () { var x0 = ds[+b.getAttribute('data-i')]; window.hai(b, (x0.phu === 'ngoài lịch' ? 'Ngoài lịch – ' : '') + 'Bấm lần nữa để Vào ca ' + x0.cn, function () {   // bấm 2 lần, tránh bấm nhầm (05/12)
+          var x = x0; [].forEach.call(document.querySelectorAll('#theCa .cn'), function (y) { y.disabled = true; }); bao('Đang lấy vị trí…');
           layViTri().then(function (v) { return nv('vaoCa', { cn: x.cn, vt: v.vt || null, vtLoi: v.loi || '' }); })
             .then(function (d) { NV.dangCa = d; veCa(); bao('Đã vào ca ' + (d.ca ? d.ca + ' ' : '') + x.cn + ' lúc ' + hhmm(d.vao) + (d.vt === 'khong' ? ' – chưa xác minh được vị trí (đã báo quản lý). Lần sau bật định vị cho trình duyệt.' : '') + '.', d.vt !== 'khong'); lichSu(); },
               function (er) { bao(er.message); veCa(); });
-        };
+        }); };
       });
     }
   }
   function veViTri() {
     nv('toaDo').then(function (t) {
       $('vtTT').innerHTML = ['CN1', 'CN2', 'CN3'].map(function (c) { return c + ': ' + (t[c] ? 'đã ghim (' + e(t[c].boi) + ', ' + e(String(t[c].luc).slice(0, 10)) + ')' : '<b style="color:var(--cam)">chưa ghim</b>'); }).join(' · ') + '. Đứng trong tiệm, bấm đúng chi nhánh để ghim.';
-      $('vtNut').innerHTML = ['CN1', 'CN2', 'CN3'].map(function (c) { return '<button class="cn" data-vt="' + c + '" style="padding:14px 6px;font-size:16px">Ghim ' + c + '</button>'; }).join('');
+      $('vtNut').innerHTML = (NV.qlCN && NV.qlCN.length ? NV.qlCN : ['CN1', 'CN2', 'CN3']).map(function (c) { return '<button class="cn" data-vt="' + c + '" style="padding:14px 6px;font-size:16px">Ghim ' + c + '</button>'; }).join('');
       [].forEach.call(document.querySelectorAll('[data-vt]'), function (b) { b.onclick = function () { var cn = b.getAttribute('data-vt'); window.hai(b, 'Đang ở ' + cn + '? Bấm lần nữa', function () { $('vtBao').textContent = 'Đang lấy vị trí…';
         layViTri().then(function (v) { if (!v.vt) throw new Error('Không lấy được vị trí: ' + v.loi); return nv('ghimViTri', { cn: cn, lat: v.vt.lat, lng: v.vt.lng, acc: v.vt.acc }); })
           .then(function () { $('vtBao').textContent = 'Đã ghim vị trí ' + cn + '.'; $('vtBao').classList.add('ok'); veViTri(); }, function (er) { $('vtBao').textContent = er.message; $('vtBao').classList.remove('ok'); }); }); }; });

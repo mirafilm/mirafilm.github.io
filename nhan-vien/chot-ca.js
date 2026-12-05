@@ -141,7 +141,7 @@
   }
   function mo() {
     var tab = $('tabChot'); if (!A || !A.NV) return;
-    var cn = CHON.cn || (A.NV.ql ? (A.NV.dangCa && A.NV.dangCa.cn) || 'CN1' : '');
+    var cn = CHON.cn || (A.NV.ql ? (A.NV.dangCa && A.NV.dangCa.cn) || (A.NV.qlCN || [])[0] || 'CN1' : '');
     var kc = 'mfcc_mo|' + cn + '|' + CHON.ngay + '|' + CHON.ca;
     var dung = function (d) {
       if (d.khongCo) {   // chưa tới ca nào của mình theo lịch
