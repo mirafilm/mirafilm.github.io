@@ -436,7 +436,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
       h.addEventListener('change', function (ev) { if (ev.target.id !== 'chonXem') return; try { localStorage.setItem('mfnv_xem', ev.target.value); } catch (e) { } location.reload(); });
     } else if (mo) {
       h.classList.remove('an');
-      h.innerHTML = '<b>🔒 App đang ở chế độ xem</b><br><span class="cai">Từ T2 ' + ngay + ' mới dùng Vào ca, Chốt ca, Đăng ký ca trên app. Hiện tại các em vẫn làm như cũ. Lịch, Ca của tôi, Ưu đãi xem thoải mái.</span>';
+      h.innerHTML = '<b>🔒 App đang ở chế độ xem</b><br><span class="cai">Từ T2 ' + ngay + ' mới dùng Vào ca, Chốt ca, Đăng ký ca, Lượt khách trên app. Hiện tại các em vẫn làm như cũ. Lịch, Ca của tôi, Ưu đãi xem thoải mái.</span>';
     } else h.classList.add('an');
   }
   function vao() {
