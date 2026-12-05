@@ -131,14 +131,14 @@
     }).join('') + '</div>';
     if (ph.length) h += '<h2 class="lbl" style="margin-top:8px">' + t.samples('<i>' + E(goc(P.ten)) + '</i>') + '</h2><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>';
     if (sb) h += '<h2 class="lbl" style="margin-top:8px">' + t.pkg + '</h2><div class="seg" style="--n:' + P.goi.length + '">' + P.goi.map(function (g, k) { var cb = String(g[2] || '').match(/(\d+) combo/); return '<button type="button" class="choice pk' + (k === S.goi ? ' on' : '') + '" data-goi="' + k + '"><b>' + g[0] + t.min + '</b><span class="pr">' + money(g[1]) + '</span>' + (cb ? '<span class="cb">' + (en() ? cb[1] + ' print set' + (+cb[1] > 1 ? 's' : '') : cb[1] + ' combo ảnh') + '</span>' : '') + '</button>'; }).join('') + '</div>';
-    h += '</div><div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s3 + '</h2><div class="small muted" style="margin-top:-4px">' + t.note3(info.dong / 60) + '</div>' +
+    h += '</div><div id="b3" style="padding:16px 16px 8px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s3 + '</h2><div class="small muted" style="margin-top:-4px">' + t.note3(info.dong / 60) + '</div>' +
       '<div class="days">' + info.ngay.map(function (n) { var m = nhanNgay(n.nhan); return '<button type="button" class="day' + (n.d === S.ngay ? ' on' : '') + '" data-ngay="' + n.d + '"><small>' + E(m[0]) + '</small><b>' + E(m[1]) + '</b></button>'; }).join('') + '</div>';
     if (S.slots === null) h += '<div class="small muted">' + t.loadT + '</div>';
     else if (!S.slots.length) h += '<div class="small muted" style="padding:12px;border-radius:10px;background:var(--sunk)">' + t.none + '</div>';
     else {
       h += luoiGio(S.slots, S.gio, 'gio', 'hr');
     }
-    h += '</div><div style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s4 + '</h2>' +
+    h += '</div><div id="b4" style="padding:16px 16px 24px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s4 + '</h2>' +
       '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" maxlength="40" value="' + E(S.ten) + '"></label>' +
       '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"></label>' +
       '<div class="small muted">' + t.hold(info.giu) + '</div>' +
@@ -147,7 +147,7 @@
     h += '<div class="box" style="margin-bottom:24px"><b>' + t.booked + '</b><span class="xs muted">' + t.lookP + '</span><div style="display:flex;gap:8px"><input id="tim" type="tel" inputmode="numeric" maxlength="11" value="' + E(S.tim) + '" style="flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(212,169,94,.35);background:rgba(30,3,3,.55);padding:0 12px;font:inherit;color:var(--cream)"><button type="button" class="pill line" id="look" style="height:44px;padding:0 16px">' + t.look + '</button></div>' +
       (S.timErr ? '<span class="err">' + E(S.timErr) + '</span>' : '') + (S.timKq && S.timKq.length ? S.timKq.map(function (v) { return '<div class="li2"><span><b>' + E(v.gio + ' · ' + dich(v.ngayNhan)) + '</b><br><span class="muted">' + E(goc(v.phong)) + '</span></span><span class="tag ' + v.tt + '">' + E(ttN(v)) + '</span></div>'; }).join('') + '<span class="xs muted">' + t.lookHelp + '</span>' : '') + '</div>';
     if (P) { var b = brByCn(S.cn); h += '<div class="sticky-foot"><div class="stub vt"><div class="tx"><div class="l1"><i>' + E(goc(P.ten)) + '</i>' + (sb ? '<s>|</s>' + P.goi[S.goi][0] + '′' : '') + '<s>|</s>' + (b ? b.d : '') + '</div><div class="l2">' + E(dich((info.ngay.filter(function (n) { return n.d === S.ngay; })[0] || {}).nhan || '')) + (S.gio ? ' | ' + S.gio : '') + '</div></div><span class="bc" aria-hidden="true"></span></div>' +
-      '<button type="button" class="pill gold" id="go"' + (S.gio && !S.busy ? '' : ' disabled') + '>' + (S.busy ? t.holding : t.pay(money(coc(P)))) + '</button></div>'; }
+      '<button type="button" class="pill ' + (S.gio ? 'gold' : 'line') + '" id="go"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? t.holding : S.gio ? t.pay(money(coc(P))) : t.pickT + ' ↓') + '</button></div>'; }
     if (S.lb >= 0 && ph[S.lb]) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(goc(P.ten)) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + t.close + '" style="font-size:24px">×</button></div><img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1">‹</button><button type="button" class="lbtn" data-lbs="1">›</button></div></div>';
     var gx = document.getElementById('gal'), keep = gx ? gx.scrollLeft : 0;
     draw(h); var g2 = document.getElementById('gal'); if (g2 && S._keep) g2.scrollLeft = keep; S._keep = false;
@@ -187,18 +187,22 @@
     draw(h + '</div></div>');
   }
 
+  // 05/12: Clarity thấy khách bấm vào vé ở chân trang (mã vạch) khi chưa chọn giờ mà không có gì xảy ra → dẫn tới bước còn thiếu
+  function denBuoc(id) { var x = document.getElementById(id); if (!x) return; x.scrollIntoView({ behavior: 'smooth', block: 'start' }); x.classList.remove('nhac'); void x.offsetWidth; x.classList.add('nhac'); }
+  function huongDan() { if (!S.gio) { window.mfSK && mfSK('dl_nhac_chon_gio'); denBuoc('b3'); return true; } return false; }
   document.addEventListener('click', function (e) {
+    if (e.target.closest('.sticky-foot .stub')) { if (!huongDan()) denBuoc('b4'); return; }
     var b = e.target.closest('button'); if (!b || b.disabled) return; var d = b.dataset, t = T[MF.L];
     if (d.cn) { grab(); S.err = ''; chonCN(d.cn); }
     else if (d.p) { grab(); S.err = ''; S.lb = -1; chonPhong(+d.p); }
     else if (d.goi) { grab(); S.goi = +d.goi; taiGio(); }
     else if (d.ngay) { grab(); S.ngay = d.ngay; taiGio(); }
     else if (d.hr) { grab(); S.hr = d.hr; render(); }
-    else if (d.gio) { grab(); S.gio = d.gio; S.err = ''; render(); }
+    else if (d.gio) { grab(); S.gio = d.gio; S.err = ''; render(); var f = document.getElementById('b4'); if (f && f.getBoundingClientRect().top > innerHeight * .75) setTimeout(function () { denBuoc('b4'); }, 120); }
     else if (d.lb) { grab(); S.lb = +d.lb; S._keep = true; render(); }
     else if (d.lbx !== undefined) { S.lb = -1; S._keep = true; render(); }
     else if (d.lbs) { var n = (MF.PH[goc((room() || {}).ten)] || []).length; S.lb = (S.lb + +d.lbs + n) % n; S._keep = true; render(); }
-    else if (b.id === 'go') dat();
+    else if (b.id === 'go') { if (!huongDan()) dat(); }
     else if (b.id === 'look') tim();
     else if (b.id === 'retry') xem();
     else if (b.id === 'cp') { try { navigator.clipboard.writeText(document.getElementById('nd').textContent).then(function () { b.textContent = t.copied; }); } catch (x) {} }

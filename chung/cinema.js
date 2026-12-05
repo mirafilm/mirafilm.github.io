@@ -35,7 +35,7 @@
     var hours = MF.CFG.gio_mo_cua, open = Math.min.apply(null, hours.map(function (g) { return g.mo; })), close = Math.max.apply(null, hours.map(function (g) { return g.dong; }));
     var hero = MF.PH['The Spotlight'][0];
     var h = MF.bar();
-    h += '<section class="hero"><div class="shot"><img src="' + MF.img(hero, 'm') + '" srcset="' + MF.srcset(hero) + '" sizes="(max-width: 480px) 100vw, 480px" alt="" fetchpriority="high"><div class="grain" aria-hidden="true"></div></div><div class="top2">' +
+    h += '<section class="hero"><div class="shot"><img src="' + MF.img(hero, 'm') + '" srcset="' + MF.srcset(hero) + '" sizes="(min-width: 1024px) 50vw, (max-width: 480px) 100vw, 480px" alt="" fetchpriority="high"><div class="grain" aria-hidden="true"></div></div><div class="top2">' +
       '<div class="hbar">' + MF.LOGO + MF.langToggle().replace('class="lang', 'class="lang cl') + '</div>' +
       '<div class="credits"><div class="cr">' + t.by + '<b>Mirafilm</b></div><div class="cr r">' + t.at + '<b>' + MF.BR.map(function (b) { return b.d; }).join(' · ') + '</b></div></div></div>' +
       '<div class="hbody"><h1 class="h1c" aria-label="' + E(MF.tr(MF.CFG.thuong_hieu.tieu_de)) + '"><span class="a" aria-hidden="true">PHOTOBOOTH,</span><span class="cin" aria-hidden="true"><span class="b foil">Cinema.</span><span class="m">but make it</span></span></h1>' +
@@ -167,4 +167,6 @@
     var pa = e.target.closest('.pa'); if (pa) { e.preventDefault(); e.stopPropagation(); var p = pa.closest('.pf'); p.setAttribute('data-dung', Date.now() + 10000); go(p, +pa.getAttribute('data-d')); return; } var b = e.target.closest('[data-br]'); if (b) { branch = b.getAttribute('data-br'); render(); } });
   MF.ready(intro);
   MF.page(render);
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href*="dat-lich"],a[href*="/phong/"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || a.target === '_blank') return; a.classList.add('dang-mo'); setTimeout(function () { a.classList.remove('dang-mo'); }, 4000); });
+  window.addEventListener('pageshow', function () { [].forEach.call(document.querySelectorAll('a.dang-mo'), function (a) { a.classList.remove('dang-mo'); }); });
 })();

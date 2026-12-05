@@ -27,8 +27,26 @@ def tao_khung_sb():
         open(p, 'w', encoding='utf-8').write(moi)
         print('  tạo lại chung/khung-sb.js')
 
+HERO_PHONG = 'The Spotlight'  # ảnh hero trang chủ = ảnh đầu của phòng này (chung/cinema.js: MF.PH['The Spotlight'][0])
+HERO_SIZES = '(min-width: 1024px) 50vw, (max-width: 480px) 100vw, 480px'
+
+def tao_preload_hero():
+    """Gắn <link rel=preload> ảnh hero vào index.html để trình duyệt tải ngay, không chờ JS + cấu hình (giảm LCP)."""
+    import json
+    try:
+        hid = json.load(open(os.path.join(GOC, 'cau-hinh', 'anh-mau.json'), encoding='utf-8'))['phong'][HERO_PHONG][0]
+    except Exception:
+        return
+    the = ('<!--hero--><link rel="preload" as="image" href="/anh/%s_m.webp" imagesrcset="/anh/%s_m.webp 960w, /anh/%s.webp 1600w" '
+           'imagesizes="%s" fetchpriority="high"><!--/hero-->') % (hid, hid, hid, HERO_SIZES)
+    p = os.path.join(GOC, 'index.html'); s = open(p, encoding='utf-8').read()
+    moi = re.sub(r'<!--hero-->.*?<!--/hero-->', the, s) if '<!--hero-->' in s else s.replace('</head>', the + '\n</head>', 1)
+    if moi != s:
+        open(p, 'w', encoding='utf-8').write(moi); print('  preload ảnh hero', hid)
+
 def chay():
     tao_khung_sb()
+    tao_preload_hero()
     doi = 0
     for thu_muc, dirs, files in os.walk(GOC):
         dirs[:] = [d for d in dirs if d not in BO_QUA]

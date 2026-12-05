@@ -176,3 +176,6 @@ body.cine{background:var(--night);color:var(--cream)}
 html{scroll-behavior:smooth}
 section[id]{scroll-margin-top:12px}
 .pl em.kt{font-style:italic;opacity:.75}
+
+/* 05/12: Clarity ghi nhận bấm "Đặt lịch" mà không thấy phản hồi (trình duyệt trong Instagram/Facebook mở trang chậm) → đổi trạng thái ngay khi bấm */
+a.dang-mo{opacity:.6;pointer-events:none}
