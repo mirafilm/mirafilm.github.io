@@ -71,6 +71,13 @@ def gia_lap(fn, a):
         if PHIEN_GIA.get('tok') != 'tok-nv':
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         lenh = a[1]
+        PHIEN_GIA.setdefault('xemNhu', []).append(a[2].get('xemNhu', ''))
+        if lenh == 'dsXem':
+            return [{'email': 'na@gmail.com', 'ten': 'Ngọc Anh', 'cn': 'CN1', 'ql': True}, {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': 'CN1,CN3', 'ql': False}]
+        if lenh == 'vao' and PHIEN_GIA.get('admin'):
+            return {'email': a[2].get('xemNhu') or 'admin@mirafilm.vn', 'ten': 'Vân Uyên' if a[2].get('xemNhu') else 'Hào', 'cn': ['CN1', 'CN3'], 'ql': not a[2].get('xemNhu'), 'dangCa': None, 'phaiDoi': False, 'admin': True, 'chiXem': True, 'caMo': []}
+        if lenh == 'vao' and PHIEN_GIA.get('moTu'):
+            return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1'], 'ql': False, 'dangCa': None, 'phaiDoi': False, 'moTu': 1796576400000, 'caMo': []}
         if lenh == 'vao':
             return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'ql': PHIEN_GIA.get('ql', False), 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True),
                     'caMo': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}, {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}]}
@@ -507,6 +514,22 @@ async def main():
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 0, 'bấm lại dấu ? thì ẩn')
         kt(not pg._loi, 'ưu đãi không lỗi JS %s' % pg._loi)
         kt(not pg._loi, 'chốt ca không lỗi JS %s' % pg._loi); await chup(pg, 'chot-ca'); await pg.close()
+        # 05/12: nhân viên trước ngày mở app → banner chỉ xem; admin → chọn "xem như"
+        PHIEN_GIA['moTu'] = True
+        pg = await trang(b, '/nhan-vien/', kich=(390, 844)); await pg.wait_for_timeout(900)
+        kt('chế độ xem' in (await pg.inner_text('#theXem')) and 'T2 07/12' in await pg.inner_text('#theXem'), 'nhân viên: banner app chỉ xem tới T2 07/12')
+        await pg.close(); PHIEN_GIA['moTu'] = False; PHIEN_GIA['admin'] = True
+        pg = await trang(b, '/nhan-vien/', kich=(390, 844)); await pg.wait_for_timeout(900)
+        kt(await pg.locator('#chonXem option').count() == 3, 'admin: danh sách xem như (QL + nhân viên)')
+        PHIEN_GIA['xemNhu'] = []
+        async with pg.expect_navigation(timeout=3000):   # chọn → lưu lựa chọn rồi tải lại app (khung kiểm thử xoá localStorage mỗi lần nạp nên nạp lại bên dưới)
+            await pg.select_option('#chonXem', 'nv@mirafilm.vn')
+        kt(True, 'admin: chọn người → tải lại app')
+        await pg.add_init_script("try{localStorage.setItem('mfnv_xem','nv@mirafilm.vn')}catch(e){}"); PHIEN_GIA['xemNhu'] = []
+        await pg.goto(pg.url); await pg.wait_for_timeout(1200)
+        kt('nv@mirafilm.vn' in PHIEN_GIA['xemNhu'] and (await pg.inner_text('#tenNV')) == 'Vân Uyên', 'admin xem như: mọi lệnh gửi xemNhu, app hiện như bạn đó')
+        await chup(pg, 'nv-xem-nhu'); kt(not pg._loi, 'xem như không lỗi JS %s' % pg._loi)
+        await pg.evaluate("localStorage.removeItem('mfnv_xem')"); await pg.close(); PHIEN_GIA['admin'] = False
         # Quản lý: Duyệt + Xếp ca
         PHIEN_GIA['ql'] = True; PHIEN_GIA['tok'] = ''; PHIEN_GIA['dk'] = []
         pg = await trang(b, '/nhan-vien/', kich=(390, 844))
