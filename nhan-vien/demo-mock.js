@@ -13,7 +13,7 @@
   function loi(t) { throw new Error(t); }
   var VAI = 'nv'; try { VAI = localStorage.getItem('mfdemo_vai') || 'nv'; } catch (e) { }
   var S = {
-    dangNhap: true, ten: VAI === 'ql' ? 'Ngọc Anh' : 'Vân Uyên', ql: VAI === 'ql', dangCa: null,
+    dangNhap: true, ten: VAI === 'ql' ? 'Ngọc Anh' : VAI === 'ql2' ? 'Hoa Trúc' : 'Vân Uyên', ql: VAI === 'ql' || VAI === 'ql2', qlCN: VAI === 'ql' ? ['CN1', 'CN3'] : VAI === 'ql2' ? ['CN2'] : [], dangCa: null,
     caCu: [{ cn: 'CN1', ngay: cong(hom(), -1), vao: cong(hom(), -1) + ' 13:28:00', ra: cong(hom(), -1) + ' 17:34:00', ghi: '' }, { cn: 'CN3', ngay: cong(hom(), -2), vao: cong(hom(), -2) + ' 09:25:00', ra: cong(hom(), -2) + ' 13:31:00', ghi: '' }],
     ghi: [{ id: 1, luc: hom() + ' 13:30:00', ten: 'Hoa Trúc', cn: 'CN1', loai: 'ca', nd: 'Khách Linh (0912…) hẹn 19h quay lại lấy ảnh in thêm – ảnh để ở ngăn kéo quầy.', xong: '', xong_boi: '' },
       { id: 2, luc: hom() + ' 11:05:00', ten: 'Bảo Hân', cn: 'CN1', loai: 'ql', nd: 'Còn 1 xấp bọc ảnh 6x9, kẹp tóc nơ đỏ hết.', xong: '', xong_boi: '' }],
@@ -127,7 +127,9 @@
       }
       cns[cn] = { ngay: ngay, nv: DS_NV[cn] };
     });
-    var trung = [];
+    var trung = [];   // 06/12: trùng giờ ở 2 chi nhánh (như máy chủ: tl = 'do' khi đã xếp cả 2, 'vang' khi còn đăng ký)
+    cns.CN1.ngay.forEach(function (n0, i) { [0, 1, 2].forEach(function (c) { var gap = {}; ['CN1', 'CN2', 'CN3'].forEach(function (cn) { cns[cn].ngay[i].ca[c].ds.forEach(function (x) { if (x.tt !== 'ĐỔI/NGHỈ') (gap[x.ten] = gap[x.ten] || []).push([cn, x]); }); });
+      Object.keys(gap).forEach(function (t) { var g = gap[t]; if (g.length < 2) return; var muc = g.every(function (y) { return y[1].tt !== 'ĐK'; }) ? 'do' : 'vang'; g.forEach(function (y) { y[1].tl = muc; }); trung.push({ ten: t, ngay: n0.nhan, ca: 'Ca ' + (c + 1), o: g.map(function (y) { return y[0] + ' (' + y[1].tt + ')'; }).join(' + '), muc: muc }); }); }); });
     return { tuan: tuan, tt: tuan > hom() ? 'ĐANG MỞ – hạn 22:00 thứ Tư' : 'Tuần này', mo: true, conHan: true, cns: cns, trung: trung };
   }
   function dkTim(r) { for (var k in S.dk) if (/\|\d+$/.test(k) && +k.split('|')[1] === r) return k.split('|')[0]; return ''; }
@@ -137,7 +139,7 @@
   function btNV(lenh, a) {
     a = a || {};
     var ht = caHT(), GIO = { 'Ca 1': ['09:30', '13:30'], 'Ca 2': ['13:30', '17:30'], 'Ca 3': ['17:30', '22:30'] };
-    if (lenh === 'vao') return { email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, dangCa: S.dangCa, phaiDoi: false,
+    if (lenh === 'vao') return { email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, qlCN: S.qlCN, dangCa: S.dangCa, phaiDoi: false,
       caMo: [{ cn: 'CN1', ngay: ht.ngay, ca: ht.ca, gio: GIO[ht.ca].join(' – ') }] };
     if (lenh === 'vaoCa') { S.dangCa = { id: 1, cn: a.cn, vao: luc(), ca: ht.ca, kt: ht.ngay + ' ' + GIO[ht.ca][1] + ':00', vt: a.vt ? 'ok' : 'khong' }; return S.dangCa; }
     if (lenh === 'raCa') { var c = S.dangCa; if (!c) loi('Bạn chưa vào ca');
@@ -183,7 +185,7 @@
       if (a.fn === 'dkBam') { var key = ar2[0] + '|' + ar2[1], ds = S.dk[key] || [], co = ds.filter(function (x) { return x.ten === S.ten; })[0];
         if (co && co.tt !== 'ĐK') loi('Ca này quản lý đã xếp (' + co.tt + ') – muốn đổi hãy nhắn quản lý');
         S.dk[key] = co ? ds.filter(function (x) { return x !== co; }) : ds.concat([{ ten: S.ten, tt: 'ĐK' }]); return dkTuan(TUAN_XEM, false); }
-      if (a.fn === 'dkQL') { if (!S.ql) loi('Chỉ quản lý được xếp ca'); var k3 = ar2[0] + '|' + ar2[1], d3 = (S.dk[k3] || []).filter(function (x) { return x.ten !== ar2[2]; }); if (ar2[3]) d3.push({ ten: ar2[2], tt: ar2[3] }); S.dk[k3] = d3; return dkTuan(TUAN_XEM, true); }
+      if (a.fn === 'dkQL') { if (!S.ql || S.qlCN.indexOf(ar2[0]) < 0) loi('Chỉ quản lý được xếp ca'); var k3 = ar2[0] + '|' + ar2[1], d3 = (S.dk[k3] || []).filter(function (x) { return x.ten !== ar2[2]; }); if (ar2[3]) d3.push({ ten: ar2[2], tt: ar2[3] }); S.dk[k3] = d3; return dkTuan(TUAN_XEM, true); }
     }
     if (lenh === 'duyet') {
       if (!S.ql) loi('Chỉ quản lý');
