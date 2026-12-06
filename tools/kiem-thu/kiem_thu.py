@@ -167,8 +167,12 @@ def gia_lap(fn, a):
             if len(''.join(c for c in a[2].get('sdt', '') if c.isdigit())) != 10: raise ValueError('SĐT phải đủ 10 số, bắt đầu bằng 0')
             r = {'id': 9, 'ten': a[2]['ten'], 'sdt': ''.join(c for c in a[2]['sdt'] if c.isdigit()), 'dv': a[2]['dv'], 'pt': a[2]['pt'], 'tien': a[2]['tien'], 'ghi': a[2]['ghi'], 'dung': False, 'ngay': '', 'cn': '', 'boi': 'Vân Uyên', 'moi': True}
             PHIEN_GIA['km'].append(r); return r
-        if lenh == 'soTay':
-            return {'cn': a[2]['cn'], 'luc': '2026-12-04 06:00:00', 'dong': [[{'t': '1. MỞ CA', 'b': 1, 'n': '#1f3a5f', 'l': ''}], [{'t': 'Bật đèn đúng màu', 'b': 0, 'n': '', 'l': ''}, {'t': 'Kiểm két', 'b': 0, 'n': '', 'l': ''}], [{'t': 'Đặt lịch', 'b': 0, 'n': '', 'l': 'https://mirafilm.vn/dat-lich/'}]]}
+        if lenh == 'soTay':   # 06/12 bản sơ đồ; a.cu → bản cũ (dòng tab Sheets)
+            if a[2].get('cu'):
+                return {'cn': a[2]['cn'], 'luc': '2026-12-04 06:00:00', 'dong': [[{'t': '1. MỞ CA', 'b': 1, 'n': '#1f3a5f', 'l': ''}], [{'t': 'Bật đèn', 'b': 0, 'n': '', 'l': ''}]]}
+            return {'ban': 2, 'cn': a[2]['cn'], 'nhom': [{'id': 'ca', 'ten': 'Theo ca làm'}, {'id': 'khach', 'ten': 'Với khách'}],
+                    'muc': [{'id': 'chot-ca', 'nhom': 'ca', 'ten': 'Chốt ca', 'tom': 'Đếm két', 'tu': 'két tiền', 'khoi': [{'k': 'buoc', 'ds': [{'o': 'Đầu ca', 't': 'Đếm két', 'd': 'Gõ Nhận két'}, {'t': 'Bàn giao két', 'nhan': 1}]}, {'k': 're', 'hoi': 'App báo LỆCH?', 'nhanh': [{'neu': 'Lần 1', 'thi': 'Đếm lại'}]}, {'k': 'ghep', 'dau': ['Khoản', 'Ô'], 'ds': [['Tiền máy', 'Tiền mặt máy booth']]}, {'k': 'canh', 't': 'Không lấy tiền phong bì'}]},
+                            {'id': 'khieu-nai', 'nhom': 'khach', 'ten': 'Xử lý khiếu nại', 'tom': 'Nghe, kiểm chứng', 'khoi': [{'k': 'chuoi', 'ds': [{'t': 'A'}, {'t': 'B', 'ai': 'QL'}]}, {'k': 'loi', 't': 'Xin chào'}, {'k': 'ghi', 't': 'Ghi chú'}]}]}
         if lenh == 'ccMo':
             if PHIEN_GIA.get('khongCa'):
                 return {'khongCo': True, 'sap': [{'cn': 'CN1', 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'gio': '17:30 – 22:30'}]}
@@ -519,7 +523,7 @@ async def main():
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and 'Đã gửi 17:31' in t and 'chưa gửi được' not in t and 'Chỉ quản lý được sửa' in t and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nSoTayQL'); await pg.wait_for_timeout(500)
-        t = await pg.inner_text('#tabSoTay'); kt('MỞ CA' in t and 'Kiểm két' in t and await pg.locator('#tabSoTay a[href="https://mirafilm.vn/dat-lich/"]').count() == 1, 'sổ tay: nội dung theo chi nhánh, có link')
+        t = await pg.inner_text('#tabSoTay'); kt('Chốt ca' in t and 'Xử lý khiếu nại' in t and await pg.locator('#stTim').count() == 1, 'sổ tay: ô tìm + chủ đề của chi nhánh')
         # Ưu đãi (04/12): mã giảm giá + KM chờ
         await pg.click('#thanh >> text=Ưu đãi'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabUuDai'); kt('50k' in t and 'còn 12' in t and 'còn 9' in t and await pg.is_disabled('#udLay'), 'ưu đãi: thấy mệnh giá + số còn, chưa chọn thì chưa lấy được')
@@ -582,6 +586,12 @@ async def main():
         await pg.click('#thanh >> text=Thêm'); await pg.wait_for_timeout(300)
         t = await pg.inner_text('#theDay'); kt('Thông báo trên điện thoại' in t and ('sự cố' in t or 'Đã chặn' in t), 'quản lý: mục thông báo đẩy (Chromium thử tự chặn → báo cách cho phép lại)')
         kt(await pg.locator('#nSoTay:visible').count() == 0 and await pg.locator('#theSoTayQL:visible').count() == 1, 'quản lý: Sổ tay nằm trong Thêm')
+        await pg.click('#nSoTayQL'); await pg.wait_for_selector('#tabSoTay .st-o button', timeout=5000); await pg.wait_for_timeout(200)
+        n = await pg.locator('#tabSoTay .st-o button').count(); t = await pg.inner_text('#tabSoTay'); kt(n == 2 and 'THEO CA LÀM' in t.upper(), 'sổ tay sơ đồ: ô chủ đề theo nhóm %s %r' % (n, t[:120]))
+        await pg.click('#tabSoTay [data-mo="chot-ca"]'); await pg.wait_for_timeout(200)
+        kt(await pg.locator('.sd-buoc li').count() == 2 and await pg.locator('.sd-buoc li.nhan').count() == 1 and await pg.locator('.sd-nh li').count() == 1 and await pg.locator('.sd-ghep b').count() == 1, 'sổ tay sơ đồ: chủ đề vẽ bước, rẽ nhánh, khoản → ô')
+        await pg.click('#tabSoTay [data-lui]'); await pg.fill('#stTim', 'kiem chung'); await pg.wait_for_timeout(200)
+        kt(await pg.locator('#tabSoTay .st-o button').count() == 1 and 'Xử lý khiếu nại' in await pg.inner_text('#stLuoi'), 'sổ tay sơ đồ: tìm không dấu ra đúng chủ đề')
         kt('CN1: chưa ghim' in await pg.inner_text('#vtTT') and await pg.locator('#vtNut [data-vt]').count() == 3, 'quản lý: mục ghim vị trí 3 chi nhánh')
         kt(not pg._loi, 'quản lý app không lỗi JS %s' % pg._loi); await chup(pg, 'quan-ly-duyet'); await pg.close(); PHIEN_GIA['ql'] = False
         PHIEN_GIA['tok'] = ''

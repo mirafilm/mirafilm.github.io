@@ -15,7 +15,7 @@
   function loi(e) { var m = String((e && e.message) || e || ''); if (!en()) return m; for (var i = 0; i < LOI.length; i++) if (LOI[i][0].test(m)) return LOI[i][1]; return m; }
   function ttN(v) { return (en() && { cho_ck: 'Awaiting transfer', da_xn: 'Confirmed', het_han: 'Hold expired', huy: 'Cancelled', xong: 'Completed', khong_den: 'No-show' }[v.tt]) || v.ttNhan; }
   var T = {
-    vi: { title: 'Đặt lịch', mine: 'Lịch đặt của bạn', s1: '1. Chi nhánh', s2: '2. Phòng', pkg: 'Gói self-booth', s3: '3. Giờ chụp', s4: '4. Thông tin của bạn', samples: function (r) { return 'Ảnh mẫu ' + r; }, soon: 'Sắp mở', from: 'từ ',
+    vi: { how: ['Chọn phòng, giờ', 'Chuyển khoản cọc', 'Đến trước 5–10′', 'Chụp, nhận ảnh qua QR'], howL: 'Đặt lịch trong 4 bước', title: 'Đặt lịch', mine: 'Lịch đặt của bạn', s1: '1. Chi nhánh', s2: '2. Phòng', pkg: 'Gói self-booth', s3: '3. Giờ chụp', s4: '4. Thông tin của bạn', samples: function (r) { return 'Ảnh mẫu ' + r; }, soon: 'Sắp mở', from: 'từ ',
       note3: function (h) { return 'Nhận đặt trong tuần này, trước giờ chụp ít nhất ' + h + ' tiếng.'; }, loadT: 'Đang tải giờ trống…', none: 'Ngày này đã kín lịch đặt trước. Bạn vẫn có thể đến tiệm và lấy số chờ.', name: 'Họ và tên', phone: 'Số điện thoại',
       nonref: 'Tiền cọc không được hoàn lại', nonrefP: function (n) { return 'Bạn được dời lịch tối đa ' + n + ' lần (trước giờ chụp ít nhất 2 tiếng). Phần còn lại và phụ thu (nếu có) trả tại quầy.'; }, agree: 'Tôi đã hiểu và đồng ý',
       hold: function (g) { return 'Chỗ được giữ ' + g + ' phút để bạn chuyển khoản; đặt ngoài giờ làm việc thì tiệm xác nhận sau khi mở cửa.'; }, pay: function (m) { return 'Giữ chỗ · cọc ' + m; }, holding: 'Đang giữ chỗ…', pickT: 'Chọn giờ chụp',
@@ -25,7 +25,7 @@
       ref: 'Nội dung chuyển khoản', copy: 'Chép', copied: 'Đã chép ✓', got: 'Đã nhận tiền cọc!', ok: 'Lịch đã được xác nhận', tell: function (c) { return 'Đến tiệm, báo nhân viên mã <b>' + c + '</b> hoặc số điện thoại. Vui lòng có mặt trước giờ hẹn 5–10 phút.'; },
       exp: 'Đã hết thời gian giữ chỗ', expP: 'Nếu bạn đã chuyển khoản, đừng lo – nhân viên sẽ đối soát và xác nhận lại.', room: 'Phòng', time: 'Thời gian', guest: 'Khách', pkgL: 'Gói', dep: 'Tiền cọc', price: 'Giá gói', counter: 'Tại quầy', rest: 'Phần còn lại + phụ thu (nếu có)', moved: 'Đã dời', times: ' lần', min: ' phút',
       move: function (n) { return 'Dời lịch (còn ' + n + ' lần)'; }, cancel: 'Huỷ giữ chỗ', again: 'Bấm lần nữa để huỷ', dir: 'Chỉ đường', newB: 'Đặt lịch mới', notMine: 'Không phải lịch của bạn? Về trang đặt lịch', newDay: 'Chọn ngày mới (tới 7 ngày sau ngày đã đặt)', newTime: 'Chọn giờ mới', moveTo: function (g) { return 'Xác nhận dời sang ' + g; }, close: 'Đóng' },
-    en: { title: 'Book a session', mine: 'Your booking', s1: '1. Branch', s2: '2. Room', pkg: 'Self-booth package', s3: '3. Time', s4: '4. Your details', samples: function (r) { return r + ' samples'; }, soon: 'Coming soon', from: 'from ',
+    en: { how: ['Pick room & time', 'Pay the deposit', 'Arrive 5–10′ early', 'Shoot & get photos'], howL: 'Booking in 4 steps', title: 'Book a session', mine: 'Your booking', s1: '1. Branch', s2: '2. Room', pkg: 'Self-booth package', s3: '3. Time', s4: '4. Your details', samples: function (r) { return r + ' samples'; }, soon: 'Coming soon', from: 'from ',
       note3: function (h) { return 'Bookings are open for this week, at least ' + h + ' hours before the session.'; }, loadT: 'Loading available times…', none: 'This day is fully booked online. You can still walk in and get a queue number.', name: 'Full name', phone: 'Phone number',
       nonref: 'The deposit is non-refundable', nonrefP: function (n) { return 'You can reschedule up to ' + n + ' times (at least 2 hours before your session). The rest and any extras are paid at the counter.'; }, agree: 'I understand and agree',
       hold: function (g) { return 'Your slot is held for ' + g + ' minutes while you transfer; bookings made outside opening hours are confirmed after we open.'; }, pay: function (m) { return 'Hold my slot · deposit ' + m; }, holding: 'Holding your slot…', pickT: 'Choose a time',
@@ -122,6 +122,8 @@
   function veForm(t) {
     var info = S.info, P = room(), sb = isSB(P), h = head(t.title);
     var cnd = (S.ds || MF.BR.map(function (b) { return { cn: b.cn, mo: true }; }));
+    // 06/12: dải 4 bước (theo Diagram Design: viền mảnh, 1 điểm nhấn = bước cọc), chiều cao cố định → không nhảy bố cục
+    h += '<ol class="cach" aria-label="' + t.howL + '">' + t.how.map(function (x, i) { return '<li' + (i === 1 ? ' class="nhan"' : '') + '><b>' + (i + 1) + '</b><span>' + x + '</span></li>'; }).join('') + '</ol>';
     h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s1 + '</h2><div class="seg">' + cnd.map(function (c) { var b = brByCn(c.cn); if (!b) return ''; return '<button type="button" class="choice' + (c.cn === S.cn ? ' on' : '') + '" data-cn="' + c.cn + '"' + (c.mo ? '' : ' disabled') + '><b>' + b.d + '</b><span>' + E(MF.tr(b.street)) + '</span>' + (c.mo ? '' : '<small>' + t.soon + '</small>') + '</button>'; }).join('') + '</div></div>';
     if (!info) { draw(h + (S.err ? '<div class="box err">' + E(S.err) + '</div>' : '<div class="load">' + t.load + '</div>')); return; }
     var ph = P ? (MF.PH[goc(P.ten)] || []) : [];
