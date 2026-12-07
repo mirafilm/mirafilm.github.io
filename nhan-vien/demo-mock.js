@@ -94,7 +94,7 @@
   }
   function ccMo(a) {
     var ht = caHT(), cn = S.ql ? (a.cn || 'CN1') : 'CN1', ngay = S.ql ? (a.ngay || ht.ngay) : ht.ngay, ca = S.ql ? (a.ca || ht.ca) : ht.ca, k = keyCC({ cn: cn, ngay: ngay, ca: ca }), tr = caTruoc(cn, ngay, ca), g = S.cc[k];
-    return { cn: cn, ngay: ngay, ca: ca, hienTai: ht, cn2: cn === 'CN2', caTruoc: tr.so, nguonTruoc: tr.nguon, ckBooth: ca === 'Ca 1' ? 180000 : ca === 'Ca 2' ? 90000 : 270000, ckBoothLuot: ca === 'Ca 2' ? 1 : ca === 'Ca 1' ? 2 : 3,
+    return { cn: cn, ngay: ngay, ca: ca, hienTai: ht, cn2: cn === 'CN2', caTruoc: tr.so, nguonTruoc: tr.nguon, ckBooth: ca === 'Ca 1' ? 180000 : ca === 'Ca 2' ? 90000 : 270000, ckBoothLuot: ca === 'Ca 2' ? 1 : ca === 'Ca 1' ? 2 : 3, ckTD: cn === 'CN3', doiTien: cn === 'CN3' ? { t: 130000, ds: [{ tien: 110000, gio: '11:25' }, { tien: 20000, gio: '19:02' }] } : null,
       sb: cn === 'CN2' ? { tm: 250000, ck: 550000 } : null, sheetsDaGui: false, sheetsLuc: luc(), viec: VIEC.filter(function (v) { return v.ca === 'Mọi ca' || v.ca === ca; }), khoan: KHOAN,
       chi: (S.chi[k] || []).filter(function (c) { return !c.xoa; }), dangCa: S.dangCa && S.dangCa.cn === cn ? [S.ten, cn === 'CN1' ? 'Bảo Hân' : 'Kim Thoa'] : [cn === 'CN1' ? 'Bảo Hân' : 'Kim Thoa'], dsNV: DS_NV[cn] || [],
       ketGiu: 8000000, tenCN: { CN1: '169 Đinh Tiên Hoàng, Q1', CN2: '270F Võ Thị Sáu, Q3', CN3: 'Q5' }[cn], gio: { 'Ca 1': '09:30 – 13:30', 'Ca 2': '13:30 – 17:30', 'Ca 3': '17:30 – 22:30' }[ca],
@@ -104,9 +104,9 @@
     if (S.cc[keyCC(a)] && !S.ql) loi('Ca này đã gửi chốt ca – chỉ quản lý được sửa');
     var d = ccMo(a), x = a.v || {}, n = function (v) { return +v || 0; }, k = keyCC(a), tongChi = d.chi.reduce(function (t, c) { return t + c.so; }, 0);
     if (!x.nv || !x.nv.length) loi('Chọn người trong ca'); if (x.nhan === '') loi('Nhập Nhận két'); if (x.banGiao === '') loi('Nhập Bàn giao két (đếm thật)');
-    var phaiCon = n(x.nhan) + n(x.dtTM) + d.ckBooth + n(x.pkTM) + (d.cn2 ? d.sb.tm : 0) - n(x.ckDoi) - tongChi, lech = n(x.banGiao) - phaiCon, lechNhan = n(x.nhan) !== d.caTruoc;
+    var phaiCon = n(x.nhan) + n(x.dtTM) + n(x.pkTM) + (d.cn2 ? d.sb.tm : 0) - (d.ckTD && d.doiTien ? Math.max(0, d.doiTien.t - n(x.pkCK)) : n(x.ckDoi)) - tongChi, lech = n(x.banGiao) - phaiCon, lechNhan = n(x.nhan) !== d.caTruoc;
     if ((lech || lechNhan) && String(x.giaiTrinh || '').trim().length < 8) loi('Còn LỆCH – ghi giải trình trước khi gửi');
-    var v = Object.assign({}, x, { ckBooth: d.ckBooth, caTruoc: d.caTruoc, phaiCon: phaiCon, tongChi: tongChi, nhan: n(x.nhan), banGiao: n(x.banGiao), chuLay: a.ca === 'Ca 3' ? n(x.chuLay) : 0 });
+    var v = Object.assign({}, x, { ck2: 1, ckBooth: d.ckBooth, caTruoc: d.caTruoc, phaiCon: phaiCon, tongChi: tongChi, nhan: n(x.nhan), banGiao: n(x.banGiao), chuLay: a.ca === 'Ca 3' ? n(x.chuLay) : 0 });
     var cu = S.cc[k]; S.cc[k] = cu ? Object.assign(cu, { v: v, sua_luc: luc(), sua_boi: S.ten }) : { v: v, ten: S.ten, luc: luc(), cn: a.cn, ngay: a.ngay, ca: a.ca };
     return { ok: true, phaiCon: phaiCon, lech: lech, lechNhan: lechNhan, sua: !!cu };
   }
