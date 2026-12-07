@@ -23,7 +23,7 @@
 
   function ve() {
     var d = D, v = V, cn2 = d.cn2, tongChi = d.chi.reduce(function (t, c) { return t + c.so; }, 0);
-    var phaiCon = n(v.nhan) + n(v.dtTM) + (d.inThemTM || 0) + d.ckBooth + n(v.pkTM) + (cn2 ? d.sb.tm : 0) - n(v.ckDoi) - tongChi;
+    var phaiCon = n(v.nhan) + n(v.dtTM) + (d.inThemTM || 0) + n(v.pkTM) + (cn2 ? d.sb.tm : 0) - n(v.ckDoi) - tongChi;   // 07/12: CK máy booth không vào két – ô CK chỉ tiền đổi ở quầy
     // 05/12: đối soát tiền mặt máy MRF (chi nhánh đã bật trong cấu hình) – lệch quá ngưỡng phải giải trình
     var lechMay = d.doiSoat && v.dtTM !== '' ? n(v.dtTM) - (d.mayTM || 0) : 0, quaMay = Math.abs(lechMay) > (d.lechToiDa || 10000);
     var lechNhan = v.nhan !== '' && d.caTruoc != null && n(v.nhan) !== d.caTruoc, lechBG = v.banGiao !== '' && n(v.banGiao) !== phaiCon;
@@ -54,10 +54,10 @@
     h += '<div class="the"><h2>2. Đầu ca – nhận két' + window.hoi('Đầu ca đếm tiền trong két rồi gõ số thật. Lệch với số ca trước để lại thì báo ngay người bàn giao / quản lý.') + '</h2><p class="cai" style="margin:0">Ca trước để lại</p><div class="so-lon">' + (d.caTruoc == null ? '<span class="cai">chưa có số</span>' : tien(d.caTruoc)) + '</div>' +
       '<div class="o2"><div>' + o('ccNhan', 'Nhận két (đếm thật)', v.nhan) + '</div>' + badge(v.nhan === '' || d.caTruoc == null ? null : 1, !lechNhan) + '</div></div>';
     // 3
-    h += '<div class="the"><h2>3. Tiền vào trong ca' + window.hoi('Tiền mặt máy booth: chỉ tiền mặt lấy từ hộp tiền máy. Phụ kiện: tiền bán phụ kiện theo từng cách trả. Ô CK: tổng chuyển khoản khách đổi tiền + CK trên máy booth (app gợi ý số máy booth) – dùng để xuất hoá đơn.') + '</h2>' + o('ccDT', 'Tiền mặt lấy từ máy booth (chỉ tiền mặt)', v.dtTM, d.mayLuot || d.doiSoat ? '<div class="goi-y">Máy MRF ghi nhận tiền mặt trong ca: <b>' + tien(d.mayTM || 0) + '</b> (' + (d.mayLuot || 0) + ' lượt)' + (d.doiSoat ? (v.dtTM === '' ? '' : quaMay ? ' – <b style="color:var(--do,#F08A7E)">lệch ' + tien(lechMay) + '</b>, đếm lại rồi ghi giải trình.' : ' – <b style="color:#7FD3A8">khớp</b>') : ' – chi nhánh còn máy Bella/Unibooth nên chưa đối soát.') + '</div>' : '') +
+    h += '<div class="the"><h2>3. Tiền vào trong ca' + window.hoi('Tiền mặt máy booth: chỉ tiền mặt lấy từ hộp tiền máy. Phụ kiện: tiền bán phụ kiện theo từng cách trả. Ô CK: chỉ tiền khách chuyển khoản để đổi lấy tiền mặt ở quầy. CK trên máy booth app tự cộng, không gõ vào đây.') + '</h2>' + o('ccDT', 'Tiền mặt lấy từ máy booth (chỉ tiền mặt)', v.dtTM, d.mayLuot || d.doiSoat ? '<div class="goi-y">Máy MRF ghi nhận tiền mặt trong ca: <b>' + tien(d.mayTM || 0) + '</b> (' + (d.mayLuot || 0) + ' lượt)' + (d.doiSoat ? (v.dtTM === '' ? '' : quaMay ? ' – <b style="color:var(--do,#F08A7E)">lệch ' + tien(lechMay) + '</b>, đếm lại rồi ghi giải trình.' : ' – <b style="color:#7FD3A8">khớp</b>') : ' – chi nhánh còn máy Bella/Unibooth nên chưa đối soát.') + '</div>' : '') +
       (d.inThemLuot ? '<div class="goi-y">In thêm tại quầy (app máy tự ghi, ' + d.inThemLuot + ' lần): tiền mặt <b>' + tien(d.inThemTM || 0) + '</b> – đã cộng vào két, không gõ vào ô trên' + (d.inThemCK ? '; CK <b>' + tien(d.inThemCK) + '</b> đã gồm trong CK máy booth' : '') + '.</div>' : '') +
       o('ccPkTM', 'Phụ kiện tiền mặt', v.pkTM) + o('ccPkCK', 'Phụ kiện chuyển khoản', v.pkCK) +
-      o('ccCK', 'Khách CK đổi tiền + CK trên máy booth', v.ckDoi, '<div class="goi-y">CK trên máy booth trong ca: <b>' + tien(d.ckBooth) + '</b> (' + d.ckBoothLuot + ' lượt) – đã gồm trong ô này.</div>') +
+      o('ccCK', 'Khách CK đổi tiền ở quầy', v.ckDoi, d.ckBooth ? '<div class="goi-y">CK trên máy booth trong ca: <b>' + tien(d.ckBooth) + '</b> (' + d.ckBoothLuot + ' lượt) – app tự cộng, không gõ vào ô này.</div>' : '') +
       (cn2 ? '<p class="cai" style="margin:12px 0 0">Self-booth tiền mặt (tự cộng): <b>' + tien(d.sb.tm) + '</b> · CK: <b>' + tien(d.sb.ck) + '</b></p>' : '') + '</div>';
     // 4
     h += '<div class="the"><h2>4. Chi tiền mặt từ két' + window.hoi('Mỗi lần lấy tiền trong két để chi (rác, sửa chữa, mua hàng…) ghi 1 khoản và chụp hoá đơn / biên lai.') + '</h2><ul>' + (d.chi.length ? d.chi.map(function (c) {
@@ -85,7 +85,8 @@
     }).join('') + '</ul></div>';
     // 8
     var hd = [];
-    if (n(v.ckDoi)) hd.push(tien(n(v.ckDoi)) + ' · khách CK đổi tiền' + (d.ckBooth ? ' (gồm ' + tien(d.ckBooth) + ' CK máy booth)' : ''));
+    if (n(v.ckDoi)) hd.push(tien(n(v.ckDoi)) + ' · khách CK đổi tiền ở quầy');
+    if (d.ckBooth) hd.push(tien(d.ckBooth) + ' · CK trên máy booth');
     if (n(v.pkCK)) hd.push(tien(n(v.pkCK)) + ' · phụ kiện CK');
     if (cn2 && d.sb.ck) hd.push(tien(d.sb.ck) + ' · self-booth CK');
     h += '<div class="the"><h2>' + (d.ca === 'Ca 3' ? '8' : '7') + '. Hoá đơn cần xuất' + window.hoi('Các khoản chuyển khoản trong ca – mỗi khoản xuất 1 hoá đơn.') + '</h2>' + (hd.length ? '<ul>' + hd.map(function (t) { return '<li><span>' + t + '</span></li>'; }).join('') + '</ul>' : '<p class="cai" style="margin:0">Chưa có khoản chuyển khoản nào.</p>') +
@@ -156,8 +157,11 @@
       }
       D = d; CHON.cn = d.cn; KEY = 'mfcc|' + d.cn + '|' + d.ngay + '|' + d.ca;
       var nhap = ls(KEY), g = d.ghi && d.ghi.v;
-      V = nhap || (g ? { nv: g.nv.slice(), nhan: g.nhan, dtTM: g.dtTM || '', pkTM: g.pkTM || '', pkCK: g.pkCK || '', ckDoi: g.ckDoi || '', banGiao: g.banGiao, chuLay: g.chuLay || '', giaiTrinh: g.giaiTrinh || '', viec: g.viec || {} }
-        : { nv: [A.NV.ten].concat(d.dangCa.filter(function (t) { return t !== A.NV.ten; })).slice(0, d.cn2 ? 4 : 2), nhan: '', dtTM: '', pkTM: '', pkCK: '', ckDoi: '', banGiao: '', chuLay: '', giaiTrinh: '', viec: {} });
+      // 07/12 bản ck2: bản cũ ô CK đã gồm CK máy booth → trừ ra khi mở lại
+      var boCK = function (x, ck) { return x === '' || x == null ? '' : Math.max(0, n(x) - (ck || 0)); };
+      if (nhap && !nhap.ck2) { nhap.ckDoi = boCK(nhap.ckDoi, d.ckBooth); nhap.ck2 = 1; }
+      V = nhap || (g ? { nv: g.nv.slice(), nhan: g.nhan, dtTM: g.dtTM || '', pkTM: g.pkTM || '', pkCK: g.pkCK || '', ckDoi: g.ck2 ? (g.ckDoi || '') : boCK(g.ckDoi || '', g.ckBooth), ck2: 1, banGiao: g.banGiao, chuLay: g.chuLay || '', giaiTrinh: g.giaiTrinh || '', viec: g.viec || {} }
+        : { nv: [A.NV.ten].concat(d.dangCa.filter(function (t) { return t !== A.NV.ten; })).slice(0, d.cn2 ? 4 : 2), nhan: '', dtTM: '', pkTM: '', pkCK: '', ckDoi: '', ck2: 1, banGiao: '', chuLay: '', giaiTrinh: '', viec: {} });
       ve();
     };
     if (!D) tab.innerHTML = '<div class="the"><p class="cai">Đang mở chốt ca…</p></div>';
