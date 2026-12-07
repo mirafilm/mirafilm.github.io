@@ -116,8 +116,10 @@ def gia_lap(fn, a):
             if x.get('fn') == 'dkThongTin3':
                 return {'nv': [{'ten': 'Vân Uyên', 'cns': ['CN1', 'CN3']}, {'ten': 'Thu Tâm', 'cns': ['CN1']}], 'tuan': [{'d': '2026-11-30', 'nhan': 'Tuần này · 30/11–06/12'}, {'d': '2026-12-07', 'nhan': 'Tuần sau · 07/12–13/12'}], 'ten': {'CN1': 'CN 169 Đinh Tiên Hoàng, Q1', 'CN2': 'CN 270F Võ Thị Sáu, Q3', 'CN3': 'CN 706 Nguyễn Trãi, Q5'}}
             ds = [{'ten': 'Thu Tâm', 'tt': 'ĐK'}] + ([{'ten': 'Vân Uyên', 'tt': 'XẾP' if any(c[0] == 'dkQL' for c in PHIEN_GIA['dk']) else 'ĐK'}] if any(c[0] in ('dkBam', 'dkQL') for c in PHIEN_GIA['dk']) else [])
-            ca = lambda r, i: {'r': r, 'ca': 'Ca %d' % i, 'gio': '09:30 - 13:30', 'dm': 2, 'ds': ds if r == 5 else [], 'gc': ''}
+            ca = lambda r, i: {'r': r, 'ca': 'Ca %d' % i, 'gio': ['09:30 - 13:30', '13:30 - 17:30', '17:30 - 22:30'][i - 1], 'dm': 2, 'ds': ds if r == 5 else [], 'gc': ''}
             ng = [{'d': '2026-12-0%d' % (7 + k), 'nhan': 'T%d 0%d/12' % (k + 2, 7 + k), 'qua': False, 'ca': [ca(5 + k * 3, 1), ca(6 + k * 3, 2), ca(7 + k * 3, 3)], 'le': None} for k in range(2)]
+            cg = lambda r, i, g: dict(ca(r, i), gio=g)   # 07/12: T7–CN Ca 1 từ 08:30, Ca 3 tới 23:30 (Bảng ca)
+            ng += [{'d': '2026-12-%d' % (12 + k), 'nhan': ['T7 12/12', 'CN 13/12'][k], 'qua': False, 'ca': [cg(30 + k * 3, 1, '08:30 - 13:30'), cg(31 + k * 3, 2, '13:30 - 17:30'), cg(32 + k * 3, 3, '17:30 - 23:30')], 'le': None} for k in range(2)]
             return {'tuan': '2026-12-07', 'tt': 'ĐANG MỞ – hạn 22:00 thứ Tư', 'mo': True, 'conHan': True, 'trung': [], 'cns': {c: {'ngay': ng, 'nv': ['Vân Uyên', 'Thu Tâm']} for c in ('CN1', 'CN2', 'CN3')}}
         if lenh == 'duyet':
             return {'hom': '2026-12-04', 'cc': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'ten': 'Kim Thoa', 'luc': '', 'nv': ['Kim Thoa'], 'banGiao': 8200000, 'phaiCon': 8250000, 'lech': -50000, 'lechNhan': 0, 'giaiTrinh': 'Thối nhầm 50k', 'chuLay': 0, 'tongChi': 0}],
@@ -481,7 +483,7 @@ async def main():
         await pg.click('#xdMo'); await pg.wait_for_timeout(500); await pg.select_option('#xdCa', 'Ca 3'); await pg.fill('#xdLy', 'Chị Thoa nhờ'); await pg.click('#xdGui'); await pg.wait_for_timeout(600)
         kt('Chờ quản lý duyệt' in await pg.inner_text('#tabLich'), 'lịch: gửi xin xoay gấp → chờ quản lý duyệt')
         await pg.click('#dkChe >> text=Bảng ca'); await pg.wait_for_timeout(500)
-        t = await pg.inner_text('#tabLich'); kt(await pg.locator('#tabLich table.bc tr').count() == 3 and await pg.locator('#tabLich .tn:has-text("Thu Tâm")').count() >= 1, 'lịch: bảng chung rút gọn, tên thẻ màu')
+        t = await pg.inner_text('#tabLich'); kt(await pg.locator('#tabLich table.bc tr').count() == 5 and await pg.locator('#tabLich .tn:has-text("Thu Tâm")').count() >= 1, 'lịch: bảng chung rút gọn, tên thẻ màu')
         await pg.click('#dkNoi [data-loc="toi"]'); await pg.wait_for_timeout(300)
         t = await pg.inner_text('#tabLich'); kt('Chỉ ca của tôi' in t and 'Thu Tâm' not in t and ('Tuần này bạn' in t), 'lịch: lọc Chỉ ca của tôi (gom 3 chi nhánh, ẩn người khác)')
         await pg.click('#dkNoi [data-loc="cn"]'); await pg.wait_for_timeout(300)
@@ -579,6 +581,7 @@ async def main():
         kt('Lệch −50.000' in t and 'Thối nhầm 50k' in t and 'Bảo Hân' in t and 'Còn 1 xấp bọc ảnh' in t and 'Đã gửi' in t, 'quản lý: tab Duyệt – chốt ca 3 CN, ca lệch, đang trong ca, đặt hàng')
         await pg.click('#thanh >> text=Lịch'); await pg.wait_for_timeout(500); await pg.click('#dkChe >> text=Xếp ca'); await pg.wait_for_timeout(500)
         kt(any(c[0] == 'dkTuan3' and c[-1] for c in PHIEN_GIA['dk']), 'quản lý: Lịch › Bảng ca · Xếp ca')
+        t = await pg.inner_text('#tabLich table.bc tr >> nth=0'); kt('09:30–13:30' in t and 'T7–CN 08:30–13:30' in t and '17:30–22:30' in t and 'T7–CN 17:30–23:30' in t and 'T7–CN 13:30' not in t, 'bảng ca: tiêu đề ghi giờ riêng T7–CN (Ca 1 08:30, Ca 3 tới 23:30) %r' % t)
         await pg.click('#dkNoi td[data-o="5"]'); await pg.wait_for_timeout(300)
         await pg.select_option('#dkOThem', 'Vân Uyên'); await pg.wait_for_timeout(500)
         kt(['dkQL', 'CN1', 5, 'Vân Uyên', 'XẾP', True] in PHIEN_GIA['dk'] and '✓Vân Uyên' in await pg.inner_text('#tabLich'), 'quản lý: chạm ô ca → xếp người vào ca')

@@ -72,15 +72,21 @@
     }
     var me = A.NV.ten, h = locH + chonTuanCN(), sua = A.NV.ql ? qlO(CN) : cnCua().indexOf(CN) >= 0, ngay = (D.cns[CN] || {}).ngay || [], hom = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
     // giờ ca khác nhau theo loại ngày (Bảng ca: T2-T5 / T6 / T7-CN, VD Ca 3 T6–CN tới 23:30) → tiêu đề ghi đủ các giờ kết thúc trong tuần
+    // 07/12: nhóm ngày theo khung giờ (VD Ca 1 T7–CN 08:30, Ca 3 T6–CN tới 23:30) – dòng 1 khung giờ nhiều ngày nhất, dòng dưới "T7–CN 08:30–13:30"
+    var THU7 = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    function gomThu(ds) { var so = ds.map(function (t) { return THU7.indexOf(t); }).filter(function (x) { return x >= 0; }).sort(), r = [], i = 0;
+      while (i < so.length) { var j = i; while (j + 1 < so.length && so[j + 1] === so[j] + 1) j++; r.push(j > i ? THU7[so[i]] + '–' + THU7[so[j]] : THU7[so[i]]); i = j + 1; } return r.join(', '); }
     var gio = [0, 1, 2].map(function (i) {
-      var bd = '', kt = [];
-      ngay.forEach(function (n) { var m = /(\d\d:\d\d)\s*-\s*(\d\d:\d\d)/.exec(String((n.ca[i] || {}).gio || '')); if (m) { bd = bd || m[1]; if (kt.indexOf(m[2]) < 0) kt.push(m[2]); } });
-      kt.sort(); return bd ? bd + '–' + kt.join('/') : '';
+      var nhom = {}, thuTu = [];
+      ngay.forEach(function (n) { var m = /(\d\d:\d\d)\s*-\s*(\d\d:\d\d)/.exec(String((n.ca[i] || {}).gio || '')); if (!m) return; var k = m[1] + '–' + m[2]; if (!nhom[k]) { nhom[k] = []; thuTu.push(k); } var t = thu(n.d).slice(0, 2); if (nhom[k].indexOf(t) < 0) nhom[k].push(t); });
+      if (!thuTu.length) return '';
+      thuTu.sort(function (a, b) { return nhom[b].length - nhom[a].length; });
+      return e(thuTu[0]) + thuTu.slice(1).map(function (k) { return '<br><small>' + e(gomThu(nhom[k])) + ' ' + e(k) + '</small>'; }).join('');
     });
     var trung = (D.trung || []).filter(function (t) { return A.NV.ql || t.ten === me; });
     if (trung.length) h += '<div class="the" style="border-color:var(--cam);padding:10px 14px;margin-bottom:10px"><button type="button" id="dkTrung" style="background:none;border:0;padding:0;color:var(--cam);font-size:14px;font-weight:600;width:100%;text-align:left">⚠ ' + (A.NV.ql ? trung.length + ' trường hợp trùng ca 2 chi nhánh' : 'Bạn đăng ký trùng ca') + ' <span class="cai">' + (TRUNG_MO ? '▲' : '▼ xem') + '</span></button>' +
       (TRUNG_MO ? trung.map(function (t) { return '<p class="cai" style="margin:6px 0 0;color:' + (t.muc === 'do' ? 'var(--cam)' : 'var(--vang)') + '">' + e(t.ten) + ' · ' + e(t.ngay) + ' ' + e(t.ca) + ': ' + e(t.o) + '</p>'; }).join('') : '') + '</div>';
-    h += '<table class="bc"><tr><th></th>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c, i) { return '<th>' + c + '<br><span>' + e(gio[i]) + '</span></th>'; }).join('') + '</tr>' +
+    h += '<table class="bc"><tr><th></th>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c, i) { return '<th>' + c + '<br><span>' + gio[i] + '</span></th>'; }).join('') + '</tr>' +
       ngay.map(function (n) {
         return '<tr class="' + (n.d === hom ? 'hom' : '') + (n.qua ? ' qua' : '') + '"><td class="ng">' + e(n.nhan).replace(' ', '<br>') + (n.le ? '<br><span style="color:var(--vang)">' + e(n.le.loai) + '</span>' : '') + '</td>' +
           n.ca.map(function (c) { var co = c.ds.filter(function (x) { return x.tt !== 'ĐỔI/NGHỈ'; }).length; return '<td data-o="' + c.r + '" class="' + (co < c.dm && !n.qua ? 'thieu' : '') + (sua && !n.qua ? ' bam' : '') + (MO && MO.cn === CN && MO.r === c.r ? ' mo' : '') + '">' + (c.ds.length ? c.ds.map(function (x) { return the(x, me); }).join('') : '<span class="cai">—</span>') + '</td>'; }).join('') + '</tr>';
