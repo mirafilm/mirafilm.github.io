@@ -312,7 +312,9 @@
   },
   "chot_ca": {
     "_ghi_chu": "App nhân viên – Chốt ca (04/12): két giữ lại cuối Ca 3, phần trên số này bỏ phong bì (Chủ lấy đi).",
-    "ket_giu_lai": 8000000
+    "ket_giu_lai": 8000000,
+    "_ck_tu_dong": "07/12 (Hào): chi nhánh đã chạy MirafilmBooth hết – bỏ ô Khách CK đổi tiền; app tự điền Đổi tiền (CK vào TK cá nhân) từ Lark, CK máy tự cộng",
+    "ck_tu_dong_cn": ["CN3"]
   },
   "khung_anh": {
     "_ghi_chu": "Ảnh xem trước ở /khung/pb/<kho>-<số 2 chữ số>.jpg và /khung/sb/<anh>. Self-booth: ảnh bộ khung (B&W = Tạp chí, Icon = Báo, Valentine). Thêm khung mới: thả ảnh vào thư mục rồi cập nhật danh sách.",

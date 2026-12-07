@@ -506,8 +506,8 @@ async def main():
         kt(await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: chưa điền đủ thì khoá nút Gửi')
         await pg.fill('#ccNhan', '8000000'); await pg.press('#ccNhan', 'Tab'); await pg.wait_for_timeout(200)
         kt('Khớp' in await pg.inner_text('#tabChot'), 'chốt ca: nhận két khớp')
-        await pg.fill('#ccDT', '500000'); await pg.fill('#ccCK', '290000'); await pg.press('#ccCK', 'Tab'); await pg.wait_for_timeout(200)
-        kt('8.300.000' in await pg.inner_text('#tabChot'), 'chốt ca: két phải còn tính cả CK máy booth')   # 8.000.000 + 500.000 + 90.000 − 290.000
+        await pg.fill('#ccDT', '500000'); await pg.fill('#ccCK', '200000'); await pg.press('#ccCK', 'Tab'); await pg.wait_for_timeout(200)
+        kt('8.300.000' in await pg.inner_text('#tabChot') and 'app tự cộng' in await pg.inner_text('#tabChot'), 'chốt ca: ô CK chỉ tiền đổi ở quầy, CK máy booth không vào két')   # 07/12: 8.000.000 + 500.000 − 200.000
         await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '50000'); await pg.select_option('#ccChiK', 'Rác'); await pg.click('#ccChiLuu'); await pg.wait_for_timeout(500)
         kt('8.250.000' in await pg.inner_text('#tabChot') and 'Rác' in await pg.inner_text('#tabChot'), 'chốt ca: thêm khoản chi → trừ két')
         await pg.fill('#ccBG', '8200000'); await pg.press('#ccBG', 'Tab'); await pg.wait_for_timeout(200)
