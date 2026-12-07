@@ -109,6 +109,7 @@ td.thu{font-family:var(--mono);font-size:13px}
 .luoiPh .o img{width:100%;height:100%;object-fit:cover;display:block}.luoiPh .o.on{outline:2px solid var(--vang)}
 .luoiPh .o .nh{position:absolute;left:0;right:0;bottom:0;padding:18px 7px 6px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:12px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .luoiPh .o .canh{position:absolute;top:6px;left:6px;font-size:11px;background:rgba(240,138,126,.9);color:#200;border-radius:8px;padding:1px 6px}
+tr.nhomCn td{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--vang);padding:18px 8px 6px;border-bottom:1px solid var(--vien)}tr.nhomCn td span{color:var(--phu);letter-spacing:.04em;text-transform:none;font-weight:400;margin-left:8px}tr.trong td{color:var(--phu);font-style:italic}
 .ph tr.ngayTr td{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--phu);padding:16px 8px 6px;border-bottom:1px solid var(--vien)}
 .bangMay{width:100%;border-collapse:collapse;margin:4px 0 14px;font-variant-numeric:tabular-nums}.bangMay th{font:600 10px var(--mono);letter-spacing:.14em;color:var(--phu);text-align:left;padding:6px 4px;border-bottom:1px solid var(--vien)}.bangMay th.r,.bangMay td.r{text-align:right}.bangMay td{padding:9px 4px;border-bottom:1px solid var(--vien);font-size:14px;vertical-align:top}.bangMay tbody tr{cursor:pointer}.bangMay tbody tr:hover{background:rgba(255,255,255,.03)}.bangMay td small{display:block;color:var(--phu);font-size:12px;margin:2px 0 0 16px}.bangMay .cham{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 .ngayPh{color:var(--phu);font-size:13px;margin:14px 2px 8px;display:flex;justify-content:space-between}
@@ -749,39 +750,64 @@ function chonPh(i) {
       p.af.filter(function (t) { return /mp4$/.test(t) }).map(function (t) { return '<a href="' + f(t) + '" target="_blank" rel="noopener">' + (t === 'hau-truong.mp4' ? 'Video hậu trường' : 'Video ảnh') + '</a>' }).join('') + '</div>' : '');
   $('phCt').innerHTML = h; $('phCt').classList.add('mo');
 }
+// ---------- chi nhánh / phòng theo cau-hinh/mirafilm.json (07/12): CN1 → CN2 → CN3, phòng theo thứ tự trong cấu hình
+var CH_P;
+function cauHinh() { return CH_P || (CH_P = fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json() }).catch(function () { CH_P = null; return {} })); }
+function soDo(c) {   // { cn: [{ma, dc, live, phong:[tên pb/oh]}], phongCn: {phòng: 'CN1'}, tt: {phòng: thứ tự} }
+  var r = { cn: [], phongCn: {}, tt: {} }, i = 0;
+  (c.chi_nhanh || []).forEach(function (x) {
+    var o = { ma: x.ma_noi_bo, dc: (x.dia_chi && x.dia_chi.vi) || '', live: x.go_live_booth || '', phong: [] };
+    (x.phong || []).forEach(function (p) { r.phongCn[p.ten] = o.ma; r.tt[p.ten] = i++; if (p.loai !== 'sb') o.phong.push(p.ten); });
+    r.cn.push(o);
+  });
+  return r;
+}
+function ttCn(sd, cn) { for (var i = 0; i < sd.cn.length; i++) if (sd.cn[i].ma === cn) return i; return 99; }
+function ttPhong(sd, ph) { return ph in sd.tt ? sd.tt[ph] : 999; }
 // ---------- analytics: tính từ bảng phiên (phòng, khung, màu ảnh, khổ, số lượng, số tờ, tiền, giờ, album)
-var AT_KY = '30', AT_PHONG = '';
+// 07/12: chỉ tính phiên từ chi_nhanh[].go_live_booth (CN chưa go live = dữ liệu thử); lọc theo chi nhánh + phòng
+var AT_KY = '30', AT_PHONG = '', AT_CN = '', AT_THU = false;
 var MAU_KIEU = { Canon: '#E9E6D7', Olympus: '#E8B04A', Fujifilm: '#9E2A22', Nikon: '#7d736d' };
 function tenKieu(k) { k = String(k || '').trim().split(' ')[0] || 'Khác'; return /^fuji/i.test(k) ? 'Fujifilm' : k; }   // "Canon R100" -> Canon
 function veAt() {
   dangTai('at'); var d = new Date(), k;
   if (AT_KY === '7' || AT_KY === '30') { var t = new Date(d); t.setDate(d.getDate() - (AT_KY === '7' ? 6 : 29)); k = { tu: ngay(t), den: ngay(d) }; } else k = khoang(AT_KY);
-  goi('phien', k).then(function (tat) {
-    var phongDs = {}; tat.forEach(function (p) { phongDs[p.phong || p.may] = 1 });
-    var ds = tat.filter(function (p) { return (!AT_PHONG || (p.phong || p.may) === AT_PHONG) && !laTest(p) }), n = ds.length;   // 06/12: bỏ lượt test
+  Promise.all([goi('phien', k), cauHinh(), goi('may').catch(function () { return [] })]).then(function (kq) {
+    var tat = kq[0], sd = soDo(kq[1]), mayPh = {}, mayCn = {}, live = {};
+    kq[2].forEach(function (m) { if (m.phong) mayPh[m.may] = m.phong; if (m.cn) mayCn[m.may] = m.cn; });
+    sd.cn.forEach(function (c) { live[c.ma] = c.live; });
+    tat.forEach(function (p) { p._ph = p.phong || mayPh[p.may] || p.may; p._cn = p.cn || sd.phongCn[p._ph] || mayCn[p.may] || ''; });   // phiên cũ chưa gán phòng → lấy phòng của máy
+    var tinh = function (p) { return AT_THU || (live[p._cn] && p.luc >= live[p._cn]) };
+    var cnLive = sd.cn.filter(function (c) { return c.live }), cnThu = sd.cn.filter(function (c) { return !c.live });
+    if (AT_PHONG && AT_CN && sd.phongCn[AT_PHONG] !== AT_CN) AT_PHONG = '';
+    var ds = tat.filter(function (p) { return tinh(p) && (!AT_CN || p._cn === AT_CN) && (!AT_PHONG || p._ph === AT_PHONG) && !laTest(p) }), n = ds.length;   // 06/12: bỏ lượt test
+    var batDau = AT_THU ? k.tu : (function () { var m = sd.cn.filter(function (c) { return c.live && (!AT_CN || c.ma === AT_CN) && (!AT_PHONG || sd.phongCn[AT_PHONG] === c.ma) }).map(function (c) { return c.live.slice(0, 10) }).sort()[0]; return m && m > k.tu ? m : k.tu; })();
     var that = ds.filter(function (p) { return !/⚠/.test(p.ghi || '') && p.to > 0 });
     var dt = 0, tm = 0, to = 0, nho = 0, them = 0, ma = 0, giam = 0, mo = 0, coAl = 0, video = 0, canh = n - that.length;
-    var soNgay = Math.max(1, Math.round((new Date(k.den) - new Date(k.tu)) / 864e5) + 1);
+    var soNgay = Math.max(1, Math.round((new Date(k.den) - new Date(batDau)) / 864e5) + 1);
     ds.forEach(function (p) { dt += p.tm + p.ck; tm += p.tm; if (p.ma) { ma++; giam += p.giam } });
     that.forEach(function (p) { to += p.to; if (p.kho === 'nho') nho++; if (p.sl > 2) them++; if (p.al) { coAl++; if (p.mo > 0) mo++; } });
     var pt = function (a, b) { return b ? Math.round(a / b * 100) : 0 };
     var h = '<h2>Analytics</h2><div class="chip">' + chipKy('AT_KY', 'veAt', [['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']]) +
-      '<select onchange="AT_PHONG=this.value;veAt()"><option value="">Mọi phòng</option>' + Object.keys(phongDs).sort().map(function (x) { return '<option' + (x === AT_PHONG ? ' selected' : '') + '>' + esc(x) + '</option>' }).join('') + '</select></div>' +
-      '<p class="nho" style="margin:-6px 0 12px">' + k.tu + ' → ' + k.den + ' · ' + n + ' phiên. Tính từ nhật ký phiên của app MirafilmBooth (máy chưa dùng app này không có ở đây).</p>';
+      '<select onchange="AT_CN=this.value;AT_PHONG=\'\';veAt()" aria-label="Chi nhánh"><option value="">Mọi chi nhánh</option>' + sd.cn.map(function (c) { return '<option value="' + esc(c.ma) + '"' + (c.ma === AT_CN ? ' selected' : '') + '>' + esc(c.ma) + (c.live || AT_THU ? '' : ' (chưa go live)') + '</option>' }).join('') + '</select>' +
+      '<select onchange="AT_PHONG=this.value;veAt()" aria-label="Phòng"><option value="">' + (AT_CN ? 'Mọi phòng ' + esc(AT_CN) : 'Mọi phòng') + '</option>' + sd.cn.filter(function (c) { return !AT_CN || c.ma === AT_CN }).map(function (c) { return '<optgroup label="' + esc(c.ma) + '">' + c.phong.map(function (x) { return '<option' + (x === AT_PHONG ? ' selected' : '') + '>' + esc(x) + '</option>' }).join('') + '</optgroup>' }).join('') + '</select>' +
+      (cnThu.length ? '<button class="' + (AT_THU ? 'on' : '') + '" onclick="AT_THU=!AT_THU;veAt()">Xem cả dữ liệu thử</button>' : '') + '</div>' +
+      '<p class="nho" style="margin:-6px 0 12px">' + batDau + ' → ' + k.den + ' · ' + n + ' phiên. ' + (AT_THU ? '<b style="color:var(--cam,#E39A3B)">Đang xem cả dữ liệu thử</b> (mọi phiên, kể cả trước go live).' :
+        (cnLive.length ? 'Chỉ tính từ lúc go live: ' + cnLive.map(function (c) { return esc(c.ma) + ' từ ' + thuNgay(c.live) + ' ' + esc(c.live.slice(11, 16)) }).join(' · ') + '. ' : '') + (cnThu.length ? cnThu.map(function (c) { return esc(c.ma) }).join(', ') + ' chưa go live – dữ liệu thử, không tính.' : '')) + '</p>';
     h += '<div class="kpi"><div><span>Phiên</span><b>' + n + '</b><span>' + (n / soNgay).toFixed(1).replace('.', ',') + ' / ngày</span></div><div><span>Doanh thu</span><b>' + (dt / 1e6).toFixed(1).replace('.', ',') + ' tr</b><span>TM ' + pt(tm, dt) + '% · CK ' + (dt ? 100 - pt(tm, dt) : 0) + '%</span></div>' +
       '<div><span>Tờ in / phiên</span><b>' + (that.length ? (to / that.length).toFixed(1).replace('.', ',') : '0') + '</b><span>In thêm ở ' + pt(them, that.length) + '% phiên</span></div><div><span>Khổ nhỏ</span><b>' + pt(nho, that.length) + '%</b><span>Lớn ' + (that.length ? 100 - pt(nho, that.length) : 0) + '%</span></div>' +
       '<div><span>Dùng mã ưu đãi</span><b>' + pt(ma, n) + '%</b><span>Giảm ' + tien(giam) + '</span></div><div><span>Khách mở album</span><b>' + pt(mo, coAl) + '%</b><span>' + coAl + ' phiên có album</span></div><div><span>Cần kiểm</span><b>' + canh + '</b><span>Thu tiền chưa in</span></div></div>';
     // 1. mau anh theo phong
-    var theoPhong = {}; that.forEach(function (p) { var r = theoPhong[p.phong || p.may] = theoPhong[p.phong || p.may] || { n: 0, k: {} }; r.n++; var kk = tenKieu(p.kieu); r.k[kk] = (r.k[kk] || 0) + 1; });
+    var theoPhong = {}; that.forEach(function (p) { var r = theoPhong[p._ph] = theoPhong[p._ph] || { n: 0, k: {} }; r.n++; var kk = tenKieu(p.kieu); r.k[kk] = (r.k[kk] || 0) + 1; });
     var kieuDs = Object.keys(MAU_KIEU); that.forEach(function (p) { var kk = tenKieu(p.kieu); if (kieuDs.indexOf(kk) < 0) kieuDs.push(kk) });
     var mauK = function (kk, i) { return MAU_KIEU[kk] || ['#5b8fb9', '#8a6fb0', '#4f9a7a'][i % 3] };
     var dongMau = function (ten, r) { return '<div class="thanh"><span>' + esc(ten) + '</span><div class="chong">' + kieuDs.map(function (kk, i) { var v = pt(r.k[kk] || 0, r.n); return v ? '<span style="width:' + v + '%;background:' + mauK(kk, i) + '">' + (v >= 12 ? v + '%' : '') + '</span>' : '' }).join('') + '</div><small>' + r.n + '</small></div>' };
     var tong = { n: that.length, k: {} }; that.forEach(function (p) { var kk = tenKieu(p.kieu); tong.k[kk] = (tong.k[kk] || 0) + 1 });
     h += '<div class="hai"><div class="the"><h3>1. Màu ảnh theo phòng</h3><div class="chuMau">' + kieuDs.map(function (kk, i) { return '<span><i style="background:' + mauK(kk, i) + '"></i>' + esc(kk) + '</span>' }).join('') + '</div>' +
-      (that.length ? Object.keys(theoPhong).sort().map(function (ph) { return dongMau(ph, theoPhong[ph]) }).join('') + (Object.keys(theoPhong).length > 1 ? dongMau('Tất cả', tong) : '') : '<p class="nho">Chưa có dữ liệu</p>') +
+      (that.length ? Object.keys(theoPhong).sort(function (a, b) { return ttPhong(sd, a) - ttPhong(sd, b) || (a < b ? -1 : 1) }).map(function (ph) { return dongMau(ph, theoPhong[ph]) }).join('') + (Object.keys(theoPhong).length > 1 ? dongMau(AT_CN ? 'Tất cả ' + AT_CN : 'Tất cả', tong) : '') : '<p class="nho">Chưa có dữ liệu</p>') +
       '<p class="nho">Màu nào dưới 10% ở một phòng nhiều tuần liền: xem lại preset hoặc ảnh mẫu của màu đó ở màn Choose camera.</p></div>';
     // 2. top khung
-    var kh = {}; that.forEach(function (p) { if (!p.khung) return; var r = kh[p.khung] = kh[p.khung] || { n: 0, ph: {} }; r.n++; r.ph[p.phong || p.may] = (r.ph[p.phong || p.may] || 0) + 1 });
+    var kh = {}; that.forEach(function (p) { if (!p.khung) return; var r = kh[p.khung] = kh[p.khung] || { n: 0, ph: {} }; r.n++; r.ph[p._ph] = (r.ph[p._ph] || 0) + 1 });
     var top = Object.keys(kh).sort(function (a, b) { return kh[b].n - kh[a].n }), mx = top.length ? kh[top[0]].n : 1;
     h += '<div class="the"><h3>2. Khung được chọn nhiều nhất</h3>' + (top.slice(0, 10).map(function (t, i) { var r = kh[t], ph = Object.keys(r.ph).sort(function (a, b) { return r.ph[b] - r.ph[a] })[0];
       return '<div class="thanh" style="grid-template-columns:22px minmax(0,1fr) auto"><span class="nho">' + (i + 1) + '</span><span><span style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(t) + '</span><small class="nho">' + esc(ph) + '</small></span><i style="margin-top:4px"><em style="width:' + Math.round(r.n / mx * 100) + '%"></em></i></span><small>' + r.n + ' · ' + pt(r.n, that.length) + '%</small></div>' }).join('') || '<p class="nho">Chưa có dữ liệu</p>') +
@@ -846,16 +872,32 @@ function inPhieu(ds) {
   window.print();
 }
 // ---------- máy booth
-function veMay() {
+function veMay() {   // 07/12: nhóm theo chi nhánh CN1 → CN3, trong nhóm theo thứ tự phòng ở cấu hình; phòng chưa có máy hiện dòng mờ
   dangTai('may');
-  goi('may').then(function (ds) {
-    var bay = Date.now();
-    $('may').innerHTML = '<h2>Máy booth</h2><p class="nho">Máy chạy MirafilmBooth tự đăng ký khi mở app. Máy mới phải được <b>Duyệt</b> thì mới kiểm mã ưu đãi và gửi phiên được. "Đặt lại" dùng khi cài lại máy (máy sẽ đăng ký lại, cần duyệt lại).</p><div class="the cuon"><table><tr><th>Mã máy</th><th>Phòng</th><th>CN</th><th>Trạng thái</th><th>Phiên bản</th><th>Liên lạc cuối</th><th></th></tr>' +
-      (ds.filter(function (m) { return m.may && m.may.indexOf('(đã đặt lại)') !== 0 }).map(function (m) {
-        var cu = (bay - Date.parse(m.cuoi.replace(' ', 'T') + '+07:00')) / 60000, on = cu < 15;
-        var nut = m.tt === 'Chờ duyệt' ? '<button class="n chinh" onclick="doiMay(\'' + esc(m.may) + '\',\'Đang dùng\')">Duyệt</button>' : m.tt === 'Đang dùng' ? '<button class="n" onclick="doiMay(\'' + esc(m.may) + '\',\'Khoá\')">Khoá</button>' : '<button class="n" onclick="doiMay(\'' + esc(m.may) + '\',\'Đang dùng\')">Mở khoá</button>';
-        return '<tr><td>' + esc(m.may) + '</td><td>' + esc(m.phong) + '</td><td>' + esc(m.cn) + '</td><td><span class="nhan ' + (m.tt === 'Đang dùng' ? 'la' : m.tt === 'Chờ duyệt' ? 'vang' : 'do') + '">' + esc(m.tt) + '</span></td><td>' + esc(m.pb) + '</td><td>' + (on ? '<span class="nhan la">Đang mở</span> ' : '') + esc(m.cuoi.slice(5, 16)) + '</td><td>' + nut + ' <button class="n do" onclick="doiMay(\'' + esc(m.may) + '\',\'Đặt lại\')">Đặt lại</button></td></tr>';
-      }).join('') || '<tr><td colspan="7" class="nho">Chưa có máy nào đăng ký – mở app MirafilmBooth (bản 0.6 trở lên) trên máy có mạng</td></tr>') + '</table></div>';
+  Promise.all([goi('may'), cauHinh()]).then(function (kq) {
+    var bay = Date.now(), sd = soDo(kq[1]);
+    var ds = kq[0].filter(function (m) { return m.may && m.may.indexOf('(đã đặt lại)') !== 0 });
+    ds.forEach(function (m) { m._cn = m.cn || sd.phongCn[m.phong] || ''; });
+    ds.sort(function (a, b) { return ttCn(sd, a._cn) - ttCn(sd, b._cn) || ttPhong(sd, a.phong) - ttPhong(sd, b.phong) || (a.may < b.may ? -1 : 1) });
+    var dongMay = function (m) {
+      var cu = (bay - Date.parse(m.cuoi.replace(' ', 'T') + '+07:00')) / 60000, on = cu < 15;
+      var nut = m.tt === 'Chờ duyệt' ? '<button class="n chinh" onclick="doiMay(\'' + esc(m.may) + '\',\'Đang dùng\')">Duyệt</button>' : m.tt === 'Đang dùng' ? '<button class="n" onclick="doiMay(\'' + esc(m.may) + '\',\'Khoá\')">Khoá</button>' : '<button class="n" onclick="doiMay(\'' + esc(m.may) + '\',\'Đang dùng\')">Mở khoá</button>';
+      return '<tr><td>' + esc(m.phong || '—') + '</td><td>' + esc(m.may) + '</td><td><span class="nhan ' + (m.tt === 'Đang dùng' ? 'la' : m.tt === 'Chờ duyệt' ? 'vang' : 'do') + '">' + esc(m.tt) + '</span></td><td>' + esc(m.pb) + '</td><td>' + (on ? '<span class="nhan la">Đang mở</span> ' : '') + esc(m.cuoi.slice(5, 16)) + '</td><td>' + nut + ' <button class="n do" onclick="doiMay(\'' + esc(m.may) + '\',\'Đặt lại\')">Đặt lại</button></td></tr>';
+    };
+    var h = '';
+    sd.cn.forEach(function (c) {
+      var may = ds.filter(function (m) { return m._cn === c.ma }), co = {};
+      may.forEach(function (m) { co[m.phong] = 1 });
+      var trong = c.phong.filter(function (p) { return !co[p] });
+      if (!may.length && !trong.length) return;
+      h += '<tr class="nhomCn"><td colspan="6">' + esc(c.ma) + '<span>' + esc(c.dc) + ' · ' + may.length + ' máy' + (c.live ? ' · go live ' + esc(thuNgay(c.live)) : ' · chưa go live') + '</span></td></tr>';
+      var dong = may.map(function (m) { return { tt: ttPhong(sd, m.phong), h: dongMay(m) } }).concat(trong.map(function (p) { return { tt: ttPhong(sd, p), h: '<tr class="trong"><td>' + esc(p) + '</td><td colspan="5">Chưa cài MirafilmBooth</td></tr>' } }));
+      dong.sort(function (a, b) { return a.tt - b.tt }).forEach(function (d) { h += d.h });
+    });
+    var le = ds.filter(function (m) { return ttCn(sd, m._cn) === 99 });
+    if (le.length) h += '<tr class="nhomCn"><td colspan="6">Chưa gán chi nhánh<span>' + le.length + ' máy – gán phòng trong app máy booth</span></td></tr>' + le.map(dongMay).join('');
+    $('may').innerHTML = '<h2>Máy booth</h2><p class="nho">Máy chạy MirafilmBooth tự đăng ký khi mở app. Máy mới phải được <b>Duyệt</b> thì mới kiểm mã ưu đãi và gửi phiên được. "Đặt lại" dùng khi cài lại máy (máy sẽ đăng ký lại, cần duyệt lại).</p><div class="the cuon"><table><tr><th>Phòng</th><th>Mã máy</th><th>Trạng thái</th><th>Phiên bản</th><th>Liên lạc cuối</th><th></th></tr>' +
+      (ds.length ? h : '<tr><td colspan="6" class="nho">Chưa có máy nào đăng ký – mở app MirafilmBooth (bản 0.6 trở lên) trên máy có mạng</td></tr>') + '</table></div>';
   }, function (e) { $('may').innerHTML = ''; bao(e.message) });
 }
 function doiMay(may, tt) {
