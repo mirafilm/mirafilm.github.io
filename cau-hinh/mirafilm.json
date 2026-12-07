@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "NGUỒN DUY NHẤT cho quy tắc kinh doanh hiển thị cho khách. Đổi giá/giờ/phòng ở đây, không sửa trong từng trang. File công khai: KHÔNG ghi PIN, mã VA, số tài khoản, token. Trường mo/het tính bằng phút trong ngày (600 = 10:00). Thứ: 0 = CN, 1 = T2 … 6 = T7. MÁY CHỦ đặt lịch (Apps Script Boc so cho, từ Version 49 – 30/11/2026) cũng đọc file này: gio_mo_cua, dat_lich.giu_cho_phut, dat_truoc_toi_thieu_phut, bat_dau_muon_nhat, doi_lich_toi_da, coc.pb/coc.sb, ngoai_gio_tu_phut, dat_lich.o_phut, gia.pb / gia.oh (nho, lon), gia.sb_goi, loai của từng phòng (từ Version 50: gói + giá đặt lịch) – đổi ở đây là đặt lịch thật đổi theo trong ≤ 6 giờ (chạy cfgLamMoi trong Apps Script để nhận ngay). Sửa xong kiểm tra JSON hợp lệ trước khi đẩy. Từ 04/12/2026 thêm: chi_nhanh[].dat_online (mở đặt lịch online từng chi nhánh), luu_anh (số ngày giữ ảnh), chon_anh_sb.tai_len_toi_da_moi_combo / anh_nho_canh_px / anh_lon_canh_px (trang chọn ảnh + Apps Script chọn ảnh đọc).",
+  "_ghi_chu": "NGUỒN DUY NHẤT cho quy tắc kinh doanh hiển thị cho khách. Đổi giá/giờ/phòng ở đây, không sửa trong từng trang. File công khai: KHÔNG ghi PIN, mã VA, số tài khoản, token. Trường mo/het tính bằng phút trong ngày (600 = 10:00). Thứ: 0 = CN, 1 = T2 … 6 = T7. MÁY CHỦ đặt lịch (Apps Script Boc so cho, từ Version 49 – 30/11/2026) cũng đọc file này: gio_mo_cua, dat_lich.giu_cho_phut, dat_truoc_toi_thieu_phut, bat_dau_muon_nhat, doi_lich_toi_da, coc.pb/coc.sb, ngoai_gio_tu_phut, dat_lich.o_phut, gia.pb / gia.oh (nho, lon), gia.sb_goi, loai của từng phòng (từ Version 50: gói + giá đặt lịch) – đổi ở đây là đặt lịch thật đổi theo trong ≤ 6 giờ (chạy cfgLamMoi trong Apps Script để nhận ngay). Sửa xong kiểm tra JSON hợp lệ trước khi đẩy. Từ 04/12/2026 thêm: chi_nhanh[].dat_online (mở đặt lịch online từng chi nhánh), luu_anh (số ngày giữ ảnh), chon_anh_sb.tai_len_toi_da_moi_combo / anh_nho_canh_px / anh_lon_canh_px (trang chọn ảnh + Apps Script chọn ảnh đọc). 07/12/2026: chi_nhanh[].go_live_booth = lúc chi nhánh bắt đầu chạy thật app MirafilmBooth; /booth/ › Analytics chỉ tính phiên từ lúc này, chi nhánh chưa có trường này = dữ liệu thử, không tính.",
   "phien_ban": "2026-11-29",
   "thuong_hieu": {
     "ten": "Mirafilm Photobooth",
@@ -138,6 +138,7 @@
       "ban_do": "https://maps.app.goo.gl/NwVeaCZAJWM5d9t3A",
       "phan_mem": "Unibooth",
       "khai_truong": "2026-10-11",
+      "go_live_booth": "2026-12-07 10:45",
       "phong": [
         {
           "ten": "The Marquee",
