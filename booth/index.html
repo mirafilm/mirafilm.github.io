@@ -222,6 +222,30 @@ button.ra:hover{background:var(--lom);color:var(--chu)}
 .doiXem button{display:grid;place-items:center}
 .bdTrong{margin:4px 0 0;padding:14px 0}
 header{position:relative}   /* 07/12 (Hào): đầu trang (logo mf + Đăng xuất) không dính theo khi cuộn */
+/* 07/12 (4): hết tràn viền – bảng không cuộn trong hộp, Máy booth thành thẻ trên điện thoại, Vào ca vừa màn hình */
+.cuon{max-height:none}
+.dongTT>span:last-child{white-space:nowrap}.dongTT .tr{min-width:0}
+.bangMay td:first-child{white-space:normal}.bangMay td small.dt{white-space:normal}.bangMay td small.dt span{white-space:nowrap}
+tr.nhomCn td{white-space:normal}
+.bangMayBooth .mb,.bangVc .mb{display:none}
+.bangVc tr.ngayVc td{font-weight:600;font-size:13px;color:var(--phu);padding:16px 8px 6px}
+@media (max-width:820px){
+  .dongTT .tr{font-size:14px}
+  .bangMayBooth{overflow:visible;padding:4px 14px}
+  .bangMayBooth table,.bangMayBooth tbody,.bangMayBooth tr,.bangMayBooth td{display:block}
+  .bangMayBooth tr.dauBang{display:none}
+  .bangMayBooth tr.nhomCn td{padding:18px 0 8px}
+  .bangMayBooth tr.dongMB{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--vien)}
+  .bangMayBooth tr.dongMB td{padding:0;border:0;white-space:normal}
+  .bangMayBooth .cPh{font-weight:600;font-size:15px}.bangMayBooth .cTt{text-align:right}
+  .bangMayBooth .cMa,.bangMayBooth .cPb,.bangMayBooth .cLl{font-size:13px;color:var(--phu)}
+  .bangMayBooth .cPh{grid-area:1/1}.bangMayBooth .cTt{grid-area:1/2}.bangMayBooth .cMa{grid-area:2/1}.bangMayBooth .cPb{grid-area:2/2;text-align:right}.bangMayBooth .cLl{grid-area:3/1/4/3}
+  .bangMayBooth .cNut button{height:36px;padding:0 10px}
+  .bangMayBooth .cNut{grid-area:4/1/5/3;display:flex;gap:8px;margin-top:6px}.bangMayBooth .cNut button{flex:1}
+  .bangMayBooth tr.trong{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--vien)}.bangMayBooth tr.trong td{padding:0;border:0}
+  .bangMayBooth .mb,.bangVc tr.mb{display:revert}.bangMayBooth span.mb{display:inline}.bangVc small.mb{display:block}
+  .bangVc{padding:4px 8px}.bangVc .pc{display:none}.bangVc th,.bangVc td{padding:9px 6px}.bangVc td:nth-child(3){white-space:normal}
+}
 </style>
 </head><body>
 <div id="dangNhap">
@@ -516,7 +540,7 @@ function theoMayTq(ds) {
     // 07/12: tổng chi nhánh ghi cạnh tên CN; điện thoại gộp Phiên · TM · CK vào dòng nhỏ dưới tên phòng cho thoáng; chấm xanh = đang chạy (bỏ chữ)
     h += '<table class="bangMay"><thead><tr><th>' + c + ' <span class="tongCn">' + tien(tong) + '</span></th><th class="r pc">Phiên</th><th class="r pc">TM</th><th class="r pc">CK</th><th class="r">Tổng</th></tr></thead><tbody>' + ph.map(function (t) {
       var x = m[t], st = ttMay(x.s), tt = st[1].replace(/^đang chạy( · )?/, '');
-      return '<tr data-phong="' + esc(t) + '" onclick="moPhPhong(this.getAttribute(\'data-phong\'))"><td><span class="cham" style="background:' + st[0] + '"></span>' + esc(t) + (tt ? '<small>' + tt + '</small>' : '') + '<small class="dt">' + x.n + ' phiên · TM ' + tien(x.tm) + ' · CK ' + tien(x.ck) + '</small></td><td class="r pc">' + x.n + '</td><td class="r pc">' + tien(x.tm) + '</td><td class="r pc">' + tien(x.ck) + '</td><td class="r"><b>' + tien(x.tm + x.ck) + '</b></td></tr>';
+      return '<tr data-phong="' + esc(t) + '" onclick="moPhPhong(this.getAttribute(\'data-phong\'))"><td><span class="cham" style="background:' + st[0] + '"></span>' + esc(t) + (tt ? '<small>' + tt + '</small>' : '') + '<small class="dt"><span>' + x.n + ' phiên</span> · <span>TM ' + tien(x.tm) + '</span> · <span>CK ' + tien(x.ck) + '</span></small></td><td class="r pc">' + x.n + '</td><td class="r pc">' + tien(x.tm) + '</td><td class="r pc">' + tien(x.ck) + '</td><td class="r"><b>' + tien(x.tm + x.ck) + '</b></td></tr>';
     }).join('') + '</tbody></table>';
   });
   return h || '<p class="nho">Chưa có máy MRF nào ở chi nhánh này.</p>';
@@ -749,9 +773,11 @@ function veVc() {
       '<div class="hang" style="margin-bottom:12px"><label>Từ ngày<input type="date" id="vcTu" value="' + VC_TU + '" onchange="VC_TU=this.value;veVc()"></label></div>';
     var mo = ds.filter(function (r) { return !r.ra; });
     if (mo.length) h += '<div class="the"><h3>Đang trong ca (' + mo.length + ')</h3>' + mo.map(function (r) { return '<div>' + esc(r.ten) + ' · ' + esc(r.cn) + ' · từ ' + esc(String(r.vao).slice(11, 16)) + '</div>'; }).join('') + '</div>';
-    h += '<div class="the cuon"><table><tr><th>Ngày</th><th>CN</th><th>Nhân viên</th><th>Vào</th><th>Ra</th><th>Giờ</th><th></th></tr>' + (ds.length ? ds.map(function (r) {
+    var ngTr = '';   // 07/12: dòng tiêu đề theo ngày – điện thoại ẩn cột Ngày/Giờ cho vừa màn hình
+    h += '<div class="the cuon bangVc"><table><tr><th class="pc">Ngày</th><th>CN</th><th>Nhân viên</th><th>Vào</th><th>Ra</th><th class="pc">Giờ</th><th class="pc"></th></tr>' + (ds.length ? ds.map(function (r) {
       var raOk = /^\d{4}-/.test(r.ra), gio = raOk ? ((Date.parse(r.ra.replace(' ', 'T')) - Date.parse(r.vao.replace(' ', 'T'))) / 36e5).toFixed(1) : '';
-      return '<tr><td class="thu">' + esc(thuNgay(r.ngay)) + '</td><td>' + esc(r.cn) + '</td><td>' + esc(r.ten) + '</td><td>' + esc(String(r.vao).slice(11, 16)) + '</td><td>' + (raOk ? esc(r.ra.slice(11, 16)) : '<span class="nhan ' + (r.ra ? 'do' : 'vang') + '">' + (r.ra ? esc(r.ra) : 'đang ca') + '</span>') + '</td><td>' + gio + '</td><td class="nho">' + esc(r.ghi || '') + '</td></tr>';
+      var tieuDe = r.ngay !== ngTr ? '<tr class="ngayVc mb"><td colspan="4">' + esc(thuNgay(r.ngay)) + '</td></tr>' : ''; ngTr = r.ngay;
+      return tieuDe + '<tr><td class="thu pc">' + esc(thuNgay(r.ngay)) + '</td><td>' + esc(r.cn) + '</td><td>' + esc(r.ten) + (r.ghi ? '<small class="mb nho">' + esc(r.ghi) + '</small>' : '') + '</td><td>' + esc(String(r.vao).slice(11, 16)) + '</td><td>' + (raOk ? esc(r.ra.slice(11, 16)) : '<span class="nhan ' + (r.ra ? 'do' : 'vang') + '">' + (r.ra ? esc(r.ra) : 'đang ca') + '</span>') + '</td><td class="pc">' + gio + '</td><td class="nho pc">' + esc(r.ghi || '') + '</td></tr>';
     }).join('') : '<tr><td colspan="7" class="nho">Chưa có lượt nào.</td></tr>') + '</table></div>';
     $('vc').innerHTML = h;
   }, function (e) { $('vc').innerHTML = ''; bao(e.message) });
@@ -994,7 +1020,7 @@ function veMay() {   // 07/12: nhóm theo chi nhánh CN1 → CN3, trong nhóm th
     var dongMay = function (m) {
       var cu = (bay - Date.parse(m.cuoi.replace(' ', 'T') + '+07:00')) / 60000, on = cu < 15;
       var nut = m.tt === 'Chờ duyệt' ? '<button class="n chinh" onclick="doiMay(\'' + esc(m.may) + '\',\'Đang dùng\')">Duyệt</button>' : m.tt === 'Đang dùng' ? '<button class="n" onclick="doiMay(\'' + esc(m.may) + '\',\'Khoá\')">Khoá</button>' : '<button class="n" onclick="doiMay(\'' + esc(m.may) + '\',\'Đang dùng\')">Mở khoá</button>';
-      return '<tr><td>' + esc(m.phong || '—') + '</td><td>' + esc(m.may) + '</td><td><span class="nhan ' + (m.tt === 'Đang dùng' ? 'la' : m.tt === 'Chờ duyệt' ? 'vang' : 'do') + '">' + esc(m.tt) + '</span></td><td>' + esc(m.pb) + '</td><td>' + (on ? '<span class="nhan la">Đang mở</span> ' : '') + esc(m.cuoi.slice(5, 16)) + '</td><td>' + nut + ' <button class="n do" onclick="doiMay(\'' + esc(m.may) + '\',\'Đặt lại\')">Đặt lại</button></td></tr>';
+      return '<tr class="dongMB"><td class="cPh">' + esc(m.phong || '—') + '</td><td class="cMa">' + esc(m.may) + '</td><td class="cTt"><span class="nhan ' + (m.tt === 'Đang dùng' ? 'la' : m.tt === 'Chờ duyệt' ? 'vang' : 'do') + '">' + esc(m.tt) + '</span></td><td class="cPb"><span class="mb">Bản </span>' + esc(m.pb) + '</td><td class="cLl"><span class="mb">Liên lạc </span>' + (on ? '<span class="nhan la">Đang mở</span> ' : '') + esc(m.cuoi.slice(5, 16)) + '</td><td class="cNut">' + nut + ' <button class="n do" onclick="doiMay(\'' + esc(m.may) + '\',\'Đặt lại\')">Đặt lại</button></td></tr>';
     };
     var h = '';
     sd.cn.forEach(function (c) {
@@ -1008,7 +1034,7 @@ function veMay() {   // 07/12: nhóm theo chi nhánh CN1 → CN3, trong nhóm th
     });
     var le = ds.filter(function (m) { return ttCn(sd, m._cn) === 99 });
     if (le.length) h += '<tr class="nhomCn"><td colspan="6">Chưa gán chi nhánh<span>' + le.length + ' máy – gán phòng trong app máy booth</span></td></tr>' + le.map(dongMay).join('');
-    $('may').innerHTML = '<h2>Máy booth</h2><p class="nho">Máy chạy MirafilmBooth tự đăng ký khi mở app. Máy mới phải được <b>Duyệt</b> thì mới kiểm mã ưu đãi và gửi phiên được. "Đặt lại" dùng khi cài lại máy (máy sẽ đăng ký lại, cần duyệt lại).</p><div class="the cuon"><table><tr><th>Phòng</th><th>Mã máy</th><th>Trạng thái</th><th>Phiên bản</th><th>Liên lạc cuối</th><th></th></tr>' +
+    $('may').innerHTML = '<h2>Máy booth</h2><p class="nho">Máy chạy MirafilmBooth tự đăng ký khi mở app. Máy mới phải được <b>Duyệt</b> thì mới kiểm mã ưu đãi và gửi phiên được. "Đặt lại" dùng khi cài lại máy (máy sẽ đăng ký lại, cần duyệt lại).</p><div class="the cuon bangMayBooth"><table><tr class="dauBang"><th>Phòng</th><th>Mã máy</th><th>Trạng thái</th><th>Phiên bản</th><th>Liên lạc cuối</th><th></th></tr>' +
       (ds.length ? h : '<tr><td colspan="6" class="nho">Chưa có máy nào đăng ký – mở app MirafilmBooth (bản 0.6 trở lên) trên máy có mạng</td></tr>') + '</table></div>';
   }, function (e) { $('may').innerHTML = ''; bao(e.message) });
 }
