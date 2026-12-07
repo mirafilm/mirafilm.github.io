@@ -363,7 +363,8 @@
     "site_key": "0x4AAAAAAGfG_3rgyi7QjVaa"
   },
   "danh_gia": {
-    "_ghi_chu": "Đánh giá nhân viên giai đoạn 1 (07/12). gop_y_album: true = hiện khung góp ý (3 mặt cười + lý do) dưới album mirafilm.vn/a/ cho khách thật; false = chỉ bản xem thử /a/#demo. Máy chủ đọc lại ≤ 6 giờ.",
-    "gop_y_album": false
+    "_ghi_chu": "Đánh giá nhân viên giai đoạn 1 (07/12). gop_y_album: true = hiện khung góp ý (3 mặt cười + lý do) dưới album mirafilm.vn/a/ cho khách thật; false = chỉ bản xem thử /a/#demo. gop_y_tu: tự bật từ mốc này (Hào: bắt đầu 08/12). Máy chủ đọc lại ≤ 6 giờ.",
+    "gop_y_album": true,
+    "gop_y_tu": "2026-12-08T00:00:00+07:00"
   }
 }
