@@ -5,7 +5,7 @@
 <title>Quản trị booth – Mirafilm</title>
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#520A0A">
+<meta name="theme-color" content="#140202">
 <link rel="apple-touch-icon" href="apple-icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MRF Booth">
@@ -197,6 +197,14 @@ header{background:#140202;-webkit-backdrop-filter:none;backdrop-filter:none;padd
   .bangMay .pc{display:none}.bangMay td small.dt{display:block}.bangMay td small{margin-left:17px}
   .locPh{flex-wrap:nowrap;gap:6px}.locPh .kyChip{display:none}.locPh .kySel{display:block;flex:1;min-width:0}.locPh select{min-width:0;flex:1;height:38px}.locPh button{flex:none;padding:0 12px}.locPh .pc{display:none}
 }
+/* 07/12 (2): lọc Tổng quan = 2 dropdown; app trên iPhone: chừa dải mờ của iOS dưới thanh trạng thái; thanh 4 nút sát đáy */
+.locTq{display:flex;gap:8px}.locTq select{min-width:0}
+@media (max-width:820px){
+  .locTq{display:flex}.locTq select{flex:1}
+  #navDuoi{left:0;right:0;bottom:0;border-radius:20px 20px 0 0;border-width:1px 0 0;padding:6px 6px calc(4px + env(safe-area-inset-bottom));background:#1a0907}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media (max-width:820px) and (display-mode:standalone){header{padding-top:calc(26px + env(safe-area-inset-top))}}
 </style>
 </head><body>
 <div id="dangNhap">
@@ -369,7 +377,7 @@ function veDs() {
 // ================= TỔNG QUAN "MÁY MRF" (05/12, Hào chốt) =================
 // Chỉ số từ máy: tiền mặt đầu nhận tiền + chuyển khoản trên máy (bảng phien). Không trộn chốt ca, không tính dòng In thêm/In lại tại quầy.
 // So sánh: hôm qua TỚI CÙNG GIỜ (không phải cả ngày hôm qua).
-var TQK = 'nay', TQC = 'tat', TQD = null, TQ_LUC = 0, GIO_TQ = 0;
+var TQK = 'nay', TQC = 'tat', TQD = null, TQ_LUC = 0, GIO_TQ = 0, TQ_LIVE = {};
 var KY_TQ = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang', 'Tháng này']];
 function laMay(p) { return !/^(In (thêm|lại)|Test)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
 function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
@@ -387,13 +395,17 @@ function veTq() {
   var d = nd(ngay(new Date())), tu = ngay(new Date(d.getFullYear(), d.getMonth() - 1, 1));
   if (TQD && Date.now() - TQ_LUC < 60000) { veTqMoi(); return; }
   if (!TQD) dangTai('tq');
-  Promise.all([goi('phien', { tu: tu < cong(ngay(d), -13) ? tu : cong(ngay(d), -13), den: ngay(d) }), goc(), goi('maySong').catch(function () { return [] })]).then(function (r) { TQD = r[0].filter(laMay); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
+  Promise.all([goi('phien', { tu: tu < cong(ngay(d), -13) ? tu : cong(ngay(d), -13), den: ngay(d) }), goc(), goi('maySong').catch(function () { return [] }), cauHinh()]).then(function (r) {
+    var sd = soDo(r[3] || {}); TQ_LIVE = {}; sd.cn.forEach(function (c) { if (c.live) TQ_LIVE[c.ma] = c.live; });
+    // 07/12 (Hào): chỉ tính doanh thu từ lúc chi nhánh go live app MRF (chi_nhanh[].go_live_booth); trước đó / CN chưa go live = máy chạy thử
+    TQD = r[0].filter(function (p) { var cn = p.cn || sd.phongCn[p.phong], l = TQ_LIVE[cn]; return laMay(p) && l && p.luc >= l; }); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
   clearInterval(GIO_TQ); GIO_TQ = setInterval(function () { if (!$('tq').hidden && TQK === 'nay') { TQ_LUC = 0; veTq(); } }, 120000);
 }
 function veTqMoi() {
   var k = kyTq(), nay = locTq(k.tu, k.den), so = locTq(k.stu, k.sden, k.sgio), a = gom(nay), b = gom(so);
-  var h = '<h2>Tổng quan</h2><div class="locTq"><div class="chip">' + KY_TQ.map(function (x) { return '<button class="' + (TQK === x[0] ? 'on' : '') + '" onclick="TQK=\'' + x[0] + '\';veTqMoi()">' + x[1] + '</button>' }).join('') + '</div>' +
-    '<div class="chip">' + [['tat', 'Tất cả']].concat(CN.map(function (c) { return [c, c] })).map(function (x) { return '<button class="' + (TQC === x[0] ? 'on' : '') + '" onclick="TQC=\'' + x[0] + '\';veTqMoi()">' + x[1] + '</button>' }).join('') + '</div></div>';   // 07/12: PC 1 dòng, điện thoại 2 dòng gọn
+  // 07/12 (Hào): kỳ + chi nhánh gom thành 2 dropdown (mặc định Hôm nay · Tất cả)
+  var h = '<h2>Tổng quan</h2><div class="chip locTq"><select aria-label="Thời gian" onchange="TQK=this.value;veTqMoi()">' + KY_TQ.map(function (x) { return '<option value="' + x[0] + '"' + (TQK === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select>' +
+    '<select aria-label="Chi nhánh" onchange="TQC=this.value;veTqMoi()">' + [['tat', 'Tất cả chi nhánh']].concat(CN.map(function (c) { return [c, c + (TQ_LIVE[c] ? '' : ' · chưa go live')] })).map(function (x) { return '<option value="' + x[0] + '"' + (TQC === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select></div>';
   var tb = a.n ? Math.round(a.dt / a.n / 1000) * 1000 : 0, tbS = b.n ? Math.round(b.dt / b.n / 1000) * 1000 : 0;
   h += '<div class="tqLuoi"><div>' +
     '<div class="the tqHero"><div class="nhanTo"><i></i>Doanh thu Máy MRF<span style="margin-left:auto;font-size:12px">cập nhật ' + new Date(TQ_LUC).toTimeString().slice(0, 5) + '</span></div>' +
@@ -406,7 +418,7 @@ function veTqMoi() {
     '<div class="hai2"><div class="the"><div class="nho">Số phiên</div><div class="soTo">' + a.n + '</div>' + ssTq(a.n, b.n, k.chu.replace(' cùng giờ', '')) + '</div>' +
     '<div class="the"><div class="nho">TB mỗi phiên</div><div class="soTo">' + tien(tb) + '</div>' + ssTq(tb, tbS, k.chu.replace(' cùng giờ', '')) + '</div></div>' +
     '<div class="the"><h3>' + (TQK === 'nay' || TQK === 'qua' ? 'Theo giờ · so với cùng thứ tuần trước' : 'Theo ngày') + '</h3><div class="bdTq" id="bdGio"></div><div class="chuThich" id="ctGio"></div></div>' +
-    '<p class="nho" style="margin:0 2px 16px">Chỉ gồm máy chạy app MRF (đầu nhận tiền + chuyển khoản trên máy). Máy còn chạy Bella/Unibooth, in thêm tại quầy, phụ kiện: xem Doanh thu chốt ca.</p></div>' +
+    '<p class="nho" style="margin:0 2px 16px">Chỉ gồm máy chạy app MRF (đầu nhận tiền + chuyển khoản trên máy), tính từ lúc go live: ' + (CN.filter(function (c) { return TQ_LIVE[c] }).map(function (c) { return c + ' từ ' + thuNgay(TQ_LIVE[c]) + ' ' + TQ_LIVE[c].slice(11, 16) }).join(' · ') || 'chưa chi nhánh nào') + (CN.filter(function (c) { return !TQ_LIVE[c] }).length ? '; ' + CN.filter(function (c) { return !TQ_LIVE[c] }).join(', ') + ' chưa go live (máy chạy thử, không tính)' : '') + '. Máy còn chạy Bella/Unibooth, in thêm tại quầy, phụ kiện: xem Doanh thu chốt ca.</p></div>' +
     '<div><div class="the"><h3>7 ngày gần nhất</h3><div class="bdTq" id="bdTuan"></div><div class="chuThich">' + (TQC === 'tat' ? CN : [TQC]).map(function (c) { return '<span><i style="background:' + MAU_CN[c] + '"></i>' + c + '</span>' }).join('') + '</div></div>' +
     '<div class="the"><h3>Theo máy</h3>' + theoMayTq(nay) + '</div></div></div>';
   $('tq').innerHTML = h; veBdGio(k); veBdTuan();
