@@ -71,17 +71,12 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
 @media (prefers-reduced-motion:reduce){.to.chay{animation-duration:.01s}.intro .mf,.intro span{animation-duration:.01s}}
 /* gop y cua khach (demo 07/12, chua bat that): 1 cau + mat cuoi + cham NV trong ca, khong bat buoc ten khach */
 .gy{border:1px solid var(--line);border-radius:14px;background:#1E0806;padding:18px 16px 16px;margin-top:6px}
-.gy h2{font:italic 500 21px/1.3 var(--serif);margin:0 0 4px;color:var(--cream);letter-spacing:0}
+.gy h2{font:italic 500 21px/1.3 var(--serif);margin:0 0 16px;color:var(--cream);letter-spacing:0}
 .gy .phu{margin:0 0 14px;color:var(--muted);font-size:12px}
 .mat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mat button{border:1px solid var(--line);border-radius:12px;background:transparent;padding:12px 4px 10px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;min-height:84px}
 .mat button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#3A0A08}
-.gy h3{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#e7bd78;margin:18px 0 8px}
-.ai{display:flex;gap:10px;flex-wrap:wrap}
-.ai button{border:1px solid var(--line);border-radius:999px;background:transparent;padding:5px 14px 5px 5px;display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
-.ai button[aria-pressed=true]{border-color:var(--gold);background:#3A0A08}
-.ai .av{width:34px;height:34px;border-radius:999px;background:#4A1A12;color:var(--gold);display:grid;place-items:center;font:600 14px var(--serif);overflow:hidden;flex:none}
-.ai .av img{width:100%;height:100%;object-fit:cover}
+.gy h3{font-size:13px;font-weight:500;color:#e7bd78;margin:20px 0 8px}
 .ly{display:flex;gap:6px;flex-wrap:wrap}
 .ly button{border:1px solid var(--line);border-radius:8px;background:transparent;padding:8px 11px;font-size:12.5px;cursor:pointer;min-height:40px}
 .ly button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
@@ -89,7 +84,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
 .gy textarea::placeholder{color:rgba(233,230,215,.42)}
 .gy .nut{margin-top:12px}.gy .nut:disabled{opacity:.4;cursor:default}
 .gy .kin{margin:10px 0 0;color:var(--muted);font-size:11.5px;text-align:center}
-.gy.xong{text-align:center;padding:22px 16px}
+.gy.xong{text-align:center;padding:24px 16px}.gy.xong h2{margin-bottom:8px}
 .gy.xong svg{color:var(--gold);margin:0 auto 8px;display:block}
 </style>
 </head>
@@ -124,10 +119,10 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   var T = {
     vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
       het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album – kiểm tra lại mã QR', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', bamLai: 'Ảnh đã sẵn sàng – bấm LƯU lần nữa để lưu vào Ảnh', daLuu: 'Đã lưu', dong: 'Đóng',
-      gyT: 'Hôm nay bạn được hỗ trợ thế nào?', gyP: 'Một chạm thôi, giúp Mirafilm phục vụ bạn tốt hơn.', gyM: ['Chưa tốt', 'Ổn', 'Rất tốt'], gyAi: 'Bạn nào đã hỗ trợ bạn?', gyKbb: '(không bắt buộc)', gyLy: 'Chưa tốt ở điểm nào?', gyLyD: ['Chờ lâu', 'Ít hướng dẫn tạo dáng', 'Thái độ chưa vui vẻ', 'Ảnh, máy bị lỗi'], gyCmt: 'Góp ý thêm (không bắt buộc)', gyGui: 'GỬI', gyKin: 'Không cần để lại tên. Góp ý gửi thẳng tới chủ Mirafilm.', gyCam: 'Cảm ơn bạn đã góp ý!', gyCam2: 'Mirafilm đọc từng ý kiến để phục vụ bạn tốt hơn lần sau.' },
+      gyT: 'Hôm nay bạn được hỗ trợ thế nào?', gyM: ['Chưa tốt', 'Ổn', 'Rất tốt'], gyLy: 'Chưa tốt ở điểm nào?', gyLyD: ['Chờ lâu', 'Ít hướng dẫn tạo dáng', 'Thái độ chưa vui vẻ', 'Ảnh, máy bị lỗi'], gyCmt: 'Góp ý thêm (không bắt buộc)', gyGui: 'GỬI', gyCam: 'Cảm ơn bạn đã góp ý!', gyCam2: 'Mirafilm đọc từng ý kiến<br>để phục vụ bạn tốt hơn lần sau.' },
     en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
       het: function (n) { return 'This album has expired (photos are kept for ' + n + ' days)'; }, khong: 'Album not found – please rescan the QR code', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', bamLai: 'Photos ready – tap SAVE again to save to Photos', daLuu: 'Saved', dong: 'Close',
-      gyT: 'How was our team today?', gyP: 'One tap helps Mirafilm look after you better.', gyM: ['Not good', 'Okay', 'Great'], gyAi: 'Who looked after you?', gyKbb: '(optional)', gyLy: 'What went wrong?', gyLyD: ['Long wait', 'Little posing help', 'Unfriendly attitude', 'Photo or machine issue'], gyCmt: 'Anything else? (optional)', gyGui: 'SEND', gyKin: 'No name needed. Feedback goes straight to the Mirafilm owner.', gyCam: 'Thank you for your feedback!', gyCam2: 'We read every note to make your next visit better.' }
+      gyT: 'How was our team today?', gyM: ['Not good', 'Okay', 'Great'], gyLy: 'What went wrong?', gyLyD: ['Long wait', 'Little posing help', 'Unfriendly attitude', 'Photo or machine issue'], gyCmt: 'Anything else? (optional)', gyGui: 'SEND', gyCam: 'Thank you for your feedback!', gyCam2: 'We read every note<br>to make your next visit better.' }
   };
   var L = 'vi'; try { L = localStorage.getItem('mf_lang') || ((navigator.language || '').slice(0, 2) === 'vi' ? 'vi' : 'en'); } catch (e) { }
   var $ = function (i) { return document.getElementById(i); }, A = null, daIn = false, TIM = {}, daXong = false, nutTrenThay = true;
@@ -316,37 +311,33 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   $('dongXem').addEventListener('click', function () { $('xem').classList.remove('on'); $('xemAnh').removeAttribute('src'); });
 
   // ===== gop y cua khach tren album (DEMO 07/12 – chua bat that) =====
-  // Hien sau khi xem xong hieu ung, duoi luoi anh. NV trong ca lay tu A.nv (API se tra tu cham_cong cua phien chup); chi hien khi co A.nv hoac #demo.
-  // Moi album gop y 1 lan (localStorage + khoa duy nhat phia may chu). Gui: POST {fn:'btGopY', args:{album, muc, nv, ly, ghi}} – giai doan 1 moi lam.
-  var GY = { muc: 0, nv: '', ly: {}, ghi: '' }, GY_XONG = false;
+  // Hien sau khi xem xong hieu ung, duoi luoi anh. KHONG hoi ten NV (Hao 07/12: de NV hoi thuc khach bam cho minh) – may chu tu gan gop y vao ca theo gio chup.
+  // Chi hien khi API tra A.bat_gy hoac #demo.
+  // Moi album gop y 1 lan (localStorage + khoa duy nhat phia may chu). Gui: POST {fn:'btGopY', args:{album, muc, ly, ghi}} – giai doan 1 moi lam.
+  var GY = { muc: 0, ly: {}, ghi: '' }, GY_XONG = false;
   try { GY_XONG = !DEMO && localStorage.getItem('mf_gy_' + ID) === '1'; } catch (e) { }
   var iconMat = function (i) { return '<svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10.5" cy="12" r="1.6" fill="currentColor"/><circle cx="19.5" cy="12" r="1.6" fill="currentColor"/><path d="' + ['M9.5 21q5.5-4.5 11 0', 'M9.5 19.5h11', 'M9 17.5q6 6 12 0'][i] + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'; };
-  function dsNV() { return A && A.nv ? A.nv : (DEMO ? [{ ma: 'demo-vy', ten: 'Vy' }, { ma: 'demo-phuc', ten: 'Phúc' }] : []); }
   function veGY() {
-    var k = $('gy'), t = T[L], ds = dsNV(); if (!k || !daXong || !A || (!DEMO && !A.nv)) return;
+    var k = $('gy'), t = T[L]; if (!k || !daXong || !A || (!DEMO && !A.bat_gy)) return;
     var es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     k.hidden = false;
     if (GY_XONG) { k.className = 'gy xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg><h2 id="gyT">' + t.gyCam + '</h2><p class="phu" style="margin:0">' + t.gyCam2 + '</p>'; return; }
     k.className = 'gy';
-    var h = '<h2 id="gyT">' + t.gyT + '</h2><p class="phu">' + t.gyP + '</p><div class="mat" role="group" aria-labelledby="gyT">' +
+    var h = '<h2 id="gyT">' + t.gyT + '</h2><div class="mat" role="group" aria-labelledby="gyT">' +
       t.gyM.map(function (m, i) { return '<button type="button" data-muc="' + (i + 1) + '" aria-pressed="' + (GY.muc === i + 1) + '">' + iconMat(i) + '<span>' + m + '</span></button>'; }).join('') + '</div>';
     if (GY.muc) {
       if (GY.muc === 1) h += '<h3>' + t.gyLy + '</h3><div class="ly">' + t.gyLyD.map(function (m, i) { return '<button type="button" data-ly="' + i + '" aria-pressed="' + !!GY.ly[i] + '">' + m + '</button>'; }).join('') + '</div>';
-      if (ds.length) h += '<h3>' + t.gyAi + ' <span style="text-transform:none;letter-spacing:0;color:var(--muted)">' + t.gyKbb + '</span></h3><div class="ai">' + ds.map(function (n) {
-        return '<button type="button" data-nv="' + es(n.ma) + '" aria-pressed="' + (GY.nv === n.ma) + '"><span class="av">' + (n.anh ? '<img src="' + es(n.anh) + '" alt="">' : es(n.ten.charAt(0))) + '</span>' + es(n.ten) + '</button>'; }).join('') + '</div>';
       h += '<textarea id="gyGhi" maxlength="500" placeholder="' + t.gyCmt + '">' + es(GY.ghi) + '</textarea><button type="button" class="nut" id="gyGui">' + t.gyGui + '</button>';
     }
-    h += '<p class="kin">' + t.gyKin + '</p>';
-    k.innerHTML = h;
+        k.innerHTML = h;
   }
   $('gy').addEventListener('input', function (e) { if (e.target.id === 'gyGhi') GY.ghi = e.target.value; });
   $('gy').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-muc')) { GY.muc = +b.getAttribute('data-muc'); if (GY.muc !== 1) GY.ly = {}; veGY(); return; }
     if (b.hasAttribute('data-ly')) { var i = b.getAttribute('data-ly'); GY.ly[i] = !GY.ly[i]; b.setAttribute('aria-pressed', !!GY.ly[i]); return; }
-    if (b.hasAttribute('data-nv')) { var m = b.getAttribute('data-nv'); GY.nv = GY.nv === m ? '' : m; veGY(); return; }
     if (b.id === 'gyGui') {
-      // DEMO: khong gui gi. That (giai doan 1): fetch(API, {method:'POST', body: JSON.stringify({fn:'btGopY', args:{album: ID, muc: GY.muc, nv: GY.nv, ly: Object.keys(GY.ly).filter(function(k){return GY.ly[k];}), ghi: GY.ghi}})})
+      // DEMO: khong gui gi. That (giai doan 1): fetch(API, {method:'POST', body: JSON.stringify({fn:'btGopY', args:{album: ID, muc: GY.muc, ly: Object.keys(GY.ly).filter(function(k){return GY.ly[k];}), ghi: GY.ghi}})})
       GY_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gy_' + ID, '1'); } catch (x) { }
       veGY(); $('gy').scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
