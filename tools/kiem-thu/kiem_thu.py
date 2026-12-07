@@ -604,7 +604,7 @@ async def main():
         kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN DOANH THU CHỐT CA ĐỐI SOÁT CA HOÁ ĐƠN CHI ẢNH & KHÁCH PHIÊN CHỤP VẬN HÀNH MÃ ƯU ĐÃI VÀO CA'.split(), 'quản trị booth: quản lý thấy menu theo nhóm (Doanh thu · Ảnh & khách · Vận hành)')
         t = await pg.inner_text('#tq'); kt('The Spotlight' in t and 'còn 22 tờ' in t and 'mất kết nối 8 giờ' in t, 'Tổng quan › Theo máy: từng phòng + trạng thái máy')
         await pg.click('.bangMay tr[data-phong="The Spotlight"]'); await pg.wait_for_timeout(600)
-        kt(not await pg.is_hidden('#ph') and await pg.input_value('#ph select') == 'The Spotlight', 'Theo máy: bấm phòng → Phiên chụp lọc đúng phòng')
+        kt(not await pg.is_hidden('#ph') and await pg.input_value('#ph select.phongSel') == 'The Spotlight', 'Theo máy: bấm phòng → Phiên chụp lọc đúng phòng')
         kt(await pg.locator('#ph .kpi').count() == 0 and 'phiên' in await pg.inner_text('#ph .phTom'), 'Phiên chụp: bỏ thẻ doanh thu, còn dòng số phiên')
         await chup(pg, 'booth-ph-pc')
         await pg.wait_for_timeout(500); t = await pg.inner_text('#tq')
