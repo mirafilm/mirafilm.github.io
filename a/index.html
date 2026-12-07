@@ -320,7 +320,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   try { GY_XONG = !DEMO && localStorage.getItem('mf_gy_' + ID) === '1'; } catch (e) { }
   var iconMat = function (i) { return '<svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10.5" cy="12" r="1.6" fill="currentColor"/><circle cx="19.5" cy="12" r="1.6" fill="currentColor"/><path d="' + ['M9.5 21q5.5-4.5 11 0', 'M9.5 19.5h11', 'M9 17.5q6 6 12 0'][i] + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'; };
   function veGY() {
-    var k = $('gy'), t = T[L]; if (!k || !daXong || !A || (!DEMO && !A.bat_gy)) return;
+    var k = $('gy'), t = T[L]; if (!k || !daXong || !A || (DEMO ? ID !== 'demo' : !A.bat_gy)) return;
     var es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     k.hidden = false;
     if (GY_XONG) { k.className = 'gy xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg><h2 id="gyT">' + t.gyCam + '</h2><p class="phu" style="margin:0">' + t.gyCam2 + '</p>'; return; }
