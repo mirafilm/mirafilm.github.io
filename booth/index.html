@@ -266,6 +266,8 @@ button.ra:hover{background:var(--lom);color:var(--chu)}
     <section id="gia" hidden></section>
     <section id="vc" hidden></section>
     <section id="hd" hidden></section>
+    <section id="gy" hidden></section>
+    <section id="kbm" hidden></section>
     <section id="tk" hidden></section>
     <div class="bao" id="bao"></div>
   </main>
@@ -337,7 +339,7 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-var TABS = [['tq', 'Tổng quan', 0, ''], ['cc', 'Chốt ca', 0, 'Doanh thu'], ['ds', 'Đối soát ca', 0, 'Doanh thu'], ['hd', 'Hoá đơn chi', 0, 'Doanh thu'], ['ph', 'Phiên chụp', 0, 'Ảnh & khách'], ['at', 'Analytics', 1, 'Ảnh & khách'], ['may', 'Máy chụp', 1, 'Vận hành'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'], ['gia', 'Giá & khung', 1, 'Vận hành'], ['vc', 'Vào ca', 0, 'Vận hành'], ['tk', 'Tài khoản', 1, 'Hệ thống']];
+var TABS = [['tq', 'Tổng quan', 0, ''], ['cc', 'Chốt ca', 0, 'Doanh thu'], ['ds', 'Đối soát ca', 0, 'Doanh thu'], ['hd', 'Hoá đơn chi', 0, 'Doanh thu'], ['ph', 'Phiên chụp', 0, 'Ảnh & khách'], ['at', 'Analytics', 1, 'Ảnh & khách'], ['may', 'Máy chụp', 1, 'Vận hành'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'], ['gia', 'Giá & khung', 1, 'Vận hành'], ['vc', 'Vào ca', 0, 'Vận hành'], ['gy', 'Góp ý khách', 1, 'Đánh giá NV'], ['kbm', 'Khách bí mật', 1, 'Đánh giá NV'], ['tk', 'Tài khoản', 1, 'Hệ thống']];
 function menuNhom(d, nut) { var h = '', nh = null; TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }).forEach(function (t) { if (t[3] !== nh) { nh = t[3]; if (nh) h += '<div class="nhom">' + esc(nh) + '</div>'; } h += nut(t); }); return h; }
 function moVo(d) {
   if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
@@ -358,13 +360,67 @@ function tab(t) {
   TABS.forEach(function (x) { $(x[0]).hidden = x[0] !== t });
   [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t || (b.getAttribute('data-tab') === 'them' && NAV_DUOI.indexOf(t) < 0)) });
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
-  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, tk: veTk })[t]();
+  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, tk: veTk })[t]();
 }
 function dangTai(id) { $(id).innerHTML = '<p class="nho">Đang tải…</p>'; }
 function khoang(k) { var d = new Date(); if (k === 'qua') d.setDate(d.getDate() - 1); var tu = new Date(d); if (k === '7') tu.setDate(d.getDate() - 6); if (k === 'thang') tu.setDate(1); if (k === 'thangtruoc') { tu = new Date(d.getFullYear(), d.getMonth() - 1, 1); d = new Date(d.getFullYear(), d.getMonth(), 0); } return { tu: ngay(tu), den: ngay(d) }; }
 
 
 
+// ================= ĐÁNH GIÁ NV (07/12, Hào duyệt) – chỉ admin =================
+// Góp ý khách dưới album /a/: 3 mức + mã lý do; máy chủ tự gán người trong ca theo giờ chụp (khách không chọn tên nhân viên).
+var GY_KY = '7', GY_CN = '', GY_MUC = ['', 'Chưa tốt', 'Ổn', 'Rất tốt'];
+var GY_LY = [['nv', 'Nhân viên', [['cho', 'Đón khách / chờ'], ['hd', 'Hướng dẫn chụp'], ['td', 'Thái độ']]], ['ht', 'Máy chụp và ảnh', [['may', 'Máy chụp'], ['in', 'Ảnh in'], ['al', 'Album, video']]]];
+function veGy() {
+  dangTai('gy'); var k = khoang(GY_KY);
+  goi('gopYDS', { tu: k.tu, den: k.den, cn: GY_CN }).then(function (d) {
+    var n = d.ds.length, dem = [0, 0, 0, 0], o = {};
+    d.ds.forEach(function (g) { dem[g.muc]++; g.ly.forEach(function (l) { o[l + g.muc] = (o[l + g.muc] || 0) + 1; }); });
+    var h = '<h2>Góp ý khách trên album</h2><p class="nho" style="margin:-8px 0 14px">Khách chọn 1 trong 3 mặt cười và lý do. Máy chủ tự gán góp ý cho người đang trong ca lúc chụp. Nhóm Nhân viên tính vào Phục vụ khách, nhóm Máy chụp và ảnh đối chiếu nhật ký máy.</p>' +
+      '<div class="chip">' + chipKy('GY_KY', 'veGy') + '</div><div class="chip">' + [['', 'Tất cả']].concat(CN.map(function (c) { return [c, c] })).map(function (x) { return '<button class="' + (GY_CN === x[0] ? 'on' : '') + '" onclick="GY_CN=\'' + x[0] + '\';veGy()">' + x[1] + '</button>' }).join('') + '</div>' +
+      '<div class="kpi"><div><span>Lượt góp ý</span><b>' + n + '</b><span>' + (d.albumMo ? Math.round(n / d.albumMo * 100) + '% album đã mở' : 'chưa có album mở') + '</span></div>' +
+      [3, 2, 1].map(function (m) { return '<div><span>' + GY_MUC[m] + '</span><b>' + dem[m] + '</b><span>' + (n ? Math.round(dem[m] / n * 100) + '%' : '–') + '</span></div>' }).join('') + '</div>';
+    h += '<div class="the" style="padding:6px 8px"><div class="cuon"><table><tr><th>Mã lý do</th><th class="r">Rất tốt (khen)</th><th class="r">Ổn (cần hơn)</th><th class="r">Chưa tốt (lỗi)</th></tr>' +
+      GY_LY.map(function (g) { return '<tr><td colspan="4" class="nho" style="padding-top:12px">' + g[1] + '</td></tr>' + g[2].map(function (l) { return '<tr><td>' + l[1] + '</td>' + [3, 2, 1].map(function (m) { return '<td class="r">' + (o[l[0] + m] || 0) + '</td>' }).join('') + '</tr>' }).join('') }).join('') +
+      '<tr><td>Lý do khác</td>' + [3, 2, 1].map(function (m) { return '<td class="r">' + (o['khac' + m] || 0) + '</td>' }).join('') + '</tr></table></div></div>';
+    var co = d.ds.filter(function (g) { return g.ghi || g.muc === 1 });
+    h += '<h3 style="margin:18px 0 8px">Góp ý có ghi chú hoặc Chưa tốt</h3><div class="the" style="padding:6px 8px"><div class="cuon"><table><tr><th>Lúc chụp</th><th>Mức</th><th>Lý do</th><th>Ghi chú</th><th>Trong ca</th></tr>' +
+      (co.map(function (g) { var ten = {}; GY_LY.forEach(function (x) { x[2].forEach(function (l) { ten[l[0]] = l[1] }) }); ten.khac = 'Khác';
+        return '<tr><td>' + esc(thuNgay(g.luc_chup.slice(0, 10))) + ' ' + esc(g.luc_chup.slice(11, 16)) + '<div class="nho">' + esc(g.cn) + ' | ' + esc(g.phong) + '</div></td><td>' + GY_MUC[g.muc] + '</td><td>' + esc(g.ly.map(function (l) { return ten[l] || l }).join(', ')) + '</td><td style="max-width:280px">' + esc(g.ghi) + '</td><td>' + esc(g.nv.join(', ') || '–') + '</td></tr>' }).join('') ||
+        '<tr><td colspan="5" class="nho" style="padding:14px">Chưa có góp ý nào trong kỳ này.</td></tr>') + '</table></div></div>';
+    $('gy').innerHTML = h;
+  }, function (e) { $('gy').innerHTML = ''; bao(e.message) });
+}
+// Khách bí mật: anh Hào tạo link dùng 1 lần cho từng lượt (quản lý chi nhánh không thấy mục này). Người đi chụp quét QR ảnh in để gắn đúng phiên.
+var KBM_CAU = ['Chào trong 10 giây đầu', 'Giới thiệu phòng, gói', 'Hướng dẫn tạo dáng', 'Hỏi cần thêm gì', 'Giải thích khi phải chờ', 'Quầy, phòng gọn', 'Cất điện thoại riêng', 'Tiễn, nhắc lấy album'];
+var KBM_CN = 'CN1', KBM_MOI = null;
+function veKbm() {
+  dangTai('kbm');
+  goi('kbmDS', {}).then(function (ds) {
+    var h = '<h2>Khách bí mật</h2><p class="nho" style="margin:-8px 0 14px">Mỗi lượt đi chụp tạo 1 link riêng, dùng 1 lần, hết hạn 23:59 ngày đi chụp. Gửi link qua Zalo cho người đi chụp. Chọn ngày và giờ ngẫu nhiên, 2–3 lượt mỗi chi nhánh mỗi tháng. Mục này chỉ anh thấy.</p>' +
+      '<div class="the"><div class="chip" style="margin-bottom:10px">' + CN.map(function (c) { return '<button class="' + (KBM_CN === c ? 'on' : '') + '" onclick="KBM_CN=\'' + c + '\';veKbm()">' + c + '</button>' }).join('') + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input id="kbmNgay" type="date" value="' + ngay(new Date()) + '" min="' + ngay(new Date()) + '"><span class="nho">từ</span><input id="kbmTu" type="time" value="14:00"><span class="nho">đến</span><input id="kbmDen" type="time" value="18:00">' +
+      '<input id="kbmGhi" placeholder="Ghi chú cho anh (người đi chụp, phí)" style="flex:1;min-width:200px"><button class="n chinh" onclick="kbmTao()">Tạo link</button></div>' +
+      (KBM_MOI ? '<p style="margin:12px 0 0">Link mới: <b style="font-weight:500;word-break:break-all">' + esc(KBM_MOI) + '</b> <button class="n" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + esc(KBM_MOI) + '\');bao(\'Đã sao chép\')">Sao chép</button></p>' : '') + '</div>';
+    var cho = ds.filter(function (k) { return k.tt === 'cho' });
+    h += '<h3 style="margin:18px 0 8px">Chờ anh duyệt (' + cho.length + ')</h3>' + (cho.map(function (k) {
+      var co = k.tl.filter(function (x) { return x === 1 }).length;
+      return '<div class="the"><p style="margin:0 0 6px"><b style="font-weight:500">' + esc(thuNgay(k.ngay)) + ' ' + esc(k.luc_chup.slice(11, 16)) + ' | ' + esc(k.cn) + ' | ' + esc(k.phong) + '</b>' + (k.lech ? ' <span class="nho" style="color:var(--do)">ngoài khung giờ dự kiến</span>' : '') + '</p>' +
+        '<p class="nho" style="margin:0 0 10px">Trong ca: ' + esc(k.nv.join(', ') || 'không có ai vào ca trên app') + (k.ghi_chu ? ' | ' + esc(k.ghi_chu) : '') + '</p>' +
+        '<p style="margin:0 0 4px">Đạt ' + co + '/8</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px 16px;font-size:14px">' + KBM_CAU.map(function (c, i) { return '<span style="color:' + (k.tl[i] ? 'var(--la)' : 'var(--do)') + '">' + (k.tl[i] ? 'Có' : 'Không') + ' | ' + esc(c) + '</span>' }).join('') + '</div>' +
+        '<p style="margin:10px 0 4px" class="nho">Trải nghiệm</p><p style="margin:0">' + esc(k.trai_nghiem) + '</p><p style="margin:10px 0 4px" class="nho">Nhân viên để lại ấn tượng</p><p style="margin:0 0 12px">' + esc(k.nhan_vien) + '</p>' +
+        '<button class="n chinh" onclick="kbmDuyet(\'' + k.ma + '\',\'tinh\')">Tính</button> <button class="n" onclick="kbmDuyet(\'' + k.ma + '\',\'bo\')">Bỏ qua</button> <span class="nho">Bỏ qua khi ca đông bất thường hoặc máy hỏng</span></div>' }).join('') || '<p class="nho">Chưa có phiếu nào chờ duyệt.</p>');
+    h += '<h3 style="margin:18px 0 8px">Tất cả link</h3><div class="the" style="padding:6px 8px"><div class="cuon"><table><tr><th>Ngày</th><th>CN</th><th>Khung giờ</th><th>Ghi chú</th><th>Tình trạng</th><th></th></tr>' +
+      (ds.map(function (k) { var tt = k.tt === 'tinh' ? 'Đã tính' : k.tt === 'bo' ? 'Bỏ qua' : k.tt === 'cho' ? 'Chờ duyệt' : k.het ? 'Hết hạn, chưa dùng' : k.album ? 'Đã quét QR, chưa gửi' : 'Chưa dùng';
+        return '<tr><td>' + esc(thuNgay(k.ngay)) + '</td><td>' + esc(k.cn) + '</td><td>' + esc(k.tu) + '–' + esc(k.den) + '</td><td>' + esc(k.ghi_chu) + '</td><td>' + tt + '</td><td>' +
+          (!k.gui && !k.het ? '<button class="n" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'https://mirafilm.vn/kbm/#' + k.ma + '\');bao(\'Đã sao chép\')">Sao chép link</button> <button class="n do" onclick="kbmXoa(\'' + k.ma + '\')">Huỷ</button>' : '') + '</td></tr>' }).join('') ||
+        '<tr><td colspan="6" class="nho" style="padding:14px">Chưa tạo link nào.</td></tr>') + '</table></div></div>';
+    $('kbm').innerHTML = h;
+  }, function (e) { $('kbm').innerHTML = ''; bao(e.message) });
+}
+function kbmTao() { goi('kbmTao', { cn: KBM_CN, ngay: $('kbmNgay').value, tu: $('kbmTu').value, den: $('kbmDen').value, ghi_chu: $('kbmGhi').value }).then(function (r) { KBM_MOI = r.link; veKbm(); }, function (e) { bao(e.message) }); }
+function kbmDuyet(ma, tt) { goi('kbmDuyet', { ma: ma, tt: tt }).then(function () { bao(tt === 'tinh' ? 'Đã tính phiếu' : 'Đã bỏ qua phiếu'); veKbm(); }, function (e) { bao(e.message) }); }
+function kbmXoa(ma) { goi('kbmXoa', { ma: ma }).then(function () { bao('Đã huỷ link'); veKbm(); }, function (e) { bao(e.message) }); }
 // ================= ĐỐI SOÁT CA (05/12, Hào OK) =================
 // DT booth chốt ca = tiền mặt nhân viên đếm từ máy + in thêm tiền mặt tại quầy + CK máy booth + phụ kiện.
 // Đối soát: tiền mặt nhân viên đếm so với tiền mặt máy MRF ghi nhận trong khung giờ ca; lệch quá ngưỡng → nhân viên phải giải trình khi gửi chốt ca.

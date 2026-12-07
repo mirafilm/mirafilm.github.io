@@ -52,29 +52,55 @@ label.nh+textarea{margin-bottom:12px}
 .nut:disabled{opacity:.4;cursor:default}
 .xong{text-align:center;padding-top:24px}
 .xong svg{color:var(--gold);display:block;margin:0 auto 14px}
+.qr{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.qr>p{margin:0 0 10px;font-size:13px}
+.nut.vien{background:var(--velvet);color:var(--cream);display:flex;align-items:center;justify-content:center;gap:8px}
+.qr details{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.qr summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.dan{display:flex;gap:8px}
+.dan input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--night);color:var(--cream);font:13.5px var(--mono);padding:0 12px}
+.dan button{height:44px;padding:0 16px;border:1px solid var(--gold);border-radius:10px;background:transparent;color:var(--gold);cursor:pointer}
+.loi{margin:10px 0 0;color:#F0A08C;font-size:12.5px}
+.cam{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.cam[hidden]{display:none}
+.cam video{width:100%;max-width:480px;max-height:62vh;object-fit:cover;border-radius:14px}
+.cam .khung{position:absolute;width:56vw;max-width:260px;aspect-ratio:1;border:2px solid var(--gold);border-radius:16px;top:calc(50% - 40px);left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.cam p{margin:0;color:var(--cream);font-size:13px}
+.cam .nut{max-width:320px}
 </style>
 </head>
 <body>
 <main id="m"></main>
+<div class="cam" id="cam" hidden role="dialog" aria-modal="true" aria-label="Quét mã QR"><video id="camV" muted playsinline></video><div class="khung" aria-hidden="true"></div><p id="camBao"></p><button type="button" class="nut vien" id="camDong">ĐÓNG</button></div>
 <div class="day" id="day" hidden><div><p id="con"></p><button class="nut" id="gui" type="button" disabled>GỬI PHIẾU</button></div></div>
 <script>
 (function () {
-  // Phieu khach bi mat (DEMO 07/12 – chua bat that). Anh Hao tao link dung 1 lan trong /booth/ cho tung luot:
-  // mirafilm.vn/kbm/#<ma>. Ma gan voi chi nhanh + ngay + khung gio; may chu khop phien chup that va lay NV trong ca tu cham_cong.
-  // KHONG hoi ten NV (Hao 07/12: hoi ten lam NV de phong); may chu gan phieu vao ca theo gio chup. Ghi chu trai nghiem bat buoc.
-  // Giai doan 1: GET {fn:'btKBM', args:{lenh:'xem', ma}} -> {cn, dc, ngay, gio, phong, han}; gui {lenh:'gui', ma, tl:[0/1 x8], trai_nghiem, nhan_vien}.
-  var MA = (location.hash || '').replace('#', '').trim();
+  // Phiếu khách bí mật (07/12, Hào duyệt). Admin tạo link dùng 1 lần trong /booth/ › Khách bí mật: mirafilm.vn/kbm/#<16 ký tự>.
+  // Người đi chụp quét QR trên ảnh in (= album mirafilm.vn/a/#<mã>) để máy chủ gắn đúng phiên và người trong ca – KHÔNG hỏi tên nhân viên.
+  // #demo: bản xem thử, không gọi máy chủ.
+  var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
+  var MA = (location.hash || '').replace('#', '').trim().toLowerCase();
   var DEMO = MA === 'demo';
   var $ = function (i) { return document.getElementById(i); };
-  var es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var es = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var CAU = ['Được chào trong 10 giây đầu khi bước vào', 'Được giới thiệu phòng và gói hợp với nhóm mình', 'Được hướng dẫn tạo dáng, đạo cụ', 'Được hỏi có cần thêm gì không (in thêm, khung)', 'Được giải thích rõ nếu phải chờ', 'Quầy và phòng gọn gàng, sẵn sàng', 'Nhân viên cất điện thoại riêng khi có khách', 'Được tiễn và nhắc lấy album ảnh'];
-  var P = null, tl = [], khen = '', can = '';
-
+  var P = null, tl = [], khen = '', can = '', LOI = '', baoQR = '';
   var LOGO = '<img class="logo" src="/chon-anh/logo.png" alt="Mirafilm Photobooth" width="112" height="59">';
+  var ICQR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg>';
+
+  function goi(lenh, a) {
+    a = a || {}; a.ma = MA;
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btKBM', args: [lenh, a] }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
+  }
   function ve() {
-    if (!P) { $('m').innerHTML = LOGO + '<h1>Phiếu khách bí mật</h1><p class="phu">Link không đúng hoặc đã được dùng. Liên hệ người đã gửi link cho bạn.</p>'; return; }
+    if (!P) { $('day').hidden = true; $('m').innerHTML = LOGO + '<h1>Phiếu khách bí mật</h1><p class="phu">' + es(LOI || 'Link không đúng hoặc đã được dùng. Liên hệ người đã gửi link cho bạn.') + '</p>'; return; }
     var h = LOGO + '<h1>Phiếu khách bí mật</h1>' +
-      '<section class="the"><dl class="phien"><dt>Chi nhánh</dt><dd>' + es(P.cn) + ' | ' + es(P.dc) + '</dd><dt>Ngày chụp</dt><dd>' + es(P.ngay) + '</dd><dt>Giờ chụp</dt><dd>' + es(P.gio) + ' | ' + es(P.phong) + '</dd><dt>Hạn link</dt><dd>' + es(P.han) + ', dùng 1 lần</dd></dl>' +
+      '<section class="the"><dl class="phien"><dt>Chi nhánh</dt><dd>' + es(P.cn) + (P.dc ? ' | ' + es(P.dc) : '') + '</dd><dt>Ngày chụp</dt><dd>' + es(P.ngay) + '</dd>' +
+      (P.album ? '<dt>Giờ chụp</dt><dd>' + es(P.gio) + (P.phong ? ' | ' + es(P.phong) : '') + '</dd>' : '') + '<dt>Hạn link</dt><dd>' + es(P.han) + ', dùng 1 lần</dd></dl>' +
+      (P.album ? '' : '<div class="qr"><p>Chụp xong, quét mã QR trên ảnh in để gắn đúng buổi chụp của bạn</p><button type="button" class="nut vien" id="quet">' + ICQR + 'QUÉT MÃ QR TRÊN ẢNH IN</button>' +
+        '<details><summary>Không quét được?</summary><label class="nh" for="dan">Dán link album (mở bằng camera điện thoại rồi sao chép link)</label><div class="dan"><input id="dan" inputmode="url" autocomplete="off" placeholder="mirafilm.vn/a/#..."><button type="button" id="ganDan">Gắn</button></div></details>' +
+        (baoQR ? '<p class="loi" role="alert">' + es(baoQR) + '</p>' : '') + '</div>') +
       '<p class="luu">Bạn hãy đưa ra ý kiến dựa trên trải nghiệm thực tế tại tiệm nhé.</p></section>' +
       '<section class="the"><h2>1. Trong buổi chụp <small>' + tl.filter(function (x) { return x != null; }).length + '/8</small></h2>' +
       CAU.map(function (c, i) { return '<div class="cau"><p><span class="so">' + (i + 1) + '</span>' + c + '</p><div class="cn" role="group" aria-label="' + es(c) + '"><button type="button" data-c="' + i + '" data-v="1" aria-pressed="' + (tl[i] === 1) + '">Có</button><button type="button" data-c="' + i + '" data-v="0" aria-pressed="' + (tl[i] === 0) + '">Không</button></div></div>'; }).join('') + '</section>' +
@@ -85,23 +111,65 @@ label.nh+textarea{margin-bottom:12px}
   }
   function capDay() {
     var thieu = [], da = tl.filter(function (x) { return x != null; }).length;
+    if (!P.album) thieu.push('quét QR');
     if (da < 8) thieu.push((8 - da) + ' câu');
     if (khen.trim().length < 20 || can.trim().length < 20) thieu.push('phần ghi chú');
-    $('day').hidden = false; $('con').textContent = thieu.length ? 'Còn thiếu ' + thieu.join(' và ') : 'Đủ rồi, gửi được';
+    $('day').hidden = false; $('con').textContent = thieu.length ? 'Còn thiếu ' + thieu.join(', ').replace(/, ([^,]*)$/, ' và $1') : 'Đủ rồi, gửi được';
     $('gui').disabled = thieu.length > 0;
   }
+  // ---- gắn album: mã 12 ký tự trong link mirafilm.vn/a/#<mã>
+  function gan(chu) {
+    var m = /\/a\/?#([a-z0-9]{12})\b/i.exec(chu || '') || /^\s*([a-z0-9]{12})\s*$/i.exec(chu || '');
+    if (!m) { baoQR = 'Mã này không phải QR album Mirafilm – quét mã trên ảnh in nhé'; ve(); return; }
+    var y = scrollY;
+    (DEMO ? new Promise(function (ok) { setTimeout(function () { ok({ cn: P.cn, dc: P.dc, ngay: P.ngay, han: P.han, album: true, gio: '15:40', phong: 'Phòng 2' }); }, 300); }) : goi('album', { album: m[1].toLowerCase() }))
+      .then(function (d) { P = d; baoQR = ''; ve(); scrollTo(0, y); }, function (e) { baoQR = e.message; ve(); scrollTo(0, y); });
+  }
+  var luong = null, hen = 0;
+  function dongQuet() { clearTimeout(hen); if (luong) luong.getTracks().forEach(function (t) { t.stop(); }); luong = null; $('cam').hidden = true; $('camV').srcObject = null; }
+  function taiJsQR() { return window.jsQR ? Promise.resolve() : new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'jsQR.js?v=4724b457'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+  function moQuet() {
+    if (DEMO) { gan('https://mirafilm.vn/a/#demo00000000'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { baoQR = 'Máy này chưa mở được camera trong trang – dùng mục "Không quét được?"'; ve(); return; }
+    var co = 'BarcodeDetector' in window, dt = null;
+    var cho = co ? Promise.resolve(window.BarcodeDetector.getSupportedFormats ? window.BarcodeDetector.getSupportedFormats() : ['qr_code']).then(function (f) { if (f.indexOf('qr_code') < 0) throw 0; dt = new window.BarcodeDetector({ formats: ['qr_code'] }); }).catch(function () { dt = null; return taiJsQR(); }) : taiJsQR();
+    $('cam').hidden = false; $('camBao').textContent = 'Đưa mã QR trên ảnh in vào khung';
+    Promise.all([cho, navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })]).then(function (r) {
+      luong = r[1]; var v = $('camV'); v.srcObject = luong; v.setAttribute('playsinline', ''); v.play();
+      var cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+      (function vong() {
+        if (!luong) return;
+        if (v.readyState >= 2 && v.videoWidth) {
+          var xong = function (chu) { if (!chu || !luong) return false; dongQuet(); gan(chu); return true; };
+          if (dt) { dt.detect(v).then(function (k) { if (!(k[0] && xong(k[0].rawValue))) hen = setTimeout(vong, 180); }, function () { hen = setTimeout(vong, 300); }); return; }
+          var w = Math.min(720, v.videoWidth), hh = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = hh; g.drawImage(v, 0, 0, w, hh);
+          var k = window.jsQR(g.getImageData(0, 0, w, hh).data, w, hh, { inversionAttempts: 'dontInvert' });
+          if (k && xong(k.data)) return;
+        }
+        hen = setTimeout(vong, 200);
+      })();
+    }).catch(function () { dongQuet(); baoQR = 'Chưa mở được camera – cho phép camera trong trình duyệt, hoặc dùng mục "Không quét được?"'; ve(); });
+  }
+  $('camDong').addEventListener('click', dongQuet);
   $('m').addEventListener('input', function (e) { if (e.target.id === 'khen') khen = e.target.value; if (e.target.id === 'can') can = e.target.value; capDay(); });
   $('m').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'quet') { moQuet(); return; }
+    if (b.id === 'ganDan') { gan($('dan').value); return; }
     if (b.hasAttribute('data-c')) { tl[+b.getAttribute('data-c')] = +b.getAttribute('data-v'); var y = scrollY; ve(); scrollTo(0, y); }
   });
-  $('gui').addEventListener('click', function () {
-    // DEMO: khong gui. That: POST btKBM {lenh:'gui'} – may chu khoa ma sau lan gui dau.
+  function daNhan() {
     $('day').hidden = true; scrollTo(0, 0);
     $('m').innerHTML = '<div class="xong">' + LOGO + '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg><h1>Đã nhận phiếu</h1><p class="phu">Cảm ơn bạn đã ghé chụp tại Mirafilm ạ &lt;3</p></div>';
+  }
+  $('gui').addEventListener('click', function () {
+    if (DEMO) { daNhan(); return; }
+    var b = $('gui'); b.disabled = true; b.textContent = 'ĐANG GỬI…';
+    goi('gui', { tl: tl, trai_nghiem: khen, nhan_vien: can }).then(daNhan, function (e) { b.textContent = 'GỬI PHIẾU'; b.disabled = false; $('con').textContent = e.message; });
   });
-  if (DEMO) { P = { cn: 'CN2', dc: '270F Võ Thị Sáu', ngay: 'Thứ Hai, 07/12/2026', gio: '15:40', phong: 'Phòng 2', han: '22:00 hôm nay' }; }
-  ve();
+  if (DEMO) { P = { cn: 'CN2', dc: '270F Võ Thị Sáu', ngay: 'Thứ Hai, 07/12/2026', han: '23:59 hôm nay', album: false }; ve(); }
+  else if (!/^[a-f0-9]{16}$/.test(MA)) ve();
+  else { $('m').innerHTML = LOGO + '<p class="phu">Đang mở phiếu…</p>'; goi('xem').then(function (d) { P = d; ve(); }, function (e) { LOI = e.message; ve(); }); }
 })();
 </script>
 </body>

@@ -361,5 +361,9 @@
   "turnstile": {
     "_ghi_chu": "Chống spam đặt lịch + bốc số (04/12). site_key công khai; máy chủ chỉ bắt buộc khi Worker có bí mật TURNSTILE_SECRET. Xoá dòng site_key = tắt ô xác minh.",
     "site_key": "0x4AAAAAAGfG_3rgyi7QjVaa"
+  },
+  "danh_gia": {
+    "_ghi_chu": "Đánh giá nhân viên giai đoạn 1 (07/12). gop_y_album: true = hiện khung góp ý (3 mặt cười + lý do) dưới album mirafilm.vn/a/ cho khách thật; false = chỉ bản xem thử /a/#demo. Máy chủ đọc lại ≤ 6 giờ.",
+    "gop_y_album": false
   }
 }

@@ -69,7 +69,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
 .xem .nut{max-width:320px}
 .bao{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#22100D;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:12.5px;z-index:30;display:none}
 @media (prefers-reduced-motion:reduce){.to.chay{animation-duration:.01s}.intro .mf,.intro span{animation-duration:.01s}}
-/* gop y cua khach (demo 07/12, chua bat that): 1 cau + mat cuoi + cham NV trong ca, khong bat buoc ten khach */
+/* gop y cua khach (07/12): 1 cau + 3 mat cuoi + ma ly do; khong hoi ten NV, may chu gan theo ca */
 .gy{border:1px solid var(--line);border-radius:14px;background:#1E0806;padding:18px 16px 16px;margin-top:6px}
 .gy h2{font:italic 500 21px/1.3 var(--serif);margin:0 0 16px;color:var(--cream);letter-spacing:0}
 .gy .phu{margin:0 0 14px;color:var(--muted);font-size:12px}
@@ -311,16 +311,17 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   });
   $('dongXem').addEventListener('click', function () { $('xem').classList.remove('on'); $('xemAnh').removeAttribute('src'); });
 
-  // ===== gop y cua khach tren album (DEMO 07/12 – chua bat that) =====
+  // ===== gop y cua khach tren album (07/12) – bat bang cau-hinh danh_gia.gop_y_album =====
   // Hien sau khi xem xong hieu ung, duoi luoi anh. KHONG hoi ten NV (Hao 07/12: de NV hoi thuc khach bam cho minh) – may chu tu gan gop y vao ca theo gio chup.
   // Chi hien khi API tra A.bat_gy hoac #demo.
-  // Moi album gop y 1 lan (localStorage + khoa duy nhat phia may chu). Gui: POST {fn:'btGopY', args:{album, muc, ly, ghi}} – giai doan 1 moi lam.
+  // Moi album gop y 1 lan (localStorage + khoa duy nhat phia may chu, A.gy). Gui: POST {fn:'btGopY', args:[{album, muc, ly, ghi}]}.
   var LY = [['nv', ['cho', 'hd', 'td']], ['ht', ['may', 'in', 'al']]];
   var GY = { muc: 0, ly: {}, ghi: '' }, GY_XONG = false;
   try { GY_XONG = !DEMO && localStorage.getItem('mf_gy_' + ID) === '1'; } catch (e) { }
   var iconMat = function (i) { return '<svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10.5" cy="12" r="1.6" fill="currentColor"/><circle cx="19.5" cy="12" r="1.6" fill="currentColor"/><path d="' + ['M9.5 21q5.5-4.5 11 0', 'M9.5 19.5h11', 'M9 17.5q6 6 12 0'][i] + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'; };
   function veGY() {
     var k = $('gy'), t = T[L]; if (!k || !daXong || !A || (DEMO ? ID !== 'demo' : !A.bat_gy)) return;
+    if (A.gy) GY_XONG = true;
     var es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     k.hidden = false;
     if (GY_XONG) { k.className = 'gy xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg><h2 id="gyT">' + t.gyCam + '</h2><p class="phu" style="margin:0">' + t.gyCam2 + '</p>'; return; }
@@ -343,10 +344,13 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
     if (b.hasAttribute('data-muc')) { GY.muc = +b.getAttribute('data-muc'); GY.ly = {}; veGY(); return; }
     if (b.hasAttribute('data-ly')) { var i = b.getAttribute('data-ly'); GY.ly[i] = !GY.ly[i]; b.setAttribute('aria-pressed', !!GY.ly[i]); if (i === 'khac' && GY.ly[i]) $('gyGhi').focus(); return; }
     if (b.id === 'gyGui') {
-      // DEMO: khong gui gi. That (giai doan 1): fetch(API, {method:'POST', body: JSON.stringify({fn:'btGopY', args:{album: ID, muc: GY.muc, ly: Object.keys(GY.ly).filter(function(k){return GY.ly[k];}), ghi: GY.ghi}})})
-      GY_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gy_' + ID, '1'); } catch (x) { }
-      veGY(); $('gy').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      var xong = function () { GY_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gy_' + ID, '1'); } catch (x) { } veGY(); $('gy').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+      if (DEMO) { xong(); return; }
+      b.disabled = true;   // máy chủ: 1 góp ý / album, tự gán người trong ca theo giờ chụp (btGopY 07/12)
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btGopY', args: [{ album: ID, muc: GY.muc, ly: Object.keys(GY.ly).filter(function (k) { return GY.ly[k]; }), ghi: GY.ghi }] }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.err); xong(); }).catch(function () { b.disabled = false; bao(T[L].loiMang); });
     }
+
   });
 
   var soLan = 0;
