@@ -450,17 +450,18 @@ function veKbm() {
 function kbmTao() { goi('kbmTao', { cn: KBM_CN, ngay: $('kbmNgay').value, tu: $('kbmTu').value, den: $('kbmDen').value, ghi_chu: $('kbmGhi').value }).then(function (r) { KBM_MOI = r.link; veKbm(); }, function (e) { bao(e.message) }); }
 function kbmDuyet(ma, tt) { goi('kbmDuyet', { ma: ma, tt: tt }).then(function () { bao(tt === 'tinh' ? 'Đã tính phiếu' : 'Đã bỏ qua phiếu'); veKbm(); }, function (e) { bao(e.message) }); }
 function kbmXoa(ma) { goi('kbmXoa', { ma: ma }).then(function () { bao('Đã huỷ link'); veKbm(); }, function (e) { bao(e.message) }); }
-// Soi camera chéo chi nhánh (08/12): mỗi thứ Hai máy chủ bốc 3 ca/CN của tuần trước + 10 phút ngẫu nhiên. Quản lý soi chi nhánh mình KHÔNG phụ trách; tên người trong ca chỉ hiện sau khi gửi.
+// Soi camera (Hào 08/12): camera chỉ lưu 1–2 ngày → 6h sáng mỗi ngày máy chủ bốc từ ca hôm qua, khung 10 phút doanh thu > 500k (CN chưa go live: ca doanh thu cao nhất).
+// Giao 1 quản lý: 70% chi nhánh mình phụ trách, 30% chi nhánh khác. Hạn soi hết ngày bốc. Tên người trong ca hiện sau khi gửi.
 var SOI_TL = {};
 function veSoi() {
   dangTai('soi');
   goi('soiDS', {}).then(function (d) {
     SOI_CAU = d.cau; SOI_TD = d.td;
-    var cho = d.ds.filter(function (s) { return !s.tt }), xong = d.ds.filter(function (s) { return s.tt });
-    var h = '<h2>Soi camera</h2><p class="nho" style="margin:-8px 0 14px">Mỗi thứ Hai máy chủ bốc 3 ca của tuần trước ở mỗi chi nhánh, mỗi ca 10 phút. Mở camera đúng khung giờ, trả lời Có hoặc Không cho từng câu, ghi 1 hành vi cụ thể. Quản lý soi chi nhánh khác, tên người trong ca hiện sau khi gửi.</p>';
+    var la = TOI && TOI.vai === 'admin', cho = d.ds.filter(function (s) { return !s.tt }), xong = d.ds.filter(function (s) { return s.tt });
+    var h = '<h2>Soi camera</h2><p class="nho" style="margin:-8px 0 14px">6 giờ sáng mỗi ngày máy chủ chọn 10 phút đông khách của ca hôm qua. Mở camera đúng khung giờ và soi trong hôm nay, vì camera chỉ lưu 1–2 ngày. Trả lời Có hoặc Không cho từng câu, ghi 1 hành vi cụ thể. Tên người trong ca hiện sau khi gửi.</p>';
     h += '<h3 style="margin:0 0 8px">Chờ soi (' + cho.length + ')</h3>' + (cho.map(function (s) {
       var tl = SOI_TL[s.id] || (SOI_TL[s.id] = d.cau.map(function () { return undefined }));
-      return '<div class="the"><p style="margin:0 0 10px"><b style="font-weight:500">' + esc(thuNgay(s.ngay)) + ' | ' + esc(s.cn) + ' | ' + esc(s.ca) + '</b> <span class="nho">xem camera ' + esc(s.tu) + '–' + esc(s.den) + '</span></p>' +
+      return '<div class="the"><p style="margin:0 0 10px"><b style="font-weight:500">' + esc(thuNgay(s.ngay)) + ' | ' + esc(s.cn) + ' | ' + esc(s.ca) + '</b> <span class="nho">xem camera ' + esc(s.tu) + '–' + esc(s.den) + '</span></p><p class="nho" style="margin:-6px 0 10px">' + (s.het === d.hom ? 'Hạn: hết hôm nay' : 'Hạn: hết ' + esc(thuNgay(s.het))) + ' | ' + (s.kieu === 'phien' ? 'Doanh thu 10 phút ' : 'Doanh thu cả ca ') + tien(s.dt) + (la ? ' | Giao: ' + esc(s.giao || 'chưa có quản lý') : '') + '</p>' +
         d.cau.map(function (c, i) { var td = d.td.indexOf(i) >= 0;
           return (i === 0 ? '<p class="nho" style="margin:0 0 4px">Quy trình</p>' : i === d.td[0] ? '<p class="nho" style="margin:12px 0 4px">Thái độ với khách (chọn Không thấy nếu 10 phút đó không có khách)</p>' : '') +
             '<div class="soiDong"><span>' + esc(c) + '</span><span class="chip" style="margin:0">' + [[1, 'Có'], [0, 'Không']].concat(td ? [[null, 'Không thấy']] : []).map(function (x) {
@@ -469,8 +470,8 @@ function veSoi() {
         '<button class="n chinh" onclick="soiGui(' + s.id + ')">Gửi</button> <button class="n" onclick="soiBo(' + s.id + ')">Không xem được camera</button></div>' }).join('') || '<p class="nho">Không có ca nào chờ soi.</p>');
     h += '<h3 style="margin:18px 0 8px">Đã soi, 4 tuần gần nhất</h3><div class="the" style="padding:6px 8px"><div class="cuon"><table><tr><th>Ca</th><th>Người soi</th><th class="r">Quy trình</th><th class="r">Thái độ</th><th>Ghi</th><th>Trong ca</th></tr>' +
       (xong.map(function (s) { var tl = s.tl || [], qt = tl.slice(0, 5), td = d.td.map(function (i) { return tl[i] }).filter(function (x) { return x === 0 || x === 1 });
-        return '<tr><td>' + esc(thuNgay(s.ngay)) + ' | ' + esc(s.cn) + '<div class="nho">' + esc(s.ca) + ' | ' + esc(s.tu) + '–' + esc(s.den) + '</div></td><td>' + esc(s.nguoi || '') + '</td>' +
-          (s.tt === 'bo' ? '<td colspan="2" class="r nho">Không xem được</td>' : '<td class="r">' + qt.filter(function (x) { return x === 1 }).length + '/5</td><td class="r">' + (td.length ? td.filter(function (x) { return x === 1 }).length + '/' + td.length : 'Không thấy') + '</td>') +
+        return '<tr><td>' + esc(thuNgay(s.ngay)) + ' | ' + esc(s.cn) + '<div class="nho">' + esc(s.ca) + ' | ' + esc(s.tu) + '–' + esc(s.den) + '</div></td><td>' + esc(s.nguoi || s.giao || '') + '</td>' +
+          (s.tt === 'bo' || s.tt === 'het' ? '<td colspan="2" class="r nho">' + (s.tt === 'bo' ? 'Không xem được' : 'Quá hạn, chưa soi') + '</td>' : '<td class="r">' + qt.filter(function (x) { return x === 1 }).length + '/5</td><td class="r">' + (td.length ? td.filter(function (x) { return x === 1 }).length + '/' + td.length : 'Không thấy') + '</td>') +
           '<td style="max-width:260px">' + esc(s.ghi || '') + '</td><td>' + esc((s.nv || []).join(', ') || '–') + '</td></tr>' }).join('') ||
         '<tr><td colspan="6" class="nho" style="padding:14px">Chưa có lượt soi nào.</td></tr>') + '</table></div></div>';
     $('soi').innerHTML = h;
