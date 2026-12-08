@@ -192,6 +192,39 @@
         S.dk[key] = co ? ds.filter(function (x) { return x !== co; }) : ds.concat([{ ten: S.ten, tt: 'ĐK' }]); return dkTuan(TUAN_XEM, false); }
       if (a.fn === 'dkQL') { if (!S.ql || S.qlCN.indexOf(ar2[0]) < 0) loi('Chỉ quản lý được xếp ca'); var k3 = ar2[0] + '|' + ar2[1], d3 = (S.dk[k3] || []).filter(function (x) { return x.ten !== ar2[2]; }); if (ar2[3]) d3.push({ ten: ar2[2], tt: ar2[3] }); S.dk[k3] = d3; return dkTuan(TUAN_XEM, true); }
     }
+    if (lenh === 'viecQL') {   // 09/12: Việc quản lý (thay Bảng điều hành sheet) – mẫu theo Ngọc Anh CN1 + CN3
+      if (!S.ql) loi('Chỉ quản lý');
+      if (!S.vq) {
+        var C = function (so, xong, ghi) { return { can: true, so: so, xong: xong, ghi: ghi || '' }; }, T = function (xong, ghi) { return { can: true, tu: true, xong: xong, ghi: ghi || '' }; }, M = function (xong) { return { can: true, xong: xong }; }, K0 = { can: false };
+        var h0 = hom(), h1 = cong(h0, -1), h2 = cong(h0, -2), h5 = cong(h0, -5);
+        S.vq = { hom: h0, tuanNhan: ngayNhan(cong(h0, -2)).slice(3) + ' – ' + ngayNhan(cong(h0, 4)).slice(3), kyKho: 'T2 14/12', chotThang: '31/12', tuanSau: '14/12 – 20/12', hanLich: 'T5 10/12',
+          ngay: [
+            { ngay: h5, cn: 'CN3', chot: C('3/3', true), viecCa: C('1/3', false, 'Ca 2 Tuấn Kiệt, Ca 3 Kim Thoa thiếu ẢNH KHÁCH'), hd: M(true), chi: M(true), cong: T(false, 'Ghi chú Đăng kí ca: "Kiệt về 21h" – chưa có dòng điều chỉnh'), ghi: 'Đ.chỉnh công: "Kiệt về 21h" chưa có dòng điều chỉnh' },
+            { ngay: h2, cn: 'CN3', chot: C('3/3', true), viecCa: C('3/3', true), hd: M(true), chi: K0, cong: T(true) },
+            { ngay: h1, cn: 'CN1', chot: C('3/3', true), viecCa: C('3/3', true), hd: M(false), chi: K0, cong: K0 },
+            { ngay: h1, cn: 'CN3', chot: C('3/3', true), viecCa: C('2/3', false, 'Ca 1 Vân Uyên thiếu MỞ TIỆM'), hd: M(true), chi: M(false), cong: T(true), ghi: 'Việc ca: Ca 1 Vân Uyên thiếu MỞ TIỆM' },
+            { ngay: h0, cn: 'CN1', chot: C('1/3', false), viecCa: C('1/3', false), hd: M(false), chi: K0, cong: T(false, 'Bảo Hân làm thêm 40′ chờ duyệt'), ghi: 'Đ.chỉnh công: Bảo Hân làm thêm 40′ – duyệt ở Cần duyệt' },
+            { ngay: h0, cn: 'CN3', chot: C('1/3', false), viecCa: C('1/3', false), hd: M(false), chi: K0, cong: K0 }],
+          lech: [{ id: 'l1', ngay: cong(h0, -3), cn: 'CN1', lech: 60000, lyDo: '' }, { id: 'l2', ngay: cong(h0, -3), cn: 'CN3', lech: 90000, lyDo: '' }, { id: 'l3', ngay: h2, cn: 'CN3', lech: -40000, lyDo: '' },
+            { id: 'l4', ngay: cong(h0, -4), cn: 'CN3', lech: 180000, lyDo: 'Khách in thêm trả CK vào TK chị Hào, Lark không báo' }],
+          tuan: [{ id: 't1', han: cong(h0, -2), ten: 'Thả file Bella/Unibooth', mo: 'Thư mục Drive "File DT phần mềm" – hết khi bỏ Bella/Unibooth', xong: true },
+            { id: 't2', han: h1, ten: 'Giải trình lệch doanh thu', tu: true, mo: 'Tự xong khi mọi ngày lệch có lý do', xong: false },
+            { id: 't3', han: h0, ten: 'Nhắc NV chưa đăng ký ca', tu: true, mo: 'App tự gửi thông báo 22h cho người chưa đăng ký', xong: true },
+            { id: 't4', han: cong(h0, 1), ten: 'Phân ca & công bố lịch tuần sau', tu: true, mo: 'Tự xong khi Bảng ca tuần sau đủ người', xong: false, nut: ['Bảng ca', 'lich'] },
+            { id: 't5', han: cong(h0, 4), ten: 'Tổng hợp ảnh khách', xong: false },
+            { id: 't6', han: cong(h0, 4), ten: 'Up story ảnh khách', xong: false }],
+          kho: [{ id: 'k1', cn: 'CN1', loai: 'Tồn kho', kiem: '30/11', kiemKy: false, han: cong(h0, 5), dat: 'đã đặt 03/12', canDat: 0 },
+            { id: 'k2', cn: 'CN1', loai: 'Phụ kiện', kiem: '06/12', kiemKy: true, han: '2026-12-31', dat: '', canDat: 0 },
+            { id: 'k3', cn: 'CN3', loai: 'Tồn kho', kiem: '30/11', kiemKy: false, han: cong(h0, 5), dat: 'đã đặt 03/12', canDat: 0 },
+            { id: 'k4', cn: 'CN3', loai: 'Phụ kiện', kiem: '06/12', kiemKy: true, han: '2026-12-31', dat: '', canDat: 3 }],
+          lichSau: [{ cn: 'CN1', thieu: 3, ds: 'T2 ca 3, T4 ca 2, T7 ca 1' }, { cn: 'CN3', thieu: 1, ds: 'T2 ca 3' }] };
+      }
+      return S.vq;
+    }
+    if (lenh === 'vqlTick') { (S.vq.ngay || []).forEach(function (r) { if (r.cn + '|' + r.ngay === a.id && r[a.loai]) r[a.loai].xong = !!a.xong; });
+      (S.vq.tuan || []).forEach(function (x) { if (a.loai === 'tuan' && x.id === a.id) x.xong = !!a.xong; });
+      (S.vq.kho || []).forEach(function (x) { if (a.loai === 'dat' && x.id === a.id) { x.canDat = 0; x.dat = 'đã đặt ' + hom().slice(8, 10) + '/' + hom().slice(5, 7); } }); return { ok: true }; }
+    if (lenh === 'vqlLyDo') { S.vq.lech.forEach(function (x) { if (x.id === a.id) x.lyDo = a.nd; }); if (S.vq.lech.every(function (x) { return x.lyDo; })) S.vq.tuan[1].xong = true; return { ok: true }; }
     if (lenh === 'duyet') {
       if (!S.ql) loi('Chỉ quản lý');
       var cc = Object.keys(S.cc).map(function (k) { var g = S.cc[k], v = g.v; return { cn: g.cn, ngay: g.ngay, ca: g.ca, ten: g.ten, luc: g.luc, nv: v.nv, banGiao: v.banGiao, phaiCon: v.phaiCon, lech: v.banGiao - v.phaiCon, lechNhan: v.nhan - v.caTruoc, giaiTrinh: v.giaiTrinh || '', chuLay: v.chuLay, tongChi: v.tongChi }; });

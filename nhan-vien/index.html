@@ -166,6 +166,27 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 .bc th { font-size: 11px; padding: 4px 2px; }
 .thanh button { font-size: 11px; } .thanh svg { width: 20px; height: 20px; }
 .co-thanh .khung { padding-bottom: 84px; }
+/* 09/12 Việc quản lý (thay Bảng điều hành sheet Tổng hợp tuần) */
+.vq-dem { font-weight: 600; color: var(--cam); margin-left: 4px; } .vq-dem:empty { display: none; }
+.vq-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.vq-kpi div { background: var(--the); border: 1px solid var(--vien); border-radius: 10px; padding: 7px 4px; text-align: center; }
+.vq-kpi b { display: block; font-size: 18px; font-weight: 600; } .vq-kpi b.do { color: var(--cam); } .vq-kpi span { font-size: 10.5px; color: var(--phu); }
+.vq-bang .vq-h, .vq-bang .vq-r { display: grid; grid-template-columns: 58px repeat(5, minmax(0, 1fr)); align-items: center; gap: 2px; }
+.vq-h span { font-size: 10.5px; color: var(--phu); text-align: center; line-height: 1.2; padding-bottom: 4px; }
+.vq-r { padding: 4px 0; border-top: 1px solid var(--vien); } .vq-r.sot { background: rgba(240,138,126,.08); } .vq-r.nay .vq-ng { color: var(--vang); }
+.vq-ng { font-size: 12.5px; font-weight: 600; line-height: 1.15; } .vq-ng small { display: block; font-weight: 400; font-size: 11px; color: var(--phu); }
+.vq-o { display: flex; justify-content: center; align-items: center; min-height: 28px; font-size: 13px; font-weight: 600; margin: 0; color: var(--kem); }
+.vq-o input { width: 20px; height: 20px; accent-color: var(--vang); margin: 0; }
+.vq-ok { color: var(--xanh); } .vq-thieu { color: var(--cam); } .vq-khong { color: var(--vien); font-weight: 400; } .vq-cho { color: var(--phu); }
+.vq-ghi.nay { color: var(--phu); } .vq-ghi { font-size: 11.5px; color: var(--cam); margin: 0 0 4px 60px; line-height: 1.3; }
+.vq-tu { font-size: 9.5px; font-weight: 600; color: var(--xanh); border: 1px solid rgba(111,191,126,.5); border-radius: 999px; padding: 0 5px; vertical-align: 1px; }
+.vq-lech { display: grid; grid-template-columns: 72px 70px minmax(0, 1fr); gap: 6px; align-items: center; padding: 5px 0; border-top: 1px solid var(--vien); } .vq-lech:first-child { border-top: 0; }
+.vq-ly { font-size: 12.5px; color: var(--phu); } .vq-nhap { display: flex; gap: 6px; } .vq-nhap input { padding: 6px 8px; font-size: 13px; min-width: 0; }
+.vq-t { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--vien); } .vq-t:first-child { border-top: 0; }
+.vq-t .vq-o { min-height: 22px; } .vq-tt { font-size: 13.5px; display: flex; flex-direction: column; } .vq-tt small { font-size: 11px; color: var(--phu); }
+.vq-t.xong .vq-tt > span { color: var(--phu); text-decoration: line-through; } .vq-tre { color: var(--cam) !important; }
+.vq-k { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr) auto; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid var(--vien); font-size: 13px; } .vq-k:first-child { border-top: 0; }
+.vq-k b { font-weight: 600; }
 </style>
 </head>
 <body>
@@ -240,7 +261,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     </div>
     <div id="tabChot" class="an"></div>
     <div id="tabLich" class="an"><h1 style="margin:4px 0 10px">Lịch ca</h1><div id="dkNoi"></div></div>
-    <div id="tabDuyet" class="an"></div>
+    <div id="tabDuyet" class="an"><div class="seg" id="segQL" style="margin-bottom:10px"><button type="button" data-q="vqlNoi" class="on">Việc quản lý <b id="vqlDem" class="vq-dem"></b></button><button type="button" data-q="dyNoi">Cần duyệt <b id="dyDem" class="vq-dem"></b></button></div><div id="vqlNoi"></div><div id="dyNoi" class="an"></div></div>
     <div id="tabSoTay" class="an"></div>
     <div id="tabUuDai" class="an"></div>
     <div id="tabThem" class="an">
@@ -267,14 +288,15 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   <button data-t="tabCa" class="on"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Ca</button>
   <button data-t="tabChot"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>Chốt ca</button>
   <button data-t="tabLich"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h2M13 14h2M9 17h2"/></svg>Lịch</button>
-  <button data-t="tabDuyet" class="an" id="nDuyet"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Duyệt</button>
+  <button data-t="tabDuyet" class="an" id="nDuyet"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Quản lý</button>
   <button data-t="tabUuDai" id="nUuDai"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="chot-ca.js?v=a9f380d8"></script>
 <script src="khach.js?v=7c09be72"></script>
 <script src="dang-ky.js?v=153a1a6b"></script>
-<script src="duyet.js?v=bc91ff02"></script>
+<script src="duyet.js?v=29a3c459"></script>
+<script src="viec-ql.js?v=47678875"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
 <script src="uu-dai.js?v=436f0f39"></script>
 <script>
@@ -317,7 +339,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     if (t === 'tabChot') window.ChotCa.mo();
     if (t === 'tabLich') window.DangKy.mo();
-    if (t === 'tabDuyet') window.Duyet.mo();
+    if (t === 'tabDuyet') { window.ViecQL.mo(); window.Duyet.mo(); }
     if (t === 'tabSoTay') window.SoTay.mo();
     if (t === 'tabUuDai') window.UuDai.mo();
     if (t === 'tabCa' && !$('segKhach').classList.contains('an')) window.Khach.mo(); else window.Khach.dung();
@@ -325,6 +347,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   }
   [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.onclick = function () { chonTab(b.getAttribute('data-t')); }; });
   window.chonTabNV = chonTab;
+  [].forEach.call(document.querySelectorAll('#segQL button'), function (b) { b.onclick = function () { [].forEach.call(document.querySelectorAll('#segQL button'), function (x) { x.classList.toggle('on', x === b); $(x.getAttribute('data-q')).classList.toggle('an', x !== b); }); }; });   // 09/12: Quản lý = Việc quản lý | Cần duyệt
   $('nSoTayQL').onclick = function () { chonTab('tabSoTay'); };
   function chonSeg(sg) {
     ['segToi', 'segKhach'].forEach(function (x) { $(x).classList.toggle('an', x !== sg); });
@@ -507,7 +530,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
