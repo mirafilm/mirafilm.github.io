@@ -607,7 +607,7 @@ async def main():
         await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN DOANH THU CHỐT CA ĐỐI SOÁT CA HOÁ ĐƠN CHI ẢNH & KHÁCH PHIÊN CHỤP VẬN HÀNH MÃ ƯU ĐÃI VÀO CA ĐÁNH GIÁ NV SOI CAMERA REVIEW GOOGLE'.split(), 'quản trị booth: quản lý thấy menu theo nhóm (Doanh thu · Ảnh & khách · Vận hành · Đánh giá NV)')
+        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN DOANH THU CHỐT CA ĐỐI SOÁT CA HOÁ ĐƠN CHI ẢNH & KHÁCH PHIÊN CHỤP VẬN HÀNH MÃ ƯU ĐÃI VÀO CA ĐÁNH GIÁ NV SOI CAMERA'.split(), 'quản trị booth: quản lý thấy menu theo nhóm (Doanh thu · Ảnh & khách · Vận hành · Đánh giá NV)')
         t = await pg.inner_text('#tq'); kt('The Spotlight' in t and 'còn 22 tờ' in t and 'mất kết nối 8 giờ' in t, 'Tổng quan › Theo máy: từng phòng + trạng thái máy')
         await pg.click('.bangMay tr[data-phong="The Spotlight"]'); await pg.wait_for_timeout(600)
         kt(not await pg.is_hidden('#ph') and await pg.input_value('#ph select.phongSel') == 'The Spotlight', 'Theo máy: bấm phòng → Phiên chụp lọc đúng phòng')

@@ -368,7 +368,7 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-var TABS = [['tq', 'Tổng quan', 0, ''], ['cc', 'Chốt ca', 0, 'Doanh thu'], ['ds', 'Đối soát ca', 0, 'Doanh thu'], ['hd', 'Hoá đơn chi', 0, 'Doanh thu'], ['ph', 'Phiên chụp', 0, 'Ảnh & khách'], ['at', 'Analytics', 1, 'Ảnh & khách'], ['may', 'Máy chụp', 1, 'Vận hành'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'], ['gia', 'Giá & khung', 1, 'Vận hành'], ['vc', 'Vào ca', 0, 'Vận hành'], ['gy', 'Góp ý khách', 1, 'Đánh giá NV'], ['kbm', 'Khách bí mật', 1, 'Đánh giá NV'], ['soi', 'Soi camera', 0, 'Đánh giá NV'], ['rv', 'Review Google', 0, 'Đánh giá NV'], ['dt', 'Điểm tuần', 1, 'Đánh giá NV'], ['tk', 'Tài khoản', 1, 'Hệ thống']];
+var TABS = [['tq', 'Tổng quan', 0, ''], ['cc', 'Chốt ca', 0, 'Doanh thu'], ['ds', 'Đối soát ca', 0, 'Doanh thu'], ['hd', 'Hoá đơn chi', 0, 'Doanh thu'], ['ph', 'Phiên chụp', 0, 'Ảnh & khách'], ['at', 'Analytics', 1, 'Ảnh & khách'], ['may', 'Máy chụp', 1, 'Vận hành'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'], ['gia', 'Giá & khung', 1, 'Vận hành'], ['vc', 'Vào ca', 0, 'Vận hành'], ['gy', 'Góp ý khách', 1, 'Đánh giá NV'], ['kbm', 'Khách bí mật', 1, 'Đánh giá NV'], ['soi', 'Soi camera', 0, 'Đánh giá NV'], ['rv', 'Review Google', 1, 'Đánh giá NV'], ['dt', 'Điểm tuần', 1, 'Đánh giá NV'], ['tk', 'Tài khoản', 1, 'Hệ thống']];
 function menuNhom(d, nut) { var h = '', nh = null; TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }).forEach(function (t) { if (t[3] !== nh) { nh = t[3]; if (nh) h += '<div class="nhom">' + esc(nh) + '</div>'; } h += nut(t); }); return h; }
 function moVo(d) {
   if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
