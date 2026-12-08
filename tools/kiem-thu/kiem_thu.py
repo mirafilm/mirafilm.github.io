@@ -503,14 +503,14 @@ async def main():
         await pg.click('#thanh >> text=Ca'); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabChot')
         if os.environ.get('CHUP'): await pg.screenshot(path='/tmp/chot-ca-dau.png'); await pg.evaluate('window.scrollTo(0, document.body.scrollHeight)'); await pg.wait_for_timeout(200); await pg.screenshot(path='/tmp/chot-ca-cuoi.png'); await pg.evaluate('window.scrollTo(0,0)')
-        kt('Ca 2 13:30 – 17:30' in t and 'CHỐT CA' in t.upper() and '169 Đinh Tiên Hoàng' in t and await pg.locator('#ccCN').count() == 0, 'chốt ca: đầu trang to ngày · ca · giờ · chi nhánh, không chọn chi nhánh')
+        kt('Ca 2' in t and '13:30 – 17:30' in t and 'CN1' in t and 'tiền mặt | két' in t.lower() and 'chuyển khoản' in t.lower() and await pg.locator('[data-cn2]').count() == 0, 'chốt ca: thẻ đầu gọn ca · giờ · chi nhánh, 2 thẻ Tiền mặt / Chuyển khoản, nhân viên không chọn chi nhánh')
         kt('Ca 2' in t and '8.000.000' in t and 'Vân Uyên · giữ két' in t and 'Thế Hùng' in t, 'chốt ca: mở ca hiện tại, ca trước để lại, người đang trong ca')
         kt(await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: chưa điền đủ thì khoá nút Gửi')
         await pg.wait_for_timeout(300); kt('8.300.000' in await pg.inner_text('#ccXemO') and 'Thu Tâm' in await pg.inner_text('#ccXemO') and 'Khớp' in await pg.inner_text('#ccXemO'), 'chốt ca: bảng xem lại chốt ca hôm nay (Ca 1 đã gửi)')
         await pg.fill('#ccNhan', '8000000'); await pg.press('#ccNhan', 'Tab'); await pg.wait_for_timeout(200)
         kt('Khớp' in await pg.inner_text('#tabChot'), 'chốt ca: nhận két khớp')
         await pg.fill('#ccDT', '500000'); await pg.fill('#ccCK', '200000'); await pg.press('#ccCK', 'Tab'); await pg.wait_for_timeout(200)
-        kt('8.300.000' in await pg.inner_text('#tabChot') and 'app tự cộng' in await pg.inner_text('#tabChot'), 'chốt ca: ô CK chỉ tiền đổi ở quầy, CK máy booth không vào két')   # 07/12: 8.000.000 + 500.000 − 200.000
+        kt('8.300.000' in await pg.inner_text('#tabChot') and 'gõ bên Chuyển khoản' in await pg.inner_text('#tabChot'), 'chốt ca: ô CK chỉ tiền đổi ở quầy, CK máy booth không vào két')   # 07/12: 8.000.000 + 500.000 − 200.000
         await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '50000'); await pg.select_option('#ccChiK', 'Rác'); await pg.click('#ccChiLuu'); await pg.wait_for_timeout(500)
         kt('8.250.000' in await pg.inner_text('#tabChot') and 'Rác' in await pg.inner_text('#tabChot'), 'chốt ca: thêm khoản chi → trừ két')
         await pg.fill('#ccBG', '8200000'); await pg.press('#ccBG', 'Tab'); await pg.wait_for_timeout(200)
@@ -523,10 +523,10 @@ async def main():
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         PHIEN_GIA['matMang'] = True
         await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(500)
-        kt('mất mạng' in (await pg.inner_text('#bao')).lower() and 'chưa gửi được' in await pg.inner_text('#tabChot'), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
+        kt('mất mạng' in (await pg.inner_text('#bao')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower(), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
         PHIEN_GIA['matMang'] = False
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
-        t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and 'Đã gửi 17:31' in t and 'chưa gửi được' not in t and 'Chỉ quản lý được sửa' in t and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
+        t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'chỉ quản lý được sửa' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nSoTayQL'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabSoTay'); kt('Chốt ca' in t and 'Xử lý khiếu nại' in t and await pg.locator('#stTim').count() == 1, 'sổ tay: ô tìm + chủ đề của chi nhánh')
         # Ưu đãi (04/12): mã giảm giá + KM chờ
