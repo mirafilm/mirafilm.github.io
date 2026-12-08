@@ -29,7 +29,7 @@
       ((ql || A.NV.cn.length > 1) ? '<select id="khCN" style="width:auto;padding:6px 10px">' + (ql ? ['CN1', 'CN2', 'CN3'] : A.NV.cn).map(function (c) { return '<option' + (c === CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' : '') + '</div>';
     h += '<div class="bao" id="khBao"></div>';
     // 1. cọc
-    h += '<div class="hang2"><h2>1. Cọc đặt lịch hôm nay' + window.hoi('Khách đặt lịch online hôm nay. Lark tự xác nhận cọc khi tiền về; chỉ quản lý sửa khi tiền lệch hoặc khách chuyển trễ.') + '</h2><span class="cai">Lark tự xác nhận</span></div><div class="the" style="padding:4px 16px">';
+    h += '<div class="hang2"><h2>Cọc đặt lịch hôm nay' + window.hoi('Khách đặt lịch online hôm nay. Lark tự xác nhận cọc khi tiền về; chỉ quản lý sửa khi tiền lệch hoặc khách chuyển trễ.') + '</h2><span class="cai">Lark tự xác nhận</span></div><div class="the" style="padding:4px 16px">';
     h += d.choCK.length ? d.choCK.map(function (x) {
       var tt = x.gy ? '<span style="color:var(--cam)">có CK lúc ' + e(x.gy) + ' – chờ quản lý</span>' : x.tt === 'het_han' ? '<span style="color:var(--cam)">hết giữ chỗ</span>' : (ql ? 'chờ tiền về' : '');
       var b = ql ? (x.gy ? nut('Xác nhận', 'xn', 0, x.ma, '', 1) : nut('QL xác nhận', 'xnql', 0, x.ma, '', 0)) : '<span class="cai">' + (x.gy ? 'Đã báo QL' : 'Chờ tiền') + '</span>';
@@ -37,7 +37,7 @@
     }).join('') : '<p class="cai">Không có lịch nào đang chờ tiền.</p>';
     h += '</div>';
     // 2. từng phòng
-    h += '<h2 style="margin-top:16px">2. Từng phòng – đang chụp và tiếp theo</h2>';
+    h += '<h2 style="margin-top:16px">Từng phòng – đang chụp và tiếp theo</h2>';
     d.phong.forEach(function (p) {
       var dg = p.dangGoi[0], lich = p.lich.filter(function (x) { return x.tt !== 'xong' && x.tt !== 'goi'; });
       h += '<div class="the"><div class="hang2"><span style="font-weight:500">' + e(p.ten) + '</span><span class="cai" style="color:' + (dg ? 'var(--phu)' : 'var(--xanh)') + '">' + (dg ? 'Đang chụp' + (dg.ra ? ' · xong ~' + e(dg.ra) : '') : 'Trống') + '</span></div>';
@@ -58,7 +58,7 @@
     });
     // 3. ngày tới
     var theoNgay = {}; d.sap.forEach(function (x) { (theoNgay[x.ngayNhan] = theoNgay[x.ngayNhan] || []).push(x); });
-    h += '<h2 style="margin-top:16px">3. Đặt lịch các ngày tới</h2><div class="the" style="padding:4px 16px">' + (Object.keys(theoNgay).length ? Object.keys(theoNgay).map(function (n) {
+    h += '<h2 style="margin-top:16px">Đặt lịch các ngày tới</h2><div class="the" style="padding:4px 16px">' + (Object.keys(theoNgay).length ? Object.keys(theoNgay).map(function (n) {
       var ds = theoNgay[n];
       return '<div class="kh" data-ngay="' + e(n) + '" style="cursor:pointer"><span class="km">' + e(n) + '</span><div class="kt"><span>' + ds.length + ' lịch đã cọc</span></div><span class="kc cai">' + (NGAY_MO[n] ? 'Thu gọn ▴' : 'Xem ▾') + '</span></div>' +
         (NGAY_MO[n] ? ds.map(function (x) { return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + x.phut + '′', e(x.ten), ql ? '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>' : ''); }).join('') : '');
