@@ -38,6 +38,7 @@
       '.cc2 .kq.khop{background:rgba(111,191,126,.16);color:var(--xanh)}.cc2 .kq.lech{background:rgba(240,138,126,.16);color:var(--cam)}' +
       '.cc2 .ok{color:var(--xanh)}.cc2 .sai{color:var(--cam)}.cc2 .nho{font-size:12.5px;padding:0}.cc2 textarea{font-size:14px;padding:8px}' +
       '.cc2 .viec2{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.cc2 .viec2 label{display:flex;gap:6px;align-items:center;margin:0;color:var(--kem);font-size:13px}.cc2 .viec2 input{width:auto}.cc2 .viec2 select{width:auto;padding:4px 6px;font-size:13px}' +
+      '.cc2 .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;margin:6px 2px 0;font-size:14px}.cc2 .mg div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--vien);padding:3px 0;font-variant-numeric:tabular-nums}.cc2 .mg b{color:var(--xanh)}' +
       '.cc2 .chinh{margin-top:4px;padding:12px;font-size:16px}';
     document.head.appendChild(s);
   }
@@ -90,6 +91,7 @@
         dong('↳', 'Khách CK đổi tiền<small>còn lại, trừ vào két</small>', '<div class="so' + (quaPK ? ' sai' : '') + '">' + tien(ckDoi) + '</div>', 'con auto') +
         (quaPK ? '<div class="bao">Phụ kiện CK lớn hơn phần CK khác – kiểm lại.</div>' : '') +
         '<div class="kq khop"><span>Xuất ' + L.hdN + ' hoá đơn</span><span>' + tien(L.hd) + '</span></div>' +
+        (L.hdMG && L.hdMG.length ? '<div class="mg">' + L.hdMG.map(function (x) { return '<div><span>' + tien(x[0]) + '</span><b>× ' + x[1] + '</b></div>'; }).join('') + '</div>' : '') +
         (L.caNhan ? '<p class="cai" style="margin:4px 0 0;font-size:12px">' + tien(L.caNhan) + ' vào TK cá nhân – không xuất hoá đơn.</p>' : '')
         : '<p class="cai" style="margin:0 0 6px">Chưa lấy được tin Lark – gõ tay phụ kiện CK và khách CK đổi tiền.</p>' + dong('', 'Phụ kiện CK', o('ccPkCK', v.pkCK)) + dong('', 'CK trên máy<small>' + d.ckBoothLuot + ' lượt</small>', so(d.ckBooth), 'auto')) + '</div>';
     // việc trong ca – gọn
