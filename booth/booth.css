@@ -245,3 +245,5 @@ tr.nhomCn td{white-space:normal}
   #themSheet button.m{border:1px solid var(--vien) !important;border-radius:12px;padding:12px;font-size:15px}#themSheet button.m span{display:none}
   #themSheet button.m[style]{justify-content:center;margin-top:8px}
 }
+/* 09/12 màu filter xmp */
+.bangFilter td.fx{min-width:140px;vertical-align:top}.bangFilter td.cPh{max-width:200px;white-space:normal;vertical-align:top}.bangFilter td.fx b{display:block;font-weight:600}.bangFilter td small,.bangFilter td.cPh small{display:block;color:var(--phu);font-size:12px;margin-top:2px}.bangFilter td.fx>div{margin-top:6px}.bangFilter .fxNut{display:flex;flex-wrap:wrap;gap:6px}.bangFilter button.nho2{padding:4px 9px;font-size:12px}.bangFilter td.trong{color:var(--phu);font-style:italic}

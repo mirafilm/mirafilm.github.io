@@ -842,8 +842,42 @@ function veMay() {   // 07/12: nhóm theo chi nhánh CN1 → CN3, trong nhóm th
     var le = ds.filter(function (m) { return ttCn(sd, m._cn) === 99 });
     if (le.length) h += '<tr class="nhomCn"><td colspan="6">Chưa gán chi nhánh<span>' + le.length + ' máy – gán phòng trong app máy booth</span></td></tr>' + le.map(dongMay).join('');
     $('may').innerHTML = '<h2>Máy booth</h2><p class="nho">Máy chạy MirafilmBooth tự đăng ký khi mở app. Máy mới phải được <b>Duyệt</b> thì mới kiểm mã ưu đãi và gửi phiên được. "Đặt lại" dùng khi cài lại máy (máy sẽ đăng ký lại, cần duyệt lại).</p><div class="the cuon bangMayBooth"><table><tr class="dauBang"><th>Phòng</th><th>Mã máy</th><th>Trạng thái</th><th>Phiên bản</th><th>Liên lạc cuối</th><th></th></tr>' +
-      (ds.length ? h : '<tr><td colspan="6" class="nho">Chưa có máy nào đăng ký – mở app MirafilmBooth (bản 0.6 trở lên) trên máy có mạng</td></tr>') + '</table></div>';
+      (ds.length ? h : '<tr><td colspan="6" class="nho">Chưa có máy nào đăng ký – mở app MirafilmBooth (bản 0.6 trở lên) trên máy có mạng</td></tr>') + '</table></div><div id="mayFilter"></div>';
+    veFilter();
   }, function (e) { $('may').innerHTML = ''; bao(e.message) });
+}
+// 09/12: màu filter (xmp) từng phòng – nguồn Drive "Mirafilm Hub" › CN › phòng; máy tự tải, giữ bản chỉnh tay
+function veFilter() {
+  var o = $('mayFilter'); if (!o) return;
+  o.innerHTML = '<p class="nho">Đang tải màu filter…</p>';
+  goi('filter').then(function (d) {
+    var gio = function (t) { var x = new Date(+t); return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2) + ' ' + ('0' + x.getHours()).slice(-2) + ':' + ('0' + x.getMinutes()).slice(-2) };
+    var ten = function (s) { return String(s || '').replace(/\.xmp$/i, '') };
+    var nut = function (txt, lenh, may, k, cls, them) { return '<button class="n nho2' + (cls ? ' ' + cls : '') + '" onclick="lenhFilter(\'' + lenh + '\',\'' + esc(may) + '\',' + k + (them ? ',1' : '') + ')">' + txt + '</button>' };
+    var o2 = function (m, x) {
+      var giao = x.ghim || (x.moi ? x.moi.id + '|' + x.moi.t : ''), ban = x.ghim ? (x.ls.filter(function (b) { return b.id + '|' + b.t === x.ghim })[0] || {}) : x.moi || {};
+      if (!giao && !x.dang) return '<td class="fx trong">Chưa có file</td>';
+      var h = '<b>' + esc(ten(ban.ten || x.dangTen)) + '</b>' + (ban.t ? '<small>Drive ' + gio(ban.t) + '</small>' : ''), tt, nuts = '';
+      if (x.tay) { tt = x.ghiDe ? '<span class="nhan vang">Chờ ghi đè bản chỉnh tay</span>' : '<span class="nhan vang">Chỉnh tay trên máy</span>'; nuts = x.ghiDe ? nut('Giữ bản chỉnh tay', 'filterGhiDe', m.may, x.k, '', 1) : nut('Ghi đè bằng bản Drive', 'filterGhiDe', m.may, x.k); }
+      else if (!x.dang) tt = '<span class="nhan vang">Máy chưa nhận</span>';
+      else if (x.dang !== giao) tt = '<span class="nhan vang">Chờ máy rảnh</span>';
+      else tt = x.ghim ? '<span class="nhan test">Đang dùng bản cũ (ghim)</span>' : '<span class="nhan la">Đang dùng</span>';
+      if (x.ghim) nuts += nut('Dùng bản mới', 'filterMoi', m.may, x.k);
+      var vt = -1; x.ls.forEach(function (b, i) { if (vt < 0 && b.id + '|' + b.t === giao) vt = i });
+      if (!x.tay && vt >= 0 && vt < x.ls.length - 1) nuts += nut('↶ Bản trước', 'filterQuay', m.may, x.k);
+      return '<td class="fx">' + h + '<div>' + tt + '</div>' + (nuts ? '<div class="fxNut">' + nuts + '</div>' : '') + '</td>';
+    };
+    var hang = d.may.map(function (m) {
+      return '<tr><td class="cPh">' + esc(m.phong || m.may) + '<small>' + esc(m.cn || '') + (m.tt ? ' · ' + esc(m.tt) : '') + '</small></td>' + m.kieu.map(function (x) { return o2(m, x) }).join('') + '</tr>';
+    }).join('');
+    o.innerHTML = '<h2>Màu filter (xmp)</h2><p class="nho">Anh để file xmp ở Drive <b>Mirafilm Hub › CN › tên phòng</b>' + (d.thuMuc ? ' (<a href="' + esc(d.thuMuc) + '" target="_blank" rel="noopener">mở Drive</a>)' : '') + '. Tên file có chữ Canon, Olympus, Fuji hoặc Nikon (Analog = Nikon). Thư mục <b>Tất cả</b> trong CN dùng cho phòng nào chưa có file riêng. Máy tự tải khoảng 30 phút một lần và chỉ thay khi đang rảnh ở màn chờ. Bản anh chỉnh tay ngay trên máy được giữ nguyên, chỉ thay khi anh bấm "Ghi đè bằng bản Drive" (bản tay vẫn được sao lưu trên máy).</p>' +
+      (d.loi ? '<p class="bao do">Chưa đọc được Drive: ' + esc(d.loi) + '</p>' : '') +
+      '<div class="the cuon bangFilter"><table><tr class="dauBang"><th>Phòng</th><th>Canon</th><th>Olympus</th><th>Fuji</th><th>Nikon</th></tr>' + (hang || '<tr><td colspan="5" class="nho">Chưa có máy nào đang dùng</td></tr>') + '</table></div>';
+  }, function (e) { o.innerHTML = '<p class="nho">Màu filter: ' + esc(e.message) + '</p>' });
+}
+function lenhFilter(lenh, may, k, huy) {
+  if (lenh === 'filterGhiDe' && !huy && !confirm('Thay bản anh chỉnh tay trên máy bằng bản trên Drive? Bản chỉnh tay vẫn được sao lưu trong máy (droplet\\xmp\\sao-luu).')) return;
+  goi(lenh, { may: may, k: k, huy: huy ? 1 : 0 }).then(veFilter, function (e) { bao(e.message) });
 }
 function doiMay(may, tt) {
   if (tt === 'Đặt lại' && !confirm('Đặt lại máy ' + may + '? Máy sẽ phải đăng ký và được duyệt lại.')) return;
