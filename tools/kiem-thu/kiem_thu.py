@@ -34,6 +34,8 @@ def gia_lap(fn, a):
     if fn == 'dlSlots':
         return GIO
     if fn == 'dlXem':
+        if a and a[0] == 'CHO':   # đơn chờ cọc (QR + nhắc MoMo)
+            return dict(XEM, tt='cho_ck', ttNhan='Chờ chuyển khoản', hanGiu='17:30', qrData='00020101021238570010A000000727012700069704220113VQRQTEST00010208QRIBFTTA53037045802VN6304ABCD')
         return XEM
     if fn == 'dlNgayDoi':
         return {'ngay': NGAY}
@@ -390,6 +392,9 @@ async def main():
         kt(await pg.evaluate("!!document.getElementById('doigui')"), 'chọn giờ mới hiện nút xác nhận dời')
         kt(not pg._loi, 'xem/dời lịch không lỗi JS %s' % pg._loi)
         await chup(pg, 'doi-lich'); await pg.close()
+        pg = await trang(b, '/dat-lich/?cn=CN1&t=CHO', kich=(390, 844)); await pg.wait_for_selector('#nd', timeout=5000)
+        t = await pg.inner_text('body'); kt('MoMo' in t and 'app ngân hàng' in t and await pg.locator('.qr svg').count() == 1, 'đơn chờ cọc: QR + nhắc chuyển bằng app ngân hàng (MoMo đổi nội dung)')
+        kt(not pg._loi, 'đơn chờ cọc không lỗi JS %s' % pg._loi); await chup(pg, 'cho-coc'); await pg.close()
 
         print('Bốc số')
         pg = await trang(b, '/lay-so/?cn=CN1&k=1234')
