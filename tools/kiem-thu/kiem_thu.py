@@ -126,7 +126,7 @@ def gia_lap(fn, a):
                     'sheets': {'CN2': [{'ca': 'Ca 1', 'daGui': True, 'nv': ['Tú']}]}, 'dangCa': [{'ten': 'Bảo Hân', 'cn': 'CN1', 'vao': '2026-12-04 13:28:00'}],
                     'ghiQL': [{'id': 9, 'luc': '2026-12-04 12:10:00', 'ten': 'Tú', 'cn': 'CN2', 'nd': 'Còn 1 xấp bọc ảnh'}], 'tb': [], 'suCo': []}
         if lenh == 'khach':
-            x = a[2]; PHIEN_GIA.setdefault('khach', []).append([x.get('fn')] + list(x.get('args') or []) + ([x.get('id')] if x.get('id') else []))
+            x = a[2]; PHIEN_GIA['khachCN'] = x.get('cn'); PHIEN_GIA.setdefault('khach', []).append([x.get('fn')] + list(x.get('args') or []) + ([x.get('id')] if x.get('id') else []))
             moi = any(c[0] == 'moiVao' for c in PHIEN_GIA['khach']) and not any(c[0] == 'hoanTac' for c in PHIEN_GIA['khach'])
             lich = {'ma': 'MF1-1204-07', 'ten': 'Linh', 'sdt': '09** *** 452', 'gio': '15:20', 'phut': 10, 'tien': 50000, 'tt': 'goi' if moi else 'da_xn', 'ttNhan': 'Đã cọc', 'gy': '', 'ra': '15:30', 'phong': 'The Pop Art', 'ngayNhan': 'Hôm nay'}
             return {'ten': 'CN 169 Đinh Tiên Hoàng', 'ngay': '2026-12-04', 'maQuay': '4821', 'url': 'https://mirafilm.vn/', 'site': '', 'gio': '15:02:11',
@@ -599,7 +599,12 @@ async def main():
         await pg.click('#tabSoTay [data-lui]'); await pg.fill('#stTim', 'kiem chung'); await pg.wait_for_timeout(200)
         kt(await pg.locator('#tabSoTay .st-o button').count() == 1 and 'Xử lý khiếu nại' in await pg.inner_text('#stLuoi'), 'sổ tay sơ đồ: tìm không dấu ra đúng chủ đề')
         kt('CN1: chưa ghim' in await pg.inner_text('#vtTT') and await pg.locator('#vtNut [data-vt]').count() == 3, 'quản lý: mục ghim vị trí 3 chi nhánh')
-        kt(not pg._loi, 'quản lý app không lỗi JS %s' % pg._loi); await chup(pg, 'quan-ly-duyet'); await pg.close(); PHIEN_GIA['ql'] = False
+        await chup(pg, 'quan-ly-duyet')
+        # 08/12: bấm thông báo "Cọc chưa tự khớp · CN3" → mở thẳng Ca › Lượt khách CN3
+        PHIEN_GIA['khachCN'] = None; await pg.evaluate("location.hash = '#khach-CN3'; location.reload()"); await pg.wait_for_timeout(1500)
+        kt(await pg.locator('#segKhach:visible').count() == 1 and PHIEN_GIA.get('khachCN') == 'CN3' and await pg.locator('#khCN').input_value() == 'CN3', 'quản lý: mở /nhan-vien/#khach-CN3 → Lượt khách CN3 (%s)' % PHIEN_GIA.get('khachCN'))
+        await chup(pg, 'quan-ly-coc-thong-bao')
+        kt(not pg._loi, 'quản lý app không lỗi JS %s' % pg._loi); await pg.close(); PHIEN_GIA['ql'] = False
         PHIEN_GIA['tok'] = ''
 
         print('Quản trị booth')

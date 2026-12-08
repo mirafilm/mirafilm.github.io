@@ -137,5 +137,5 @@
     var ve2 = function () { try { new window.QRCode($('khQR'), { text: url, width: 240, height: 240, colorDark: '#141110', colorLight: '#F1EDE2' }); } catch (er) { $('khQR').textContent = url; } };
     if (window.QRCode) ve2(); else { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = ve2; s.onerror = function () { if ($('khQR')) $('khQR').textContent = url; }; document.head.appendChild(s); }
   }
-  window.Khach = { gan: function (ctx) { A = ctx; }, mo: tai, dung: function () { clearTimeout(T); }, qr: qr };
+  window.Khach = { gan: function (ctx) { A = ctx; }, mo: tai, dat: function (cn) { if (cn && cn !== CN) { CN = cn; D = null; } }, dung: function () { clearTimeout(T); }, qr: qr };
 })();
