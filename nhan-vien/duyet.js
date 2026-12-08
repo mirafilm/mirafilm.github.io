@@ -60,24 +60,25 @@
     }).join('') + d.suCo.map(function (s) {
       return '<div class="kd"><span class="km" style="color:var(--cam)">' + e(s.cn) + '</span><div class="kt"><span>🚨 ' + e(s.phong) + ' – ' + e(s.mo) + '</span><span class="cai">' + e(s.ten) + ' · ' + e(s.luc.slice(11, 16)) + (s.anh ? ' · <a href="https://api.mirafilm.vn/su-co/' + e(s.anh) + '.jpg" target="_blank" style="color:var(--vang)">ảnh</a>' : '') + '</span></div><span></span></div>';
     }).join('') : '<p class="cai">Không có cảnh báo.</p>') + '</div>';
-    $('tabDuyet').innerHTML = h;
-    [].forEach.call(document.querySelectorAll('#tabDuyet [data-gd], #tabDuyet [data-gt]'), function (b) {
+    $('dyNoi').innerHTML = h;
+    $('dyDem').textContent = cho.length + choG.length + d.ghiQL.length + d.tb.length + d.suCo.length || '';
+    [].forEach.call(document.querySelectorAll('#dyNoi [data-gd], #dyNoi [data-gt]'), function (b) {
       b.onclick = function () { var id = +(b.getAttribute('data-gd') || b.getAttribute('data-gt')), dong = b.hasAttribute('data-gd'), ph = Math.abs(+(($('dgP' + id) || {}).value || 0)); b.disabled = true;
         A.nv('duyetGio', { id: id, dong: dong, phut: b.getAttribute('data-am') === '1' ? -ph : ph }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
     });
-    [].forEach.call(document.querySelectorAll('#tabDuyet [data-dd], #tabDuyet [data-dt]'), function (b) {
+    [].forEach.call(document.querySelectorAll('#dyNoi [data-dd], #dyNoi [data-dt]'), function (b) {
       b.onclick = function () { var id = +(b.getAttribute('data-dd') || b.getAttribute('data-dt')), dong = b.hasAttribute('data-dd'); b.disabled = true;
         A.nv('duyetDoi', { id: id, dong: dong, gc: ($('dyGc' + id) || {}).value || '' }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
     });
-    [].forEach.call(document.querySelectorAll('#tabDuyet [data-g]'), function (b) { b.onclick = function () { b.disabled = true; A.nv('xongGhiChu', { id: +b.getAttribute('data-g') }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); }; });
-    [].forEach.call(document.querySelectorAll('#tabDuyet [data-tb]'), function (b) { b.onclick = function () { b.disabled = true; A.nv('xongTB', { id: +b.getAttribute('data-tb') }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); }; });
+    [].forEach.call(document.querySelectorAll('#dyNoi [data-g]'), function (b) { b.onclick = function () { b.disabled = true; A.nv('xongGhiChu', { id: +b.getAttribute('data-g') }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); }; });
+    [].forEach.call(document.querySelectorAll('#dyNoi [data-tb]'), function (b) { b.onclick = function () { b.disabled = true; A.nv('xongTB', { id: +b.getAttribute('data-tb') }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); }; });
   }
   function mo() {
     if (!A || !A.NV || !A.NV.ql) return;
-    if (!$('tabDuyet').innerHTML) $('tabDuyet').innerHTML = '<p class="cai">Đang tải…</p>';
+    if (!$('dyNoi').innerHTML) $('dyNoi').innerHTML = '<p class="cai">Đang tải…</p>';
     var cu = A.nhoDoc && A.nhoDoc('duyet'), sCu = '';   // 05/12: hiện ngay danh sách lần trước, rồi thay bằng số mới
     if (cu) { cu.doi = A.nhoDoc('dsDoi') || []; cu.gio = A.nhoDoc('dsGio') || []; sCu = JSON.stringify(cu); ve(cu); }
-    Promise.all([A.nho('duyet'), A.nho('dsDoi').catch(function () { return []; }), A.nho('dsGio').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; if (JSON.stringify(r[0]) !== sCu) ve(r[0]); }, function (er) { if (!cu) $('tabDuyet').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    Promise.all([A.nho('duyet'), A.nho('dsDoi').catch(function () { return []; }), A.nho('dsGio').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; if (JSON.stringify(r[0]) !== sCu) ve(r[0]); }, function (er) { if (!cu) $('dyNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
   window.Duyet = { gan: function (ctx) { A = ctx; }, mo: mo };
 })();
