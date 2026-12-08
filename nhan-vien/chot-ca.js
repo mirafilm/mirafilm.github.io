@@ -294,11 +294,12 @@
       }
       D = d; CHON.cn = d.cn; KEY = 'mfcc|' + d.cn + '|' + d.ngay + '|' + d.ca;
       var nhap = ls(KEY), g = d.ghi && d.ghi.v;
+      // 08/12 (Hào): quản lý không chấm công ca này thì không tự thành người giữ két – lấy người đang chấm công
       // 07/12 bản ck2: bản cũ ô CK đã gồm CK máy booth → trừ ra khi mở lại
       var boCK = function (x, ck) { return x === '' || x == null ? '' : Math.max(0, n(x) - (ck || 0)); };
       if (nhap && !nhap.ck2) { nhap.ckDoi = boCK(nhap.ckDoi, d.ckBooth); nhap.ck2 = 1; }
       V = nhap || (g ? { nv: g.nv.slice(), nhan: g.nhan, dtTM: g.dtTM || '', pkTM: g.pkTM || '', pkCK: g.pkCK || '', ckDoi: g.ck2 ? (g.ckDoi || '') : boCK(g.ckDoi || '', g.ckBooth), ck2: 1, banGiao: g.banGiao, chuLay: g.chuLay || '', giaiTrinh: g.giaiTrinh || '', viec: g.viec || {} }
-        : { nv: [A.NV.ten].concat(d.dangCa.filter(function (t) { return t !== A.NV.ten; })).slice(0, d.cn2 ? 4 : 2), nhan: '', dtTM: '', pkTM: '', pkCK: '', ckDoi: '', ck2: 1, banGiao: '', chuLay: '', giaiTrinh: '', viec: {} });
+        : { nv: (A.NV.ql && d.dangCa.indexOf(A.NV.ten) < 0 ? d.dangCa.slice() : [A.NV.ten].concat(d.dangCa.filter(function (t) { return t !== A.NV.ten; }))).slice(0, d.cn2 ? 4 : 2), nhan: '', dtTM: '', pkTM: '', pkCK: '', ckDoi: '', ck2: 1, banGiao: '', chuLay: '', giaiTrinh: '', viec: {} });
       ve();
     };
     if (!D) tab.innerHTML = '<div class="the"><p class="cai">Đang mở chốt ca…</p></div>';
