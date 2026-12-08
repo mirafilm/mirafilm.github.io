@@ -39,3 +39,12 @@
 .okt .b .ma{white-space:nowrap;flex:0 0 auto}
 .okt .b>:first-child{min-width:0}
 @media (max-width:359px){.okt .b{flex-wrap:wrap;align-items:flex-start;gap:6px 12px}.okt .b .ma{font-size:22px}}
+.cap{text-align:center;text-wrap:balance}
+.ghi{margin-top:6px;text-wrap:pretty}
+/* 08/12 (Unslop, làm gọn): chữ xuống dòng đều, không để 1 chữ lẻ ở dòng cuối; mã vé nhỏ lại để tên phòng/địa chỉ không bị bẻ dòng */
+.box .small,.okt .a span,.cine .small,.cine .xs{text-wrap:pretty}
+.dl2 span:nth-child(even){text-wrap:balance}
+.okt .b .ma{font-size:19px;line-height:26px}
+.okt .b .nm{text-wrap:balance}
+.okt .b .xs{white-space:nowrap}
+.cine .can,.cine .room .nm{text-wrap:balance}
