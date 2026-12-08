@@ -247,6 +247,16 @@ tr.nhomCn td{white-space:normal}
   .bangMayBooth .mb,.bangVc tr.mb{display:revert}.bangMayBooth span.mb{display:inline}.bangVc small.mb{display:block}
   .bangVc{padding:4px 8px}.bangVc .pc{display:none}.bangVc th,.bangVc td{padding:9px 6px}.bangVc td:nth-child(3){white-space:normal}
 }
+/* 08/12 (Hào): Góp ý khách gọn trên điện thoại; menu Thêm 2 cột, không lấn dải mờ đầu trang */
+.gyBang{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.gyBang th,.gyBang td{white-space:normal}.gyBang th.r,.gyBang td.r{width:64px}
+.gyThe{padding:12px 14px}.gyThe p{margin:6px 0 0;font-size:14px}.gyDau{display:flex;justify-content:space-between;gap:10px;font-size:14px}.gyDau b{font-weight:500;flex:none}.gyDau b.m1{color:var(--do)}.gyDau b.m3{color:var(--vang)}
+@media (max-width:820px){
+  .gyKpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gyKpi b{font-size:20px;line-height:26px}
+  #themSheet .tm{max-height:calc(100dvh - env(safe-area-inset-top) - 56px);overflow-y:auto;padding-top:10px}
+  #themDs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#themDs .nhom,#themDs p,#themDs button.m[style]{grid-column:1/-1}#themDs .nhom{margin:10px 4px 0}
+  #themSheet button.m{border:1px solid var(--vien) !important;border-radius:12px;padding:12px;font-size:15px}#themSheet button.m span{display:none}
+  #themSheet button.m[style]{justify-content:center;margin-top:8px}
+}
 </style>
 </head><body>
 <div id="dangNhap">
@@ -398,25 +408,27 @@ function khoang(k) { var d = new Date(); if (k === 'qua') d.setDate(d.getDate() 
 
 // ================= ĐÁNH GIÁ NV (07/12, Hào duyệt) – chỉ admin =================
 // Góp ý khách dưới album /a/: 3 mức + mã lý do; máy chủ tự gán người trong ca theo giờ chụp (khách không chọn tên nhân viên).
-var GY_KY = '7', GY_CN = '', GY_MUC = ['', 'Chưa tốt', 'Ổn', 'Rất tốt'];
+var GY_KY = 'nay', GY_CN = '', GY_MUC = ['', 'Chưa tốt', 'Ổn', 'Rất tốt'];
 var GY_LY = [['nv', 'Nhân viên', [['cho', 'Đón khách / chờ'], ['hd', 'Hướng dẫn chụp'], ['td', 'Thái độ']]], ['ht', 'Máy chụp và ảnh', [['may', 'Máy chụp'], ['in', 'Ảnh in'], ['al', 'Album, video']]]];
 function veGy() {
   dangTai('gy'); var k = khoang(GY_KY);
   goi('gopYDS', { tu: k.tu, den: k.den, cn: GY_CN }).then(function (d) {
-    var n = d.ds.length, dem = [0, 0, 0, 0], o = {};
+    var n = d.ds.length, dem = [0, 0, 0, 0], o = {}, ten = { khac: 'Lý do khác' }, op = function (ds, v) { return ds.map(function (x) { return '<option value="' + x[0] + '"' + (v === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') };
+    GY_LY.forEach(function (x) { x[2].forEach(function (l) { ten[l[0]] = l[1] }) });
     d.ds.forEach(function (g) { dem[g.muc]++; g.ly.forEach(function (l) { o[l + g.muc] = (o[l + g.muc] || 0) + 1; }); });
-    var h = '<h2>Góp ý khách trên album</h2><p class="nho" style="margin:-8px 0 14px">Khách chọn 1 trong 3 mặt cười và lý do. Máy chủ tự gán góp ý cho người đang trong ca lúc chụp. Nhóm Nhân viên tính vào Phục vụ khách, nhóm Máy chụp và ảnh đối chiếu nhật ký máy.</p>' +
-      '<div class="chip">' + chipKy('GY_KY', 'veGy') + '</div><div class="chip">' + [['', 'Tất cả']].concat(CN.map(function (c) { return [c, c] })).map(function (x) { return '<button class="' + (GY_CN === x[0] ? 'on' : '') + '" onclick="GY_CN=\'' + x[0] + '\';veGy()">' + x[1] + '</button>' }).join('') + '</div>' +
-      '<div class="kpi"><div><span>Lượt góp ý</span><b>' + n + '</b><span>' + (d.albumMo ? Math.round(n / d.albumMo * 100) + '% album đã mở' : 'chưa có album mở') + '</span></div>' +
+    // 08/12 (Hào): lọc = 2 ô chọn như Tổng quan; bảng gọn, không cuộn ngang trên điện thoại
+    var h = '<h2>Góp ý khách</h2><div class="chip locTq"><select aria-label="Thời gian" onchange="GY_KY=this.value;veGy()">' + op([['nay', 'Hôm nay'], ['7', '7 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']], GY_KY) + '</select>' +
+      '<select aria-label="Chi nhánh" onchange="GY_CN=this.value;veGy()">' + op([['', 'Tất cả chi nhánh']].concat(CN.map(function (c) { return [c, c] })), GY_CN) + '</select></div>' +
+      '<div class="kpi gyKpi"><div><span>Lượt góp ý</span><b>' + n + '</b><span>' + (d.albumMo ? Math.round(n / d.albumMo * 100) + '% album đã mở' : 'chưa có album mở') + '</span></div>' +
       [3, 2, 1].map(function (m) { return '<div><span>' + GY_MUC[m] + '</span><b>' + dem[m] + '</b><span>' + (n ? Math.round(dem[m] / n * 100) + '%' : '–') + '</span></div>' }).join('') + '</div>';
-    h += '<div class="the" style="padding:6px 8px"><div class="cuon"><table><tr><th>Mã lý do</th><th class="r">Rất tốt (khen)</th><th class="r">Ổn (cần hơn)</th><th class="r">Chưa tốt (lỗi)</th></tr>' +
+    h += '<div class="the" style="padding:6px 12px"><table class="gyBang"><tr><th>Lý do</th><th class="r">Rất tốt</th><th class="r">Ổn</th><th class="r">Chưa tốt</th></tr>' +
       GY_LY.map(function (g) { return '<tr><td colspan="4" class="nho" style="padding-top:12px">' + g[1] + '</td></tr>' + g[2].map(function (l) { return '<tr><td>' + l[1] + '</td>' + [3, 2, 1].map(function (m) { return '<td class="r">' + (o[l[0] + m] || 0) + '</td>' }).join('') + '</tr>' }).join('') }).join('') +
-      '<tr><td>Lý do khác</td>' + [3, 2, 1].map(function (m) { return '<td class="r">' + (o['khac' + m] || 0) + '</td>' }).join('') + '</tr></table></div></div>';
-    var co = d.ds.filter(function (g) { return g.ghi || g.muc === 1 });
-    h += '<h3 style="margin:18px 0 8px">Góp ý có ghi chú hoặc Chưa tốt</h3><div class="the" style="padding:6px 8px"><div class="cuon"><table><tr><th>Lúc chụp</th><th>Mức</th><th>Lý do</th><th>Ghi chú</th><th>Trong ca</th></tr>' +
-      (co.map(function (g) { var ten = {}; GY_LY.forEach(function (x) { x[2].forEach(function (l) { ten[l[0]] = l[1] }) }); ten.khac = 'Khác';
-        return '<tr><td>' + esc(thuNgay(g.luc_chup.slice(0, 10))) + ' ' + esc(g.luc_chup.slice(11, 16)) + '<div class="nho">' + esc(g.cn) + ' | ' + esc(g.phong) + '</div></td><td>' + GY_MUC[g.muc] + '</td><td>' + esc(g.ly.map(function (l) { return ten[l] || l }).join(', ')) + '</td><td style="max-width:280px">' + esc(g.ghi) + '</td><td>' + esc(g.nv.join(', ') || '–') + '</td></tr>' }).join('') ||
-        '<tr><td colspan="5" class="nho" style="padding:14px">Chưa có góp ý nào trong kỳ này.</td></tr>') + '</table></div></div>';
+      '<tr><td>Lý do khác</td>' + [3, 2, 1].map(function (m) { return '<td class="r">' + (o['khac' + m] || 0) + '</td>' }).join('') + '</tr></table></div>';
+    h += '<h3 style="margin:18px 0 8px">Từng góp ý</h3>' + (d.ds.map(function (g) {
+      return '<div class="the gyThe"><div class="gyDau"><span>' + esc(thuNgay(g.luc_chup.slice(0, 10))) + ' ' + esc(g.luc_chup.slice(11, 16)) + ' | ' + esc(g.cn) + ' | ' + esc(g.phong) + '</span><b class="m' + g.muc + '">' + GY_MUC[g.muc] + '</b></div>' +
+        (g.ly.length ? '<p>' + esc(g.ly.map(function (l) { return ten[l] || l }).join(', ')) + '</p>' : '') + (g.ghi ? '<p>“' + esc(g.ghi) + '”</p>' : '') +
+        '<p class="nho">Trong ca: ' + esc(g.nv.join(', ') || 'không có ai vào ca trên app') + '</p></div>' }).join('') ||
+      '<p class="nho">Chưa có góp ý nào trong kỳ này.</p>');
     $('gy').innerHTML = h;
   }, function (e) { $('gy').innerHTML = ''; bao(e.message) });
 }
