@@ -158,7 +158,7 @@
     h += '<div class="the"><div class="hang2"><h2>Đổi ca / xoay gấp</h2><button class="kn2" id="xdMo" type="button">+ Gửi yêu cầu</button></div>' +
       '<form id="xdF" class="an" style="margin-top:8px"></form>' +
       (DOI.length ? DOI.map(function (x) { var t = TT_DOI[x.tt] || [x.tt, 'var(--phu)']; return '<div class="kd"><span class="km">' + e(x.ca) + '</span><div class="kt"><span>' + (x.loai === 'doi' ? 'Đổi ca – làm thay ' + e(x.thay) : 'Xoay gấp') + ' · ' + e(x.cn) + ' ' + thu(x.ngay) + '</span><span class="cai">' + e(x.ly_do || '') + (x.ql_gc ? ' · QL: ' + e(x.ql_gc) : '') + '</span></div><span class="cai" style="color:' + t[1] + '">' + t[0] + '</span></div>'; }).join('')
-        : '<p class="cai" style="margin:6px 0 0">Muốn làm ca không có tên (xoay gấp) hoặc làm thay người khác (đổi ca): gửi yêu cầu <b>trước giờ ca</b>. Quản lý duyệt xong mới chốt ca được. Ca đã bắt đầu thì quản lý phải ghi chú cho phép.</p>') + '</div>';
+        : '<p class="cai" style="margin:6px 0 0">Gửi <b>trước giờ ca</b>, quản lý duyệt xong mới chốt ca được.</p>') + '</div>';
     if (!CT) h += '<p class="cai">Đang tải ca + lương…</p>';
     else if (CT.loi) h += '<div class="the"><p class="bao">' + e(CT.loi) + '</p></div>';
     else {

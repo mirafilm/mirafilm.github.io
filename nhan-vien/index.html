@@ -133,6 +133,39 @@ h1, h2, h3 { text-wrap: balance; } p { text-wrap: pretty; }
 button { touch-action: manipulation; -webkit-user-select: none; user-select: none; transition-property: scale, background-color, color, opacity; transition-duration: .12s; transition-timing-function: ease-out; }
 button:not([disabled]):not(.thanh button):not(.seg button):active { scale: .96; }
 body { font-variant-numeric: tabular-nums; }   /* giờ, tiền, đồng hồ ca không nhảy chữ */
+/* 08/12 (Hào): app gọn như tab Chốt ca – chữ nhỏ hơn, thẻ sát hơn, tiêu đề nhãn vàng, ít phải cuộn */
+html, body { font-size: 15px; }
+.khung { padding: 10px 12px 32px; } .dau { margin-bottom: 10px; } .logo img { width: 28px; height: 30px; } .ten { font-size: 14px; }
+h1 { font-size: 20px; margin: 2px 0 10px; }
+h2 { font-size: 14px; font-weight: 600; color: var(--vang); margin: 0 0 6px; }
+.the { padding: 12px; margin-bottom: 10px; border-radius: 12px; }
+label { font-size: 12px; margin: 8px 0 3px; }
+input, select, textarea { font-size: 15px; padding: 9px 10px; border-radius: 9px; }
+textarea { min-height: 52px; font-size: 15px; padding: 9px 10px; }
+.chinh { padding: 11px; font-size: 16px; margin-top: 10px; border-radius: 10px; }
+.phu { padding: 8px 12px; font-size: 13px; }
+li { padding: 7px 0; font-size: 14px; gap: 8px; }
+.cai { font-size: 12px; }
+.seg { padding: 3px; border-radius: 10px; } .seg button { padding: 7px 4px; font-size: 13px; }
+.chip { padding: 6px 10px; font-size: 13px; margin: 0 4px 4px 0; }
+.kn { padding: 7px 12px; font-size: 13px; border-radius: 10px; } .kn2 { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+.suco { padding: 10px; font-size: 15px; }
+#theCa .cn { padding: 10px 6px; } #theCa .luoi { gap: 8px; } .gc .gc-dau .kn2 { padding: 4px 10px; }
+.hoi { width: 16px; height: 16px; font-size: 10px; margin-left: 5px; vertical-align: 1px; }
+.cn { padding: 14px 6px; font-size: 17px; } .dong-ho { font-size: 32px; }
+.dau-ca-to { font-size: 22px; } .dau-ca-cn { font-size: 15px; } .so-lon { font-size: 18px; }
+.gc li { padding: 8px 0; } .gc .gc-dau { margin-bottom: 3px; } .gc .nd { font-size: 14px; } .gc .gc-cuoi { margin-top: 4px; }
+#goiYGhi { display: none; }
+#tabDuyet h2, #segKhach h2 { margin-top: 12px; }
+#tabDuyet .kd { grid-template-columns: minmax(34px, auto) minmax(0, 1fr) auto; gap: 8px; } #tabDuyet .kt { flex-direction: row; flex-wrap: wrap; column-gap: 8px; align-items: baseline; } #tabDuyet .km { font-size: 13px; }
+.may2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.may2 li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 5px 0; border-top: 0; font-size: 13px; }
+.may2 .cham { margin: 0; } .may2 .mt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .may2 .mt small { color: var(--phu); font-size: 11px; } .may2 .cai { font-size: 12px; } .may2 .cai.do { color: var(--cam); }
+.tb2 { margin-top: 6px; border-top: 1px solid var(--vien); padding-top: 4px; } .tb2 li { padding: 3px 0; border-top: 0; font-size: 12px; color: var(--phu); align-items: center; } .tb2 .nho { padding: 0 4px; text-decoration: none; color: var(--vang); font-size: 14px; }
+.kd, .kh { min-height: 0; padding: 7px 0; } .kt { font-size: 14px; } .kphu { padding: 2px 0 6px 74px; }
+.bc th { font-size: 11px; padding: 4px 2px; }
+.thanh button { font-size: 11px; } .thanh svg { width: 20px; height: 20px; }
+.co-thanh .khung { padding-bottom: 84px; }
 </style>
 </head>
 <body>
@@ -177,21 +210,21 @@ body { font-variant-numeric: tabular-nums; }   /* giờ, tiền, đồng hồ ca
     <div id="segToi">
     <div class="the" id="theCa"></div>
     <div id="khoiCN" class="an">
-      <div class="the"><div class="hang2"><h2>1. Máy booth<button type="button" class="hoi" data-hoi="Máy booth của chi nhánh: đang chạy hay mất kết nối, còn bao nhiêu giấy, lỗi máy in. Có lỗi thì xử lý theo Sổ tay hoặc Báo sự cố.">?</button></h2><span class="cai" id="capNhat"></span></div><ul class="may" id="dsMay"></ul><ul class="may" id="dsTB" style="margin-top:6px"></ul></div>
       <div class="the">
-        <h2>2. Ghi chú<button type="button" class="hoi" data-hoi="Bàn giao ca sau: việc dở dang, khách hẹn quay lại, máy cần để ý… – ca sau đọc và bấm Đã nhận. Gửi quản lý: hết bọc ảnh / phụ kiện, đồ hỏng cần sửa – quản lý xử lý và đánh dấu.">?</button></h2>
-        <form id="fGhi" style="margin-bottom:12px">
+        <h2>Ghi chú<button type="button" class="hoi" data-hoi="Bàn giao ca sau: việc dở dang, khách hẹn quay lại, máy cần để ý… – ca sau đọc và bấm Đã nhận. Gửi quản lý: hết bọc ảnh / phụ kiện, đồ hỏng cần sửa – quản lý xử lý và đánh dấu.">?</button></h2>
+        <ul class="gc" id="dsGhi"></ul>
+        <form id="fGhi">
           <div class="seg" id="segGhi"><button type="button" data-l="ca" class="on">Bàn giao ca sau</button><button type="button" data-l="ql">Gửi quản lý</button></div>
           <p class="cai" id="goiYGhi" style="margin:8px 0 0"></p>
           <select id="gCN" class="an" style="margin-top:8px"></select>
-          <textarea id="gND" maxlength="500" style="margin-top:8px" required></textarea>
+          <textarea id="gND" maxlength="500" rows="2" style="margin-top:8px" required></textarea>
           <button class="chinh" id="nGhiLuu">Lưu ghi chú</button>
         </form>
-        <ul class="gc" id="dsGhi"></ul>
       </div>
+      <div class="the"><div class="hang2"><h2>Máy booth<button type="button" class="hoi" data-hoi="Máy booth của chi nhánh: đang chạy hay mất kết nối, còn bao nhiêu giấy, lỗi máy in. Có lỗi thì xử lý theo Sổ tay hoặc Báo sự cố.">?</button></h2><span class="cai" id="capNhat"></span></div><ul class="may2" id="dsMay"></ul><ul class="tb2" id="dsTB"></ul></div>
       <button class="suco" id="nSuCo" type="button">Báo sự cố</button>
       <form class="the an" id="fSuCo" style="margin-top:12px">
-        <h2>3. Báo sự cố – gửi ngay nhóm Zalo quản lý</h2>
+        <h2>Báo sự cố – gửi ngay nhóm Zalo quản lý</h2>
         <label for="sCN">Chi nhánh</label><select id="sCN"></select>
         <label for="sPhong">Phòng / khu vực</label><select id="sPhong"></select>
         <label for="sMo">Chuyện gì, từ lúc nào, đã làm gì</label><textarea id="sMo" maxlength="800" required></textarea>
@@ -238,12 +271,12 @@ body { font-variant-numeric: tabular-nums; }   /* giờ, tiền, đồng hồ ca
   <button data-t="tabUuDai" id="nUuDai"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
-<script src="chot-ca.js?v=c7a3bc30"></script>
-<script src="khach.js?v=26b0454e"></script>
-<script src="dang-ky.js?v=dc6baf58"></script>
-<script src="duyet.js?v=68ccfb28"></script>
+<script src="chot-ca.js?v=a9f380d8"></script>
+<script src="khach.js?v=aa45c783"></script>
+<script src="dang-ky.js?v=153a1a6b"></script>
+<script src="duyet.js?v=bc91ff02"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
-<script src="uu-dai.js?v=facf411b"></script>
+<script src="uu-dai.js?v=436f0f39"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -344,7 +377,7 @@ body { font-variant-numeric: tabular-nums; }   /* giờ, tiền, đồng hồ ca
       var toi = NV.caToi, caToiH = toi ? '<div class="caToi" style="margin:4px 0 12px;padding:12px 14px;border:1px solid var(--vien,#3a322d);border-radius:12px"><div class="cai" style="font-size:13px;letter-spacing:.06em">CA TỚI</div><div style="font-size:20px;font-weight:600;margin:2px 0">' + thu(toi.ngay) + ' · ' + e(toi.ca) + ' · ' + e(toi.cn) + '</div><div class="cai">' + e(toi.gio) + ' – Vào ca mở lúc ' + new Date(toi.mo + 7 * 3600e3).toISOString().slice(11, 16) + (toi.mo - Date.now() < 864e5 ? ' (còn ' + (function (p) { return (p >= 60 ? Math.floor(p / 60) + ' giờ ' : '') + (p % 60) + ' phút'; })(Math.max(1, Math.round((toi.mo - Date.now()) / 6e4))) + ')' : '') + '</div></div>' : '';   // 05/12: hiện ca kế tiếp khi chưa tới giờ
       if (!ds.length) { $('theCa').innerHTML = '<h2>Vào ca</h2>' + (caToiH || '<p class="cai">Tuần này chưa có ca của bạn trong lịch xếp ca.</p>') + '<p class="cai">Vào ca mở từ 30 phút trước giờ ca. Làm thay / xoay gấp: gửi yêu cầu để quản lý duyệt.</p><button class="phu" id="nXinDoi2">Xin đổi ca / xoay gấp</button>'; $('nXinDoi2').onclick = function () { if (window.MoXinDoi) window.MoXinDoi(); }; return; }
       h = '<h2>Vào ca</h2>' + (mo.length ? '' : caToiH) + '<div class="luoi">' + ds.map(function (x, i) { return '<button class="cn" data-i="' + i + '">' + e(x.nhan) + '<br><span style="font-size:13px;font-weight:400;color:var(--phu)">' + e(x.phu) + '</span></button>'; }).join('') + '</div>' +
-        '<p class="cai" style="margin:10px 0 0">App lấy vị trí điện thoại để xác nhận bạn đang ở tiệm (trong 150 m).</p>';
+        '<p class="cai" style="margin:6px 0 0">Cần vị trí điện thoại (trong 150 m).</p>';
       $('theCa').innerHTML = h;
       [].forEach.call(document.querySelectorAll('#theCa .cn'), function (b) {
         b.onclick = function () { var x0 = ds[+b.getAttribute('data-i')]; window.hai(b, (x0.phu === 'ngoài lịch' ? 'Ngoài lịch – ' : '') + 'Bấm lần nữa để Vào ca ' + x0.cn, function () {   // bấm 2 lần, tránh bấm nhầm (05/12)
@@ -373,21 +406,23 @@ body { font-variant-numeric: tabular-nums; }   /* giờ, tiền, đồng hồ ca
     nho('tinhHinh', {}, function (d) {
       TH = d; $('khoiCN').classList.remove('an'); $('capNhat').textContent = 'cập nhật ' + new Date().toTimeString().slice(0, 5);
       var nhieu = d.cn.length > 1;
+      // 08/12 (Hào): máy gọn 2 cột – chấm màu + phòng + số tờ; tắt/mất kết nối không ghi số giờ
       $('dsMay').innerHTML = d.may.length ? d.may.map(function (m) {
         var mat = m.phut < 0 || m.phut > 10, loi = !mat && m.loi, it = !mat && m.giay >= 0 && m.giay <= 30;
-        var tt = mat ? (m.phut < 0 ? 'chưa báo về' : 'mất kết nối ' + (m.phut > 120 ? Math.round(m.phut / 60) + ' giờ' : m.phut + ' phút')) : loi ? 'máy in: ' + m.loi : it ? 'còn ' + m.giay + ' tờ' : (m.giay >= 0 ? m.giay + ' tờ · ' : '') + 'ổn';
-        return '<li><span><span class="cham' + (mat ? ' xam' : loi || it ? ' do' : '') + '"></span>' + (nhieu ? e(m.cn) + ' · ' : '') + e(m.phong) + '</span><span class="cai">' + e(tt) + '</span></li>';
-      }).join('') : '<li><span class="cai">Chưa có máy nào báo về (app MirafilmBooth chưa chạy ở chi nhánh này).</span></li>';
-      var tb = d.tb.filter(function (t) { return !t.xong; }).slice(0, 8);
+        var tt = mat ? 'tắt' : loi ? 'lỗi in' : m.giay >= 0 ? m.giay + ' tờ' : 'ổn';
+        return '<li' + (loi ? ' title="' + e(m.loi) + '"' : '') + '><span class="cham' + (mat ? ' xam' : loi || it ? ' do' : '') + '"></span><span class="mt">' + (nhieu ? '<small>' + e(m.cn) + '</small> ' : '') + e(String(m.phong).replace(/^The /, '')) + '</span><span class="cai' + (loi || it ? ' do' : '') + '">' + e(tt) + '</span></li>';
+      }).join('') : '<li><span class="cai">Chưa có máy nào báo về.</span></li>';
+      var tb = d.tb.filter(function (t) { return !t.xong; }).slice(0, 5);
       $('dsTB').innerHTML = tb.map(function (t) {
-        return '<li><span class="cai">' + hhmm(t.luc) + ' · ' + e(t.nd) + '</span>' + (d.ql ? '<button class="nho" data-tb="' + t.id + '">Đã xem</button>' : '<span></span>') + '</li>';
+        return '<li><span>' + hhmm(t.luc) + ' ' + e(t.nd) + '</span>' + (d.ql ? '<button class="nho" data-tb="' + t.id + '" aria-label="Đã xem">✓</button>' : '') + '</li>';
       }).join('');
       [].forEach.call(document.querySelectorAll('[data-tb]'), function (b) { b.onclick = function () { b.disabled = true; nv('xongTB', { id: +b.getAttribute('data-tb') }).then(tinhHinh, function (x) { bao(x.message); }); }; });
       $('dsGhi').innerHTML = d.ghi.length ? d.ghi.map(function (g) {
         var dong = !g.xong && (g.loai === 'ca' || d.ql);
-        return '<li class="' + (g.xong ? 'xong' : '') + '"><div class="gc-dau"><span class="tag' + (g.loai === 'ql' ? ' ql' : '') + '">' + (g.loai === 'ql' ? 'Gửi quản lý' : 'Bàn giao') + '</span><span class="ai">' + (nhieu ? e(g.cn) + ' · ' : '') + e(g.ten) + ' · ' + thu(g.luc) + ' ' + hhmm(g.luc) + '</span></div>' +
-          '<div class="nd">' + e(g.nd) + '</div>' +
-          (g.xong || dong ? '<div class="gc-cuoi">' + (g.xong ? '<span class="ai">✓ ' + (g.loai === 'ql' ? 'Đã xử lý' : 'Đã nhận') + ' · ' + e(g.xong_boi) + '</span>' : '<button class="kn2" data-g="' + g.id + '">' + (g.loai === 'ql' ? 'Đã xử lý' : 'Đã nhận') + '</button>') + '</div>' : '') + '</li>';
+        // 08/12: 1 dòng đầu gồm loại · người · giờ · nút, nội dung ngay dưới
+        return '<li class="' + (g.xong ? 'xong' : '') + '"><div class="gc-dau"><span class="tag' + (g.loai === 'ql' ? ' ql' : '') + '">' + (g.loai === 'ql' ? 'Gửi quản lý' : 'Bàn giao') + '</span><span class="ai" style="margin-left:0;text-align:left;flex:1">' + (nhieu ? e(g.cn) + ' · ' : '') + e(g.ten) + ' · ' + thu(g.luc).slice(3) + ' ' + hhmm(g.luc) + '</span>' +
+          (g.xong ? '<span class="ai">✓ ' + e(g.xong_boi) + '</span>' : dong ? '<button class="kn2" data-g="' + g.id + '">' + (g.loai === 'ql' ? 'Đã xử lý' : 'Đã nhận') + '</button>' : '') + '</div>' +
+          '<div class="nd">' + e(g.nd) + '</div></li>';
       }).join('') : '<li><span class="cai">Chưa có ghi chú nào trong 7 ngày.</span></li>';
       [].forEach.call(document.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { b.disabled = true; nv('xongGhiChu', { id: +b.getAttribute('data-g') }).then(tinhHinh, function (x) { bao(x.message); b.disabled = false; }); }; });
       var opt = d.cn.map(function (c) { return '<option>' + c + '</option>'; }).join('');

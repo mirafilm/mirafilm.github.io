@@ -29,14 +29,14 @@
       '<div class="dong-ho" style="letter-spacing:6px;font-size:44px" id="udMaMoi">' + e(KQ.ma) + '</div>' +
       '<p class="cai" style="margin:0 0 10px">Dùng 1 lần' + (KQ.het ? ' · hết hạn ' + e(KQ.het.split('-').reverse().join('/')) : '') + ' · còn ' + KQ.con + ' mã ' + k(KQ.gia) + '</p>' +
       '<button class="phu" type="button" id="udChep">Chép mã</button></div>';
-    h += '<div class="the"><h2>1. Mệnh giá' + window.hoi('Chọn mệnh giá mã cần cấp cho khách. Số “còn” là mã chưa ai lấy; sắp hết thì app tự báo quản lý tạo thêm.') + '</h2>';
+    h += '<div class="the"><h2>Mệnh giá' + window.hoi('Chọn mệnh giá mã cần cấp cho khách. Số “còn” là mã chưa ai lấy; sắp hết thì app tự báo quản lý tạo thêm.') + '</h2>';
     if (!d.gia.length) h += '<p class="bao">Kho chưa có mã nào – báo quản lý tạo ở mirafilm.vn/booth/ › Mã ưu đãi.</p>';
     else h += '<div class="luoi" style="grid-template-columns:repeat(auto-fit,minmax(88px,1fr))">' + d.gia.map(function (g) {
       var it = g.con <= d.nguong;
       return '<button type="button" class="kn2" data-gia="' + g.gia + '" style="padding:12px 6px;font-size:17px;font-weight:600;' + (g.gia === GIA ? 'border-color:var(--vang);color:var(--vang)' : '') + '">' + k(g.gia) +
         '<div style="font-size:11.5px;font-weight:400;margin-top:3px;color:' + (it ? 'var(--cam)' : 'var(--phu)') + '">còn ' + g.con + '</div></button>';
     }).join('') + '</div>';
-    h += '</div><div class="the"><h2>2. Lý do cấp mã' + window.hoi('Bắt buộc – quản lý soát mã cấp ra theo lý do. Lấy nhầm thì bấm Trả lại trong 30 phút.') + '</h2><select id="udLy">' + d.lyDo.map(function (x) { return '<option>' + e(x) + '</option>'; }).join('') + '</select>' +
+    h += '</div><div class="the"><h2>Lý do cấp mã' + window.hoi('Bắt buộc – quản lý soát mã cấp ra theo lý do. Lấy nhầm thì bấm Trả lại trong 30 phút.') + '</h2><select id="udLy">' + d.lyDo.map(function (x) { return '<option>' + e(x) + '</option>'; }).join('') + '</select>' +
       '<input id="udLyGhi" placeholder="Ghi thêm (tên khách, phòng, lỗi gì…)" style="margin-top:8px" maxlength="90">' +
       '<button class="chinh" type="button" id="udLay"' + (GIA ? '' : ' disabled') + '>' + (GIA ? 'Lấy mã ' + k(GIA) + ' cho ' + e(CN) : 'Chọn mệnh giá ở trên') + '</button><div class="bao" id="udBao"></div>' +
       '<p class="cai" style="margin:10px 0 0">Mã chỉ dùng trên máy chạy app Mirafilm Booth. Máy Bella / Unibooth chưa chuyển vẫn lấy mã trong file MÃ GIẢM GIÁ.</p></div>';
