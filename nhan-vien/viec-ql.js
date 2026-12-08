@@ -7,6 +7,13 @@
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function thu(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] + ' ' + p[2] + '/' + p[1]; }
+  // ảnh món: ảnh thật (quản lý chụp 1 lần, dùng chung 3 CN) hoặc hình vẽ theo loại khi chưa có ảnh
+  var HV = { chai: '<path d="M10 3h4v3l2 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 13h8"/>', hop: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+    cuon: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>', xap: '<rect x="5" y="7" width="14" height="10" rx="1"/><path d="M7 5h10M7 19h10"/>',
+    thu: '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 7l9 6 9-6"/>', cai: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M7 11L5 5l5 3M17 11l2-6-5 3"/>',
+    mu: '<path d="M4 17h16M7 17c0-5 2-9 5-9s5 4 5 9"/>', hoa: '<circle cx="12" cy="9" r="2"/><path d="M12 5a2 2 0 1 1 0 0M8 9a4 4 0 0 0 8 0M12 11v9M12 16l-3-2"/>' };
+  function anh(m) { return m.anh ? '<img class="vq-anh" src="' + e(m.anh) + '" alt="" loading="lazy">' : '<span class="vq-anh vq-hv"><svg viewBox="0 0 24 24">' + (HV[m.hv] || HV.hop) + '</svg></span>'; }
+  function sl(n) { return String(n).replace('.', ','); }   // số lẻ kiểu VN: 0,5
   var TU = '<span class="vq-tu" title="App tự đánh dấu từ dữ liệu">tự</span>';
   // ô trong bảng việc hằng ngày: o = {can, xong, tu, so, ghi}
   function o(x, loai, id, nay) {
@@ -44,13 +51,14 @@
         '<span class="vq-tt"><span>' + e(x.ten) + (x.tu ? ' ' + TU : '') + '</span>' + (x.mo ? '<small>' + e(x.mo) + '</small>' : '') + '</span>' +
         '<span class="cai' + (tr ? ' vq-tre' : '') + '">' + (tr ? 'trễ · ' : '') + thu(x.han) + '</span>' + (x.nut ? '<button class="kn2" data-mo="' + e(x.nut[1]) + '">' + e(x.nut[0]) + '</button>' : '<span></span>') + '</div>';
     }).join('') + '</div>';
-    // 4. kho
-    h += '<h2>Kho · phụ kiện · đặt hàng</h2><div class="the">' + (d.kho || []).map(function (x) {
-      var hon = x.han < d.hom && !x.kiemKy;
+    // 4. kho – 09/12: ảnh nhỏ từng món (dải ảnh món cần đặt; màn Kiểm có ảnh cạnh ô đếm)
+    h += '<h2>Kho | Phụ kiện | Đặt hàng</h2><div class="the">' + (d.kho || []).map(function (x) {
+      var hon = x.han < d.hom && !x.kiemKy, can = (x.mon || []).filter(function (m) { return m.dat > 0; });
       return '<div class="vq-k"><span><b>' + e(x.cn) + '</b> ' + e(x.loai) + '</span><span class="cai' + (hon ? ' vq-tre' : '') + '">' + (x.kiemKy ? '✓ kiểm ' + e(x.kiem) : 'hạn ' + thu(x.han)) + '</span>' +
-        '<span class="cai">' + (x.canDat ? '<span style="color:var(--cam)">cần đặt ' + x.canDat + ' món</span>' : x.dat ? '✓ ' + e(x.dat) : 'không cần đặt') + '</span>' +
-        (x.kiemKy ? (x.canDat ? '<button class="kn2" data-vt2="dat" data-id="' + e(x.id) + '">Đã đặt</button>' : '<span></span>') : '<button class="kn" data-mo="kho">Kiểm</button>') + '</div>';
-    }).join('') + '<p class="cai" style="margin:6px 0 0">Bấm Kiểm → đếm từng món ngay trên điện thoại, app tự tính món cần đặt (bước 2).</p></div>';
+        '<span class="cai">' + (can.length ? '<span style="color:var(--cam)">cần đặt ' + can.length + ' món</span>' : x.dat ? '✓ ' + e(x.dat) : 'không cần đặt') + '</span>' +
+        (x.kiemKy ? (can.length ? '<button class="kn2" data-vt2="dat" data-id="' + e(x.id) + '">Đã đặt</button>' : '<span></span>') : '<button class="kn" data-kiem="' + e(x.id) + '">Kiểm</button>') + '</div>' +
+        (can.length ? '<div class="vq-dai">' + can.slice(0, 6).map(function (m) { return '<span class="vq-mon">' + anh(m) + '<b>' + sl(m.dat) + '</b></span>'; }).join('') + (can.length > 6 ? '<span class="vq-them">+' + (can.length - 6) + '</span>' : '') + '<span class="vq-dai-ten">' + can.map(function (m) { return e(m.ten); }).join(', ') + '</span></div>' : '');
+    }).join('') + '<p class="cai" style="margin:6px 0 0">Ảnh nhỏ = món cần đặt, số vàng = số lượng. Bấm Kiểm → đếm từng món cạnh ảnh của nó.</p></div>';
     // 5. lịch tuần sau
     h += '<h2>Lịch ca tuần ' + e(d.tuanSau) + '</h2><div class="the">' + (d.lichSau || []).map(function (x) {
       return '<div class="vq-k"><span><b>' + e(x.cn) + '</b></span><span class="cai" style="grid-column:span 2;' + (x.thieu ? 'color:var(--cam)' : '') + '">' + (x.thieu ? x.thieu + ' ca chưa đủ người' + (x.ds ? ' · ' + e(x.ds) : '') : '✓ đủ người') + '</span><button class="kn2" data-mo="lich">Bảng ca</button></div>';
@@ -63,9 +71,28 @@
       A.nv('vqlTick', { loai: b.getAttribute('data-vt2'), id: b.getAttribute('data-id'), xong: true }).then(mo, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-ly]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-ly'), v = ($('vqL' + id) || {}).value || ''; if (v.trim().length < 3) { $('vqBao').textContent = 'Ghi lý do lệch trước khi lưu.'; return; } b.disabled = true;
       A.nv('vqlLyDo', { id: id, nd: v.trim() }).then(mo, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }; });
+    [].forEach.call(document.querySelectorAll('#vqlNoi [data-kiem]'), function (b) { b.onclick = function () { moKiem(b.getAttribute('data-kiem')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-mo]'), function (b) { b.onclick = function () { var m = b.getAttribute('data-mo');
       if (m === 'lich') window.chonTabNV('tabLich'); else $('vqBao').textContent = m === 'kho' ? 'Bản thử: màn kiểm kho làm ở bước 2.' : ''; }; });
   }
+  // màn Kiểm: bảng trượt từ dưới, mỗi món 1 dòng – ảnh 40px | tên + tối thiểu | − số +
+  function moKiem(id) {
+    var k = (D.kho || []).filter(function (x) { return x.id === id; })[0]; if (!k) return;
+    var o = $('vqO'); if (!o) { o = document.createElement('div'); o.id = 'vqO'; o.className = 'oca'; o.innerHTML = '<div class="oca-nen"></div><div class="oca-the"></div>'; document.body.appendChild(o); o.firstChild.onclick = function () { o.remove(); }; }
+    var so = {}, nhom = '';
+    var h = '<div class="oca-dau"><div><b>Kiểm ' + e(k.loai.toLowerCase()) + ' ' + e(k.cn) + '</b><p class="cai" style="margin:2px 0 0">Đếm món nào sửa số món đó. Món chưa có ảnh: chạm ô ảnh để chụp.</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
+      (k.mon || []).map(function (m, i) { so[i] = m.ton; var dn = m.nhom !== nhom ? '<p class="vq-nhom">' + e(nhom = m.nhom) + '</p>' : '';
+        return dn + '<div class="vq-dem-r"><button class="vq-chup" data-chup="' + i + '" aria-label="Ảnh ' + e(m.ten) + '">' + anh(m) + '</button><span class="vq-tt"><span>' + e(m.ten) + '</span><small>tối thiểu ' + e(m.min) + ' ' + e(m.dvt) + '</small></span>' +
+          '<span class="vq-sl"><button data-tr="' + i + '">−</button><b id="vqS' + i + '" class="' + (m.ton < m.min ? 'thieu' : '') + '">' + sl(m.ton) + '</b><button data-co="' + i + '">+</button></span></div>'; }).join('') +
+      '<button class="chinh" id="vqXongKiem">Xong kiểm</button>';
+    o.lastChild.innerHTML = h; $('vqDong').onclick = function () { o.remove(); };
+    function dat(i, v) { var m = k.mon[i]; so[i] = Math.max(0, v); var b = $('vqS' + i); b.textContent = sl(so[i]); b.className = so[i] < m.min ? 'thieu' : ''; }
+    [].forEach.call(o.querySelectorAll('[data-tr]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-tr'); dat(i, so[i] - 1); }; });
+    [].forEach.call(o.querySelectorAll('[data-co]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-co'); dat(i, so[i] + 1); }; });
+    [].forEach.call(o.querySelectorAll('[data-chup]'), function (b) { b.onclick = function () { $('vqBao').textContent = 'Bản thử: bản thật mở máy ảnh để chụp món này (ảnh dùng chung 3 chi nhánh).'; }; });
+    $('vqXongKiem').onclick = function () { this.disabled = true; A.nv('vqlKiem', { id: id, so: so }).then(function () { o.remove(); mo(); }, function (er) { $('vqBao').textContent = er.message; }); };
+  }
+  window.vqMoKiem = moKiem;
   function mo() {
     if (!A || !A.NV || !A.NV.ql) return;
     if (!$('vqlNoi').innerHTML) $('vqlNoi').innerHTML = '<p class="cai">Đang tải…</p>';

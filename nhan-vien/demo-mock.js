@@ -195,6 +195,13 @@
     if (lenh === 'viecQL') {   // 09/12: Việc quản lý (thay Bảng điều hành sheet) – mẫu theo Ngọc Anh CN1 + CN3
       if (!S.ql) loi('Chỉ quản lý');
       if (!S.vq) {
+        var KHO_DS = [['Dụng cụ vệ sinh', 'Nước lau sàn', 'Chai', 1, 'chai', [3, 0.5]], ['Dụng cụ vệ sinh', 'Xịt thơm phòng & phụ kiện', 'Chai', 2, 'chai', [3, 1]], ['Dụng cụ vệ sinh', 'Giấy cồn', 'Hộp', 2, 'hop', [3, 0.5]],
+          ['Khăn giấy', 'Khăn giấy khô', 'Bịch', 5, 'hop', [9, 1]], ['Khăn giấy', 'Giấy vệ sinh cuộn lớn', 'Cuộn', 5, 'cuon', [8, 3]],
+          ['Giấy in & bọc ảnh', 'Film DNP 4x6', 'Thùng', 2, 'hop', [0.5, 1]], ['Giấy in & bọc ảnh', 'Bọc ảnh nhỏ', 'Xấp', 5, 'xap', [10, 2]], ['Giấy in & bọc ảnh', 'Bọc ảnh lớn', 'Xấp', 5, 'xap', [10, 2]], ['Giấy in & bọc ảnh', 'Bao thư trắng', 'Bọc', 2, 'thu', [1, 0.5]]];
+        var KHO = function (cn) { var j = cn === 'CN1' ? 0 : 1; return KHO_DS.map(function (r) { return { nhom: r[0], ten: r[1], dvt: r[2], min: r[3], hv: r[4], ton: r[5][j], dat: Math.max(0, Math.ceil(r[3] - r[5][j])) }; }); };
+        var PK_DS = [['Cài tóc', 'Cài Mickey', 14, 'cai'], ['Cài tóc', 'Cài nơ', 17, 'cai'], ['Cài tóc', 'Cài tai mèo, thỏ', 30, 'cai'], ['Đội đầu', 'Nón lá', 4, 'mu'], ['Đội đầu', 'Voan cô dâu', 4, 'mu'], ['Đội đầu', 'Mũ hải tặc', 4, 'mu'], ['Đội đầu', 'Vương miện', 10, 'mu'],
+          ['Phụ kiện nhỏ', 'Hoa cầm tay', 2, 'hoa'], ['Phụ kiện nhỏ', 'Mắt kính', 46, 'hop'], ['Phụ kiện nhỏ', 'Hoa cài tóc', 12, 'hoa']];
+        var PK = function (co) { return PK_DS.map(function (r, i) { return { nhom: r[0], ten: r[1], dvt: 'Cái', min: r[2], hv: r[3], ton: co[i], dat: Math.max(0, r[2] - co[i]) }; }); };
         var C = function (so, xong, ghi) { return { can: true, so: so, xong: xong, ghi: ghi || '' }; }, T = function (xong, ghi) { return { can: true, tu: true, xong: xong, ghi: ghi || '' }; }, M = function (xong) { return { can: true, xong: xong }; }, K0 = { can: false };
         var h0 = hom(), h1 = cong(h0, -1), h2 = cong(h0, -2), h5 = cong(h0, -5);
         S.vq = { hom: h0, tuanNhan: ngayNhan(cong(h0, -2)).slice(3) + ' – ' + ngayNhan(cong(h0, 4)).slice(3), kyKho: 'T2 14/12', chotThang: '31/12', tuanSau: '14/12 – 20/12', hanLich: 'T5 10/12',
@@ -213,17 +220,19 @@
             { id: 't4', han: cong(h0, 1), ten: 'Phân ca & công bố lịch tuần sau', tu: true, mo: 'Tự xong khi Bảng ca tuần sau đủ người', xong: false, nut: ['Bảng ca', 'lich'] },
             { id: 't5', han: cong(h0, 4), ten: 'Tổng hợp ảnh khách', xong: false },
             { id: 't6', han: cong(h0, 4), ten: 'Up story ảnh khách', xong: false }],
-          kho: [{ id: 'k1', cn: 'CN1', loai: 'Tồn kho', kiem: '30/11', kiemKy: false, han: cong(h0, 5), dat: 'đã đặt 03/12', canDat: 0 },
-            { id: 'k2', cn: 'CN1', loai: 'Phụ kiện', kiem: '06/12', kiemKy: true, han: '2026-12-31', dat: '', canDat: 0 },
-            { id: 'k3', cn: 'CN3', loai: 'Tồn kho', kiem: '30/11', kiemKy: false, han: cong(h0, 5), dat: 'đã đặt 03/12', canDat: 0 },
-            { id: 'k4', cn: 'CN3', loai: 'Phụ kiện', kiem: '06/12', kiemKy: true, han: '2026-12-31', dat: '', canDat: 3 }],
+          kho: [{ id: 'k1', cn: 'CN1', loai: 'Tồn kho', kiem: '30/11', kiemKy: false, han: cong(h0, 5), dat: 'đã đặt 03/12', mon: KHO('CN1') },
+            { id: 'k2', cn: 'CN1', loai: 'Phụ kiện', kiem: '06/12', kiemKy: true, han: '2026-12-31', dat: '', mon: PK([14, 17, 30, 4, 4, 4, 10, 2, 46, 12]) },
+            { id: 'k3', cn: 'CN3', loai: 'Tồn kho', kiem: '30/11', kiemKy: false, han: cong(h0, 5), dat: 'đã đặt 03/12', mon: KHO('CN3') },
+            { id: 'k4', cn: 'CN3', loai: 'Phụ kiện', kiem: '06/12', kiemKy: true, han: '2026-12-31', dat: '', mon: PK([12, 15, 26, 1, 4, 3, 10, 0, 40, 9]) }],
           lichSau: [{ cn: 'CN1', thieu: 3, ds: 'T2 ca 3, T4 ca 2, T7 ca 1' }, { cn: 'CN3', thieu: 1, ds: 'T2 ca 3' }] };
       }
       return S.vq;
     }
     if (lenh === 'vqlTick') { (S.vq.ngay || []).forEach(function (r) { if (r.cn + '|' + r.ngay === a.id && r[a.loai]) r[a.loai].xong = !!a.xong; });
       (S.vq.tuan || []).forEach(function (x) { if (a.loai === 'tuan' && x.id === a.id) x.xong = !!a.xong; });
-      (S.vq.kho || []).forEach(function (x) { if (a.loai === 'dat' && x.id === a.id) { x.canDat = 0; x.dat = 'đã đặt ' + hom().slice(8, 10) + '/' + hom().slice(5, 7); } }); return { ok: true }; }
+      (S.vq.kho || []).forEach(function (x) { if (a.loai === 'dat' && x.id === a.id) { x.mon.forEach(function (m) { m.dat = 0; }); x.dat = 'đã đặt ' + hom().slice(8, 10) + '/' + hom().slice(5, 7); } }); return { ok: true }; }
+    if (lenh === 'vqlKiem') { S.vq.kho.forEach(function (x) { if (x.id !== a.id) return; x.kiemKy = true; x.kiem = hom().slice(8, 10) + '/' + hom().slice(5, 7); x.dat = '';
+      x.mon.forEach(function (m, i) { m.ton = a.so[i]; m.dat = Math.max(0, Math.ceil(m.min - m.ton)); }); }); return { ok: true }; }
     if (lenh === 'vqlLyDo') { S.vq.lech.forEach(function (x) { if (x.id === a.id) x.lyDo = a.nd; }); if (S.vq.lech.every(function (x) { return x.lyDo; })) S.vq.tuan[1].xong = true; return { ok: true }; }
     if (lenh === 'duyet') {
       if (!S.ql) loi('Chỉ quản lý');
