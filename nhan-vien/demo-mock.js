@@ -160,6 +160,11 @@
     if (lenh === 'xongTB') { S.tb.forEach(function (t) { if (t.id === a.id) t.xong = luc(); }); return { ok: true }; }
     if (lenh === 'baoSuCo') { if (String(a.mo || '').length < 8) loi('Mô tả cụ thể hơn một chút (chuyện gì, lúc nào)'); S.suCo.unshift({ id: S.suCo.length + 1, luc: luc(), ten: S.ten, cn: a.cn, phong: a.phong, mo: a.mo, anh: '' }); return { id: S.suCo.length, anh: '' }; }
     if (lenh === 'ccMo') return ccMo(a);
+    if (lenh === 'ccXem') {   // 08/12: bảng xem lại – hôm qua dùng số thật CN3 07/12
+      var hq = cong(hom(), -1), mk = function (ngay, ca, nv, nhan, dt, doi, bg, chu, ck, pkck, gio) { return { ngay: ngay, ca: ca, nv: nv, nhan: nhan, dtTM: dt, pkTM: 0, ckDoi: doi, chi: 0, phaiCon: nhan + dt - doi, banGiao: bg, lech: bg - (nhan + dt - doi), chuLay: chu, ckBooth: ck, pkCK: pkck, giaiTrinh: '', luc: gio, boi: nv[0] }; };
+      return { cn: 'CN3', dsCN: ['CN3'], ngay: [hom(), hq], ds: [mk(hq, 'Ca 1', ['Trang Anh'], 8000000, 610000, 110000, 8500000, 0, 330000, 0, '13:31'), mk(hq, 'Ca 2', ['Trang Anh', 'Ngọc Ngà'], 8500000, 220000, 0, 8720000, 0, 370000, 0, '17:24'),
+        mk(hq, 'Ca 3', ['Trúc Anh', 'Ngọc Bích'], 8720000, 410000, 60000, 9070000, 1070000, 2100000, 20000, '22:58'), mk(hom(), 'Ca 1', ['Trang Anh'], 8000000, 240000, 0, 8240000, 0, 410000, 0, '13:30')] };
+    }
     if (lenh === 'ccGui') return ccGui(a);
     if (lenh === 'chiThem') { var kk = keyCC(a); if (!(+a.so >= 1000)) loi('Nhập số tiền chi'); if (a.khoan === 'Khác' && String(a.nd || '').length < 3) loi('Ghi nội dung khoản chi');
       (S.chi[kk] = S.chi[kk] || []).push({ id: ++S.idChi, so: +a.so, khoan: a.khoan, nd: a.nd || '', nguoi: S.ten, gio: gioNay(), anh: '', cuaToi: true, _anh: !!a.anh }); return { id: S.idChi }; }
