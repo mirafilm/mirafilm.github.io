@@ -265,6 +265,18 @@ def gia_lap(fn, a):
             return [{'ma': '482913', 'gia': 50000, 'tao': '2026-12-02 14:00:00', 'het': '2027-12-02', 'ghi': 'thử', 'tt': 'Chưa dùng', 'dung': '', 'may': ''}]
         if lenh == 'taoMa':
             return {'ma': ['111111', '222222'], 'gia': a[2]['gia'], 'het': a[2]['het']}
+        if lenh == 'filter':   # 09/12 màu filter xmp theo phòng
+            T = 1765200000000
+            ls = lambda ten, *ts: [{'id': 'f' + ten, 't': T - i * 864e5, 'ten': 'Elevator ' + ten + '.xmp'} for i in ts]
+            ev = [{'k': 1, 'ten': 'Canon', 'dang': 'fCanon|%d' % T, 'dangTen': 'Elevator Canon.xmp', 'moi': {'id': 'fCanon', 't': T, 'ten': 'Elevator Canon.xmp', 'nguon': 'CN1 › The Elevator'}, 'ghim': '', 'tay': 1, 'ghiDe': 0, 'ls': ls('Canon', 0)},
+                  {'k': 2, 'ten': 'Olympus', 'dang': 'fOlympus|%d' % T, 'dangTen': 'Elevator Olympus.xmp', 'moi': {'id': 'fOlympus', 't': T, 'ten': 'Elevator Olympus.xmp', 'nguon': 'CN1 › The Elevator'}, 'ghim': '', 'tay': 0, 'ghiDe': 0, 'ls': ls('Olympus', 0, 1)},
+                  {'k': 3, 'ten': 'Fuji', 'dang': 'fFuji|%d' % (T - 864e5), 'dangTen': 'Elevator Fuji.xmp', 'moi': {'id': 'fFuji', 't': T, 'ten': 'Elevator Fuji.xmp', 'nguon': 'CN1 › The Elevator'}, 'ghim': '', 'tay': 0, 'ghiDe': 0, 'ls': ls('Fuji', 0, 1)},
+                  {'k': 4, 'ten': 'Nikon', 'dang': 'fAnalog|%d' % (T - 864e5), 'dangTen': 'Elevator Analog.xmp', 'moi': {'id': 'fAnalog', 't': T, 'ten': 'Elevator Analog.xmp', 'nguon': 'CN1 › The Elevator'}, 'ghim': 'fAnalog|%d' % (T - 864e5), 'tay': 0, 'ghiDe': 0,
+                   'ls': [{'id': 'fAnalog', 't': T, 'ten': 'Elevator Analog.xmp'}, {'id': 'fAnalog', 't': T - 864e5, 'ten': 'Elevator Analog.xmp'}]}]
+            vn = [{'k': k, 'ten': t, 'dang': '', 'dangTen': '', 'moi': {'id': 'v' + t, 't': T, 'ten': 'VN ' + t + '.xmp', 'nguon': 'CN1 › The Velvet Noir'}, 'ghim': '', 'tay': 0, 'ghiDe': 0, 'ls': [{'id': 'v' + t, 't': T, 'ten': 'VN ' + t + '.xmp'}]} for k, t in ((1, 'Canon'), (2, 'Olympus'), (3, 'Fuji'), (4, 'Nikon'))]
+            return {'thuMuc': 'https://drive.google.com/drive/folders/hub', 'loi': '', 'may': [
+                {'may': 'DESKTOP-MI6I3FM', 'phong': 'The Elevator', 'cn': 'CN1', 'tt': '1 bản mới chờ máy rảnh · Canon đang chỉnh tay (giữ nguyên) · 18:45 09/12', 'kieu': ev},
+                {'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'tt': 'máy chưa có droplet kiểu mới (thiếu droplet\\xmp)', 'kieu': vn}]}
         if lenh == 'may':
             return [{'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'tt': 'Chờ duyệt', 'pb': '0.6', 'cuoi': '2026-12-02 14:00:00', 'dk': '2026-12-02 14:00:00', 'ghi': ''}]
         return {'ok': True}
@@ -670,6 +682,10 @@ async def main():
         for t in ('Phiên chụp', 'Mã ưu đãi', 'Máy chụp', 'Giá & khung'):
             await pg.click('#nav >> text=' + t); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
+        await pg.click('#nav >> text=Máy chụp'); await pg.wait_for_timeout(700)
+        t = await pg.inner_text('#mayFilter')
+        kt('Màu filter' in t and 'Chỉnh tay trên máy' in t and 'Ghi đè bằng bản Drive' in t and 'Chờ máy rảnh' in t and 'ghim' in t and 'Dùng bản mới' in t and 'Máy chưa nhận' in t and 'droplet kiểu mới' in t, 'quản trị booth: màu filter từng phòng (đang dùng / chờ máy rảnh / chỉnh tay / ghim)')
+        kt(await pg.locator('#mayFilter button:has-text("Bản trước")').count() == 2, 'quản trị booth: nút Bản trước chỉ khi máy có bản cũ hơn')
         await pg.click('#nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=482913').count() > 0, 'quản trị booth: danh sách mã')
         await pg.click('#nav >> text=Vào ca'); await pg.wait_for_timeout(500)
