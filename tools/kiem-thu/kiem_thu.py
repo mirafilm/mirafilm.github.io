@@ -123,6 +123,16 @@ def gia_lap(fn, a):
             cg = lambda r, i, g: dict(ca(r, i), gio=g)   # 07/12: T7–CN Ca 1 từ 08:30, Ca 3 tới 23:30 (Bảng ca)
             ng += [{'d': '2026-12-%d' % (12 + k), 'nhan': ['T7 12/12', 'CN 13/12'][k], 'qua': False, 'ca': [cg(30 + k * 3, 1, '08:30 - 13:30'), cg(31 + k * 3, 2, '13:30 - 17:30'), cg(32 + k * 3, 3, '17:30 - 23:30')], 'le': None} for k in range(2)]
             return {'tuan': '2026-12-07', 'tt': 'ĐANG MỞ – hạn 22:00 thứ Tư', 'mo': True, 'conHan': True, 'trung': [], 'cns': {c: {'ngay': ng, 'nv': ['Vân Uyên', 'Thu Tâm']} for c in ('CN1', 'CN2', 'CN3')}}
+        if lenh == 'viecQL':   # 09/12: tab Quản lý › Việc quản lý (dạng Worker trả về)
+            return {'hom': '2026-12-04', 'luc': '2026-12-04T10:05:00', 'tuanNhan': '30/11 – 06/12', 'kyKho': 'T2 14/12', 'chotThang': '31/12', 'tuanSau': '07/12 – 13/12', 'hanLich': 'T5 03/12',
+                    'ngay': [{'ngay': '2026-12-03', 'cn': 'CN3', 'chot': {'can': True, 'so': '3/3', 'xong': True}, 'viecCa': {'can': True, 'so': '2/3', 'xong': False}, 'hd': {'can': True, 'key': 'N|40|9', 'xong': False}, 'chi': {'can': False}, 'cong': {'can': True, 'key': 'N|40|10', 'xong': True}, 'ghi': 'Việc ca: Ca 1 (Uyên): Mở tiệm'}],
+                    'lech': [{'key': 'S|CN3|30|Ngọc Anh', 'ngay': '2026-12-02', 'cn': 'CN3', 'lech': -40000, 'lyDo': ''}],
+                    'tuan': [{'key': 'T|9|10', 'han': '2026-12-03', 'ten': 'Phân ca & công bố lịch', 'xong': False, 'nut': ['Bảng ca', 'lich']}],
+                    'kho': [{'key': 'PK|CN3', 'loai': 'PK', 'cn': 'CN3', 'ten': 'Phụ kiện', 'nhanMin': 'chuẩn', 'kiemKy': False, 'kiem': '', 'han': '2026-12-31', 'dKey': 'K|DP|CN3', 'dat': '',
+                             'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai'}]}],
+                    'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}]}
+        if lenh in ('vqlTick', 'vqlLyDo', 'vqlKiem'):
+            PHIEN_GIA.setdefault('vql', []).append([lenh, a[2]]); return {'ok': True}
         if lenh == 'duyet':
             return {'hom': '2026-12-04', 'cc': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'ten': 'Kim Thoa', 'luc': '', 'nv': ['Kim Thoa'], 'banGiao': 8200000, 'phaiCon': 8250000, 'lech': -50000, 'lechNhan': 0, 'giaiTrinh': 'Thối nhầm 50k', 'chuLay': 0, 'tongChi': 0}],
                     'sheets': {'CN2': [{'ca': 'Ca 1', 'daGui': True, 'nv': ['Tú']}]}, 'dangCa': [{'ten': 'Bảo Hân', 'cn': 'CN1', 'vao': '2026-12-04 13:28:00'}],
@@ -578,7 +588,14 @@ async def main():
         pg = await trang(b, '/nhan-vien/', kich=(390, 844))
         await pg.wait_for_selector('#fDN', state='visible'); await pg.click('#nQuen')
         await pg.fill('#qEm', 'NV06'); await pg.fill('#qPin', '1234'); await pg.fill('#qMoi', 'Moi2026ab'); await pg.click('#nQ'); await pg.wait_for_timeout(700)
-        await pg.click('#nDuyet'); await pg.wait_for_timeout(500); await pg.click('#segQL [data-q=dyNoi]'); await pg.wait_for_timeout(300)   # 09/12: tab Quản lý = Việc quản lý | Cần duyệt
+        await pg.click('#nDuyet'); await pg.wait_for_timeout(700)
+        t = await pg.inner_text('#vqlNoi')   # 09/12: mặc định Việc quản lý (thay Bảng điều hành sheet)
+        kt('Việc hằng ngày' in t and 'Kho | Phụ kiện | Đặt hàng' in t and 'cần đặt 1 món' in t and 'Mở tiệm' in t, 'quản lý: Việc quản lý – việc ngày, kho có món cần đặt')
+        await pg.click('#vqlNoi input[data-key="N|40|9"]'); await pg.wait_for_timeout(400)
+        await pg.fill('#vqL0', 'Thối nhầm 40k'); await pg.click('#vqlNoi [data-ly="0"]'); await pg.wait_for_timeout(400)
+        await pg.click('#vqlNoi [data-kiem="PK|CN3"]'); await pg.wait_for_timeout(300); await pg.click('#vqO [data-co="0"]'); await pg.click('#vqXongKiem'); await pg.wait_for_timeout(400)
+        kt(PHIEN_GIA.get('vql') == [['vqlTick', {'key': 'N|40|9', 'xong': True}], ['vqlLyDo', {'key': 'S|CN3|30|Ngọc Anh', 'nd': 'Thối nhầm 40k'}], ['vqlKiem', {'loai': 'PK', 'cn': 'CN3', 'so': {'7': 11}}]], 'quản lý: tick hoá đơn, ghi lý do lệch, đếm phụ kiện (%s)' % PHIEN_GIA.get('vql'))
+        await pg.click('#segQL [data-q=dyNoi]'); await pg.wait_for_timeout(300)   # tab Quản lý = Việc quản lý | Cần duyệt
         t = await pg.inner_text('#tabDuyet')
         kt('Cần duyệt' in t and 'xoay gấp' in t, 'quản lý: thấy yêu cầu xoay gấp chờ duyệt')
         kt('làm thêm 40 phút' in t and 'vào ca không xác minh vị trí' in t, 'quản lý: làm thêm chờ duyệt + vào ca không xác minh vị trí')

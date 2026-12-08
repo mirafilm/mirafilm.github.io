@@ -21,7 +21,7 @@
     if (!x || !x.can) return '<span class="vq-o vq-khong">–</span>';
     if (x.so != null) return '<span class="vq-o ' + (x.xong ? 'vq-ok' : thieu) + '"' + (x.ghi ? ' title="' + e(x.ghi) + '"' : '') + '>' + e(x.so) + '</span>';
     if (x.tu) return '<span class="vq-o ' + (x.xong ? 'vq-ok' : thieu) + '"' + (x.ghi ? ' title="' + e(x.ghi) + '"' : '') + '>' + (x.xong ? '✓' : nay ? '·' : '!') + '</span>';
-    return '<label class="vq-o"><input type="checkbox" data-vt="' + loai + '" data-id="' + e(id) + '"' + (x.xong ? ' checked' : '') + '></label>';
+    return '<label class="vq-o"><input type="checkbox" data-key="' + e(x.key) + '"' + (x.xong ? ' checked' : '') + '></label>';
   }
   function ve(d) {
     D = d;
@@ -30,67 +30,67 @@
     var canGT = (d.lech || []).filter(function (x) { return !x.lyDo; }).length, tre = (d.tuan || []).filter(function (x) { return !x.xong && x.han < d.hom; }).length;
     var h = '<div class="vq-kpi">' + [['Hôm nay', homX + '/' + homY, homX < homY], ['Còn sót', conSot, conSot], ['Cần giải trình', canGT, canGT], ['Việc tuần trễ', tre, tre]].map(function (k) {
       return '<div><b class="' + (k[2] ? 'do' : '') + '">' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join('') + '</div>';
-    h += '<p class="cai" style="margin:0 0 8px">Tuần ' + e(d.tuanNhan) + ' · kỳ kiểm kho ' + e(d.kyKho) + ' · chốt tháng ' + e(d.chotThang) + '</p>';
+    h += '<p class="cai" style="margin:0 0 8px">' + (d.luc ? 'Cập nhật ' + e(String(d.luc).slice(11, 16)) + ' · ' : '') + 'Tuần ' + e(d.tuanNhan) + ' · kỳ kiểm kho ' + e(d.kyKho) + ' · chốt tháng ' + e(d.chotThang) + '</p>';
     // 1. việc hằng ngày
     h += '<h2>Việc hằng ngày</h2><div class="the vq-bang"><div class="vq-h"><span></span><span>Chốt ca</span><span>Việc ca</span><span>Hoá đơn</span><span>Chi TM</span><span>Đ.chỉnh công</span></div>' + ngay.map(function (r) {
       var nay = r.ngay === d.hom, sot = !nay && ['chot', 'viecCa', 'hd', 'chi', 'cong'].some(function (k) { return r[k] && r[k].can && !r[k].xong; });
       return '<div class="vq-r' + (sot ? ' sot' : '') + (nay ? ' nay' : '') + '"><span class="vq-ng">' + (nay ? 'Hôm nay' : thu(r.ngay).slice(3)) + '<small>' + e(r.cn) + '</small></span>' +
-        o(r.chot, 0, 0, nay) + o(r.viecCa, 0, 0, nay) + o(r.hd, 'hd', r.cn + '|' + r.ngay) + o(r.chi, 'chi', r.cn + '|' + r.ngay) + o(r.cong, 0, 0, nay) + '</div>' +
+        o(r.chot, 0, 0, nay) + o(r.viecCa, 0, 0, nay) + o(r.hd) + o(r.chi) + o(r.cong, 0, 0, nay) + '</div>' +
         (r.ghi ? '<p class="vq-ghi' + (nay ? ' nay' : '') + '">' + e(r.ghi) + '</p>' : '');
-    }).join('') + '<p class="cai" style="margin:6px 0 0">' + TU + ' Chốt ca, Việc ca, Đ.chỉnh công app tự điền. Hàng hồng = ngày trước còn sót (7 ngày; Đ.chỉnh công giữ tới chốt tháng).</p></div>';
+    }).join('') + '<p class="cai" style="margin:6px 0 0">' + TU + ' Chốt ca, Việc ca app tự điền. Hàng hồng = ngày trước còn sót (7 ngày; Đ.chỉnh công giữ tới chốt tháng).</p></div>';
     // 2. giải trình lệch
     var lech = d.lech || [];
-    h += '<h2>Giải trình lệch doanh thu</h2><div class="the">' + (lech.length ? lech.map(function (x) {
+    h += '<h2>Giải trình lệch doanh thu</h2><div class="the">' + (lech.length ? lech.map(function (x, i) {
       return '<div class="vq-lech"><span class="km" style="color:' + (x.lyDo ? 'var(--phu)' : 'var(--cam)') + '">' + tien(x.lech) + '</span><span class="cai" style="line-height:1.25">' + e(x.cn) + '<br>' + thu(x.ngay) + '</span>' +
-        (x.lyDo ? '<span class="vq-ly">' + e(x.lyDo) + '</span>' : '<span class="vq-nhap"><input id="vqL' + x.id + '" placeholder="Lý do lệch" maxlength="150"><button class="kn" data-ly="' + x.id + '">Lưu</button></span>') + '</div>';
+        (x.lyDo ? '<span class="vq-ly">' + e(x.lyDo) + '</span>' : '<span class="vq-nhap"><input id="vqL' + i + '" placeholder="Lý do lệch" maxlength="150"><button class="kn" data-ly="' + i + '">Lưu</button></span>') + '</div>';
     }).join('') : '<p class="cai">✓ Không có ngày lệch.</p>') + '</div>';
     // 3. việc tuần
     h += '<h2>Việc tuần ' + e(d.tuanNhan) + '</h2><div class="the">' + (d.tuan || []).map(function (x) {
       var tr = !x.xong && x.han < d.hom;
-      return '<div class="vq-t' + (x.xong ? ' xong' : '') + '">' + (x.tu ? '<span class="vq-o ' + (x.xong ? 'vq-ok' : 'vq-cho') + '">' + (x.xong ? '✓' : '·') + '</span>' : '<label class="vq-o"><input type="checkbox" data-vt="tuan" data-id="' + e(x.id) + '"' + (x.xong ? ' checked' : '') + '></label>') +
+      return '<div class="vq-t' + (x.xong ? ' xong' : '') + '">' + (x.tu ? '<span class="vq-o ' + (x.xong ? 'vq-ok' : 'vq-cho') + '">' + (x.xong ? '✓' : '·') + '</span>' : '<label class="vq-o"><input type="checkbox" data-key="' + e(x.key) + '"' + (x.xong ? ' checked' : '') + '></label>') +
         '<span class="vq-tt"><span>' + e(x.ten) + (x.tu ? ' ' + TU : '') + '</span>' + (x.mo ? '<small>' + e(x.mo) + '</small>' : '') + '</span>' +
         '<span class="cai' + (tr ? ' vq-tre' : '') + '">' + (tr ? 'trễ · ' : '') + thu(x.han) + '</span>' + (x.nut ? '<button class="kn2" data-mo="' + e(x.nut[1]) + '">' + e(x.nut[0]) + '</button>' : '<span></span>') + '</div>';
     }).join('') + '</div>';
     // 4. kho – 09/12: ảnh nhỏ từng món (dải ảnh món cần đặt; màn Kiểm có ảnh cạnh ô đếm)
     h += '<h2>Kho | Phụ kiện | Đặt hàng</h2><div class="the">' + (d.kho || []).map(function (x) {
       var hon = x.han < d.hom && !x.kiemKy, can = (x.mon || []).filter(function (m) { return m.dat > 0; });
-      return '<div class="vq-k"><span><b>' + e(x.cn) + '</b> ' + e(x.loai) + '</span><span class="cai' + (hon ? ' vq-tre' : '') + '">' + (x.kiemKy ? '✓ kiểm ' + e(x.kiem) : 'hạn ' + thu(x.han)) + '</span>' +
-        '<span class="cai">' + (can.length ? '<span style="color:var(--cam)">cần đặt ' + can.length + ' món</span>' : x.dat ? '✓ ' + e(x.dat) : 'không cần đặt') + '</span>' +
-        (x.kiemKy ? (can.length ? '<button class="kn2" data-vt2="dat" data-id="' + e(x.id) + '">Đã đặt</button>' : '<span></span>') : '<button class="kn" data-kiem="' + e(x.id) + '">Kiểm</button>') + '</div>' +
-        (can.length ? '<div class="vq-dai">' + can.slice(0, 6).map(function (m) { return '<span class="vq-mon">' + anh(m) + '<b>' + sl(m.dat) + '</b></span>'; }).join('') + (can.length > 6 ? '<span class="vq-them">+' + (can.length - 6) + '</span>' : '') + '<span class="vq-dai-ten">' + can.map(function (m) { return e(m.ten); }).join(', ') + '</span></div>' : '');
-    }).join('') + '<p class="cai" style="margin:6px 0 0">Ảnh nhỏ = món cần đặt, số vàng = số lượng. Bấm Kiểm → đếm từng món cạnh ảnh của nó.</p></div>';
+      return '<div class="vq-k"><span><b>' + e(x.cn) + '</b> ' + e(x.ten) + '</span><span class="cai' + (hon ? ' vq-tre' : '') + '">' + (x.kiemKy ? '✓ kiểm ' + e(x.kiem) : 'hạn ' + thu(x.han)) + '</span>' +
+        '<span class="cai">' + (x.dat ? '✓ ' + e(x.dat) : can.length ? '<span style="color:var(--cam)">cần đặt ' + can.length + ' món</span>' : 'không cần đặt') + '</span>' +
+        (x.kiemKy ? (can.length && !x.dat ? '<button class="kn2" data-dat="' + e(x.dKey) + '">Đã đặt</button>' : '<span></span>') : '<button class="kn" data-kiem="' + e(x.key) + '">Kiểm</button>') + '</div>' +
+        (can.length && !x.dat ? '<div class="vq-dai">' + can.slice(0, 6).map(function (m) { return '<span class="vq-mon">' + anh(m) + '<b>' + sl(m.dat) + '</b></span>'; }).join('') + (can.length > 6 ? '<span class="vq-them">+' + (can.length - 6) + '</span>' : '') + '<span class="vq-dai-ten">' + can.map(function (m) { return e(m.ten); }).join(', ') + '</span></div>' : '');
+    }).join('') + '<p class="cai" style="margin:6px 0 0">Ảnh nhỏ = món cần đặt, số vàng = số lượng. Bấm Kiểm → đếm từng món cạnh ảnh, app ghi số vào tab Tồn kho / Phụ kiện.</p></div>';
     // 5. lịch tuần sau
     h += '<h2>Lịch ca tuần ' + e(d.tuanSau) + '</h2><div class="the">' + (d.lichSau || []).map(function (x) {
       return '<div class="vq-k"><span><b>' + e(x.cn) + '</b></span><span class="cai" style="grid-column:span 2;' + (x.thieu ? 'color:var(--cam)' : '') + '">' + (x.thieu ? x.thieu + ' ca chưa đủ người' + (x.ds ? ' · ' + e(x.ds) : '') : '✓ đủ người') + '</span><button class="kn2" data-mo="lich">Bảng ca</button></div>';
     }).join('') + '<p class="cai" style="margin:6px 0 0">Hạn công bố lịch: ' + e(d.hanLich) + '.</p></div>';
     $('vqlNoi').innerHTML = '<div class="bao" id="vqBao"></div>' + h;
     $('vqlDem').textContent = (homY - homX) + conSot + canGT + tre || '';
-    [].forEach.call(document.querySelectorAll('#vqlNoi input[data-vt]'), function (c) { c.onchange = function () { c.disabled = true;
-      A.nv('vqlTick', { loai: c.getAttribute('data-vt'), id: c.getAttribute('data-id'), xong: c.checked }).then(mo, function (er) { $('vqBao').textContent = er.message; c.checked = !c.checked; c.disabled = false; }); }; });
-    [].forEach.call(document.querySelectorAll('#vqlNoi [data-vt2]'), function (b) { b.onclick = function () { b.disabled = true;
-      A.nv('vqlTick', { loai: b.getAttribute('data-vt2'), id: b.getAttribute('data-id'), xong: true }).then(mo, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }; });
-    [].forEach.call(document.querySelectorAll('#vqlNoi [data-ly]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-ly'), v = ($('vqL' + id) || {}).value || ''; if (v.trim().length < 3) { $('vqBao').textContent = 'Ghi lý do lệch trước khi lưu.'; return; } b.disabled = true;
-      A.nv('vqlLyDo', { id: id, nd: v.trim() }).then(mo, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }; });
+    [].forEach.call(document.querySelectorAll('#vqlNoi input[data-key]'), function (c) { c.onchange = function () { c.disabled = true;
+      A.nv('vqlTick', { key: c.getAttribute('data-key'), xong: c.checked }).then(mo, function (er) { $('vqBao').textContent = er.message; c.checked = !c.checked; c.disabled = false; }); }; });
+    [].forEach.call(document.querySelectorAll('#vqlNoi [data-dat]'), function (b) { b.onclick = function () { b.disabled = true;
+      A.nv('vqlTick', { key: b.getAttribute('data-dat'), xong: true }).then(mo, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }; });
+    [].forEach.call(document.querySelectorAll('#vqlNoi [data-ly]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-ly'), v = ($('vqL' + i) || {}).value || ''; if (v.trim().length < 3) { $('vqBao').textContent = 'Ghi lý do lệch trước khi lưu.'; return; } b.disabled = true;
+      A.nv('vqlLyDo', { key: D.lech[i].key, nd: v.trim() }).then(mo, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-kiem]'), function (b) { b.onclick = function () { moKiem(b.getAttribute('data-kiem')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-mo]'), function (b) { b.onclick = function () { var m = b.getAttribute('data-mo');
       if (m === 'lich') window.chonTabNV('tabLich'); else $('vqBao').textContent = m === 'kho' ? 'Bản thử: màn kiểm kho làm ở bước 2.' : ''; }; });
   }
   // màn Kiểm: bảng trượt từ dưới, mỗi món 1 dòng – ảnh 40px | tên + tối thiểu | − số +
   function moKiem(id) {
-    var k = (D.kho || []).filter(function (x) { return x.id === id; })[0]; if (!k) return;
+    var k = (D.kho || []).filter(function (x) { return x.key === id; })[0]; if (!k) return;
     var o = $('vqO'); if (!o) { o = document.createElement('div'); o.id = 'vqO'; o.className = 'oca'; o.innerHTML = '<div class="oca-nen"></div><div class="oca-the"></div>'; document.body.appendChild(o); o.firstChild.onclick = function () { o.remove(); }; }
     var so = {}, nhom = '';
-    var h = '<div class="oca-dau"><div><b>Kiểm ' + e(k.loai.toLowerCase()) + ' ' + e(k.cn) + '</b><p class="cai" style="margin:2px 0 0">Đếm món nào sửa số món đó. Món chưa có ảnh: chạm ô ảnh để chụp.</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
-      (k.mon || []).map(function (m, i) { so[i] = m.ton; var dn = m.nhom !== nhom ? '<p class="vq-nhom">' + e(nhom = m.nhom) + '</p>' : '';
-        return dn + '<div class="vq-dem-r"><button class="vq-chup" data-chup="' + i + '" aria-label="Ảnh ' + e(m.ten) + '">' + anh(m) + '</button><span class="vq-tt"><span>' + e(m.ten) + '</span><small>tối thiểu ' + e(m.min) + ' ' + e(m.dvt) + '</small></span>' +
-          '<span class="vq-sl"><button data-tr="' + i + '">−</button><b id="vqS' + i + '" class="' + (m.ton < m.min ? 'thieu' : '') + '">' + sl(m.ton) + '</b><button data-co="' + i + '">+</button></span></div>'; }).join('') +
+    var h = '<div class="oca-dau"><div><b>Kiểm ' + e(k.ten.toLowerCase()) + ' ' + e(k.cn) + '</b><p class="cai" style="margin:2px 0 0">Đếm món nào sửa số món đó. Món chưa có ảnh: chạm ô ảnh để chụp.</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
+      (k.mon || []).map(function (m, i) { so[i] = Number(m.ton) || 0; var dn = m.nhom !== nhom ? '<p class="vq-nhom">' + e(nhom = m.nhom) + '</p>' : '';
+        return dn + '<div class="vq-dem-r"><button class="vq-chup" data-chup="' + i + '" aria-label="Ảnh ' + e(m.ten) + '">' + anh(m) + '</button><span class="vq-tt"><span>' + e(m.ten) + '</span><small>' + e(k.nhanMin || 'tối thiểu') + ' ' + e(sl(m.min)) + ' ' + e(m.dvt) + '</small></span>' +
+          '<span class="vq-sl"><button data-tr="' + i + '">−</button><b id="vqS' + i + '" class="' + (typeof m.min === 'number' && m.ton < m.min ? 'thieu' : '') + '">' + sl(m.ton) + '</b><button data-co="' + i + '">+</button></span></div>'; }).join('') +
       '<button class="chinh" id="vqXongKiem">Xong kiểm</button>';
     o.lastChild.innerHTML = h; $('vqDong').onclick = function () { o.remove(); };
-    function dat(i, v) { var m = k.mon[i]; so[i] = Math.max(0, v); var b = $('vqS' + i); b.textContent = sl(so[i]); b.className = so[i] < m.min ? 'thieu' : ''; }
+    function dat(i, v) { var m = k.mon[i]; so[i] = Math.max(0, v); var b = $('vqS' + i); b.textContent = sl(so[i]); b.className = typeof m.min === 'number' && so[i] < m.min ? 'thieu' : ''; }
     [].forEach.call(o.querySelectorAll('[data-tr]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-tr'); dat(i, so[i] - 1); }; });
     [].forEach.call(o.querySelectorAll('[data-co]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-co'); dat(i, so[i] + 1); }; });
-    [].forEach.call(o.querySelectorAll('[data-chup]'), function (b) { b.onclick = function () { $('vqBao').textContent = 'Bản thử: bản thật mở máy ảnh để chụp món này (ảnh dùng chung 3 chi nhánh).'; }; });
-    $('vqXongKiem').onclick = function () { this.disabled = true; A.nv('vqlKiem', { id: id, so: so }).then(function () { o.remove(); mo(); }, function (er) { $('vqBao').textContent = er.message; }); };
+    [].forEach.call(o.querySelectorAll('[data-chup]'), function (b) { b.onclick = function () { $('vqBao').textContent = 'Ảnh lấy từ cột Hình ảnh tab Phụ kiện (sheet Tổng hợp tuần). Món chưa có ảnh: dán ảnh vào ô đó, app tự cập nhật trong ngày.'; }; });
+    $('vqXongKiem').onclick = function () { this.disabled = true; A.nv('vqlKiem', { loai: k.loai, cn: k.cn, so: (function () { var g = {}; (k.mon || []).forEach(function (m, i) { g[m.dong] = so[i]; }); return g; })() }).then(function () { o.remove(); mo(); }, function (er) { $('vqBao').textContent = er.message; }); };
   }
   window.vqMoKiem = moKiem;
   function mo() {
