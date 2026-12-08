@@ -17,7 +17,7 @@
     caCu: [{ cn: 'CN1', ngay: cong(hom(), -1), vao: cong(hom(), -1) + ' 13:28:00', ra: cong(hom(), -1) + ' 17:34:00', ghi: '' }, { cn: 'CN3', ngay: cong(hom(), -2), vao: cong(hom(), -2) + ' 09:25:00', ra: cong(hom(), -2) + ' 13:31:00', ghi: '' }],
     ghi: [{ id: 1, luc: hom() + ' 13:30:00', ten: 'Hoa Trúc', cn: 'CN1', loai: 'ca', nd: 'Khách Linh (0912…) hẹn 19h quay lại lấy ảnh in thêm – ảnh để ở ngăn kéo quầy.', xong: '', xong_boi: '' },
       { id: 2, luc: hom() + ' 11:05:00', ten: 'Bảo Hân', cn: 'CN1', loai: 'ql', nd: 'Còn 1 xấp bọc ảnh 6x9, kẹp tóc nơ đỏ hết.', xong: '', xong_boi: '' }],
-    tb: [{ id: 1, luc: hom() + ' 14:10:00', cn: 'CN1', nd: '🖨️ Máy in The Elevator còn 28 tờ – chuẩn bị thay giấy.', xong: '' }],
+    tb: [{ id: 3, luc: hom() + ' 14:10:00', cn: 'CN1', nd: '🖨️ Máy in The Elevator còn 28 tờ – chuẩn bị thay giấy.', xong: '' }, { id: 2, luc: hom() + ' 09:41:00', cn: 'CN3', nd: '✅ The Marquee (CN3) đã mở', xong: '' }, { id: 1, luc: hom() + ' 09:32:00', cn: 'CN3', nd: '✅ The Spotlight (CN3) đã mở', xong: '' }],
     suCo: [], cc: {}, chi: {}, idChi: 10, idGhi: 10, ht: null,
     doi: [{ id: 99, luc: hom() + ' 12:40:00', ten: 'Huỳnh Như', cn: 'CN1', ngay: hom(), ca: 'Ca 3', gio: '17:30 - 22:30', loai: 'doi', thay: 'Bảo Hân', ly_do: 'Bảo Hân ốm', sau_bd: 0, tt: 'cho', ql_gc: '' }],
     dk: {}, // 'CN|r' → [{ten, tt}]

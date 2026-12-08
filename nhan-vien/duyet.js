@@ -25,36 +25,37 @@
         '<button class="kn" data-gd="' + r.id + '" data-am="' + (them ? 0 : 1) + '">Duyệt</button><button class="kn2" data-gt="' + r.id + '">Không</button></div></div>';
     }).join('') + '<p class="cai" style="margin:8px 0 0">Duyệt xong tự thêm dòng vào tab Điều chỉnh công của chi nhánh (≤ 10 phút).</p></div>';
     // 1. chốt ca hôm nay
-    h += '<h2>1. Chốt ca hôm nay</h2><div class="the">';
+    // 08/12: bảng gọn – 1 dòng tiêu đề ca, mỗi chi nhánh 1 dòng
+    h += '<h2>Chốt ca hôm nay</h2><div class="the"><div class="kd" style="grid-template-columns:44px repeat(3,minmax(0,1fr));padding:0 0 4px;border-top:0"><span></span>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c) { return '<span class="cai">' + c + '</span>'; }).join('') + '</div>';
     ['CN1', 'CN2', 'CN3'].forEach(function (cn) {
       h += '<div class="kd" style="grid-template-columns:44px repeat(3,minmax(0,1fr))"><span class="km">' + cn + '</span>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (ca) {
         var a = d.cc.filter(function (r) { return r.cn === cn && r.ngay === d.hom && r.ca === ca; })[0], s = ((d.sheets[cn] || []).filter(function (r) { return r.ca === ca; })[0]) || {};
-        var t = a ? (a.lech || a.lechNhan ? '<span style="color:var(--cam)">Lệch ' + tien(a.lech || a.lechNhan) + '</span>' : '<span style="color:var(--xanh)">Khớp</span>') + '<br><span class="cai">app · ' + e(a.ten) + '</span>'
-          : s.daGui ? '<span style="color:var(--xanh)">Đã gửi</span><br><span class="cai">Sheets</span>' : '<span class="cai">chưa</span>';
-        return '<span style="font-size:13px">' + e(ca) + '<br>' + t + '</span>';
+        var t = a ? (a.lech || a.lechNhan ? '<span style="color:var(--cam)">Lệch ' + tien(a.lech || a.lechNhan) + '</span>' : '<span style="color:var(--xanh)">Khớp</span>') + ' <span class="cai">' + e(a.ten) + '</span>'
+          : s.daGui ? '<span style="color:var(--xanh)">Sheets ✓</span>' : '<span class="cai">–</span>';
+        return '<span style="font-size:13px;line-height:1.3">' + t + '</span>';
       }).join('') + '</div>';
     });
     h += '</div>';
     // 2. lệch 3 ngày
     var lech = d.cc.filter(function (r) { return r.lech || r.lechNhan; });
-    if (lech.length) h += '<h2>2. Ca lệch 3 ngày gần đây</h2><div class="the">' + lech.map(function (r) {
+    if (lech.length) h += '<h2>Ca lệch 3 ngày gần đây</h2><div class="the">' + lech.map(function (r) {
       return '<div class="kd"><span class="km" style="color:var(--cam)">' + tien(r.lech || r.lechNhan) + '</span><div class="kt"><span>' + e(r.cn) + ' · ' + thu(r.ngay) + ' · ' + e(r.ca) + ' · ' + e(r.ten) + '</span><span class="cai">' + (r.lechNhan ? 'Nhận két lệch ' + tien(r.lechNhan) + '. ' : '') + e(r.giaiTrinh || 'chưa giải trình') + '</span></div><span></span></div>';
     }).join('') + '</div>';
     // 3. đang trong ca
-    h += '<h2>' + (lech.length ? '3' : '2') + '. Đang trong ca</h2><div class="the">' + (d.dangCa.length ? d.dangCa.map(function (r) { return '<div class="kd"><span class="km">' + e(r.cn) + '</span><div class="kt"><span>' + e(r.ten) + '</span><span class="cai">vào ' + e(String(r.vao).slice(11, 16)) + '</span></div><span></span></div>'; }).join('') : '<p class="cai">Chưa ai bấm Vào ca.</p>') + '</div>';
-    var so = lech.length ? 4 : 3;
-    if (khac.length) h += '<h2>' + (so++) + '. Giờ làm cần lưu ý</h2><div class="the">' + khac.map(function (r) {
+    h += '<h2>Đang trong ca</h2><div class="the">' + (d.dangCa.length ? d.dangCa.map(function (r) { return '<div class="kd"><span class="km">' + e(r.cn) + '</span><div class="kt"><span>' + e(r.ten) + '</span><span class="cai">vào ' + e(String(r.vao).slice(11, 16)) + '</span></div><span></span></div>'; }).join('') : '<p class="cai">Chưa ai bấm Vào ca.</p>') + '</div>';
+
+    if (khac.length) h += '<h2>Giờ làm cần lưu ý</h2><div class="the">' + khac.map(function (r) {
       var lydo = r.vt && r.vt.tt !== 'ok' ? (r.vt.tt === 'chua_ghim' ? 'chưa ghim vị trí ' + r.cn : 'vào ca không xác minh vị trí' + (r.vt.loi ? ' (' + r.vt.loi + ')' : '')) : '';
       if (/^Quên/.test(r.ghi || '')) lydo = (lydo ? lydo + ' · ' : '') + 'quên ra ca';
       if (r.duyet === 'dong' || r.duyet === 'tuchoi') lydo = (lydo ? lydo + ' · ' : '') + (r.them ? 'làm thêm ' + r.them + '′' : 'về sớm ' + r.som + '′') + (r.duyet === 'dong' ? ' – đã duyệt' : ' – không duyệt');
       return '<div class="kd"><span class="km">' + e(r.cn) + '</span><div class="kt"><span>' + e(r.ten) + ' · ' + e(r.ca || '') + ' ' + thu(r.ngay) + '</span><span class="cai">' + e(lydo) + '</span></div><span></span></div>';
     }).join('') + '</div>';
     // ghi chú đặt hàng
-    h += '<h2>' + (so++) + '. Gửi quản lý (đặt hàng, sửa chữa)</h2><div class="the">' + (d.ghiQL.length ? d.ghiQL.map(function (g) {
+    h += '<h2>Gửi quản lý (đặt hàng, sửa chữa)</h2><div class="the">' + (d.ghiQL.length ? d.ghiQL.map(function (g) {
       return '<div class="kd"><span class="km">' + e(g.cn) + '</span><div class="kt"><span style="white-space:pre-wrap">' + e(g.nd) + '</span><span class="cai">' + e(g.ten) + ' · ' + thu(g.luc.slice(0, 10)) + ' ' + e(g.luc.slice(11, 16)) + '</span></div><span><button class="kn2" data-g="' + g.id + '">Đã xử lý</button></span></div>';
     }).join('') : '<p class="cai">Không có việc chờ.</p>') + '</div>';
     // máy + sự cố
-    h += '<h2>' + (so++) + '. Máy booth & sự cố</h2><div class="the">' + (d.tb.length || d.suCo.length ? d.tb.map(function (t) {
+    h += '<h2>Máy booth & sự cố</h2><div class="the">' + (d.tb.length || d.suCo.length ? d.tb.map(function (t) {
       return '<div class="kd"><span class="km">' + e(t.cn) + '</span><div class="kt"><span>' + e(t.nd) + '</span><span class="cai">' + e(t.luc.slice(11, 16)) + '</span></div><span><button class="kn2" data-tb="' + t.id + '">Đã xem</button></span></div>';
     }).join('') + d.suCo.map(function (s) {
       return '<div class="kd"><span class="km" style="color:var(--cam)">' + e(s.cn) + '</span><div class="kt"><span>🚨 ' + e(s.phong) + ' – ' + e(s.mo) + '</span><span class="cai">' + e(s.ten) + ' · ' + e(s.luc.slice(11, 16)) + (s.anh ? ' · <a href="https://api.mirafilm.vn/su-co/' + e(s.anh) + '.jpg" target="_blank" style="color:var(--vang)">ảnh</a>' : '') + '</span></div><span></span></div>';
