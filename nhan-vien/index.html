@@ -272,7 +272,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="chot-ca.js?v=a9f380d8"></script>
-<script src="khach.js?v=aa45c783"></script>
+<script src="khach.js?v=7c09be72"></script>
 <script src="dang-ky.js?v=153a1a6b"></script>
 <script src="duyet.js?v=bc91ff02"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
@@ -332,6 +332,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     if (sg === 'segKhach') window.Khach.mo(); else window.Khach.dung();
   }
   [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
+  function moKhachCN(cn) { window.Khach.dat(cn); chonTab('tabCa'); chonSeg('segKhach'); }
 
   function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
 
@@ -521,6 +522,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     veDay();
     if (window.Notification && Notification.permission === 'granted') batDay(false);   // giữ đăng ký luôn mới (đổi máy / hết hạn)
     if (/#duyet/.test(location.hash) && d.ql) chonTab('tabDuyet');
+    var mk0 = /#khach-(CN\d)/.exec(location.hash); if (mk0 && d.ql) moKhachCN(mk0[1]);   // 08/12: thông báo cọc chưa tự khớp → Lượt khách đúng chi nhánh
     clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
     try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
   }
@@ -584,6 +586,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) {
     if (ev.data && ev.data.banMoi) { if (!DA_BAM && Date.now() - BAT_DAU < 10000) location.reload(); else CO_BAN_MOI = true; return; }
     if (ev.data && /#duyet/.test(ev.data.mo || '') && NV && NV.ql) chonTab('tabDuyet');
+    var mk = /#khach-(CN\d)/.exec((ev.data && ev.data.mo) || ''); if (mk && NV && NV.ql) moKhachCN(mk[1]);
   });
   // hướng dẫn "thêm vào màn hình chính" (ẩn khi đã mở như app)
   var app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
