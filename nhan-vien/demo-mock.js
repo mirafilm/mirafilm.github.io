@@ -94,7 +94,7 @@
   }
   function ccMo(a) {
     var ht = caHT(), cn = S.ql ? (a.cn || 'CN1') : 'CN1', ngay = S.ql ? (a.ngay || ht.ngay) : ht.ngay, ca = S.ql ? (a.ca || ht.ca) : ht.ca, k = keyCC({ cn: cn, ngay: ngay, ca: ca }), tr = caTruoc(cn, ngay, ca), g = S.cc[k];
-    return { cn: cn, ngay: ngay, ca: ca, hienTai: ht, cn2: cn === 'CN2', caTruoc: tr.so, nguonTruoc: tr.nguon, ckBooth: ca === 'Ca 1' ? 180000 : ca === 'Ca 2' ? 90000 : 270000, ckBoothLuot: ca === 'Ca 2' ? 1 : ca === 'Ca 1' ? 2 : 3, ckTD: cn === 'CN3', doiTien: cn === 'CN3' ? { t: 130000, ds: [{ tien: 110000, gio: '11:25' }, { tien: 20000, gio: '19:02' }] } : null,
+    return { cn: cn, ngay: ngay, ca: ca, hienTai: ht, cn2: cn === 'CN2', caTruoc: cn === 'CN3' ? 8720000 : tr.so, nguonTruoc: tr.nguon, ckBooth: ca === 'Ca 1' ? 180000 : ca === 'Ca 2' ? 90000 : 270000, ckBoothLuot: ca === 'Ca 2' ? 1 : ca === 'Ca 1' ? 2 : 3, ckTD: cn === 'CN3', doiTien: cn === 'CN3' ? { t: 80000, ds: [{ tien: 20000, gio: '18:34', caNhan: true }, { tien: 60000, gio: '20:09' }], tong: 2270000, n: 25, may: 2190000, mayN: 23, coc: 0, cocN: 0, hd: 2250000, hdN: 24, caNhan: 20000, hdMG: [[60000, 1], [80000, 11], [90000, 1], [110000, 10], [120000, 1]] } : null, mayTM: cn === 'CN3' ? 410000 : 0, mayLuot: cn === 'CN3' ? 27 : 0,
       sb: cn === 'CN2' ? { tm: 250000, ck: 550000 } : null, sheetsDaGui: false, sheetsLuc: luc(), viec: VIEC.filter(function (v) { return v.ca === 'Mọi ca' || v.ca === ca; }), khoan: KHOAN,
       chi: (S.chi[k] || []).filter(function (c) { return !c.xoa; }), dangCa: S.dangCa && S.dangCa.cn === cn ? [S.ten, cn === 'CN1' ? 'Bảo Hân' : 'Kim Thoa'] : [cn === 'CN1' ? 'Bảo Hân' : 'Kim Thoa'], dsNV: DS_NV[cn] || [],
       ketGiu: 8000000, tenCN: { CN1: '169 Đinh Tiên Hoàng, Q1', CN2: '270F Võ Thị Sáu, Q3', CN3: 'Q5' }[cn], gio: { 'Ca 1': '09:30 – 13:30', 'Ca 2': '13:30 – 17:30', 'Ca 3': '17:30 – 22:30' }[ca],
@@ -160,6 +160,11 @@
     if (lenh === 'xongTB') { S.tb.forEach(function (t) { if (t.id === a.id) t.xong = luc(); }); return { ok: true }; }
     if (lenh === 'baoSuCo') { if (String(a.mo || '').length < 8) loi('Mô tả cụ thể hơn một chút (chuyện gì, lúc nào)'); S.suCo.unshift({ id: S.suCo.length + 1, luc: luc(), ten: S.ten, cn: a.cn, phong: a.phong, mo: a.mo, anh: '' }); return { id: S.suCo.length, anh: '' }; }
     if (lenh === 'ccMo') return ccMo(a);
+    if (lenh === 'ccXem') {   // 08/12: bảng xem lại – hôm qua dùng số thật CN3 07/12
+      var hq = cong(hom(), -1), mk = function (ngay, ca, nv, nhan, dt, doi, bg, chu, ck, pkck, gio) { return { ngay: ngay, ca: ca, nv: nv, nhan: nhan, dtTM: dt, pkTM: 0, ckDoi: doi, chi: 0, phaiCon: nhan + dt - doi, banGiao: bg, lech: bg - (nhan + dt - doi), chuLay: chu, ckBooth: ck, pkCK: pkck, giaiTrinh: '', luc: gio, boi: nv[0] }; };
+      return { cn: 'CN3', dsCN: ['CN3'], ngay: [hom(), hq], ds: [mk(hq, 'Ca 1', ['Trang Anh'], 8000000, 610000, 110000, 8500000, 0, 330000, 0, '13:31'), mk(hq, 'Ca 2', ['Trang Anh', 'Ngọc Ngà'], 8500000, 220000, 0, 8720000, 0, 370000, 0, '17:24'),
+        mk(hq, 'Ca 3', ['Trúc Anh', 'Ngọc Bích'], 8720000, 410000, 60000, 9070000, 1070000, 2100000, 20000, '22:58'), mk(hom(), 'Ca 1', ['Trang Anh'], 8000000, 240000, 0, 8240000, 0, 410000, 0, '13:30')] };
+    }
     if (lenh === 'ccGui') return ccGui(a);
     if (lenh === 'chiThem') { var kk = keyCC(a); if (!(+a.so >= 1000)) loi('Nhập số tiền chi'); if (a.khoan === 'Khác' && String(a.nd || '').length < 3) loi('Ghi nội dung khoản chi');
       (S.chi[kk] = S.chi[kk] || []).push({ id: ++S.idChi, so: +a.so, khoan: a.khoan, nd: a.nd || '', nguoi: S.ten, gio: gioNay(), anh: '', cuaToi: true, _anh: !!a.anh }); return { id: S.idChi }; }

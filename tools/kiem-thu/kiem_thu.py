@@ -184,6 +184,8 @@ def gia_lap(fn, a):
                     'viec': [{'c': 'F', 'ten': 'TRONG CA', 'mo': 'Lau gương', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': []}, {'c': 'I', 'ten': 'ẢNH KHÁCH', 'mo': '', 'ca': 'Mọi ca', 'loai': 'ds', 'ds': ['Đã gửi Zalo', 'Vắng khách']}],
                     'khoan': ['Rác', 'Mua hàng Shopee', 'Khác'], 'chi': PHIEN_GIA.setdefault('chi', []), 'dangCa': ['Vân Uyên', 'Thế Hùng'], 'dsNV': ['Thế Hùng', 'Thu Tâm', 'Vân Uyên'],
                     'ketGiu': 8000000, 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'gio': '13:30 – 17:30', 'moCa': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'gio': '13:30 – 17:30'}], 'khoa': bool(g) and not PHIEN_GIA.get('ql'), 'ghi': {'v': g, 'ten': 'Vân Uyên', 'luc': '2026-12-04 17:31:00', 'sua_luc': '', 'sua_boi': ''} if g else None}
+        if lenh == 'ccXem':   # 08/12: bảng xem lại hôm nay / hôm qua
+            return {'cn': 'CN1', 'dsCN': ['CN1'], 'ngay': ['2026-12-04', '2026-12-03'], 'ds': [{'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Thu Tâm'], 'nhan': 8000000, 'dtTM': 300000, 'pkTM': 0, 'ckDoi': 0, 'chi': 0, 'phaiCon': 8300000, 'banGiao': 8300000, 'lech': 0, 'chuLay': 0, 'ckBooth': 90000, 'pkCK': 0, 'giaiTrinh': '', 'luc': '13:31', 'boi': 'Thu Tâm'}]}
         if lenh == 'chiThem':
             PHIEN_GIA['chi'].append({'id': len(PHIEN_GIA['chi']) + 1, 'so': a[2]['so'], 'khoan': a[2]['khoan'], 'nd': a[2]['nd'], 'nguoi': 'Vân Uyên', 'gio': '15:02', 'anh': '', 'cuaToi': True}); return {'id': 1}
         if lenh == 'ccGui':
@@ -504,6 +506,7 @@ async def main():
         kt('Ca 2 13:30 – 17:30' in t and 'CHỐT CA' in t.upper() and '169 Đinh Tiên Hoàng' in t and await pg.locator('#ccCN').count() == 0, 'chốt ca: đầu trang to ngày · ca · giờ · chi nhánh, không chọn chi nhánh')
         kt('Ca 2' in t and '8.000.000' in t and 'Vân Uyên · giữ két' in t and 'Thế Hùng' in t, 'chốt ca: mở ca hiện tại, ca trước để lại, người đang trong ca')
         kt(await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: chưa điền đủ thì khoá nút Gửi')
+        await pg.wait_for_timeout(300); kt('8.300.000' in await pg.inner_text('#ccXemO') and 'Thu Tâm' in await pg.inner_text('#ccXemO') and 'Khớp' in await pg.inner_text('#ccXemO'), 'chốt ca: bảng xem lại chốt ca hôm nay (Ca 1 đã gửi)')
         await pg.fill('#ccNhan', '8000000'); await pg.press('#ccNhan', 'Tab'); await pg.wait_for_timeout(200)
         kt('Khớp' in await pg.inner_text('#tabChot'), 'chốt ca: nhận két khớp')
         await pg.fill('#ccDT', '500000'); await pg.fill('#ccCK', '200000'); await pg.press('#ccCK', 'Tab'); await pg.wait_for_timeout(200)
