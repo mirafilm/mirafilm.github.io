@@ -20,7 +20,7 @@
       '<h3>What we collect and why</h3><ul>' +
       '<li><b>Online booking:</b> name, phone number, branch, room, time, package, deposit and transfer details (the transfer note contains your phone number and name). Used to hold your slot, confirm the deposit, contact you and let you reschedule.</li>' +
       '<li><b>Queue number at the counter:</b> name and phone number, only to call you when it’s your turn.</li>' +
-      '<li><b>Photos and videos taken in our rooms:</b> to print them and send your album by QR code. Self-booth photos are used to let you pick and frame your shots.</li>' +
+      '<li><b>Photos and videos taken in our rooms:</b> to print them and send your album by QR code. Anyone with the album link can view it, so keep it private; to delete it sooner, message Mirafilm on social media. Self-booth photos are used to let you pick and frame your shots.</li>' +
       '<li><b>Album feedback:</b> rating, reasons and comments. Used to improve our service; it is not linked to your name or phone number.</li>' +
       '<li><b>Messages</b> you send us on social media or messaging apps: to reply to you.</li>' +
       '<li><b>Website analytics</b> (only if you accept cookies): a third-party analytics tool records taps, scrolls and device type. Name and phone fields are always masked.</li>' +
@@ -53,7 +53,7 @@
       '<h3>Dữ liệu thu thập và mục đích</h3><ul>' +
       '<li><b>Đặt lịch online:</b> tên, số điện thoại, chi nhánh, phòng, giờ, gói, tiền cọc và thông tin chuyển khoản (nội dung chuyển khoản có số điện thoại và tên). Dùng để giữ chỗ, xác nhận cọc, liên hệ và cho bạn dời lịch.</li>' +
       '<li><b>Lấy số chờ tại quầy:</b> tên, số điện thoại, chỉ để gọi bạn khi đến lượt.</li>' +
-      '<li><b>Ảnh, video chụp tại phòng:</b> để in và gửi album qua mã QR. Ảnh self-booth dùng để bạn chọn ảnh và ghép khung.</li>' +
+      '<li><b>Ảnh, video chụp tại phòng:</b> để in và gửi album qua mã QR. Ai có link album đều xem được, hãy giữ link riêng; muốn xoá sớm hơn, nhắn Mirafilm qua mạng xã hội. Ảnh self-booth dùng để bạn chọn ảnh và ghép khung.</li>' +
       '<li><b>Góp ý trên album:</b> mức hài lòng, lý do, ghi chú. Dùng để cải thiện chất lượng phục vụ; không gắn với tên hay số điện thoại của bạn.</li>' +
       '<li><b>Tin nhắn</b> bạn gửi qua các trang mạng xã hội, ứng dụng nhắn tin: để trả lời bạn.</li>' +
       '<li><b>Đo lường web</b> (chỉ khi bạn đồng ý cookie): công cụ đo lường của bên thứ ba ghi thao tác bấm, cuộn, loại thiết bị. Ô nhập tên, số điện thoại luôn được che.</li>' +

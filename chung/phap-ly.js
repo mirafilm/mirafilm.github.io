@@ -6,8 +6,8 @@
   function lang() { try { if (window.MF && MF.L) return MF.L; var v = localStorage.getItem('mf_lang'); if (v === 'vi' || v === 'en') return v; } catch (e) {} return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; }
   function es(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var T = {
-    vi: { mst: 'MST', cap: function (n, o) { return [n ? 'cấp ' + n : '', o ? 'tại ' + o : '']; }, dd: 'Đại diện', dt: 'Hotline', bm: 'Bảo mật', tt: 'Thanh toán & hoàn tiền', ck: 'Cookie', xn: 'Đã thông báo website TMĐT' },
-    en: { mst: 'Tax ID', cap: function (n, o) { return [n ? 'issued ' + n : '', o ? 'by ' + o : '']; }, dd: 'Representative', dt: 'Hotline', bm: 'Privacy', tt: 'Payment & refunds', ck: 'Cookies', xn: 'Registered e-commerce site' }
+    vi: { mst: 'MST', cap: function (n, o) { return [n ? 'cấp ' + n : '', o ? 'tại ' + o : '']; }, dd: 'Đại diện', ts: 'Trụ sở', mstc: 'MST:', dt: 'Hotline', bm: 'Bảo mật', tt: 'Thanh toán & hoàn tiền', ck: 'Cookie', xn: 'Đã thông báo website TMĐT' },
+    en: { mst: 'Tax ID', cap: function (n, o) { return [n ? 'issued ' + n : '', o ? 'by ' + o : '']; }, dd: 'Representative', ts: 'Head office', mstc: 'Tax ID:', dt: 'Hotline', bm: 'Privacy', tt: 'Payment & refunds', ck: 'Cookies', xn: 'Registered e-commerce site' }
   };
   var C = null, el = null;
   function ve() {
@@ -15,8 +15,7 @@
     var t = T[lang()] || T.vi, d = C.doanh_nghiep || {}, th = C.thuong_hieu || {}, mxh = th.mang_xa_hoi || {}, phu = [];
     // xuống dòng gọn: mỗi cụm (MST | ngày cấp | nơi cấp | từng phần địa chỉ) không bị cắt giữa chừng
     function k(x) { return '<span class="k">' + x + '</span>'; }
-    if (d.ma_so_thue) phu.push([t.mst + ' ' + d.ma_so_thue].concat(t.cap(d.ngay_cap, d.noi_cap)).filter(Boolean).map(function (x, i, a) { return k(es(x) + (i < a.length - 1 && i === 0 ? ',' : '')); }).join(' '));
-    if (d.dia_chi) phu.push(String(d.dia_chi).split(/,\s*/).map(function (x, i, a) { return k(es(x) + (i < a.length - 1 ? ',' : '')); }).join(' '));
+    if (d.dia_chi) phu.push(t.ts + ': ' + String(d.dia_chi).split(/,\s*/).map(function (x, i, a) { return k(es(x) + (i < a.length - 1 ? ',' : '')); }).join(' '));
     if (d.dai_dien) phu.push(t.dd + ': ' + es(d.dai_dien));
     if (d.dien_thoai) phu.push(t.dt + ' <a class="tel" href="tel:' + es(String(d.dien_thoai).replace(/[^\d+]/g, '')) + '">' + es(d.dien_thoai) + '</a>');
     var mail = d.email_du_lieu || th.email || 'contact@mirafilm.vn', lh = ['<a href="mailto:' + es(mail) + '">' + es(mail) + '</a>'];
@@ -24,8 +23,8 @@
     if (mxh.tiktok) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.tiktok) + '">TikTok</a>');
     var cs = ['<a href="/chinh-sach/#bao-mat">' + t.bm + '</a>', '<a href="/chinh-sach/#thanh-toan">' + t.tt + '</a>'];
     if (document.querySelector('script[src*="do-luong"]')) cs.push('<button type="button" data-mfck>' + t.ck + '</button>');
-    var logo = window.MF && MF.LOGO ? MF.LOGO.replace('class="mf"', 'class="mf" aria-hidden="true"') : '';
-    el.innerHTML = '<div class="dau">' + logo + '<div><b>' + es(d.ten || th.ten || 'Mirafilm Photobooth') + '</b>' + (phu.length ? '<p>' + phu.join('<br>') + '</p>' : '') + '</div></div>' +
+    var logo = window.MF && MF.LOGO ? MF.LOGO.replace('class="mf"', 'class="mf" aria-hidden="true"') : '<img class="mf" src="/chung/logo-mf.svg" alt="" aria-hidden="true">';   // /a/ không nạp mf.js
+    el.innerHTML = '<div class="dau">' + logo + '<div><p class="ten"><b>' + es(d.ten || th.ten || 'Mirafilm Photobooth') + '</b>' + (d.ma_so_thue ? '<i>|</i>' + k(t.mstc + ' ' + es(d.ma_so_thue)) : '') + '</p>' + (phu.length ? '<p>' + phu.join('<br>') + '</p>' : '') + '</div></div>' +
       '<div class="lk"><p class="hang">' + lh.join('<i>|</i>') + '</p><p class="hang cs">' + cs.join('<i>|</i>') + '</p>' +
       (/^https:\/\//.test(d.xac_nhan_tmdt || '') ? '<a class="xn" target="_blank" rel="noopener" href="' + es(d.xac_nhan_tmdt) + '">' + t.xn + '</a>' : '') + '</div>';
   }
@@ -33,10 +32,10 @@
     if (el) return;
     var st = document.createElement('style');
     st.textContent = '.mfpl{padding:24px 16px calc(28px + env(safe-area-inset-bottom));background:#0A0101;border-top:1px solid rgba(233,230,215,.1);color:rgba(233,230,215,.55);font:12px/20px "Mono VI",ui-monospace,Menlo,Consolas,monospace;text-align:left}' +
-      '.mfpl .dau{display:flex;gap:16px;align-items:flex-start;padding-bottom:16px;margin-bottom:12px;border-bottom:1px solid rgba(233,230,215,.08)}' +
-      '.mfpl .dau .mf{height:32px;width:auto;flex:0 0 auto;color:#E9E6D7}.mfpl .dau b{display:block;color:rgba(233,230,215,.85);font-weight:600;font-size:13px}.mfpl .dau p{margin:4px 0 0}.mfpl .dau .k{display:inline-block}.mfpl .dau a.tel{display:inline;min-height:0}' +
+      '.mfpl .dau{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}' +
+      '.mfpl .dau .mf{height:30px;margin-top:2px;width:auto;flex:0 0 auto;color:#E9E6D7}.mfpl .dau b{color:rgba(233,230,215,.85);font-weight:600}.mfpl .dau p{margin:0}.mfpl .dau>div{font-size:min(12px,calc((100vw - 76px) / 28))}.mfpl .dau .ten{display:flex;flex-wrap:wrap;align-items:center}.mfpl .dau i{font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}.mfpl .dau .k{display:inline-block}.mfpl .dau a.tel{display:inline;min-height:0}' +
       '.mfpl .hang{display:flex;flex-wrap:wrap;align-items:center;margin:0}.mfpl .hang i{font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}' +
-      '.mfpl a,.mfpl button{display:inline-flex;align-items:center;min-height:32px;color:rgba(233,230,215,.75);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;transition:color .15s}' +
+      '.mfpl a,.mfpl button{display:inline-flex;align-items:center;min-height:28px;color:rgba(233,230,215,.75);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;transition:color .15s}' +
       '.mfpl a:hover,.mfpl button:hover{color:#E9E6D7}.mfpl .cs a,.mfpl .cs button{color:#D4A95E}.mfpl .cs a:hover,.mfpl .cs button:hover{color:#E8C98A}' +
       '.mfpl a:focus-visible,.mfpl button:focus-visible{outline:1px solid #D4A95E;outline-offset:2px;border-radius:4px}' +
       '.mfpl .xn{margin-top:12px;padding:0 12px;border:1px solid rgba(212,169,94,.45);border-radius:8px}' +
