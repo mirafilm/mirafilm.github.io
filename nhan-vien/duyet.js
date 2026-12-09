@@ -12,20 +12,20 @@
       return '<div style="padding:8px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(x.ten) + ' · ' + (x.loai === 'doi' ? 'đổi ca, làm thay ' + e(x.thay) : 'xoay gấp') + '</b><span class="cai">' + e(x.luc.slice(11, 16)) + '</span></div>' +
         '<p class="cai" style="margin:2px 0 6px">' + e(x.cn) + ' · ' + thu(x.ngay) + ' · ' + e(x.ca) + ' ' + e(x.gio) + (x.ly_do ? ' · ' + e(x.ly_do) : '') + '</p>' +
         (x.sau_bd ? '<p class="cai" style="color:var(--cam);margin:0 0 6px">Gửi khi ca đã bắt đầu – ghi chú cho phép mới duyệt được.</p>' : '') +
-        '<input id="dyGc' + x.id + '" placeholder="' + (x.sau_bd ? 'Ghi chú cho phép (bắt buộc)' : 'Ghi chú (không bắt buộc)') + '" maxlength="150" style="padding:9px;font-size:15px">' +
-        '<div style="display:flex;gap:8px;margin-top:8px"><button class="kn" data-dd="' + x.id + '">Duyệt</button><button class="kn2" data-dt="' + x.id + '">Không duyệt</button></div></div>';
+        '<input id="dyGc' + e(x.id) + '" placeholder="' + (x.sau_bd ? 'Ghi chú cho phép (bắt buộc)' : 'Ghi chú (không bắt buộc)') + '" maxlength="150" style="padding:9px;font-size:15px">' +
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="kn" data-dd="' + e(x.id) + '">Duyệt</button><button class="kn2" data-dt="' + e(x.id) + '">Không duyệt</button></div></div>';
     }).join('') + '</div>';
     // 10/12: Đối chiếu công 7 ngày – Lịch (Bảng chung) ↔ Chốt ca ↔ Vào ca. Lương vẫn theo Chốt ca; mục đỏ = sẽ thiếu lương nếu bỏ qua.
-    var dc = (d.dc || []).filter(function (x) { return x.tt === 'cho'; }), NHAN = { thieu_chot: ['Thiếu trong chốt ca', 'var(--cam)'], quen_vao: ['Quên vào ca', 'var(--vang)'], ngoai_lich: ['Không có trong lịch', 'var(--vang)'], vao_muon: ['Vào muộn', 'var(--phu)'] };
+    var dc = (Array.isArray(d.dc) ? d.dc : []).filter(function (x) { return x.tt === 'cho'; }), NHAN = { thieu_chot: ['Thiếu trong chốt ca', 'var(--cam)'], quen_vao: ['Quên vào ca', 'var(--vang)'], ngoai_lich: ['Không có trong lịch', 'var(--vang)'], vao_muon: ['Vào muộn', 'var(--phu)'] };
     if (dc.length) h += '<h2>Cần duyệt – đối chiếu công 7 ngày (' + dc.length + ')</h2><div class="the" style="border-color:var(--vang)">' + dc.map(function (x) {
       var n = NHAN[x.loai] || ['', 'var(--phu)'], dau = function (ok, t) { return '<span class="dc-o' + (ok ? '' : ' thieu') + '">' + (ok ? '✓' : '✗') + ' ' + t + '</span>'; };
-      var nut = x.loai === 'thieu_chot' ? '<button class="kn" data-dc="' + x.id + '" data-kq="them_chot">Thêm vào chốt ca</button><button class="kn2" data-dc="' + x.id + '" data-kq="khong">Không làm</button>'
-        : x.loai === 'quen_vao' ? '<button class="kn" data-dc="' + x.id + '" data-kq="du">Đã làm đủ ca</button><button class="kn2" data-dc="' + x.id + '" data-kq="khong">Không làm ca này</button>'
-        : x.loai === 'ngoai_lich' ? '<button class="kn" data-dc="' + x.id + '" data-kq="lam_thay">Đúng, làm thay</button><button class="kn2" data-dc="' + x.id + '" data-kq="sai">Sai tên</button>'
-        : '<button class="kn" data-dc="' + x.id + '" data-kq="bo_qua">Đủ ca</button><input id="dcP' + x.id + '" type="number" inputmode="numeric" value="' + (x.phut || 0) + '" style="width:64px;padding:6px;font-size:14px"><button class="kn2" data-dc="' + x.id + '" data-kq="tru">Trừ phút</button>';
+      var nut = x.loai === 'thieu_chot' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="them_chot">Thêm vào chốt ca</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="khong">Không làm</button>'
+        : x.loai === 'quen_vao' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="du">Đã làm đủ ca</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="khong">Không làm ca này</button>'
+        : x.loai === 'ngoai_lich' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="lam_thay">Đúng, làm thay</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="sai">Sai tên</button>'
+        : '<button class="kn" data-dc="' + e(x.id) + '" data-kq="bo_qua">Đủ ca</button><input id="dcP' + e(x.id) + '" type="number" inputmode="numeric" value="' + (x.phut || 0) + '" style="width:64px;padding:6px;font-size:14px"><button class="kn2" data-dc="' + e(x.id) + '" data-kq="tru">Trừ phút</button>';
       return '<div class="dc-mn"><div class="hang2"><b style="font-weight:600">' + e(x.ten) + '</b><span class="dc-nhan" style="color:' + n[1] + ';border-color:' + n[1] + '">' + n[0] + (x.loai === 'vao_muon' ? ' ' + x.phut + '′' : '') + '</span></div>' +
         '<p class="cai" style="margin:2px 0 6px">' + e(x.cn) + ' · ' + thu(x.ngay) + ' · ' + e(x.ca) + ' ' + e(x.gio || '') + '</p>' +
-        '<div class="dc-3">' + dau(!!x.lich, 'Lịch' + (x.lich && x.lich !== 'XẾP' ? ' (' + e(x.lich.toLowerCase()) + ')' : '')) + dau(!!x.chot, 'Chốt ca') + dau(!!x.vao, x.vao ? 'Vào ' + e(x.vao) : 'Vào ca') + '</div>' +
+        '<div class="dc-3">' + dau(!!x.lich, 'Lịch' + (x.lich && x.lich !== 'XẾP' ? ' (' + e(x.lich.toLowerCase()) + ')' : '')) + (x.chot === null ? '<span class="dc-o xam">– Chốt ca</span>' : dau(!!x.chot, 'Chốt ca')) + dau(!!x.vao, x.vao ? 'Vào ' + e(x.vao) : 'Vào ca') + '</div>' +
         (x.chiTiet ? '<p class="cai" style="margin:6px 0 0">' + e(x.chiTiet) + '</p>' : '') +
         (x.nvBao ? '<p class="dc-bao">💬 ' + e(x.ten) + ' báo: “' + e(x.nvBao) + '”</p>' : '') +
         (x.loai === 'thieu_chot' ? '<p class="cai" style="margin:6px 0 0;color:var(--cam)">Chưa có tên trong chốt ca → bảng lương chưa tính ca này.</p>' : '') +
@@ -78,7 +78,7 @@
     }).join('') : '<p class="cai">Không có cảnh báo.</p>') + '</div>';
     $('dyNoi').innerHTML = h;
     [].forEach.call(document.querySelectorAll('#dyNoi [data-dc]'), function (b) {
-      b.onclick = function () { var id = +b.getAttribute('data-dc'), kq = b.getAttribute('data-kq'); b.disabled = true;
+      b.onclick = function () { var id = b.getAttribute('data-dc'), kq = b.getAttribute('data-kq'); b.disabled = true;
         A.nv('dcDuyet', { id: id, kq: kq, phut: kq === 'tru' ? Math.abs(+(($('dcP' + id) || {}).value || 0)) : 0 }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
     });
     $('dyDem').textContent = dc.length + cho.length + choG.length + d.ghiQL.length + d.tb.length + d.suCo.length || '';

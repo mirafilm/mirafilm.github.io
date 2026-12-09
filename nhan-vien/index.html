@@ -114,7 +114,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 /* 10/12 đối chiếu công: Lịch ↔ Chốt ca ↔ Vào ca */
 .dc-mn { padding: 10px 0; border-top: 1px solid var(--vien); } .dc-mn:first-child { border-top: 0; padding-top: 2px; }
 .dc-nhan { font-size: 12px; border: 1px solid; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-.dc-3 { display: flex; flex-wrap: wrap; gap: 6px; } .dc-o { font-size: 12px; padding: 3px 8px; border-radius: 8px; background: rgba(111,191,126,.12); color: var(--xanh); } .dc-o.thieu { background: rgba(240,138,126,.12); color: var(--cam); }
+.dc-3 { display: flex; flex-wrap: wrap; gap: 6px; } .dc-o { font-size: 12px; padding: 3px 8px; border-radius: 8px; background: rgba(111,191,126,.12); color: var(--xanh); } .dc-o.thieu { background: rgba(240,138,126,.12); color: var(--cam); } .dc-o.xam { background: var(--nen); color: var(--phu); }
 .dc-bao { margin: 6px 0 0; font-size: 13px; color: var(--kem); background: var(--nen); border-radius: 8px; padding: 6px 8px; }
 .dc-nut { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
 li.thieu { display: block; } li.thieu .tq { display: flex; justify-content: space-between; gap: 8px; } li.thieu .tq b { color: var(--vang); font-weight: 500; font-size: 13px; }
@@ -313,7 +313,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 <script src="chot-ca.js?v=a9f380d8"></script>
 <script src="khach.js?v=7c09be72"></script>
 <script src="dang-ky.js?v=153a1a6b"></script>
-<script src="duyet.js?v=fee18986"></script>
+<script src="duyet.js?v=9ea4bc61"></script>
 <script src="viec-ql.js?v=234dd3f9"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
 <script src="uu-dai.js?v=436f0f39"></script>
@@ -526,13 +526,13 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
       $('ls').innerHTML = ds.length ? ds.slice(0, 30).map(function (r) {
         // 10/12: ca có tên trong lịch mà không có giờ vào → nhân viên tự báo, quản lý xác nhận ở Quản lý › Cần duyệt
         if (r.thieu) return '<li class="thieu"><div class="tq"><span>' + thu(r.ngay) + ' · ' + r.cn + ' ' + r.ca + '</span>' + (r.bao === 'cho' ? '<span class="cai">đã báo – chờ quản lý</span>' : r.bao === 'du' ? '<span style="color:var(--xanh);font-size:13px">quản lý xác nhận đủ ca</span>' : '<b>chưa có giờ vào</b>') + '</div>' +
-          (r.bao ? '' : '<form data-tq="' + r.id + '"><input placeholder="VD: làm liền từ Ca 2, quên bấm" maxlength="150"><button class="kn">Báo quên vào ca</button></form>') + '</li>';
+          (r.bao ? '' : '<form data-tq="' + e(r.id) + '"><input placeholder="VD: làm liền từ Ca 2, quên bấm" maxlength="150"><button class="kn">Báo quên vào ca</button></form>') + '</li>';
         var ra = /^\d{4}-/.test(r.ra) ? hhmm(r.ra) : (r.ra ? r.ra : '…');
         return '<li><span>' + thu(r.ngay) + ' · ' + r.cn + '</span><span>' + hhmm(r.vao) + ' – ' + ra + (r.ghi ? ' <span class="ghi">' + r.ghi + '</span>' : '') + '</span></li>';
       }).join('') : '<li><span class="cai">Chưa có ca nào.</span></li>';
       [].forEach.call($('ls').querySelectorAll('form[data-tq]'), function (f) {
         f.onsubmit = function (ev) { ev.preventDefault(); var b = f.querySelector('button'); b.disabled = true;
-          nv('baoQuenVao', { id: +f.getAttribute('data-tq'), nd: f.querySelector('input').value }).then(function () { bao('Đã báo quản lý – lương ca vẫn tính theo chốt ca.', true); lichSu(); }, function (x) { bao(x.message); b.disabled = false; }); };
+          nv('baoQuenVao', { id: f.getAttribute('data-tq'), nd: f.querySelector('input').value }).then(function () { bao('Đã báo quản lý – lương ca vẫn tính theo chốt ca.', true); lichSu(); }, function (x) { bao(x.message); b.disabled = false; }); };
       });
     }).catch(function () { });
   }
