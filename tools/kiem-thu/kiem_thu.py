@@ -247,8 +247,11 @@ def gia_lap(fn, a):
         if lenh == 'doiSoat':
             return {'nguong': 10000, 'doiSoatCn': ['CN1'], 'ds': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Kim Thoa', 'mayTM': 1450000, 'mayLuot': 15, 'ck': 220000, 'inThemTM': 40000, 'inThemCK': 0, 'pk': 50000, 'dtTM': 1410000, 'dtChot': 1720000, 'lech': -40000, 'giaiTrinh': 'Khách đổi tiền, két thiếu 40k', 'doiSoat': True, 'luc': '', 'sua': ''},
                                                                    {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Ngọc Giàu', 'mayTM': 600000, 'mayLuot': 6, 'ck': 0, 'inThemTM': 0, 'inThemCK': 0, 'pk': 0, 'dtTM': 2100000, 'dtChot': 2100000, 'lech': 1500000, 'giaiTrinh': '', 'doiSoat': False, 'luc': '', 'sua': ''}]}
+        if lenh == 'pinTest':   # 09/12: admin tự đặt PIN in thử
+            if a[2].get('pin') and not (len(a[2]['pin']) == 4 and a[2]['pin'].isdigit()): raise ValueError('PIN in thử là 4 chữ số')
+            PHIEN_GIA['pinTest'] = bool(a[2].get('pin')); return {'ok': True, 'co': PHIEN_GIA['pinTest']}
         if lenh == 'taiKhoan':
-            return {'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
+            return {'pinTest': PHIEN_GIA.get('pinTest', False), 'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
                            {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
         if lenh == 'phien':
             import datetime as _d
@@ -706,6 +709,11 @@ async def main():
         await pg.fill('#dnEmail', 'admin@mirafilm.vn'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
         await pg.click('#nav >> text=Tài khoản'); await pg.wait_for_timeout(500)
         kt('hoatruc@mirafilm.vn' in await pg.inner_text('#tk') and 'Tạo 3 mã' in await pg.inner_text('#tk'), 'quản trị booth: admin thấy tab Tài khoản + nhật ký')
+        kt('PIN in thử của tôi' in await pg.inner_text('#tk') and 'Chưa đặt' in await pg.inner_text('#tk'), 'quản trị booth: thẻ PIN in thử – chưa đặt')
+        pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await pg.fill('#tkPinTest', '2468'); await pg.click('#tk button:text-is("Đặt PIN")'); await pg.wait_for_timeout(700)
+        kt('Đã đặt' in await pg.inner_text('#tk') and await pg.locator('#tk button:text-is("Đổi PIN")').count() == 1, 'quản trị booth: admin đặt PIN in thử → Đã đặt + nút Đổi/Xoá')
+        await pg.locator('#tk .the:has-text("PIN in thử")').screenshot(path='/tmp/kiem-thu/booth-pin-in-thu.png') if LUU_ANH else None
         for t in ('Phiên chụp', 'Mã ưu đãi', 'Máy chụp', 'Giá & khung'):
             await pg.click('#nav >> text=' + t); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
