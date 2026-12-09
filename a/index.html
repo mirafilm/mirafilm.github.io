@@ -372,6 +372,11 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
       if (thieu && ++soLan < 90) setTimeout(tai, soLan < 30 ? 2000 : 5000);   // ảnh/video còn đang gửi lên: hỏi lại 2 giây/lần trong 1 phút đầu, sau đó 5 giây (tối đa ~6 phút)
     } catch (e) { bao(T[L].loiMang); setTimeout(tai, 5000); }
   }
+  // 10/12 (Hào): Safari – quét QR mới khi tab album cũ đang mở chỉ đổi #mã (không tải lại trang) → vẫn hiện album cũ/trống, phải quét lần 2.
+  // Đổi mã → tải lại trang; Safari khôi phục trang từ bộ nhớ (back/forward, mở lại tab) → tải lại để hỏi máy chủ từ đầu.
+  window.addEventListener('hashchange', function () { location.reload(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && (!A || !A.file.some(function (x) { return x.t === 'ghep.jpg'; }))) { soKhong = 0; tai(); } });
   fetch('/cau-hinh/mirafilm.json').then(function (r) { return r.json(); }).then(function (c) { var n = +((c.luu_anh || {}).album_booth_ngay); if (n >= 1) { NGAY_GIU = n; chu(); } }).catch(function () { });
   chu(); tai();
 })();
