@@ -14,7 +14,7 @@
   var VAI = 'nv'; try { VAI = localStorage.getItem('mfdemo_vai') || 'nv'; } catch (e) { }
   var S = {
     dangNhap: true, ten: VAI === 'ql' ? 'Ngọc Anh' : VAI === 'ql2' ? 'Hoa Trúc' : 'Vân Uyên', ql: VAI === 'ql' || VAI === 'ql2', qlCN: VAI === 'ql' ? ['CN1', 'CN3'] : VAI === 'ql2' ? ['CN2'] : [], dangCa: null,
-    caCu: [{ cn: 'CN1', ngay: cong(hom(), -1), vao: cong(hom(), -1) + ' 13:28:00', ra: cong(hom(), -1) + ' 17:34:00', ghi: '' }, { cn: 'CN3', ngay: cong(hom(), -2), vao: cong(hom(), -2) + ' 09:25:00', ra: cong(hom(), -2) + ' 13:31:00', ghi: '' }],
+    caCu: [{ thieu: 1, id: 51, cn: 'CN1', ngay: cong(hom(), -1), ca: 'Ca 3', bao: '' }, { cn: 'CN1', ngay: cong(hom(), -1), vao: cong(hom(), -1) + ' 09:31:00', ra: cong(hom(), -1) + ' 13:30:00', ghi: '' }, { cn: 'CN1', ngay: cong(hom(), -1), vao: cong(hom(), -1) + ' 13:28:00', ra: cong(hom(), -1) + ' 17:34:00', ghi: '' }, { cn: 'CN3', ngay: cong(hom(), -2), vao: cong(hom(), -2) + ' 09:25:00', ra: cong(hom(), -2) + ' 13:31:00', ghi: '' }],
     ghi: [{ id: 1, luc: hom() + ' 13:30:00', ten: 'Hoa Trúc', cn: 'CN1', loai: 'ca', nd: 'Khách Linh (0912…) hẹn 19h quay lại lấy ảnh in thêm – ảnh để ở ngăn kéo quầy.', xong: '', xong_boi: '' },
       { id: 2, luc: hom() + ' 11:05:00', ten: 'Bảo Hân', cn: 'CN1', loai: 'ql', nd: 'Còn 1 xấp bọc ảnh 6x9, kẹp tóc nơ đỏ hết.', xong: '', xong_boi: '' }],
     tb: [{ id: 3, luc: hom() + ' 14:10:00', cn: 'CN1', nd: '🖨️ Máy in The Elevator còn 28 tờ – chuẩn bị thay giấy.', xong: '' }, { id: 2, luc: hom() + ' 09:41:00', cn: 'CN3', nd: '✅ The Marquee (CN3) đã mở', xong: '' }, { id: 1, luc: hom() + ' 09:32:00', cn: 'CN3', nd: '✅ The Spotlight (CN3) đã mở', xong: '' }],
@@ -22,6 +22,7 @@
     doi: [{ id: 99, luc: hom() + ' 12:40:00', ten: 'Huỳnh Như', cn: 'CN1', ngay: hom(), ca: 'Ca 3', gio: '17:30 - 22:30', loai: 'doi', thay: 'Bảo Hân', ly_do: 'Bảo Hân ốm', sau_bd: 0, tt: 'cho', ql_gc: '' }],
     dk: {}, // 'CN|r' → [{ten, tt}]
   };
+  try { if (localStorage.getItem('mfdemo_noi')) S.dangCa = { id: 2, cn: 'CN1', vao: hom() + ' 17:30:00', ca: 'Ca 3', kt: hom() + ' 22:30:00', vt: 'ok', noi: 'Ca 2' }; } catch (e) { }   // 10/12 bản thử nối ca tự động
   var MAY = [{ phong: 'The Pop Art - Grunge', cn: 'CN1', man: 'cho', giay: 612, loi: '', phut: 1 }, { phong: 'The Velvet Noir', cn: 'CN1', man: 'cho', giay: 340, loi: '', phut: 1 },
     { phong: 'The Elevator', cn: 'CN1', man: 'in', giay: 28, loi: '', phut: 2 }, { phong: 'The Spotlight', cn: 'CN3', man: 'cho', giay: 700, loi: '', phut: 1 }, { phong: 'The Marquee', cn: 'CN3', man: '', giay: -1, loi: '', phut: 47 }];
   var DS_NV = { CN1: ['Vân Uyên', 'Hoa Trúc', 'Bảo Hân', 'Huỳnh Như', 'Ngọc Anh'], CN2: ['Thế Hùng', 'Thu Tâm', 'Bích Ngọc', 'Ngọc Anh'], CN3: ['Vân Uyên', 'Kim Thoa', 'Tuấn Kiệt', 'Ngọc Anh'] };
@@ -151,6 +152,14 @@
     if (lenh === 'dsGio') return S.gio || (S.gio = [{ id: 7, ten: 'Bảo Hân', cn: 'CN1', ngay: hom(), ca: 'Ca 2', vao: hom() + ' 13:25:00', ra: hom() + ' 18:10:00', kt: hom() + ' 17:30:00', vt: { tt: 'ok' }, ly_do: 'Khách đông, chị Trúc nhờ ở lại', them: 40, som: 0, duyet: 'cho', ghi: '' },
       { id: 8, ten: 'Thế Hùng', cn: 'CN2', ngay: hom(), ca: 'Ca 1', vao: hom() + ' 09:25:00', ra: hom() + ' 12:40:00', kt: hom() + ' 13:30:00', vt: { tt: 'ok' }, ly_do: 'Ốm, Thu Tâm trông thay', them: 0, som: 50, duyet: 'cho', ghi: '' },
       { id: 9, ten: 'Tú', cn: 'CN2', ngay: hom(), ca: 'Ca 1', vao: hom() + ' 09:27:00', ra: '', kt: hom() + ' 13:30:00', vt: { tt: 'khong', loi: 'chưa cho phép định vị' }, ly_do: '', them: 0, som: 0, duyet: '', ghi: '' }]);
+    // 10/12 đối chiếu công (bản thử): mục 2 + 3 lấy từ dữ liệu thật 08–09/12, mục 1 + 4 là ví dụ
+    if (lenh === 'doiChieu') return S.dc || (S.dc = [
+      { id: 31, loai: 'thieu_chot', ten: 'Bảo Hân', cn: 'CN1', ngay: cong(hom(), -1), ca: 'Ca 3', gio: '17:30–22:30', lich: 'XẾP', chot: false, vao: '17:28', chiTiet: 'Có giờ vào 17:28 – ra 22:41 nhưng chốt ca chỉ ghi Huỳnh Như.', nvBao: '', tt: 'cho' },
+      { id: 32, loai: 'quen_vao', ten: 'Trúc Anh', cn: 'CN2', ngay: '2026-12-09', ca: 'Ca 3', gio: '17:30–22:30', lich: 'XẾP', chot: true, vao: '', chiTiet: 'Ca 2 vào 13:21, tự ra 17:29 khi gửi chốt Ca 2. Ca 3 không có giờ vào (bấm 22:27, ra 22:28).', nvBao: 'Em làm liền Ca 2 sang Ca 3, chốt ca 2 xong quên bấm vào lại ạ', tt: 'cho' },
+      { id: 33, loai: 'vao_muon', ten: 'Khiết Miêu', cn: 'CN3', ngay: '2026-12-08', ca: 'Ca 3', gio: '17:30–22:30', lich: 'XẾP', chot: true, vao: '18:23', phut: 53, chiTiet: 'Vào 18:23, ca bắt đầu 17:30. Muộn ≤ 15′ app tự tính đủ ca, không hiện ở đây.', nvBao: '', tt: 'cho' },
+      { id: 34, loai: 'ngoai_lich', ten: 'Hoa Trúc', cn: 'CN1', ngay: cong(hom(), -2), ca: 'Ca 2', gio: '13:30–17:30', lich: '', chot: true, vao: '13:26', chiTiet: 'Lịch xếp Huỳnh Như, chưa có yêu cầu đổi ca / làm thay.', nvBao: '', tt: 'cho' }]);
+    if (lenh === 'dcDuyet') { (S.dc || []).forEach(function (r) { if (r.id === a.id) r.tt = a.kq; }); return { ok: true }; }
+    if (lenh === 'baoQuenVao') { S.caCu.forEach(function (r) { if (r.thieu && r.id === a.id) r.bao = 'cho'; }); return { ok: true }; }
     if (lenh === 'duyetGio') { (S.gio || []).forEach(function (r) { if (r.id === a.id) r.duyet = a.dong ? 'dong' : 'tuchoi'; }); return { ok: true }; }
     if (lenh === 'lichSu') return S.caCu;
     if (lenh === 'doiMK') return { tok: 'demo', vai: 'nv' };

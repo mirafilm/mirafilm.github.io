@@ -323,7 +323,14 @@
   },
   "app_nv": {
     "_ghi_chu": "Trước mo_tu: nhân viên chỉ XEM trong app Mirafilm NV (không vào ca, chốt ca, đăng ký ca, thao tác Lượt khách; Ưu đãi vẫn dùng được). Bỏ trống = mở luôn.",
-    "mo_tu": "2026-12-07T00:00:00+07:00"
+    "mo_tu": "2026-12-07T00:00:00+07:00",
+    "cham_cong": {
+      "_ghi_chu": "10/12 (Hào duyệt): lương tính theo tên trong Chốt ca × đủ giờ ca. du_ca_phut = vào muộn / ra sớm / làm thêm trong số phút này vẫn tính đủ ca (quá thì quản lý xét ở Quản lý › Cần duyệt). noi_ca = gửi chốt ca mà người đó có tên ca liền sau cùng chi nhánh thì app tự Vào ca sau. nhac_vao_phut = sau giờ bắt đầu ca bao nhiêu phút mà chưa Vào ca thì nhắc (0 = tắt). doi_chieu_ngay = số ngày đối chiếu Lịch ↔ Chốt ca ↔ Vào ca.",
+      "du_ca_phut": 15,
+      "noi_ca": true,
+      "nhac_vao_phut": 10,
+      "doi_chieu_ngay": 7
+    }
   },
   "chot_ca": {
     "_ghi_chu": "App nhân viên – Chốt ca (04/12): két giữ lại cuối Ca 3, phần trên số này bỏ phong bì (Chủ lấy đi).",

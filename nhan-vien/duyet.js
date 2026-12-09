@@ -12,9 +12,25 @@
       return '<div style="padding:8px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(x.ten) + ' · ' + (x.loai === 'doi' ? 'đổi ca, làm thay ' + e(x.thay) : 'xoay gấp') + '</b><span class="cai">' + e(x.luc.slice(11, 16)) + '</span></div>' +
         '<p class="cai" style="margin:2px 0 6px">' + e(x.cn) + ' · ' + thu(x.ngay) + ' · ' + e(x.ca) + ' ' + e(x.gio) + (x.ly_do ? ' · ' + e(x.ly_do) : '') + '</p>' +
         (x.sau_bd ? '<p class="cai" style="color:var(--cam);margin:0 0 6px">Gửi khi ca đã bắt đầu – ghi chú cho phép mới duyệt được.</p>' : '') +
-        '<input id="dyGc' + x.id + '" placeholder="' + (x.sau_bd ? 'Ghi chú cho phép (bắt buộc)' : 'Ghi chú (không bắt buộc)') + '" maxlength="150" style="padding:9px;font-size:15px">' +
-        '<div style="display:flex;gap:8px;margin-top:8px"><button class="kn" data-dd="' + x.id + '">Duyệt</button><button class="kn2" data-dt="' + x.id + '">Không duyệt</button></div></div>';
+        '<input id="dyGc' + e(x.id) + '" placeholder="' + (x.sau_bd ? 'Ghi chú cho phép (bắt buộc)' : 'Ghi chú (không bắt buộc)') + '" maxlength="150" style="padding:9px;font-size:15px">' +
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="kn" data-dd="' + e(x.id) + '">Duyệt</button><button class="kn2" data-dt="' + e(x.id) + '">Không duyệt</button></div></div>';
     }).join('') + '</div>';
+    // 10/12: Đối chiếu công 7 ngày – Lịch (Bảng chung) ↔ Chốt ca ↔ Vào ca. Lương vẫn theo Chốt ca; mục đỏ = sẽ thiếu lương nếu bỏ qua.
+    var dc = (Array.isArray(d.dc) ? d.dc : []).filter(function (x) { return x.tt === 'cho'; }), NHAN = { thieu_chot: ['Thiếu trong chốt ca', 'var(--cam)'], quen_vao: ['Quên vào ca', 'var(--vang)'], ngoai_lich: ['Không có trong lịch', 'var(--vang)'], vao_muon: ['Vào muộn', 'var(--phu)'] };
+    if (dc.length) h += '<h2>Cần duyệt – đối chiếu công 7 ngày (' + dc.length + ')</h2><div class="the" style="border-color:var(--vang)">' + dc.map(function (x) {
+      var n = NHAN[x.loai] || ['', 'var(--phu)'], dau = function (ok, t) { return '<span class="dc-o' + (ok ? '' : ' thieu') + '">' + (ok ? '✓' : '✗') + ' ' + t + '</span>'; };
+      var nut = x.loai === 'thieu_chot' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="them_chot">Thêm vào chốt ca</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="khong">Không làm</button>'
+        : x.loai === 'quen_vao' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="du">Đã làm đủ ca</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="khong">Không làm ca này</button>'
+        : x.loai === 'ngoai_lich' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="lam_thay">Đúng, làm thay</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="sai">Sai tên</button>'
+        : '<button class="kn" data-dc="' + e(x.id) + '" data-kq="bo_qua">Đủ ca</button><input id="dcP' + e(x.id) + '" type="number" inputmode="numeric" value="' + (x.phut || 0) + '" style="width:64px;padding:6px;font-size:14px"><button class="kn2" data-dc="' + e(x.id) + '" data-kq="tru">Trừ phút</button>';
+      return '<div class="dc-mn"><div class="hang2"><b style="font-weight:600">' + e(x.ten) + '</b><span class="dc-nhan" style="color:' + n[1] + ';border-color:' + n[1] + '">' + n[0] + (x.loai === 'vao_muon' ? ' ' + x.phut + '′' : '') + '</span></div>' +
+        '<p class="cai" style="margin:2px 0 6px">' + e(x.cn) + ' · ' + thu(x.ngay) + ' · ' + e(x.ca) + ' ' + e(x.gio || '') + '</p>' +
+        '<div class="dc-3">' + dau(!!x.lich, 'Lịch' + (x.lich && x.lich !== 'XẾP' ? ' (' + e(x.lich.toLowerCase()) + ')' : '')) + (x.chot === null ? '<span class="dc-o xam">– Chốt ca</span>' : dau(!!x.chot, 'Chốt ca')) + dau(!!x.vao, x.vao ? 'Vào ' + e(x.vao) : 'Vào ca') + '</div>' +
+        (x.chiTiet ? '<p class="cai" style="margin:6px 0 0">' + e(x.chiTiet) + '</p>' : '') +
+        (x.nvBao ? '<p class="dc-bao">💬 ' + e(x.ten) + ' báo: “' + e(x.nvBao) + '”</p>' : '') +
+        (x.loai === 'thieu_chot' ? '<p class="cai" style="margin:6px 0 0;color:var(--cam)">Chưa có tên trong chốt ca → bảng lương chưa tính ca này.</p>' : '') +
+        '<div class="dc-nut">' + nut + '</div></div>';
+    }).join('') + '<p class="cai" style="margin:8px 0 0">Lương tính theo tên trong chốt ca, đủ giờ ca. Mục cam phải xử lý trước khi chốt lương tuần.</p></div>';
     // giờ làm: làm thêm / về sớm chờ duyệt, quên ra ca, vào ca chưa xác minh vị trí
     var gio = d.gio || [], choG = gio.filter(function (r) { return r.duyet === 'cho'; }), khac = gio.filter(function (r) { return r.duyet !== 'cho'; }).slice(0, 12);
     if (choG.length) h += '<h2>Cần duyệt – làm thêm / về sớm (' + choG.length + ')</h2><div class="the" style="border-color:var(--vang)">' + choG.map(function (r) {
@@ -61,7 +77,11 @@
       return '<div class="kd"><span class="km" style="color:var(--cam)">' + e(s.cn) + '</span><div class="kt"><span>🚨 ' + e(s.phong) + ' – ' + e(s.mo) + '</span><span class="cai">' + e(s.ten) + ' · ' + e(s.luc.slice(11, 16)) + (s.anh ? ' · <a href="https://api.mirafilm.vn/su-co/' + e(s.anh) + '.jpg" target="_blank" style="color:var(--vang)">ảnh</a>' : '') + '</span></div><span></span></div>';
     }).join('') : '<p class="cai">Không có cảnh báo.</p>') + '</div>';
     $('dyNoi').innerHTML = h;
-    $('dyDem').textContent = cho.length + choG.length + d.ghiQL.length + d.tb.length + d.suCo.length || '';
+    [].forEach.call(document.querySelectorAll('#dyNoi [data-dc]'), function (b) {
+      b.onclick = function () { var id = b.getAttribute('data-dc'), kq = b.getAttribute('data-kq'); b.disabled = true;
+        A.nv('dcDuyet', { id: id, kq: kq, phut: kq === 'tru' ? Math.abs(+(($('dcP' + id) || {}).value || 0)) : 0 }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
+    });
+    $('dyDem').textContent = dc.length + cho.length + choG.length + d.ghiQL.length + d.tb.length + d.suCo.length || '';
     [].forEach.call(document.querySelectorAll('#dyNoi [data-gd], #dyNoi [data-gt]'), function (b) {
       b.onclick = function () { var id = +(b.getAttribute('data-gd') || b.getAttribute('data-gt')), dong = b.hasAttribute('data-gd'), ph = Math.abs(+(($('dgP' + id) || {}).value || 0)); b.disabled = true;
         A.nv('duyetGio', { id: id, dong: dong, phut: b.getAttribute('data-am') === '1' ? -ph : ph }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
@@ -77,8 +97,8 @@
     if (!A || !A.NV || !A.NV.ql) return;
     if (!$('dyNoi').innerHTML) $('dyNoi').innerHTML = '<p class="cai">Đang tải…</p>';
     var cu = A.nhoDoc && A.nhoDoc('duyet'), sCu = '';   // 05/12: hiện ngay danh sách lần trước, rồi thay bằng số mới
-    if (cu) { cu.doi = A.nhoDoc('dsDoi') || []; cu.gio = A.nhoDoc('dsGio') || []; sCu = JSON.stringify(cu); ve(cu); }
-    Promise.all([A.nho('duyet'), A.nho('dsDoi').catch(function () { return []; }), A.nho('dsGio').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; if (JSON.stringify(r[0]) !== sCu) ve(r[0]); }, function (er) { if (!cu) $('dyNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    if (cu) { cu.doi = A.nhoDoc('dsDoi') || []; cu.gio = A.nhoDoc('dsGio') || []; cu.dc = A.nhoDoc('doiChieu') || []; sCu = JSON.stringify(cu); ve(cu); }
+    Promise.all([A.nho('duyet'), A.nho('dsDoi').catch(function () { return []; }), A.nho('dsGio').catch(function () { return []; }), A.nho('doiChieu').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; r[0].dc = r[3]; if (JSON.stringify(r[0]) !== sCu) ve(r[0]); }, function (er) { if (!cu) $('dyNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
   window.Duyet = { gan: function (ctx) { A = ctx; }, mo: mo };
 })();

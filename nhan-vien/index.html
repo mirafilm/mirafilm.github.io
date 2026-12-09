@@ -111,6 +111,14 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .kt { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 15px; } .kt .cai { font-size: 12px; }
 .kn { padding: 9px 14px; font-size: 14px; font-weight: 600; background: var(--vang); color: #141110; border-radius: 12px; white-space: nowrap; }
 .kn2 { padding: 8px 12px; font-size: 13px; background: transparent; color: var(--kem); border: 1px solid var(--vien); border-radius: 12px; white-space: nowrap; }
+/* 10/12 đối chiếu công: Lịch ↔ Chốt ca ↔ Vào ca */
+.dc-mn { padding: 10px 0; border-top: 1px solid var(--vien); } .dc-mn:first-child { border-top: 0; padding-top: 2px; }
+.dc-nhan { font-size: 12px; border: 1px solid; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.dc-3 { display: flex; flex-wrap: wrap; gap: 6px; } .dc-o { font-size: 12px; padding: 3px 8px; border-radius: 8px; background: rgba(111,191,126,.12); color: var(--xanh); } .dc-o.thieu { background: rgba(240,138,126,.12); color: var(--cam); } .dc-o.xam { background: var(--nen); color: var(--phu); }
+.dc-bao { margin: 6px 0 0; font-size: 13px; color: var(--kem); background: var(--nen); border-radius: 8px; padding: 6px 8px; }
+.dc-nut { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+li.thieu { display: block; } li.thieu .tq { display: flex; justify-content: space-between; gap: 8px; } li.thieu .tq b { color: var(--vang); font-weight: 500; font-size: 13px; }
+li.thieu form { display: flex; gap: 6px; margin-top: 6px; } li.thieu input { flex: 1; padding: 7px 9px; font-size: 14px; }
 .kn:disabled, .kn2:disabled { opacity: .5; }
 .kphu { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px 74px; }
 .kh { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--vien); }
@@ -305,7 +313,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 <script src="chot-ca.js?v=a9f380d8"></script>
 <script src="khach.js?v=7c09be72"></script>
 <script src="dang-ky.js?v=153a1a6b"></script>
-<script src="duyet.js?v=29a3c459"></script>
+<script src="duyet.js?v=9ea4bc61"></script>
 <script src="viec-ql.js?v=234dd3f9"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
 <script src="uu-dai.js?v=436f0f39"></script>
@@ -383,6 +391,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     var c = NV.dangCa, h = '';
     if (c) {
       h = '<h2>Đang trong ca · ' + e(c.ca ? c.ca + ' · ' : '') + c.cn + '</h2><div class="dong-ho" id="dh">0:00:00</div><div class="giua">Vào ca lúc ' + hhmm(c.vao) + ' – ' + thu(c.vao) + (gioKT(c) ? ' · hết ca ' + gioKT(c) : '') + '</div>' +
+        (c.noi ? '<p class="dc-bao" style="text-align:center;margin-top:10px">🔗 App tự nối từ ' + e(c.noi) + ' vì em có tên ' + e(c.ca) + ' trong lịch. Không làm tiếp thì bấm Ra ca.</p>' : '') +
         '<div id="raLy" class="an"><p class="cai" id="raLyTb" style="margin:12px 0 6px"></p><textarea id="raLyND" maxlength="200"></textarea></div>' +
         '<button class="chinh ra" id="nRa">Ra ca</button><p class="cai" style="text-align:center;margin:8px 0 0">Gửi chốt ca là tự ra ca – không cần bấm.</p>';
       $('theCa').innerHTML = h;
@@ -515,9 +524,16 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   function lichSu() {
     nho('lichSu', {}, function (ds) {
       $('ls').innerHTML = ds.length ? ds.slice(0, 30).map(function (r) {
+        // 10/12: ca có tên trong lịch mà không có giờ vào → nhân viên tự báo, quản lý xác nhận ở Quản lý › Cần duyệt
+        if (r.thieu) return '<li class="thieu"><div class="tq"><span>' + thu(r.ngay) + ' · ' + r.cn + ' ' + r.ca + '</span>' + (r.bao === 'cho' ? '<span class="cai">đã báo – chờ quản lý</span>' : r.bao === 'du' ? '<span style="color:var(--xanh);font-size:13px">quản lý xác nhận đủ ca</span>' : '<b>chưa có giờ vào</b>') + '</div>' +
+          (r.bao ? '' : '<form data-tq="' + e(r.id) + '"><input placeholder="VD: làm liền từ Ca 2, quên bấm" maxlength="150"><button class="kn">Báo quên vào ca</button></form>') + '</li>';
         var ra = /^\d{4}-/.test(r.ra) ? hhmm(r.ra) : (r.ra ? r.ra : '…');
         return '<li><span>' + thu(r.ngay) + ' · ' + r.cn + '</span><span>' + hhmm(r.vao) + ' – ' + ra + (r.ghi ? ' <span class="ghi">' + r.ghi + '</span>' : '') + '</span></li>';
       }).join('') : '<li><span class="cai">Chưa có ca nào.</span></li>';
+      [].forEach.call($('ls').querySelectorAll('form[data-tq]'), function (f) {
+        f.onsubmit = function (ev) { ev.preventDefault(); var b = f.querySelector('button'); b.disabled = true;
+          nv('baoQuenVao', { id: f.getAttribute('data-tq'), nd: f.querySelector('input').value }).then(function () { bao('Đã báo quản lý – lương ca vẫn tính theo chốt ca.', true); lichSu(); }, function (x) { bao(x.message); b.disabled = false; }); };
+      });
     }).catch(function () { });
   }
   function veXem(d) {   // 05/12: admin = chỉ xem, chọn xem như nhân viên/quản lý; nhân viên: báo app chỉ xem tới ngày mở
