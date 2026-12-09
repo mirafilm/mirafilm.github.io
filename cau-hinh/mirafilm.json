@@ -371,10 +371,10 @@
     "gop_y_tu": "2026-12-08T00:00:00+07:00"
   },
   "pos365": {
-    "_ghi_chu": "09/12 (Hào): máy chủ tự tạo đơn POS365 cho mỗi CK vào TK công ty → hoá đơn điện tử tự phát hành. gian_hang = phần trước .pos365.vn (bí mật Worker POS365_CNx = tênđăngnhập|mậtkhẩu). tu_tao_cn = chi nhánh đang bật (rỗng = chỉ đọc thử). tai_khoan_ck = Id tài khoản ngân hàng trong POS365 (xem bằng workflow Xem POS365 của may-chu). tu_luc = chỉ tạo đơn cho CK từ giờ này (ISO +07:00). Bật chi nhánh nào thì nhân viên chi nhánh đó NGỪNG tạo đơn tay cho CK TK công ty.",
+    "_ghi_chu": "09/12 (Hào): máy chủ tự tạo đơn POS365 cho mỗi CK vào TK công ty → hoá đơn điện tử tự phát hành. gian_hang = phần trước .pos365.vn (bí mật Worker POS365_CNx = tênđăngnhập|mậtkhẩu). tu_tao_cn = chi nhánh đang bật (rỗng = chỉ đọc thử). tai_khoan_ck = Id hình thức thanh toán trong POS365 (CHUYỂN KHOẢN = 19377) (xem bằng workflow Xem POS365 của may-chu). tu_luc = chỉ tạo đơn cho CK từ giờ này (ISO +07:00). Bật chi nhánh nào thì nhân viên chi nhánh đó NGỪNG tạo đơn tay cho CK TK công ty.",
     "gian_hang": { "CN1": "mirafilmphotobooth", "CN2": "mirafilm", "CN3": "mirafilmnt" },
-    "tu_tao_cn": [],
-    "tai_khoan_ck": {},
-    "tu_luc": ""
+    "tu_tao_cn": ["CN1", "CN3"],
+    "tai_khoan_ck": { "CN1": 19377, "CN3": 19377 },
+    "tu_luc": "2026-12-10T04:00:00+07:00"
   }
 }
