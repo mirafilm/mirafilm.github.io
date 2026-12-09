@@ -23,7 +23,8 @@
     if (mxh.tiktok) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.tiktok) + '">TikTok</a>');
     // có nút Cookie: điện thoại ghi gọn "Bảo mật | Cookie" trên 1 dòng (Hào 09/12), màn rộng ghi đủ "Chính sách bảo mật | Cookie"
     var coCk = !!document.querySelector('script[src*="do-luong"]');
-    var bm = coCk ? '<p class="hang"><a href="/chinh-sach/#bao-mat"><span class="gon">' + t.bmg + '</span><span class="du">' + t.bm + '</span></a><i>|</i><button type="button" data-mfck>' + t.ck + '</button></p>' : '<a href="/chinh-sach/#bao-mat">' + t.bm + '</a>';
+    // trang không có thanh cookie (album): "Cookie" mở mục Cookie trong trang chính sách – mọi trang cùng 1 kiểu "Bảo mật | Cookie"
+    var bm = '<p class="hang"><a href="/chinh-sach/#bao-mat"><span class="gon">' + t.bmg + '</span><span class="du">' + t.bm + '</span></a><i>|</i>' + (coCk ? '<button type="button" data-mfck>' + t.ck + '</button>' : '<a href="/chinh-sach/#cookie">' + t.ck + '</a>') + '</p>';
     var cs = [bm, '<a href="/chinh-sach/#thanh-toan">' + t.tt + '</a>'];
     var logo = window.MF && MF.LOGO ? MF.LOGO.replace('class="mf"', 'class="mf" aria-hidden="true"') : '<img class="mf" src="/chung/logo-mf.svg" alt="" aria-hidden="true">';   // /a/ không nạp mf.js
     el.innerHTML = '<div class="dau">' + logo + '<div><p class="ten"><b>' + es(d.ten || th.ten || 'Mirafilm Photobooth') + '</b>' + (d.ma_so_thue ? '<i>|</i>' + k(t.mstc + ' ' + es(d.ma_so_thue)) : '') + '</p>' + (phu.length ? '<p>' + phu.join('<br>') + '</p>' : '') + '</div></div>' +
