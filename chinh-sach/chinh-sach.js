@@ -34,7 +34,7 @@
       '<h3>Who can see it</h3><p>Only staff who need it for their shift. We never sell or rent your data. We share data only as needed with service providers that help us run the service: cloud hosting and storage, banks and payment notification services, website analytics (only if you accept), and messaging platforms. Some of them have servers outside Vietnam and are bound by confidentiality commitments.</p>' +
       '<h3>Your rights</h3><p>You can ask to see, correct or delete your data, restrict or object to its use, withdraw consent, or complain. Email ' + mailA + ' (for an album, include the album code). We reply within 2 working days. Withdrawing consent does not affect what was done before; if you withdraw it for an upcoming booking we may not be able to hold the slot.</p>' +
       '<h3>Security</h3><p>Encrypted connections, role-based staff access, protection against unusual access, and automatic deletion on schedule. If a data breach happens we notify the authorities and affected people as the law requires.</p>' +
-      '<h3>Children</h3><p>If you are under 16, please book with a parent’s or guardian’s agreement.</p>' +
+      '<h3>Children</h3><p>Customers under 16 can book as usual. By booking, you confirm that you have your parent’s or guardian’s consent.</p>' +
       '<h2 id="cookie">Cookies</h2><p>The site only stores what it needs to work (your language, your booking and queue number on this device). Third-party analytics cookies are set only after you tap Accept. You can change your choice at any time.</p><button type="button" class="ck" data-mfck>Change cookie choice</button>' +
       '<h2 id="thanh-toan">Payment, deposit &amp; refunds</h2>' +
       '<h3>Prices</h3><p>Prices are shown on our home page and at the counter, in VND.</p>' +
@@ -43,7 +43,7 @@
       '<li>The deposit is deducted from your bill. The rest and any extras are paid at the counter, in cash or by bank transfer.</li></ul>' +
       '<h3>Rescheduling and refunds</h3><ul>' + (dl.coc_khong_hoan !== false ? '<li>The deposit is non-refundable, including when you do not show up.</li>' : '') +
       '<li>You can reschedule up to ' + doi + ' times, at least ' + truoc + ' hours before your session, from your booking page.</li>' +
-      '<li>If Mirafilm has to cancel your session (for example a machine fault), we offer a full refund of the deposit or a new time, whichever you prefer.</li></ul>' +
+      '</ul>' +
       '<h3>Walk-in queue</h3><p>Getting a queue number is free; you pay at the counter.</p>' +
       '<h3>Invoices and complaints</h3><p>Need a company invoice? Tell our staff when you pay. For complaints, email ' + mailA + (d.dien_thoai ? ' or call ' + E(d.dien_thoai) : '') + '.</p>';
     return '' +
@@ -67,7 +67,7 @@
       '<h3>Ai được xem</h3><p>Chỉ nhân viên cần cho ca làm. Mirafilm không bán, không cho thuê dữ liệu. Dữ liệu chỉ được chia sẻ ở mức cần thiết với các nhà cung cấp dịch vụ giúp Mirafilm vận hành: lưu trữ và máy chủ đám mây, ngân hàng và dịch vụ báo nhận thanh toán, công cụ đo lường web (chỉ khi bạn đồng ý), nền tảng nhắn tin. Một số đặt máy chủ ở nước ngoài và đều có cam kết bảo mật.</p>' +
       '<h3>Quyền của bạn</h3><p>Bạn có quyền xem, sửa, xoá dữ liệu, hạn chế hoặc phản đối việc xử lý, rút lại sự đồng ý và khiếu nại. Gửi email tới ' + mailA + ' (với album, ghi kèm mã album). Mirafilm trả lời trong 2 ngày làm việc. Rút đồng ý không ảnh hưởng việc đã làm trước đó; rút đồng ý với lịch sắp tới thì Mirafilm có thể không giữ chỗ được.</p>' +
       '<h3>Bảo mật</h3><p>Mã hoá đường truyền, phân quyền truy cập theo vai trò nhân viên, chặn truy cập bất thường, tự xoá dữ liệu đúng hạn. Nếu xảy ra sự cố lộ dữ liệu, Mirafilm báo cơ quan chức năng và người bị ảnh hưởng theo quy định.</p>' +
-      '<h3>Trẻ em</h3><p>Nếu bạn dưới 16 tuổi, hãy đặt lịch khi đã có cha mẹ hoặc người giám hộ đồng ý.</p>' +
+      '<h3>Trẻ em</h3><p>Khách dưới 16 tuổi đặt lịch bình thường. Khi đặt lịch, bạn cần bảo đảm đã có sự đồng ý của cha mẹ hoặc người giám hộ.</p>' +
       '<h2 id="cookie">Cookie</h2><p>Web chỉ lưu những gì cần để chạy (ngôn ngữ, lịch đã đặt và số chờ trên máy bạn). Cookie đo lường của bên thứ ba chỉ được đặt sau khi bạn bấm Đồng ý. Bạn đổi lựa chọn bất cứ lúc nào.</p><button type="button" class="ck" data-mfck>Đổi lựa chọn cookie</button>' +
       '<h2 id="thanh-toan">Thanh toán, cọc &amp; hoàn tiền</h2>' +
       '<h3>Giá</h3><p>Giá niêm yết trên trang chủ và tại quầy, tính bằng VNĐ.</p>' +
@@ -76,7 +76,7 @@
       '<li>Tiền cọc được trừ vào hoá đơn. Phần còn lại và phần in thêm trả tại quầy bằng tiền mặt hoặc chuyển khoản.</li></ul>' +
       '<h3>Dời lịch và hoàn tiền</h3><ul>' + (dl.coc_khong_hoan !== false ? '<li>Tiền cọc không được hoàn lại, kể cả khi bạn không đến.</li>' : '') +
       '<li>Bạn được dời lịch tối đa ' + doi + ' lần, trước giờ chụp ít nhất ' + truoc + ' tiếng, ngay trên trang lịch của bạn.</li>' +
-      '<li>Nếu Mirafilm phải huỷ buổi chụp (ví dụ máy hỏng), bạn được chọn hoàn lại toàn bộ tiền cọc hoặc đổi sang giờ khác.</li></ul>' +
+      '</ul>' +
       '<h3>Lấy số chờ</h3><p>Lấy số miễn phí, thanh toán tại quầy.</p>' +
       '<h3>Hoá đơn và khiếu nại</h3><p>Cần hoá đơn công ty, vui lòng báo nhân viên khi thanh toán. Khiếu nại gửi ' + mailA + (d.dien_thoai ? ' hoặc gọi ' + E(d.dien_thoai) : '') + '.</p>';
   }
