@@ -442,7 +442,7 @@ async def main():
         for lang in ('vi', 'en'):
             pg = await trang(b, '/chinh-sach/#thanh-toan', lang=lang); await pg.wait_for_timeout(500)
             t = await pg.inner_text('#app')
-            kt(await pg.evaluate("['bao-mat','cookie','thanh-toan'].every(i=>document.getElementById(i))") and ('80.000đ' in t or '80,000đ' in t) and ('7 ngày' in t or '7 days' in t), 'chính sách (%s): đủ 3 mục, số cọc + ngày giữ ảnh lấy từ cấu hình' % lang)
+            kt(await pg.evaluate("['bao-mat','cookie','thanh-toan'].every(i=>document.getElementById(i))") and ('80.000đ' in t or '80,000đ' in t) and ('7 ngày' in t or '7 days' in t) and ('link album' in t or 'album link' in t), 'chính sách (%s): đủ 3 mục, số cọc + ngày giữ ảnh lấy từ cấu hình' % lang)
             kt(not pg._loi, 'chính sách (%s) không lỗi JS %s' % (lang, pg._loi))
             if lang == 'vi': await chup(pg, 'chinh-sach')
             await pg.close()
@@ -762,7 +762,7 @@ async def main():
         await pg.click('.anh[data-f="anh1.jpg"] img')
         async with pg.expect_download() as tai: await pg.click('#luuXem')
         kt('anh1.jpg' in (await tai.value).suggested_filename, 'tải ảnh: máy tính bấm LƯU → tải thẳng file, không mở bảng chia sẻ')
-        kt('7 ngày' in await pg.inner_text('#rieng') and 'Chính sách bảo mật' in await pg.inner_text('#rieng'), 'tải ảnh: báo ai xem được, giữ bao lâu, link chính sách')
+        kt(await pg.locator('#rieng').count() == 0, 'tải ảnh: không còn câu báo riêng (đã nằm trong chính sách bảo mật)')
         kt(not pg._loi, 'tải ảnh không lỗi JS %s' % pg._loi); await chup(pg, 'anh'); await pg.close()
 
         print('Trang tải ảnh – iPhone (bảng Lưu ảnh)')

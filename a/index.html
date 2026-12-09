@@ -59,7 +59,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
 .anh img{width:100%;height:100%;object-fit:cover;display:block}
 .tim{position:absolute;right:6px;bottom:6px;width:44px;height:44px;border-radius:999px;border:0;background:rgba(20,2,2,.55);color:var(--gold);display:grid;place-items:center;cursor:pointer}
 .chan{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
-.chan.rieng{max-width:420px;margin:8px auto 0;padding:0 16px;line-height:18px}.chan.rieng a{color:var(--gold);text-underline-offset:2px}
+
 .day{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#140202;border-top:1px solid var(--line);padding:12px 18px max(16px,env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .4s}
 .day.hien{transform:none}
 .day .nut{max-width:484px;margin:0 auto}
@@ -109,7 +109,6 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
  <div class="luoi" id="anhs"></div>
  <section class="gy" id="gy" hidden aria-labelledby="gyT"></section>
  <p class="chan" id="han"></p>
- <p class="chan rieng" id="rieng"></p>
 </main>
 </div>
 <div class="day" id="day"><a class="nut vien" id="luuNhieu" href="#"></a></div>
@@ -120,10 +119,10 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
   var ID = (location.hash || '').replace('#', '').trim().toLowerCase();
   var T = {
-    vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; }, rieng: function (n, gy) { return 'Ai có đường link này đều có thể xem được album, vì vậy hãy bảo mật đường link chọn ảnh này nhé. Album ảnh tự xoá hẳn sau ' + n + ' ngày; nếu bạn muốn xoá sớm hơn, hãy nhắn cho Mirafilm qua các trang mạng xã hội nhé.' + (gy ? ' Góp ý của bạn dùng để cải thiện phục vụ của ca làm hôm nay.' : '') + ' <a href="/chinh-sach/#bao-mat">Chính sách bảo mật</a>'; },
+    vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
       het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album – kiểm tra lại mã QR', dangLen: 'Ảnh đang được tải lên, chờ chút nhé…', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', bamLai: 'Ảnh đã sẵn sàng – bấm LƯU lần nữa để lưu vào Ảnh', daLuu: 'Đã lưu', dong: 'Đóng',
       gyT: 'Hôm nay bạn được hỗ trợ thế nào?', gyM: ['Chưa tốt', 'Ổn', 'Rất tốt'], gyLy: 'Chưa tốt ở điểm nào?', gyOn: 'Điều gì sẽ làm lần sau tốt hơn?', gyTot: 'Bạn thích điều gì nhất?', gyOnD: { cho: 'Được đón nhanh hơn', hd: 'Được hướng dẫn kỹ hơn', td: 'Nhân viên niềm nở hơn', may: 'Máy chạy mượt hơn', in: 'Ảnh in đẹp hơn', al: 'Nhận album, video nhanh hơn', khac: 'Điều khác' }, gyTotD: { cho: 'Được đón ngay', hd: 'Hướng dẫn tạo dáng nhiệt tình', td: 'Nhân viên thân thiện, vui vẻ', may: 'Máy chụp dễ dùng', in: 'Ảnh in đẹp, rõ nét', al: 'Nhận album, video nhanh', khac: 'Điều khác' }, gyNhom: { nv: 'Nhân viên', ht: 'Máy chụp và ảnh' }, gyLyD: { cho: 'Chờ lâu, không ai báo', hd: 'Không được hướng dẫn cách chụp', td: 'Thái độ chưa nhiệt tình', may: 'Máy đơ, phải chụp lại', in: 'Ảnh in mờ, lệch màu, lỗi khung', al: 'Album, video thiếu hoặc chậm', khac: 'Lý do khác' }, gyCmt: 'Góp ý thêm (không bắt buộc)', gyGui: 'GỬI', gyCam: 'Cảm ơn bạn đã góp ý!', gyCam2: 'Mirafilm đọc từng ý kiến<br>để phục vụ bạn tốt hơn lần sau.' },
-    en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; }, rieng: function (n, gy) { return 'Anyone with this link can view the album, so please keep it private. Photos are permanently deleted after ' + n + ' days; to delete them sooner, message Mirafilm on social media.' + (gy ? ' Your feedback is used to improve service on today’s shift.' : '') + ' <a href="/chinh-sach/#bao-mat">Privacy Policy</a>'; },
+    en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
       het: function (n) { return 'This album has expired (photos are kept for ' + n + ' days)'; }, khong: 'Album not found – please rescan the QR code', dangLen: 'Your photos are uploading, one moment…', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', bamLai: 'Photos ready – tap SAVE again to save to Photos', daLuu: 'Saved', dong: 'Close',
       gyT: 'How was our team today?', gyM: ['Not good', 'Okay', 'Great'], gyLy: 'What went wrong?', gyOn: 'What would make it better next time?', gyTot: 'What did you like most?', gyOnD: { cho: 'Quicker welcome', hd: 'More help with posing', td: 'Warmer staff', may: 'Smoother machine', in: 'Better prints', al: 'Faster album and video', khac: 'Something else' }, gyTotD: { cho: 'Welcomed right away', hd: 'Great help with posing', td: 'Friendly, cheerful staff', may: 'Easy-to-use machine', in: 'Sharp, beautiful prints', al: 'Album and video came fast', khac: 'Something else' }, gyNhom: { nv: 'Staff', ht: 'Camera and photos' }, gyLyD: { cho: 'Long wait, nobody told us', hd: 'No help on how to shoot', td: 'Staff not attentive', may: 'Machine froze, had to reshoot', in: 'Print blurry, off colour or wrong frame', al: 'Album or video missing or slow', khac: 'Something else' }, gyCmt: 'Anything else? (optional)', gyGui: 'SEND', gyCam: 'Thank you for your feedback!', gyCam2: 'We read every note<br>to make your next visit better.' }
   };
@@ -223,7 +222,6 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
     $('luuXem').innerHTML = iconLuu + T[L].luu; $('photo').alt = T[L].tit; $('dongXem').setAttribute('aria-label', T[L].dong);
     if (A) { $('han').textContent = A.het ? T[L].han(ngay(A.het)) : ''; demTim(); }
     if (typeof veGY === 'function') veGY();
-    if (A) $('rieng').innerHTML = T[L].rieng(NGAY_GIU, !$('gy').hidden);   // 09/12 Luật BVDLCN: báo khách ai xem được, giữ bao lâu, góp ý dùng làm gì
   }
   $('lang').addEventListener('click', function (e) { var l = e.target.getAttribute('data-l'); if (!l) return; L = l; try { localStorage.setItem('mf_lang', l); } catch (x) { } chu(); });
   function ngay(s) { var p = String(s).split('-'); return p.length === 3 ? p[2] + '.' + p[1] : s; }
@@ -378,6 +376,6 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 120px;display:flex;flex-dire
   chu(); tai();
 })();
 </script>
-<script src="/chung/phap-ly.js" defer></script>
+<script src="/chung/phap-ly.js?v=5a5c3d8f" defer></script>
 </body>
 </html>

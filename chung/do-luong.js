@@ -46,7 +46,7 @@
         '.mf-dl p{margin:0;flex:1}.mf-dl a{color:#D4A95E;text-decoration:underline;text-underline-offset:2px}' +
         '.mf-dl div{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}.mf-dl button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(233,230,215,.35);background:none;color:#E9E6D7;font:inherit;cursor:pointer}' +
         '.mf-dl button.ok{background:#D4A95E;border-color:#D4A95E;color:#140202;font-weight:600}.mf-dl button:active{transform:scale(.96)}' +
-        'html.pc .mf-dl{left:auto;right:32px;bottom:32px}@media (prefers-reduced-motion:no-preference){.mf-dl{animation:mfdl .28s ease-out}@keyframes mfdl{from{opacity:0;transform:translateY(12px)}}}';
+        '@media (min-width:768px){.mf-dl{max-width:600px;padding:12px 12px 12px 16px;gap:16px}.mf-dl div{flex-direction:row;gap:8px}}html.pc .mf-dl{left:auto;right:32px;bottom:32px}@media (prefers-reduced-motion:no-preference){.mf-dl{animation:mfdl .28s ease-out}@keyframes mfdl{from{opacity:0;transform:translateY(12px)}}}';
       document.head.appendChild(st);
     }
     bar = document.createElement('div'); bar.className = 'mf-dl'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Cookie');
