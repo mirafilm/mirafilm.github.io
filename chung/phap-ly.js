@@ -6,8 +6,8 @@
   function lang() { try { if (window.MF && MF.L) return MF.L; var v = localStorage.getItem('mf_lang'); if (v === 'vi' || v === 'en') return v; } catch (e) {} return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; }
   function es(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var T = {
-    vi: { mst: 'MST', cap: function (n, o) { return [n ? 'cấp ' + n : '', o ? 'tại ' + o : '']; }, dd: 'Đại diện', ts: 'Trụ sở', mstc: 'MST:', dt: 'Hotline', bm: 'Bảo mật', tt: 'Thanh toán & hoàn tiền', ck: 'Cookie', xn: 'Đã thông báo website TMĐT' },
-    en: { mst: 'Tax ID', cap: function (n, o) { return [n ? 'issued ' + n : '', o ? 'by ' + o : '']; }, dd: 'Representative', ts: 'Head office', mstc: 'Tax ID:', dt: 'Hotline', bm: 'Privacy', tt: 'Payment & refunds', ck: 'Cookies', xn: 'Registered e-commerce site' }
+    vi: { mst: 'MST', cap: function (n, o) { return [n ? 'cấp ' + n : '', o ? 'tại ' + o : '']; }, dd: 'Đại diện', ts: 'Trụ sở', mstc: 'MST:', dt: 'Hotline', bm: 'Chính sách bảo mật', tt: 'Thanh toán & hoàn tiền', ck: 'Cookie', xn: 'Đã thông báo website TMĐT' },
+    en: { mst: 'Tax ID', cap: function (n, o) { return [n ? 'issued ' + n : '', o ? 'by ' + o : '']; }, dd: 'Representative', ts: 'Head office', mstc: 'Tax ID:', dt: 'Hotline', bm: 'Privacy policy', tt: 'Payment & refunds', ck: 'Cookies', xn: 'Registered e-commerce site' }
   };
   var C = null, el = null;
   function ve() {
@@ -18,14 +18,14 @@
     if (d.dia_chi) phu.push(t.ts + ': ' + String(d.dia_chi).split(/,\s*/).map(function (x, i, a) { return k(es(x) + (i < a.length - 1 ? ',' : '')); }).join(' '));
     if (d.dai_dien) phu.push(t.dd + ': ' + es(d.dai_dien));
     if (d.dien_thoai) phu.push(t.dt + ' <a class="tel" href="tel:' + es(String(d.dien_thoai).replace(/[^\d+]/g, '')) + '">' + es(d.dien_thoai) + '</a>');
-    var mail = d.email_du_lieu || th.email || 'contact@mirafilm.vn', lh = ['<a href="mailto:' + es(mail) + '">' + es(mail) + '</a>'];
+    var mail = d.email_du_lieu || th.email || 'contact@mirafilm.vn', lh = [];
     if (mxh.instagram) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.instagram) + '">Instagram</a>');
     if (mxh.tiktok) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.tiktok) + '">TikTok</a>');
     var cs = ['<a href="/chinh-sach/#bao-mat">' + t.bm + '</a>', '<a href="/chinh-sach/#thanh-toan">' + t.tt + '</a>'];
     if (document.querySelector('script[src*="do-luong"]')) cs.push('<button type="button" data-mfck>' + t.ck + '</button>');
     var logo = window.MF && MF.LOGO ? MF.LOGO.replace('class="mf"', 'class="mf" aria-hidden="true"') : '<img class="mf" src="/chung/logo-mf.svg" alt="" aria-hidden="true">';   // /a/ không nạp mf.js
     el.innerHTML = '<div class="dau">' + logo + '<div><p class="ten"><b>' + es(d.ten || th.ten || 'Mirafilm Photobooth') + '</b>' + (d.ma_so_thue ? '<i>|</i>' + k(t.mstc + ' ' + es(d.ma_so_thue)) : '') + '</p>' + (phu.length ? '<p>' + phu.join('<br>') + '</p>' : '') + '</div></div>' +
-      '<div class="lk"><p class="hang">' + lh.join('<i>|</i>') + '</p><p class="hang cs">' + cs.join('<i>|</i>') + '</p>' +
+      '<div class="lk"><div class="lh"><a href="mailto:' + es(mail) + '">' + es(mail) + '</a>' + (lh.length ? '<p class="hang">' + lh.join('<i>|</i>') + '</p>' : '') + '</div><div class="cs">' + cs.join('') + '</div>' +
       (/^https:\/\//.test(d.xac_nhan_tmdt || '') ? '<a class="xn" target="_blank" rel="noopener" href="' + es(d.xac_nhan_tmdt) + '">' + t.xn + '</a>' : '') + '</div>';
   }
   function gan() {
@@ -34,7 +34,8 @@
     st.textContent = '.mfpl{padding:20px 16px calc(12px + env(safe-area-inset-bottom));background:#0A0101;border-top:1px solid rgba(233,230,215,.1);color:rgba(233,230,215,.55);font:12px/20px "Mono VI",ui-monospace,Menlo,Consolas,monospace;text-align:left}' +
       '.mfpl .dau{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}' +
       '.mfpl .dau .mf{height:30px;margin-top:2px;width:auto;flex:0 0 auto;color:#E9E6D7}.mfpl .dau b{color:rgba(233,230,215,.85);font-weight:600}.mfpl .dau p{margin:0}.mfpl .dau>div{font-size:min(12px,calc((100vw - 76px) / 28))}.mfpl .dau .ten{display:flex;flex-wrap:wrap;align-items:center}.mfpl .dau i{font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}.mfpl .dau .k{display:inline-block}.mfpl .dau a.tel{display:inline;min-height:0}' +
-      '.mfpl .hang{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0}.mfpl .hang i{display:none;font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}' +
+      '.mfpl .hang{display:flex;align-items:center;margin:0}.mfpl .hang i,.mfpl .dau i{font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}' +
+      '.mfpl .lk{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.mfpl .lh,.mfpl .cs{display:flex;flex-direction:column}.mfpl .lh{align-items:flex-start}.mfpl .cs{align-items:flex-end;text-align:right}' +
       '.mfpl a,.mfpl button{display:inline-flex;align-items:center;min-height:28px;color:rgba(233,230,215,.75);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;transition:color .15s}' +
       '.mfpl a:hover,.mfpl button:hover{color:#E9E6D7}.mfpl .cs a,.mfpl .cs button{color:#D4A95E}.mfpl .cs a:hover,.mfpl .cs button:hover{color:#E8C98A}' +
       '.mfpl a:focus-visible,.mfpl button:focus-visible{outline:1px solid #D4A95E;outline-offset:2px;border-radius:4px}' +
@@ -42,12 +43,11 @@
       // máy tính: chân trang thẳng mép với nội dung phía trên (cột 480px kiểu điện thoại, cột 600px trang đặt lịch, lưới rộng trang chủ/phòng)
       '@media (min-width:520px){html:not(.pc) .mfpl{padding-left:max(16px,calc(50% - 224px));padding-right:max(16px,calc(50% - 224px))}}' +
       '@media (min-width:1024px){html.pc .mfpl{padding-left:max(16px,calc(50% - 284px));padding-right:max(16px,calc(50% - 284px))}' +
-      'html.pc body.trang-chu .mfpl,html.pc body.trang-phong .mfpl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:center;padding-top:24px;padding-bottom:24px}html.pc body.trang-chu .mfpl .hang,html.pc body.trang-phong .mfpl .hang{justify-content:flex-end}html.pc body.trang-chu .mfpl .hang i,html.pc body.trang-phong .mfpl .hang i{display:inline}' +
+      'html.pc body.trang-chu .mfpl,html.pc body.trang-phong .mfpl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:64px;align-items:center;padding-top:24px;padding-bottom:24px}' +
       'html.pc body.trang-chu .mfpl{padding-left:max(40px,calc(50% - 620px));padding-right:max(40px,calc(50% - 620px))}' +
       'html.pc body.trang-phong .mfpl{padding-left:max(40px,calc(50% - 600px));padding-right:max(40px,calc(50% - 600px))}' +
       'html.pc body.trang-chu .mfpl .dau,html.pc body.trang-phong .mfpl .dau{border:0;margin:0;padding:0}' +
-      'html.pc body.trang-chu .mfpl .dau .k,html.pc body.trang-phong .mfpl .dau .k{display:inline}' +
-      'html.pc body.trang-chu .mfpl .lk,html.pc body.trang-phong .mfpl .lk{display:flex;flex-direction:column;align-items:flex-end}}';
+      'html.pc body.trang-chu .mfpl .dau .k,html.pc body.trang-phong .mfpl .dau .k{display:inline}}';
     document.head.appendChild(st);
     el = document.createElement('footer'); el.className = 'mfpl';
     document.body.appendChild(el);
