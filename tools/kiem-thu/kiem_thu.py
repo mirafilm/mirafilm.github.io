@@ -252,11 +252,11 @@ def gia_lap(fn, a):
                            {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
         if lenh == 'phien':
             import datetime as _d
-            nay = _d.datetime.now(); hq = nay - _d.timedelta(days=1); f = lambda t, h: t.replace(hour=h, minute=5).strftime('%Y-%m-%d %H:%M:%S')
+            nay = _d.datetime.now(); hk = nay - _d.timedelta(days=2); f = lambda t, h: t.replace(hour=h, minute=5).strftime('%Y-%m-%d %H:%M:%S')
             moi = [{'luc': f(nay, 11), 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'nho', 'sl': 2, 'to': 1, 'khung': '2x6', 'kieu': 'Canon R100', 'tam': 80000, 'giam': 0, 'ma': '', 'tm': 80000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'A|1', 'al': 'zzzzzzzzzzz1', 'af': ['nho.jpg'], 'mo': 0},
                    {'luc': f(nay, 11), 'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': '4x6', 'kieu': 'Canon R100', 'tam': 130000, 'giam': 20000, 'ma': '1', 'tm': 0, 'ck': 110000, 'tt': 'CK', 'ghi': '', 'id': 'B|1', 'al': 'zzzzzzzzzzz2', 'af': ['nho.jpg'], 'mo': 0},
                    {'luc': f(nay, 11), 'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'kho': 'lon', 'sl': 1, 'to': 1, 'khung': '', 'kieu': '', 'tam': 40000, 'giam': 0, 'ma': '', 'tm': 40000, 'ck': 0, 'tt': 'In thêm · TM tại quầy', 'ghi': '', 'id': 'B|1-them', 'al': '', 'af': [], 'mo': 0},
-                   {'luc': f(hq, 8), 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'nho', 'sl': 2, 'to': 1, 'khung': '2x6', 'kieu': 'Canon R100', 'tam': 80000, 'giam': 0, 'ma': '', 'tm': 80000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'A|0', 'al': '', 'af': [], 'mo': 0}]
+                   {'luc': f(hk, 8), 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'nho', 'sl': 2, 'to': 1, 'khung': '2x6', 'kieu': 'Canon R100', 'tam': 80000, 'giam': 0, 'ma': '', 'tm': 80000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'A|0', 'al': '', 'af': [], 'mo': 0}]
             return moi + [{'luc': '2026-12-02 14:01:00', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': 'Basic 4', 'kieu': 'Canon R100',
                      'tam': 120000, 'giam': 50000, 'ma': '482913', 'tm': 70000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'DESKTOP-2DMKH39|20261202-140100', 'al': 'abcdefgh2345', 'af': ['anh1.jpg', 'ghep.jpg', 'hau-truong.mp4', 'nho.jpg'], 'mo': 2},
                     {'luc': '2026-12-02 15:30:00', 'may': 'DESKTOP-OOIA55O', 'phong': 'The Marquee', 'cn': 'CN3', 'kho': 'nho', 'sl': 4, 'to': 2, 'khung': '2x6 Bedazzled', 'kieu': 'Fujifilm',
@@ -653,7 +653,7 @@ async def main():
         kt(await pg.locator('#ph .kpi').count() == 0 and 'phiên' in await pg.inner_text('#ph .phTom'), 'Phiên chụp: bỏ thẻ doanh thu, còn dòng số phiên')
         await chup(pg, 'booth-ph-pc')
         await pg.wait_for_timeout(500); t = await pg.inner_text('#tq')
-        kt('Máy MRF' in t and '80.000' in t and '190.000' not in t and 'CN1, CN2 chưa go live' in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay chỉ CN đã go live (bỏ In thêm, CN1 thử), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
+        kt('Máy MRF' in t and '190.000' in t and '230.000' not in t and 'CN2 chưa go live' in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay chỉ CN đã go live (CN1 từ 09/12, bỏ In thêm), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
         await chup(pg, 'booth-tq-pc')
         await pg.click('#nav >> text=Tổng quan'); await pg.wait_for_timeout(400)
         await pg.select_option('#tq .locTq select >> nth=0', 'qua'); await pg.wait_for_timeout(300)
