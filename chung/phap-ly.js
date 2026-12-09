@@ -26,8 +26,8 @@
     if (document.querySelector('script[src*="do-luong"]')) cs.push('<button type="button" data-mfck>' + t.ck + '</button>');
     var logo = window.MF && MF.LOGO ? MF.LOGO.replace('class="mf"', 'class="mf" aria-hidden="true"') : '';
     el.innerHTML = '<div class="dau">' + logo + '<div><b>' + es(d.ten || th.ten || 'Mirafilm Photobooth') + '</b>' + (phu.length ? '<p>' + phu.join('<br>') + '</p>' : '') + '</div></div>' +
-      '<p class="hang">' + lh.join('<i>|</i>') + '</p><p class="hang cs">' + cs.join('<i>|</i>') + '</p>' +
-      (/^https:\/\//.test(d.xac_nhan_tmdt || '') ? '<a class="xn" target="_blank" rel="noopener" href="' + es(d.xac_nhan_tmdt) + '">' + t.xn + '</a>' : '');
+      '<div class="lk"><p class="hang">' + lh.join('<i>|</i>') + '</p><p class="hang cs">' + cs.join('<i>|</i>') + '</p>' +
+      (/^https:\/\//.test(d.xac_nhan_tmdt || '') ? '<a class="xn" target="_blank" rel="noopener" href="' + es(d.xac_nhan_tmdt) + '">' + t.xn + '</a>' : '') + '</div>';
   }
   function gan() {
     if (el) return;
@@ -40,7 +40,15 @@
       '.mfpl a:hover,.mfpl button:hover{color:#E9E6D7}.mfpl .cs a,.mfpl .cs button{color:#D4A95E}.mfpl .cs a:hover,.mfpl .cs button:hover{color:#E8C98A}' +
       '.mfpl a:focus-visible,.mfpl button:focus-visible{outline:1px solid #D4A95E;outline-offset:2px;border-radius:4px}' +
       '.mfpl .xn{margin-top:12px;padding:0 12px;border:1px solid rgba(212,169,94,.45);border-radius:8px}' +
-      'html.pc .mfpl{padding-left:max(40px,calc(50vw - 620px));padding-right:max(40px,calc(50vw - 620px))}';
+      // máy tính: chân trang thẳng mép với nội dung phía trên (cột 480px kiểu điện thoại, cột 600px trang đặt lịch, lưới rộng trang chủ/phòng)
+      '@media (min-width:520px){html:not(.pc) .mfpl{padding-left:max(16px,calc(50% - 224px));padding-right:max(16px,calc(50% - 224px))}}' +
+      '@media (min-width:1024px){html.pc .mfpl{padding-left:max(16px,calc(50% - 284px));padding-right:max(16px,calc(50% - 284px))}' +
+      'html.pc body.trang-chu .mfpl,html.pc body.trang-phong .mfpl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:end;padding-top:40px;padding-bottom:40px}' +
+      'html.pc body.trang-chu .mfpl{padding-left:max(40px,calc(50% - 620px));padding-right:max(40px,calc(50% - 620px))}' +
+      'html.pc body.trang-phong .mfpl{padding-left:max(40px,calc(50% - 600px));padding-right:max(40px,calc(50% - 600px))}' +
+      'html.pc body.trang-chu .mfpl .dau,html.pc body.trang-phong .mfpl .dau{border:0;margin:0;padding:0}' +
+      'html.pc body.trang-chu .mfpl .dau .k,html.pc body.trang-phong .mfpl .dau .k{display:inline}' +
+      'html.pc body.trang-chu .mfpl .lk,html.pc body.trang-phong .mfpl .lk{display:flex;flex-direction:column;align-items:flex-end}}';
     document.head.appendChild(st);
     el = document.createElement('footer'); el.className = 'mfpl';
     document.body.appendChild(el);
