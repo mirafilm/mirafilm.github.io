@@ -23,7 +23,8 @@
     if (mxh.tiktok) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.tiktok) + '">TikTok</a>');
     // có nút Cookie: điện thoại ghi gọn "Bảo mật | Cookie" trên 1 dòng (Hào 09/12), màn rộng ghi đủ "Chính sách bảo mật | Cookie"
     var coCk = !!document.querySelector('script[src*="do-luong"]');
-    var bm = coCk ? '<p class="hang"><a href="/chinh-sach/#bao-mat"><span class="gon">' + t.bmg + '</span><span class="du">' + t.bm + '</span></a><i>|</i><button type="button" data-mfck>' + t.ck + '</button></p>' : '<a href="/chinh-sach/#bao-mat">' + t.bm + '</a>';
+    // trang không có thanh cookie (album): "Cookie" mở mục Cookie trong trang chính sách – mọi trang cùng 1 kiểu "Bảo mật | Cookie"
+    var bm = '<p class="hang"><a href="/chinh-sach/#bao-mat"><span class="gon">' + t.bmg + '</span><span class="du">' + t.bm + '</span></a><i>|</i>' + (coCk ? '<button type="button" data-mfck>' + t.ck + '</button>' : '<a href="/chinh-sach/#cookie">' + t.ck + '</a>') + '</p>';
     var cs = [bm, '<a href="/chinh-sach/#thanh-toan">' + t.tt + '</a>'];
     var logo = window.MF && MF.LOGO ? MF.LOGO.replace('class="mf"', 'class="mf" aria-hidden="true"') : '<img class="mf" src="/chung/logo-mf.svg" alt="" aria-hidden="true">';   // /a/ không nạp mf.js
     el.innerHTML = '<div class="dau">' + logo + '<div><p class="ten"><b>' + es(d.ten || th.ten || 'Mirafilm Photobooth') + '</b>' + (d.ma_so_thue ? '<i>|</i>' + k(t.mstc + ' ' + es(d.ma_so_thue)) : '') + '</p>' + (phu.length ? '<p>' + phu.join('<br>') + '</p>' : '') + '</div></div>' +
@@ -35,7 +36,7 @@
     var st = document.createElement('style');
     st.textContent = '.mfpl{padding:20px 16px calc(12px + env(safe-area-inset-bottom));background:#0A0101;border-top:1px solid rgba(233,230,215,.1);color:rgba(233,230,215,.55);font:12px/20px "Mono VI",ui-monospace,Menlo,Consolas,monospace;text-align:left}' +
       '.mfpl .dau{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}' +
-      '.mfpl .dau .mf{height:30px;margin-top:2px;width:auto;flex:0 0 auto;color:#E9E6D7}.mfpl .dau b{color:rgba(233,230,215,.85);font-weight:600}.mfpl .dau p{margin:0}.mfpl .dau>div{font-size:min(12px,calc((100vw - 76px) / 28))}.mfpl .dau .ten{display:flex;flex-wrap:wrap;align-items:center}.mfpl .dau i{font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}.mfpl .dau .k{display:inline-block}.mfpl .dau a.tel{display:inline;min-height:0}' +
+      '.mfpl .dau .mf{height:30px;margin-top:2px;width:auto;flex:0 0 auto;color:#E9E6D7}.mfpl .dau b{color:rgba(233,230,215,.85);font-weight:600}.mfpl .dau p{margin:0}.mfpl .dau>div{font-size:min(12px,calc((100vw - 76px) / 30))}.mfpl .dau>div>p{white-space:nowrap}.mfpl .dau .ten{display:flex;flex-wrap:wrap;align-items:center}.mfpl .dau i{font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}.mfpl .dau .k{display:inline-block}.mfpl .dau a.tel{display:inline;min-height:0}' +
       '.mfpl .hang{display:flex;align-items:center;margin:0}.mfpl .hang i,.mfpl .dau i{font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}' +
       '.mfpl .du{display:none}@media (min-width:768px){.mfpl .gon{display:none}.mfpl .du{display:inline}.mfpl .lk{gap:48px}}' +
       '.mfpl .lk{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.mfpl .lh,.mfpl .cs{display:flex;flex-direction:column}.mfpl .lh{align-items:flex-start}.mfpl .cs{align-items:flex-end;text-align:right}' +
