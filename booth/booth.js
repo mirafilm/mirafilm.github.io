@@ -553,6 +553,7 @@ function veTk() {
         '<td style="white-space:normal">' + (t.vai !== 'admin' || la ? '<input type="password" id="tkMk' + i + '" placeholder="Mật khẩu mới" autocomplete="new-password" style="width:170px"> <button class="n chinh" onclick="tkDatMK(\'' + esc(t.email) + '\',' + i + ')">Đặt</button> ' : '') +
         (t.vai !== 'admin' ? '<button class="n' + (t.khoa ? '' : ' do') + '" onclick="tkKhoa(\'' + esc(t.email) + '\',' + (t.khoa ? 0 : 1) + ')">' + (t.khoa ? 'Mở khoá' : 'Khoá') + '</button>' : '') + '</td></tr>';
     }).join('') + '</table></div>';
+    h += '<div class="the"><h3>PIN in thử của tôi</h3><p class="nho">Để anh in thử / in lại miễn phí ở máy booth như nhân viên: màn Nội bộ › Chụp test › In › chọn tên <b>' + esc((TOI && TOI.ten) || 'Admin') + ' (admin)</b> (cuối danh sách) › nhập PIN. PIN lưu dạng băm – không ai xem lại được; quên thì đặt PIN mới.</p><div class="hang" style="align-items:center"><span class="nhan ' + (d.pinTest ? 'la' : 'do') + '">' + (d.pinTest ? 'Đã đặt' : 'Chưa đặt') + '</span><input type="password" id="tkPinTest" inputmode="numeric" maxlength="4" placeholder="4 số" autocomplete="off" style="width:90px"> <button class="n chinh" onclick="tkPinTest(0)">' + (d.pinTest ? 'Đổi PIN' : 'Đặt PIN') + '</button>' + (d.pinTest ? ' <button class="n" onclick="tkPinTest(1)">Xoá PIN</button>' : '') + '</div></div>';
     h += '<div class="the"><h3>Thêm tài khoản quản lý</h3><div class="hang"><label>Email<input id="tkEmail" placeholder="ten@mirafilm.vn" style="width:230px"></label><label>Tên<input id="tkTen" style="width:160px"></label><button class="n" onclick="tkThem()">Thêm</button></div><p class="nho">Thêm xong thì đặt mật khẩu ở bảng trên rồi gửi riêng cho người đó.</p></div>';
     h += '<div class="the"><h3>Thêm / sửa tài khoản nhân viên</h3><div class="hang"><label>Email<input id="nvEmail" placeholder="ten@gmail.com" style="width:230px"></label><label>Tên (đúng như DS nhân viên)<input id="nvTen" style="width:160px"></label>' +
       ['CN1', 'CN2', 'CN3'].map(function (c) { return '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" class="nvCn" value="' + c + '">' + c + '</label>'; }).join('') +
@@ -564,6 +565,12 @@ function veTk() {
 function tkDatMK(email, i) {
   var mk = $('tkMk' + i).value; if (!mk) { bao('Nhập mật khẩu mới'); return; }
   goi('datMK', { email: email, mk: mk }).then(function (d) { if (d && d.vai) luuTok(d); bao(''); alert('Đã đặt mật khẩu cho ' + email + (d && d.vai ? '' : '. Gửi riêng mật khẩu cho người dùng (không gửi qua nhóm chung).')); veTk(); }, function (e) { bao(e.message) });
+}
+function tkPinTest(xoa) {
+  var pin = xoa ? '' : $('tkPinTest').value.trim();
+  if (!xoa && !/^\d{4}$/.test(pin)) { bao('PIN in thử là 4 chữ số'); return; }
+  if (xoa && !confirm('Xoá PIN in thử? Tên admin sẽ biến khỏi danh sách in thử ở máy booth.')) return;
+  goi('pinTest', { pin: pin }).then(function () { bao(''); alert(xoa ? 'Đã xoá PIN in thử.' : 'Đã lưu PIN in thử. Ở máy booth chọn tên có chữ (admin) rồi nhập PIN này.'); veTk(); }, function (e) { bao(e.message) });
 }
 function tkKhoa(email, k) { if (k && !confirm('Khoá ' + email + '? Người này bị đăng xuất ngay.')) return; goi('khoaTK', { email: email, khoa: k }).then(veTk, function (e) { bao(e.message) }); }
 function nvThem() {
