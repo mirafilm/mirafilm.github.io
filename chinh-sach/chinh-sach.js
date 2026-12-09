@@ -12,7 +12,7 @@
     var dn = [ten];
     if (d.ma_so_thue) dn.push((L === 'vi' ? 'MST/ĐKDN ' : 'Tax/Business ID ') + E(d.ma_so_thue));
     if (d.dia_chi) dn.push(E(d.dia_chi));
-    dn = dn.join(' · ');
+    dn = dn.join(' | ');
     if (L === 'en') return '' +
       '<nav class="muc"><a href="#bao-mat">Privacy</a><a href="#cookie">Cookies</a><a href="#thanh-toan">Payment &amp; refunds</a></nav>' +
       '<h2 id="bao-mat">Privacy Policy</h2><p class="cn">' + (ng ? 'Updated ' + ng + '. ' : '') + 'Under Vietnam’s Personal Data Protection Law 2025.</p>' +
