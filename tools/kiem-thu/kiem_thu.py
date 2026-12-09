@@ -754,7 +754,7 @@ async def main():
         await pg.click('.anh[data-f="anh1.jpg"] img')
         async with pg.expect_download() as tai: await pg.click('#luuXem')
         kt('anh1.jpg' in (await tai.value).suggested_filename, 'tải ảnh: máy tính bấm LƯU → tải thẳng file, không mở bảng chia sẻ')
-        kt('7 ngày' in await pg.inner_text('#rieng') and 'Chính sách bảo mật' in await pg.inner_text('#rieng'), 'tải ảnh: báo ai xem được, giữ bao lâu, link chính sách')
+        kt('7 ngày' in await pg.inner_text('#rieng') and 'Chính sách' not in await pg.inner_text('#rieng'), 'tải ảnh: báo ai xem được, giữ bao lâu (gọn, không link chính sách)')
         kt(not pg._loi, 'tải ảnh không lỗi JS %s' % pg._loi); await chup(pg, 'anh'); await pg.close()
 
         print('Trang tải ảnh – iPhone (bảng Lưu ảnh)')
