@@ -24,7 +24,7 @@
     if (document.querySelector('script[src*="do-luong"]')) cs.push('<button type="button" data-mfck>' + t.ck + '</button>');
     var logo = window.MF && MF.LOGO ? MF.LOGO.replace('class="mf"', 'class="mf" aria-hidden="true"') : '';
     el.innerHTML = '<div class="dau">' + logo + '<div><b>' + es(d.ten || th.ten || 'Mirafilm Photobooth') + '</b>' + (phu.length ? '<p>' + phu.join('<br>') + '</p>' : '') + '</div></div>' +
-      '<p class="hang">' + lh.join('<i>·</i>') + '</p><p class="hang cs">' + cs.join('<i>·</i>') + '</p>' +
+      '<p class="hang">' + lh.join('<i>|</i>') + '</p><p class="hang cs">' + cs.join('<i>|</i>') + '</p>' +
       (/^https:\/\//.test(d.xac_nhan_tmdt || '') ? '<a class="xn" target="_blank" rel="noopener" href="' + es(d.xac_nhan_tmdt) + '">' + t.xn + '</a>' : '');
   }
   function gan() {
