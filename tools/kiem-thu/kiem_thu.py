@@ -653,7 +653,7 @@ async def main():
         kt(await pg.locator('#ph .kpi').count() == 0 and 'phiên' in await pg.inner_text('#ph .phTom'), 'Phiên chụp: bỏ thẻ doanh thu, còn dòng số phiên')
         await chup(pg, 'booth-ph-pc')
         await pg.wait_for_timeout(500); t = await pg.inner_text('#tq')
-        kt('Máy MRF' in t and '80.000' in t and '190.000' not in t and 'CN1, CN2 chưa go live' in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay chỉ CN đã go live (bỏ In thêm, CN1 thử), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
+        kt('Máy MRF' in t and '190.000' in t and '230.000' not in t and 'CN2 chưa go live' in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay chỉ CN đã go live (CN1 từ 09/12, bỏ In thêm), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
         await chup(pg, 'booth-tq-pc')
         await pg.click('#nav >> text=Tổng quan'); await pg.wait_for_timeout(400)
         await pg.select_option('#tq .locTq select >> nth=0', 'qua'); await pg.wait_for_timeout(300)
