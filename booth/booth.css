@@ -247,3 +247,44 @@ tr.nhomCn td{white-space:normal}
 }
 /* 09/12 màu filter xmp */
 .bangFilter td.fx{min-width:140px;vertical-align:top}.bangFilter td.cPh{max-width:200px;white-space:normal;vertical-align:top}.bangFilter td.fx b{display:block;font-weight:600}.bangFilter td small,.bangFilter td.cPh small{display:block;color:var(--phu);font-size:12px;margin-top:2px}.bangFilter td.fx>div{margin-top:6px}.bangFilter .fxNut{display:flex;flex-wrap:wrap;gap:6px}.bangFilter button.nho2{padding:4px 9px;font-size:12px}.bangFilter td.trong{color:var(--phu);font-style:italic}
+/* 10/12 (Hào): điện thoại – không vuốt ngang ở mọi tab, bỏ đầu trang (logo mf + Đăng xuất → trong Thêm), thanh nút đáy sát cạnh dưới, vuốt phải đóng chi tiết phiên */
+.chipSel,.toiThem{display:none}
+@media (max-width:820px){
+  header{display:none}
+  main{padding-top:calc(16px + env(safe-area-inset-top))}
+  #navDuoi{padding:5px 6px max(2px,calc(env(safe-area-inset-bottom) - 16px))}
+  #navDuoi button{gap:1px;padding:1px 0}#navDuoi button .ic{height:28px}
+  main{padding-bottom:calc(76px + max(2px,calc(env(safe-area-inset-bottom) - 16px)))}
+  #themDs .toiThem{display:block;grid-column:1/-1;margin:6px 4px 0;text-align:center}
+  /* bảng → thẻ */
+  .cuon{overflow:visible}
+  table.tdt,table.tdt tbody,table.tdt thead{display:block;width:100%}
+  table.tdt tr.dtDau{display:none}
+  table.tdt tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px 12px;padding:10px 2px;border-bottom:1px solid var(--vien);position:relative}
+  table.tdt tr:last-child{border-bottom:0}
+  table.tdt td{display:block;border:0;padding:0;white-space:normal;text-align:left;min-width:0;overflow-wrap:anywhere;font-size:14px}
+  table.tdt td.dt0,table.tdt td.dtCa{grid-column:1/-1;font-weight:500}
+  table.tdt td.dtCa{font-weight:400}
+  table.tdt td[data-l]:before{content:attr(data-l);display:block;font-size:11px;color:var(--phu);margin-bottom:1px}
+  table.tdt td.dtRong{display:none}
+  table.tdt tr.coChon{padding-left:30px}table.tdt td.dtChon{position:absolute;left:2px;top:10px}
+  table.tdt td.thu{font-family:inherit}
+  table.tdt td button,table.tdt td input,table.tdt td select{max-width:100%}
+  .bangFilter table.tdt tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bangFilter td.fx,.bangFilter td.cPh{min-width:0;max-width:none}
+  /* hàng nút lọc → ô thả xuống */
+  .chip.coSel{display:flex;flex-wrap:nowrap;gap:8px}.chip.coSel>button{display:none}.chip.coSel>select{display:block;flex:1;min-width:0;height:38px;border-radius:999px;padding:0 12px}
+  .chip.dtAn{display:none}
+  /* giờ cao điểm vừa màn hình */
+  .nhietBoc{overflow:hidden}.nhiet{min-width:0;font-size:9px;gap:2px;grid-template-columns:24px repeat(var(--cot,15),minmax(0,1fr)) !important}.nhiet span{height:18px;overflow:hidden}
+  .phCt{touch-action:pan-y;will-change:transform}
+}
+@media (max-width:820px) and (display-mode:standalone){main{padding-top:calc(30px + env(safe-area-inset-top))}}
+.cum{white-space:nowrap}
+@media (max-width:820px){
+  table.tdt tr{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:3px 8px}
+  table.tdt td{font-size:13px;font-variant-numeric:tabular-nums}table.tdt td.dt0{font-size:14px}
+  table.tdt tr.cuoiTuan{background:rgba(212,169,94,.05)}table.tdt tr.cuoiTuan td{background:none}
+}
+@media (max-width:820px){table.tdt td.r{white-space:nowrap;overflow-wrap:normal}}
+@media (max-width:820px){table.tdt td.dtNut{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}table.tdt td.dtNut input{flex:1;min-width:0}table.tdt td.dtNut br{display:none}}
