@@ -17,7 +17,7 @@
   var T = {
     vi: { title: 'Đặt lịch', mine: 'Lịch đặt của bạn', s1: '1. Chi nhánh', s2: '2. Phòng', pkg: 'Gói self-booth', s3: '3. Giờ chụp', s4: '4. Thông tin của bạn', samples: function (r) { return 'Ảnh mẫu ' + r; }, soon: 'Sắp mở', from: 'từ ',
       note3: function (h) { return 'Nhận đặt trong tuần này, trước giờ chụp ít nhất ' + h + ' tiếng.'; }, loadT: 'Đang tải giờ trống…', none: 'Ngày này đã kín lịch đặt trước. Bạn vẫn có thể đến tiệm và lấy số chờ.', name: 'Họ và tên', phone: 'Số điện thoại',
-      nonref: 'Tiền cọc không được hoàn lại', nonrefP: function (n) { return 'Bạn được dời lịch tối đa ' + n + ' lần (trước giờ chụp ít nhất 2 tiếng). Phần còn lại và phụ thu (nếu có) trả tại quầy.'; }, agree: 'Tôi đã hiểu và đồng ý',
+      nonref: 'Tiền cọc không được hoàn lại', nonrefP: function (n) { return 'Bạn được dời lịch tối đa ' + n + ' lần (trước giờ chụp ít nhất 2 tiếng). Phần còn lại và phụ thu (nếu có) trả tại quầy.'; }, agree: 'Tôi đã hiểu và đồng ý', dlok: 'Tôi đồng ý để Mirafilm dùng tên, số điện thoại của tôi để giữ chỗ, xác nhận cọc và liên hệ về lịch chụp, theo <a href="/chinh-sach/#bao-mat" target="_blank">Chính sách bảo mật</a>.', eDl: 'Vui lòng đồng ý Chính sách bảo mật để giữ chỗ', 
       hold: function (g) { return 'Chỗ được giữ ' + g + ' phút để bạn chuyển khoản; đặt ngoài giờ làm việc thì tiệm xác nhận sau khi mở cửa.'; }, pay: function (m) { return 'Giữ chỗ | cọc ' + m; }, holding: 'Đang giữ chỗ…', pickT: 'Chọn giờ chụp',
       booked: 'Đã đặt lịch?', lookP: 'Nhập SĐT đã đặt để xem lịch sắp tới', look: 'Tìm kiếm', notFound: 'Không thấy lịch sắp tới với SĐT này', lookHelp: 'Muốn dời hoặc huỷ lịch: mở lại trang này trên điện thoại đã dùng để đặt (trang tự lưu lịch của bạn), hoặc nhắn fanpage Mirafilm.',
       load: 'Đang tải…', lost: 'Mất kết nối', retry: 'Thử lại', payT: function (m) { return 'Chuyển khoản cọc ' + m; }, heldTo: function (h) { return 'Giữ chỗ đến <b>' + h + '</b>. Chuyển khoản xong, lịch <b>tự xác nhận sau 1–2 phút</b>, trang tự cập nhật.'; },
@@ -27,7 +27,7 @@
       move: function (n) { return 'Dời lịch (còn ' + n + ' lần)'; }, cancel: 'Huỷ giữ chỗ', again: 'Bấm lần nữa để huỷ', dir: 'Chỉ đường', newB: 'Đặt lịch mới', notMine: 'Không phải lịch của bạn? Về trang đặt lịch', newDay: 'Chọn ngày mới (tới 7 ngày sau ngày đã đặt)', newTime: 'Chọn giờ mới', moveTo: function (g) { return 'Xác nhận dời sang ' + g; }, close: 'Đóng' },
     en: { title: 'Book a session', mine: 'Your booking', s1: '1. Branch', s2: '2. Room', pkg: 'Self-booth package', s3: '3. Time', s4: '4. Your details', samples: function (r) { return r + ' samples'; }, soon: 'Coming soon', from: 'from ',
       note3: function (h) { return 'Bookings are open for this week, at least ' + h + ' hours before the session.'; }, loadT: 'Loading available times…', none: 'This day is fully booked online. You can still walk in and get a queue number.', name: 'Full name', phone: 'Phone number',
-      nonref: 'The deposit is non-refundable', nonrefP: function (n) { return 'You can reschedule up to ' + n + ' times (at least 2 hours before your session). The rest and any extras are paid at the counter.'; }, agree: 'I understand and agree',
+      nonref: 'The deposit is non-refundable', nonrefP: function (n) { return 'You can reschedule up to ' + n + ' times (at least 2 hours before your session). The rest and any extras are paid at the counter.'; }, agree: 'I understand and agree', dlok: 'I agree that Mirafilm may use my name and phone number to hold my slot, confirm the deposit and contact me about the booking, as described in the <a href="/chinh-sach/#bao-mat" target="_blank">Privacy Policy</a>.', eDl: 'Please accept the Privacy Policy to hold your slot', 
       hold: function (g) { return 'Your slot is held for ' + g + ' minutes while you transfer; bookings made outside opening hours are confirmed after we open.'; }, pay: function (m) { return 'Hold my slot | deposit ' + m; }, holding: 'Holding your slot…', pickT: 'Choose a time',
       booked: 'Already booked?', lookP: 'Enter your phone number to see upcoming bookings', look: 'Look up', notFound: 'No upcoming booking found for this phone number', lookHelp: 'To reschedule or cancel: reopen this page on the phone you booked with (it remembers your booking), or message the Mirafilm fanpage.',
       load: 'Loading…', lost: 'Connection lost', retry: 'Try again', payT: function (m) { return 'Transfer the deposit of ' + m; }, heldTo: function (h) { return 'Slot held until <b>' + h + '</b>. After you transfer, the booking <b>confirms within 1–2 minutes</b> and this page updates itself.'; },
@@ -90,6 +90,7 @@
   function dat() {
     grab(); var P = room(); S.err = '';
     if (!S.gio) { S.err = T[MF.L].pickT; render(); return; }
+    if (!S.dl) { S.err = T[MF.L].eDl; render(); var c = document.getElementById('okdl'); if (c) c.closest('label').scrollIntoView({ block: 'center' }); return; }   // 09/12 Luật BVDLCN: đồng ý xử lý dữ liệu (ô không tích sẵn)
     S.busy = true; render();
     api('dlDat', [S.cn, S.ngay, S.p, S.gio, S.goi, S.ten, S.sdt, S.ok], function (r) {
       S.busy = false; S.tok = r.tok; window.mfSK && mfSK('dl_dat_xong'); ls('dl_tok_' + S.cn, S.tok); nav('?cn=' + S.cn + '&t=' + S.tok); window.scrollTo(0, 0); xem();
@@ -115,7 +116,8 @@
   function doiMo() { clearTimeout(TIMER); S.doi = { ngay: [] }; S.doiErr = ''; render(); api('dlNgayDoi', [S.tok], function (info) { S.doi = info; doiChonNgay(S.v.ngay || (info.ngay[0] && info.ngay[0].d)); }, function (e) { S.doiErr = loi(e); render(); }); }
   function doiChonNgay(d) { S.doiNgay = d; S.doiSlots = null; S.doiGio = ''; S.dhr = null; render(); api('dlSlots', [S.cn, d, S.v.phongSo, S.v.phut, S.v.ma], function (s) { if (S.doiNgay !== d) return; S.doiSlots = s || []; render(); }, function (e) { S.doiErr = loi(e); S.doiSlots = []; render(); }); }
   function doiGui() { S.busy = true; render(); api('dlDoi', [S.tok, S.doiNgay, S.doiGio], function () { S.busy = false; S.doi = null; xem(); }, function (e) { S.busy = false; S.doiErr = loi(e); render(); }); }
-  function grab() { var a = document.getElementById('ten'); if (a) { S.ten = a.value; S.sdt = document.getElementById('sdt').value; S.ok = document.getElementById('ok').checked; } var t = document.getElementById('tim'); if (t) S.tim = t.value; }
+  document.addEventListener('change', function (e) { if (e.target.id === 'okdl') S.dl = e.target.checked; });
+  function grab() { var a = document.getElementById('ten'); if (a) { S.ten = a.value; S.sdt = document.getElementById('sdt').value; S.ok = document.getElementById('ok').checked; var q = document.getElementById('okdl'); S.dl = !!(q && q.checked); } var t = document.getElementById('tim'); if (t) S.tim = t.value; }
 
   // ===== Vẽ =====
   function render() { var t = T[MF.L]; if (S.st === 'xem') return veXem(t); if (S.st === 'load') return draw(head(t.title) + '<div class="load">' + t.load + '</div>'); veForm(t); }
@@ -143,6 +145,7 @@
       '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"></label>' +
       '<div class="small muted">' + t.hold(info.giu) + '</div>' +
       '<div class="warnbox"><div class="wb-h">⚠ ' + t.nonref + '</div><div class="small">' + t.nonrefP(info.doiMax) + '</div><label class="chk"><input type="checkbox" id="ok"' + (S.ok ? ' checked' : '') + '><span>' + t.agree + '</span></label></div>' +
+      '<label class="chk dlok"><input type="checkbox" id="okdl"' + (S.dl ? ' checked' : '') + '><span class="small">' + t.dlok + '</span></label>' +
       (S.err ? '<div class="err">' + E(S.err) + '</div>' : '') + '</div>';
     h += '<div class="box" style="margin-bottom:24px"><b>' + t.booked + '</b><span class="xs muted">' + t.lookP + '</span><div style="display:flex;gap:8px"><input id="tim" type="tel" inputmode="numeric" maxlength="11" value="' + E(S.tim) + '" style="flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(212,169,94,.35);background:rgba(30,3,3,.55);padding:0 12px;font:inherit;color:var(--cream)"><button type="button" class="pill line" id="look" style="height:44px;padding:0 16px">' + t.look + '</button></div>' +
       (S.timErr ? '<span class="err">' + E(S.timErr) + '</span>' : '') + (S.timKq && S.timKq.length ? S.timKq.map(function (v) { return '<div class="li2"><span><b>' + E(v.gio + ' · ' + dich(v.ngayNhan)) + '</b><br><span class="muted">' + E(goc(v.phong)) + '</span></span><span class="tag ' + v.tt + '">' + E(ttN(v)) + '</span></div>'; }).join('') + '<span class="xs muted">' + t.lookHelp + '</span>' : '') + '</div>';

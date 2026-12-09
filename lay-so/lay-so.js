@@ -16,14 +16,14 @@
   function loi(e) { var m = String((e && e.message) || e || ''); if (!en()) return m; for (var i = 0; i < LOI.length; i++) if (LOI[i][0].test(m)) return LOI[i][1]; return m; }
   var T = {
     vi: { title: 'Lấy số chờ', mine: 'Số của bạn', lead: 'Đang ở tiệm? Chọn chi nhánh và phòng để bốc số chờ.', s0: 'Chi nhánh', code: 'Mã quầy (4 số)', room: 'Phòng muốn chụp', waiting: function (n) { return n ? n + ' người đang chờ' : 'Chưa có ai chờ'; }, calling: function (x) { return 'Đang gọi số ' + x; },
-      samples: function (r) { return 'Ảnh mẫu ' + r; }, name: 'Tên', phone: 'Số điện thoại', go: 'Lấy số', getting: 'Đang lấy số…', many: 'Muốn chụp nhiều phòng: lấy số xong bấm “Lấy số phòng khác”. Thông tin chỉ dùng để gọi bạn khi đến lượt.', eRoom: 'Vui lòng chọn phòng', pickBr: 'Chọn chi nhánh bạn đang ở',
+      samples: function (r) { return 'Ảnh mẫu ' + r; }, name: 'Tên', phone: 'Số điện thoại', go: 'Lấy số', getting: 'Đang lấy số…', many: 'Muốn chụp nhiều phòng: lấy số xong bấm “Lấy số phòng khác”. Thông tin chỉ dùng để gọi bạn khi đến lượt.', dlok: 'Tôi đồng ý để Mirafilm dùng tên, số điện thoại để gọi tôi khi đến lượt, theo <a href="/chinh-sach/#bao-mat" target="_blank">Chính sách bảo mật</a>.', eDl: 'Vui lòng đồng ý Chính sách bảo mật để lấy số', eRoom: 'Vui lòng chọn phòng', pickBr: 'Chọn chi nhánh bạn đang ở',
       have: 'Đã lấy số rồi?', haveP: 'Nhập số điện thoại đã dùng hôm nay', find: 'Xem lại số', notFound: 'Không thấy số đang chờ với SĐT này hôm nay', back: '← Về số của tôi',
       yours: 'Số của bạn', ahead: function (n) { return n ? 'Còn ' + n + ' người trước bạn' : 'Bạn là người tiếp theo!'; }, eta: 'Dự kiến tới lượt', turn: 'ĐẾN LƯỢT BẠN', turnP: 'Mời vào phòng', none: 'Chưa gọi số nào',
       done: { xong: 'Cảm ơn bạn đã chụp tại Mirafilm 💛', boqua: 'Bạn đã bị bỏ qua – vui lòng báo nhân viên tại quầy', huy: 'Bạn đã rời hàng chờ' }, keep: 'Giữ trang này mở, trang tự cập nhật. Nếu lỡ đóng, mở lại trang và tra bằng số điện thoại.',
       name2: 'Tên', now2: 'Đang gọi', phone2: 'Số điện thoại', leave: 'Rời hàng chờ', hide: 'Ẩn số này', leaveQ: function (x) { return 'Rời hàng chờ số ' + x + '?'; }, leaveP: 'Số này sẽ bị huỷ và không lấy lại được.', stay: 'Ở lại', leaveOk: 'Rời hàng',
       sound: '🔔 Bật âm báo khi đến lượt', soundOn: '🔔 Đã bật âm báo', more: '+ Lấy số phòng khác', board: 'Số đang gọi', auto: function (g) { return 'Tự cập nhật · ' + g; }, lost: 'Mất kết nối – đang thử lại…', load: 'Đang tải…', close: 'Đóng', bell: '🔔 ĐẾN LƯỢT BẠN' },
     en: { title: 'Join the queue', mine: 'Your number', lead: 'At the studio? Choose your branch and room to join the queue.', s0: 'Branch', code: 'Counter code (4 digits)', room: 'Room', waiting: function (n) { return n ? n + ' waiting' : 'No one waiting'; }, calling: function (x) { return 'Now serving ' + x; },
-      samples: function (r) { return r + ' samples'; }, name: 'Name', phone: 'Phone number', go: 'Get my number', getting: 'Getting your number…', many: 'Want more than one room? After getting a number, tap “Another room”. Your details are only used to call you when it’s your turn.', eRoom: 'Please choose a room', pickBr: 'Choose the branch you are at',
+      samples: function (r) { return r + ' samples'; }, name: 'Name', phone: 'Phone number', go: 'Get my number', getting: 'Getting your number…', many: 'Want more than one room? After getting a number, tap “Another room”. Your details are only used to call you when it’s your turn.', dlok: 'I agree that Mirafilm may use my name and phone number to call me when it’s my turn, as described in the <a href="/chinh-sach/#bao-mat" target="_blank">Privacy Policy</a>.', eDl: 'Please accept the Privacy Policy to get a number', eRoom: 'Please choose a room', pickBr: 'Choose the branch you are at',
       have: 'Already have a number?', haveP: 'Enter the phone number you used today', find: 'Find my number', notFound: 'No active queue number found for this phone number today', back: '← Back to my number',
       yours: 'Your number', ahead: function (n) { return n ? n + (n === 1 ? ' person' : ' people') + ' ahead of you' : 'You’re next!'; }, eta: 'Estimated turn', turn: 'IT’S YOUR TURN', turnP: 'Please come to the room', none: 'No number called yet',
       done: { xong: 'Thank you for shooting at Mirafilm 💛', boqua: 'Your number was skipped – please tell the staff at the counter', huy: 'You have left the queue' }, keep: 'Keep this page open – it updates by itself. If you close it, reopen the page and look up your number by phone.',
@@ -56,6 +56,7 @@
   function laySo() {
     grab(); var t = T[MF.L]; S.err = '';
     if (!S.p) { S.err = t.eRoom; render(); return; }
+    if (!S.dl) { S.err = t.eDl; render(); return; }   // 09/12 Luật BVDLCN: đồng ý xử lý dữ liệu (ô không tích sẵn)
     var dv = ls('bs_dev'); if (!dv) { dv = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls('bs_dev', dv); }
     S.busy = true; render();
     api('bsLaySo', [S.cn, S.k.trim(), S.p, S.ten, S.sdt, dv], function (r) {
@@ -90,7 +91,7 @@
   function roi(ma) { S.hoi = ''; api('bsRoiHang', [ma], function () { boVe(ma); }, function (e) { S.err = loi(e); render(); }); }
   function beep() { if (!AC) return; [0, 0.35, 0.7].forEach(function (t) { var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(.25, AC.currentTime + t); o.start(AC.currentTime + t); o.stop(AC.currentTime + t + .2); }); }
   function bao(loai, rung) { if (DA_BAO === loai) return; DA_BAO = loai; try { navigator.vibrate && navigator.vibrate(rung); } catch (e) {} if (S.am) beep(); }
-  function grab() { var a = document.getElementById('ma'); if (a) { S.k = a.value; S.ten = document.getElementById('ten').value; S.sdt = document.getElementById('sdt').value; } var t = document.getElementById('tim'); if (t) S.tim = t.value; }
+  function grab() { var a = document.getElementById('ma'); if (a) { S.k = a.value; S.ten = document.getElementById('ten').value; S.sdt = document.getElementById('sdt').value; var q = document.getElementById('okdl'); S.dl = !!(q && q.checked); } var t = document.getElementById('tim'); if (t) S.tim = t.value; }
 
   // ===== Vẽ =====
   function head(t) { return MF.bar() + MF.header(t, '/'); }
@@ -113,6 +114,7 @@
     }
     h += '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" maxlength="40" value="' + E(S.ten) + '"></label>' +
       '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"></label>' +
+      '<label class="chk dlok"><input type="checkbox" id="okdl"' + (S.dl ? ' checked' : '') + '><span class="small">' + t.dlok + '</span></label>' +
       (S.err && info ? '<div class="err">' + E(S.err) + '</div>' : '') +
       '<button type="button" class="pill gold" id="go"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? t.getting : t.go) + '<span class="ic">' + MF.CLAP + '</span></button><span class="xs muted">' + t.many + '</span></div>';
     h += '<div class="pane" style="margin:16px 16px 28px"><h3>' + t.have + '</h3><span class="xs muted">' + t.haveP + '</span><div class="row2"><input id="tim" type="tel" inputmode="numeric" maxlength="11" value="' + E(S.tim) + '"><button type="button" class="pill line" id="find" style="height:44px;padding:0 16px">' + t.find + '</button></div>' + (S.timErr ? '<span class="err">' + E(S.timErr) + '</span>' : '') + '</div>';
@@ -143,7 +145,8 @@
     draw(h);
   }
   function paint() { var inp = document.getElementById('ma'); if (!inp) return; var v = inp.value.replace(/\D/g, '').slice(0, 4); inp.value = v; S.k = v; var c = document.querySelectorAll('#otp i'), f = document.activeElement === inp; for (var i = 0; i < 4; i++) { c[i].textContent = v[i] || ''; c[i].className = f && i === Math.min(v.length, 3) ? 'cur' : ''; } }
-  document.addEventListener('input', function (e) { if (e.target.id === 'ma') paint(); });
+  document.addEventListener('input', function (e) { if (e.target.id === 'ma') paint(); else if (e.target.id === 'ten') S.ten = e.target.value; else if (e.target.id === 'sdt') S.sdt = e.target.value; });   // 09/12: giữ chữ đang gõ khi bảng tự tải lại 12 giây/lần
+  document.addEventListener('change', function (e) { if (e.target.id === 'okdl') S.dl = e.target.checked; });
   document.addEventListener('focusin', paint); document.addEventListener('focusout', function () { setTimeout(paint, 0); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return; var d = b.dataset, t = T[MF.L];
