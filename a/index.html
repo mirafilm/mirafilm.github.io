@@ -51,7 +51,7 @@ a.nut,.nut{width:100%;height:50px;border-radius:12px;border:1px solid var(--gold
 .nut.vien{background:var(--velvet);color:var(--cream)}
 .nut svg{flex:none}
 /* duoi */
-main{max-width:520px;margin:0 auto;padding:6px 18px 32px;display:flex;flex-direction:column;gap:14px}
+main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direction:column;gap:14px}
 .luoi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vid{position:relative;border-radius:12px;overflow:hidden;background:#2A1512;border:1px solid var(--line);aspect-ratio:9/16}
 .vid video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
@@ -60,11 +60,9 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 32px;display:flex;flex-direc
 .tim{position:absolute;right:6px;bottom:6px;width:44px;height:44px;border-radius:999px;border:0;background:rgba(20,2,2,.55);color:var(--gold);display:grid;place-items:center;cursor:pointer}
 .chan{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
 
-.day{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#140202;border-top:1px solid var(--line);padding:12px 18px max(16px,env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .4s}
-.day.hien{transform:none}
-/* chỗ trống cho thanh Lưu tất cả nằm DƯỚI chân trang (không đè 2 dòng cuối) – 10/12 */
-body footer.mfpl{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-.day .nut{max-width:484px;margin:0 auto}
+.day{display:none;margin-top:2px}
+.day.hien{display:block}
+.day .nut{max-width:484px;margin:0 auto}   /* 10/12 Hào: nút Lưu tất cả cố định dưới ảnh cuối, trước hộp góp ý (không bám đáy màn hình, không che chân trang) */
 .xem{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
 .xem.on{display:flex}
 .xem img{max-width:100%;max-height:calc(100svh - 120px);object-fit:contain}
@@ -109,11 +107,11 @@ body footer.mfpl{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 <main id="duoi">
  <div class="luoi" id="vids"></div>
  <div class="luoi" id="anhs"></div>
+ <div class="day" id="day"><a class="nut vien" id="luuNhieu" href="#"></a></div>
  <section class="gy" id="gy" hidden aria-labelledby="gyT"></section>
  <p class="chan" id="han"></p>
 </main>
 </div>
-<div class="day" id="day"><a class="nut vien" id="luuNhieu" href="#"></a></div>
 <div class="xem" id="xem" role="dialog" aria-modal="true"><button class="dong" id="dongXem" aria-label="Đóng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9E6D7" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img id="xemAnh" alt=""><a class="nut" id="luuXem" href="#"></a></div>
 <div class="bao" id="bao"></div>
 <script>
@@ -132,7 +130,7 @@ body footer.mfpl{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   var L = 'vi'; try { L = localStorage.getItem('mf_lang') || ((navigator.language || '').slice(0, 2) === 'vi' ? 'vi' : 'en'); } catch (e) { }
   var $ = function (i) { return document.getElementById(i); }, A = null, daIn = false, TIM = {}, daXong = false, nutTrenThay = true;
   // nut luu nhieu chi hien khi nut LUU o man in da cuon khuat (khong che nhau)
-  function capDay() { $('day').classList.toggle('hien', daXong && !nutTrenThay); }
+  function capDay() { $('day').classList.toggle('hien', daXong); }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { nutTrenThay = e[0].isIntersecting; capDay(); }).observe(document.getElementById('luuGhep'));
   try { TIM = JSON.parse(localStorage.getItem('mf_tim_' + ID) || '{}'); } catch (e) { }
   // mirafilm.vn/a/ (khong ma) hoac #demo: ban xem thu hieu ung voi anh khung mau cong khai cua trang chu
