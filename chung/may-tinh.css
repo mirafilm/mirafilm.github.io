@@ -13,9 +13,10 @@ html.pc .shot::after{background:linear-gradient(to right,rgba(20,2,2,0) 55%,#140
 html.pc .top2{padding:0}
 html.pc .top2 .hbar{height:44px;padding:22px 90px 0 32px;box-sizing:content-box}
 html.pc .top2 .credits{padding:16px 32px 0}
-html.pc .hbody{grid-column:2;grid-row:1;margin:0;padding:110px 48px 56px;gap:26px;width:100%;max-width:760px;box-sizing:border-box;justify-self:center}
-html.pc .h1c .a{font-size:clamp(84px,6.2vw,112px)}
-html.pc .h1c .b{font-size:clamp(158px,11.5vw,206px)}
+html.pc .hbody{grid-column:2;grid-row:1;margin:0;padding:110px 48px 56px;gap:26px;width:100%;max-width:760px;box-sizing:border-box;justify-self:center;container-type:inline-size}
+/* cỡ chữ tiêu đề theo bề rộng cột chữ (cqi), để 'PHOTOBOOTH,' không tràn mép ở màn 1024–1680px */
+html.pc .h1c .a{font-size:clamp(44px,11.8cqi,112px)}
+html.pc .h1c .b{font-size:clamp(84px,21.5cqi,206px)}
 html.pc .h1c .m{font-size:26px;right:4%}
 html.pc .lead2{font-size:19px;line-height:1.6;max-width:40ch}
 html.pc .cta2{max-width:560px;width:100%;margin:6px auto 0}
@@ -58,7 +59,7 @@ html.pc .endc .loc2.cr{padding:24px 26px;border:1px solid rgba(233,230,215,.14);
 html.pc .endc .acts{justify-content:flex-start}
 html.pc .endc>div:last-child{grid-column:1/-1;text-align:left}
 html.pc .endc>div:last-child .etl{text-align:left}
-html.pc .endc .hrsg{max-width:460px;margin:28px 0 0}
+html.pc .endc .hrsg{max-width:none;width:calc((100% - 80px) / 3);min-width:340px;margin:28px 0 0}
 html.pc .endc .loc2{margin:0}
 html.pc .foot2{padding:26px var(--pcx) 30px}
 html.pc .dock{max-width:520px;border-radius:16px 16px 0 0}
