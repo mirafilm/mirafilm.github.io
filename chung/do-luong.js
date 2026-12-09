@@ -29,8 +29,8 @@
 
   // ---- thanh hỏi đồng ý cookie (giọng rạp chiếu, không che nút đặt lịch: nằm trên thanh dính đáy nếu có) ----
   var T = {
-    vi: { m: 'Cho Mirafilm dùng cookie đo lường (Microsoft Clarity) để làm web dễ dùng hơn? Chữ bạn gõ luôn được che.', ok: 'Đồng ý', no: 'Không', more: 'Chi tiết' },
-    en: { m: 'Allow analytics cookies (Microsoft Clarity) so Mirafilm can make this site easier to use? What you type is always masked.', ok: 'Accept', no: 'No thanks', more: 'Details' }
+    vi: { m: 'Cho Mirafilm dùng cookie đo lường để làm web dễ dùng hơn? Chữ bạn gõ luôn được che.', ok: 'Đồng ý', no: 'Không', more: 'Chi tiết' },
+    en: { m: 'Allow analytics cookies so Mirafilm can make this site easier to use? What you type is always masked.', ok: 'Accept', no: 'No thanks', more: 'Details' }
   };
   var bar = null, hen = 0;
   function viTri() { if (!bar) return; var s = document.querySelector('.sticky-foot'), h = s && s.offsetParent !== null ? s.getBoundingClientRect().height : 0; bar.style.bottom = (h ? h + 8 : 12) + 'px'; }
