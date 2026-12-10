@@ -157,6 +157,16 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 .seg { padding: 3px; border-radius: 10px; } .seg button { padding: 7px 4px; font-size: 13px; }
 .chip { padding: 6px 10px; font-size: 13px; margin: 0 4px 4px 0; }
 .kn { padding: 7px 12px; font-size: 13px; border-radius: 10px; } .kn2 { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+/* 10/12 Ảnh story trong ca (story.js) */
+.st-ds { list-style: none; margin: 0; padding: 0; } .st-ds li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--vien); }
+.st-ds img, .st-ds .st-a { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; background: #2A2421; }
+.st-g { flex: 1; min-width: 0; } .st-g b { font-size: 14px; font-weight: 600; display: block; margin-bottom: 3px; }
+.nw { white-space: nowrap; } .sc { white-space: nowrap; display: inline-block; font-size: 12px; line-height: 1.3; border-radius: 999px; padding: 2px 8px; color: var(--phu); border: 1px solid var(--vien); margin: 0 2px 2px 0; }
+.sc.xanh { color: var(--xanh); border-color: rgba(111,191,126,.35); } .sc.vang { color: var(--vang); border-color: rgba(232,176,74,.35); } .sc.cam { color: var(--cam); border-color: rgba(240,138,126,.35); }
+.st-n { flex: none; display: flex; align-items: center; gap: 5px; height: 36px; padding: 0 10px; font-size: 13px; background: transparent; color: var(--kem); border: 1px solid var(--vien); border-radius: 10px; white-space: nowrap; }
+.st-n.on { border-color: var(--vang); color: var(--vang); }
+.st-them { width: 100%; background: none; border: 0; border-top: 1px solid var(--vien); color: var(--phu); font-size: 13px; padding: 9px 0 2px; }
+.st-qr { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.8); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .suco { padding: 10px; font-size: 15px; }
 #theCa .cn { padding: 10px 6px; } #theCa .luoi { gap: 8px; } .gc .gc-dau .kn2 { padding: 4px 10px; }
 .hoi { width: 16px; height: 16px; font-size: 10px; margin-left: 5px; vertical-align: 1px; }
@@ -260,6 +270,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
           <button class="chinh" id="nGhiLuu">Lưu ghi chú</button>
         </form>
       </div>
+      <div class="the an" id="theStory"></div>
       <div class="the"><div class="hang2"><h2>Máy booth<button type="button" class="hoi" data-hoi="Máy booth của chi nhánh: đang chạy hay mất kết nối, còn bao nhiêu giấy, lỗi máy in. Có lỗi thì xử lý theo Sổ tay hoặc Báo sự cố.">?</button></h2><span class="cai" id="capNhat"></span></div><ul class="may2" id="dsMay"></ul><ul class="tb2" id="dsTB"></ul></div>
       <button class="suco" id="nSuCo" type="button">Báo sự cố</button>
       <form class="the an" id="fSuCo" style="margin-top:12px">
@@ -317,6 +328,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 <script src="viec-ql.js?v=234dd3f9"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
 <script src="uu-dai.js?v=436f0f39"></script>
+<script src="story.js?v=641ef7d6"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -448,6 +460,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     if (!NV || NV.phaiDoi) return;
     nho('tinhHinh', {}, function (d) {
       TH = d; $('khoiCN').classList.remove('an'); $('capNhat').textContent = 'cập nhật ' + new Date().toTimeString().slice(0, 5);
+      window.StoryCa.tai(cnHienTai());   // 10/12 Ảnh story trong ca
       var nhieu = d.cn.length > 1;
       // 08/12 (Hào): máy gọn 2 cột – chấm màu + phòng + số tờ; tắt/mất kết nối không ghi số giờ
       $('dsMay').innerHTML = d.may.length ? d.may.map(function (m) {
@@ -556,7 +569,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';

@@ -6,7 +6,7 @@
     var d = c.doanh_nghiep || {}, la = c.luu_anh || {}, dl = c.dat_lich || {}, coc = dl.coc || {};
     var ten = E(d.ten || 'Mirafilm Photobooth'), mail = E(d.email_du_lieu || (c.thuong_hieu || {}).email || 'contact@mirafilm.vn');
     var mailA = '<a href="mailto:' + mail + '">' + mail + '</a>', ng = d.chinh_sach_cap_nhat ? d.chinh_sach_cap_nhat.split('-').reverse().join('/') : '';
-    var aN = so(la.album_booth_ngay, 7), sbN = so(la.self_booth_ngay, 7), cvN = so(la.canva_ngay, 30), blN = so(la.bella_ngay, 30), dkT = so(la.don_khach_thang, 12);
+    var stN = so(la.story_ngay, 30), aN = so(la.album_booth_ngay, 7), sbN = so(la.self_booth_ngay, 7), cvN = so(la.canva_ngay, 30), blN = so(la.bella_ngay, 30), dkT = so(la.don_khach_thang, 12);
     var giu = so(dl.giu_cho_phut, 30), doi = so(dl.doi_lich_toi_da, 3), truoc = Math.round(so(dl.doi_lich_truoc_phut, 120) / 60);
     var m = function (n) { return MF.money(+n || 0); }, cocPb = m(coc.pb), cocSb = m(coc.sb);
     var dn = [ten];
@@ -21,6 +21,7 @@
       '<li><b>Online booking:</b> name, phone number, branch, room, time, package, deposit and transfer details (the transfer note contains your phone number and name). Used to hold your slot, confirm the deposit, contact you and let you reschedule.</li>' +
       '<li><b>Queue number at the counter:</b> name and phone number, only to call you when it’s your turn.</li>' +
       '<li><b>Photos and videos taken in our rooms:</b> to print them and send your album by QR code. Anyone with the album link can view it, so keep it private; to delete it sooner, message Mirafilm on social media. Self-booth photos are used to let you pick and frame your shots.</li>' +
+      '<li><b>Posting on Mirafilm\'s social media:</b> only if you choose Yes on your album page (you can also upload your own edited photos there). You can change your answer on the same page; if a post is already up, Mirafilm takes it down.</li>' +
       '<li><b>Album feedback:</b> rating, reasons and comments. Used to improve our service; it is not linked to your name or phone number.</li>' +
       '<li><b>Messages</b> you send us on social media or messaging apps: to reply to you.</li>' +
       '<li><b>Website analytics</b> (only if you accept cookies): a third-party analytics tool records taps, scrolls and device type. Name and phone fields are always masked.</li>' +
@@ -28,6 +29,7 @@
       '<h3>Legal basis</h3><p>Your consent, performing the service you ask for, and legal duties (invoices, accounting).</p>' +
       '<h3>How long we keep it</h3><ul>' +
       '<li>QR album photos and videos: permanently deleted after ' + aN + ' days.</li>' +
+      '<li>Photos you agreed to let us post (and files you uploaded): our copy is permanently deleted after ' + stN + ' days.</li>' +
       '<li>Self-booth photos and other designs: ' + sbN + ' to ' + Math.max(cvN, blN) + ' days, depending on the room.</li>' +
       '<li>Name and phone number on bookings and queue tickets: masked after ' + dkT + ' months (we keep only the amount and status for bookkeeping).</li>' +
       '<li>Invoices and accounting records: as long as accounting law requires.</li></ul>' +
@@ -54,6 +56,7 @@
       '<li><b>Đặt lịch online:</b> tên, số điện thoại, chi nhánh, phòng, giờ, gói, tiền cọc và thông tin chuyển khoản (nội dung chuyển khoản có số điện thoại và tên). Dùng để giữ chỗ, xác nhận cọc, liên hệ và cho bạn dời lịch.</li>' +
       '<li><b>Lấy số chờ tại quầy:</b> tên, số điện thoại, chỉ để gọi bạn khi đến lượt.</li>' +
       '<li><b>Ảnh, video chụp tại phòng:</b> để in và gửi album qua mã QR. Ai có link album đều xem được, hãy giữ link riêng; muốn xoá sớm hơn, nhắn Mirafilm qua mạng xã hội. Ảnh self-booth dùng để bạn chọn ảnh và ghép khung.</li>' +
+      '<li><b>Đăng lên mạng xã hội của Mirafilm:</b> chỉ khi bạn chọn Đồng ý trên trang album (bạn cũng có thể gửi ảnh tự chỉnh tại đó). Bạn đổi lựa chọn được ngay trên trang đó; bài đã đăng sẽ được gỡ.</li>' +
       '<li><b>Góp ý trên album:</b> mức hài lòng, lý do, ghi chú. Dùng để cải thiện chất lượng phục vụ; không gắn với tên hay số điện thoại của bạn.</li>' +
       '<li><b>Tin nhắn</b> bạn gửi qua các trang mạng xã hội, ứng dụng nhắn tin: để trả lời bạn.</li>' +
       '<li><b>Đo lường web</b> (chỉ khi bạn đồng ý cookie): công cụ đo lường của bên thứ ba ghi thao tác bấm, cuộn, loại thiết bị. Ô nhập tên, số điện thoại luôn được che.</li>' +
@@ -61,6 +64,7 @@
       '<h3>Cơ sở xử lý</h3><p>Sự đồng ý của bạn, việc thực hiện dịch vụ bạn yêu cầu, và nghĩa vụ theo pháp luật (hoá đơn, kế toán).</p>' +
       '<h3>Thời gian lưu</h3><ul>' +
       '<li>Ảnh, video album QR: xoá hẳn sau ' + aN + ' ngày.</li>' +
+      '<li>Ảnh bạn đồng ý cho đăng (và tệp bạn tự gửi): bản Mirafilm lưu xoá hẳn sau ' + stN + ' ngày.</li>' +
       '<li>Ảnh self-booth và các bản thiết kế khác: từ ' + sbN + ' đến ' + Math.max(cvN, blN) + ' ngày tuỳ phòng.</li>' +
       '<li>Tên, số điện thoại trên đơn đặt lịch và vé chờ: che sau ' + dkT + ' tháng (chỉ giữ số tiền, trạng thái để làm sổ sách).</li>' +
       '<li>Hoá đơn, chứng từ kế toán: theo thời hạn của luật kế toán.</li></ul>' +

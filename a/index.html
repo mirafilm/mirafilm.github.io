@@ -88,6 +88,28 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 .gy .kin{margin:10px 0 0;color:var(--muted);font-size:11.5px;text-align:center}
 .gy.xong{text-align:center;padding:24px 16px}.gy.xong h2{margin-bottom:8px}
 .gy.xong svg{color:var(--gold);margin:0 auto 8px;display:block}
+/* anh story (10/12, Hao duyet demo): khach dong y cho tiem dang anh len mang xa hoi – 3 lua chon, chinh anh roi tu gui len album */
+.st{border:1px solid rgba(212,169,94,.45);border-radius:14px;background:#1E0806;padding:18px 16px 16px;margin-top:6px}
+.st h2{font:italic 500 21px/1.3 var(--serif);margin:0 0 8px;color:var(--cream);letter-spacing:0}
+.st p{margin:0 0 12px;color:rgba(233,230,215,.78);font-size:13px;line-height:20px}
+.st .nw{white-space:nowrap}
+.st .chk{display:flex;gap:10px;align-items:center;font-size:12.5px;color:rgba(233,230,215,.85);margin:2px 0 12px;cursor:pointer;min-height:40px}
+.st .chk input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border:1.5px solid var(--gold);border-radius:5px;margin:0;display:grid;place-items:center;background:transparent;cursor:pointer}
+.st .chk input:checked{background:var(--gold)}
+.st .chk input:checked::after{content:"";width:6px;height:11px;border:solid #2A0404;border-width:0 2.4px 2.4px 0;transform:translate(0,-1px) rotate(45deg)}
+.st label.tg{display:block;font-size:12px;color:var(--muted);margin:2px 0 6px}
+.st input.tag{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:#140202;color:var(--cream);font:16px var(--mono);padding:0 12px}
+.st input.tag::placeholder{color:rgba(233,230,215,.35)}
+.st .ba{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.st .nut{height:auto;min-height:48px;padding:8px 12px;text-align:center;line-height:18px;letter-spacing:.04em}
+.st .nut.nhat{background:transparent;color:var(--cream);border-color:rgba(233,230,215,.3);font-weight:400;letter-spacing:.02em}
+.st .nut:disabled{opacity:.45;cursor:default}
+.st .ok{display:flex;gap:10px;align-items:center;color:#6FBF7E;font-size:13px;margin:0 0 8px}
+.st .up{display:block;width:100%;border:1.5px dashed rgba(212,169,94,.55);border-radius:12px;padding:16px;text-align:center;color:var(--gold);margin:4px 0 10px;cursor:pointer;background:transparent;font:600 13px var(--mono);letter-spacing:.06em}
+.st .up span{display:block;color:var(--muted);font-weight:400;font-size:12px;letter-spacing:0;margin-top:4px}
+.st .up svg{display:block;margin:0 auto 6px}
+.st .up[aria-disabled=true]{opacity:.5;pointer-events:none}
+.st .doi{height:42px;min-height:42px}
 </style>
 </head>
 <body>
@@ -108,6 +130,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
  <div class="luoi" id="vids"></div>
  <div class="luoi" id="anhs"></div>
  <div class="day" id="day"><a class="nut vien" id="luuNhieu" href="#"></a></div>
+ <section class="st" id="st" hidden aria-labelledby="stT"></section>
  <section class="gy" id="gy" hidden aria-labelledby="gyT"></section>
  <p class="chan" id="han"></p>
 </main>
@@ -121,9 +144,21 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
   var T = {
     vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
       het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album – kiểm tra lại mã QR', dangLen: 'Ảnh đang được tải lên, chờ chút nhé…', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', bamLai: 'Ảnh đã sẵn sàng – bấm LƯU lần nữa để lưu vào Ảnh', daLuu: 'Đã lưu', dong: 'Đóng',
+      stT: 'Lên story của Mirafilm nhé?', stP: '<span class="nw">Mirafilm xin phép được đăng</span> <span class="nw">ảnh/video hiệu ứng của bạn</span> <span class="nw">lên các trang mạng xã hội</span> <span class="nw">của tiệm.</span>', stNhom: 'Mọi người trong ảnh đều đồng ý', stTag: 'Tag mình (không bắt buộc)', stTagPh: '@instagram / tiktok',
+      stCo: 'ĐỒNG Ý', stSau: ['Đồng ý, nhưng mình chỉnh ảnh', 'rồi gửi lên sau'], stKhong: 'Không đồng ý', stCanNhom: 'Tick ô "Mọi người trong ảnh đều đồng ý" trước nhé',
+      stOk: 'Cảm ơn bạn! Đã đồng ý', stTagSe: function (t) { return 'Mirafilm sẽ tag <b>' + t + '</b> khi đăng.'; }, stTheo: 'Theo dõi <span class="nw" style="color:var(--gold)">@mirafilm.vn</span> để xem nhé.',
+      stOkSau: 'Cảm ơn bạn! Đã ghi nhận', stSauP: function (d) { return '<span class="nw">Chỉnh xong, bạn mở lại trang này</span> <span class="nw">và gửi lên trước <b>' + d + '</b> nhé.</span>'; },
+      stGui: 'GỬI ẢNH / VIDEO ĐÃ CHỈNH', stGuiP: function (n, m) { return (n ? 'Đã gửi ' + n + '/' + m + ' tệp' : 'Tối đa ' + m + ' tệp') + ' | ảnh hoặc video'; }, stDangGui: function (i, n) { return 'Đang gửi ' + i + '/' + n + '…'; }, stDaGui: 'Đã gửi – cảm ơn bạn!', stDu: 'Đã đủ số tệp',
+      stKhongR: 'Bạn đã chọn không đồng ý. Mirafilm sẽ không đăng ảnh của bạn.', stDoi: 'Đổi lựa chọn',
       gyT: 'Hôm nay bạn được hỗ trợ thế nào?', gyM: ['Chưa tốt', 'Ổn', 'Rất tốt'], gyLy: 'Chưa tốt ở điểm nào?', gyOn: 'Điều gì sẽ làm lần sau tốt hơn?', gyTot: 'Bạn thích điều gì nhất?', gyOnD: { cho: 'Được đón nhanh hơn', hd: 'Được hướng dẫn kỹ hơn', td: 'Nhân viên niềm nở hơn', may: 'Máy chạy mượt hơn', in: 'Ảnh in đẹp hơn', al: 'Nhận album, video nhanh hơn', khac: 'Điều khác' }, gyTotD: { cho: 'Được đón ngay', hd: 'Hướng dẫn tạo dáng nhiệt tình', td: 'Nhân viên thân thiện, vui vẻ', may: 'Máy chụp dễ dùng', in: 'Ảnh in đẹp, rõ nét', al: 'Nhận album, video nhanh', khac: 'Điều khác' }, gyNhom: { nv: 'Nhân viên', ht: 'Máy chụp và ảnh' }, gyLyD: { cho: 'Chờ lâu, không ai báo', hd: 'Không được hướng dẫn cách chụp', td: 'Thái độ chưa nhiệt tình', may: 'Máy đơ, phải chụp lại', in: 'Ảnh in mờ, lệch màu, lỗi khung', al: 'Album, video thiếu hoặc chậm', khac: 'Lý do khác' }, gyCmt: 'Góp ý thêm (không bắt buộc)', gyGui: 'GỬI', gyCam: 'Cảm ơn bạn đã góp ý!', gyCam2: 'Mirafilm đọc từng ý kiến<br>để phục vụ bạn tốt hơn lần sau.' },
     en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
       het: function (n) { return 'This album has expired (photos are kept for ' + n + ' days)'; }, khong: 'Album not found – please rescan the QR code', dangLen: 'Your photos are uploading, one moment…', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', bamLai: 'Photos ready – tap SAVE again to save to Photos', daLuu: 'Saved', dong: 'Close',
+      stT: 'Be on Mirafilm\'s story?', stP: '<span class="nw">May Mirafilm post</span> <span class="nw">your photos / reveal video</span> <span class="nw">on the shop\'s social media pages?</span>', stNhom: 'Everyone in the photos agrees', stTag: 'Tag me (optional)', stTagPh: '@instagram / tiktok',
+      stCo: 'YES', stSau: ['Yes, but I\'ll edit my photos', 'and upload them later'], stKhong: 'No, thanks', stCanNhom: 'Please tick "Everyone in the photos agrees" first',
+      stOk: 'Thank you! You said yes', stTagSe: function (t) { return 'Mirafilm will tag <b>' + t + '</b> when posting.'; }, stTheo: 'Follow <span class="nw" style="color:var(--gold)">@mirafilm.vn</span> to see it.',
+      stOkSau: 'Thank you! Noted', stSauP: function (d) { return '<span class="nw">When you\'re done editing, open this page</span> <span class="nw">and upload before <b>' + d + '</b>.</span>'; },
+      stGui: 'UPLOAD EDITED PHOTOS / VIDEOS', stGuiP: function (n, m) { return (n ? n + '/' + m + ' files sent' : 'Up to ' + m + ' files') + ' | photos or videos'; }, stDangGui: function (i, n) { return 'Uploading ' + i + '/' + n + '…'; }, stDaGui: 'Uploaded – thank you!', stDu: 'File limit reached',
+      stKhongR: 'You said no. Mirafilm won\'t post your photos.', stDoi: 'Change my answer',
       gyT: 'How was our team today?', gyM: ['Not good', 'Okay', 'Great'], gyLy: 'What went wrong?', gyOn: 'What would make it better next time?', gyTot: 'What did you like most?', gyOnD: { cho: 'Quicker welcome', hd: 'More help with posing', td: 'Warmer staff', may: 'Smoother machine', in: 'Better prints', al: 'Faster album and video', khac: 'Something else' }, gyTotD: { cho: 'Welcomed right away', hd: 'Great help with posing', td: 'Friendly, cheerful staff', may: 'Easy-to-use machine', in: 'Sharp, beautiful prints', al: 'Album and video came fast', khac: 'Something else' }, gyNhom: { nv: 'Staff', ht: 'Camera and photos' }, gyLyD: { cho: 'Long wait, nobody told us', hd: 'No help on how to shoot', td: 'Staff not attentive', may: 'Machine froze, had to reshoot', in: 'Print blurry, off colour or wrong frame', al: 'Album or video missing or slow', khac: 'Something else' }, gyCmt: 'Anything else? (optional)', gyGui: 'SEND', gyCam: 'Thank you for your feedback!', gyCam2: 'We read every note<br>to make your next visit better.' }
   };
   var NGAY_GIU = 7;
@@ -153,7 +188,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
     $('tua').style.opacity = tua; $('spot').style.opacity = muot(t / .7) * (1 - mo);
     ph.style.visibility = ra > 0 ? 'visible' : 'hidden'; ph.style.transform = 'translateY(' + ((ra - 1) * 100) + '%)'; hat(); }
   function xong() { cancelAnimationFrame(raf); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
-    if (sanSang) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); veGY(); }
+    if (sanSang) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); veST(); veGY(); }
   function nhip(now) { var t = (now - batDau) / 1000; if (t >= DAI) { xong(); return; } var k = Math.floor(t * 10); if (k !== khung) { khung = k; ve0(k / 10); } raf = requestAnimationFrame(nhip); }
   function chay() { if (!sanSang) return; cancelAnimationFrame(raf); if (giam.matches) { xong(); return; } khung = -1; batDau = performance.now();
     $('luuGhep').setAttribute('aria-disabled', 'true'); $('luuVideo').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; ve0(0); raf = requestAnimationFrame(nhip); }
@@ -221,6 +256,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
     [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = T[L][e.getAttribute('data-t')]; });
     $('luuXem').innerHTML = iconLuu + T[L].luu; $('photo').alt = T[L].tit; $('dongXem').setAttribute('aria-label', T[L].dong);
     if (A) { $('han').textContent = A.het ? T[L].han(ngay(A.het)) : ''; demTim(); }
+    if (typeof veST === 'function') veST();
     if (typeof veGY === 'function') veGY();
   }
   $('lang').addEventListener('click', function (e) { var l = e.target.getAttribute('data-l'); if (!l) return; L = l; try { localStorage.setItem('mf_lang', l); } catch (x) { } chu(); });
@@ -355,9 +391,72 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 
   });
 
+
+  // ===== anh story (10/12, Hao duyet): khach dong y cho tiem dang anh len mang xa hoi. Bat bang mirafilm.json › story.bat (may chu tra A.bat_st).
+  // 3 lua chon: dong_y | chinh_sau (khach chinh anh roi gui len day: PUT /story-len/<album>/<duoi>) | khong. Doi lua chon duoc (khong = may chu xoa ban chep).
+  var ST = { nhom: false, tag: '', doi: false, gui: '' }, iconOk = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>';
+  function stCua() { return (A && A.st) || {}; }
+  function veST() {
+    var k = $('st'), t = T[L]; if (!k || !daXong || !A || (DEMO ? ID !== 'demo' : !A.bat_st)) return;
+    var s = stCua(), es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var mk = L + '|' + (s.chon && !ST.doi ? s.chon + '|' + s.kf + '|' + ST.gui + '|' + s.tag : 'hoi');
+    if (!k.hidden && k.dataset.m === mk && k.contains(document.activeElement)) return;   // dang go tag: khong ve lai (mat con tro)
+    k.dataset.m = mk; k.hidden = false;
+    if (s.chon && !ST.doi) {
+      var doi = '<button type="button" class="nut nhat doi" data-st="doi">' + t.stDoi + '</button>';
+      if (s.chon === 'dong_y') { k.innerHTML = '<div class="ok">' + iconOk + t.stOk + '</div><p>' + (s.tag ? t.stTagSe(es(s.tag)) + ' ' : '') + t.stTheo + '</p>' + doi; return; }
+      if (s.chon === 'chinh_sau') {
+        var m = s.toi_da || 10, n = s.kf || 0;
+        k.innerHTML = '<div class="ok">' + iconOk + t.stOkSau + '</div><p>' + t.stSauP(A.het ? ngay(A.het) : '') + '</p>' +
+          '<button type="button" class="up" data-st="chon-tep"' + (n >= m || ST.gui ? ' aria-disabled="true"' : '') + '><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>' +
+          (ST.gui || (n >= m ? t.stDu : t.stGui)) + '<span>' + t.stGuiP(n, m) + '</span></button><input type="file" id="stTep" accept="image/*,video/*" multiple hidden>' + doi;
+        return;
+      }
+      k.innerHTML = '<p style="margin-bottom:12px">' + t.stKhongR + '</p>' + doi; return;
+    }
+    if (!ST.tag && s.tag) ST.tag = s.tag;
+    k.innerHTML = '<h2 id="stT">' + t.stT + '</h2><p>' + t.stP + '</p>' +
+      '<label class="chk"><input type="checkbox" id="stNhom"' + (ST.nhom ? ' checked' : '') + '>' + t.stNhom + '</label>' +
+      '<label class="tg" for="stTag">' + t.stTag + '</label><input class="tag" id="stTag" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="' + t.stTagPh + '" value="' + es(ST.tag) + '">' +
+      '<div class="ba"><button type="button" class="nut" data-st="dong_y">' + t.stCo + '</button>' +
+      '<button type="button" class="nut nhat" data-st="chinh_sau"><span><span class="nw">' + t.stSau[0] + '</span><br><span class="nw">' + t.stSau[1] + '</span></span></button>' +
+      '<button type="button" class="nut nhat" data-st="khong">' + t.stKhong + '</button></div>';
+  }
+  $('st').addEventListener('input', function (e) { if (e.target.id === 'stTag') ST.tag = e.target.value; });
+  $('st').addEventListener('change', function (e) {
+    if (e.target.id === 'stNhom') ST.nhom = e.target.checked;
+    if (e.target.id === 'stTep' && e.target.files.length) guiTep([].slice.call(e.target.files));
+  });
+  $('st').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-st]'); if (!b) return; var c = b.getAttribute('data-st');
+    if (c === 'doi') { ST.doi = true; ST.nhom = false; veST(); return; }
+    if (c === 'chon-tep') { $('stTep').click(); return; }
+    if (c !== 'khong' && !ST.nhom) { bao(T[L].stCanNhom, 3500); return; }
+    var xong = function (d) { A.st = Object.assign({}, stCua(), { chon: c, tag: d.tag || '' }); ST.doi = false; veST(); $('st').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    if (DEMO) { xong({ tag: ST.tag ? '@' + ST.tag.replace(/^@+/, '') : '' }); return; }
+    [].forEach.call($('st').querySelectorAll('button'), function (x) { x.disabled = true; });
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btStory', args: [{ album: ID, chon: c, ca_nhom: ST.nhom, tag: ST.tag }] }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.err); xong(j.d); })
+      .catch(function (er) { [].forEach.call($('st').querySelectorAll('button'), function (x) { x.disabled = false; }); bao(er && er.message && !/fetch/i.test(er.message) ? er.message : T[L].loiMang, 4000); });
+  });
+  async function guiTep(ds) {
+    var s = stCua(), m = s.toi_da || 10; ds = ds.slice(0, Math.max(0, m - (s.kf || 0)));
+    for (var i = 0; i < ds.length; i++) {
+      ST.gui = T[L].stDangGui(i + 1, ds.length); veST();
+      var duoi = (String(ds[i].name).split('.').pop() || '').toLowerCase();
+      if (!/^(jpe?g|png|heic|heif|webp|mp4|mov)$/.test(duoi)) duoi = /^video/.test(ds[i].type) ? 'mp4' : 'jpg';
+      try {
+        if (DEMO) { await new Promise(function (ok) { setTimeout(ok, 400); }); A.st.kf = (A.st.kf || 0) + 1; continue; }
+        var j = await (await fetch(API + '/story-len/' + ID + '/' + duoi, { method: 'PUT', body: ds[i] })).json();
+        if (!j.ok) throw new Error(j.err); A.st.kf = j.so;
+      } catch (er) { ST.gui = ''; veST(); bao(er && er.message && !/fetch/i.test(er.message) ? er.message : T[L].loiMang, 4000); return; }
+    }
+    ST.gui = ''; veST(); bao(T[L].stDaGui, 3000);
+  }
+
   var soLan = 0, soKhong = 0;
   async function tai() {
-    if (DEMO) { A = { luc: '', phong: L === 'vi' ? 'Bản xem thử' : 'Preview', het: '', file: [{ t: 'ghep.jpg', kb: 0 }].concat(ID === 'demo2' ? [{ t: 'ghep-2.jpg', kb: 0 }] : []) }; ve(); $('han').textContent = ''; return; }
+    if (DEMO) { A = { st: { toi_da: 10 }, luc: '', phong: L === 'vi' ? 'Bản xem thử' : 'Preview', het: '', file: [{ t: 'ghep.jpg', kb: 0 }].concat(ID === 'demo2' ? [{ t: 'ghep-2.jpg', kb: 0 }] : []) }; ve(); $('han').textContent = ''; return; }
     if (!/^[a-z0-9]{12}$/.test(ID)) { $('cho').textContent = T[L].khong; ve0(DAI); return; }
     try {
       var r = await fetch(API + '/album/' + ID + (soLan ? '?lan=' + (soLan + 1) : ''), { cache: 'no-store' }), j = await r.json();   // 08/12: lần hỏi lại gửi ?lan=N – máy chủ không đếm lượt mở / không liệt kê R2 mỗi lần

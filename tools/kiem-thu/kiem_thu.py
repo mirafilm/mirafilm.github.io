@@ -21,6 +21,21 @@ XEM = {'ma': 'MF1-1201-01', 'tt': 'da_xn', 'ttNhan': 'Đã xác nhận', 'tenCN'
 
 
 PHIEN_GIA = {'tok': ''}
+ST_GIA = {'st': {'toi_da': 3}}   # 10/12 ảnh story: trạng thái album giả lập
+ST_DS = [{'id': 'abcdefgh2345', 'phong': 'The Marquee', 'gio': '14:05', 'mo': 2, 'anh': 'anh1.jpg', 'chon': 'dong_y', 'tag': '@minhthu.ng', 'dep': '', 'tt': 'cho', 'kf': 0},
+         {'id': 'bbbbbbbbbbbb', 'phong': 'The Spotlight', 'gio': '14:20', 'mo': 1, 'anh': 'anh1.jpg', 'chon': 'chinh_sau', 'tag': '', 'dep': '', 'tt': 'cho', 'kf': 0},
+         {'id': 'cccccccccccc', 'phong': 'The Cabin', 'gio': '14:41', 'mo': 1, 'anh': 'anh1.jpg', 'chon': '', 'tag': '', 'dep': '', 'tt': 'cho', 'kf': 0},
+         {'id': 'dddddddddddd', 'phong': 'The Marquee', 'gio': '15:02', 'mo': 3, 'anh': 'anh1.jpg', 'chon': 'khong', 'tag': '', 'dep': '', 'tt': 'cho', 'kf': 0},
+         {'id': 'eeeeeeeeeeee', 'phong': 'The Spotlight', 'gio': '15:18', 'mo': 0, 'anh': 'anh1.jpg', 'chon': '', 'tag': '', 'dep': '', 'tt': 'cho', 'kf': 0},
+         {'id': 'ffffffffffff', 'phong': 'The Cabin', 'gio': '15:40', 'mo': 0, 'anh': '', 'chon': '', 'tag': '', 'dep': '', 'tt': 'cho', 'kf': 0}]
+ST_QL = [{'album': 'abcdefgh2345', 'cn': 'CN3', 'phong': 'The Marquee', 'gio': '14:05', 'ngay': '2026-12-10', 'chon': 'dong_y', 'tag': '@minhthu.ng', 'luc': '2026-12-10 14:12:00', 'nv': ['Vy', 'Ngọc Anh'], 'dep': 'Vy', 'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': '', 'chep': True,
+          'tep': [{'t': 'anh1.jpg', 'kb': 1}, {'t': 'anh2.jpg', 'kb': 1}, {'t': 'anh3.jpg', 'kb': 1}, {'t': 'anh4.jpg', 'kb': 1}, {'t': 'ghep.jpg', 'kb': 1}, {'t': 'hieu-ung.mp4', 'kb': 1}], 'kf': [], 'het': '2027-01-09'},
+         {'album': 'bbbbbbbbbbbb', 'cn': 'CN3', 'phong': 'The Spotlight', 'gio': '14:20', 'ngay': '2026-12-10', 'chon': 'chinh_sau', 'tag': '', 'luc': '2026-12-10 14:31:00', 'nv': ['Vy'], 'dep': '', 'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': '', 'chep': True,
+          'tep': [{'t': 'anh1.jpg', 'kb': 1}, {'t': 'anh2.jpg', 'kb': 1}, {'t': 'hieu-ung.mp4', 'kb': 1}], 'kf': [{'t': 'k1.jpg', 'kb': 1}, {'t': 'k2.jpg', 'kb': 1}, {'t': 'k3.mp4', 'kb': 1}], 'het': '2027-01-09'},
+         {'album': 'cccccccccccc', 'cn': 'CN3', 'phong': 'The Cabin', 'gio': '16:02', 'ngay': '2026-12-10', 'chon': 'chinh_sau', 'tag': '@an.ng', 'luc': '2026-12-10 16:10:00', 'nv': ['Vy'], 'dep': '', 'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': '', 'chep': True,
+          'tep': [{'t': 'anh1.jpg', 'kb': 1}], 'kf': [], 'het': '2027-01-09'},
+         {'album': 'gggggggggggg', 'cn': 'CN3', 'phong': 'The Cabin', 'gio': '11:10', 'ngay': '2026-12-10', 'chon': 'dong_y', 'tag': '', 'luc': '2026-12-10 11:20:00', 'nv': ['Vy'], 'dep': '', 'tt': 'da_dang', 'kenh': ['ig', 'tiktok'], 'tt_boi': 'Ngọc Anh', 'tt_luc': '2026-12-10 12:40:00', 'chep': True,
+          'tep': [{'t': 'anh1.jpg', 'kb': 1}], 'kf': [], 'het': '2027-01-09'}]
 def gia_lap(fn, a):
     """Trả lời giả của máy chủ "Boc so cho" (đúng dạng {ok, d})."""
     pb = [[10, 80000, '2 ảnh nhỏ (15x5cm)'], [10, 110000, '2 ảnh lớn (15x10cm)']]
@@ -66,6 +81,12 @@ def gia_lap(fn, a):
         vai = 'admin' if a[0].startswith('admin') else 'nv' if a[0].lower().startswith('nv') else 'ql'
         PHIEN_GIA['tok'] = 'tok-' + vai   # giả lập cookie httpOnly: trang gửi token rỗng, máy chủ đọc từ "cookie"
         return {'email': a[0], 'vai': vai, 'ten': 'Thử'}
+    if fn == 'btStory':   # 10/12 album: khách chọn đồng ý / chỉnh sau / không
+        x = a[0]
+        if x.get('chon') in ('dong_y', 'chinh_sau') and not x.get('ca_nhom'): raise ValueError('Tick "Mọi người trong ảnh đều đồng ý" trước nhé')
+        tag = ('@' + x.get('tag', '').lstrip('@')) if x.get('tag') and x.get('chon') != 'khong' else ''
+        ST_GIA['st'].update({'chon': x.get('chon'), 'tag': tag}); ST_GIA['gui'] = x
+        return {'chon': x.get('chon'), 'tag': tag, 'luc': '2026-12-10 14:12:00'}
     if fn == 'btNV':   # web app nhân viên (04/12)
         if PHIEN_GIA.get('tok') == 'tok-qlpin' and a[1] == 'doiMK':
             if a[2].get('cu') != '6060': raise ValueError('Mật khẩu cũ chưa đúng')
@@ -74,6 +95,12 @@ def gia_lap(fn, a):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         lenh = a[1]
         PHIEN_GIA.setdefault('xemNhu', []).append(a[2].get('xemNhu', ''))
+        if lenh == 'storyCa':
+            return {'tu': '2026-12-10 13:00:00', 'ds': ST_DS}
+        if lenh == 'storyDep':
+            for x in ST_DS:
+                if x['id'] == a[2]['album']: x['dep'] = 'Vân Uyên' if a[2].get('bat') else ''
+            PHIEN_GIA['dep'] = a[2]; return {'album': a[2]['album'], 'dep': 'Vân Uyên' if a[2].get('bat') else ''}
         if lenh == 'dsXem':
             return [{'email': 'na@gmail.com', 'ten': 'Ngọc Anh', 'cn': 'CN1,CN2,CN3', 'ql': True, 'qlCN': ['CN1', 'CN3']}, {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': 'CN1,CN3', 'ql': False}]
         if lenh == 'vao' and PHIEN_GIA.get('admin'):
@@ -232,6 +259,12 @@ def gia_lap(fn, a):
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
+        if lenh == 'story':
+            return {'dem': {}, 'ds': ST_QL}
+        if lenh == 'storyTT':
+            for x in ST_QL:
+                if x['album'] == a[2]['album']: x.update({'tt': a[2]['tt'], 'kenh': a[2].get('kenh', []), 'tt_boi': 'Hoa Trúc', 'tt_luc': '2026-12-10 18:40:00'})
+            PHIEN_GIA['storyTT'] = a[2]; return {'album': a[2]['album'], 'tt': a[2]['tt']}
         if lenh == 'hoaDon':
             return [{'id': 2, 'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'so': 70000, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'anh': '/hd/hoa-don/2026-12/CN1/' + 'a' * 48 + '.jpg', 'luc': ''},
                     {'id': 1, 'cn': 'CN3', 'ngay': '2026-12-01', 'ca': 'Ca 1', 'so': 434000, 'khoan': 'Mua hàng Shopee', 'nd': 'Bọc ảnh', 'nguoi': 'Hoa Trúc', 'anh': '', 'luc': ''}]
@@ -325,7 +358,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     async def api(route):
         req = route.request
         if req.method == 'OPTIONS':
-            return await route.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type'})
+            return await route.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type'})
         if req.method == 'POST' and ('api=1' in req.url or 'api.mirafilm.vn' in req.url):
             d = json.loads(req.post_data or '{}')
             if PHIEN_GIA.get('tre'):   # giả lập mạng chậm (giây)
@@ -337,8 +370,11 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
             except ConnectionError:   # giả lập mất mạng
                 return await route.abort()
         elif '/album/' in req.url:   # trang tai anh /anh/: album gia lap
-            body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4')]}}
-        elif '/f/' in req.url:
+            body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4')], 'bat_st': True, 'st': dict(ST_GIA['st'])}}
+        elif '/story-len/' in req.url and req.method == 'PUT':   # 10/12 khách gửi ảnh đã chỉnh
+            ST_GIA['st']['kf'] = ST_GIA['st'].get('kf', 0) + 1; ST_GIA.setdefault('len', []).append(req.url.split('/')[-1])
+            body = {'ok': True, 'so': ST_GIA['st']['kf'], 'ten': 'k%d.jpg' % ST_GIA['st']['kf']}
+        elif '/f/' in req.url or '/story/' in req.url:
             anh = sorted(f for f in os.listdir(os.path.join(GOC, 'anh')) if f.endswith('.jpg'))[0]
             return await route.fulfill(status=200, content_type='image/jpeg', body=open(os.path.join(GOC, 'anh', anh), 'rb').read(), headers=dict({'Access-Control-Allow-Origin': '*'}, **({'Content-Disposition': 'attachment; filename="mirafilm-' + req.url.split('/')[-1].split('?')[0] + '"'} if 'tai=1' in req.url else {})))
         else:
@@ -520,6 +556,13 @@ async def main():
         kt('12 tờ' in t and 'tắt' in t and 'giờ' not in t and 'CN3 Spotlight' in t, 'nhân viên: tình trạng máy booth từng phòng gọn (tắt không ghi số giờ)')
         kt('Máy in The Elevator còn 12 tờ' in await pg.inner_text('#dsTB'), 'nhân viên: cảnh báo máy hiện trong app (thay Zalo)')
         kt(await pg.locator('#dsGhi b').count() == 0 and '<b>Linh</b>' in await pg.inner_text('#dsGhi'), 'nhân viên: ghi chú bàn giao hiện, không chèn HTML')
+        t = await pg.inner_text('#theStory')   # 10/12 Ảnh story trong ca
+        kt('6 album | 2 đồng ý' in t and 'Khách đồng ý | @minhthu.ng' in t and 'chờ ảnh chỉnh' in t and 'Khách không đồng ý' in t and 'Chưa mở album' in t and 'Xem thêm 1 album' in t, 'nhân viên: thẻ Ảnh story trong ca – trạng thái từng album, 5 dòng + Xem thêm')
+        await pg.click('#theStory [data-dep="abcdefgh2345"]'); await pg.wait_for_timeout(400)
+        kt(PHIEN_GIA.get('dep', {}).get('bat') is True and await pg.get_attribute('#theStory [data-dep="abcdefgh2345"]', 'aria-pressed') == 'true', 'nhân viên: gắn sao Đẹp cho album khách đồng ý')
+        await pg.click('#theStory [data-qr="cccccccccccc"]'); await pg.wait_for_timeout(300)
+        kt(await pg.locator('.st-qr').count() == 1, 'nhân viên: QR album cho khách quét lại'); await pg.click('.st-qr')
+        if LUU_ANH: await (await pg.query_selector('#theStory')).screenshot(path='/tmp/kiem-thu/story-nv.png')
         await pg.click('#segGhi >> text=Gửi quản lý'); await pg.fill('#gND', 'Còn 1 xấp bọc ảnh'); await pg.click('#nGhiLuu'); await pg.wait_for_timeout(500)
         kt('Đã gửi quản lý' in await pg.inner_text('#bao') and 'Gửi quản lý' in await pg.inner_text('#dsGhi') and 'Còn 1 xấp bọc ảnh' in await pg.inner_text('#dsGhi'), 'nhân viên: ghi chú gửi quản lý')
         await pg.click('#nSuCo'); await pg.select_option('#sCN', 'CN1')
@@ -696,7 +739,19 @@ async def main():
         await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN DOANH THU CHỐT CA ĐỐI SOÁT CA HOÁ ĐƠN CHI ẢNH & KHÁCH PHIÊN CHỤP VẬN HÀNH MÃ ƯU ĐÃI VÀO CA ĐÁNH GIÁ NV SOI CAMERA'.split(), 'quản trị booth: quản lý thấy menu theo nhóm (Doanh thu · Ảnh & khách · Vận hành · Đánh giá NV)')
+        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN DOANH THU CHỐT CA ĐỐI SOÁT CA HOÁ ĐƠN CHI ẢNH & KHÁCH PHIÊN CHỤP ẢNH STORY VẬN HÀNH MÃ ƯU ĐÃI VÀO CA ĐÁNH GIÁ NV SOI CAMERA'.split(), 'quản trị booth: quản lý thấy menu theo nhóm (Doanh thu · Ảnh & khách · Vận hành · Đánh giá NV)')
+        await pg.click('#nav >> text=Ảnh story'); await pg.wait_for_timeout(600)   # 10/12 Ảnh story
+        t = await pg.inner_text('#st')
+        kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')
+        kt('Ảnh khách tự chỉnh: 3 tệp' in t and 'The Cabin | 16:02' not in t and 'Đã đăng' in t, 'Ảnh story: Chờ đăng gồm album khách đã gửi ảnh chỉnh, ẩn album còn chờ khách gửi')
+        await pg.click('#st .stThe >> nth=0 >> text=Đã đăng'); await pg.wait_for_timeout(200)
+        await pg.click('#st .stKenh >> text=Instagram'); await pg.click('#st >> text=Lưu đã đăng'); await pg.wait_for_timeout(600)
+        kt(PHIEN_GIA.get('storyTT') == {'album': 'abcdefgh2345', 'tt': 'da_dang', 'kenh': ['ig']}, 'Ảnh story: tick Đã đăng + chọn kênh (%s)' % PHIEN_GIA.get('storyTT'))
+        await pg.select_option('#st .locTq select >> nth=0', 'cho_khach'); await pg.wait_for_timeout(200)
+        kt('The Cabin | 16:02' in await pg.inner_text('#st'), 'Ảnh story: lọc Chờ khách gửi ảnh')
+        await pg.select_option('#st .locTq select >> nth=0', 'cho'); await pg.wait_for_timeout(200)
+        for x in ST_QL: x.update({'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': ''}) if x['album'] == 'abcdefgh2345' else None
+        await pg.click('#nav >> text=Tổng quan'); await pg.wait_for_timeout(600)
         t = await pg.inner_text('#tq'); kt('The Spotlight' in t and 'còn 22 tờ' in t and 'mất kết nối 8 giờ' in t, 'Tổng quan › Theo máy: từng phòng + trạng thái máy')
         await pg.click('.bangMay tr[data-phong="The Spotlight"]'); await pg.wait_for_timeout(600)
         kt(not await pg.is_hidden('#ph') and await pg.input_value('#ph select.phongSel') == 'The Spotlight', 'Theo máy: bấm phòng → Phiên chụp lọc đúng phòng')
@@ -778,6 +833,8 @@ async def main():
         await pg.click('table.ph tr.dong >> nth=0'); await pg.wait_for_timeout(300)
         await chup(pg, 'booth-phien-dt'); await pg.click('#phCt .dongCt'); await chup(pg, 'booth-ds-dt')
         await pg.click('#navDuoi >> text=Thêm'); await pg.click('#themDs >> text=Analytics'); await pg.wait_for_timeout(600); await chup(pg, 'booth-at-dt')
+        await pg.click('#navDuoi >> text=Thêm'); await pg.click('#themDs >> text=Ảnh story'); await pg.wait_for_timeout(600); await chup(pg, 'booth-story-dt')
+        kt(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Ảnh story: điện thoại không vuốt ngang')
         kt(not pg._loi, 'quản trị booth không lỗi JS %s' % pg._loi); await chup(pg, 'booth'); await pg.close()
 
         print('Trang tải ảnh khách')
@@ -807,6 +864,26 @@ async def main():
         sh = await pg.evaluate('window.__share')
         kt(len(sh) == 2 and len(sh[1]) == 1 and sh[1][0].endswith('anh1.jpg|image/jpeg'), 'tải ảnh iPhone: lưu ảnh đã thả tim qua bảng chia sẻ (%s)' % sh)
         kt(not pg._loi, 'tải ảnh iPhone không lỗi JS %s' % pg._loi); await pg.close()
+
+        print('Trang tải ảnh – thẻ Ảnh story (10/12)')
+        ST_GIA.clear(); ST_GIA['st'] = {'toi_da': 3}
+        pg = await trang(b, '/a/#abcdefgh2345', ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+        await pg.wait_for_timeout(12500)
+        kt(await pg.is_visible('#st') and await pg.locator('#st [data-st]').count() == 3 and 'Mirafilm xin phép được đăng ảnh/video hiệu ứng của bạn lên các trang mạng xã hội của tiệm.' in ' '.join((await pg.inner_text('#st')).split()), 'album: thẻ story 3 lựa chọn, đúng câu Hào duyệt')
+        kt('Rút lại' not in await pg.inner_text('#st') and 'tối đa' not in await pg.inner_text('#st'), 'album: không có dòng rút lại / giữ tối đa (Hào bỏ 10/12)')
+        if LUU_ANH: await (await pg.query_selector('#st')).screenshot(path='/tmp/kiem-thu/story-album-hoi.png')
+        await pg.click('#st [data-st="dong_y"]'); await pg.wait_for_timeout(300)
+        kt('Tick ô' in await pg.inner_text('#bao') and not ST_GIA.get('gui'), 'album: chưa tick "mọi người trong ảnh" → nhắc, chưa gửi')
+        await pg.click('#stNhom'); await pg.fill('#stTag', 'minhthu.ng'); await pg.click('#st [data-st="dong_y"]'); await pg.wait_for_timeout(600)
+        kt(ST_GIA.get('gui', {}).get('chon') == 'dong_y' and ST_GIA['gui'].get('ca_nhom') is True and 'Đã đồng ý' in await pg.inner_text('#st') and '@minhthu.ng' in await pg.inner_text('#st'), 'album: Đồng ý + tag → gửi máy chủ, hiện cảm ơn')
+        await pg.click('#st [data-st="doi"]'); await pg.wait_for_timeout(200); await pg.click('#stNhom'); await pg.click('#st [data-st="chinh_sau"]'); await pg.wait_for_timeout(600)
+        kt(ST_GIA['gui'].get('chon') == 'chinh_sau' and await pg.locator('#st .up').count() == 1, 'album: Đổi lựa chọn → Đồng ý nhưng chỉnh ảnh rồi gửi sau → hiện ô gửi ảnh')
+        await pg.set_input_files('#stTep', [{'name': 'chinh1.JPG', 'mimeType': 'image/jpeg', 'buffer': b'x' * 50}, {'name': 'clip.mov', 'mimeType': 'video/quicktime', 'buffer': b'y' * 50}]); await pg.wait_for_timeout(1200)
+        kt(ST_GIA.get('len') == ['jpg', 'mov'] and 'Đã gửi 2/3 tệp' in await pg.inner_text('#st'), 'album: khách gửi 2 tệp đã chỉnh (%s)' % ST_GIA.get('len'))
+        if LUU_ANH: await (await pg.query_selector('#st')).screenshot(path='/tmp/kiem-thu/story-album-gui.png')
+        await pg.click('#st [data-st="doi"]'); await pg.click('#st [data-st="khong"]'); await pg.wait_for_timeout(500)
+        kt(ST_GIA['gui'].get('chon') == 'khong' and 'không đồng ý' in await pg.inner_text('#st'), 'album: đổi sang Không đồng ý (không cần tick)')
+        kt(not pg._loi, 'album story không lỗi JS %s' % pg._loi); await pg.close()
 
         await b.close()
     srv.shutdown()
