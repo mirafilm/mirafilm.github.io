@@ -413,6 +413,23 @@ function veNavDuoi(d) {
 }
 function moThem() { $('themSheet').classList.add('mo'); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { });
+// 10/12: app trên iPhone có lúc chạy bản cũ (iOS giữ app ngủ trong bộ nhớ nhiều ngày, mở lại không tải lại trang) →
+// mỗi lần mở lại app / 10 phút: hỏi bản mới nhất (không qua bộ nhớ đệm), khác bản đang chạy thì tự tải lại.
+var BAN = (/booth\.js\?v=([0-9a-f]+)/.exec([].map.call(document.scripts, function (x) { return x.src }).join(' ')) || [])[1] || '', BAN_LUC = 0;
+function kiemBan(ep) {
+  if (!BAN || document.hidden || (!ep && Date.now() - BAN_LUC < 60000)) return; BAN_LUC = Date.now();
+  fetch('./?kb=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : '' }).then(function (t) {
+    var m = /booth\.js\?v=([0-9a-f]+)/.exec(t); if (!m || m[1] === BAN) return;
+    if (document.querySelector('input:focus,textarea:focus,select:focus') || $('phCt') && $('phCt').classList.contains('mo')) return;   // đang gõ / đang xem phiên → lần sau
+    var k = 'mfbooth_tai_' + m[1]; try { if (+sessionStorage.getItem(k) >= 2) return; sessionStorage.setItem(k, (+sessionStorage.getItem(k) || 0) + 1) } catch (e) { }
+    location.replace('./?v=' + m[1]);
+  }).catch(function () { });
+}
+if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+document.addEventListener('visibilitychange', function () { kiemBan() });
+addEventListener('pageshow', function (e) { if (e.persisted) kiemBan(1) });
+addEventListener('focus', function () { kiemBan() });
+setInterval(function () { kiemBan() }, 600000);
 // ---------- tổng quan: doanh thu chốt ca (3 chi nhánh) + doanh thu từng máy booth
 var CN = ['CN1', 'CN2', 'CN3'], MAU_CN = { CN1: '#C08A2E', CN2: '#1E9C8A', CN3: '#8A6FE0' }, MAU_MAY = ['#C08A2E', '#1E9C8A', '#8A6FE0', '#C9607F'];
 var TQ = null, TQ_CN = 'CN3';
