@@ -778,6 +778,8 @@ async def main():
         await pg.click('table.ph tr.dong >> nth=0'); await pg.wait_for_timeout(300)
         await chup(pg, 'booth-phien-dt'); await pg.click('#phCt .dongCt'); await chup(pg, 'booth-ds-dt')
         await pg.click('#navDuoi >> text=Thêm'); await pg.click('#themDs >> text=Analytics'); await pg.wait_for_timeout(600); await chup(pg, 'booth-at-dt')
+        moi = await pg.evaluate("BAN"); await pg.evaluate("BAN='cu00000';kiemBan(1)"); await pg.wait_for_timeout(1500)
+        kt(moi and await pg.evaluate("BAN") == moi and await pg.evaluate("sessionStorage.getItem('mfbooth_tai_' + BAN)") == '1' and '?v=' not in pg.url, 'quản trị booth: đang chạy bản cũ → tự tải lại bản mới (10/12)')
         kt(not pg._loi, 'quản trị booth không lỗi JS %s' % pg._loi); await chup(pg, 'booth'); await pg.close()
 
         print('Trang tải ảnh khách')
