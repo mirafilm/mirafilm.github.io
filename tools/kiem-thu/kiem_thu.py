@@ -131,6 +131,12 @@ def gia_lap(fn, a):
                     'kho': [{'key': 'PK|CN3', 'loai': 'PK', 'cn': 'CN3', 'ten': 'Phụ kiện', 'nhanMin': 'chuẩn', 'kiemKy': False, 'kiem': '', 'han': '2026-12-31', 'dKey': 'K|DP|CN3', 'dat': '',
                              'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai'}]}],
                     'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}]}
+        if lenh == 'chiKet':   # 10/12: Chi từ két (quản lý app NV + admin /booth)
+            return {'hom': '2026-12-04', 'cn': {c: {'hienTai': {'ngay': '2026-12-04', 'ca': 'Ca 3'}, 'khoan': ['Rác', 'Sửa chữa & Bảo trì', 'Khác']} for c in ('CN1', 'CN3')},
+                    'gui': ['CN1|2026-12-04|Ca 3', 'CN1|2026-12-04|Ca 2'], 'ds': [{'id': 5, 'cn': 'CN1', 'ngay': '2026-12-05', 'ca': 'Trước Ca 1', 'so': 300000, 'khoan': 'Khác', 'nd': 'Mua bóng đèn', 'nguoi': 'Ngọc Anh', 'anh': '', 'luc': '12-04 22:40'},
+                                                                      {'id': 4, 'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'so': 70000, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'anh': '/hd/x.jpg', 'luc': '12-04 15:00'}]}
+        if lenh in ('chiKetThem', 'chiKetXoa'):
+            PHIEN_GIA.setdefault('chiKet', []).append([lenh, a[2]]); return {'ok': True, 'id': 9}
         if lenh in ('vqlTick', 'vqlLyDo', 'vqlKiem'):
             PHIEN_GIA.setdefault('vql', []).append([lenh, a[2]]); return {'ok': True}
         if lenh == 'duyet':
@@ -232,6 +238,12 @@ def gia_lap(fn, a):
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
+        if lenh == 'chiKet':   # 10/12: Chi từ két (quản lý app NV + admin /booth)
+            return {'hom': '2026-12-04', 'cn': {c: {'hienTai': {'ngay': '2026-12-04', 'ca': 'Ca 3'}, 'khoan': ['Rác', 'Sửa chữa & Bảo trì', 'Khác']} for c in ('CN1', 'CN3')},
+                    'gui': ['CN1|2026-12-04|Ca 3', 'CN1|2026-12-04|Ca 2'], 'ds': [{'id': 5, 'cn': 'CN1', 'ngay': '2026-12-05', 'ca': 'Trước Ca 1', 'so': 300000, 'khoan': 'Khác', 'nd': 'Mua bóng đèn', 'nguoi': 'Ngọc Anh', 'anh': '', 'luc': '12-04 22:40'},
+                                                                      {'id': 4, 'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'so': 70000, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'anh': '/hd/x.jpg', 'luc': '12-04 15:00'}]}
+        if lenh in ('chiKetThem', 'chiKetXoa'):
+            PHIEN_GIA.setdefault('chiKet', []).append([lenh, a[2]]); return {'ok': True, 'id': 9}
         if lenh == 'hoaDon':
             return [{'id': 2, 'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'so': 70000, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'anh': '/hd/hoa-don/2026-12/CN1/' + 'a' * 48 + '.jpg', 'luc': ''},
                     {'id': 1, 'cn': 'CN3', 'ngay': '2026-12-01', 'ca': 'Ca 1', 'so': 434000, 'khoan': 'Mua hàng Shopee', 'nd': 'Bọc ảnh', 'nguoi': 'Hoa Trúc', 'anh': '', 'luc': ''}]
@@ -355,10 +367,10 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     return pg
 
 
-async def chup(pg, ten):
+async def chup(pg, ten, ca_trang=True):
     if LUU_ANH:
         os.makedirs('/tmp/kiem-thu', exist_ok=True)
-        await pg.screenshot(path='/tmp/kiem-thu/%s.png' % ten, full_page=True)
+        await pg.screenshot(path='/tmp/kiem-thu/%s.png' % ten, full_page=ca_trang)
 
 
 async def main():
@@ -654,6 +666,15 @@ async def main():
         await pg.fill('#vqL0', 'Thối nhầm 40k'); await pg.click('#vqlNoi [data-ly="0"]'); await pg.wait_for_timeout(400)
         await pg.click('#vqlNoi [data-kiem="PK|CN3"]'); await pg.wait_for_timeout(300); await pg.click('#vqO [data-co="0"]'); await pg.click('#vqXongKiem'); await pg.wait_for_timeout(400)
         kt(PHIEN_GIA.get('vql') == [['vqlTick', {'key': 'N|40|9', 'xong': True}], ['vqlLyDo', {'key': 'S|CN3|30|Ngọc Anh', 'nd': 'Thối nhầm 40k'}], ['vqlKiem', {'loai': 'PK', 'cn': 'CN3', 'so': {'7': 11}}]], 'quản lý: tick hoá đơn, ghi lý do lệch, đếm phụ kiện (%s)' % PHIEN_GIA.get('vql'))
+        t = await pg.inner_text('#vqChi')   # 10/12: Chi từ két
+        kt('Ngoài ca, trước Ca 1' in t and '−300.000' in t and 'chưa ảnh' in t, 'quản lý: Chi từ két – danh sách 3 ngày, chi ngoài ca ghi rõ')
+        await pg.click('#vqChiThem'); await pg.wait_for_timeout(400)
+        t = await pg.inner_text('.ck-the'); v0 = await pg.eval_on_selector('#ckLuc', 'e => e.options[e.selectedIndex].text')
+        kt(v0 == 'Ngoài ca, trước Ca 1 ngày mai' and 'Trong Ca 3 hôm nay (đã chốt)' in t and 'nhận két ít hơn' in t, 'Chi từ két: ca đang chạy đã chốt → mặc định "ngoài ca, trước ca kế" (%s)' % v0)
+        await chup(pg, 'nv-chi-ket', False)
+        await pg.fill('#ckSo', '300000'); await pg.select_option('#ckK', 'Khác'); await pg.fill('#ckND', 'Mua bóng đèn'); await pg.click('#ckLuu'); await pg.wait_for_timeout(500)
+        kt(PHIEN_GIA.get('chiKet') == [['chiKetThem', {'cn': 'CN1', 'loai': 'truoc', 'ngay': '2026-12-05', 'ca': 'Ca 1', 'so': 300000, 'khoan': 'Khác', 'nd': 'Mua bóng đèn', 'anh': ''}]] and not await pg.locator('.ck-o').count(), 'Chi từ két: lưu chi ngoài ca trước Ca 1 ngày mai (%s)' % PHIEN_GIA.get('chiKet'))
+        await chup(pg, 'nv-viec-ql-chi')
         await pg.click('#segQL [data-q=dyNoi]'); await pg.wait_for_timeout(300)   # tab Quản lý = Việc quản lý | Cần duyệt
         t = await pg.inner_text('#tabDuyet')
         kt('Cần duyệt' in t and 'xoay gấp' in t, 'quản lý: thấy yêu cầu xoay gấp chờ duyệt')
@@ -747,6 +768,11 @@ async def main():
         t = await pg.inner_text('#vc'); kt('ĐANG TRONG CA (1)' in t.upper() and '5.0' in t, 'quản trị booth: tab Vào ca – đang ca + số giờ')
         await pg.click('#nav >> text=Hoá đơn chi'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#hd'); kt('504.000' in t and '1/2' in t and 'CN1' in t and 'chưa ảnh' in t and await pg.locator('#hd img').count() == 1, 'quản trị booth: Hoá đơn chi theo tháng/tuần/chi nhánh, ảnh hoá đơn')
+        await chup(pg, 'booth-hd-dt')
+        PHIEN_GIA['chiKet'] = []; await pg.click('#hd >> text=+ Khoản chi'); await pg.wait_for_timeout(400); await chup(pg, 'booth-chi-ket', False)
+        kt(await pg.locator('.ck-the #ckLuc option').count() == 6 and await pg.locator('.ck-seg button').count() == 2, 'quản trị booth: + Khoản chi mở form chọn chi nhánh + lúc chi (trong / ngoài ca)')
+        await pg.select_option('#ckLuc', '1'); await pg.fill('#ckSo', '45000'); await pg.click('#ckLuu'); await pg.wait_for_timeout(500)
+        C = PHIEN_GIA['chiKet']; kt(C and C[0][1]['loai'] == 'trong' and C[0][1]['ca'] == 'Ca 3' and C[0][1]['so'] == 45000, 'quản trị booth: admin ghi khoản chi trong ca (%s)' % C)
         await pg.click('#nav >> text=Tài khoản'); await pg.wait_for_timeout(500)
         kt(await pg.locator('.nvCn').count() == 3, 'quản trị booth: form thêm tài khoản nhân viên')
         await pg.click('#nav >> text=Phiên chụp'); await pg.wait_for_timeout(600)

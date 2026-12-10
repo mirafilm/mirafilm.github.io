@@ -193,6 +193,8 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 .vq-t { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--vien); } .vq-t:first-child { border-top: 0; }
 .vq-t .vq-o { min-height: 22px; } .vq-tt { font-size: 13.5px; display: flex; flex-direction: column; } .vq-tt small { font-size: 11px; color: var(--phu); }
 .vq-t.xong .vq-tt > span { color: var(--phu); text-decoration: line-through; } .vq-tre { color: var(--cam) !important; }
+.vq-chi { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr) auto auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--vien); font-size: 13px; } .vq-chi:first-child { border-top: 0; }
+.vq-chi small { display: block; font-size: 11px; color: var(--phu); line-height: 1.3; } .vq-chi-so { text-align: right; font-variant-numeric: tabular-nums; } .vq-chi .kn2 { padding: 4px 8px; font-size: 12px; } .vq-chi small.vq-thieu-anh { color: var(--cam); }
 .vq-k { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr) auto; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid var(--vien); font-size: 13px; } .vq-k:first-child { border-top: 0; }
 .vq-k b { font-weight: 600; }
 .vq-anh { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; display: block; background: #2A2421; }
@@ -310,11 +312,11 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   <button data-t="tabUuDai" id="nUuDai"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
-<script src="chot-ca.js?v=a9f380d8"></script>
+<script src="chot-ca.js?v=faa7db13"></script>
 <script src="khach.js?v=7c09be72"></script>
 <script src="dang-ky.js?v=153a1a6b"></script>
 <script src="duyet.js?v=9ea4bc61"></script>
-<script src="viec-ql.js?v=234dd3f9"></script>
+<script src="viec-ql.js?v=240efa8b"></script><script src="chi-ket.js?v=75126349"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
 <script src="uu-dai.js?v=436f0f39"></script>
 <script>
@@ -556,7 +558,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
