@@ -140,7 +140,8 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
-  var ID = (location.hash || '').replace('#', '').trim().toLowerCase();
+  // 11/12 (Hào): Safari mở QR mới đè lên tab album cũ khi 2 link chỉ khác #mã → QR mới dùng mirafilm.vn/a/?<mã> (link khác hẳn); QR cũ #<mã> vẫn mở được
+  var ID = ((location.search.match(/^\?([a-z0-9]{12})(?:[&#]|$)/i) || [])[1] || (location.hash || '').replace('#', '')).trim().toLowerCase();
   var T = {
     vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video – chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video – thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên – chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
       het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album – kiểm tra lại mã QR', dangLen: 'Ảnh đang được tải lên, chờ chút nhé…', loiMang: 'Mất kết nối – đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', bamLai: 'Ảnh đã sẵn sàng – bấm LƯU lần nữa để lưu vào Ảnh', daLuu: 'Đã lưu', dong: 'Đóng',

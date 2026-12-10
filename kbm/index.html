@@ -119,7 +119,7 @@ label.nh+textarea{margin-bottom:12px}
   }
   // ---- gắn album: mã 12 ký tự trong link mirafilm.vn/a/#<mã>
   function gan(chu) {
-    var m = /\/a\/?#([a-z0-9]{12})\b/i.exec(chu || '') || /^\s*([a-z0-9]{12})\s*$/i.exec(chu || '');
+    var m = /\/a\/?[#?]([a-z0-9]{12})\b/i.exec(chu || '') || /^\s*([a-z0-9]{12})\s*$/i.exec(chu || '');
     if (!m) { baoQR = 'Mã này không phải QR album Mirafilm – quét mã trên ảnh in nhé'; ve(); return; }
     var y = scrollY;
     (DEMO ? new Promise(function (ok) { setTimeout(function () { ok({ cn: P.cn, dc: P.dc, ngay: P.ngay, han: P.han, album: true, gio: '15:40', phong: 'Phòng 2' }); }, 300); }) : goi('album', { album: m[1].toLowerCase() }))
