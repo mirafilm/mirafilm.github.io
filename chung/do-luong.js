@@ -53,6 +53,7 @@
     }
     bar = document.createElement('div'); bar.className = 'mf-dl'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Cookie');
     ve(); document.body.appendChild(bar); viTri(); hen = setInterval(viTri, 500);
+    if (!hoi._cuon) { hoi._cuon = true; addEventListener('scroll', viTri, { passive: true }); addEventListener('resize', viTri); }
   }
   function dong() { if (bar) { bar.remove(); bar = null; clearInterval(hen); } }
   document.addEventListener('click', function (e) {
