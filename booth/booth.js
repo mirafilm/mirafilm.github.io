@@ -629,7 +629,7 @@ function veHd() {
     var G = r[1], ds = r[0].filter(function (x) { return !HD_CN || x.cn === HD_CN; });
     var dauTuan = function (s) { var x = nd(s), w = (x.getDay() + 6) % 7; x.setDate(x.getDate() - w); return ngay(x); };
     var nhom = {}; ds.forEach(function (x) { var th = x.ngay.slice(0, 7), tu2 = dauTuan(x.ngay); ((nhom[th] = nhom[th] || {})[tu2] = nhom[th][tu2] || []).push(x); });
-    var h = '<h2>Hoá đơn chi</h2><p class="nho" style="margin:-8px 0 16px">Nhân viên ghi khoản chi tiền mặt + chụp hoá đơn trong Chốt ca của app. Ảnh lưu riêng (không có link công khai), tự xoá sau 13 tháng. Số tiền cũng đã vào tab Chi tiền mặt của từng chi nhánh.</p>' +
+    var h = '<h2>Hoá đơn chi<button class="n" style="float:right;font:600 13px system-ui,sans-serif;font-style:normal" onclick="ChiKet.mo({goi:goi,cn:HD_CN,xong:veHd})">+ Khoản chi</button></h2><p class="nho" style="margin:-8px 0 16px">Khoản chi tiền mặt lấy từ két, kèm ảnh hoá đơn: nhân viên ghi trong Chốt ca, quản lý và admin ghi bằng nút + Khoản chi (trong ca hoặc ngoài ca). Ảnh lưu riêng, tự xoá sau 13 tháng. Số tiền cũng vào tab Chi tiền mặt của từng chi nhánh.</p>' +
       '<div class="chip">' + [['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước'], ['3thang', '3 tháng'], ['nam', '13 tháng']].map(function (x) { return '<button class="' + (HD_KY === x[0] ? 'on' : '') + '" onclick="HD_KY=\'' + x[0] + '\';veHd()">' + x[1] + '</button>'; }).join('') +
       '<select onchange="HD_CN=this.value;veHd()"><option value="">Mọi chi nhánh</option>' + CN.map(function (c) { return '<option' + (c === HD_CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>';
     var tong = ds.reduce(function (t, x) { return t + x.so; }, 0), coAnh = ds.filter(function (x) { return x.anh; }).length;
@@ -643,7 +643,7 @@ function veHd() {
         h += '<div class="the"><h3>Tuần từ ' + esc(thuNgay(w)) + '</h3>' + Object.keys(theoCN).sort().map(function (c) {
           var t = theoCN[c].reduce(function (a, x) { return a + x.so; }, 0);
           return '<p class="nho" style="margin:12px 0 6px"><b>' + c + '</b> · ' + tien(t) + '</p><div class="cuon"><table>' + theoCN[c].map(function (x) {
-            return '<tr><td class="thu">' + esc(thuNgay(x.ngay)) + ' · ' + esc(x.ca) + '</td><td>' + esc(x.khoan) + (x.nd ? ' – ' + esc(x.nd) : '') + '<br><span class="nho">' + esc(x.nguoi) + '</span></td><td style="text-align:right">' + tien(x.so) + '</td><td>' +
+            return '<tr><td class="thu">' + esc(thuNgay(x.ngay)) + ' · ' + esc(ChiKet.nhanCa(x.ca)) + '</td><td>' + esc(x.khoan) + (x.nd ? ' – ' + esc(x.nd) : '') + '<br><span class="nho">' + esc(x.nguoi) + '</span></td><td style="text-align:right">' + tien(x.so) + '</td><td>' +
               (x.anh ? '<a href="' + G + x.anh + '" target="_blank"><img src="' + G + x.anh + '" alt="Hoá đơn" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:6px;display:block"></a>' : '<span class="nhan vang">chưa ảnh</span>') + '</td></tr>';
           }).join('') + '</table></div>';
         }).join('') + '</div>';
