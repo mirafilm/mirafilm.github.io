@@ -32,8 +32,10 @@
     vi: { m: 'Cho Mirafilm dùng cookie đo lường để làm web dễ dùng hơn? Chữ bạn gõ luôn được che.', ok: 'Đồng ý', no: 'Không', more: 'Chi tiết' },
     en: { m: 'Allow analytics cookies so Mirafilm can make this site easier to use? What you type is always masked.', ok: 'Accept', no: 'No thanks', more: 'Details' }
   };
-  var bar = null, hen = 0;
-  function viTri() { if (!bar) return; var s = document.querySelector('.sticky-foot'), h = s && s.offsetParent !== null ? s.getBoundingClientRect().height : 0; bar.style.bottom = (h ? h + 8 : 12) + 'px'; }
+  var bar = null, hen = 0, tuChon = false;   // tuChon: khách tự mở từ nút Cookie ở chân trang → không ẩn khi thấy chân trang
+  function viTri() { if (!bar) return; var s = document.querySelector('.sticky-foot'), h = s && s.offsetParent !== null ? s.getBoundingClientRect().height : 0; bar.style.bottom = (h ? h + 8 : 12) + 'px';
+    // 10/12 (góp ý Impeccable): không che chân trang – chân trang lộ ra thì ẩn thanh, cuộn lên lại thì hiện
+    var f = document.querySelector('.mfpl'); bar.style.display = !tuChon && f && f.getBoundingClientRect().top < innerHeight - 8 ? 'none' : ''; }
   function ve() {
     var t = T[lang()] || T.vi;
     bar.innerHTML = '<p>' + t.m + ' <a href="/chinh-sach/#cookie">' + t.more + '</a></p><div><button type="button" data-dl="co" class="ok">' + t.ok + '</button><button type="button" data-dl="khong">' + t.no + '</button></div>';
@@ -45,7 +47,7 @@
       st.textContent = '.mf-dl{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:456px;margin:0 auto;padding:10px 12px 10px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;background:rgba(20,2,2,.96);border:1px solid rgba(212,169,94,.45);color:#E9E6D7;box-shadow:0 10px 30px rgba(0,0,0,.45);font:12px/17px "Mono VI",ui-monospace,Menlo,Consolas,monospace;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}' +
         '.mf-dl p{margin:0;flex:1}.mf-dl a{color:#D4A95E;text-decoration:underline;text-underline-offset:2px}' +
         '.mf-dl div{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}.mf-dl button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(233,230,215,.35);background:none;color:#E9E6D7;font:inherit;cursor:pointer}' +
-        '.mf-dl button.ok{background:#D4A95E;border-color:#D4A95E;color:#140202;font-weight:600}.mf-dl button:active{transform:scale(.96)}' +
+        '.mf-dl button.ok{border-color:rgba(212,169,94,.7)}.mf-dl button:active{transform:scale(.96)}' +
         '@media (min-width:768px){.mf-dl{max-width:600px;padding:12px 12px 12px 16px;gap:16px}.mf-dl div{flex-direction:row;gap:8px}}html.pc .mf-dl{left:auto;right:32px;bottom:32px}@media (prefers-reduced-motion:no-preference){.mf-dl{animation:mfdl .28s ease-out}@keyframes mfdl{from{opacity:0;transform:translateY(12px)}}}';
       document.head.appendChild(st);
     }
@@ -58,11 +60,15 @@
     if (b) { var v = b.getAttribute('data-dl'), cu = doc(); ghi(v); dong(); if (v === 'co') tai(); else { xoaCookie(); if (cu === 'co' && daTai) location.reload(); } return; }
     if (bar && e.target.closest && e.target.closest('[data-lang]')) setTimeout(function () { if (bar) ve(); }, 0);
   });
-  window.mfCookie = function () { dong(); hoi(); };
+  window.mfCookie = function () { dong(); tuChon = true; hoi(); };
 
   var v = doc();
   if (v === 'co') tai();
-  else if (v !== 'khong') { if (document.body) hoi(); else document.addEventListener('DOMContentLoaded', hoi); }
+  // 10/12 (góp ý Impeccable): lần đầu vào web, thanh hỏi cookie đè lên 2 nút Đặt lịch / Lấy số chờ → chỉ hỏi sau khi khách cuộn qua ~40% màn hình (Clarity vẫn chưa tải trước khi khách đồng ý)
+  else if (v !== 'khong') {
+    var cho = function () { if (window.scrollY > innerHeight * .4) { removeEventListener('scroll', cho); hoi(); } };
+    addEventListener('scroll', cho, { passive: true });
+  }
 
   // Bấm ở đâu → sự kiện phễu (không đổi mã từng trang)
   document.addEventListener('click', function (e) {

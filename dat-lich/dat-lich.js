@@ -5,7 +5,7 @@
   // tải trước song song: chi nhánh + phòng/gói của cả 3 chi nhánh (mỗi lần gọi máy chủ ~2 giây, gọi nối tiếp thì khách chờ lâu)
   try { MF.pre('dlChiNhanh', []).catch(function () {}); ['CN1', 'CN2', 'CN3'].forEach(function (c) { MF.pre('dlThongTin', [c]).catch(function () {}); }); } catch (e) {}
   var Q = new URLSearchParams(location.search);
-  var S = { st: 'load', ds: null, cn: Q.get('cn') || '', info: null, p: 0, goi: 0, ngay: '', slots: null, hr: null, gio: '', ten: '', sdt: '', ok: false, err: '', busy: false, tim: '', timKq: null, timErr: '', lb: -1, tok: Q.get('t') || '', v: null, tt0: '', moiXN: false, doi: null, doiNgay: '', doiSlots: null, doiGio: '', doiErr: '' };
+  var S = { st: 'load', ds: null, cn: Q.get('cn') || '', info: null, p: 0, goi: 0, ngay: '', slots: null, hr: null, gio: '', ten: ls('bs_ten') || '', sdt: ls('bs_sdt') || '', ok: false, fe: {}, err: '', busy: false, tim: '', timKq: null, timErr: '', lb: -1, tok: Q.get('t') || '', v: null, tt0: '', moiXN: false, doi: null, doiNgay: '', doiSlots: null, doiGio: '', doiErr: '' };
   var TIMER = 0, INFO = {};
   var THU = { 2: 'Mon', 3: 'Tue', 4: 'Wed', 5: 'Thu', 6: 'Fri', 7: 'Sat' };
   function en() { return MF.L === 'en'; }
@@ -19,9 +19,9 @@
       note3: function (h) { return 'Nhận đặt trong tuần này, trước giờ chụp ít nhất ' + h + ' tiếng.'; }, loadT: 'Đang tải giờ trống…', none: 'Ngày này đã kín lịch đặt trước. Bạn vẫn có thể đến tiệm và lấy số chờ.', name: 'Họ và tên', phone: 'Số điện thoại',
       nonref: 'Tiền cọc không được hoàn lại', nonrefP: function (n) { return 'Bạn được dời lịch tối đa ' + n + ' lần (trước giờ chụp ít nhất 2 tiếng). Phần còn lại và phụ thu (nếu có) trả tại quầy.'; }, agree: 'Tôi đã hiểu và đồng ý', dlok: 'Tôi đồng ý để Mirafilm dùng tên, số điện thoại của tôi để giữ chỗ, xác nhận cọc và liên hệ về lịch chụp, theo <a href="/chinh-sach/#bao-mat" target="_blank">Chính sách bảo mật</a>.', eDl: 'Vui lòng đồng ý Chính sách bảo mật để giữ chỗ', 
       hold: function (g) { return 'Chỗ được giữ ' + g + ' phút để bạn chuyển khoản; đặt ngoài giờ làm việc thì tiệm xác nhận sau khi mở cửa.'; }, pay: function (m) { return 'Giữ chỗ | cọc ' + m; }, holding: 'Đang giữ chỗ…', pickT: 'Chọn giờ chụp',
-      booked: 'Đã đặt lịch?', lookP: 'Nhập SĐT đã đặt để xem lịch sắp tới', look: 'Tìm kiếm', notFound: 'Không thấy lịch sắp tới với SĐT này', lookHelp: 'Muốn dời hoặc huỷ lịch: mở lại trang này trên điện thoại đã dùng để đặt (trang tự lưu lịch của bạn), hoặc nhắn fanpage Mirafilm.',
-      load: 'Đang tải…', lost: 'Mất kết nối', retry: 'Thử lại', payT: function (m) { return 'Chuyển khoản cọc ' + m; }, heldTo: function (h) { return 'Giữ chỗ đến <b>' + h + '</b>. Chuyển khoản xong, lịch <b>tự xác nhận sau 1–2 phút</b>, trang tự cập nhật.'; },
-      outH: function (o, h) { return 'Tiệm đang ngoài giờ làm việc. Bạn cứ chuyển khoản, nhân viên sẽ xác nhận sau khi tiệm mở cửa lúc <b>' + o + '</b>. Chỗ được giữ đến <b>' + h + '</b>.'; }, scan: 'Quét bằng app ngân hàng, số tiền và nội dung đã điền sẵn', noQR: 'Mã QR chuyển khoản đang được cập nhật – vui lòng liên hệ fanpage Mirafilm.',
+      booked: 'Đã đặt lịch?', lookP: 'Nhập SĐT đã đặt để xem lịch sắp tới', look: 'Tìm kiếm', notFound: 'Không thấy lịch sắp tới với SĐT này', lookHelp: 'Muốn dời hoặc huỷ lịch: mở lại trang này trên điện thoại đã dùng để đặt (trang tự lưu lịch của bạn), hoặc nhắn Mirafilm.',
+      load: 'Đang tải…', lost: 'Mất kết nối', retry: 'Thử lại', slotErr: 'Không tải được giờ trống, có thể do mạng chập chờn.', formErr: 'Không tải được thông tin đặt lịch.', eTen: 'Vui lòng nhập họ tên', eSdt: 'Số điện thoại gồm 10 số, bắt đầu bằng 0', eOk: 'Vui lòng tick ô xác nhận tiền cọc', depo: 'cọc ', sm: function (n) { return 'Xem ảnh mẫu (' + n + ')'; }, smx: 'Ẩn ảnh mẫu', top: 'Đã đặt lịch? Tra lịch →', payT: function (m) { return 'Chuyển khoản cọc ' + m; }, heldTo: function (h) { return 'Giữ chỗ đến <b>' + h + '</b>. Chuyển khoản xong, lịch <b>tự xác nhận sau 1–2 phút</b>, trang tự cập nhật.'; },
+      outH: function (o, h) { return 'Tiệm đang ngoài giờ làm việc. Bạn cứ chuyển khoản, nhân viên sẽ xác nhận sau khi tiệm mở cửa lúc <b>' + o + '</b>. Chỗ được giữ đến <b>' + h + '</b>.'; }, scan: 'Quét bằng app ngân hàng, số tiền và nội dung đã điền sẵn', noQR: 'Mã QR chuyển khoản đang được cập nhật – vui lòng nhắn Mirafilm.',
       ref: 'Nội dung chuyển khoản', vi: 'Chuyển qua MoMo hoặc ví điện tử có thể mất nội dung này, lịch sẽ phải chờ nhân viên xác nhận.', copy: 'Chép', copied: 'Đã chép ✓', got: 'Đã nhận tiền cọc!', ok: 'Lịch đã được xác nhận', tell: function (c) { return 'Đến tiệm, báo nhân viên mã <b>' + c + '</b> hoặc số điện thoại. Vui lòng có mặt trước giờ hẹn 5–10 phút.'; },
       exp: 'Đã hết thời gian giữ chỗ', expP: 'Nếu bạn đã chuyển khoản, đừng lo – nhân viên sẽ đối soát và xác nhận lại.', room: 'Phòng', time: 'Thời gian', guest: 'Khách', pkgL: 'Gói', dep: 'Tiền cọc', price: 'Giá gói', counter: 'Tại quầy', rest: 'Phần còn lại + phụ thu (nếu có)', moved: 'Đã dời', times: ' lần', min: ' phút',
       move: function (n) { return 'Dời lịch (còn ' + n + ' lần)'; }, cancel: 'Huỷ giữ chỗ', again: 'Bấm lần nữa để huỷ', dir: 'Chỉ đường', newB: 'Đặt lịch mới', notMine: 'Không phải lịch của bạn? Về trang đặt lịch', newDay: 'Chọn ngày mới (tới 7 ngày sau ngày đã đặt)', newTime: 'Chọn giờ mới', moveTo: function (g) { return 'Xác nhận dời sang ' + g; }, close: 'Đóng' },
@@ -29,9 +29,9 @@
       note3: function (h) { return 'Bookings are open for this week, at least ' + h + ' hours before the session.'; }, loadT: 'Loading available times…', none: 'This day is fully booked online. You can still walk in and get a queue number.', name: 'Full name', phone: 'Phone number',
       nonref: 'The deposit is non-refundable', nonrefP: function (n) { return 'You can reschedule up to ' + n + ' times (at least 2 hours before your session). The rest and any extras are paid at the counter.'; }, agree: 'I understand and agree', dlok: 'I agree that Mirafilm may use my name and phone number to hold my slot, confirm the deposit and contact me about the booking, as described in the <a href="/chinh-sach/#bao-mat" target="_blank">Privacy Policy</a>.', eDl: 'Please accept the Privacy Policy to hold your slot', 
       hold: function (g) { return 'Your slot is held for ' + g + ' minutes while you transfer; bookings made outside opening hours are confirmed after we open.'; }, pay: function (m) { return 'Hold my slot | deposit ' + m; }, holding: 'Holding your slot…', pickT: 'Choose a time',
-      booked: 'Already booked?', lookP: 'Enter your phone number to see upcoming bookings', look: 'Look up', notFound: 'No upcoming booking found for this phone number', lookHelp: 'To reschedule or cancel: reopen this page on the phone you booked with (it remembers your booking), or message the Mirafilm fanpage.',
-      load: 'Loading…', lost: 'Connection lost', retry: 'Try again', payT: function (m) { return 'Transfer the deposit of ' + m; }, heldTo: function (h) { return 'Slot held until <b>' + h + '</b>. After you transfer, the booking <b>confirms within 1–2 minutes</b> and this page updates itself.'; },
-      outH: function (o, h) { return 'We are closed right now. Go ahead and transfer – staff will confirm after we open at <b>' + o + '</b>. Your slot is held until <b>' + h + '</b>.'; }, scan: 'Scan with a Vietnamese banking app – amount and reference are pre-filled', noQR: 'The transfer QR code is being updated – please contact the Mirafilm fanpage.',
+      booked: 'Already booked?', lookP: 'Enter your phone number to see upcoming bookings', look: 'Look up', notFound: 'No upcoming booking found for this phone number', lookHelp: 'To reschedule or cancel: reopen this page on the phone you booked with (it remembers your booking), or message Mirafilm.',
+      load: 'Loading…', lost: 'Connection lost', retry: 'Try again', slotErr: 'Could not load available times – the connection may be unstable.', formErr: 'Could not load booking information.', eTen: 'Please enter your name', eSdt: 'Phone number: 10 digits starting with 0', eOk: 'Please tick the box to confirm the deposit', depo: 'deposit ', sm: function (n) { return 'See sample photos (' + n + ')'; }, smx: 'Hide sample photos', top: 'Already booked? Look it up →', payT: function (m) { return 'Transfer the deposit of ' + m; }, heldTo: function (h) { return 'Slot held until <b>' + h + '</b>. After you transfer, the booking <b>confirms within 1–2 minutes</b> and this page updates itself.'; },
+      outH: function (o, h) { return 'We are closed right now. Go ahead and transfer – staff will confirm after we open at <b>' + o + '</b>. Your slot is held until <b>' + h + '</b>.'; }, scan: 'Scan with a Vietnamese banking app – amount and reference are pre-filled', noQR: 'The transfer QR code is being updated – please message Mirafilm.',
       ref: 'Transfer reference', vi: 'MoMo and other e-wallets may drop this note, so staff will need to confirm your booking by hand.', copy: 'Copy', copied: 'Copied ✓', got: 'Deposit received!', ok: 'Booking confirmed', tell: function (c) { return 'At the studio, tell our staff the code <b>' + c + '</b> or your phone number. Please arrive 5–10 minutes early.'; },
       exp: 'The hold on your slot has expired', expP: 'If you have already transferred, don’t worry – staff will check and confirm it.', room: 'Room', time: 'Time', guest: 'Guest', pkgL: 'Package', dep: 'Deposit', price: 'Package price', counter: 'At the counter', rest: 'The rest + extras (if any)', moved: 'Rescheduled', times: ' times', min: ' min',
       move: function (n) { return 'Reschedule (' + n + ' left)'; }, cancel: 'Cancel this hold', again: 'Tap again to cancel', dir: 'Directions', newB: 'New booking', notMine: 'Not your booking? Back to booking', newDay: 'Choose a new date (up to 7 days after the original)', newTime: 'Choose a new time', moveTo: function (g) { return 'Confirm move to ' + g; }, close: 'Close' }
@@ -43,7 +43,7 @@
   function luoiGio(ds, chon, attr, khoa, mac) {
     var hrs = []; ds.forEach(function (g) { var x = buoi(g); if (hrs.indexOf(x) < 0) hrs.push(x); });
     if (hrs.indexOf(S[khoa]) < 0) { var m = buoi(chon || mac || ''); S[khoa] = (chon || mac) && hrs.indexOf(m) >= 0 ? m : hrs[0]; }
-    return '<div class="hrs">' + hrs.map(function (x) { return '<button type="button" class="hr' + (x === S[khoa] ? ' on' : '') + '" data-' + khoa + '="' + x + '">' + E(tenBuoi(x)) + '</button>'; }).join('') + '</div><div class="slots">' + ds.filter(function (g) { return buoi(g) === S[khoa]; }).map(function (g) { return '<button type="button" class="slot' + (g === chon ? ' on' : '') + '" data-' + attr + '="' + g + '">' + g + '</button>'; }).join('') + '</div>';
+    return '<div class="hrs">' + hrs.map(function (x) { return '<button type="button" class="hr' + (x === S[khoa] ? ' on' : '') + '" aria-pressed="' + (x === S[khoa]) + '" data-' + khoa + '="' + x + '">' + E(tenBuoi(x)) + '</button>'; }).join('') + '</div><div class="slots">' + ds.filter(function (g) { return buoi(g) === S[khoa]; }).map(function (g) { return '<button type="button" class="slot' + (g === chon ? ' on' : '') + '" aria-pressed="' + (g === chon) + '" data-' + attr + '="' + g + '">' + g + '</button>'; }).join('') + '</div>';
   }
   function tenBuoi(k) { return en() ? { sang: 'Morning', chieu: 'Afternoon', toi: 'Evening' }[k] : { sang: 'Sáng', chieu: 'Chiều', toi: 'Tối' }[k]; }
   function nhanNgay(x) { var s = String(dich(x) || ''), m = s.match(/(\d{1,2}\/\d{1,2})\s*$/), top = s.replace(/\s*\d{1,2}\/\d{1,2}\s*$/, '').trim(); if (/·/.test(top)) top = top.split('·')[0].trim(); return [top, m ? m[1] : '']; }
@@ -53,10 +53,17 @@
   function kindOf(ten) { var k = ''; ten = goc(ten); MF.BR.forEach(function (b) { b.rooms.forEach(function (r) { if (r[0] === ten) k = r[1]; }); }); return k || (/self-booth/i.test(ten) ? 'sb' : 'pb'); }
   function room() { return S.info && S.info.phong.filter(function (x) { return x.i === S.p; })[0]; }
   function isSB(P) { return P && (kindOf(P.ten) === 'sb' || /self-booth/i.test(P.ten)); }
-  function coc(P) { return isSB(P) ? 150000 : 80000; } // giống cocP() trong index.html; số thật do máy chủ trả trong dlXem (v.tien)
+  function coc(P) { var k = isSB(P) ? 'sb' : kindOf(P.ten); return MF.R.coc(k) || MF.R.coc('pb'); }   // 10/12: đọc mirafilm.json › dat_lich.coc (trước ghi cứng) // giống cocP() trong index.html; số thật do máy chủ trả trong dlXem (v.tien)
   function nav(q) { try { history.replaceState(null, '', location.pathname + q); } catch (e) {} }
-  function draw(h) { document.getElementById('app').innerHTML = h; }
-  function head(title) { return MF.bar() + MF.header(title, '/'); }
+  // 10/12: vẽ lại cả trang sau mỗi lần chạm → giữ ô đang chọn (bàn phím / trình đọc màn hình không bị mất chỗ)
+  function draw(h) {
+    var a = document.activeElement, key = null;
+    if (a && a.closest && a.closest('#app')) { if (a.id) key = '#' + a.id; else { var d = a.dataset || {}; for (var k in d) { key = '[data-' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + d[k] + '"]'; break; } } }
+    document.getElementById('app').innerHTML = h;
+    if (key && !/^#(ten|sdt|ok)$/.test(key)) { try { var n = document.querySelector('#app ' + key); if (n) n.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  var VE = (function () { try { var u = new URL(document.referrer); return u.origin === location.origin && u.pathname === '/phong/' ? u.pathname + u.search : '/'; } catch (e) { return '/'; } })();   // 10/12: đến từ trang phòng thì nút quay lại về đúng phòng đó
+  function head(title) { return MF.bar() + MF.header(title, VE); }
 
   // ===== Khởi động: có lịch đã lưu trên máy → xem lịch; không thì vào form =====
   function start() {
@@ -85,15 +92,16 @@
   function taiGio() {
     var P = room(); S.slots = null; S.gio = ''; render(); if (!P || !S.ngay) return;
     var k = [S.cn, S.ngay, S.p, P.goi[S.goi][0]].join('|'); S._k = k;
-    api('dlSlots', [S.cn, S.ngay, S.p, P.goi[S.goi][0], ''], function (s) { if (S._k !== k) return; S.slots = s || []; S.hr = S.slots.length ? buoi(S.slots[0]) : null; S.gio = ''; render(); }, function (e) { if (S._k !== k) return; S.slots = []; S.err = loi(e); render(); });
+    api('dlSlots', [S.cn, S.ngay, S.p, P.goi[S.goi][0], ''], function (s) { if (S._k !== k) return; S.slots = s || []; S.hr = S.slots.length ? buoi(S.slots[0]) : null; S.gio = ''; render(); }, function (e) { if (S._k !== k) return; S.slots = 'loi'; render(); });   // 10/12: lỗi mạng ≠ kín lịch → báo lỗi + nút Thử lại ngay ở bước giờ
   }
   function dat() {
     grab(); var P = room(); S.err = '';
     if (!S.gio) { S.err = T[MF.L].pickT; render(); return; }
+    if (!kiemTra(T[MF.L])) return;
     if (!S.dl) { S.err = T[MF.L].eDl; render(); var c = document.getElementById('okdl'); if (c) c.closest('label').scrollIntoView({ block: 'center' }); return; }   // 09/12 Luật BVDLCN: đồng ý xử lý dữ liệu (ô không tích sẵn)
     S.busy = true; render();
     api('dlDat', [S.cn, S.ngay, S.p, S.gio, S.goi, S.ten, S.sdt, S.ok], function (r) {
-      S.busy = false; S.tok = r.tok; window.mfSK && mfSK('dl_dat_xong'); ls('dl_tok_' + S.cn, S.tok); nav('?cn=' + S.cn + '&t=' + S.tok); window.scrollTo(0, 0); xem();
+      S.busy = false; S.tok = r.tok; ls('bs_ten', S.ten); ls('bs_sdt', S.sdt); window.mfSK && mfSK('dl_dat_xong'); ls('dl_tok_' + S.cn, S.tok); nav('?cn=' + S.cn + '&t=' + S.tok); window.scrollTo(0, 0); xem();
     }, function (e) { S.busy = false; S.err = loi(e); if (/vừa có người/.test(String(e.message || e))) taiGio(); else render(); });
   }
   function tim() {
@@ -121,39 +129,56 @@
 
   // ===== Vẽ =====
   function render() { var t = T[MF.L]; if (S.st === 'xem') return veXem(t); if (S.st === 'load') return draw(head(t.title) + '<div class="load">' + t.load + '</div>'); veForm(t); }
+  // 10/12 (góp ý Impeccable): lỗi hiện ngay dưới ô sai (kiểm tra trên máy trước khi gửi, khỏi chờ máy chủ ~2 giây)
+  function fe(k) { return S.fe[k] ? ' aria-invalid="true" aria-describedby="e-' + k + '"' : ''; }
+  function feT(k) { return S.fe[k] ? '<span class="err fe" id="e-' + k + '" role="alert">' + E(S.fe[k]) + '</span>' : ''; }
+  function kiemTra(t) {
+    S.fe = {};
+    if (!String(S.ten).trim()) S.fe.ten = t.eTen;
+    if (!/^0\d{9}$/.test(String(S.sdt).replace(/[\s.\-]/g, ''))) S.fe.sdt = t.eSdt;
+    if (!S.ok) S.fe.ok = t.eOk;
+    var dau = ['ten', 'sdt', 'ok'].filter(function (k) { return S.fe[k]; })[0];
+    if (!dau) return true;
+    render(); var x = document.getElementById(dau); if (x) { x.scrollIntoView({ block: 'center' }); x.focus({ preventScroll: true }); }
+    return false;
+  }
   function veForm(t) {
     var info = S.info, P = room(), sb = isSB(P), h = head(t.title);
     var cnd = (S.ds || MF.BR.map(function (b) { return { cn: b.cn, mo: true }; }));
-    h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s1 + '</h2><div class="seg">' + cnd.map(function (c) { var b = brByCn(c.cn); if (!b) return ''; return '<button type="button" class="choice' + (c.cn === S.cn ? ' on' : '') + '" data-cn="' + c.cn + '"' + (c.mo ? '' : ' disabled') + '><b>' + b.d + '</b><span>' + E(MF.tr(b.street)) + '</span>' + (c.mo ? '' : '<small>' + t.soon + '</small>') + '</button>'; }).join('') + '</div></div>';
-    if (!info) { draw(h + (S.err ? '<div class="box err">' + E(S.err) + '</div>' : '<div class="load">' + t.load + '</div>')); return; }
+    h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px"><a class="lnk tcl" href="#tra-cuu">' + t.top + '</a><h2 class="lbl">' + t.s1 + '</h2><div class="seg">' + cnd.map(function (c) { var b = brByCn(c.cn); if (!b) return ''; return '<button type="button" class="choice' + (c.cn === S.cn ? ' on' : '') + '" aria-pressed="' + (c.cn === S.cn) + '" data-cn="' + c.cn + '"' + (c.mo ? '' : ' disabled') + '><b>' + b.d + '</b><span>' + E(MF.tr(b.street)) + '</span>' + (c.mo ? '' : '<small>' + t.soon + '</small>') + '</button>'; }).join('') + '</div></div>';
+    if (!info) { draw(h + (S.err ? '<div class="box err-box" role="alert"><b>' + t.formErr + '</b><span class="small muted">' + E(S.err) + '</span><button type="button" class="pill line" id="rform">' + t.retry + '</button>' + MF.lienHe() + '</div>' : '<div class="load">' + t.load + '</div>')); return; }
     var ph = P ? (MF.PH[goc(P.ten)] || []) : [];
     h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s2 + '</h2><div class="rooms">' + info.phong.map(function (r) {
       var a = MF.PH[goc(r.ten)] || [];
-      return '<button type="button" class="room' + (r.i === S.p ? ' on' : '') + '" data-p="' + r.i + '">' + (a[0] ? '<div class="fm"><img loading="lazy" src="' + MF.img(a[0]) + '" alt=""></div>' : '') + '<div class="rt"><span class="nm">' + E(goc(r.ten)) + '</span><span class="k">' + (MF.KIND[kindOf(r.ten)] ? MF.tr(MF.KIND[kindOf(r.ten)]) : '') + '</span></div>' + (r.i === S.p ? '<span class="sp" aria-hidden="true">✦</span>' : '') + '</button>';
+      return '<button type="button" class="room' + (r.i === S.p ? ' on' : '') + '" aria-pressed="' + (r.i === S.p) + '" data-p="' + r.i + '">' + (a[0] ? '<div class="fm"><img loading="lazy" src="' + MF.img(a[0]) + '" alt=""></div>' : '') + '<div class="rt"><span class="nm">' + E(goc(r.ten)) + '</span><span class="k">' + MF.R.loai(kindOf(r.ten)) + '</span></div>' + (r.i === S.p ? '<span class="sp" aria-hidden="true">✦</span>' : '') + '</button>';
     }).join('') + '</div>';
-    if (ph.length) h += '<h2 class="lbl" style="margin-top:8px">' + t.samples('<i>' + E(goc(P.ten)) + '</i>') + '</h2><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""' + (MF.TL && MF.TL[id] ? ' style="aspect-ratio:' + MF.TL[id] + '"' : '') + '></button>'; }).join('') + '</div>';
-    if (sb) h += '<h2 class="lbl" style="margin-top:8px">' + t.pkg + '</h2><div class="seg" style="--n:' + P.goi.length + '">' + P.goi.map(function (g, k) { var cb = String(g[2] || '').match(/(\d+) combo/); return '<button type="button" class="choice pk' + (k === S.goi ? ' on' : '') + '" data-goi="' + k + '"><b>' + g[0] + t.min + '</b><span class="pr">' + money(g[1]) + '</span>' + (cb ? '<span class="cb">' + (en() ? cb[1] + ' print set' + (+cb[1] > 1 ? 's' : '') : cb[1] + ' combo ảnh') + '</span>' : '') + '</button>'; }).join('') + '</div>';
+    if (P) { var kd = isSB(P) ? 'sb' : kindOf(P.ten), Gk = MF.CFG.gia[kd]; h += '<div class="giaP"><span class="mt">' + E(MF.R.moTa(kd)) + '</span>' + (Gk && Gk.nho ? '<span>' + (en() ? '2 small ' : '2 tấm nhỏ ') + money(Gk.nho) + ' | ' + (en() ? '2 large ' : '2 tấm lớn ') + money(Gk.lon) + ' | ' + t.depo + money(coc(P)) + '</span>' : '<span>' + t.depo + money(coc(P)) + '</span>') + '</div>'; }
+    if (ph.length) h += '<button type="button" class="lnk smt" id="smt" aria-expanded="' + !!S.mau + '">' + (S.mau ? t.smx : t.sm(ph.length)) + '</button>';
+    if (ph.length && S.mau) h += '<div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""' + (MF.TL && MF.TL[id] ? ' style="aspect-ratio:' + MF.TL[id] + '"' : '') + '></button>'; }).join('') + '</div>';
+    if (sb) h += '<h2 class="lbl" style="margin-top:8px">' + t.pkg + '</h2><div class="seg" style="--n:' + P.goi.length + '">' + P.goi.map(function (g, k) { var cb = String(g[2] || '').match(/(\d+) combo/); return '<button type="button" class="choice pk' + (k === S.goi ? ' on' : '') + '" aria-pressed="' + (k === S.goi) + '" data-goi="' + k + '"><b>' + g[0] + t.min + '</b><span class="pr">' + money(g[1]) + '</span>' + (cb ? '<span class="cb">' + (en() ? cb[1] + ' print set' + (+cb[1] > 1 ? 's' : '') : cb[1] + ' combo ảnh') + '</span>' : '') + '</button>'; }).join('') + '</div>';
     h += '</div><div id="b3" style="padding:16px 16px 8px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s3 + '</h2><div class="small muted can" style="margin-top:-4px">' + t.note3(info.dong / 60) + '</div>' +
-      '<div class="days">' + info.ngay.map(function (n) { var m = nhanNgay(n.nhan); return '<button type="button" class="day' + (n.d === S.ngay ? ' on' : '') + '" data-ngay="' + n.d + '"><small>' + E(m[0]) + '</small><b>' + E(m[1]) + '</b></button>'; }).join('') + '</div>';
+      '<div class="days">' + info.ngay.map(function (n) { var m = nhanNgay(n.nhan); return '<button type="button" class="day' + (n.d === S.ngay ? ' on' : '') + '" aria-pressed="' + (n.d === S.ngay) + '" data-ngay="' + n.d + '"><small>' + E(m[0]) + '</small><b>' + E(m[1]) + '</b></button>'; }).join('') + '</div>';
     if (S.slots === null) h += '<div class="small muted">' + t.loadT + '</div>';
+    else if (S.slots === 'loi') h += '<div class="box err-box" role="alert"><span>' + t.slotErr + '</span><button type="button" class="pill line" id="rgio">' + t.retry + '</button>' + MF.lienHe() + '</div>';
     else if (!S.slots.length) h += '<div class="small muted" style="padding:12px;border-radius:10px;background:var(--sunk)">' + t.none + '</div>';
     else {
       h += luoiGio(S.slots, S.gio, 'gio', 'hr');
     }
     h += '</div><div id="b4" style="padding:16px 16px 24px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s4 + '</h2>' +
-      '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" maxlength="40" value="' + E(S.ten) + '"></label>' +
-      '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"></label>' +
+      '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" maxlength="40" value="' + E(S.ten) + '"' + fe('ten') + '>' + feT('ten') + '</label>' +
+      '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"' + fe('sdt') + '>' + feT('sdt') + '</label>' +
       '<div class="small muted">' + t.hold(info.giu) + '</div>' +
-      '<div class="warnbox"><div class="wb-h">⚠ ' + t.nonref + '</div><div class="small">' + t.nonrefP(info.doiMax) + '</div><label class="chk"><input type="checkbox" id="ok"' + (S.ok ? ' checked' : '') + '><span>' + t.agree + '</span></label></div>' +
+      '<div class="warnbox"><div class="wb-h">⚠ ' + t.nonref + '</div><div class="small">' + t.nonrefP(info.doiMax) + '</div><label class="chk"><input type="checkbox" id="ok"' + (S.ok ? ' checked' : '') + fe('ok') + '><span>' + t.agree + '</span></label>' + feT('ok') + '</div>' +
       '<label class="chk dlok"><input type="checkbox" id="okdl"' + (S.dl ? ' checked' : '') + '><span class="small">' + t.dlok + '</span></label>' +
-      (S.err ? '<div class="err">' + E(S.err) + '</div>' : '') + '</div>';
-    h += '<div class="box" style="margin-bottom:24px"><b>' + t.booked + '</b><span class="xs muted">' + t.lookP + '</span><div style="display:flex;gap:8px"><input id="tim" type="tel" inputmode="numeric" maxlength="11" value="' + E(S.tim) + '" style="flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(212,169,94,.35);background:rgba(30,3,3,.55);padding:0 12px;font:inherit;color:var(--cream)"><button type="button" class="pill line" id="look" style="height:44px;padding:0 16px">' + t.look + '</button></div>' +
-      (S.timErr ? '<span class="err">' + E(S.timErr) + '</span>' : '') + (S.timKq && S.timKq.length ? S.timKq.map(function (v) { return '<div class="li2"><span><b>' + E(v.gio + ' · ' + dich(v.ngayNhan)) + '</b><br><span class="muted">' + E(goc(v.phong)) + '</span></span><span class="tag ' + v.tt + '">' + E(ttN(v)) + '</span></div>'; }).join('') + '<span class="xs muted">' + t.lookHelp + '</span>' : '') + '</div>';
+      (S.err ? '<div class="err" role="alert">' + E(S.err) + '</div>' : '') + '</div>';
+    h += '<div class="box" id="tra-cuu" style="margin-bottom:24px;scroll-margin-top:16px"><b>' + t.booked + '</b><span class="xs muted">' + t.lookP + '</span><div style="display:flex;gap:8px"><input id="tim" type="tel" inputmode="numeric" maxlength="11" value="' + E(S.tim) + '" style="flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(212,169,94,.35);background:rgba(30,3,3,.55);padding:0 12px;font:inherit;color:var(--cream)"><button type="button" class="pill line" id="look" style="height:44px;padding:0 16px">' + t.look + '</button></div>' +
+      (S.timErr ? '<span class="err">' + E(S.timErr) + '</span>' : '') + (S.timKq && S.timKq.length ? S.timKq.map(function (v) { return '<div class="li2"><span><b>' + E(v.gio + ' | ' + dich(v.ngayNhan)) + '</b><br><span class="muted">' + E(goc(v.phong)) + '</span></span><span class="tag ' + v.tt + '">' + E(ttN(v)) + '</span></div>'; }).join('') + '<span class="xs muted">' + t.lookHelp + '</span>' + MF.lienHe() : '') + '</div>';
     if (P) { var b = brByCn(S.cn); h += '<div class="sticky-foot"><div class="stub vt"><div class="tx"><div class="l1"><i>' + E(goc(P.ten)) + '</i>' + (sb ? '<s>|</s>' + P.goi[S.goi][0] + '′' : '') + '<s>|</s>' + (b ? b.d : '') + '</div><div class="l2">' + E(dich((info.ngay.filter(function (n) { return n.d === S.ngay; })[0] || {}).nhan || '').replace(/\s*·\s*/g, ' ')) + (S.gio ? ' | ' + S.gio : '') + '</div></div><span class="bc" aria-hidden="true"></span></div>' +
       '<button type="button" class="pill ' + (S.gio ? 'gold' : 'line') + '" id="go"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? t.holding : S.gio ? t.pay(money(coc(P))) : t.pickT + ' ↓') + '</button></div>'; }
-    if (S.lb >= 0 && ph[S.lb]) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(goc(P.ten)) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + t.close + '" style="font-size:24px">×</button></div><img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1">‹</button><button type="button" class="lbtn" data-lbs="1">›</button></div></div>';
+    if (S.lb >= 0 && ph[S.lb]) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(goc(P.ten)) + ' | ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + t.close + '" style="font-size:24px">×</button></div><img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (en() ? 'Previous photo' : 'Ảnh trước') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (en() ? 'Next photo' : 'Ảnh sau') + '">›</button></div></div>';
     var gx = document.getElementById('gal'), keep = gx ? gx.scrollLeft : 0;
-    draw(h); var g2 = document.getElementById('gal'); if (g2 && S._keep) g2.scrollLeft = keep; S._keep = false;
+    draw(h);
+    if (location.hash === '#tra-cuu' && !S._tc) { S._tc = true; var tc = document.getElementById('tra-cuu'); if (tc) { tc.scrollIntoView(); var ti = document.getElementById('tim'); if (ti) ti.focus({ preventScroll: true }); } } var g2 = document.getElementById('gal'); if (g2 && S._keep) g2.scrollLeft = keep; S._keep = false;
   }
   function veXem(t) {
     var v = S.v, h = head(t.mine);
@@ -168,7 +193,7 @@
         h += '<h3>' + t.payT(money(v.tien)) + '</h3><div class="small muted">' + (v.ngoaiGio ? t.outH(E(v.moLuc), E(v.hanGiu)) : t.heldTo(E(v.hanGiu))) + '</div>';
         if (v.qrData) { var q = qrcode(0, 'M'); q.addData(v.qrData); q.make(); h += '<div class="qr">' + q.createSvgTag(5, 0) + '</div><div class="xs muted cap">' + t.scan + '</div>'; }
         else if (v.qr) h += '<img src="' + E(v.qr) + '" alt="QR" style="width:220px;margin:0 auto;border-radius:12px;background:#fff">';
-        else h += '<div class="small muted">' + t.noQR + '</div>';
+        else h += '<div class="small muted">' + t.noQR + '</div>' + MF.lienHe();
         h += '<div><div class="xs muted" style="margin-bottom:6px">' + t.ref + '</div><div class="copy"><code id="nd">' + E(v.noiDung) + '</code><button type="button" id="cp">' + t.copy + '</button></div><div class="xs muted ghi">' + t.vi + '</div></div>';
       } else if (v.tt === 'het_han') h += '<h3>' + t.exp + '</h3><div class="small muted">' + t.expP + '</div>';
       h += '</div>';
@@ -208,6 +233,9 @@
     else if (b.id === 'go') { if (!huongDan()) dat(); }
     else if (b.id === 'look') tim();
     else if (b.id === 'retry') xem();
+    else if (b.id === 'rgio') taiGio();
+    else if (b.id === 'rform') { S.err = ''; S.ds = null; INFO = {}; form(); }
+    else if (b.id === 'smt') { grab(); S.mau = !S.mau; render(); }
     else if (b.id === 'cp') { try { navigator.clipboard.writeText(document.getElementById('nd').textContent).then(function () { b.textContent = t.copied; }); } catch (x) {} }
     else if (b.id === 'huy') { if (b.dataset.ok) huy(); else { b.dataset.ok = 1; b.textContent = t.again; setTimeout(function () { if (b.isConnected) { delete b.dataset.ok; b.textContent = t.cancel; } }, 3000); } }
     else if (b.id === 'doi') doiMo();

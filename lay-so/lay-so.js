@@ -21,14 +21,14 @@
       yours: 'Số của bạn', ahead: function (n) { return n ? 'Còn ' + n + ' người trước bạn' : 'Bạn là người tiếp theo!'; }, eta: 'Dự kiến tới lượt', turn: 'ĐẾN LƯỢT BẠN', turnP: 'Mời vào phòng', none: 'Chưa gọi số nào',
       done: { xong: 'Cảm ơn bạn đã chụp tại Mirafilm 💛', boqua: 'Bạn đã bị bỏ qua – vui lòng báo nhân viên tại quầy', huy: 'Bạn đã rời hàng chờ' }, keep: 'Giữ trang này mở, trang tự cập nhật. Nếu lỡ đóng, mở lại trang và tra bằng số điện thoại.',
       name2: 'Tên', now2: 'Đang gọi', phone2: 'Số điện thoại', leave: 'Rời hàng chờ', hide: 'Ẩn số này', leaveQ: function (x) { return 'Rời hàng chờ số ' + x + '?'; }, leaveP: 'Số này sẽ bị huỷ và không lấy lại được.', stay: 'Ở lại', leaveOk: 'Rời hàng',
-      sound: '🔔 Bật âm báo khi đến lượt', soundOn: '🔔 Đã bật âm báo', more: '+ Lấy số phòng khác', board: 'Số đang gọi', auto: function (g) { return 'Tự cập nhật · ' + g; }, lost: 'Mất kết nối – đang thử lại…', load: 'Đang tải…', close: 'Đóng', bell: '🔔 ĐẾN LƯỢT BẠN' },
+      sound: '🔔 Báo khi đến lượt | giữ màn hình mở', soundOn: '🔔 Đã bật báo | giữ màn hình mở', more: '+ Lấy số phòng khác', board: 'Số đang gọi', auto: function (g) { return 'Tự cập nhật | ' + g; }, codeH: 'Mã 4 số có tại quầy, hỏi nhân viên nếu chưa thấy', infoErr: 'Không tải được danh sách phòng.', retry: 'Thử lại', ttl: function (x, n) { return x + ' | ' + (n ? 'còn ' + n : 'sắp tới lượt'); }, lost: 'Mất kết nối – đang thử lại…', load: 'Đang tải…', close: 'Đóng', bell: '🔔 ĐẾN LƯỢT BẠN' },
     en: { title: 'Join the queue', mine: 'Your number', lead: 'At the studio? Choose your branch and room to join the queue.', s0: 'Branch', code: 'Counter code (4 digits)', room: 'Room', waiting: function (n) { return n ? n + ' waiting' : 'No one waiting'; }, calling: function (x) { return 'Now serving ' + x; },
       samples: function (r) { return r + ' samples'; }, name: 'Name', phone: 'Phone number', go: 'Get my number', getting: 'Getting your number…', many: 'Want more than one room? After getting a number, tap “Another room”. Your details are only used to call you when it’s your turn.', dlok: 'I agree that Mirafilm may use my name and phone number to call me when it’s my turn, as described in the <a href="/chinh-sach/#bao-mat" target="_blank">Privacy Policy</a>.', eDl: 'Please accept the Privacy Policy to get a number', eRoom: 'Please choose a room', pickBr: 'Choose the branch you are at',
       have: 'Already have a number?', haveP: 'Enter the phone number you used today', find: 'Find my number', notFound: 'No active queue number found for this phone number today', back: '← Back to my number',
       yours: 'Your number', ahead: function (n) { return n ? n + (n === 1 ? ' person' : ' people') + ' ahead of you' : 'You’re next!'; }, eta: 'Estimated turn', turn: 'IT’S YOUR TURN', turnP: 'Please come to the room', none: 'No number called yet',
       done: { xong: 'Thank you for shooting at Mirafilm 💛', boqua: 'Your number was skipped – please tell the staff at the counter', huy: 'You have left the queue' }, keep: 'Keep this page open – it updates by itself. If you close it, reopen the page and look up your number by phone.',
       name2: 'Name', now2: 'Now serving', phone2: 'Phone', leave: 'Leave the queue', hide: 'Hide this number', leaveQ: function (x) { return 'Leave the queue for number ' + x + '?'; }, leaveP: 'This number will be cancelled and cannot be restored.', stay: 'Stay', leaveOk: 'Leave',
-      sound: '🔔 Sound alert for my turn', soundOn: '🔔 Sound alert on', more: '+ Another room', board: 'Now serving', auto: function (g) { return 'Auto-updating · ' + g; }, lost: 'Connection lost – retrying…', load: 'Loading…', close: 'Close', bell: '🔔 YOUR TURN' }
+      sound: '🔔 Alert me at my turn | keep screen on', soundOn: '🔔 Alert on | keep screen on', more: '+ Another room', board: 'Now serving', auto: function (g) { return 'Auto-updating | ' + g; }, codeH: 'The 4-digit code is shown at the counter – ask our staff', infoErr: 'Could not load the room list.', retry: 'Try again', ttl: function (x, n) { return x + ' | ' + (n ? n + ' ahead' : 'next'); }, lost: 'Connection lost – retrying…', load: 'Loading…', close: 'Close', bell: '🔔 YOUR TURN' }
   };
   function nav() { var q = []; if (S.cn) q.push('cn=' + S.cn); try { history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : '')); } catch (e) {} }
   function gio() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -50,9 +50,17 @@
     taiBang();
   }
   function taiBang() {
-    var cn = S.cn; api('bsBang', [cn, []], function (d) { if (S.st === 'form' && S.cn === cn && !d.loi) { S.d = d; render(); } }, function () {});
+    var cn = S.cn; api('bsBang', [cn, []], function (d) { if (S.st === 'form' && S.cn === cn && !d.loi) { S.d = d; if (dangGo()) capNhatCho(); else render(); } }, function () {});
     clearTimeout(TIMER); TIMER = setTimeout(function () { if (S.st === 'form') taiBang(); }, 12000);
   }
+  // 10/12 (góp ý Impeccable): đang gõ tên / SĐT / mã thì chỉ sửa số người chờ tại chỗ – vẽ lại cả trang làm iPhone đóng bàn phím giữa chừng
+  function dangGo() { var a = document.activeElement; return !!(a && a.tagName === 'INPUT' && a.closest && a.closest('#app')); }
+  function capNhatCho() { var t = T[MF.L], d = S.d; if (!d || !d.phong) return; [].forEach.call(document.querySelectorAll('#app .rm button[data-p]'), function (b) { var x = d.phong[+b.getAttribute('data-p') - 1], w = b.querySelector('.w'); if (x && w) w.innerHTML = choTxt(t, x); }); }
+  function choTxt(t, x) { return '<span>' + t.waiting(x.cho || 0) + '</span>' + (x.dang ? '<span>' + t.calling(E(x.dang)) + '</span>' : ''); }
+  // màn hình sáng khi đang chờ số (iPhone không rung được từ web, tiếng bíp chỉ kêu khi màn hình còn mở)
+  var KHOA = null;
+  function giuMan(on) { try { if (on && !KHOA && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (k) { KHOA = k; k.addEventListener('release', function () { KHOA = null; }); }).catch(function () {}); else if (!on && KHOA) { KHOA.release(); KHOA = null; } } catch (e) {} }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.am && S.st === 've') giuMan(true); });
   function laySo() {
     grab(); var t = T[MF.L]; S.err = '';
     if (!S.p) { S.err = t.eRoom; render(); return; }
@@ -84,8 +92,9 @@
     S.d = d; S.con = con; render();
     var den = '', sap = '', hd = false;
     con.forEach(function (v) { if (v.tt === 'cho') { hd = true; if (v.truoc <= 1) sap += v.ma + v.truoc; } else if (v.tt === 'goi') { hd = true; den += v.ma; } else if (v.tt === 'boqua') hd = true; });
-    if (den) { bao('den' + den, [500, 200, 500, 200, 500]); document.title = T[MF.L].bell; } else { document.title = T[MF.L].mine + ' – Mirafilm'; if (sap) bao('sap' + sap, [200, 100, 200]); }
-    if (!hd) clearTimeout(TIMER);
+    var c0 = con.filter(function (v) { return v.tt === 'cho'; })[0];
+    if (den) { bao('den' + den, [500, 200, 500, 200, 500]); document.title = T[MF.L].bell; } else { document.title = c0 ? T[MF.L].ttl(c0.nhan, c0.truoc) : T[MF.L].mine + ' – Mirafilm'; if (sap) bao('sap' + sap, [200, 100, 200]); }
+    if (!hd) { clearTimeout(TIMER); giuMan(false); }
   }
   function boVe(ma) { MAS = MAS.filter(function (m) { return m !== ma; }); luuMa(); if (MAS.length) xemVe(); else moForm(); }
   function roi(ma) { S.hoi = ''; api('bsRoiHang', [ma], function () { boVe(ma); }, function (e) { S.err = loi(e); render(); }); }
@@ -99,32 +108,32 @@
   function veForm(t) {
     var b = br(), info = S.info, d = S.d, h = head(t.title);
     h += '<div style="padding:20px 16px 8px;display:flex;flex-direction:column;gap:14px">' + (MAS.length ? '<button type="button" class="lnk" id="back" style="align-self:flex-start;padding:0">' + t.back + '</button>' : '') + '<p class="small muted" style="margin:0">' + t.lead + '</p>' +
-      '<h2 class="lbl">' + t.s0 + '</h2><div class="seg">' + MF.BR.map(function (x) { return '<button type="button" class="choice' + (x.cn === S.cn ? ' on' : '') + '" data-cn="' + x.cn + '"><b>' + x.d + '</b><span>' + E(MF.tr(x.street)) + '</span></button>'; }).join('') + '</div>';
+      '<h2 class="lbl">' + t.s0 + '</h2><div class="seg">' + MF.BR.map(function (x) { return '<button type="button" class="choice' + (x.cn === S.cn ? ' on' : '') + '" aria-pressed="' + (x.cn === S.cn) + '" data-cn="' + x.cn + '"><b>' + x.d + '</b><span>' + E(MF.tr(x.street)) + '</span></button>'; }).join('') + '</div>';
     if (!S.cn) { draw(h + '<div class="small muted">' + t.pickBr + '</div></div>'); return; }
-    h += '<h2 class="lbl" style="margin-top:6px">' + t.code + '</h2><div class="otp" id="otp"><i></i><i></i><i></i><i></i><input id="ma" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" value="' + E(S.k) + '"></div>';
+    h += '<h2 class="lbl" style="margin-top:6px">' + t.code + '</h2><div class="otp" id="otp"><i></i><i></i><i></i><i></i><input id="ma" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="' + t.code + '" aria-describedby="ma-h" value="' + E(S.k) + '"></div><span class="xs muted" id="ma-h" style="margin-top:-6px">' + t.codeH + '</span>';
     h += '<h2 class="lbl" style="margin-top:6px">' + t.room + '</h2>';
-    if (!info) h += '<div class="small muted">' + (S.err ? '<span class="err">' + E(S.err) + '</span>' : t.load) + '</div>';
+    if (!info) h += S.err ? '<div class="box err-box" role="alert" style="margin:0"><b>' + t.infoErr + '</b><span class="small muted">' + E(S.err) + '</span><button type="button" class="pill line" id="rinfo">' + t.retry + '</button>' + MF.lienHe() + '</div>' : '<div class="small muted">' + t.load + '</div>';
     else {
       h += '<div class="rm">' + info.phong.map(function (ten, i) {
         var p = i + 1, x = d && d.phong && d.phong[i], k = kindOf(ten);
-        return '<button type="button" data-p="' + p + '" class="' + (S.p === p ? 'on' : '') + '"><b>' + E(goc(ten)) + '</b><small>' + (MF.KIND[k] ? MF.tr(MF.KIND[k]) : '') + '</small>' + (x ? '<small class="w">' + t.waiting(x.cho || 0) + (x.dang ? ' · ' + t.calling(E(x.dang)) : '') + '</small>' : '') + '</button>';
+        return '<button type="button" data-p="' + p + '" aria-pressed="' + (S.p === p) + '" class="' + (S.p === p ? 'on' : '') + '"><b>' + E(goc(ten)) + '</b><small>' + MF.R.loai(k) + '</small>' + (x ? '<small class="w">' + choTxt(t, x) + '</small>' : '') + '</button>';
       }).join('') + '</div>';
       var P = S.p ? info.phong[S.p - 1] : '', ph = P ? (MF.PH[goc(P)] || []) : [];
+      if (P && MF.R.moTa(kindOf(P))) h += '<span class="xs muted" style="margin-top:-6px">' + E(MF.R.moTa(kindOf(P))) + '</span>';
       if (ph.length) h += '<h2 class="lbl" style="margin-top:6px">' + t.samples('<i>' + E(goc(P)) + '</i>') + '</h2><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>';
     }
     h += '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" maxlength="40" value="' + E(S.ten) + '"></label>' +
       '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"></label>' +
       '<label class="chk dlok"><input type="checkbox" id="okdl"' + (S.dl ? ' checked' : '') + '><span class="small">' + t.dlok + '</span></label>' +
-      (S.err && info ? '<div class="err">' + E(S.err) + '</div>' : '') +
-      '<button type="button" class="pill gold" id="go"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? t.getting : t.go) + '<span class="ic">' + MF.CLAP + '</span></button><span class="xs muted">' + t.many + '</span></div>';
+      (S.err && info ? '<div class="err" role="alert">' + E(S.err) + '</div>' : '') +
+      '<button type="button" class="pill gold" id="go"' + (S.busy || !info ? ' disabled' : '') + '>' + (S.busy ? t.getting : t.go) + '<span class="ic">' + MF.CLAP + '</span></button><span class="xs muted">' + t.many + '</span></div>';
     h += '<div class="pane" style="margin:16px 16px 28px"><h3>' + t.have + '</h3><span class="xs muted">' + t.haveP + '</span><div class="row2"><input id="tim" type="tel" inputmode="numeric" maxlength="11" value="' + E(S.tim) + '"><button type="button" class="pill line" id="find" style="height:44px;padding:0 16px">' + t.find + '</button></div>' + (S.timErr ? '<span class="err">' + E(S.timErr) + '</span>' : '') + '</div>';
-    if (d && d.phong) h += bang(t, d);
-    if (S.lb >= 0 && P && ph[S.lb]) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(goc(P)) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + t.close + '" style="font-size:24px">×</button></div><img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1">‹</button><button type="button" class="lbtn" data-lbs="1">›</button></div></div>';
+    if (S.lb >= 0 && P && ph[S.lb]) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(goc(P)) + ' | ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + t.close + '" style="font-size:24px">×</button></div><img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (en() ? 'Previous photo' : 'Ảnh trước') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (en() ? 'Next photo' : 'Ảnh sau') + '">›</button></div></div>';
     var gx = document.getElementById('gal'), keep = gx ? gx.scrollLeft : 0; draw(h); var g2 = document.getElementById('gal'); if (g2 && S._keep) g2.scrollLeft = keep; S._keep = false;
   }
   function bang(t, d) { return '<div style="padding:0 16px 32px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.board + '</h2><div class="bang">' + d.phong.map(function (p) { return '<div><span>' + E(goc(p.ten)) + '</span><b>' + (p.dang ? E(p.dang) : '–') + '</b><small>' + t.waiting(p.cho || 0) + '</small></div>'; }).join('') + '</div><span class="xs muted">' + t.auto(gio()) + '</span></div>'; }
   function veSo(t) {
-    var b = br(), h = MF.bar() + '<div class="top">' + MF.LOGO + '<div style="display:flex;align-items:center;gap:12px">' + (S.mat ? '<span class="now">' + t.lost + '</span>' : '') + MF.langToggle() + '</div></div>';
+    var b = br(), h = MF.bar() + '<div class="top"><a href="/" aria-label="Mirafilm" style="color:inherit;display:flex">' + MF.LOGO + '</a><div style="display:flex;align-items:center;gap:12px">' + (S.mat ? '<span class="now">' + t.lost + '</span>' : '') + MF.langToggle() + '</div></div>';
     if (!S.d) { draw(h + '<div class="load">' + t.load + '</div>'); return; }
     var sdt = String(S.sdt || '').replace(/\D/g, '');
     h += '<div class="tks">' + S.con.map(function (v) {
@@ -163,7 +172,8 @@
     else if (b.id === 'roiok') roi(S.hoi);
     else if (d.an) boVe(d.an);
     else if (b.id === 'more') moForm();
-    else if (b.id === 'am') { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); S.am = true; beep(); render(); } catch (x) {} }
+    else if (b.id === 'rinfo') { S.err = ''; S.info = null; moForm(); }
+    else if (b.id === 'am') { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); S.am = true; beep(); giuMan(true); render(); } catch (x) {} }
   });
   MF.page(function () { if (!S._started) { S._started = true; start(); } else render(); });
 })();

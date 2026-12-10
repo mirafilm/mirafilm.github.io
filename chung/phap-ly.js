@@ -19,6 +19,7 @@
     if (d.dai_dien) phu.push(t.dd + ': ' + es(d.dai_dien));
     if (d.dien_thoai) phu.push(t.dt + ' <a class="tel" href="tel:' + es(String(d.dien_thoai).replace(/[^\d+]/g, '')) + '">' + es(d.dien_thoai) + '</a>');
     var mail = d.email_du_lieu || th.email || 'contact@mirafilm.vn', lh = [];
+    if (mxh.zalo) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.zalo) + '">Zalo</a>');   // 10/12: Hào điền link Zalo trong mirafilm.json thì hiện
     if (mxh.instagram) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.instagram) + '">Instagram</a>');
     if (mxh.tiktok) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.tiktok) + '">TikTok</a>');
     // có nút Cookie: điện thoại ghi gọn "Bảo mật | Cookie" trên 1 dòng (Hào 09/12), màn rộng ghi đủ "Chính sách bảo mật | Cookie"

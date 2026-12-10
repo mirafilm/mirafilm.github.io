@@ -24,7 +24,9 @@
     "email": "contact@mirafilm.vn",
     "mang_xa_hoi": {
       "instagram": "https://www.instagram.com/mirafilm.vn/",
-      "tiktok": "https://www.tiktok.com/@mirafilm.vn"
+      "tiktok": "https://www.tiktok.com/@mirafilm.vn",
+      "zalo": "",
+      "_ghi_chu": "zalo: link Zalo OA / Zalo của tiệm (vd https://zalo.me/<số>), để trống = không hiện. Có link thì chân trang + các ô báo lỗi đặt lịch/lấy số hiện nút Zalo (10/12/2026)."
     }
   },
   "doanh_nghiep": {
@@ -39,6 +41,12 @@
     "email_du_lieu": "contact@mirafilm.vn",
     "xac_nhan_tmdt": "",
     "chinh_sach_cap_nhat": "2026-12-09"
+  },
+  "mo_ta_loai_phong": {
+    "_ghi_chu": "1 dòng giải thích loại phòng, hiện dưới tên phòng ở /phong/, đặt lịch, lấy số (10/12/2026, góp ý Impeccable: khách mới không hiểu Overhead / Self-booth / combo)",
+    "pb": { "vi": "Chụp góc ngang | in 2 tấm", "en": "Eye-level shots | 2 prints" },
+    "oh": { "vi": "Máy chụp từ trên cao | in 2 tấm", "en": "Camera shoots from above | 2 prints" },
+    "sb": { "vi": "Tự bấm máy, chụp không giới hạn trong {phut} phút", "en": "Shoot yourself, unlimited shots for {phut} min" }
   },
   "loai_phong": {
     "pb": {

@@ -30,3 +30,6 @@
 .pane .row2 input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(212,169,94,.35);background:rgba(30,3,3,.55);padding:0 12px;font:inherit;color:var(--cream)}
 .ask{margin:0 16px;padding:16px;border-radius:14px;border:1.5px solid #E4776A;background:rgba(240,138,126,.08);display:flex;flex-direction:column;gap:10px;text-align:center}
 .ask .row2{display:flex;gap:10px}.ask .row2>*{flex:1}
+/* 10/12 – góp ý Impeccable: "đang chờ" và "đang gọi" mỗi ý 1 dòng (không gãy giữa chừng), tên phòng ngắt cân */
+.rm button small.w span{display:block}
+.rm button b{text-wrap:balance}

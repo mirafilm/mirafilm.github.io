@@ -15,7 +15,7 @@
 
 /* Nền đêm, thẻ là "tường rạp", vàng dịu là điểm nhấn */
 body.cine{--bg:#140202;--card:#22100D;--sunk:#0C0101;--ink:#E9E6D7;--muted:rgba(233,230,215,.62);--line:rgba(233,230,215,.16);--primary:#D4A95E;--on-primary:#2A0404;--on-velvet:#E9E6D7;--marquee:#D4A95E;--warn:#F08A7E;
-  background:var(--night);color:var(--cream);color-scheme:dark;font-family:var(--mono);font-size:15px;line-height:23px;letter-spacing:-.01em}
+  background:var(--night);color:var(--cream);color-scheme:dark;font-family:var(--mono);font-size:15px;line-height:23px;letter-spacing:0}
 .cine .wrap{background:var(--night)}
 .cine input,.cine select,.cine textarea{font-family:var(--mono);color-scheme:dark}
 .cine ::placeholder{color:rgba(233,230,215,.4)}
@@ -121,7 +121,7 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webki
 .pa::after{inset:-4px}
 .hdr-row>a[aria-label]::after{inset:-10px}
 .endc .acts a::after{inset:-15px -4px}
-@media (pointer:coarse){.cine .slot,.cine .hrs .hr{height:44px}}
+@media (pointer:coarse){.cine .slots .slot,.cine .hrs .hr{height:44px}}
 /* ảnh chụp: viền sáng rất mờ để ảnh không "chìm" vào nền nhung */
 .cine img[src*="/anh/"]{outline:1px solid rgba(255,255,255,.1);outline-offset:-1px}
 .foot2 span{line-height:44px}
