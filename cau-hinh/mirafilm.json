@@ -327,7 +327,8 @@
     "canva_ngay": 30,
     "bella_ngay": 30,
     "hoa_don_thang": 13,
-    "don_khach_thang": 12
+    "don_khach_thang": 12,
+    "story_ngay": 30
   },
   "app_nv": {
     "_ghi_chu": "Trước mo_tu: nhân viên chỉ XEM trong app Mirafilm NV (không vào ca, chốt ca, đăng ký ca, thao tác Lượt khách; Ưu đãi vẫn dùng được). Bỏ trống = mở luôn.",
@@ -394,6 +395,12 @@
   "turnstile": {
     "_ghi_chu": "Chống spam đặt lịch + bốc số (04/12). site_key công khai; máy chủ chỉ bắt buộc khi Worker có bí mật TURNSTILE_SECRET. Xoá dòng site_key = tắt ô xác minh.",
     "site_key": "0x4AAAAAAGfG_3rgyi7QjVaa"
+  },
+  "story": {
+    "_ghi_chu": "Ảnh story (10/12/2026, Hào duyệt): thẻ trên album /a/ hỏi khách cho tiệm đăng ảnh/video lên mạng xã hội – Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi lên sau | Không đồng ý. bat=false = ẩn thẻ. tep_khach_toi_da / tep_khach_mb: số tệp và dung lượng mỗi tệp khách tự gửi. Ảnh đã đồng ý giữ luu_anh.story_ngay ngày rồi xoá hẳn. Đọc bởi Worker api.mirafilm.vn.",
+    "bat": true,
+    "tep_khach_toi_da": 10,
+    "tep_khach_mb": 100
   },
   "danh_gia": {
     "_ghi_chu": "Đánh giá nhân viên giai đoạn 1 (07/12). gop_y_album: true = hiện khung góp ý (3 mặt cười + lý do) dưới album mirafilm.vn/a/ cho khách thật; false = chỉ bản xem thử /a/#demo. gop_y_tu: tự bật từ mốc này (Hào: bắt đầu 08/12). Máy chủ đọc lại ≤ 6 giờ.",
