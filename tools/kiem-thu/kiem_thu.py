@@ -897,7 +897,7 @@ async def main():
         ST_GIA.clear(); ST_GIA['st'] = {'toi_da': 3}
         pg = await trang(b, '/a/#abcdefgh2345', ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
         await pg.wait_for_timeout(12500)
-        kt(await pg.is_visible('#st') and await pg.locator('#st [data-st]').count() == 3 and 'Mirafilm xin phép được đăng ảnh/video hiệu ứng của bạn lên các trang mạng xã hội của tiệm.' in ' '.join((await pg.inner_text('#st')).split()), 'album: thẻ story 3 lựa chọn, đúng câu Hào duyệt')
+        kt(await pg.is_visible('#st') and await pg.locator('#st [data-st]').count() == 3 and 'Mirafilm xin phép đăng ảnh, video của bạn lên mạng xã hội của tiệm.' in ' '.join((await pg.inner_text('#st')).split()), 'album: thẻ story 3 lựa chọn, đúng câu Hào duyệt')
         kt('Rút lại' not in await pg.inner_text('#st') and 'tối đa' not in await pg.inner_text('#st'), 'album: không có dòng rút lại / giữ tối đa (Hào bỏ 10/12)')
         if LUU_ANH: await (await pg.query_selector('#st')).screenshot(path='/tmp/kiem-thu/story-album-hoi.png')
         await pg.click('#st [data-st="dong_y"]'); await pg.wait_for_timeout(300)
