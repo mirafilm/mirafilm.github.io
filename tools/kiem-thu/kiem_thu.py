@@ -514,7 +514,8 @@ async def main():
         kt(await pg.locator('.mf-dl').count() == 0, 'cookie: lần đầu vào chưa hiện thanh (không che 2 nút Đặt lịch / Lấy số)')
         await pg.evaluate("window.scrollTo(0, innerHeight)")
         await pg.wait_for_selector('.mf-dl', timeout=5000)
-        await pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); await pg.wait_for_timeout(700)
+        for _ in range(3):   # 10/12: trang chủ còn tải ảnh → trang dài thêm sau lần cuộn đầu (máy CI chậm), cuộn lại tới đáy
+            await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); await pg.wait_for_timeout(700)
         kt(await pg.evaluate("getComputedStyle(document.querySelector('.mf-dl')).display") == 'none', 'cookie: tới chân trang thì ẩn thanh (không che chân trang)')
         await pg.evaluate("window.scrollTo(0, innerHeight)"); await pg.wait_for_timeout(700)
         await pg.click('[data-dl="khong"]')

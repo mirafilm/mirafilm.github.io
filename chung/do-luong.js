@@ -52,7 +52,7 @@
       document.head.appendChild(st);
     }
     bar = document.createElement('div'); bar.className = 'mf-dl'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Cookie');
-    ve(); document.body.appendChild(bar); viTri(); hen = setInterval(viTri, 500);
+    ve(); document.body.appendChild(bar); viTri(); hen = setInterval(viTri, 500); addEventListener('scroll', viTri, { passive: true });   // 10/12: ẩn ngay khi cuộn tới chân trang (không chờ nhịp 500 ms)
   }
   function dong() { if (bar) { bar.remove(); bar = null; clearInterval(hen); } }
   document.addEventListener('click', function (e) {
