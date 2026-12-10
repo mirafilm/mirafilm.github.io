@@ -7,7 +7,7 @@
 <title>Phòng chụp – Mirafilm Photobooth</title>
 <!-- Trang chi tiết phòng THẬT (30/11/2026): /phong/?cn=CNx&r=<tên phòng>. Toàn bộ ảnh mẫu (cau-hinh/anh-mau.json), giá (cau-hinh/mirafilm.json), nút Đặt phòng này → /dat-lich/?cn=CNx&r=<tên> (chọn sẵn phòng). Bản demo: demo/phong.html -->
 <link rel="stylesheet" href="/chung/mf.css?v=f5ffefdd">
-<link rel="stylesheet" href="/chung/cine.css?v=c585ee7a">
+<link rel="stylesheet" href="/chung/cine.css?v=f2ae277b">
 <style>
 .top{padding:20px 16px 0}
 .top .ad{display:flex;flex-direction:column;gap:4px;padding-bottom:12px;border-bottom:1px solid rgba(212,169,94,.35)}
@@ -27,10 +27,13 @@
 .price{margin:8px 16px 0;padding:18px 28px;display:grid;grid-template-columns:1fr auto;column-gap:22px;row-gap:10px;font-size:15px}
 .price .p{text-align:right;font-size:17px;font-weight:600;padding-left:22px;border-left:2px dashed rgba(90,40,20,.35)}
 .price .p+.l,.price .l{color:#2A0A06}
-.price .l small{display:block;font-size:12px;line-height:16px;color:rgba(42,10,6,.6);margin-top:1px}
+.price .l small{display:block;font-size:12px;line-height:16px;color:rgba(42,10,6,.74);margin-top:1px}
 .price .p{align-self:center}
-.price .cap{grid-column:1/-1;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(42,10,6,.6)}
-.acts{display:flex;gap:12px;padding:24px 16px calc(32px + env(safe-area-inset-bottom))}
+.price .cap{grid-column:1/-1;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(42,10,6,.74)}
+.acts{display:flex;gap:12px;padding:20px 16px 8px}
+.acts.cuoi{padding:8px 16px calc(32px + env(safe-area-inset-bottom))}
+.gal.g0{padding-bottom:4px}.gal.g0 .g1{margin-bottom:0}.gal.gsau{padding-top:12px}
+.top .ad .mt{font-size:14px;line-height:20px;color:rgba(233,230,215,.78)}
 .acts .pill{padding:0 18px;gap:12px}.acts .line{flex:0 0 auto}.acts .gold{flex:1;min-width:0}
 .lb{position:fixed;inset:0;z-index:70;background:rgba(10,2,2,.96);display:flex;flex-direction:column}
 .lb img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;margin:auto}
@@ -41,7 +44,7 @@
 </head>
 <body class="cine velvet trang-phong">
 <div class="wrap" id="app"></div>
-<script src="/chung/mf.js?v=012ef5e1" data-nhanh></script>
+<script src="/chung/mf.js?v=60861023" data-nhanh></script>
 <script>
 (function () {
   var name = MF.q('r') || '', cnQ = MF.q('cn') || '';
@@ -55,7 +58,7 @@
     document.title = name + ' – Mirafilm Photobooth'; try { sessionStorage.setItem('mf_br', br.id); } catch (e) {}
     var ph = MF.PH[name] || [], G = MF.CFG.gia;
     var h = MF.bar() + MF.header(name, '/#dang-chieu');
-    h += '<div class="top"><div class="ad"><span class="k">' + MF.tr(MF.KIND[kind]) + '</span><span class="a">' + E(MF.tr(br.addr)) + ' · ' + br.d + '</span></div></div>';
+    h += '<div class="top"><div class="ad"><span class="k">' + MF.R.loai(kind) + '</span><span class="mt">' + E(MF.R.moTa(kind)) + '</span><span class="a">' + E(MF.tr(br.addr)) + ' | ' + br.d + '</span></div></div>';
     // Toàn bộ ảnh mẫu của phòng (ảnh đầu to, còn lại lưới 2 cột); bấm để xem lớn
     // Ảnh đầu: giữ sẵn khung đúng tỉ lệ (không nhảy bố cục); đến từ trang chủ thì lót bản vừa (đã có sẵn) dưới ảnh lớn để hiệu ứng nối ảnh không bị trống
     var tu = ''; try { tu = sessionStorage.getItem('mf_vt'); } catch (e) {}
@@ -73,11 +76,14 @@
       if (con.length >= 3 && c1.d > 0.35 * c1.tb) { cuoi = con.pop(); c1 = chia(con); }  // lệch nhiều (vd 3 ảnh cùng chiều) → ảnh cuối nằm riêng 1 hàng, rộng hết
       con.forEach(function (x, j) { cot[c1.m >> j & 1].push(x); });
     } else con.forEach(function (x) { var c = hc[0] <= hc[1] + 0.01 ? 0 : 1; cot[c].push(x); hc[c] += x.r; });
-    h += '<div class="gal">' + (ph.length ? '<div class="g1">' + o(ph[0], 0) + '</div>' : '') + (con.length ? '<div class="gm">' + cot.map(function (c) { return '<div class="cot">' + c.map(function (x) { return o(x.id, x.i); }).join('') + '</div>'; }).join('') + '</div>' : '') + (cuoi ? '<div class="g1 gc">' + o(cuoi.id, cuoi.i) + '</div>' : '') + '</div>';
+    var dat = '/dat-lich/?cn=' + br.cn + '&r=' + encodeURIComponent(name), GIA = '';
     var rows = kind === 'sb' ? MF.R.goi().map(function (p) { return [p.phut + t.min + '<small>' + t.cb(p.combo) + '</small>', MF.money(p.gia)]; }) : [[t.small + '<small>5×15 cm</small>', MF.money(G[kind].nho)], [t.large + '<small>10×15 cm</small>', MF.money(G[kind].lon)]];
-    h += '<div class="price paper scal">' + (kind === 'sb' ? '<div class="cap">' + t.unlimited + '</div>' : '') + rows.map(function (r) { return '<span class="l">' + r[0] + '</span><span class="p">' + r[1] + '</span>'; }).join('') + '</div>';
-    h += '<div class="acts"><a class="pill line" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="pill gold" href="/dat-lich/?cn=' + br.cn + '&r=' + encodeURIComponent(name) + '">' + t.book + '<span class="ic">' + MF.CLAP + '</span></a></div>';
-    if (LB >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(name) + ' · ' + (LB + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="Close">×</button></div><img src="' + MF.img(ph[LB], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="prev">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="next">›</button></div></div>';
+    GIA += '<div class="price paper scal">' + (kind === 'sb' ? '<div class="cap">' + t.unlimited + '</div>' : '') + rows.map(function (r) { return '<span class="l">' + r[0] + '</span><span class="p">' + r[1] + '</span>'; }).join('') + '</div>';
+    GIA += '<div class="acts"><a class="pill line" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="pill gold" href="' + dat + '">' + t.book + '<span class="ic">' + MF.CLAP + '</span></a></div>';
+    // 10/12 (góp ý Impeccable): giá + nút đặt ngay dưới ảnh đầu (trước nằm sau cả loạt ảnh, ~1.500 px); cuối trang lặp 1 nút đặt
+    h += '<div class="gal g0">' + (ph.length ? '<div class="g1">' + o(ph[0], 0) + '</div>' : '') + '</div>' + GIA + '<div class="gal gsau">' + (con.length ? '<div class="gm">' + cot.map(function (c) { return '<div class="cot">' + c.map(function (x) { return o(x.id, x.i); }).join('') + '</div>'; }).join('') + '</div>' : '') + (cuoi ? '<div class="g1 gc">' + o(cuoi.id, cuoi.i) + '</div>' : '') + '</div>';
+    if (con.length) h += '<div class="acts cuoi"><a class="pill gold" href="' + dat + '">' + t.book + '<span class="ic">' + MF.CLAP + '</span></a></div>';
+    if (LB >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(name) + ' | ' + (LB + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + (MF.L === 'vi' ? 'Đóng' : 'Close') + '">×</button></div><img src="' + MF.img(ph[LB], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (MF.L === 'vi' ? 'Ảnh trước' : 'Previous photo') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (MF.L === 'vi' ? 'Ảnh sau' : 'Next photo') + '">›</button></div></div>';
     document.getElementById('app').innerHTML = h;
     ph.slice(1).forEach(function (id) {
       if (id in TL) return; TL[id] = 0; var im = new Image(), xong = function () { clearTimeout(VE); VE = setTimeout(function () { if (ph.slice(1).every(function (x) { return TL[x]; })) render(); }, 60); };
@@ -95,7 +101,7 @@
 })();
 </script>
 <i id="da-ve" hidden></i>
-<script src="/chung/do-luong.js?v=876d46e5" defer></script>
-<script src="/chung/phap-ly.js?v=5ef81516" defer></script>
+<script src="/chung/do-luong.js?v=ceaf30cd" defer></script>
+<script src="/chung/phap-ly.js?v=2e1f39aa" defer></script>
 </body>
 </html>

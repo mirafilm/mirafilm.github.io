@@ -23,8 +23,28 @@
     coc: function (k) { return CFG.dat_lich.coc[k]; },
     o: function (k) { return CFG.dat_lich.o_phut[k]; },
     goi: function () { return CFG.gia.sb_goi; },
-    hm: function (m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
+    hm: function (m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); },
+    // 10/12 (góp ý Impeccable): tên loại phòng không ngoặc ("Photobooth | Overhead") + 1 dòng giải thích (mirafilm.json › mo_ta_loai_phong)
+    loai: function (k) { var x = KIND[k]; return x ? tr(x).replace(/ \((.*)\)$/, ' | $1') : ''; },
+    moTa: function (k) { var x = (CFG.mo_ta_loai_phong || {})[k]; return x ? tr(x).replace('{phut}', CFG.gia.sb_goi.map(function (g) { return g.phut; }).join('/')) : ''; }
   };
+  // Liên hệ nhanh khi gặp lỗi: Zalo (nếu Hào điền mirafilm.json › thuong_hieu.mang_xa_hoi.zalo) + Instagram + hotline (doanh_nghiep.dien_thoai)
+  function lienHe() {
+    var m = (CFG && CFG.thuong_hieu.mang_xa_hoi) || {}, d = (CFG && CFG.doanh_nghiep) || {}, a = [], vi = L === 'vi';
+    if (m.zalo) a.push('<a target="_blank" rel="noopener" href="' + esc(m.zalo) + '">Zalo</a>');
+    if (d.dien_thoai) a.push('<a href="tel:' + esc(String(d.dien_thoai).replace(/[^\d+]/g, '')) + '">' + esc(d.dien_thoai) + '</a>');
+    if (m.instagram) a.push('<a target="_blank" rel="noopener" href="https://ig.me/m/mirafilm.vn">Instagram</a>');
+    return a.length ? '<span class="lienhe">' + (vi ? 'Cần hỗ trợ? Nhắn ' : 'Need help? Message us on ') + a.join(' | ') + '</span>' : '';
+  }
+  // Ảnh phóng to (.lb ở /phong/, đặt lịch, lấy số): Esc đóng, ← → chuyển ảnh, vuốt ngang chuyển ảnh – bấm hộ các nút sẵn có
+  function bam(sel) { var b = document.querySelector('.lb ' + sel); if (b) b.click(); return !!b; }
+  document.addEventListener('keydown', function (e) {
+    if (!document.querySelector('.lb')) return;
+    if (e.key === 'Escape') bam('[data-lbx]'); else if (e.key === 'ArrowLeft') bam('[data-lbs="-1"]'); else if (e.key === 'ArrowRight') bam('[data-lbs="1"]');
+  });
+  var vx = null;
+  document.addEventListener('touchstart', function (e) { vx = e.target.closest && e.target.closest('.lb img') ? e.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (vx === null) return; var dx = e.changedTouches[0].clientX - vx; vx = null; if (Math.abs(dx) > 40) bam(dx > 0 ? '[data-lbs="-1"]' : '[data-lbs="1"]'); }, { passive: true });
   function ready(f) { if (CFG) f(); else waiting.push(f); }
   function lang() { var p = (location.search.match(/[?&]lang=(vi|en)/) || [])[1]; if (p) { try { localStorage.setItem('mf_lang', p); } catch (e) {} return p; } try { var v = localStorage.getItem('mf_lang'); if (v === 'vi' || v === 'en') return v; } catch (e) {} return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; }
   var L = lang(), renderFn = null;
@@ -163,7 +183,7 @@
   function page(fn) { renderFn = fn; document.documentElement.lang = L; ready(fn); }
   function toast(msg) { var t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 2600); }
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
-  window.MF = { api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, CLAP: CLAP, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang };
+  window.MF = { api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, CLAP: CLAP, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang, lienHe: lienHe };
   function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.json(); }); }
   // 06/12: trang có data-nhanh (trang chủ, Phòng) vẽ ngay từ bản cấu hình đã lưu trong phiên (sessionStorage), rồi vẫn tải bản mới;
   // bản mới khác thì vẽ lại. Nhờ vậy trang hiện ngay khi chuyển trang và hiệu ứng ảnh phòng nối được giữa 2 trang.

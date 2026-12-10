@@ -84,3 +84,20 @@
 /* 09/12 ô đồng ý dữ liệu cá nhân (Luật BVDLCN) */
 .chk.dlok{font-weight:400}.chk.dlok a{color:var(--gold,#D4A95E);text-decoration:underline;text-underline-offset:2px}
 .cine .chk.dlok{color:rgba(233,230,215,.85)}
+
+/* 10/12 – góp ý UI/UX (Impeccable): ô báo lỗi có nút Thử lại + liên hệ, lỗi ngay dưới ô, giá dưới chọn phòng, thanh đáy gọn hơn */
+.cine .sticky-foot{padding-top:8px}
+.stub{padding:8px 18px}
+.err-box{margin:0;padding:18px;border-radius:14px;border:1px solid rgba(212,169,94,.38);background:rgba(40,4,4,.55);display:flex;flex-direction:column;gap:12px}
+#app>.err-box{margin:16px}
+.err-box .pill{align-self:stretch}
+.room .k{white-space:nowrap;font-size:12px}
+.lienhe{display:block;font-size:13px;line-height:20px;color:rgba(233,230,215,.72)}
+.lienhe a{color:var(--gold)}
+.err.fe{display:block;margin-top:4px;font-size:13px}
+input[aria-invalid="true"]{border-color:#F08A7E!important}
+.giaP{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:20px;color:rgba(233,230,215,.85)}
+.giaP .mt{color:rgba(233,230,215,.68);font-size:13px}
+.lnk.smt{align-self:flex-start;padding:10px 0;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.lnk.tcl{align-self:flex-end;margin:-8px 0 -4px;padding:8px 0;font-size:13px;color:var(--gold);text-decoration:none}
+.rm button b,.room .nm{text-wrap:balance}

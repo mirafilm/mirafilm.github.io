@@ -179,3 +179,16 @@ section[id]{scroll-margin-top:12px}
 
 /* 05/12: Clarity ghi nhận bấm "Đặt lịch" mà không thấy phản hồi (trình duyệt trong Instagram/Facebook mở trang chậm) → đổi trạng thái ngay khi bấm */
 a.dang-mo{opacity:.6;pointer-events:none}
+
+/* 10/12 – góp ý UI/UX (Impeccable): giữ nguyên nhận diện, chỉ sửa chỗ khó đọc / khó bấm */
+.intro{transition:opacity .35s ease}
+.intro .mf{animation:inFade .35s ease forwards}
+.intro .cr{animation:inFade .35s ease .1s forwards}
+.cr{font-size:11.5px;line-height:15px}
+.plq .tu{font-size:13px;line-height:18px;color:var(--gold);letter-spacing:0}
+.pa{width:44px;height:44px;margin-top:-22px}
+.fhint{color:rgba(233,230,215,.64)}
+.hrow.nay{color:var(--cream)}
+.hrow.nay span{font-weight:600}
+.hrow.nay span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin:0 8px 2px 0}
+.msec a{white-space:nowrap}
