@@ -465,6 +465,23 @@ function stDang(id, b) {
 }
 function moThem() { $('themSheet').classList.add('mo'); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { });
+// 10/12: app trên iPhone có lúc chạy bản cũ (iOS giữ app ngủ trong bộ nhớ nhiều ngày, mở lại không tải lại trang) →
+// mỗi lần mở lại app / 10 phút: hỏi bản mới nhất (không qua bộ nhớ đệm), khác bản đang chạy thì tự tải lại.
+var BAN = (/booth\.js\?v=([0-9a-f]+)/.exec([].map.call(document.scripts, function (x) { return x.src }).join(' ')) || [])[1] || '', BAN_LUC = 0;
+function kiemBan(ep) {
+  if (!BAN || document.hidden || (!ep && Date.now() - BAN_LUC < 60000)) return; BAN_LUC = Date.now();
+  fetch('./?kb=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : '' }).then(function (t) {
+    var m = /booth\.js\?v=([0-9a-f]+)/.exec(t); if (!m || m[1] === BAN) return;
+    if (document.querySelector('input:focus,textarea:focus,select:focus') || $('phCt') && $('phCt').classList.contains('mo')) return;   // đang gõ / đang xem phiên → lần sau
+    var k = 'mfbooth_tai_' + m[1]; try { if (+sessionStorage.getItem(k) >= 2) return; sessionStorage.setItem(k, (+sessionStorage.getItem(k) || 0) + 1) } catch (e) { }
+    location.replace('./?v=' + m[1]);
+  }).catch(function () { });
+}
+if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+document.addEventListener('visibilitychange', function () { kiemBan() });
+addEventListener('pageshow', function (e) { if (e.persisted) kiemBan(1) });
+addEventListener('focus', function () { kiemBan() });
+setInterval(function () { kiemBan() }, 600000);
 // ---------- tổng quan: doanh thu chốt ca (3 chi nhánh) + doanh thu từng máy booth
 var CN = ['CN1', 'CN2', 'CN3'], MAU_CN = { CN1: '#C08A2E', CN2: '#1E9C8A', CN3: '#8A6FE0' }, MAU_MAY = ['#C08A2E', '#1E9C8A', '#8A6FE0', '#C9607F'];
 var TQ = null, TQ_CN = 'CN3';
@@ -602,7 +619,7 @@ var CO_GIAN = 0; addEventListener('resize', function () { clearTimeout(CO_GIAN);
 function veTk() {
   dangTai('tk');
   goi('taiKhoan').then(function (d) {
-    var h = '<h2>Tài khoản</h2><p class="nho" style="margin:-8px 0 16px">Quản lý chỉ thấy ' + TABS.filter(function (t) { return !t[2] }).map(function (t) { return t[1] }).join(', ') + '; Máy chụp (duyệt máy, màu xmp), Giá &amp; khung, Analytics, Tài khoản chỉ admin (chặn cả ở máy chủ). Mật khẩu lưu dạng băm – không ai xem lại được; quên thì đặt mật khẩu mới. Đặt mật khẩu mới = tài khoản đó bị đăng xuất mọi nơi. Phiên đăng nhập 12 giờ; sai 5 lần khoá 10 phút.</p>';
+    var h = '<h2>Tài khoản</h2><p class="nho" style="margin:-8px 0 16px">Quản lý chỉ thấy ' + TABS.filter(function (t) { return !t[2] }).map(function (t) { return t[1] }).join(', ') + '; Máy chụp (duyệt máy, màu xmp), Giá &amp; khung, Analytics, Tài khoản chỉ admin (chặn cả ở máy chủ). Mật khẩu lưu dạng băm – không ai xem lại được; quên thì đặt mật khẩu mới. Đặt mật khẩu mới = tài khoản đó bị đăng xuất mọi nơi. Nhớ đăng nhập: admin 3 ngày, tài khoản nhân viên (quản lý) 30 ngày; sai 5 lần khoá 10 phút.</p>';
     h += '<div class="the cuon"><table><tr><th>Tài khoản</th><th>Vai</th><th>Mật khẩu</th><th>Đăng nhập cuối</th><th></th></tr>' + d.ds.map(function (t, i) {
       var la = TOI && t.email === TOI.email;
       return '<tr><td><b style="font-weight:500">' + esc(t.ten || '') + '</b><div class="nho">' + esc(t.email) + '</div></td><td><span class="nhan ' + (t.vai === 'admin' ? 'vang' : '') + '">' + (t.vai === 'admin' ? 'Quản trị' : t.vai === 'nv' ? 'Nhân viên' : 'Quản lý') + '</span>' + (t.khoa ? ' <span class="nhan do">Đang khoá</span>' : '') + '</td>' +
@@ -664,7 +681,7 @@ function veHd() {
     var G = r[1], ds = r[0].filter(function (x) { return !HD_CN || x.cn === HD_CN; });
     var dauTuan = function (s) { var x = nd(s), w = (x.getDay() + 6) % 7; x.setDate(x.getDate() - w); return ngay(x); };
     var nhom = {}; ds.forEach(function (x) { var th = x.ngay.slice(0, 7), tu2 = dauTuan(x.ngay); ((nhom[th] = nhom[th] || {})[tu2] = nhom[th][tu2] || []).push(x); });
-    var h = '<h2>Hoá đơn chi</h2><p class="nho" style="margin:-8px 0 16px">Nhân viên ghi khoản chi tiền mặt + chụp hoá đơn trong Chốt ca của app. Ảnh lưu riêng (không có link công khai), tự xoá sau 13 tháng. Số tiền cũng đã vào tab Chi tiền mặt của từng chi nhánh.</p>' +
+    var h = '<h2>Hoá đơn chi<button class="n" style="float:right;font:600 13px system-ui,sans-serif;font-style:normal" onclick="ChiKet.mo({goi:goi,cn:HD_CN,xong:veHd})">+ Khoản chi</button></h2><p class="nho" style="margin:-8px 0 16px">Khoản chi tiền mặt lấy từ két, kèm ảnh hoá đơn: nhân viên ghi trong Chốt ca, quản lý và admin ghi bằng nút + Khoản chi (trong ca hoặc ngoài ca). Ảnh lưu riêng, tự xoá sau 13 tháng. Số tiền cũng vào tab Chi tiền mặt của từng chi nhánh.</p>' +
       '<div class="chip">' + [['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước'], ['3thang', '3 tháng'], ['nam', '13 tháng']].map(function (x) { return '<button class="' + (HD_KY === x[0] ? 'on' : '') + '" onclick="HD_KY=\'' + x[0] + '\';veHd()">' + x[1] + '</button>'; }).join('') +
       '<select onchange="HD_CN=this.value;veHd()"><option value="">Mọi chi nhánh</option>' + CN.map(function (c) { return '<option' + (c === HD_CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>';
     var tong = ds.reduce(function (t, x) { return t + x.so; }, 0), coAnh = ds.filter(function (x) { return x.anh; }).length;
@@ -678,7 +695,7 @@ function veHd() {
         h += '<div class="the"><h3>Tuần từ ' + esc(thuNgay(w)) + '</h3>' + Object.keys(theoCN).sort().map(function (c) {
           var t = theoCN[c].reduce(function (a, x) { return a + x.so; }, 0);
           return '<p class="nho" style="margin:12px 0 6px"><b>' + c + '</b> · ' + tien(t) + '</p><div class="cuon"><table>' + theoCN[c].map(function (x) {
-            return '<tr><td class="thu">' + esc(thuNgay(x.ngay)) + ' · ' + esc(x.ca) + '</td><td>' + esc(x.khoan) + (x.nd ? ' – ' + esc(x.nd) : '') + '<br><span class="nho">' + esc(x.nguoi) + '</span></td><td style="text-align:right">' + tien(x.so) + '</td><td>' +
+            return '<tr><td class="thu">' + esc(thuNgay(x.ngay)) + ' · ' + esc(ChiKet.nhanCa(x.ca)) + '</td><td>' + esc(x.khoan) + (x.nd ? ' – ' + esc(x.nd) : '') + '<br><span class="nho">' + esc(x.nguoi) + '</span></td><td style="text-align:right">' + tien(x.so) + '</td><td>' +
               (x.anh ? '<a href="' + G + x.anh + '" target="_blank"><img src="' + G + x.anh + '" alt="Hoá đơn" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:6px;display:block"></a>' : '<span class="nhan vang">chưa ảnh</span>') + '</td></tr>';
           }).join('') + '</table></div>';
         }).join('') + '</div>';

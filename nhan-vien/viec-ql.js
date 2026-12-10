@@ -38,6 +38,8 @@
         o(r.chot, 0, 0, nay) + o(r.viecCa, 0, 0, nay) + o(r.hd) + o(r.chi) + o(r.cong, 0, 0, nay) + '</div>' +
         (r.ghi ? '<p class="vq-ghi' + (nay ? ' nay' : '') + '">' + e(r.ghi) + '</p>' : '');
     }).join('') + '<p class="cai" style="margin:6px 0 0">' + TU + ' Chốt ca, Việc ca app tự điền. Hàng hồng = ngày trước còn sót (7 ngày; Đ.chỉnh công giữ tới chốt tháng).</p></div>';
+    // 1b. chi từ két (10/12): quản lý ghi khoản chi trong ca / ngoài ca – danh sách 3 ngày nạp sau (chiKet)
+    h += '<h2>Chi từ két<button class="kn2" id="vqChiThem" style="float:right;padding:4px 10px;font-size:12px">+ Khoản chi</button></h2><div class="the" id="vqChi"><p class="cai" style="margin:0">Đang tải…</p></div>';
     // 2. giải trình lệch
     var lech = d.lech || [];
     h += '<h2>Giải trình lệch doanh thu</h2><div class="the">' + (lech.length ? lech.map(function (x, i) {
@@ -71,9 +73,23 @@
       A.nv('vqlTick', { key: b.getAttribute('data-dat'), xong: true }).then(mo, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-ly]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-ly'), v = ($('vqL' + i) || {}).value || ''; if (v.trim().length < 3) { $('vqBao').textContent = 'Ghi lý do lệch trước khi lưu.'; return; } b.disabled = true;
       A.nv('vqlLyDo', { key: D.lech[i].key, nd: v.trim() }).then(mo, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }; });
+    $('vqChiThem').onclick = function () { window.ChiKet.mo({ goi: function (l, a) { return A.nv(l, a); }, xong: function () { A.bao('Đã lưu khoản chi.', true); veChi(); } }); };
+    veChi();
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-kiem]'), function (b) { b.onclick = function () { moKiem(b.getAttribute('data-kiem')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-mo]'), function (b) { b.onclick = function () { var m = b.getAttribute('data-mo');
       if (m === 'lich') window.chonTabNV('tabLich'); else $('vqBao').textContent = m === 'kho' ? 'Bản thử: màn kiểm kho làm ở bước 2.' : ''; }; });
+  }
+  // danh sách chi từ két 3 ngày (mọi khoản: nhân viên ghi trong chốt ca + quản lý / admin), xoá được
+  function veChi() {
+    A.nv('chiKet', {}).then(function (k) {
+      var ds = k.ds || [], el = $('vqChi'); if (!el) return;
+      el.innerHTML = (ds.length ? ds.slice(0, 8).map(function (x) {
+        return '<div class="vq-chi"><span><b>' + e(thu(x.ngay)) + '</b> ' + e(x.cn) + '<small>' + e(window.ChiKet.nhanCa(x.ca)) + '</small></span><span>' + e(x.khoan) + (x.nd ? '<small>' + e(x.nd) + '</small>' : '<small>' + e(x.nguoi) + '</small>') + '</span><span class="vq-chi-so">' + tien(-x.so) + (x.anh ? '' : '<small class="vq-thieu-anh">chưa ảnh</small>') + '</span><button class="kn2" data-xchi="' + x.id + '|' + x.cn + '">xoá</button></div>';
+      }).join('') + (ds.length > 8 ? '<p class="cai" style="margin:6px 0 0">+' + (ds.length - 8) + ' khoản nữa – xem ở /booth › Hoá đơn chi.</p>' : '') : '<p class="cai" style="margin:0">3 ngày qua chưa có khoản chi nào.</p>') +
+        '<p class="cai" style="margin:6px 0 0">Chi lúc tiệm đang mở: chọn "Trong ca". Lấy tiền két sau khi ca trước bàn giao (vd sau giờ đóng): chọn "Ngoài ca" – ca sau nhận két ít hơn mà không bị báo lệch.</p>';
+      [].forEach.call(el.querySelectorAll('[data-xchi]'), function (b) { b.onclick = function () { window.hai(b, 'Xoá?', function () { var p = b.getAttribute('data-xchi').split('|'); b.disabled = true;
+        A.nv('chiKetXoa', { id: +p[0], cn: p[1] }).then(veChi, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }); }; });
+    }, function (er) { var el = $('vqChi'); if (el) el.innerHTML = '<p class="bao">' + e(er.message) + '</p>'; });
   }
   // màn Kiểm: bảng trượt từ dưới, mỗi món 1 dòng – ảnh 40px | tên + tối thiểu | − số +
   function moKiem(id) {
