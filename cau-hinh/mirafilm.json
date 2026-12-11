@@ -340,7 +340,7 @@
       "nhac_vao_phut": 10,
       "doi_chieu_ngay": 7,
       "vi_tri": {
-        "_ghi_chu": "11/12 (demo, chờ Hào duyệt): Vào ca phải xác minh vị trí. ban_kinh_m = GPS trong bao nhiêu mét quanh tiệm (quản lý ghim ở Thêm). wifi_tiem = GPS lỗi mà điện thoại đang dùng Wi-Fi tiệm thì vẫn tính đã xác minh (app tự học mạng tiệm từ các lần vào ca GPS đúng). cho_vao_khong_xac_minh = không xác minh được thì cho Vào ca kèm lý do, ca có cờ đỏ để quản lý xác nhận có mặt (không xác nhận = trừ cả ca). bat_buoc false = như cũ (vào được, chỉ đánh dấu).",
+        "_ghi_chu": "11/12 (demo, chờ Hào duyệt): Vào ca phải xác minh vị trí. ban_kinh_m = GPS trong bao nhiêu mét quanh tiệm (quản lý ghim ở Thêm). wifi_tiem = GPS lỗi mà điện thoại đang dùng Wi-Fi tiệm thì vẫn tính đã xác minh (app tự học mạng tiệm từ các lần vào ca GPS đúng). cho_vao_khong_xac_minh = không xác minh được thì cho Vào ca kèm lý do, ca có cờ đỏ để quản lý bấm Xác nhận có mặt (không trừ công – công vẫn theo chốt ca). bat_buoc false = như cũ (vào được, chỉ đánh dấu).",
         "bat_buoc": true,
         "ban_kinh_m": 150,
         "wifi_tiem": true,

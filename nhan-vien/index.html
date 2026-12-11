@@ -467,7 +467,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
         : '<li>Kéo thanh thông báo, bật <b>Vị trí</b>. Trình duyệt hỏi thì chọn <b>Cho phép</b>.</li>') +
       '<li>Nối <b>Wi-Fi của tiệm</b> (app nhận ra mạng tiệm, không cần GPS).</li><li>Ra gần cửa / cửa sổ nếu đang ở sâu trong phòng.</li></ol>' +
       '<button class="chinh" id="xmThu">Thử lại</button>' +
-      (d.choKXM ? '<button class="xm-lk" id="xmMo">Vẫn không được? Vào ca không xác minh</button><div class="xm-kxm an" id="xmKhung"><p class="cai" style="margin:0 0 6px">Ghi lý do. Ca này sẽ có <b style="color:var(--cam)">cờ đỏ ⚑</b>: quản lý xác nhận bạn có mặt thì tính công như bình thường, không xác nhận thì không tính ca này.</p>' +
+      (d.choKXM ? '<button class="xm-lk" id="xmMo">Vẫn không được? Vào ca không xác minh</button><div class="xm-kxm an" id="xmKhung"><p class="cai" style="margin:0 0 6px">Ghi lý do. Ca này sẽ cần quản lý xác nhận bạn đã có mặt.</p>' +
         '<textarea id="xmLy" maxlength="200" placeholder="VD: máy hỏng GPS, Wi-Fi tiệm mất mạng, đã nhắn chị Ngọc Anh"></textarea><button class="chinh" id="xmGui">Gửi lý do và Vào ca</button></div>' : '<p class="cai" style="margin:10px 0 0">Không xác minh được thì nhắn quản lý chi nhánh.</p>') +
       '<button class="xm-lk" id="xmHuy" style="padding-top:6px">Quay lại</button>';
     $('xmThu').onclick = function () { this.disabled = true; vaoCaCN(x, {}); };
