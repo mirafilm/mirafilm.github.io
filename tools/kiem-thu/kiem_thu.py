@@ -285,8 +285,13 @@ def gia_lap(fn, a):
                     {'id': 1, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-03', 'vao': '2026-12-03 10:00:00', 'ra': '2026-12-03 15:00:00', 'ghi': ''}]
         if a[0] not in ('tok-admin', 'tok-ql'):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
-        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa', 'doiSoat', 'maySong'):
+        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa', 'doiSoat', 'maySong', 'sbDS', 'sbLenh'):
             raise ValueError('Tài khoản không có quyền này')
+        if lenh == 'sbDS':   # 12/12 Selfbooth: 1 phòng đang chụp + 1 phòng trống
+            return {'bay': 0, 'ds': [{'may': 'DESKTOP-P5FLIU4', 'phong': 'The Prologue', 'cn': 'CN2', 'giay': 1, 'tuoi': 0.5, 'cho': 0, 'tt': {'tt': 'chay', 'ten': 'Chị Lan', 'goi': 10, 'so': 12, 'chup': 3, 'chup_thu': 3, 'con': 420, 'canh_bao': 60, 'mo': '14:02', 'obs': 'ok', 'thu_muc': True, 'goi_ds': [5, 10, 15], 'link': 'https://mirafilm.vn/a/?abcdefghijkm'}},
+                                       {'may': 'DESKTOP-DRAMA01', 'phong': 'The Drama', 'cn': 'CN2', 'giay': 1, 'tuoi': 0, 'cho': 0, 'tt': {'tt': 'ranh', 'obs': 'ok', 'thu_muc': True, 'goi_ds': [5, 10, 15]}}]}
+        if lenh == 'sbLenh':
+            return {'ok': True}
         if lenh == 'vao' and a[0] == 'tok-ql':
             return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'ten': 'Ngọc Anh', 'pv': ['CN1', 'CN3']}
         if lenh == 'vao':
@@ -778,7 +783,7 @@ async def main():
         await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN DOANH THU CHỐT CA ĐỐI SOÁT CA HOÁ ĐƠN CHI ẢNH & KHÁCH PHIÊN CHỤP ẢNH STORY VẬN HÀNH MÃ ƯU ĐÃI VÀO CA ĐÁNH GIÁ NV SOI CAMERA'.split(), 'quản trị booth: quản lý thấy menu theo nhóm (Doanh thu · Ảnh & khách · Vận hành · Đánh giá NV)')
+        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN DOANH THU CHỐT CA ĐỐI SOÁT CA HOÁ ĐƠN CHI ẢNH & KHÁCH PHIÊN CHỤP ẢNH STORY VẬN HÀNH SELFBOOTH MÃ ƯU ĐÃI VÀO CA ĐÁNH GIÁ NV SOI CAMERA'.split(), 'quản trị booth: quản lý thấy menu theo nhóm (Doanh thu · Ảnh & khách · Vận hành · Đánh giá NV)')
         await pg.click('#nav >> text=Ảnh story'); await pg.wait_for_timeout(600)   # 10/12 Ảnh story
         t = await pg.inner_text('#st')
         kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')

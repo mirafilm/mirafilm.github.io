@@ -65,7 +65,7 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-var TABS = [['tq', 'Tổng quan', 0, ''], ['cc', 'Chốt ca', 0, 'Doanh thu'], ['ds', 'Đối soát ca', 0, 'Doanh thu'], ['hd', 'Hoá đơn chi', 0, 'Doanh thu'], ['ph', 'Phiên chụp', 0, 'Ảnh & khách'], ['st', 'Ảnh story', 0, 'Ảnh & khách'], ['at', 'Analytics', 1, 'Ảnh & khách'], ['may', 'Máy chụp', 1, 'Vận hành'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'], ['gia', 'Giá & khung', 1, 'Vận hành'], ['vc', 'Vào ca', 0, 'Vận hành'], ['gy', 'Góp ý khách', 1, 'Đánh giá NV'], ['kbm', 'Khách bí mật', 1, 'Đánh giá NV'], ['soi', 'Soi camera', 0, 'Đánh giá NV'], ['rv', 'Review Google', 1, 'Đánh giá NV'], ['dt', 'Điểm tuần', 1, 'Đánh giá NV'], ['tk', 'Tài khoản', 1, 'Hệ thống']];
+var TABS = [['tq', 'Tổng quan', 0, ''], ['cc', 'Chốt ca', 0, 'Doanh thu'], ['ds', 'Đối soát ca', 0, 'Doanh thu'], ['hd', 'Hoá đơn chi', 0, 'Doanh thu'], ['ph', 'Phiên chụp', 0, 'Ảnh & khách'], ['st', 'Ảnh story', 0, 'Ảnh & khách'], ['at', 'Analytics', 1, 'Ảnh & khách'], ['sb', 'Selfbooth', 0, 'Vận hành'], ['may', 'Máy chụp', 1, 'Vận hành'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'], ['gia', 'Giá & khung', 1, 'Vận hành'], ['vc', 'Vào ca', 0, 'Vận hành'], ['gy', 'Góp ý khách', 1, 'Đánh giá NV'], ['kbm', 'Khách bí mật', 1, 'Đánh giá NV'], ['soi', 'Soi camera', 0, 'Đánh giá NV'], ['rv', 'Review Google', 1, 'Đánh giá NV'], ['dt', 'Điểm tuần', 1, 'Đánh giá NV'], ['tk', 'Tài khoản', 1, 'Hệ thống']];
 function menuNhom(d, nut) { var h = '', nh = null; TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }).forEach(function (t) { if (t[3] !== nh) { nh = t[3]; if (nh) h += '<div class="nhom">' + esc(nh) + '</div>'; } h += nut(t); }); return h; }
 function moVo(d) {
   if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
@@ -86,7 +86,7 @@ function tab(t) {
   TABS.forEach(function (x) { $(x[0]).hidden = x[0] !== t });
   [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t || (b.getAttribute('data-tab') === 'them' && NAV_DUOI.indexOf(t) < 0)) });
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
-  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, soi: veSoi, rv: veRv, dt: veDt, tk: veTk })[t]();
+  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, at: veAt, ma: veMa, sb: veSb, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, soi: veSoi, rv: veRv, dt: veDt, tk: veTk })[t]();
 }
 function dangTai(id) { $(id).innerHTML = '<p class="nho">Đang tải…</p>'; }
 function khoang(k) { var d = new Date(); if (k === 'qua') d.setDate(d.getDate() - 1); var tu = new Date(d); if (k === '7') tu.setDate(d.getDate() - 6); if (k === 'thang') tu.setDate(1); if (k === 'thangtruoc') { tu = new Date(d.getFullYear(), d.getMonth() - 1, 1); d = new Date(d.getFullYear(), d.getMonth(), 0); } return { tu: ngay(tu), den: ngay(d) }; }
@@ -1090,3 +1090,73 @@ function gonDT(goc) {
 (function () { var m = document.querySelector('main'), hen = 0; if (!m || !window.MutationObserver) return;
   new MutationObserver(function () { if (!hen) hen = requestAnimationFrame(function () { hen = 0; gonDT(m); }); }).observe(m, { childList: true, subtree: true });
   (DT_HEP.addEventListener ? DT_HEP.addEventListener('change', function () { gonDT(m) }) : DT_HEP.addListener(function () { gonDT(m) })); })();
+
+
+// ================= SELFBOOTH (12/12, Hào duyệt) – điều khiển phòng selfbooth chạy app MirafilmBooth (che_do selfbooth) =================
+// Máy quầy và điện thoại dùng chung tab này. Lệnh đi qua máy chủ, app PC phòng nhận trong ~1,5 giây. PC admin vẫn chọn ảnh + Canva như cũ.
+var SB_D = null, SB_LAY = 0, SB_HEN = 0, SB_DEM = 0, SB_TEN = {}, SB_GOI = {}, SB_GUI = {};
+var SB_NHAN = { ranh: 'Trống', thu: 'Chụp thử', chay: 'Đang chụp', dung: 'Tạm dừng', het: 'Hết giờ', dong: 'Đang gom ảnh cuối' };
+function veSb() {
+  clearInterval(SB_HEN); clearInterval(SB_DEM); dangTai('sb'); sbTai();
+  SB_HEN = setInterval(function () { if ($('sb').hidden) { clearInterval(SB_HEN); clearInterval(SB_DEM); return; } sbTai(); }, 1500);
+  SB_DEM = setInterval(sbDem, 250);
+}
+function sbTai() {
+  goi('sbDS', {}).then(function (d) { SB_D = d; SB_LAY = Date.now(); var a = document.activeElement; if (a && a.closest && a.closest('#sb') && a.tagName === 'INPUT') sbDem(); else sbVe(); }, function (e) { bao(e.message) });
+}
+function sbCon(p) { var t = p.tt; return t.con == null ? null : Math.max(0, t.con - (t.tt === 'chay' ? p.tuoi + (Date.now() - SB_LAY) / 1000 : 0)); }
+function sbMmss(s) { s = Math.max(0, Math.ceil(s || 0)); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2) }
+function sbSo(p) {
+  var t = p.tt, c = sbCon(p);
+  if (t.tt === 'thu') return 'Chụp thử ' + t.chup + '/' + t.chup_thu;
+  if (t.tt === 'dung') return c != null ? sbMmss(c) : '--:--';   // nhãn TẠM DỪNG đã ở dòng trên
+  if (t.tt === 'chay') return sbMmss(c);
+  return '00:00';
+}
+function sbDem() {   // chỉ cập nhật đồng hồ, không vẽ lại ô nhập tên
+  if (!SB_D) return;
+  SB_D.ds.forEach(function (p) { var e = $('sbSo' + p.may); if (!e) return; e.textContent = sbSo(p); var c = sbCon(p); e.classList.toggle('do', (p.tt.tt === 'chay' && c <= p.tt.canh_bao) || p.tt.tt === 'het' || p.tt.tt === 'dong'); });
+}
+function sbVe() {
+  var d = SB_D; if (!d) return;
+  var h = '<p class="nho" style="margin:0 0 14px">Phòng selfbooth chạy app MirafilmBooth. Bấm ở đây (máy quầy hoặc điện thoại) – app ở phòng nhận lệnh trong khoảng 1–2 giây. Chọn ảnh + Canva vẫn làm trên PC admin như cũ.</p>';
+  if (!d.ds.length) h += '<div class="the"><p class="nho" style="margin:0">Chưa có phòng nào chạy chế độ Selfbooth. Đặt <b>che_do: "selfbooth"</b> trong booth.json ở PC phòng rồi mở lại app.</p></div>';
+  h += '<div class="sbLuoi">' + d.ds.map(function (p) {
+    var t = p.tt, m = esc(p.may), mat = p.giay > 10, tt = t.tt, chay = tt !== 'ranh';
+    var dau = '<div class="sbDau"><div><b>' + esc(p.phong) + '</b> <span class="nho">' + esc(p.cn) + '</span></div><span class="nhan ' + (mat ? 'do">Mất kết nối ' + sbMmss(p.giay) : t.obs !== 'ok' ? 'vang">OBS chưa kết nối' : !t.thu_muc ? 'vang">Không thấy thư mục ảnh' : 'la">App phòng OK') + '</span></div>';
+    var than;
+    if (!chay) {
+      var c = t.cuoi;
+      than = '<div class="sbTt">' + SB_NHAN.ranh + '</div>' +
+        (c ? '<div class="sbCuoi"><span>Lượt vừa xong: <b>' + esc(c.ten) + '</b> · ' + c.so + ' ảnh' + (c.qua ? ' · ' + c.qua + ' ảnh quá giờ' : '') + '</span>' + (c.link ? '<span><button class="n" onclick="sbChep(\'' + esc(c.link) + '\')">Chép tin nhắn</button> <button class="n" onclick="sbQR(\'' + esc(c.link) + '\',\'' + esc(c.ten) + '\')">QR</button></span>' : '') + '</div>' : '') +
+        '<input id="sbTen' + m + '" placeholder="Tên khách (như dòng thu tiền)" value="' + esc(SB_TEN[p.may] || '') + '" oninput="SB_TEN[\'' + m + '\']=this.value" onkeydown="if(event.key===\'Enter\')sbBat(\'' + m + '\',0)">' +
+        '<div class="chip sbGoi">' + (t.goi_ds || []).map(function (g) { return '<button class="' + (SB_GOI[p.may] === g ? 'on' : '') + '" onclick="SB_GOI[\'' + m + '\']=' + g + ';sbVe()">' + g + ' phút</button>' }).join('') + '</div>' +
+        '<div class="sbNut"><button class="n chinh" onclick="sbBat(\'' + m + '\',0)"' + (mat ? ' disabled' : '') + '>Bắt đầu</button><button class="n" onclick="sbBat(\'' + m + '\',1)"' + (mat ? ' disabled' : '') + '>Test máy</button></div>';
+    } else {
+      var nut = function (l, ten, chinh, a) { return '<button class="n' + (chinh ? ' chinh' : '') + '" onclick="sbLenh(\'' + m + '\',\'' + l + '\'' + (a ? ',' + a : '') + ')"' + (mat || SB_GUI[p.may] ? ' disabled' : '') + '>' + ten + '</button>' };
+      than = '<div class="sbTt">' + SB_NHAN[tt] + (tt === 'thu' ? ' – đồng hồ chưa chạy' : '') + '</div><div class="sbSo" id="sbSo' + m + '"' + (tt === 'thu' ? ' style="font-size:40px"' : '') + '>' + sbSo(p) + '</div>' +
+        '<div class="sbTen">' + esc(t.ten) + (t.thu ? ' <span class="nho">(test máy)</span>' : '') + '</div>' +
+        '<div class="nho">Gói ' + t.goi + ' phút' + (t.them ? ' + gia hạn ' + t.them + ' phút' : '') + ' · bắt đầu ' + esc(t.mo) + ' · <b style="color:var(--chu)">' + t.so + ' ảnh</b>' + (t.qua ? ' · ' + t.qua + ' quá giờ' : '') + (t.lam_lai ? ' · chụp lại ' + t.lam_lai + ' lần' : '') + '</div>' +
+        '<div class="sbNut">' + (tt === 'thu' ? nut('chayNgay', 'Chạy giờ ngay', 1) : '') + (tt === 'dung' ? nut('tiepTuc', 'Tiếp tục', 1) : tt === 'thu' || tt === 'chay' ? nut('tamDung', 'Tạm dừng') : '') +
+        nut('giaHan', '+5 phút', 0, '{phut:5}') + nut('chupLai', 'Chụp lại từ đầu') + (tt !== 'dong' ? nut('ketThuc', 'Kết thúc sớm') : '') + '</div>' +
+        (t.link ? '<div class="sbCuoi"><span class="nho">Album: ' + esc(t.link.replace('https://', '')) + '</span><span><button class="n" onclick="sbChep(\'' + esc(t.link) + '\')">Chép tin nhắn</button> <button class="n" onclick="sbQR(\'' + esc(t.link) + '\',\'' + esc(t.ten) + '\')">QR</button></span></div>' : '');
+    }
+    return '<div class="the sbThe' + (mat ? ' sbMat' : '') + '">' + dau + than + (p.cho || SB_GUI[p.may] ? '<p class="nho" style="margin:10px 0 0">Đang gửi lệnh tới phòng…</p>' : '') + '</div>';
+  }).join('') + '</div>';
+  $('sb').innerHTML = h;
+}
+function sbBat(m, thu) {
+  var ten = (SB_TEN[m] || '').trim(), g = SB_GOI[m];
+  if (!thu && !ten) { bao('Nhập tên khách'); return; } if (!g) { bao('Chọn gói phút'); return; }
+  if (!thu && !confirm('Bắt đầu lượt ' + ten + ' – gói ' + g + ' phút?')) return;
+  sbLenh(m, 'batDau', { ten: ten, goi: g, thu: thu ? 1 : 0 }, function () { delete SB_TEN[m]; delete SB_GOI[m]; });
+}
+function sbLenh(m, l, a, xong) {
+  if (l === 'ketThuc' && !confirm('Kết thúc sớm lượt này?')) return;
+  if (l === 'chupLai' && !confirm('Chụp lại từ đầu? Ảnh đã chụp vẫn giữ, đồng hồ về chụp thử.')) return;
+  SB_GUI[m] = 1; sbVe();
+  goi('sbLenh', Object.assign({ may: m, lenh: l }, a || {})).then(function () { bao(''); if (xong) xong(); }, function (e) { bao(e.message) }).then(function () { setTimeout(function () { delete SB_GUI[m]; sbTai(); }, 900); });
+}
+function sbTin(link) { return 'Buổi chụp hình của bạn đã hoàn tất ✨ Ảnh của bạn ở link này:\n' + link + '\n\nLink được lưu trong 7 ngày, bạn tải ảnh về máy sớm nhé.'; }
+function sbChep(link) { navigator.clipboard.writeText(sbTin(link)).then(function () { bao('Đã chép tin nhắn kèm link album'); }, function () { prompt('Chép tin nhắn:', sbTin(link)); }); }
+function sbQR(link, ten) { window.open(link, '_blank'); }
