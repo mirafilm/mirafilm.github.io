@@ -886,6 +886,8 @@ async def main():
         kt(not rong, 'quản trị booth: điện thoại – không tab nào phải vuốt ngang (10/12) %s' % rong)
         await pg.evaluate("tab('gy')"); await pg.wait_for_timeout(600)
         kt(await pg.locator('#gy .gyAnh button').count() == 1 and 'Album đã hết hạn' in await pg.inner_text('#gy'), 'góp ý khách: góp ý còn album có nút xem ảnh + phiên, album quá hạn ghi rõ (12/12)')
+        if os.environ.get('ANH_GY'):
+            await pg.evaluate("$('navDuoi').style.visibility='hidden'"); await pg.locator('#gy .gyThe >> nth=0').screenshot(path=os.environ['ANH_GY']); await pg.evaluate("$('navDuoi').style.visibility=''")
         await pg.click('#gy .gyAnh button'); await pg.wait_for_timeout(800)
         kt(await pg.is_visible('#ph') and await pg.evaluate("PH_TIM === 'zzzzzzzzzzz1' && PH_CHON === 'A|1'"), 'góp ý khách: bấm "Xem ảnh và phiên chụp" mở thẳng phiên của album đó (12/12)')
         await pg.evaluate("PH_TIM=''; PH_CHON=''")
