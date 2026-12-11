@@ -847,6 +847,13 @@ async def main():
         kt(await pg.locator('table.ph img.tn').count() >= 1 and 'The Marquee' in await pg.inner_text('#ph'), 'quản trị booth: phiên chụp có ảnh nhỏ + doanh thu theo phòng')
         await pg.click('table.ph tr.dong:has-text("Basic 4")'); await pg.wait_for_timeout(300)
         kt(await pg.locator('#phCt img.ghep').count() == 1 and 'Mở album' in await pg.inner_text('#phCt'), 'quản trị booth: chi tiết phiên có bản in + link album')
+        await pg.evaluate("PH_PHONG='';PH_KY='thang';PH_CANH=false;PH_TEST=false;PH_TIM='';vePh()"); await pg.wait_for_timeout(500)   # 11/12 (Hào): lọc phiên theo chi nhánh → phòng trong 1 ô
+        kt(await pg.locator('#ph select.phongSel option').all_inner_texts() == ['Tất cả', 'Cả CN1', 'The Pop Art - Grunge', 'The Velvet Noir', 'The Elevator', 'Cả CN3', 'The Marquee', 'The Cabin', 'The Spotlight'] and await pg.locator('#ph select.phongSel optgroup').count() == 2, 'Phiên chụp: ô phòng gom theo chi nhánh (Cả CNx + phòng theo thứ tự cấu hình, CN chưa go live không phiên thì ẩn)')
+        await pg.select_option('#ph select.phongSel', 'cn:CN3'); await pg.wait_for_timeout(500)
+        kt(await pg.input_value('#ph select.phongSel') == 'cn:CN3' and await pg.evaluate("PH_DS.length>0 && PH_DS.every(p=>p.cn==='CN3')") and 'Velvet' not in await pg.inner_text('#ph table.ph tbody'), 'Phiên chụp: chọn "Cả CN3" → chỉ phiên CN3')
+        await pg.select_option('#ph select.phongSel', 'The Marquee'); await pg.wait_for_timeout(500)
+        kt(await pg.evaluate("PH_DS.length>0 && PH_DS.every(p=>p.phong==='The Marquee')"), 'Phiên chụp: chọn phòng trong chi nhánh → chỉ phiên phòng đó')
+        await pg.evaluate("PH_PHONG='';PH_KY='nay';vePh()"); await pg.wait_for_timeout(400)
         await pg.click('#nav >> text=Analytics'); await pg.wait_for_timeout(600)
         t = (await pg.inner_text('#at')).lower(); kt('màu ảnh theo phòng' in t and 'giờ cao điểm' in t and 'bedazzled' not in t and 'chưa go live' in t, 'quản trị booth: analytics bỏ phiên trước go_live_booth (07/12)')
         await pg.click('#at >> text=Xem cả dữ liệu thử'); await pg.wait_for_timeout(600)
