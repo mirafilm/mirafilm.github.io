@@ -140,9 +140,12 @@
   function btNV(lenh, a) {
     a = a || {};
     var ht = caHT(), GIO = { 'Ca 1': ['09:30', '13:30'], 'Ca 2': ['13:30', '17:30'], 'Ca 3': ['17:30', '22:30'] };
-    if (lenh === 'vao') return { email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, qlCN: S.qlCN, dangCa: S.dangCa, phaiDoi: false,
+    if (lenh === 'vao') return { email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, qlCN: S.qlCN, dangCa: S.dangCa, phaiDoi: false, vtCfg: { bk: 150, batBuoc: true },
       caMo: [{ cn: 'CN1', ngay: ht.ngay, ca: ht.ca, gio: GIO[ht.ca].join(' – ') }] };
-    if (lenh === 'vaoCa') { S.dangCa = { id: 1, cn: a.cn, vao: luc(), ca: ht.ca, kt: ht.ngay + ' ' + GIO[ht.ca][1] + ':00', vt: a.vt ? 'ok' : 'khong' }; return S.dangCa; }
+    if (lenh === 'vaoCa') {   // 11/12: bắt buộc xác minh vị trí (giống máy chủ)
+      if (!a.vt && !a.khongXM) return { canXacMinh: true, tb: 'Chưa lấy được vị trí' + (a.vtLoi ? ' (' + a.vtLoi + ')' : ''), choKXM: true, bk: 150 };
+      if (a.khongXM && String(a.lyDoXM || '').length < 5) loi('Ghi lý do rõ hơn một chút (vì sao không bật được định vị)');
+      S.dangCa = { id: 1, cn: a.cn, vao: luc(), ca: ht.ca, kt: ht.ngay + ' ' + GIO[ht.ca][1] + ':00', vt: a.vt ? 'ok' : 'khong', xm: a.vt ? '' : 'cho' }; return S.dangCa; }
     if (lenh === 'raCa') { var c = S.dangCa; if (!c) loi('Bạn chưa vào ca');
       var lech = Math.round((Date.parse(luc().replace(' ', 'T') + 'Z') - Date.parse(c.kt.replace(' ', 'T') + 'Z')) / 60e3), them = lech > 15 ? lech : 0, som = lech < -15 ? -lech : 0;
       if ((them || som) && String(a.lyDo || '').length < 5) return { canLyDo: true, them: them, som: som, kt: c.kt };
@@ -151,7 +154,8 @@
     if (lenh === 'ghimViTri') { (S.toaDo = S.toaDo || {})[a.cn] = { boi: S.ten, luc: luc() }; return { ok: true }; }
     if (lenh === 'dsGio') return S.gio || (S.gio = [{ id: 7, ten: 'Bảo Hân', cn: 'CN1', ngay: hom(), ca: 'Ca 2', vao: hom() + ' 13:25:00', ra: hom() + ' 18:10:00', kt: hom() + ' 17:30:00', vt: { tt: 'ok' }, ly_do: 'Khách đông, chị Trúc nhờ ở lại', them: 40, som: 0, duyet: 'cho', ghi: '' },
       { id: 8, ten: 'Thế Hùng', cn: 'CN2', ngay: hom(), ca: 'Ca 1', vao: hom() + ' 09:25:00', ra: hom() + ' 12:40:00', kt: hom() + ' 13:30:00', vt: { tt: 'ok' }, ly_do: 'Ốm, Thu Tâm trông thay', them: 0, som: 50, duyet: 'cho', ghi: '' },
-      { id: 9, ten: 'Tú', cn: 'CN2', ngay: hom(), ca: 'Ca 1', vao: hom() + ' 09:27:00', ra: '', kt: hom() + ' 13:30:00', vt: { tt: 'khong', loi: 'chưa cho phép định vị' }, ly_do: '', them: 0, som: 0, duyet: '', ghi: '' }]);
+      { id: 9, ten: 'Tú', cn: 'CN2', ngay: hom(), ca: 'Ca 1', vao: hom() + ' 09:27:00', ra: '', kt: hom() + ' 13:30:00', vt: { tt: 'khong', loi: 'chưa cho phép định vị', nv: 'Điện thoại em bị khoá định vị cho Chrome, Wi-Fi tiệm đang mất mạng' }, ly_do: '', them: 0, som: 0, duyet: '', ghi: '', xm: 'cho' },
+      { id: 10, ten: 'Kim Thoa', cn: 'CN3', ngay: hom(), ca: 'Ca 2', vao: hom() + ' 13:41:00', ra: '', kt: hom() + ' 17:30:00', vt: { tt: 'xa', kc: 2400, acc: 35, nv: 'GPS báo sai, em đang ở tiệm rồi ạ' }, ly_do: '', them: 0, som: 0, duyet: '', ghi: '', xm: 'cho' }]);
     // 10/12 đối chiếu công (bản thử): mục 2 + 3 lấy từ dữ liệu thật 08–09/12, mục 1 + 4 là ví dụ
     if (lenh === 'doiChieu') return S.dc || (S.dc = [
       { id: 31, loai: 'thieu_chot', ten: 'Bảo Hân', cn: 'CN1', ngay: cong(hom(), -1), ca: 'Ca 3', gio: '17:30–22:30', lich: 'XẾP', chot: false, vao: '17:28', chiTiet: 'Có giờ vào 17:28 – ra 22:41 nhưng chốt ca chỉ ghi Huỳnh Như.', nvBao: '', tt: 'cho' },
@@ -160,6 +164,7 @@
       { id: 34, loai: 'ngoai_lich', ten: 'Hoa Trúc', cn: 'CN1', ngay: cong(hom(), -2), ca: 'Ca 2', gio: '13:30–17:30', lich: '', chot: true, vao: '13:26', chiTiet: 'Lịch xếp Huỳnh Như, chưa có yêu cầu đổi ca / làm thay.', nvBao: '', tt: 'cho' }]);
     if (lenh === 'dcDuyet') { (S.dc || []).forEach(function (r) { if (r.id === a.id) r.tt = a.kq; }); return { ok: true }; }
     if (lenh === 'baoQuenVao') { S.caCu.forEach(function (r) { if (r.thieu && r.id === a.id) r.bao = 'cho'; }); return { ok: true }; }
+    if (lenh === 'duyetVT') { (S.gio || []).forEach(function (r) { if (r.id === a.id) r.xm = a.coMat ? 'dong' : 'tuchoi'; }); return { ok: true }; }
     if (lenh === 'duyetGio') { (S.gio || []).forEach(function (r) { if (r.id === a.id) r.duyet = a.dong ? 'dong' : 'tuchoi'; }); return { ok: true }; }
     if (lenh === 'lichSu') return S.caCu;
     if (lenh === 'doiMK') return { tok: 'demo', vai: 'nv' };

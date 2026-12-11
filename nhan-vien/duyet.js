@@ -32,7 +32,15 @@
         '<div class="dc-nut">' + nut + '</div></div>';
     }).join('') + '<p class="cai" style="margin:8px 0 0">Lương tính theo tên trong chốt ca, đủ giờ ca. Mục cam phải xử lý trước khi chốt lương tuần.</p></div>';
     // giờ làm: làm thêm / về sớm chờ duyệt, quên ra ca, vào ca chưa xác minh vị trí
-    var gio = d.gio || [], choG = gio.filter(function (r) { return r.duyet === 'cho'; }), khac = gio.filter(function (r) { return r.duyet !== 'cho'; }).slice(0, 12);
+    var gio = d.gio || [], choG = gio.filter(function (r) { return r.duyet === 'cho'; }), choX = gio.filter(function (r) { return r.xm === 'cho'; }), khac = gio.filter(function (r) { return r.duyet !== 'cho' && r.xm !== 'cho'; }).slice(0, 12);
+    // 11/12: Vào ca không xác minh vị trí (cờ đỏ) – quản lý xác nhận có mặt / không có mặt (không có mặt = trừ cả ca ở Điều chỉnh công)
+    if (choX.length) h = h.replace('<div class="bao" id="dyBao"></div>', '<div class="bao" id="dyBao"></div>' + '<h2>Cần duyệt – vào ca không xác minh vị trí (' + choX.length + ')</h2><div class="the" style="border-color:var(--cam)">' + choX.map(function (r) {
+      var v = r.vt || {}, vi = v.tt === 'xa' ? 'GPS báo cách tiệm ' + (v.kc >= 1000 ? (v.kc / 1000).toFixed(1).replace('.', ',') + ' km' : v.kc + ' m') : 'không lấy được vị trí' + (v.loi ? ' (' + v.loi + ')' : '');
+      return '<div class="dc-mn"><div class="hang2"><b style="font-weight:600">' + e(r.ten) + '</b><span class="dc-nhan" style="color:var(--cam);border-color:var(--cam)">⚑ Không xác minh</span></div>' +
+        '<p class="cai" style="margin:2px 0 4px">' + e(r.cn) + ' · ' + thu(r.ngay) + ' · ' + e(r.ca || 'ngoài lịch') + ' · vào ' + e(String(r.vao).slice(11, 16)) + (/^\d{4}-/.test(r.ra) ? ' – ra ' + e(String(r.ra).slice(11, 16)) : ' · đang trong ca') + '</p>' +
+        '<p class="cai" style="margin:0">📍 ' + e(vi) + '</p>' + (v.nv ? '<p class="dc-bao">💬 ' + e(r.ten) + ': “' + e(v.nv) + '”</p>' : '') +
+        '<div class="dc-nut"><button class="kn" data-xm="' + r.id + '" data-co="1">Có mặt</button><button class="kn2" data-xm="' + r.id + '" data-co="0">Không có mặt</button></div></div>';
+    }).join('') + '<p class="cai" style="margin:8px 0 0">Đối chiếu camera / hỏi người cùng ca. Không có mặt = trừ cả ca ở Điều chỉnh công.</p></div>');   // lên đầu tab: việc gấp nhất
     if (choG.length) h += '<h2>Cần duyệt – làm thêm / về sớm (' + choG.length + ')</h2><div class="the" style="border-color:var(--vang)">' + choG.map(function (r) {
       var them = r.them > 0, ph = them ? r.them : r.som;
       return '<div style="padding:8px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(r.ten) + ' · ' + (them ? 'làm thêm ' : 'về sớm ') + ph + ' phút</b><span class="cai">' + e(r.cn) + ' ' + e(r.ca) + ' ' + thu(r.ngay) + '</span></div>' +
@@ -62,6 +70,7 @@
 
     if (khac.length) h += '<h2>Giờ làm cần lưu ý</h2><div class="the">' + khac.map(function (r) {
       var lydo = r.vt && r.vt.tt !== 'ok' ? (r.vt.tt === 'chua_ghim' ? 'chưa ghim vị trí ' + r.cn : 'vào ca không xác minh vị trí' + (r.vt.loi ? ' (' + r.vt.loi + ')' : '')) : '';
+      if (r.xm === 'dong' || r.xm === 'tuchoi') lydo += r.xm === 'dong' ? ' – QL xác nhận có mặt' : ' – không có mặt, trừ ca';
       if (/^Quên/.test(r.ghi || '')) lydo = (lydo ? lydo + ' · ' : '') + 'quên ra ca';
       if (r.duyet === 'dong' || r.duyet === 'tuchoi') lydo = (lydo ? lydo + ' · ' : '') + (r.them ? 'làm thêm ' + r.them + '′' : 'về sớm ' + r.som + '′') + (r.duyet === 'dong' ? ' – đã duyệt' : ' – không duyệt');
       return '<div class="kd"><span class="km">' + e(r.cn) + '</span><div class="kt"><span>' + e(r.ten) + ' · ' + e(r.ca || '') + ' ' + thu(r.ngay) + '</span><span class="cai">' + e(lydo) + '</span></div><span></span></div>';
@@ -81,7 +90,12 @@
       b.onclick = function () { var id = b.getAttribute('data-dc'), kq = b.getAttribute('data-kq'); b.disabled = true;
         A.nv('dcDuyet', { id: id, kq: kq, phut: kq === 'tru' ? Math.abs(+(($('dcP' + id) || {}).value || 0)) : 0 }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
     });
-    $('dyDem').textContent = dc.length + cho.length + choG.length + d.ghiQL.length + d.tb.length + d.suCo.length || '';
+    [].forEach.call(document.querySelectorAll('#dyNoi [data-xm]'), function (b) {
+      b.onclick = function () { var id = +b.getAttribute('data-xm'), co = b.getAttribute('data-co') === '1';
+        window.hai(b, co ? 'Bấm lần nữa: có mặt' : 'Bấm lần nữa: trừ cả ca', function () { b.disabled = true;
+          A.nv('duyetVT', { id: id, coMat: co ? 1 : 0 }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); }); };
+    });
+    $('dyDem').textContent = choX.length + dc.length + cho.length + choG.length + d.ghiQL.length + d.tb.length + d.suCo.length || '';
     [].forEach.call(document.querySelectorAll('#dyNoi [data-gd], #dyNoi [data-gt]'), function (b) {
       b.onclick = function () { var id = +(b.getAttribute('data-gd') || b.getAttribute('data-gt')), dong = b.hasAttribute('data-gd'), ph = Math.abs(+(($('dgP' + id) || {}).value || 0)); b.disabled = true;
         A.nv('duyetGio', { id: id, dong: dong, phut: b.getAttribute('data-am') === '1' ? -ph : ph }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
