@@ -801,8 +801,8 @@ function ttPhong(sd, ph) { return ph in sd.tt ? sd.tt[ph] : 999; }
 // ---------- analytics: tính từ bảng phiên (phòng, khung, màu ảnh, khổ, số lượng, số tờ, tiền, giờ, album)
 // 07/12: chỉ tính phiên từ chi_nhanh[].go_live_booth (CN chưa go live = dữ liệu thử); lọc theo chi nhánh + phòng
 var AT_KY = '30', AT_PHONG = '', AT_CN = '', AT_THU = false;
-var MAU_KIEU = { Canon: '#E9E6D7', Olympus: '#E8B04A', Fujifilm: '#9E2A22', Nikon: '#7d736d' };
-function tenKieu(k) { k = String(k || '').trim().split(' ')[0] || 'Khác'; return /^fuji/i.test(k) ? 'Fujifilm' : k; }   // "Canon R100" -> Canon
+var MAU_KIEU = { Canon: '#E9E6D7', Olympus: '#E8B04A', Fujifilm: '#9E2A22', Analog: '#7d736d' };   // 11/12: Nikon đổi tên "Cycle Wizard A1 - Analog" – gộp chung 1 nhóm Analog
+function tenKieu(k) { var t = String(k || '').trim(); if (/analog|^nikon/i.test(t)) return 'Analog'; k = t.split(' ')[0] || 'Khác'; return /^fuji/i.test(k) ? 'Fujifilm' : k; }   // "Canon R100" -> Canon
 function veAt() {
   dangTai('at'); var d = new Date(), k;
   if (AT_KY === '7' || AT_KY === '30') { var t = new Date(d); t.setDate(d.getDate() - (AT_KY === '7' ? 6 : 29)); k = { tu: ngay(t), den: ngay(d) }; } else k = khoang(AT_KY);
@@ -961,7 +961,7 @@ function veFilter() {
     }).join('');
     o.innerHTML = '<h2>Màu filter (xmp)</h2><p class="nho">Anh để file xmp ở Drive <b>Mirafilm Hub › CN › tên phòng</b>' + (d.thuMuc ? ' (<a href="' + esc(d.thuMuc) + '" target="_blank" rel="noopener">mở Drive</a>)' : '') + '. Tên file có chữ Canon, Olympus, Fuji hoặc Nikon (Analog = Nikon). Thư mục <b>Tất cả</b> trong CN dùng cho phòng nào chưa có file riêng. Máy tự tải khoảng 30 phút một lần và chỉ thay khi đang rảnh ở màn chờ. Bản anh chỉnh tay ngay trên máy được giữ nguyên, chỉ thay khi anh bấm "Ghi đè bằng bản Drive" (bản tay vẫn được sao lưu trên máy).</p>' +
       (d.loi ? '<p class="bao do">Chưa đọc được Drive: ' + esc(d.loi) + '</p>' : '') +
-      '<div class="the cuon bangFilter"><table><tr class="dauBang"><th>Phòng</th><th>Canon</th><th>Olympus</th><th>Fuji</th><th>Nikon</th></tr>' + (hang || '<tr><td colspan="5" class="nho">Chưa có máy nào đang dùng</td></tr>') + '</table></div>';
+      '<div class="the cuon bangFilter"><table><tr class="dauBang"><th>Phòng</th><th>Canon</th><th>Olympus</th><th>Fuji</th><th>Analog</th></tr>' + (hang || '<tr><td colspan="5" class="nho">Chưa có máy nào đang dùng</td></tr>') + '</table></div>';
   }, function (e) { o.innerHTML = '<p class="nho">Màu filter: ' + esc(e.message) + '</p>' });
 }
 function lenhFilter(lenh, may, k, huy) {
