@@ -442,21 +442,40 @@ function veSt2() {
     meta.push(x.tag ? 'tag ' + esc(x.tag) : 'không tag');
     if (vid) meta.push(vid + ' video');
     var dau = '<div class="tt"><b>' + esc(x.phong) + ' | ' + esc(x.gio) + '</b><span>' + esc(x.cn) + ' | ' + stDM(x.ngay) + '</span></div>';
+    if (ST_TAI === x.album) return '<div class="the stThe">' + dau + stChonTai(x) + '</div>';
     if (x.tt !== 'cho') return '<div class="the stThe da">' + dau + '<div class="mt">' + (x.tt === 'da_dang' ? '<span style="color:var(--la)">Đã đăng</span> ' + esc(x.kenh.map(function (k) { return ST_KENH[k] || k }).join(' + ')) : 'Bỏ qua') + ' | ' + esc(x.tt_boi) + ' ' + esc(String(x.tt_luc).slice(11, 16)) + ' ' + stDM(x.tt_luc) + '</div>' +
-      '<div class="nuts"><button onclick="stTai(\'' + x.album + '\')">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'cho\')">Hoàn tác</button></div></div>';
+      '<div class="nuts"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'cho\')">Hoàn tác</button></div></div>';
     var mo = ST_MO === x.album;
     return '<div class="the stThe">' + (anh.length ? '<div class="dai">' + anh.map(function (f) { return '<a href="' + esc(url(x, f.t)) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(url(x, f.nho)) + '" alt=""></a>' }).join('') + '</div>' : (x.chep ? '' : '<p class="nho">Đang chép ảnh…</p>')) + dau +
       '<div class="mt">' + meta.concat(['Đồng ý ' + esc(String(x.luc).slice(11, 16)) + ' ' + stDM(x.luc), 'giữ tới ' + stDM(x.het)]).concat(x.nv.length ? ['trong ca: ' + esc(x.nv.join(', '))] : []).map(function (m) { return '<span class="nw">' + m + '</span>' }).join(' | ') + '</div>' +
       (mo ? '<div class="chip stKenh">' + Object.keys(ST_KENH).map(function (k) { return '<button data-k="' + k + '" onclick="this.classList.toggle(\'on\')">' + ST_KENH[k] + '</button>' }).join('') + '</div>' +
         '<div class="nuts"><button onclick="ST_MO=\'\';veSt2()">Huỷ</button><button class="vang" onclick="stDang(\'' + x.album + '\',this)">Lưu đã đăng</button></div>'
-        : '<div class="nuts ba"><button onclick="stTai(\'' + x.album + '\')">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'bo_qua\')">Bỏ qua</button><button class="vang" onclick="ST_MO=\'' + x.album + '\';veSt2()">Đã đăng</button></div>') + '</div>';
+        : '<div class="nuts ba"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'bo_qua\')">Bỏ qua</button><button class="vang" onclick="ST_MO=\'' + x.album + '\';veSt2()">Đã đăng</button></div>') + '</div>';
   }).join('') || '<p class="nho">Chưa có album nào ở mục này.</p>';
   $('st').innerHTML = h;
 }
-function stTai(id) {
-  var x = ST_D.d.ds.filter(function (y) { return y.album === id })[0]; if (!x) return;
+// 12/12: Tải về mở bảng chọn từng tệp (mặc định chọn hết), tệp ảnh đầy đủ – không tải bản nhỏ t-
+var ST_TAI = '';
+function stTepTai(x) {
   var ten = x.tep.map(function (f) { return f.t });
-  var ds = x.kf.concat(x.tep).map(function (f) { return f.t }).filter(function (t) { return !(/^t-/.test(t) && ten.indexOf(t.slice(2)) >= 0) });   // bỏ ảnh nhỏ t- khi đã có ảnh đầy đủ
+  return x.kf.concat(x.tep).map(function (f) { return f.t }).filter(function (t) { return !(/^t-/.test(t) && ten.indexOf(t.slice(2)) >= 0) });
+}
+function stChonTai(x) {
+  var ten = x.tep.map(function (f) { return f.t }), goc = ST_D.goc, ds = stTepTai(x);
+  var o = ds.map(function (t) {
+    var vid = /\.(mp4|mov)$/i.test(t), nho = ten.indexOf('t-' + t) >= 0 ? 't-' + t : t, nhan = /^k\d/.test(t) ? 'Khách chỉnh' : /^ghep/.test(t) ? 'Ảnh ghép' : '';
+    return '<button class="on" data-t="' + esc(t) + '" onclick="this.classList.toggle(\'on\');stDemTai(this)">' +
+      (vid ? '<span class="vd">Video' + (nhan ? '<br>' + nhan : '') + '</span>' : '<img loading="lazy" src="' + esc(goc + '/story/' + x.album + '/' + nho) + '" alt="">' + (nhan ? '<i>' + nhan + '</i>' : '')) + '</button>';
+  }).join('');
+  return '<p class="nho" style="margin:6px 0">Chạm để bỏ chọn tệp không cần tải.</p><div class="stChon">' + o + '</div>' +
+    '<div class="nuts"><button onclick="ST_TAI=\'\';veSt2()">Huỷ</button><button class="vang" onclick="stTai(\'' + x.album + '\',this)">Tải ' + ds.length + ' tệp</button></div>';
+}
+function stDemTai(b) { var th = b.closest('.stThe'), n = th.querySelectorAll('.stChon .on').length, v = th.querySelector('.nuts .vang'); v.textContent = 'Tải ' + n + ' tệp'; v.disabled = !n; }
+function stTai(id, nut) {
+  var x = ST_D.d.ds.filter(function (y) { return y.album === id })[0]; if (!x) return;
+  var ds = nut ? [].map.call(nut.closest('.stThe').querySelectorAll('.stChon .on'), function (b) { return b.getAttribute('data-t') }) : stTepTai(x);
+  if (!ds.length) return;
+  ST_TAI = ''; veSt2();
   ds.forEach(function (t, i) { setTimeout(function () { var a = document.createElement('a'); a.href = ST_D.goc + '/story/' + id + '/' + t + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 700) });
   bao('Đang tải ' + ds.length + ' tệp…');
 }
