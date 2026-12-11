@@ -29,7 +29,7 @@ ST_DS = [{'id': 'abcdefgh2345', 'phong': 'The Marquee', 'gio': '14:05', 'mo': 2,
          {'id': 'eeeeeeeeeeee', 'phong': 'The Spotlight', 'gio': '15:18', 'mo': 0, 'anh': 'anh1.jpg', 'chon': '', 'tag': '', 'dep': '', 'tt': 'cho', 'kf': 0},
          {'id': 'ffffffffffff', 'phong': 'The Cabin', 'gio': '15:40', 'mo': 0, 'anh': '', 'chon': '', 'tag': '', 'dep': '', 'tt': 'cho', 'kf': 0}]
 ST_QL = [{'album': 'abcdefgh2345', 'cn': 'CN3', 'phong': 'The Marquee', 'gio': '14:05', 'ngay': '2026-12-10', 'chon': 'dong_y', 'tag': '@minhthu.ng', 'luc': '2026-12-10 14:12:00', 'nv': ['Vy', 'Ngọc Anh'], 'dep': 'Vy', 'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': '', 'chep': True,
-          'tep': [{'t': 'anh1.jpg', 'kb': 1}, {'t': 'anh2.jpg', 'kb': 1}, {'t': 'anh3.jpg', 'kb': 1}, {'t': 'anh4.jpg', 'kb': 1}, {'t': 'ghep.jpg', 'kb': 1}, {'t': 'hieu-ung.mp4', 'kb': 1}], 'kf': [], 'het': '2027-01-09'},
+          'tep': [{'t': 'anh1.jpg', 'kb': 1}, {'t': 't-anh1.jpg', 'kb': 1}, {'t': 'anh2.jpg', 'kb': 1}, {'t': 't-anh2.jpg', 'kb': 1}, {'t': 'anh3.jpg', 'kb': 1}, {'t': 'anh4.jpg', 'kb': 1}, {'t': 'ghep.jpg', 'kb': 1}, {'t': 'hieu-ung.mp4', 'kb': 1}], 'kf': [], 'het': '2027-01-09'},
          {'album': 'bbbbbbbbbbbb', 'cn': 'CN3', 'phong': 'The Spotlight', 'gio': '14:20', 'ngay': '2026-12-10', 'chon': 'chinh_sau', 'tag': '', 'luc': '2026-12-10 14:31:00', 'nv': ['Vy'], 'dep': '', 'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': '', 'chep': True,
           'tep': [{'t': 'anh1.jpg', 'kb': 1}, {'t': 'anh2.jpg', 'kb': 1}, {'t': 'hieu-ung.mp4', 'kb': 1}], 'kf': [{'t': 'k1.jpg', 'kb': 1}, {'t': 'k2.jpg', 'kb': 1}, {'t': 'k3.mp4', 'kb': 1}], 'het': '2027-01-09'},
          {'album': 'cccccccccccc', 'cn': 'CN3', 'phong': 'The Cabin', 'gio': '16:02', 'ngay': '2026-12-10', 'chon': 'chinh_sau', 'tag': '@an.ng', 'luc': '2026-12-10 16:10:00', 'nv': ['Vy'], 'dep': '', 'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': '', 'chep': True,
@@ -778,6 +778,17 @@ async def main():
         t = await pg.inner_text('#st')
         kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')
         kt('Ảnh khách tự chỉnh: 3 tệp' in t and 'The Cabin | 16:02' not in t and 'Đã đăng' in t, 'Ảnh story: Chờ đăng gồm album khách đã gửi ảnh chỉnh, ẩn album còn chờ khách gửi')
+        lk = await pg.eval_on_selector_all('#st .stThe >> nth=0 >> .dai a', "ds => ds.map(a => [a.getAttribute('href').split('/').pop(), a.querySelector('img').getAttribute('src').split('/').pop()])")
+        kt(lk[:3] == [['anh1.jpg', 't-anh1.jpg'], ['anh2.jpg', 't-anh2.jpg'], ['anh3.jpg', 'anh3.jpg']], 'ảnh story: lưới hiện ảnh nhỏ t-, bấm mở ảnh đầy đủ (không lặp ảnh t-) ' + str(lk))
+        await pg.click('#st .stThe >> nth=0 >> text=Tải về'); await pg.wait_for_timeout(150)
+        ct = await pg.eval_on_selector_all('#st .stChon button', "ds => ds.map(b => b.dataset.t)")
+        kt(ct == ['anh1.jpg', 'anh2.jpg', 'anh3.jpg', 'anh4.jpg', 'ghep.jpg', 'hieu-ung.mp4'], 'ảnh story: Tải về mở bảng chọn từng tệp, không có ảnh nhỏ t- ' + str(ct))
+        await pg.click('#st .stChon button >> nth=1'); await pg.click('#st .stChon button >> nth=5')
+        kt((await pg.inner_text('#st .stThe >> nth=0 >> .nuts .vang')) == 'Tải 4 tệp', 'ảnh story: bỏ chọn 2 tệp → nút "Tải 4 tệp"')
+        if os.environ.get('ANH_ST'):   # chụp màn hình bảng chọn tải (chỉ khi cần xem)
+            vp = pg.viewport_size; await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
+            await pg.locator('#st .stThe >> nth=0').screenshot(path=os.environ['ANH_ST']); await pg.set_viewport_size(vp)
+        await pg.click('#st .stThe >> nth=0 >> text=Huỷ'); await pg.wait_for_timeout(150)
         await pg.click('#st .stThe >> nth=0 >> text=Đã đăng'); await pg.wait_for_timeout(200)
         await pg.click('#st .stKenh >> text=Instagram'); await pg.click('#st >> text=Lưu đã đăng'); await pg.wait_for_timeout(600)
         kt(PHIEN_GIA.get('storyTT') == {'album': 'abcdefgh2345', 'tt': 'da_dang', 'kenh': ['ig']}, 'Ảnh story: tick Đã đăng + chọn kênh (%s)' % PHIEN_GIA.get('storyTT'))

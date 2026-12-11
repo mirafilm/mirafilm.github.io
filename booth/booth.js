@@ -432,28 +432,50 @@ function veSt2() {
     '<select aria-label="Chi nhánh" onchange="ST_CN=this.value;veSt()">' + op([['', CN.length > 1 ? 'Tất cả chi nhánh' : CN[0] || '']].concat(CN.length > 1 ? CN.map(function (c) { return [c, c] }) : []), ST_CN) + '</select></div>';
   var url = function (x, t, tai) { return goc + '/story/' + x.album + '/' + t + (tai ? '?tai=1' : '') };
   h += loc.map(function (x) {
-    var anh = x.kf.concat(x.tep).filter(function (f) { return !/\.(mp4|mov)$/i.test(f.t) && !/^ghep/.test(f.t) }).slice(0, 4), vid = x.kf.concat(x.tep).filter(function (f) { return /\.(mp4|mov)$/i.test(f.t) }).length;
-    if (!anh.length) anh = x.tep.filter(function (f) { return /^ghep/.test(f.t) }).slice(0, 2);
+    var tenT = x.tep.map(function (f) { return f.t });
+    // 11/12: lưới hiện ảnh nhỏ t-anhN cho nhanh, bấm mở / tải về luôn ảnh đầy đủ anhN
+    var anh = x.kf.concat(x.tep).filter(function (f) { return !/\.(mp4|mov)$/i.test(f.t) && !/^ghep/.test(f.t) && !(/^t-/.test(f.t) && tenT.indexOf(f.t.slice(2)) >= 0) }).slice(0, 4).map(function (f) { var nho = 't-' + f.t; return { t: f.t, nho: tenT.indexOf(nho) >= 0 ? nho : f.t } }), vid = x.kf.concat(x.tep).filter(function (f) { return /\.(mp4|mov)$/i.test(f.t) }).length;
+    if (!anh.length) anh = x.tep.filter(function (f) { return /^ghep/.test(f.t) }).slice(0, 2).map(function (f) { return { t: f.t, nho: f.t } });
     var meta = [];
     if (x.dep) meta.push('<em><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg> ' + esc(x.dep) + ' đề cử</em>');
     if (x.chon === 'chinh_sau') meta.push(x.kf.length ? '<em>Ảnh khách tự chỉnh: ' + x.kf.length + ' tệp</em>' : '<span style="color:var(--vang)">Chờ khách gửi ảnh chỉnh</span>');
     meta.push(x.tag ? 'tag ' + esc(x.tag) : 'không tag');
     if (vid) meta.push(vid + ' video');
     var dau = '<div class="tt"><b>' + esc(x.phong) + ' | ' + esc(x.gio) + '</b><span>' + esc(x.cn) + ' | ' + stDM(x.ngay) + '</span></div>';
+    if (ST_TAI === x.album) return '<div class="the stThe">' + dau + stChonTai(x) + '</div>';
     if (x.tt !== 'cho') return '<div class="the stThe da">' + dau + '<div class="mt">' + (x.tt === 'da_dang' ? '<span style="color:var(--la)">Đã đăng</span> ' + esc(x.kenh.map(function (k) { return ST_KENH[k] || k }).join(' + ')) : 'Bỏ qua') + ' | ' + esc(x.tt_boi) + ' ' + esc(String(x.tt_luc).slice(11, 16)) + ' ' + stDM(x.tt_luc) + '</div>' +
-      '<div class="nuts"><button onclick="stTai(\'' + x.album + '\')">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'cho\')">Hoàn tác</button></div></div>';
+      '<div class="nuts"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'cho\')">Hoàn tác</button></div></div>';
     var mo = ST_MO === x.album;
-    return '<div class="the stThe">' + (anh.length ? '<div class="dai">' + anh.map(function (f) { return '<a href="' + esc(url(x, f.t)) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(url(x, f.t)) + '" alt=""></a>' }).join('') + '</div>' : (x.chep ? '' : '<p class="nho">Đang chép ảnh…</p>')) + dau +
+    return '<div class="the stThe">' + (anh.length ? '<div class="dai">' + anh.map(function (f) { return '<a href="' + esc(url(x, f.t)) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(url(x, f.nho)) + '" alt=""></a>' }).join('') + '</div>' : (x.chep ? '' : '<p class="nho">Đang chép ảnh…</p>')) + dau +
       '<div class="mt">' + meta.concat(['Đồng ý ' + esc(String(x.luc).slice(11, 16)) + ' ' + stDM(x.luc), 'giữ tới ' + stDM(x.het)]).concat(x.nv.length ? ['trong ca: ' + esc(x.nv.join(', '))] : []).map(function (m) { return '<span class="nw">' + m + '</span>' }).join(' | ') + '</div>' +
       (mo ? '<div class="chip stKenh">' + Object.keys(ST_KENH).map(function (k) { return '<button data-k="' + k + '" onclick="this.classList.toggle(\'on\')">' + ST_KENH[k] + '</button>' }).join('') + '</div>' +
         '<div class="nuts"><button onclick="ST_MO=\'\';veSt2()">Huỷ</button><button class="vang" onclick="stDang(\'' + x.album + '\',this)">Lưu đã đăng</button></div>'
-        : '<div class="nuts ba"><button onclick="stTai(\'' + x.album + '\')">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'bo_qua\')">Bỏ qua</button><button class="vang" onclick="ST_MO=\'' + x.album + '\';veSt2()">Đã đăng</button></div>') + '</div>';
+        : '<div class="nuts ba"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'bo_qua\')">Bỏ qua</button><button class="vang" onclick="ST_MO=\'' + x.album + '\';veSt2()">Đã đăng</button></div>') + '</div>';
   }).join('') || '<p class="nho">Chưa có album nào ở mục này.</p>';
   $('st').innerHTML = h;
 }
-function stTai(id) {
+// 12/12: Tải về mở bảng chọn từng tệp (mặc định chọn hết), tệp ảnh đầy đủ – không tải bản nhỏ t-
+var ST_TAI = '';
+function stTepTai(x) {
+  var ten = x.tep.map(function (f) { return f.t });
+  return x.kf.concat(x.tep).map(function (f) { return f.t }).filter(function (t) { return !(/^t-/.test(t) && ten.indexOf(t.slice(2)) >= 0) });
+}
+function stChonTai(x) {
+  var ten = x.tep.map(function (f) { return f.t }), goc = ST_D.goc, ds = stTepTai(x);
+  var o = ds.map(function (t) {
+    var vid = /\.(mp4|mov)$/i.test(t), nho = ten.indexOf('t-' + t) >= 0 ? 't-' + t : t, nhan = /^k\d/.test(t) ? 'Khách chỉnh' : /^ghep/.test(t) ? 'Ảnh ghép' : '';
+    return '<button class="on" data-t="' + esc(t) + '" onclick="this.classList.toggle(\'on\');stDemTai(this)">' +
+      (vid ? '<span class="vd">Video' + (nhan ? '<br>' + nhan : '') + '</span>' : '<img loading="lazy" src="' + esc(goc + '/story/' + x.album + '/' + nho) + '" alt="">' + (nhan ? '<i>' + nhan + '</i>' : '')) + '</button>';
+  }).join('');
+  return '<p class="nho" style="margin:6px 0">Chạm để bỏ chọn tệp không cần tải.</p><div class="stChon">' + o + '</div>' +
+    '<div class="nuts"><button onclick="ST_TAI=\'\';veSt2()">Huỷ</button><button class="vang" onclick="stTai(\'' + x.album + '\',this)">Tải ' + ds.length + ' tệp</button></div>';
+}
+function stDemTai(b) { var th = b.closest('.stThe'), n = th.querySelectorAll('.stChon .on').length, v = th.querySelector('.nuts .vang'); v.textContent = 'Tải ' + n + ' tệp'; v.disabled = !n; }
+function stTai(id, nut) {
   var x = ST_D.d.ds.filter(function (y) { return y.album === id })[0]; if (!x) return;
-  var ds = x.kf.concat(x.tep).map(function (f) { return f.t });
+  var ds = nut ? [].map.call(nut.closest('.stThe').querySelectorAll('.stChon .on'), function (b) { return b.getAttribute('data-t') }) : stTepTai(x);
+  if (!ds.length) return;
+  ST_TAI = ''; veSt2();
   ds.forEach(function (t, i) { setTimeout(function () { var a = document.createElement('a'); a.href = ST_D.goc + '/story/' + id + '/' + t + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 700) });
   bao('Đang tải ' + ds.length + ' tệp…');
 }
