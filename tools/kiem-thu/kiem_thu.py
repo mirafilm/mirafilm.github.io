@@ -307,6 +307,11 @@ def gia_lap(fn, a):
         if lenh == 'taiKhoan':
             return {'pinTest': PHIEN_GIA.get('pinTest', False), 'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
                            {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
+        if lenh == 'gopYDS':   # 12/12: góp ý kèm ảnh – album zzzzzzzzzzz1 là phiên hôm nay 11:05 ở mock 'phien'
+            import datetime as _d
+            n0 = _d.datetime.now().strftime('%Y-%m-%d')
+            return {'tu': n0, 'den': n0, 'albumMo': 4, 'ds': [{'album': 'zzzzzzzzzzz1', 'luc': n0 + ' 12:00:00', 'cn': 'CN3', 'phong': 'The Spotlight', 'luc_chup': n0 + ' 11:05:00', 'muc': 1, 'ly': ['may'], 'ghi': 'Ảnh bị mờ', 'nv': ['Vy']},
+                                                              {'album': 'cuqua1234567', 'luc': '2026-10-01 12:00:00', 'cn': 'CN3', 'phong': 'The Spotlight', 'luc_chup': '2026-10-01 11:00:00', 'muc': 3, 'ly': [], 'ghi': '', 'nv': []}]}
         if lenh == 'phien':
             import datetime as _d
             nay = _d.datetime.now(); hq = nay - _d.timedelta(days=1); f = lambda t, h: t.replace(hour=h, minute=5).strftime('%Y-%m-%d %H:%M:%S')   # 09/12: phiên hôm qua lúc 07:05 – ngoài khung biểu đồ 8h–23h nên bài 'Theo giờ trống' không phụ thuộc ngày go live
@@ -879,6 +884,13 @@ async def main():
             await pg.evaluate("t=>tab(t)", ma); await pg.wait_for_timeout(500)
             if await pg.evaluate("document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('main section:not([hidden]) *')].some(e => e.offsetParent && (e.getBoundingClientRect().right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX))))"): rong.append(ma)
         kt(not rong, 'quản trị booth: điện thoại – không tab nào phải vuốt ngang (10/12) %s' % rong)
+        await pg.evaluate("tab('gy')"); await pg.wait_for_timeout(600)
+        kt(await pg.locator('#gy .gyAnh button').count() == 1 and 'Album đã hết hạn' in await pg.inner_text('#gy'), 'góp ý khách: góp ý còn album có nút xem ảnh + phiên, album quá hạn ghi rõ (12/12)')
+        if os.environ.get('ANH_GY'):
+            await pg.evaluate("$('navDuoi').style.visibility='hidden'"); await pg.locator('#gy .gyThe >> nth=0').screenshot(path=os.environ['ANH_GY']); await pg.evaluate("$('navDuoi').style.visibility=''")
+        await pg.click('#gy .gyAnh button'); await pg.wait_for_timeout(800)
+        kt(await pg.is_visible('#ph') and await pg.evaluate("PH_TIM === 'zzzzzzzzzzz1' && PH_CHON === 'A|1'"), 'góp ý khách: bấm "Xem ảnh và phiên chụp" mở thẳng phiên của album đó (12/12)')
+        await pg.evaluate("PH_TIM=''; PH_CHON=''")
         await pg.evaluate("tab('tq')"); await pg.wait_for_timeout(400)
         await pg.click('#navDuoi >> text=Tổng quan'); await pg.wait_for_timeout(600); await chup(pg, 'booth-tq-dt')
         await pg.click('#navDuoi >> text=Thêm'); await pg.wait_for_timeout(200); await chup(pg, 'booth-them-dt'); kt(await pg.is_visible('#themSheet') and 'Analytics' in await pg.inner_text('#themDs'), 'quản trị booth: điện thoại – Thêm mở danh sách mục còn lại'); await chup(pg, 'booth-them-dt'); await pg.click('#themDs >> text=Mã ưu đãi'); await pg.wait_for_timeout(300)

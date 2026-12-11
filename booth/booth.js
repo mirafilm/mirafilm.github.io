@@ -99,8 +99,8 @@ var GY_KY = 'nay', GY_CN = '', GY_MUC = ['', 'Chưa tốt', 'Ổn', 'Rất tốt
 var GY_LY = [['nv', 'Nhân viên', [['cho', 'Đón khách / chờ'], ['hd', 'Hướng dẫn chụp'], ['td', 'Thái độ']]], ['ht', 'Máy chụp và ảnh', [['may', 'Máy chụp'], ['in', 'Ảnh in'], ['al', 'Album, video']]]];
 function veGy() {
   dangTai('gy'); var k = khoang(GY_KY);
-  goi('gopYDS', { tu: k.tu, den: k.den, cn: GY_CN }).then(function (d) {
-    var n = d.ds.length, dem = [0, 0, 0, 0], o = {}, ten = { khac: 'Lý do khác' }, op = function (ds, v) { return ds.map(function (x) { return '<option value="' + x[0] + '"' + (v === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') };
+  Promise.all([goi('gopYDS', { tu: k.tu, den: k.den, cn: GY_CN }), goc().catch(function () { return '' }), cauHinh()]).then(function (r) {
+    var d = r[0], G = r[1], hetAl = Date.now() - ((((r[2] || {}).luu_anh || {}).album_booth_ngay || 7) * 864e5), n = d.ds.length, dem = [0, 0, 0, 0], o = {}, ten = { khac: 'Lý do khác' }, op = function (ds, v) { return ds.map(function (x) { return '<option value="' + x[0] + '"' + (v === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') };
     GY_LY.forEach(function (x) { x[2].forEach(function (l) { ten[l[0]] = l[1] }) });
     d.ds.forEach(function (g) { dem[g.muc]++; g.ly.forEach(function (l) { o[l + g.muc] = (o[l + g.muc] || 0) + 1; }); });
     // 08/12 (Hào): lọc = 2 ô chọn như Tổng quan; bảng gọn, không cuộn ngang trên điện thoại
@@ -114,10 +114,23 @@ function veGy() {
     h += '<h3 style="margin:18px 0 8px">Từng góp ý</h3>' + (d.ds.map(function (g) {
       return '<div class="the gyThe"><div class="gyDau"><span>' + esc(thuNgay(g.luc_chup.slice(0, 10))) + ' ' + esc(g.luc_chup.slice(11, 16)) + ' | ' + esc(g.cn) + ' | ' + esc(g.phong) + '</span><b class="m' + g.muc + '">' + GY_MUC[g.muc] + '</b></div>' +
         (g.ly.length ? '<p>' + esc(g.ly.map(function (l) { return ten[l] || l }).join(', ')) + '</p>' : '') + (g.ghi ? '<p>“' + esc(g.ghi) + '”</p>' : '') +
-        '<p class="nho">Trong ca: ' + esc(g.nv.join(', ') || 'không có ai vào ca trên app') + '</p></div>' }).join('') ||
+        '<p class="nho">Trong ca: ' + esc(g.nv.join(', ') || 'không có ai vào ca trên app') + '</p>' + gyAnh(g, G, hetAl) + '</div>' }).join('') ||
       '<p class="nho">Chưa có góp ý nào trong kỳ này.</p>');
     $('gy').innerHTML = h;
   }, function (e) { $('gy').innerHTML = ''; bao(e.message) });
+}
+// 12/12 (Hào): góp ý kèm ảnh của khách – bản in thu nhỏ + nút mở đúng phiên chụp (máy, phòng, từng ảnh) để đối chiếu lời chê.
+// Ảnh nằm trong album nên chỉ xem được trong luu_anh.album_booth_ngay ngày kể từ lúc chụp.
+function gyAnh(g, G, hetAl) {
+  if (!g.album) return '';
+  if (Date.parse(g.luc_chup.replace(' ', 'T') + '+07:00') < hetAl) return '<p class="nho">Album đã hết hạn, không còn ảnh để xem.</p>';
+  return '<div class="gyAnh">' + (G ? '<img loading="lazy" src="' + esc(G + '/f/' + g.album + '/nho.jpg') + '" alt="" onerror="this.remove()" onclick="gyMoPh(\'' + esc(g.album) + '\',\'' + esc(g.luc_chup.slice(0, 10)) + '\')">' : '') +
+    '<button class="n" onclick="gyMoPh(\'' + esc(g.album) + '\',\'' + esc(g.luc_chup.slice(0, 10)) + '\')">Xem ảnh và phiên chụp</button></div>';
+}
+function gyMoPh(al, ng) {
+  var hn = ngay(new Date()), t = new Date(); t.setDate(t.getDate() - 6);
+  PH_KY = ng === hn ? 'nay' : ng >= ngay(t) ? '7' : ng.slice(0, 7) === hn.slice(0, 7) ? 'thang' : 'thangtruoc';
+  PH_TIM = al; PH_PHONG = ''; PH_CANH = false; PH_TEST = false; PH_MO1 = true; tab('ph');
 }
 // Khách bí mật: anh Hào tạo link dùng 1 lần cho từng lượt (quản lý chi nhánh không thấy mục này). Người đi chụp quét QR ảnh in để gắn đúng phiên.
 var KBM_CAU = ['Chào trong 10 giây đầu', 'Giới thiệu phòng, gói', 'Hướng dẫn tạo dáng', 'Hỏi cần thêm gì', 'Giải thích khi phải chờ', 'Quầy, phòng gọn', 'Cất điện thoại riêng', 'Tiễn, nhắc lấy album'];
@@ -730,7 +743,7 @@ function tkThem() { goi('themTK', { email: $('tkEmail').value, ten: $('tkTen').v
 // ---------- phiên chụp
 // ---------- phiên chụp (ảnh khách từ album R2)
 var PH_TEST = false;   // 06/12: chỉ xem lượt test (nhân viên chụp/in miễn phí, kèm tên)
-var PH_KY = 'nay', PH_PHONG = '', PH_CANH = false, PH_DS = [], PH_CHON = '', PH_LUOI = false, PH_TIM = '';
+var PH_KY = 'nay', PH_PHONG = '', PH_CANH = false, PH_DS = [], PH_CHON = '', PH_LUOI = false, PH_TIM = '', PH_MO1 = false;
 try { PH_LUOI = localStorage.getItem('mfbooth_luoi') === '1' } catch (e) { }
 function maTim(t) { t = String(t || '').trim(); var m = /#([a-z0-9]{8,16})/i.exec(t) || /([a-z0-9]{12})/i.exec(t); return m ? m[1].toLowerCase() : t.toLowerCase(); }
 function doiLuoi(v) { PH_LUOI = v; try { localStorage.setItem('mfbooth_luoi', v ? '1' : '0') } catch (e) { } vePh(); }
@@ -763,6 +776,8 @@ function vePh() {
           '<td class="c4"><span class="nhan ' + ttNhan(p) + '">' + esc(/⚠/.test(p.ghi || '') ? '⚠ ' + p.tt : p.tt) + '</span>' + (p.nvTen ? '<div class="nho">' + esc(p.nvTen) + (laTest(p) ? ' · ' + (p.to > 0 ? p.to + ' tờ in' : 'không in') : '') + '</div>' : laTest(p) ? '<div class="nho">' + (p.to > 0 ? p.to + ' tờ in' : 'không in') + '</div>' : '') + '</td><td class="c5 r" style="font-variant-numeric:tabular-nums">' + tien(p.tm + p.ck) + '</td></tr>' }).join('') || '<tr><td class="nho" style="padding:14px">Chưa có phiên trong khoảng này</td></tr>') +
       '</tbody></table></div><aside class="phCt the" id="phCt"><p class="nho">Bấm một phiên để xem ảnh khách, video và thanh toán.</p></aside></div>';
     $('ph').innerHTML = h;
+    if (PH_MO1 && PH_DS.length === 1) { PH_MO1 = false; chonPh(0); return; }   // mở từ Góp ý khách: vào thẳng chi tiết phiên
+    PH_MO1 = false;
     var i = PH_DS.findIndex(function (p) { return p.id === PH_CHON }); if (i >= 0 && innerWidth > 820) chonPh(i);
   }, function (e) { $('ph').innerHTML = ''; bao(e.message) });
 }
