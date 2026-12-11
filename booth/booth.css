@@ -176,6 +176,7 @@ header{background:#140202;-webkit-backdrop-filter:none;backdrop-filter:none;padd
 .bangMay th .tongCn{color:var(--chu);letter-spacing:.04em;margin-left:6px}
 .bangMay td.r,.bangMay th.r{padding-left:16px}.bangMay td{padding:10px 4px}
 .bangMay td small.dt{display:none}
+.bangMay td small.chMay{color:#E39A3B}   /* 11/12: app tự soi booth.json/droplet/xmp – cảnh báo cấu hình */
 .phCt .nut3 a,.phCt .nut3 button{white-space:nowrap;padding:0 8px;overflow:hidden;text-overflow:ellipsis}
 .kySel{display:none}
 @media (min-width:821px){.locTq .chip:first-child{padding-right:18px;border-right:1px solid var(--vien)}.locPh .mb{display:none}}

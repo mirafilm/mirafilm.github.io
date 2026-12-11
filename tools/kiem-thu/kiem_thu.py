@@ -292,7 +292,7 @@ def gia_lap(fn, a):
         if lenh == 'vao':
             return {'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Thử'}
         if lenh == 'maySong':
-            return [{'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'phut': 1, 'man': 'cho', 'giay': 22, 'toiThieu': 20, 'loi': ''},
+            return [{'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'phut': 1, 'man': 'cho', 'giay': 22, 'toiThieu': 20, 'loi': '', 'cauHinh': 'droplet_bat=false – ảnh in KHÔNG có màu filter dù máy có 4 droplet'},
                     {'may': 'DESKTOP-MI6I3FM', 'phong': 'The Elevator', 'cn': 'CN1', 'phut': 480, 'man': '', 'giay': 300, 'toiThieu': 20, 'loi': ''}]
         if lenh == 'tongQuan':
             dt = [{'ngay': '2026-11-%02d' % d, 'cn': cn, 'tong': g, 'sb': 0, 'booth': g, 'pk': 0} for d in range(1, 31) for cn, g in (('CN1', 2000000), ('CN2', 3000000), ('CN3', 5000000))]
@@ -803,6 +803,8 @@ async def main():
         for x in ST_QL: x.update({'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': ''}) if x['album'] == 'abcdefgh2345' else None
         await pg.click('#nav >> text=Tổng quan'); await pg.wait_for_timeout(600)
         t = await pg.inner_text('#tq'); kt('The Spotlight' in t and 'còn 22 tờ' in t and 'mất kết nối 8 giờ' in t, 'Tổng quan › Theo máy: từng phòng + trạng thái máy')
+        kt('⚠ Cấu hình máy: droplet_bat=false' in t, 'Theo máy: cảnh báo cấu hình máy (app tự soi booth.json) hiện dưới tên phòng')
+        await chup(pg, 'booth-theo-may')
         await pg.click('.bangMay tr[data-phong="The Spotlight"]'); await pg.wait_for_timeout(600)
         kt(not await pg.is_hidden('#ph') and await pg.input_value('#ph select.phongSel') == 'The Spotlight', 'Theo máy: bấm phòng → Phiên chụp lọc đúng phòng')
         kt(await pg.locator('#ph .kpi').count() == 0 and await pg.locator('#ph .phTom').count() == 0 and ' | 1 phiên' in await pg.inner_text('#ph tr.ngayTr >> nth=0'), 'Phiên chụp: số phiên + lượt test gom vào dòng ngày "Hôm nay | T5 10/12 | N phiên" (10/12)')
