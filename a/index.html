@@ -281,7 +281,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
   // Vẽ viền ngay trên máy khách (a/vien.js, chỉ tải khi cần) cho lưới, ảnh xem và ảnh lưu; ảnh gốc trên R2 giữ nguyên. Lỗi vẽ → dùng ảnh gốc.
   var VIEN = null, VJS = null, VK = {};
   function coVien(t) { return !!VIEN && /^(t-)?anh\d+\.jpg$/.test(t); }
-  function napVien() { if (!VJS) VJS = new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'vien.js?v=1'; s.onload = ok; s.onerror = function () { VJS = null; loi(new Error('vien.js')); }; document.head.appendChild(s); }); return VJS; }
+  function napVien() { if (!VJS) VJS = new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'vien.js?v=ef662af1'; s.onload = ok; s.onerror = function () { VJS = null; loi(new Error('vien.js')); }; document.head.appendChild(s); }); return VJS; }
   function blobVien(t) {
     if (!VK[t]) VK[t] = Promise.all([napVien(), taiGoc(t)]).then(function (a) {
       return new Promise(function (ok, loi) { var u = URL.createObjectURL(a[1]), i = new Image();
