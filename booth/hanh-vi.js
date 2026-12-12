@@ -35,7 +35,7 @@ function veHvMoi() {
     (cnThu.length ? '<button class="' + (HV_THU ? 'on' : '') + '" onclick="HV_THU=!HV_THU;veHv()">Xem cả dữ liệu thử</button>' : '') + '</div>' +
     '<p class="nho" style="margin:-6px 0 12px">' + esc(HV_KQ.k.tu) + ' → ' + esc(HV_KQ.k.den) + ' · ' + hvSo(n) + ' lượt khách. Mỗi lượt tính từ lúc khách chạm màn chờ tới khi về lại màn chờ, kể cả bỏ ngang. Lượt test của nhân viên không tính. ' +
     (HV_THU ? '<b style="color:var(--cam,#E39A3B)">Đang xem cả dữ liệu thử.</b>' : cnLive.length ? 'Chỉ tính từ lúc go live: ' + cnLive.map(function (c) { return esc(c.ma) + ' từ ' + thuNgay(c.live) }).join(' · ') + '.' : '') +
-    (kq.cat ? ' <b>Quá nhiều lượt – chỉ tính 5.000 lượt gần nhất.</b>' : '') + '</p>';
+    (kq.cat ? ' <b>Quá nhiều lượt, chỉ tính 5.000 lượt gần nhất.</b>' : '') + '</p>';
   if (!n) { $('hv').innerHTML = h + '<div class="the"><p class="nho">Chưa có lượt khách nào trong khoảng này. App ghi hành vi từ 07/12 (CN3) và 09/12 (CN1).</p></div>'; return; }
   var ids = Object.keys(kq.man).sort(function (a, b) { return hvThuTu(a) - hvThuTu(b) });
   var tongCham = 0, tongChet = 0, tongDon = 0; ids.forEach(function (id) { var m = kq.man[id]; tongCham += m.cham; tongChet += m.chet; tongDon += m.don; });
@@ -67,8 +67,8 @@ function veHvMoi() {
       (HV_CHE === 'nhiet' ? '<div class="hvThang"><span>Ít</span><i></i><span>Nhiều</span><span>· ' + hvSo(m.cham) + ' lần chạm ở ' + hvSo(m.luot) + ' lượt' + (anh ? ' · nền là giao diện ngang chung, phòng có giao diện riêng nút có thể lệch' : '') + '</span></div>'
         : '<div class="hvThang"><span style="color:#F08A7E">● chạm chết</span> <span style="color:#E8B04A">● chạm dồn</span> · khung = vùng có nhiều chạm chết nhất</div>') + '</div>' +
       '<div class="hvDs"><div class="muc"><span class="nho">Khách ở màn này (trung vị)</span><span class="so vang">' + m.giay + ' giây</span></div>' +
-      '<div class="muc"><b>Chạm chết</b><span class="so">' + hvSo(m.chet) + ' · ' + hvPt(m.chet, m.cham) + '%</span><div class="nho">Chạm không trúng nút nào. ' + (vung.length ? 'Nhiều nhất ở vùng ' + esc(vung[0].ten) + ' (' + hvPt(vung[0].n, dChet) + '%) – bật "Chỉ chạm chết" để xem chỗ.' : '') + '</div></div>' +
-      '<div class="muc"><b>Chạm dồn</b><span class="so vang">' + hvSo(m.don) + ' lần</span><div class="nho">Chạm ≥3 lần trong 1 giây cùng chỗ – thường là khách sốt ruột vì màn chưa phản hồi.</div></div>' +
+      '<div class="muc"><b>Chạm chết</b><span class="so">' + hvSo(m.chet) + ' · ' + hvPt(m.chet, m.cham) + '%</span><div class="nho">Chạm không trúng nút nào. ' + (vung.length ? 'Nhiều nhất ở vùng ' + esc(vung[0].ten) + ' (' + hvPt(vung[0].n, dChet) + '%). Bật "Chỉ chạm chết" để xem chỗ.' : '') + '</div></div>' +
+      '<div class="muc"><b>Chạm dồn</b><span class="so vang">' + hvSo(m.don) + ' lần</span><div class="nho">Chạm ≥3 lần trong 1 giây cùng chỗ, thường là khách sốt ruột vì màn chưa phản hồi.</div></div>' +
       (kq.het[HV_MAN] ? '<div class="muc"><b>Hết giờ tự chuyển</b><span class="so">' + hvPt(kq.het[HV_MAN], m.luot) + '%</span><div class="nho">' + hvSo(kq.het[HV_MAN]) + ' lượt hết đếm ngược ở màn này.</div></div>' : '') +
       '<div class="muc"><span class="nho">Nút được chạm nhiều nhất</span>' + (nut.length ? nut.slice(0, 6).map(function (x) { return '<div class="thanh" style="grid-template-columns:120px minmax(0,1fr) 40px;margin:5px 0"><span>' + esc(hvNut(x)) + '</span><i><em style="width:' + hvPt(m.nut[x], tongNut) + '%"></em></i><small>' + hvPt(m.nut[x], tongNut) + '%</small></div>' }).join('') : '<div class="nho">—</div>') + '</div>' +
       '</div></div></div>';
