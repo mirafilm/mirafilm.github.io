@@ -13,6 +13,7 @@ function hvNut(t, man) {   // tên nút app ghi (id phần tử, hoặc lớp:th
   var ID = { mayNext: 'Next', khoNext: 'Next', kNext: 'Next', caNext: 'Next', khoNho: 'Khổ nhỏ', khoLon: 'Khổ lớn', slTru: 'Bớt (−)', ttTraNut: 'Trả tiền', ttNhet: 'Tiền mặt', ttBack: 'Back',
     kTruoc: 'Trang khung trước', kSau: 'Trang khung sau', nutCK: 'Chuyển khoản', ttMa: 'Ô mã giảm giá', xongQrO: 'Mã QR', xongVid: 'Video', 'chuNut': 'Finish', 'chuNut imbue': 'Finish' };
   if (ID[t]) return ID[t];
+  if (/^o\d+$/.test(t)) return 'Ô ảnh ' + t.slice(1);   // ô ảnh (kso) màn Chọn ảnh
   var NUT = { may: ['Back'], mau: ['Back', 'Next'], kho: ['Back'], sl: ['Bớt (−)', 'Thêm (+)', 'Back', 'Next'], ck: ['Huỷ chuyển khoản'], kq: ['Next (in ảnh)'], khung: [] };
   var m = /^([a-zA-Z]+)(?::(\d+))?$/.exec(t); if (!m) return t;
   var lop = m[1], so = +(m[2] || 1);
@@ -20,7 +21,7 @@ function hvNut(t, man) {   // tên nút app ghi (id phần tử, hoặc lớp:th
   if (lop === 'cam') return 'Máy ảnh thứ ' + so;
   if (lop === 'ttNut') return ['Trả tiền', 'Tiền mặt', 'Chuyển khoản'][so - 1] || 'Nút thanh toán';
   if (lop === 'vien') return so === 1 ? 'Chụp lại' : 'Giữ ảnh';
-  if (lop === 'kso' || /^o\d*$/.test(t)) return 'Phím số';
+  if (lop === 'kso') return 'Ô ảnh';
   if (lop === 'kc' || lop === 'khung') return 'Khung ' + so;
   if (lop === 'anh' || lop === 'ca') return 'Ảnh ' + so;
   return t.replace(/:(\d+)$/, ' #$1');
