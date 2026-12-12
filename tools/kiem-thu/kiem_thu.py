@@ -395,6 +395,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
             ST_GIA['st']['kf'] = ST_GIA['st'].get('kf', 0) + 1; ST_GIA.setdefault('len', []).append(req.url.split('/')[-1])
             body = {'ok': True, 'so': ST_GIA['st']['kf'], 'ten': 'k%d.jpg' % ST_GIA['st']['kf']}
         elif '/f/' in req.url or '/story/' in req.url:
+            if PHIEN_GIA.get('tre_ghep') and req.url.split('?')[0].endswith('/ghep.jpg'):   # 13/12 giả lập ảnh ghép tải chậm
+                await asyncio.sleep(PHIEN_GIA['tre_ghep'])
             anh = sorted(f for f in os.listdir(os.path.join(GOC, 'anh')) if f.endswith('.jpg'))[0]
             return await route.fulfill(status=200, content_type='image/jpeg', body=open(os.path.join(GOC, 'anh', anh), 'rb').read(), headers=dict({'Access-Control-Allow-Origin': '*'}, **({'Content-Disposition': 'attachment; filename="mirafilm-' + req.url.split('/')[-1].split('?')[0] + '"'} if 'tai=1' in req.url else {})))
         else:
@@ -951,6 +953,21 @@ async def main():
         kt('anh1.jpg' in (await tai.value).suggested_filename, 'tải ảnh: máy tính bấm LƯU → tải thẳng file, không mở bảng chia sẻ')
         kt(await pg.locator('#rieng').count() == 0, 'tải ảnh: không còn câu báo riêng (đã nằm trong chính sách bảo mật)')
         kt(not pg._loi, 'tải ảnh không lỗi JS %s' % pg._loi); await chup(pg, 'anh'); await pg.close()
+
+        print('Trang tải ảnh – ảnh ghép tải chậm (13/12)')
+        PHIEN_GIA['tre_ghep'] = 6   # đo mốc trong trang (đồng hồ trang), không đo bằng chờ của Playwright
+        DO = ("window.__t={};(function c(){var g=function(i){return document.getElementById(i)},tu=g('tua'),r=g('remT'),ph=g('photo'),n=performance.now();"
+              "if(tu&&!__t.chu&&+tu.style.opacity>.3)__t.chu=n;if(r&&!__t.rem&&r.style.transform==='translateX(-101%)')__t.rem=n;"
+              "if(ph&&!__t.anh&&ph.style.visibility==='visible')__t.anh=n;requestAnimationFrame(c)})();"
+              "new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(/ghep\\.jpg/.test(e.name))__t.ghep=e.responseEnd})}).observe({type:'resource',buffered:true});")
+        pg = await trang(b, '/a/#abcdefgh2345', init=DO)
+        await pg.wait_for_function("window.__t && __t.anh && __t.ghep", timeout=30000)
+        t = await pg.evaluate("__t")
+        kt(t.get('chu', 1e9) < 1500, 'tải ảnh: chữ MIRAFILM hiện ngay, không chờ ảnh ghép %s' % t)
+        kt(t.get('rem', 1e9) < t['ghep'] - 500 and t['anh'] >= t['ghep'], 'tải ảnh: ảnh ghép chưa về → rèm mở sẵn, chờ ảnh về mới nhả')
+        await pg.wait_for_timeout(9000)
+        kt(await pg.evaluate("document.getElementById('photo').style.transform") in ('translateY(0%)', 'translateY(0)') and await pg.get_attribute('#luuGhep', 'aria-disabled') == 'false', 'tải ảnh: ảnh ghép về → nhả ảnh tiếp, xong bật LƯU ẢNH')
+        kt(not pg._loi, 'tải ảnh chậm không lỗi JS %s' % pg._loi); await pg.close(); PHIEN_GIA.pop('tre_ghep', None)
 
         print('Trang tải ảnh – iPhone (bảng Lưu ảnh)')
         GIA_SHARE = "window.__share=[];Object.defineProperty(navigator,'canShare',{value:function(d){return !!(d&&d.files&&d.files.length)}});Object.defineProperty(navigator,'share',{value:function(d){if(!navigator.userActivation||!navigator.userActivation.isActive)return Promise.reject(new DOMException('x','NotAllowedError'));window.__share.push(d.files.map(function(f){return f.name+'|'+f.type}));return Promise.resolve()}});"
