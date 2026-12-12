@@ -307,6 +307,9 @@ def gia_lap(fn, a):
         if lenh == 'taiKhoan':
             return {'pinTest': PHIEN_GIA.get('pinTest', False), 'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
                            {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
+        if lenh == 'hanhVi':   # 12/12: tab Hành vi – số gom sẵn từ lượt giả lập (tools/kiem-thu/hanh-vi-mau.json, sinh bằng gomHanhVi của máy chủ)
+            PHIEN_GIA['hv_hoi'] = a[2]
+            return json.load(open(os.path.join(GOC, 'tools', 'kiem-thu', 'hanh-vi-mau.json'), encoding='utf-8'))
         if lenh == 'gopYDS':   # 12/12: góp ý kèm ảnh – album zzzzzzzzzzz1 là phiên hôm nay 11:05 ở mock 'phien'
             import datetime as _d
             n0 = _d.datetime.now().strftime('%Y-%m-%d')
@@ -878,6 +881,14 @@ async def main():
         t = (await pg.inner_text('#at')).lower(); kt('bedazzled' in t and 'đang xem cả dữ liệu thử' in t, 'quản trị booth: analytics màu ảnh, khung, giờ cao điểm (xem cả dữ liệu thử)')
         await pg.select_option('#at select[aria-label="Chi nhánh"]', 'CN3'); await pg.wait_for_timeout(600)
         kt(await pg.locator('#at select[aria-label="Phòng"] option').all_inner_texts() == ['Mọi phòng CN3', 'The Marquee', 'The Cabin', 'The Spotlight'], 'quản trị booth: analytics lọc chi nhánh → phòng của CN đó theo thứ tự cấu hình')
+        await pg.click('#nav >> text=Hành vi'); await pg.wait_for_timeout(700)
+        t = await pg.inner_text('#hv'); kt('Khách chạm vào đâu' in t and 'Khách đi tới bước nào' in t and 'Đã trả tiền' in t and 'DỮ LIỆU MẪU' not in t and 'The Cabin' in t, 'Hành vi: số thật từ máy chủ (phễu, bỏ ngang, theo phòng)')
+        kt(PHIEN_GIA.get('hv_hoi', {}).get('live', {}).get('CN3', '').startswith('2026-12-07'), 'Hành vi: chỉ tính từ go live (gửi chi_nhanh[].go_live_booth)')
+        kt(await pg.evaluate("(function(){var c=document.getElementById('hvCv');var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)n++;return n>1000})()"), 'Hành vi: vẽ bản đồ nhiệt')
+        await chup(pg, 'booth-hanh-vi')
+        await pg.click('#hv >> text=Chỉ chạm chết'); await pg.wait_for_timeout(300); kt(await pg.locator('#hv .hvVung').count() >= 1, 'Hành vi: khung vùng chạm chết nhiều nhất'); await chup(pg, 'booth-hanh-vi-chet')
+        await pg.click('#hv .chip button:text-is("Chọn máy ảnh")'); await pg.wait_for_timeout(300); await pg.click('#hv >> text=Máy màn dọc'); await pg.wait_for_timeout(300)
+        kt(await pg.locator('#hv .hvKhung.doc').count() == 1, 'Hành vi: máy màn dọc (The Cabin) vẽ khung dọc')
         await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
         kt(await pg.is_visible('#navDuoi') and not await pg.is_visible('#nav'), 'quản trị booth: điện thoại – thanh dưới thay menu trên')
         kt(not await pg.is_visible('header') and 'Đăng xuất' in await pg.inner_text('#themDs'), 'quản trị booth: điện thoại – bỏ đầu trang (logo, Đăng xuất), Đăng xuất trong Thêm (10/12)')
