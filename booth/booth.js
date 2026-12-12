@@ -66,8 +66,22 @@ function ra(chuDong) {
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
 /* global veHv */   // 12/12 tab Hành vi ở hanh-vi.js
-var TABS = [['tq', 'Tổng quan', 0, ''], ['cc', 'Chốt ca', 0, 'Doanh thu'], ['ds', 'Đối soát ca', 0, 'Doanh thu'], ['hd', 'Hoá đơn chi', 0, 'Doanh thu'], ['ph', 'Phiên chụp', 0, 'Ảnh & khách'], ['st', 'Ảnh story', 0, 'Ảnh & khách'], ['at', 'Analytics', 1, 'Ảnh & khách'], ['hv', 'Hành vi', 1, 'Ảnh & khách'], ['may', 'Máy chụp', 1, 'Vận hành'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'], ['gia', 'Giá & khung', 1, 'Vận hành'], ['vc', 'Vào ca', 0, 'Vận hành'], ['gy', 'Góp ý khách', 1, 'Đánh giá NV'], ['kbm', 'Khách bí mật', 1, 'Đánh giá NV'], ['soi', 'Soi camera', 0, 'Đánh giá NV'], ['rv', 'Review Google', 1, 'Đánh giá NV'], ['dt', 'Điểm tuần', 1, 'Đánh giá NV'], ['tk', 'Tài khoản', 1, 'Hệ thống']];
-function menuNhom(d, nut) { var h = '', nh = null; TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }).forEach(function (t) { if (t[3] !== nh) { nh = t[3]; if (nh) h += '<div class="nhom">' + esc(nh) + '</div>'; } h += nut(t); }); return h; }
+// 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
+var TABS = [['tq', 'Tổng quan', 0, ''],
+  ['cc', 'Chốt ca', 0, 'Ca & tiền', 'tien'], ['ds', 'Đối soát ca', 0, 'Ca & tiền', 'tien'], ['hd', 'Hoá đơn chi', 0, 'Ca & tiền', 'tien'], ['vc', 'Vào ca', 0, 'Ca & tiền'],
+  ['ph', 'Phiên chụp', 0, 'Ảnh & khách'], ['st', 'Ảnh story', 0, 'Ảnh & khách'], ['at', 'Analytics', 1, 'Ảnh & khách', 'so'], ['hv', 'Hành vi', 1, 'Ảnh & khách', 'so'],
+  ['may', 'Máy chụp', 1, 'Vận hành', 'mg'], ['gia', 'Giá & khung', 1, 'Vận hành', 'mg'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'],
+  ['dt', 'Điểm tuần', 1, 'Nhân viên', 'dg'], ['gy', 'Góp ý khách', 1, 'Nhân viên', 'dg'], ['kbm', 'Khách bí mật', 1, 'Nhân viên', 'dg'], ['soi', 'Soi camera', 0, 'Nhân viên', 'dg'], ['rv', 'Review Google', 1, 'Nhân viên', 'dg'],
+  ['tk', 'Tài khoản', 1, 'Nhân viên']];
+var GOP = { tien: 'Tiền ca', so: 'Số liệu', mg: 'Máy & giá', dg: 'Đánh giá NV' }, GOP_CUOI = {};
+function tabCo(d) { return TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }) }
+function gopCua(t) { for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === t) return TABS[i][4] || ''; return ''; }
+function menuNhom(d, nut) {   // mục gom chỉ hiện 1 nút (tên mục gom, mở tab con dùng lần cuối)
+  var h = '', nh = null, da = {};
+  tabCo(d).forEach(function (t) { var g = t[4]; if (g && da[g]) return; if (g) { da[g] = 1; t = [GOP_CUOI[g] || t[0], GOP[g], t[2], t[3], g]; }
+    if (t[3] !== nh) { nh = t[3]; if (nh) h += '<div class="nhom">' + esc(nh) + '</div>'; } h += nut(t); });
+  return h;
+}
 function moVo(d) {
   if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
   if (d.pv && d.pv.length && d.pv.length < 3) { CN = d.pv.slice(); if (typeof TQ_CN !== 'undefined' && CN.indexOf(TQ_CN) < 0) TQ_CN = CN[0]; }   // quản lý: chỉ chi nhánh mình phụ trách (05/12)
@@ -78,14 +92,20 @@ function moVo(d) {
   TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = '';
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
   $('toiVai').textContent = d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
-  $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '" onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' });
+  $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' });
   veNavDuoi(d);
-  tab(location.hash === '#story' ? 'st' : 'tq');   // 10/12: thông báo "khách rút đồng ý" mở thẳng Ảnh story
+  var mo = location.hash.slice(1); if (mo === 'story') mo = 'st';   // 12/12: /booth/#at, #hv… mở thẳng tab (cả tab con trong mục gom)
+  tab(tabCo(d).some(function (t) { return t[0] === mo }) ? mo : 'tq');   // 10/12: thông báo "khách rút đồng ý" mở thẳng Ảnh story
 }
 function tab(t) {
-  [].forEach.call(document.querySelectorAll('nav button[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t) });
+  var g = gopCua(t), con = g && TOI ? tabCo(TOI).filter(function (x) { return x[4] === g }) : [];
+  if (g) GOP_CUOI[g] = t;
+  [].forEach.call(document.querySelectorAll('nav button[data-tab]'), function (b) { var bg = b.getAttribute('data-gop'); b.classList.toggle('on', bg ? bg === g : b.getAttribute('data-tab') === t); if (bg === g) b.setAttribute('onclick', 'tab(\'' + t + '\')'); });
+  $('gopThanh').hidden = con.length < 2;
+  $('gopThanh').innerHTML = con.length < 2 ? '' : con.map(function (x) { return '<button class="' + (x[0] === t ? 'on' : '') + '" onclick="tab(\'' + x[0] + '\')">' + esc(x[1]) + '</button>' }).join('');
+  if (history.replaceState) history.replaceState(null, '', t === 'tq' ? location.pathname : '#' + t);
   TABS.forEach(function (x) { $(x[0]).hidden = x[0] !== t });
-  [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t || (b.getAttribute('data-tab') === 'them' && NAV_DUOI.indexOf(t) < 0)) });
+  [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { var bt = b.getAttribute('data-tab'); b.classList.toggle('on', bt === t || (g && bt !== 'them' && gopCua(bt) === g) || (bt === 'them' && NAV_DUOI.indexOf(t) < 0 && !(g && NAV_DUOI.some(function (n) { return gopCua(n) === g })))) });
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
   bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, at: veAt, hv: veHv, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, soi: veSoi, rv: veRv, dt: veDt, tk: veTk })[t]();
 }
@@ -418,11 +438,11 @@ function veCot(id, ng, W, H) {   // mỗi ngày 1 cột chồng theo chi nhánh,
 var NAV_DUOI = [];
 var IC = { tq: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', ph: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', may: '<rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 18h6M10 14v4"/><rect x="17" y="10" width="4" height="10" rx="1"/>', ma: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>', them: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>' };
 function veNavDuoi(d) {
-  var co = TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }).map(function (t) { return t[0] });
+  var co = tabCo(d).map(function (t) { return t[0] });
   NAV_DUOI = ['tq', 'ph', co.indexOf('may') >= 0 ? 'may' : 'ma'];
-  var ten = { tq: 'Tổng quan', ph: 'Phiên chụp', may: 'Máy chụp', ma: 'Mã ưu đãi', them: 'Thêm' };
+  var ten = { tq: 'Tổng quan', ph: 'Phiên chụp', may: 'Máy & giá', ma: 'Mã ưu đãi', them: 'Thêm' };
   $('navDuoi').innerHTML = NAV_DUOI.concat(['them']).map(function (t) { return '<button data-tab="' + t + '" onclick="' + (t === 'them' ? 'moThem()' : 'tab(\'' + t + '\')') + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + IC[t] + '</svg></span>' + ten[t] + '</button>' }).join('');
-  $('themDs').innerHTML = menuNhom(d, function (t) { return NAV_DUOI.indexOf(t[0]) >= 0 ? '' : '<button class="m" onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '<span style="color:var(--phu)">›</span></button>' }).replace(/<div class="nhom">[^<]*<\/div>(?=<div class="nhom">|$)/g, '') +
+  $('themDs').innerHTML = menuNhom(d, function (t) { return NAV_DUOI.indexOf(t[0]) >= 0 || (t[4] && NAV_DUOI.some(function (n) { return gopCua(n) === t[4] })) ? '' : '<button class="m" onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '<span style="color:var(--phu)">›</span></button>' }).replace(/<div class="nhom">[^<]*<\/div>(?=<div class="nhom">|$)/g, '') +
     '<button class="m" onclick="ra(true)" style="color:var(--do)">Đăng xuất<span></span></button><p class="nho toiThem">' + esc(d.ten || '') + ' | ' + esc(d.email || '') + '</p><p class="nho" style="margin:12px 4px 0">Cài lên điện thoại: iPhone – Safari › Chia sẻ › Thêm vào MH chính · Android – Chrome › ⋮ › Cài đặt ứng dụng.</p>';
 }
 
