@@ -6,8 +6,8 @@
   function lang() { try { if (window.MF && MF.L) return MF.L; var v = localStorage.getItem('mf_lang'); if (v === 'vi' || v === 'en') return v; } catch (e) {} return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; }
   function es(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var T = {
-    vi: { mst: 'MST', cap: function (n, o) { return [n ? 'cấp ' + n : '', o ? 'tại ' + o : '']; }, dd: 'Đại diện', ts: 'Trụ sở', mstc: 'MST:', dt: 'Hotline', bm: 'Chính sách bảo mật', bmg: 'Bảo mật', tt: 'Thanh toán & hoàn tiền', ck: 'Cookie', xn: 'Đã thông báo website TMĐT' },
-    en: { mst: 'Tax ID', cap: function (n, o) { return [n ? 'issued ' + n : '', o ? 'by ' + o : '']; }, dd: 'Representative', ts: 'Head office', mstc: 'Tax ID:', dt: 'Hotline', bm: 'Privacy policy', bmg: 'Privacy', tt: 'Payment & refunds', ck: 'Cookies', xn: 'Registered e-commerce site' }
+    vi: { mst: 'MST', cap: function (n, o) { return [n ? 'cấp ' + n : '', o ? 'tại ' + o : '']; }, dd: 'Đại diện', ts: 'Trụ sở', mstc: 'MST:', dt: 'Hotline', bm: 'Chính sách bảo mật', bmg: 'Bảo mật', tt: 'Thanh toán & hoàn tiền', ttg: 'Hoàn tiền', dk: 'Điều khoản dịch vụ', dkg: 'Điều khoản', ck: 'Cookie', xn: 'Đã thông báo website TMĐT' },
+    en: { mst: 'Tax ID', cap: function (n, o) { return [n ? 'issued ' + n : '', o ? 'by ' + o : '']; }, dd: 'Representative', ts: 'Head office', mstc: 'Tax ID:', dt: 'Hotline', bm: 'Privacy policy', bmg: 'Privacy', tt: 'Payment & refunds', ttg: 'Refunds', dk: 'Terms of service', dkg: 'Terms', ck: 'Cookies', xn: 'Registered e-commerce site' }
   };
   var C = null, el = null;
   function ve() {
@@ -26,7 +26,9 @@
     var coCk = !!document.querySelector('script[src*="do-luong"]');
     // trang không có thanh cookie (album): "Cookie" mở mục Cookie trong trang chính sách – mọi trang cùng 1 kiểu "Bảo mật | Cookie"
     var bm = '<p class="hang"><a href="/chinh-sach/#bao-mat"><span class="gon">' + t.bmg + '</span><span class="du">' + t.bm + '</span></a><i>|</i>' + (coCk ? '<button type="button" data-mfck>' + t.ck + '</button>' : '<a href="/chinh-sach/#cookie">' + t.ck + '</a>') + '</p>';
-    var cs = [bm, '<a href="/chinh-sach/#thanh-toan">' + t.tt + '</a>'];
+    // 12/12: + Điều khoản dịch vụ (Luật TMĐT Điều 11) – điện thoại gọn "Điều khoản | Hoàn tiền", màn rộng ghi đủ
+    var dk = '<p class="hang"><a href="/chinh-sach/#dieu-khoan"><span class="gon">' + t.dkg + '</span><span class="du">' + t.dk + '</span></a><i>|</i><a href="/chinh-sach/#thanh-toan"><span class="gon">' + t.ttg + '</span><span class="du">' + t.tt + '</span></a></p>';
+    var cs = [bm, dk];
     var logo = window.MF && MF.LOGO ? MF.LOGO.replace('class="mf"', 'class="mf" aria-hidden="true"') : '<img class="mf" src="/chung/logo-mf.svg" alt="" aria-hidden="true">';   // /a/ không nạp mf.js
     el.innerHTML = '<div class="dau">' + logo + '<div><p class="ten"><b>' + es(d.ten || th.ten || 'Mirafilm Photobooth') + '</b>' + (d.ma_so_thue ? '<i>|</i>' + k(t.mstc + ' ' + es(d.ma_so_thue)) : '') + '</p>' + (phu.length ? '<p>' + phu.join('<br>') + '</p>' : '') + '</div></div>' +
       '<div class="lk"><div class="lh"><a href="mailto:' + es(mail) + '">' + es(mail) + '</a>' + (lh.length ? '<p class="hang">' + lh.join('<i>|</i>') + '</p>' : '') + '</div><div class="cs">' + cs.join('') + '</div>' +
@@ -34,8 +36,9 @@
   }
   function gan() {
     if (el) return;
-    var st = document.createElement('style');
-    st.textContent = '.mfpl{padding:20px 16px calc(12px + env(safe-area-inset-bottom));background:#0A0101;border-top:1px solid rgba(233,230,215,.1);color:rgba(233,230,215,.55);font:12px/20px "Mono VI",ui-monospace,Menlo,Consolas,monospace;text-align:left}' +
+    var st = document.getElementById('mfpl-css') || document.createElement('style');
+    st.id = 'mfpl-css';
+    st.textContent = '#app:empty{min-height:100vh}' + '.mfpl{padding:20px 16px calc(12px + env(safe-area-inset-bottom));background:#0A0101;border-top:1px solid rgba(233,230,215,.1);color:rgba(233,230,215,.55);font:12px/20px "Mono VI",ui-monospace,Menlo,Consolas,monospace;text-align:left}' +
       '.mfpl .dau{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}' +
       '.mfpl .dau .mf{height:30px;margin-top:2px;width:auto;flex:0 0 auto;color:#E9E6D7}.mfpl .dau b{color:rgba(233,230,215,.85);font-weight:600}.mfpl .dau p{margin:0}.mfpl .dau>div{font-size:min(12px,calc((100vw - 76px) / 30))}.mfpl .dau>div>p{white-space:nowrap}.mfpl .dau .ten{display:flex;flex-wrap:wrap;align-items:center}.mfpl .dau i{font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}.mfpl .dau .k{display:inline-block}.mfpl .dau a.tel{display:inline;min-height:0}' +
       '.mfpl .hang{display:flex;align-items:center;margin:0}.mfpl .hang i,.mfpl .dau i{font-style:normal;padding:0 8px;color:rgba(233,230,215,.3)}' +
@@ -53,8 +56,10 @@
       'html.pc body.trang-phong .mfpl{padding-left:max(40px,calc(50% - 600px));padding-right:max(40px,calc(50% - 600px))}' +
       'html.pc body.trang-chu .mfpl .dau,html.pc body.trang-phong .mfpl .dau{border:0;margin:0;padding:0}' +
       'html.pc body.trang-chu .mfpl .dau .k,html.pc body.trang-phong .mfpl .dau .k{display:inline}}';
-    document.head.appendChild(st);
-    el = document.createElement('footer'); el.className = 'mfpl';
+    if (!st.parentNode) document.head.appendChild(st);
+    // 12/12: HTML có sẵn chân trang tĩnh (tools/tinh-phap-ly.py, cho máy quét/tìm kiếm đọc không cần JS) → dùng lại, vẽ lại theo ngôn ngữ
+    el = document.querySelector('footer.mfpl');
+    if (!el) { el = document.createElement('footer'); el.className = 'mfpl'; }
     document.body.appendChild(el);
     ve();
   }

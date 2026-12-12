@@ -1,4 +1,4 @@
-/* Trang /chinh-sach/ (09/12/2026): Chính sách bảo mật + Thanh toán, cọc & hoàn tiền. Số liệu đọc từ MF.CFG (cau-hinh/mirafilm.json). */
+/* Trang /chinh-sach/ (09/12/2026): Chính sách bảo mật + Thanh toán, cọc & hoàn tiền. 12/12: + Điều khoản dịch vụ (quyền/nghĩa vụ, giao nhận ảnh, khiếu nại – Luật TMĐT 122/2025 Điều 11). Số liệu đọc từ MF.CFG (cau-hinh/mirafilm.json). */
 (function () {
   var E = MF.esc;
   function so(n, f) { n = +n; return n >= 1 ? n : f; }
@@ -9,12 +9,13 @@
     var stN = so(la.story_ngay, 30), aN = so(la.album_booth_ngay, 7), sbN = so(la.self_booth_ngay, 7), cvN = so(la.canva_ngay, 30), blN = so(la.bella_ngay, 30), dkT = so(la.don_khach_thang, 12);
     var giu = so(dl.giu_cho_phut, 30), doi = so(dl.doi_lich_toi_da, 3), truoc = Math.round(so(dl.doi_lich_truoc_phut, 120) / 60);
     var m = function (n) { return MF.money(+n || 0); }, cocPb = m(coc.pb), cocSb = m(coc.sb);
+    var ig = ((c.thuong_hieu || {}).mang_xa_hoi || {}).instagram, igA = ig ? '<a target="_blank" rel="noopener" href="' + E(ig) + '">Instagram</a>' : '';
     var dn = [ten];
     if (d.ma_so_thue) dn.push((L === 'vi' ? 'MST/ĐKDN ' : 'Tax/Business ID ') + E(d.ma_so_thue));
     if (d.dia_chi) dn.push(E(d.dia_chi));
     dn = dn.join(' | ');
     if (L === 'en') return '' +
-      '<nav class="muc"><a href="#bao-mat">Privacy</a><a href="#cookie">Cookies</a><a href="#thanh-toan">Payment &amp; refunds</a></nav>' +
+      '<nav class="muc"><a href="#bao-mat">Privacy</a><a href="#cookie">Cookies</a><a href="#thanh-toan">Payment &amp; refunds</a><a href="#dieu-khoan">Terms</a></nav>' +
       '<h2 id="bao-mat">Privacy Policy</h2><p class="cn">' + (ng ? 'Updated ' + ng + '. ' : '') + 'Under Vietnam’s Personal Data Protection Law 2025.</p>' +
       '<h3>Who we are</h3><p>' + dn + '. Contact for anything about your data: ' + mailA + '.</p>' +
       '<h3>What we collect and why</h3><ul>' +
@@ -47,9 +48,15 @@
       '<li>You can reschedule up to ' + doi + ' times, at least ' + truoc + ' hours before your session, from your booking page.</li>' +
       '</ul>' +
       '<h3>Walk-in queue</h3><p>Getting a queue number is free; you pay at the counter.</p>' +
-      '<h3>Invoices and complaints</h3><p>Need a company invoice? Tell our staff when you pay. For complaints, email ' + mailA + (d.dien_thoai ? ' or call ' + E(d.dien_thoai) : '') + '.</p>';
+      '<h3>Invoices</h3><p>Need a company invoice? Tell our staff when you pay.</p>' +
+      '<h2 id="dieu-khoan">Terms of service</h2>' +
+      '<h3>Scope</h3><p>These terms cover photo sessions at Mirafilm branches (Photobooth, Overhead, Self-booth), prints and digital photos, whether you book online, take a queue number or pay at the counter.</p>' +
+      '<h3>Mirafilm agrees to</h3><ul><li>Provide the package you chose at the listed price when you book or pay.</li><li>Hold your booked time once the deposit is received.</li><li>Send and keep your digital photos as described under Photo delivery, and protect your data under the Privacy Policy.</li></ul>' +
+      '<h3>You agree to</h3><ul><li>Give your real name and phone number when booking or taking a queue number.</li><li>Arrive on time; session length follows the package you chose.</li><li>Use cameras and props as our staff show you, and not shoot anything unlawful or offensive.</li><li>Pay as set out under Payment, deposit &amp; refunds.</li></ul>' +
+      '<h3>Photo delivery</h3><ul><li>Prints: handed to you at the shop right after your session. We do not ship.</li><li>Digital photos: by QR code or album link, kept for ' + aN + ' days (Self-booth ' + sbN + ' days). The expiry date is on your album page; please download before then.</li><li>Faulty print (blurred, off colour, paper jam): tell our staff at the counter so we can check and fix it.</li></ul>' +
+      '<h3>Complaints</h3><ul><li>At the shop: tell our staff or the shift manager.</li><li>Later: email ' + mailA + (igA ? ' or message us on ' + igA : '') + ' with the date, time, branch and album code if you have one.</li><li>We reply within 2 working days with a proposed solution. If we cannot agree, disputes are settled under Vietnamese law.</li></ul>';
     return '' +
-      '<nav class="muc"><a href="#bao-mat">Bảo mật</a><a href="#cookie">Cookie</a><a href="#thanh-toan">Thanh toán &amp; hoàn tiền</a></nav>' +
+      '<nav class="muc"><a href="#bao-mat">Bảo mật</a><a href="#cookie">Cookie</a><a href="#thanh-toan">Thanh toán &amp; hoàn tiền</a><a href="#dieu-khoan">Điều khoản</a></nav>' +
       '<h2 id="bao-mat">Chính sách bảo mật</h2><p class="cn">' + (ng ? 'Cập nhật ' + ng + '. ' : '') + 'Theo Luật Bảo vệ dữ liệu cá nhân 2025.</p>' +
       '<h3>Bên xử lý dữ liệu</h3><p>' + dn + '. Mọi yêu cầu về dữ liệu của bạn gửi tới ' + mailA + '.</p>' +
       '<h3>Dữ liệu thu thập và mục đích</h3><ul>' +
@@ -82,7 +89,13 @@
       '<li>Bạn được dời lịch tối đa ' + doi + ' lần, trước giờ chụp ít nhất ' + truoc + ' tiếng, ngay trên trang lịch của bạn.</li>' +
       '</ul>' +
       '<h3>Lấy số chờ</h3><p>Lấy số miễn phí, thanh toán tại quầy.</p>' +
-      '<h3>Hoá đơn và khiếu nại</h3><p>Cần hoá đơn công ty, vui lòng báo nhân viên khi thanh toán. Khiếu nại gửi ' + mailA + (d.dien_thoai ? ' hoặc gọi ' + E(d.dien_thoai) : '') + '.</p>';
+      '<h3>Hoá đơn</h3><p>Cần hoá đơn công ty, vui lòng báo nhân viên khi thanh toán.</p>' +
+      '<h2 id="dieu-khoan">Điều khoản dịch vụ</h2>' +
+      '<h3>Phạm vi</h3><p>Áp dụng cho dịch vụ chụp ảnh tại các chi nhánh Mirafilm (Photobooth, Overhead, Self-booth), in ảnh và gửi ảnh số, dù bạn đặt lịch online, lấy số chờ hay mua tại quầy.</p>' +
+      '<h3>Mirafilm cam kết</h3><ul><li>Cung cấp đúng gói bạn chọn, đúng giá niêm yết lúc bạn đặt hoặc thanh toán.</li><li>Giữ đúng giờ đã đặt khi đã nhận cọc.</li><li>Gửi và lưu ảnh số như mục Giao nhận ảnh, bảo vệ dữ liệu theo Chính sách bảo mật.</li></ul>' +
+      '<h3>Bạn đồng ý</h3><ul><li>Cung cấp đúng tên, số điện thoại khi đặt lịch hoặc lấy số.</li><li>Đến đúng giờ; thời gian chụp tính theo gói đã chọn.</li><li>Dùng máy, đạo cụ theo hướng dẫn của nhân viên, không chụp nội dung trái pháp luật hoặc thuần phong mỹ tục.</li><li>Thanh toán theo mục Thanh toán, cọc và hoàn tiền.</li></ul>' +
+      '<h3>Giao nhận ảnh</h3><ul><li>Ảnh in: nhận ngay tại tiệm sau buổi chụp. Mirafilm không giao hàng.</li><li>Ảnh số: gửi qua mã QR hoặc link album, lưu ' + aN + ' ngày (self-booth ' + sbN + ' ngày). Ngày hết hạn ghi trên trang album, bạn tải về trước ngày đó nhé.</li><li>Ảnh in lỗi (mờ, lệch màu, kẹt giấy): báo nhân viên tại quầy để được kiểm tra và xử lý.</li></ul>' +
+      '<h3>Tiếp nhận và giải quyết khiếu nại</h3><ul><li>Tại tiệm: báo trực tiếp nhân viên hoặc quản lý ca.</li><li>Sau khi về: gửi email ' + mailA + (igA ? ' hoặc nhắn ' + igA + ' của Mirafilm' : '') + ', kèm ngày giờ, chi nhánh và mã album nếu có.</li><li>Mirafilm phản hồi trong 2 ngày làm việc kèm cách xử lý. Nếu không thoả thuận được, hai bên giải quyết theo pháp luật Việt Nam.</li></ul>';
   }
   function render() {
     var L = MF.L;
