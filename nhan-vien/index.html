@@ -222,6 +222,22 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 .vq-chup { padding: 0; background: none; } .vq-dem-r .vq-anh { width: 40px; height: 40px; border-radius: 9px; }
 .vq-sl { display: flex; align-items: center; gap: 4px; } .vq-sl button { width: 32px; height: 32px; border-radius: 9px; background: var(--vien); color: var(--kem); font-size: 18px; line-height: 1; }
 .vq-sl b { min-width: 30px; text-align: center; font-size: 15px; } .vq-sl b.thieu { color: var(--cam); }
+/* 12/12 Phòng selfbooth (demo) */
+.sb-ds { list-style: none; margin: 4px 0 0; padding: 0; }
+.sb-ds li.sb-p { display: block; } .sb-p { padding: 12px 0; border-top: 1px solid var(--vien); } .sb-p:first-child { border-top: 0; padding-top: 4px; }
+.sb-dau { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .sb-dau b { font-size: 16px; }
+.sb-tt { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--vien); color: var(--kem); }
+.sb-tt.chay { background: rgba(111,191,126,.16); color: var(--xanh); } .sb-tt.dung { background: rgba(232,176,74,.18); color: var(--vang); } .sb-tt.het, .sb-tt.dong { background: rgba(240,138,126,.16); color: var(--cam); } .sb-tt.thu { background: rgba(168,158,149,.16); color: var(--phu); }
+.sb-k { margin-left: auto; font-size: 12px; color: var(--phu); } .sb-k.do { color: var(--cam); }
+.sb-p.ranh .cai { margin-top: 4px; }
+.sb-than { display: flex; align-items: center; gap: 14px; margin: 8px 0 2px; }
+.sb-so { font-size: 40px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; min-width: 118px; } .sb-so.do { color: var(--cam); } .sb-so.sb-thu { font-size: 30px; color: var(--phu); }
+.sb-tin { font-size: 15px; line-height: 1.35; }
+.sb-nut { display: flex; gap: 8px; margin-top: 10px; } .sb-nut button { flex: 1; }
+.sb-n { padding: 12px 6px; font-size: 15px; font-weight: 600; background: var(--vien); color: var(--kem); } .sb-n.vang { background: var(--vang); color: #141110; } .sb-n:disabled { opacity: .45; }
+.sb-bu { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--vien); border-radius: 12px; } .sb-bu .sb-nut { margin-top: 0; }
+.sb-ly { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; color: var(--phu); } .sb-ly label { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; } .sb-ly input { accent-color: var(--vang); width: auto; margin: 0; }
+.sb-nk { margin-top: 8px; font-size: 12px; color: var(--phu); }
 </style>
 </head>
 <body>
@@ -266,6 +282,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     <div id="segToi">
     <div class="the" id="theCa"></div>
     <div id="khoiCN" class="an">
+      <div class="the an" id="thePSB"></div>
       <div class="the">
         <h2>Ghi chú<button type="button" class="hoi" data-hoi="Bàn giao ca sau: việc dở dang, khách hẹn quay lại, máy cần để ý… – ca sau đọc và bấm Đã nhận. Gửi quản lý: hết bọc ảnh / phụ kiện, đồ hỏng cần sửa – quản lý xử lý và đánh dấu.">?</button></h2>
         <ul class="gc" id="dsGhi"></ul>
@@ -336,6 +353,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 <script src="so-tay.js?v=eb6086e6"></script>
 <script src="uu-dai.js?v=436f0f39"></script>
 <script src="story.js?v=641ef7d6"></script>
+<script src="phong-sb.js?v=5d51d7e3"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -492,6 +510,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     nho('tinhHinh', {}, function (d) {
       TH = d; $('khoiCN').classList.remove('an'); $('capNhat').textContent = 'cập nhật ' + new Date().toTimeString().slice(0, 5);
       window.StoryCa.tai(cnHienTai());   // 10/12 Ảnh story trong ca
+      window.PhongSB.tai(cnHienTai());   // 12/12 Phòng selfbooth (demo)
       var nhieu = d.cn.length > 1;
       // 08/12 (Hào): máy gọn 2 cột – chấm màu + phòng + số tờ; tắt/mất kết nối không ghi số giờ
       $('dsMay').innerHTML = d.may.length ? d.may.map(function (m) {
@@ -600,7 +619,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';

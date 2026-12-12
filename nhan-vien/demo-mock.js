@@ -22,6 +22,31 @@
     doi: [{ id: 99, luc: hom() + ' 12:40:00', ten: 'Huỳnh Như', cn: 'CN1', ngay: hom(), ca: 'Ca 3', gio: '17:30 - 22:30', loai: 'doi', thay: 'Bảo Hân', ly_do: 'Bảo Hân ốm', sau_bd: 0, tt: 'cho', ql_gc: '' }],
     dk: {}, // 'CN|r' → [{ten, tt}]
   };
+  // 12/12 bản thử Phòng selfbooth: ?sb=1 → nhân viên Thu Tâm đang trong ca CN2, 2 phòng selfbooth giả lập
+  var SB = null;
+  try { if (/[?&]sb=1/.test(location.search) || localStorage.getItem('mfdemo_sb')) {
+    S.ten = 'Thu Tâm'; S.dangCa = { id: 3, cn: 'CN2', vao: hom() + ' 13:31:00', ca: 'Ca 2', kt: hom() + ' 17:30:00', vt: 'ok' };
+    var t0 = Date.now() / 1000;
+    var hm = function (gy) { return new Date(Date.now() + gy * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }); };
+    SB = [{ may: 'DESKTOP-P5FLIU4', phong: 'The Prologue', tt: 'chay', ten: 'Chị Lan', goi: 10, so: 38, chup: 3, het: t0 + 412, bu: 0, nk: [hm(-188) + ' Bắt đầu (PC quầy · Thế Hùng)'] },
+      { may: 'DESKTOP-DRAMA01', phong: 'The Drama', tt: 'thu', ten: 'Nhóm Minh Thư', goi: 15, so: 2, chup: 2, het: null, bu: 0, nk: [hm(-60) + ' Bắt đầu (PC quầy · Thế Hùng)'] }];
+  } } catch (e) { }
+  function sbXem() {
+    var bay = Date.now() / 1000;
+    return { bay: Date.now(), ds: SB.map(function (r) {
+      var con = r.tt === 'dung' ? r.conDung : r.het != null ? Math.max(0, r.het - bay) : null;
+      if (r.tt === 'chay' && con <= 0) { r.tt = 'het'; }
+      return { may: r.may, phong: r.phong, giay: 1, tuoi: 0, nk: r.nk.slice().reverse(), tt: { tt: r.tt, ten: r.ten, goi: r.goi, so: r.so, chup: r.chup, chup_thu: 3, con: con, bu: r.bu, may_anh: true, obs_ok: true } };
+    }) };
+  }
+  function sbLenh(a) {
+    var r = SB.filter(function (x) { return x.may === a.may; })[0], bay = Date.now() / 1000, g = gioNay();
+    if (a.lenh === 'tamDung') { r.conDung = Math.max(0, r.het - bay); r.tt = 'dung'; r.nk.push(g + ' Tạm dừng (' + S.ten + ')'); }
+    if (a.lenh === 'tiepTuc') { r.het = bay + r.conDung; r.tt = 'chay'; r.nk.push(g + ' Tiếp tục (' + S.ten + ')'); }
+    if (a.lenh === 'chayNgay') { r.het = bay + r.goi * 60 + 15; r.tt = 'chay'; r.nk.push(g + ' Chạy giờ ngay (' + S.ten + ')'); }
+    if (a.lenh === 'giaHan') { if (r.bu + a.phut > 5) loi('Bù tối đa 5 phút mỗi lượt – cần thêm thì báo quản lý'); r.bu += a.phut; if (r.tt === 'dung') r.conDung += a.phut * 60; else { r.het = Math.max(r.het, bay) + a.phut * 60; r.tt = 'chay'; } r.nk.push(g + ' Bù +' + a.phut + '′ – ' + a.ly + ' (' + S.ten + ')'); }
+    return { ok: true };
+  }
   try { if (localStorage.getItem('mfdemo_noi')) S.dangCa = { id: 2, cn: 'CN1', vao: hom() + ' 17:30:00', ca: 'Ca 3', kt: hom() + ' 22:30:00', vt: 'ok', noi: 'Ca 2' }; } catch (e) { }   // 10/12 bản thử nối ca tự động
   var MAY = [{ phong: 'The Pop Art - Grunge', cn: 'CN1', man: 'cho', giay: 612, loi: '', phut: 1 }, { phong: 'The Velvet Noir', cn: 'CN1', man: 'cho', giay: 340, loi: '', phut: 1 },
     { phong: 'The Elevator', cn: 'CN1', man: 'in', giay: 28, loi: '', phut: 2 }, { phong: 'The Spotlight', cn: 'CN3', man: 'cho', giay: 700, loi: '', phut: 1 }, { phong: 'The Marquee', cn: 'CN3', man: '', giay: -1, loi: '', phut: 47 }];
@@ -168,7 +193,9 @@
     if (lenh === 'duyetGio') { (S.gio || []).forEach(function (r) { if (r.id === a.id) r.duyet = a.dong ? 'dong' : 'tuchoi'; }); return { ok: true }; }
     if (lenh === 'lichSu') return S.caCu;
     if (lenh === 'doiMK') return { tok: 'demo', vai: 'nv' };
-    if (lenh === 'tinhHinh') { var dsCN = S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3']; return { cn: dsCN, ql: S.ql, may: MAY.filter(function (m) { return dsCN.indexOf(m.cn) >= 0; }), tb: S.tb, ghi: S.ghi }; }
+    if (lenh === 'sbPhong') { if (!SB || a.cn !== 'CN2') return { ds: [] }; return sbXem(); }
+    if (lenh === 'sbLenh') return sbLenh(a);
+    if (lenh === 'tinhHinh') { var dsCN = SB ? ['CN2'] : S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3']; return { cn: dsCN, ql: S.ql, may: SB ? [{ phong: 'The Reverie', cn: 'CN2', man: 'cho', giay: 410, loi: '', phut: 1 }, { phong: 'The Classic', cn: 'CN2', man: 'chup', giay: 236, loi: '', phut: 1 }] : MAY.filter(function (m) { return dsCN.indexOf(m.cn) >= 0; }), tb: S.tb, ghi: S.ghi }; }
     if (lenh === 'ghiChu') { if (String(a.nd || '').trim().length < 3) loi('Ghi rõ hơn một chút'); S.ghi.unshift({ id: ++S.idGhi, luc: luc(), ten: S.ten, cn: a.cn, loai: a.loai, nd: a.nd, xong: '', xong_boi: '' }); return { id: S.idGhi }; }
     if (lenh === 'xongGhiChu') { var g = S.ghi.filter(function (x) { return x.id === a.id; })[0]; if (g.loai === 'ql' && !S.ql) loi('Chỉ quản lý đánh dấu đã xử lý'); g.xong = luc(); g.xong_boi = S.ten; return { ok: true }; }
     if (lenh === 'xongTB') { S.tb.forEach(function (t) { if (t.id === a.id) t.xong = luc(); }); return { ok: true }; }
