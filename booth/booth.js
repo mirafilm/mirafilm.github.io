@@ -1136,9 +1136,9 @@ function sbVe() {
       var nut = function (l, ten, chinh, a) { return '<button class="n' + (chinh ? ' chinh' : '') + '" onclick="sbLenh(\'' + m + '\',\'' + l + '\'' + (a ? ',' + a : '') + ')"' + (mat || SB_GUI[p.may] ? ' disabled' : '') + '>' + ten + '</button>' };
       than = '<div class="sbTt">' + SB_NHAN[tt] + (tt === 'thu' ? ' – đồng hồ chưa chạy' : '') + '</div><div class="sbSo" id="sbSo' + m + '"' + (tt === 'thu' ? ' style="font-size:40px"' : '') + '>' + sbSo(p) + '</div>' +
         '<div class="sbTen">' + esc(t.ten) + (t.thu ? ' <span class="nho">(test máy)</span>' : '') + '</div>' +
-        '<div class="nho">Gói ' + t.goi + ' phút' + (t.them ? ' + gia hạn ' + t.them + ' phút' : '') + ' · bắt đầu ' + esc(t.mo) + ' · <b style="color:var(--chu)">' + t.so + ' ảnh</b>' + (t.qua ? ' · ' + t.qua + ' quá giờ' : '') + (t.lam_lai ? ' · chụp lại ' + t.lam_lai + ' lần' : '') + '</div>' +
+        '<div class="nho">Gói ' + t.goi + ' phút' + (t.them ? ' + bù ' + t.them + ' phút' : '') + ' · bắt đầu ' + esc(t.mo) + ' · <b style="color:var(--chu)">' + t.so + ' ảnh</b>' + (t.qua ? ' · ' + t.qua + ' quá giờ' : '') + (t.lam_lai ? ' · chụp lại ' + t.lam_lai + ' lần' : '') + '</div>' +
         '<div class="sbNut">' + (tt === 'thu' ? nut('chayNgay', 'Chạy giờ ngay', 1) : '') + (tt === 'dung' ? nut('tiepTuc', 'Tiếp tục', 1) : tt === 'thu' || tt === 'chay' ? nut('tamDung', 'Tạm dừng') : '') +
-        nut('giaHan', '+5 phút', 0, '{phut:5}') + nut('chupLai', 'Chụp lại từ đầu') + (tt !== 'dong' ? nut('ketThuc', 'Kết thúc sớm') : '') + '</div>' +
+        [1, 2, 3].map(function (x) { return (t.them || 0) + x > (t.bu_toi_da || 5) ? '' : nut('buGio', 'Bù +' + x + '′', 0, '{phut:' + x + '}') }).join('') + nut('chupLai', 'Chụp lại từ đầu') + (tt !== 'dong' ? nut('ketThuc', 'Kết thúc sớm') : '') + '</div>' +
         (t.link ? '<div class="sbCuoi"><span class="nho">Album: ' + esc(t.link.replace('https://', '')) + '</span><span><button class="n" onclick="sbChep(\'' + esc(t.link) + '\')">Chép tin nhắn</button> <button class="n" onclick="sbQR(\'' + esc(t.link) + '\',\'' + esc(t.ten) + '\')">QR</button></span></div>' : '');
     }
     return '<div class="the sbThe' + (mat ? ' sbMat' : '') + '">' + dau + than + (p.cho || SB_GUI[p.may] ? '<p class="nho" style="margin:10px 0 0">Đang gửi lệnh tới phòng…</p>' : '') + '</div>';
