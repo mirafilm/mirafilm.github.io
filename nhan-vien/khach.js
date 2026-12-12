@@ -31,20 +31,20 @@
     // 1. cọc
     h += '<div class="hang2"><h2>Cọc đặt lịch hôm nay' + window.hoi('Khách đặt lịch online hôm nay. Lark tự xác nhận cọc khi tiền về; chỉ quản lý sửa khi tiền lệch hoặc khách chuyển trễ.') + '</h2><span class="cai">Lark tự xác nhận</span></div><div class="the" style="padding:4px 16px">';
     h += d.choCK.length ? d.choCK.map(function (x) {
-      var tt = x.gy ? '<span style="color:var(--cam)">có CK lúc ' + e(x.gy) + ' – chờ quản lý</span>' : x.tt === 'het_han' ? '<span style="color:var(--cam)">hết giữ chỗ</span>' : (ql ? 'chờ tiền về' : '');
+      var tt = x.gy ? '<span style="color:var(--cam)">có CK lúc ' + e(x.gy) + ', chờ quản lý</span>' : x.tt === 'het_han' ? '<span style="color:var(--cam)">hết giữ chỗ</span>' : (ql ? 'chờ tiền về' : '');
       var b = ql ? (x.gy ? nut('Xác nhận', 'xn', 0, x.ma, '', 1) : nut('QL xác nhận', 'xnql', 0, x.ma, '', 0)) : '<span class="cai">' + (x.gy ? 'Đã báo QL' : 'Chờ tiền') + '</span>';
       return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + e(x.ten), e(x.ma) + ' · cọc ' + tien(x.tien) + (tt ? ' · ' + tt : ''), b, '');
     }).join('') : '<p class="cai">Không có lịch nào đang chờ tiền.</p>';
     h += '</div>';
     // 2. từng phòng
-    h += '<h2 style="margin-top:16px">Từng phòng – đang chụp và tiếp theo</h2>';
+    h += '<h2 style="margin-top:16px">Từng phòng: đang chụp và tiếp theo</h2>';
     d.phong.forEach(function (p) {
       var dg = p.dangGoi[0], lich = p.lich.filter(function (x) { return x.tt !== 'xong' && x.tt !== 'goi'; });
       h += '<div class="the"><div class="hang2"><span style="font-weight:500">' + e(p.ten) + '</span><span class="cai" style="color:' + (dg ? 'var(--phu)' : 'var(--xanh)') + '">' + (dg ? 'Đang chụp' + (dg.ra ? ' · xong ~' + e(dg.ra) : '') : 'Trống') + '</span></div>';
       if (dg) {
         var dl = /^Đặt /.test(dg.nhan);
         h += dong(e(dl ? dg.nhan.slice(5) : 'Số ' + dg.nhan), dl, 'Đang chụp' + (dl ? ' · đặt lịch' : ''), e(dg.ten) + (dg.vao ? ' · vào ' + e(dg.vao) : '') + (dg.ra ? ' · xong ~' + e(dg.ra) : ''), p.cho.length ? '' : nut('Xong', 'goi', p.p, '', '', 0),
-          (p.sb && p.sb.length ? p.sb.map(function (n) { return nut(n + '′', 'phut', p.p, dg.ma, n, dg.p === n); }).join('') : '') + nut('Bỏ qua – khách không có mặt', 'boqua', p.p), 1);
+          (p.sb && p.sb.length ? p.sb.map(function (n) { return nut(n + '′', 'phut', p.p, dg.ma, n, dg.p === n); }).join('') : '') + nut('Bỏ qua (khách không có mặt)', 'boqua', p.p), 1);
       }
       lich.forEach(function (x) { h += dongLich(x, p.p, ql); });
       p.cho.forEach(function (x, i) {

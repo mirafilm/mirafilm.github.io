@@ -390,7 +390,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
             except ConnectionError:   # giả lập mất mạng
                 return await route.abort()
         elif '/album/' in req.url:   # trang tai anh /anh/: album gia lap
-            body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4')], 'bat_st': True, 'st': dict(ST_GIA['st'])}}
+            body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4')], 'bat_st': True, 'st': dict(ST_GIA['st']), **({'vien': ST_GIA['vien']} if ST_GIA.get('vien') else {})}}
         elif '/story-len/' in req.url and req.method == 'PUT':   # 10/12 khách gửi ảnh đã chỉnh
             ST_GIA['st']['kf'] = ST_GIA['st'].get('kf', 0) + 1; ST_GIA.setdefault('len', []).append(req.url.split('/')[-1])
             body = {'ok': True, 'so': ST_GIA['st']['kf'], 'ten': 'k%d.jpg' % ST_GIA['st']['kf']}
@@ -513,12 +513,23 @@ async def main():
         for lang in ('vi', 'en'):
             pg = await trang(b, '/chinh-sach/#thanh-toan', lang=lang); await pg.wait_for_timeout(500)
             t = await pg.inner_text('#app')
-            kt(await pg.evaluate("['bao-mat','cookie','thanh-toan'].every(i=>document.getElementById(i))") and ('80.000đ' in t or '80,000đ' in t) and ('7 ngày' in t or '7 days' in t) and ('link album' in t or 'album link' in t), 'chính sách (%s): đủ 3 mục, số cọc + ngày giữ ảnh lấy từ cấu hình' % lang)
+            kt(await pg.evaluate("['bao-mat','cookie','thanh-toan','dieu-khoan'].every(i=>document.getElementById(i))") and ('80.000đ' in t or '80,000đ' in t) and ('7 ngày' in t or '7 days' in t) and ('link album' in t or 'album link' in t), 'chính sách (%s): đủ 3 mục, số cọc + ngày giữ ảnh lấy từ cấu hình' % lang)
             kt(not pg._loi, 'chính sách (%s) không lỗi JS %s' % (lang, pg._loi))
             if lang == 'vi': await chup(pg, 'chinh-sach')
             await pg.close()
+        # 12/12: HTML gốc (chưa chạy JS) có sẵn chân trang + chính sách để máy quét / người duyệt hồ sơ TMĐT đọc được
+        dn = json.load(open(os.path.join(GOC, 'cau-hinh/mirafilm.json'), encoding='utf-8'))['doanh_nghiep']
+        for f in ('index.html', 'phong/index.html', 'dat-lich/index.html', 'lay-so/index.html', 'a/index.html', 'chinh-sach/index.html'):
+            h = open(os.path.join(GOC, f), encoding='utf-8').read()
+            kt('<!--tinh:chan-trang-->' in h and dn['ma_so_thue'] in h and '/chinh-sach/#dieu-khoan' in h, 'chân trang tĩnh có trong HTML gốc: ' + f)
+        h = open(os.path.join(GOC, 'chinh-sach/index.html'), encoding='utf-8').read()
+        kt(all(x in h for x in ('id="dieu-khoan"', 'id="bao-mat"', 'id="thanh-toan"', 'khiếu nại', 'Giao nhận')), 'chính sách tĩnh có đủ mục trong HTML gốc')
+        import subprocess
+        r = subprocess.run([sys.executable, os.path.join(GOC, 'tools/tinh-phap-ly.py'), '--kiem'], capture_output=True, text=True)
+        kt(r.returncode == 0, 'bản tĩnh khớp bản JS vẽ (lệch thì chạy tools/tinh-phap-ly.py) ' + r.stdout.strip())
         pg = await trang(b, '/')
         await pg.wait_for_timeout(800)
+        kt(await pg.locator('footer.mfpl').count() == 1, 'chân trang không bị nhân đôi (dùng lại bản tĩnh)')
         kt(await pg.locator('.mf-dl').count() == 0, 'cookie: lần đầu vào chưa hiện thanh (không che 2 nút Đặt lịch / Lấy số)')
         await pg.evaluate("window.scrollTo(0, innerHeight)")
         await pg.wait_for_selector('.mf-dl', timeout=5000)
@@ -953,6 +964,24 @@ async def main():
         sh = await pg.evaluate('window.__share')
         kt(len(sh) == 2 and len(sh[1]) == 1 and sh[1][0].endswith('anh1.jpg|image/jpeg'), 'tải ảnh iPhone: lưu ảnh đã thả tim qua bảng chia sẻ (%s)' % sh)
         kt(not pg._loi, 'tải ảnh iPhone không lỗi JS %s' % pg._loi); await pg.close()
+
+        print('Trang tải ảnh – viền ảnh lẻ (12/12)')
+        ST_GIA.clear(); ST_GIA['st'] = {'toi_da': 3}; ST_GIA['vien'] = {'mau': '#0b0b0b', 'le': 0.025}
+        pg = await trang(b, '/a/#abcdefgh2345')
+        await pg.wait_for_timeout(12500)
+        kt(await pg.locator('.anh.vien').count() == 2 and await pg.evaluate("[].every.call(document.querySelectorAll('#anhs .anh img'), function (i) { return i.src.indexOf('blob:') === 0 })"), 'viền ảnh lẻ: lưới ảnh đã vẽ viền')
+        await pg.click('.anh[data-f="anh1.jpg"] img'); await pg.wait_for_timeout(1500)
+        kt((await pg.get_attribute('#xemAnh', 'src') or '').startswith('blob:'), 'viền ảnh lẻ: ảnh xem có viền')
+        async with pg.expect_download() as tai: await pg.click('#luuXem')
+        dl = await tai.value; tep = await dl.path(); goc = sorted(f for f in os.listdir(os.path.join(GOC, 'anh')) if f.endswith('.jpg'))[0]
+        try:
+            from PIL import Image
+            w0, w1 = Image.open(os.path.join(GOC, 'anh', goc)).size[0], Image.open(tep).size[0]
+        except ImportError:
+            w0, w1 = 0, 1
+        kt('anh1.jpg' in dl.suggested_filename and w1 > w0, 'viền ảnh lẻ: máy tính lưu ảnh có viền (rộng %s → %s)' % (w0, w1))
+        ST_GIA['vien'] = None
+        kt(not pg._loi, 'viền ảnh lẻ không lỗi JS %s' % pg._loi); await chup(pg, 'anh-vien'); await pg.close()
 
         print('Trang tải ảnh – thẻ Ảnh story (10/12)')
         ST_GIA.clear(); ST_GIA['st'] = {'toi_da': 3}

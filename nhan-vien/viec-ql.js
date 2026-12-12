@@ -85,8 +85,8 @@
       var ds = k.ds || [], el = $('vqChi'); if (!el) return;
       el.innerHTML = (ds.length ? ds.slice(0, 8).map(function (x) {
         return '<div class="vq-chi"><span><b>' + e(thu(x.ngay)) + '</b> ' + e(x.cn) + '<small>' + e(window.ChiKet.nhanCa(x.ca)) + '</small></span><span>' + e(x.khoan) + (x.nd ? '<small>' + e(x.nd) + '</small>' : '<small>' + e(x.nguoi) + '</small>') + '</span><span class="vq-chi-so">' + tien(-x.so) + (x.anh ? '' : '<small class="vq-thieu-anh">chưa ảnh</small>') + '</span><button class="kn2" data-xchi="' + x.id + '|' + x.cn + '">xoá</button></div>';
-      }).join('') + (ds.length > 8 ? '<p class="cai" style="margin:6px 0 0">+' + (ds.length - 8) + ' khoản nữa – xem ở /booth › Hoá đơn chi.</p>' : '') : '<p class="cai" style="margin:0">3 ngày qua chưa có khoản chi nào.</p>') +
-        '<p class="cai" style="margin:6px 0 0">Chi lúc tiệm đang mở: chọn "Trong ca". Lấy tiền két sau khi ca trước bàn giao (vd sau giờ đóng): chọn "Ngoài ca" – ca sau nhận két ít hơn mà không bị báo lệch.</p>';
+      }).join('') + (ds.length > 8 ? '<p class="cai" style="margin:6px 0 0">+' + (ds.length - 8) + ' khoản nữa. Xem ở /booth › Hoá đơn chi.</p>' : '') : '<p class="cai" style="margin:0">3 ngày qua chưa có khoản chi nào.</p>') +
+        '<p class="cai" style="margin:6px 0 0">Chi lúc tiệm đang mở: chọn "Trong ca". Lấy tiền két sau khi ca trước bàn giao (vd sau giờ đóng): chọn "Ngoài ca", ca sau nhận két ít hơn mà không bị báo lệch.</p>';
       [].forEach.call(el.querySelectorAll('[data-xchi]'), function (b) { b.onclick = function () { window.hai(b, 'Xoá?', function () { var p = b.getAttribute('data-xchi').split('|'); b.disabled = true;
         A.nv('chiKetXoa', { id: +p[0], cn: p[1] }).then(veChi, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }); }; });
     }, function (er) { var el = $('vqChi'); if (el) el.innerHTML = '<p class="bao">' + e(er.message) + '</p>'; });

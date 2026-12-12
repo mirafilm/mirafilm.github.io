@@ -101,7 +101,7 @@ label.nh+textarea{margin-bottom:12px}
       (P.album ? '' : '<div class="qr"><p>Chụp xong, quét mã QR trên ảnh in để gắn đúng buổi chụp của bạn</p><button type="button" class="nut vien" id="quet">' + ICQR + 'QUÉT MÃ QR TRÊN ẢNH IN</button>' +
         '<details><summary>Không quét được?</summary><label class="nh" for="dan">Dán link album (mở bằng camera điện thoại rồi sao chép link)</label><div class="dan"><input id="dan" inputmode="url" autocomplete="off" placeholder="mirafilm.vn/a/#..."><button type="button" id="ganDan">Gắn</button></div></details>' +
         (baoQR ? '<p class="loi" role="alert">' + es(baoQR) + '</p>' : '') + '</div>') +
-      '<p class="luu">Bạn hãy đưa ra ý kiến dựa trên trải nghiệm thực tế tại tiệm nhé.</p></section>' +
+      '<p class="luu">Bạn ghi theo đúng những gì đã gặp ở tiệm nhé.</p></section>' +
       '<section class="the"><h2>1. Trong buổi chụp <small>' + tl.filter(function (x) { return x != null; }).length + '/8</small></h2>' +
       CAU.map(function (c, i) { return '<div class="cau"><p><span class="so">' + (i + 1) + '</span>' + c + '</p><div class="cn" role="group" aria-label="' + es(c) + '"><button type="button" data-c="' + i + '" data-v="1" aria-pressed="' + (tl[i] === 1) + '">Có</button><button type="button" data-c="' + i + '" data-v="0" aria-pressed="' + (tl[i] === 0) + '">Không</button></div></div>'; }).join('') + '</section>' +
       '<section class="the"><h2>2. Ghi chú trải nghiệm <small>bắt buộc</small></h2>' +
@@ -120,7 +120,7 @@ label.nh+textarea{margin-bottom:12px}
   // ---- gắn album: mã 12 ký tự trong link mirafilm.vn/a/#<mã>
   function gan(chu) {
     var m = /\/a\/?[#?]([a-z0-9]{12})\b/i.exec(chu || '') || /^\s*([a-z0-9]{12})\s*$/i.exec(chu || '');
-    if (!m) { baoQR = 'Mã này không phải QR album Mirafilm – quét mã trên ảnh in nhé'; ve(); return; }
+    if (!m) { baoQR = 'Mã này không phải QR album Mirafilm. Quét mã trên ảnh in nhé'; ve(); return; }
     var y = scrollY;
     (DEMO ? new Promise(function (ok) { setTimeout(function () { ok({ cn: P.cn, dc: P.dc, ngay: P.ngay, han: P.han, album: true, gio: '15:40', phong: 'Phòng 2' }); }, 300); }) : goi('album', { album: m[1].toLowerCase() }))
       .then(function (d) { P = d; baoQR = ''; ve(); scrollTo(0, y); }, function (e) { baoQR = e.message; ve(); scrollTo(0, y); });
@@ -130,7 +130,7 @@ label.nh+textarea{margin-bottom:12px}
   function taiJsQR() { return window.jsQR ? Promise.resolve() : new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'jsQR.js?v=4724b457'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
   function moQuet() {
     if (DEMO) { gan('https://mirafilm.vn/a/#demo00000000'); return; }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { baoQR = 'Máy này chưa mở được camera trong trang – dùng mục "Không quét được?"'; ve(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { baoQR = 'Máy này chưa mở được camera trong trang. Dùng mục "Không quét được?"'; ve(); return; }
     var co = 'BarcodeDetector' in window, dt = null;
     var cho = co ? Promise.resolve(window.BarcodeDetector.getSupportedFormats ? window.BarcodeDetector.getSupportedFormats() : ['qr_code']).then(function (f) { if (f.indexOf('qr_code') < 0) throw 0; dt = new window.BarcodeDetector({ formats: ['qr_code'] }); }).catch(function () { dt = null; return taiJsQR(); }) : taiJsQR();
     $('cam').hidden = false; $('camBao').textContent = 'Đưa mã QR trên ảnh in vào khung';
@@ -148,7 +148,7 @@ label.nh+textarea{margin-bottom:12px}
         }
         hen = setTimeout(vong, 200);
       })();
-    }).catch(function () { dongQuet(); baoQR = 'Chưa mở được camera – cho phép camera trong trình duyệt, hoặc dùng mục "Không quét được?"'; ve(); });
+    }).catch(function () { dongQuet(); baoQR = 'Chưa mở được camera. Cho phép camera trong trình duyệt, hoặc dùng mục "Không quét được?"'; ve(); });
   }
   $('camDong').addEventListener('click', dongQuet);
   $('m').addEventListener('input', function (e) { if (e.target.id === 'khen') khen = e.target.value; if (e.target.id === 'can') can = e.target.value; capDay(); });

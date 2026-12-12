@@ -267,7 +267,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     <div class="the" id="theCa"></div>
     <div id="khoiCN" class="an">
       <div class="the">
-        <h2>Ghi chú<button type="button" class="hoi" data-hoi="Bàn giao ca sau: việc dở dang, khách hẹn quay lại, máy cần để ý… – ca sau đọc và bấm Đã nhận. Gửi quản lý: hết bọc ảnh / phụ kiện, đồ hỏng cần sửa – quản lý xử lý và đánh dấu.">?</button></h2>
+        <h2>Ghi chú<button type="button" class="hoi" data-hoi="Bàn giao ca sau: việc dở dang, khách hẹn quay lại, máy cần để ý… Ca sau đọc và bấm Đã nhận. Gửi quản lý: hết bọc ảnh / phụ kiện, đồ hỏng cần sửa. Quản lý xử lý và đánh dấu.">?</button></h2>
         <ul class="gc" id="dsGhi"></ul>
         <form id="fGhi">
           <div class="seg" id="segGhi"><button type="button" data-l="ca" class="on">Bàn giao ca sau</button><button type="button" data-l="ql">Gửi quản lý</button></div>
@@ -281,7 +281,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
       <div class="the"><div class="hang2"><h2>Máy booth<button type="button" class="hoi" data-hoi="Máy booth của chi nhánh: đang chạy hay mất kết nối, còn bao nhiêu giấy, lỗi máy in. Có lỗi thì xử lý theo Sổ tay hoặc Báo sự cố.">?</button></h2><span class="cai" id="capNhat"></span></div><ul class="may2" id="dsMay"></ul><ul class="tb2" id="dsTB"></ul></div>
       <button class="suco" id="nSuCo" type="button">Báo sự cố</button>
       <form class="the an" id="fSuCo" style="margin-top:12px">
-        <h2>Báo sự cố – gửi ngay nhóm Zalo quản lý</h2>
+        <h2>Báo sự cố (gửi ngay nhóm Zalo quản lý)</h2>
         <label for="sCN">Chi nhánh</label><select id="sCN"></select>
         <label for="sPhong">Phòng / khu vực</label><select id="sPhong"></select>
         <label for="sMo">Chuyện gì, từ lúc nào, đã làm gì</label><textarea id="sMo" maxlength="800" required></textarea>
@@ -328,13 +328,13 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   <button data-t="tabUuDai" id="nUuDai"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
-<script src="chot-ca.js?v=faa7db13"></script>
-<script src="khach.js?v=7c09be72"></script>
-<script src="dang-ky.js?v=153a1a6b"></script>
-<script src="duyet.js?v=4432f2ff"></script>
-<script src="viec-ql.js?v=240efa8b"></script><script src="chi-ket.js?v=75126349"></script>
+<script src="chot-ca.js?v=498782f4"></script>
+<script src="khach.js?v=3585b761"></script>
+<script src="dang-ky.js?v=1d84af6c"></script>
+<script src="duyet.js?v=fe27f2c8"></script>
+<script src="viec-ql.js?v=f779c6b6"></script><script src="chi-ket.js?v=75126349"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
-<script src="uu-dai.js?v=436f0f39"></script>
+<script src="uu-dai.js?v=3ddb595f"></script>
 <script src="story.js?v=641ef7d6"></script>
 <script>
 (function () {
@@ -344,7 +344,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     if (window.MF_DEMO) return window.MF_DEMO(fn, args);   // bản thử dữ liệu mẫu (artifact), không gọi máy chủ
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'include',
       body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }) })
-      .then(function (r) { return r.json(); }, function () { throw new Error('Mất kết nối – kiểm tra mạng rồi thử lại'); })
+      .then(function (r) { return r.json(); }, function () { throw new Error('Mất kết nối. Kiểm tra mạng rồi thử lại'); })
       .then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
   }
   var XEM = ''; try { XEM = localStorage.getItem('mfnv_xem') || ''; } catch (e) { }   // admin: "xem như" ai (05/12)
@@ -358,7 +358,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     return nv(lenh, a).then(function (d) {
       var s = JSON.stringify(d); try { localStorage.setItem(k, JSON.stringify({ d: d })); } catch (x) { }
       if (ve && (!cu || JSON.stringify(cu.d) !== s)) ve(d, false); return d;
-    }, function (er) { if (cu && /Mất kết nối/.test(er.message)) { bao('Đang mất mạng – đang hiện số liệu lần trước.'); return cu.d; } throw er; });
+    }, function (er) { if (cu && /Mất kết nối/.test(er.message)) { bao('Đang mất mạng, app hiện số liệu lần trước.'); return cu.d; } throw er; });
   }
   function nhoDoc(lenh, a) { try { var x = JSON.parse(localStorage.getItem(nhoK(lenh, a || {})) || 'null'); return x && x.d; } catch (e) { return null; } }
   function xoaNho() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mfnv_c|') === 0) localStorage.removeItem(k); }); } catch (x) { } }
@@ -410,10 +410,10 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     var c = NV.dangCa, h = '';
     if (c) {
       h = '<h2>Đang trong ca · ' + e(c.ca ? c.ca + ' · ' : '') + c.cn + '</h2><div class="dong-ho" id="dh">0:00:00</div><div class="giua">Vào ca lúc ' + hhmm(c.vao) + ' – ' + thu(c.vao) + (gioKT(c) ? ' · hết ca ' + gioKT(c) : '') + '</div>' +
-        (c.xm === 'cho' ? '<p class="xm-co">⚑ Vào ca không xác minh vị trí – chờ quản lý xác nhận</p>' : '') +
+        (c.xm === 'cho' ? '<p class="xm-co">⚑ Vào ca không xác minh vị trí, chờ quản lý xác nhận</p>' : '') +
         (c.noi ? '<p class="dc-bao" style="text-align:center;margin-top:10px">🔗 App tự nối từ ' + e(c.noi) + ' vì em có tên ' + e(c.ca) + ' trong lịch. Không làm tiếp thì bấm Ra ca.</p>' : '') +
         '<div id="raLy" class="an"><p class="cai" id="raLyTb" style="margin:12px 0 6px"></p><textarea id="raLyND" maxlength="200"></textarea></div>' +
-        '<button class="chinh ra" id="nRa">Ra ca</button><p class="cai" style="text-align:center;margin:8px 0 0">Gửi chốt ca là tự ra ca – không cần bấm.</p>';
+        '<button class="chinh ra" id="nRa">Ra ca</button><p class="cai" style="text-align:center;margin:8px 0 0">Gửi chốt ca là tự ra ca, không cần bấm.</p>';
       $('theCa').innerHTML = h;
       var bd = Date.parse(c.vao.replace(' ', 'T') + '+07:00');
       var ve = function () { var s = Math.max(0, Math.floor((Date.now() - bd) / 1000)); $('dh').textContent = Math.floor(s / 3600) + ':' + ('0' + Math.floor(s / 60) % 60).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
@@ -424,7 +424,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
           nut.disabled = true; bao('');
           nv('raCa', canLy ? { lyDo: $('raLyND').value } : {}).then(function (d) {
             if (d.canLyDo) {   // ra lệch giờ hết ca > 15′
-              $('raLy').classList.remove('an'); $('raLyTb').textContent = d.them ? 'Bạn ra muộn ' + d.them + ' phút so với giờ hết ca ' + String(d.kt).slice(11, 16) + ' – ghi lý do làm thêm (quản lý duyệt mới tính công):' : 'Bạn ra sớm ' + d.som + ' phút so với giờ hết ca ' + String(d.kt).slice(11, 16) + ' – bắt buộc ghi lý do:';
+              $('raLy').classList.remove('an'); $('raLyTb').textContent = d.them ? 'Bạn ra muộn ' + d.them + ' phút so với giờ hết ca ' + String(d.kt).slice(11, 16) + ', ghi lý do làm thêm (quản lý duyệt mới tính công):' : 'Bạn ra sớm ' + d.som + ' phút so với giờ hết ca ' + String(d.kt).slice(11, 16) + ', bắt buộc ghi lý do:';
               $('raLyND').placeholder = d.them ? 'VD: khách đông, chị Trúc nhờ ở lại' : 'VD: ốm, đã báo chị Trúc, Bảo Hân trông thay'; nut.disabled = false; nut.textContent = 'Gửi lý do và Ra ca'; $('raLyND').focus(); return;
             }
             NV.dangCa = null; veCa(); bao('Đã ra ca lúc ' + hhmm(d.ra) + (d.them ? ' · làm thêm ' + d.them + ' phút (chờ quản lý duyệt)' : d.som ? ' · về sớm ' + d.som + ' phút (đã báo quản lý)' : '') + '.', true); lichSu();
@@ -437,13 +437,13 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
       var mo = (NV.caMo || []), ds = mo.map(function (x) { return { cn: x.cn, nhan: x.ca + ' · ' + x.cn, phu: x.gio }; });
       if (NV.ql) (NV.qlCN && NV.qlCN.length ? NV.qlCN : ['CN1', 'CN2', 'CN3']).forEach(function (cn) {   // quản lý: vào ngoài lịch chỉ ở chi nhánh mình phụ trách (05/12)
         if (!ds.some(function (y) { return y.cn === cn; })) ds.push({ cn: cn, nhan: cn, phu: 'ngoài lịch' }); });
-      var toi = NV.caToi, caToiH = toi ? '<div class="caToi" style="margin:4px 0 12px;padding:12px 14px;border:1px solid var(--vien,#3a322d);border-radius:12px"><div class="cai" style="font-size:13px;letter-spacing:.06em">CA TỚI</div><div style="font-size:20px;font-weight:600;margin:2px 0">' + thu(toi.ngay) + ' · ' + e(toi.ca) + ' · ' + e(toi.cn) + '</div><div class="cai">' + e(toi.gio) + ' – Vào ca mở lúc ' + new Date(toi.mo + 7 * 3600e3).toISOString().slice(11, 16) + (toi.mo - Date.now() < 864e5 ? ' (còn ' + (function (p) { return (p >= 60 ? Math.floor(p / 60) + ' giờ ' : '') + (p % 60) + ' phút'; })(Math.max(1, Math.round((toi.mo - Date.now()) / 6e4))) + ')' : '') + '</div></div>' : '';   // 05/12: hiện ca kế tiếp khi chưa tới giờ
+      var toi = NV.caToi, caToiH = toi ? '<div class="caToi" style="margin:4px 0 12px;padding:12px 14px;border:1px solid var(--vien,#3a322d);border-radius:12px"><div class="cai" style="font-size:13px;letter-spacing:.06em">CA TỚI</div><div style="font-size:20px;font-weight:600;margin:2px 0">' + thu(toi.ngay) + ' · ' + e(toi.ca) + ' · ' + e(toi.cn) + '</div><div class="cai">' + e(toi.gio) + '. Vào ca mở lúc ' + new Date(toi.mo + 7 * 3600e3).toISOString().slice(11, 16) + (toi.mo - Date.now() < 864e5 ? ' (còn ' + (function (p) { return (p >= 60 ? Math.floor(p / 60) + ' giờ ' : '') + (p % 60) + ' phút'; })(Math.max(1, Math.round((toi.mo - Date.now()) / 6e4))) + ')' : '') + '</div></div>' : '';   // 05/12: hiện ca kế tiếp khi chưa tới giờ
       if (!ds.length) { $('theCa').innerHTML = '<h2>Vào ca</h2>' + (caToiH || '<p class="cai">Tuần này chưa có ca của bạn trong lịch xếp ca.</p>') + '<p class="cai">Vào ca mở từ 30 phút trước giờ ca. Làm thay / xoay gấp: gửi yêu cầu để quản lý duyệt.</p><button class="phu" id="nXinDoi2">Xin đổi ca / xoay gấp</button>'; $('nXinDoi2').onclick = function () { if (window.MoXinDoi) window.MoXinDoi(); }; return; }
       h = '<h2>Vào ca</h2>' + (mo.length ? '' : caToiH) + '<div class="luoi">' + ds.map(function (x, i) { return '<button class="cn" data-i="' + i + '">' + e(x.nhan) + '<br><span style="font-size:13px;font-weight:400;color:var(--phu)">' + e(x.phu) + '</span></button>'; }).join('') + '</div>' +
         '<p class="cai" style="margin:6px 0 0">Bắt buộc xác minh vị trí: ở trong ' + ((NV.vtCfg && NV.vtCfg.bk) || 150) + ' m quanh tiệm, hoặc dùng Wi-Fi tiệm.</p>';
       $('theCa').innerHTML = h;
       [].forEach.call(document.querySelectorAll('#theCa .cn'), function (b) {
-        b.onclick = function () { var x0 = ds[+b.getAttribute('data-i')]; window.hai(b, (x0.phu === 'ngoài lịch' ? 'Ngoài lịch – ' : '') + 'Bấm lần nữa để Vào ca ' + x0.cn, function () {   // bấm 2 lần, tránh bấm nhầm (05/12)
+        b.onclick = function () { var x0 = ds[+b.getAttribute('data-i')]; window.hai(b, (x0.phu === 'ngoài lịch' ? 'Ngoài lịch. ' : '') + 'Bấm lần nữa để Vào ca ' + x0.cn, function () {   // bấm 2 lần, tránh bấm nhầm (05/12)
           [].forEach.call(document.querySelectorAll('#theCa .cn'), function (y) { y.disabled = true; }); vaoCaCN(x0, {});
         }); };
       });
@@ -456,7 +456,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     layViTri().then(function (v) { return nv('vaoCa', Object.assign({ cn: x.cn, vt: v.vt || null, vtLoi: v.loi || '' }, them)); })
       .then(function (d) {
         if (d.canXacMinh) { bao(''); return manXacMinh(x, d); }
-        NV.dangCa = d; veCa(); bao('Đã vào ca ' + (d.ca ? d.ca + ' ' : '') + x.cn + ' lúc ' + hhmm(d.vao) + (d.cach === 'wifi' ? ' – xác minh qua Wi-Fi tiệm' : '') + (d.xm === 'cho' ? ' – chưa xác minh vị trí, đã báo quản lý' : d.vt === 'khong' ? ' – chưa xác minh được vị trí (đã báo quản lý). Lần sau bật định vị cho trình duyệt' : '') + '.', d.xm !== 'cho' && d.vt !== 'khong'); lichSu();
+        NV.dangCa = d; veCa(); bao('Đã vào ca ' + (d.ca ? d.ca + ' ' : '') + x.cn + ' lúc ' + hhmm(d.vao) + (d.cach === 'wifi' ? ', xác minh qua Wi-Fi tiệm' : '') + (d.xm === 'cho' ? ', chưa xác minh vị trí, đã báo quản lý' : d.vt === 'khong' ? ', chưa xác minh được vị trí (đã báo quản lý). Lần sau bật định vị cho trình duyệt' : '') + '.', d.xm !== 'cho' && d.vt !== 'khong'); lichSu();
       }, function (er) { bao(er.message); if ($('xmThu')) ['xmThu', 'xmGui'].forEach(function (i) { if ($(i)) $(i).disabled = false; }); else veCa(); });
   }
   function manXacMinh(x, d) {
@@ -522,7 +522,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     $('sPhong').innerHTML = ds.concat(['Quầy / sảnh', 'Khác']).map(function (p) { return '<option>' + e(p) + '</option>'; }).join(''); if (v) $('sPhong').value = v;
   }
   function goiYGhi() {
-    $('goiYGhi').textContent = LOAI === 'ql' ? 'Hết / sắp hết vật tư (bọc ảnh, phụ kiện, giấy in…), cần sửa gì – quản lý sẽ lên lịch đặt hàng.' : 'Việc ca sau cần biết: khách hẹn quay lại, máy vừa xử lý, đồ để đâu…';
+    $('goiYGhi').textContent = LOAI === 'ql' ? 'Hết / sắp hết vật tư (bọc ảnh, phụ kiện, giấy in…), cần sửa gì. Quản lý sẽ lên lịch đặt hàng.' : 'Việc ca sau cần biết: khách hẹn quay lại, máy vừa xử lý, đồ để đâu…';
     $('gND').placeholder = LOAI === 'ql' ? 'VD: Còn 1 xấp bọc ảnh 6x9, hết kẹp tóc nơ đỏ' : 'VD: Khách Linh 0912… hẹn 19h lấy lại ảnh in thêm';
   }
   [].forEach.call(document.querySelectorAll('#segGhi button'), function (b) {
@@ -555,7 +555,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       ANH = c.toDataURL('image/jpeg', 0.8); $('sXem').src = ANH; $('sXem').classList.remove('an'); URL.revokeObjectURL(u);
     };
-    img.onerror = function () { $('baoSC').textContent = 'Không đọc được ảnh này – chụp lại thử'; };
+    img.onerror = function () { $('baoSC').textContent = 'Không đọc được ảnh này. Chụp lại thử'; };
     img.src = u;
   };
   $('fSuCo').onsubmit = function (ev) {
@@ -569,14 +569,14 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     nho('lichSu', {}, function (ds) {
       $('ls').innerHTML = ds.length ? ds.slice(0, 30).map(function (r) {
         // 10/12: ca có tên trong lịch mà không có giờ vào → nhân viên tự báo, quản lý xác nhận ở Quản lý › Cần duyệt
-        if (r.thieu) return '<li class="thieu"><div class="tq"><span>' + thu(r.ngay) + ' · ' + r.cn + ' ' + r.ca + '</span>' + (r.bao === 'cho' ? '<span class="cai">đã báo – chờ quản lý</span>' : r.bao === 'du' ? '<span style="color:var(--xanh);font-size:13px">quản lý xác nhận đủ ca</span>' : '<b>chưa có giờ vào</b>') + '</div>' +
+        if (r.thieu) return '<li class="thieu"><div class="tq"><span>' + thu(r.ngay) + ' · ' + r.cn + ' ' + r.ca + '</span>' + (r.bao === 'cho' ? '<span class="cai">đã báo, chờ quản lý</span>' : r.bao === 'du' ? '<span style="color:var(--xanh);font-size:13px">quản lý xác nhận đủ ca</span>' : '<b>chưa có giờ vào</b>') + '</div>' +
           (r.bao ? '' : '<form data-tq="' + e(r.id) + '"><input placeholder="VD: làm liền từ Ca 2, quên bấm" maxlength="150"><button class="kn">Báo quên vào ca</button></form>') + '</li>';
         var ra = /^\d{4}-/.test(r.ra) ? hhmm(r.ra) : (r.ra ? r.ra : '…');
         return '<li><span>' + thu(r.ngay) + ' · ' + r.cn + '</span><span>' + hhmm(r.vao) + ' – ' + ra + (r.ghi ? ' <span class="ghi">' + r.ghi + '</span>' : '') + '</span></li>';
       }).join('') : '<li><span class="cai">Chưa có ca nào.</span></li>';
       [].forEach.call($('ls').querySelectorAll('form[data-tq]'), function (f) {
         f.onsubmit = function (ev) { ev.preventDefault(); var b = f.querySelector('button'); b.disabled = true;
-          nv('baoQuenVao', { id: f.getAttribute('data-tq'), nd: f.querySelector('input').value }).then(function () { bao('Đã báo quản lý – lương ca vẫn tính theo chốt ca.', true); lichSu(); }, function (x) { bao(x.message); b.disabled = false; }); };
+          nv('baoQuenVao', { id: f.getAttribute('data-tq'), nd: f.querySelector('input').value }).then(function () { bao('Đã báo quản lý, lương ca vẫn tính theo chốt ca.', true); lichSu(); }, function (x) { bao(x.message); b.disabled = false; }); };
       });
     }).catch(function () { });
   }
@@ -626,7 +626,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
       return d;
     }, function (er) {   // mất mạng: dùng thông tin lần trước để vẫn mở được Chốt ca (nháp)
       var cu = null; try { cu = JSON.parse(localStorage.getItem('mfnv_nv') || 'null'); } catch (x) { }
-      if (/Mất kết nối/.test(er.message) && cu) { setTimeout(function () { bao('Đang mất mạng – Chốt ca vẫn lưu nháp trong máy, có mạng sẽ tự gửi.'); }, 0); return cu; }
+      if (/Mất kết nối/.test(er.message) && cu) { setTimeout(function () { bao('Đang mất mạng. Chốt ca vẫn lưu nháp trong máy, có mạng sẽ tự gửi.'); }, 0); return cu; }
       throw er;
     }).then(function (d) { apDung(d, false, daTai); });
   }
@@ -634,7 +634,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   $('fDN').onsubmit = function (e) {
     e.preventDefault(); $('nDN').disabled = true; $('baoDN').textContent = '';
     api('btDN', [$('em').value, $('mk').value]).then(function (d) {
-      if (d.vai !== 'nv' && d.vai !== 'admin') { api('btThoat', ['']); throw new Error('Đây là tài khoản quản lý – dùng mirafilm.vn/booth/'); }   // admin vào để kiểm tra app (04/12)
+      if (d.vai !== 'nv' && d.vai !== 'admin') { api('btThoat', ['']); throw new Error('Đây là tài khoản quản lý. Dùng mirafilm.vn/booth/'); }   // admin vào để kiểm tra app (04/12)
       $('mk').value = ''; return vao();
     }).catch(function (e) { $('baoDN').textContent = e.message; }).then(function () { $('nDN').disabled = false; });
   };
@@ -658,7 +658,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     var co = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     if (!co) { $('dayMo').textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone: thêm app vào màn hình chính (mục dưới) rồi mở từ biểu tượng Mirafilm NV để bật thông báo.' : 'Trình duyệt này không hỗ trợ thông báo.'; $('nDay').classList.add('an'); return; }
     var q = Notification.permission;
-    $('dayMo').textContent = q === 'granted' ? 'Đang bật. ' + (NV && NV.ql ? 'Bạn nhận: sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth.' : 'Bạn nhận: cảnh báo máy booth khi đang trong ca.') : q === 'denied' ? 'Đã chặn thông báo – mở Cài đặt của trình duyệt / điện thoại để cho phép lại.' : NV && NV.ql ? 'Nhận ngay sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth.' : 'Nhận cảnh báo máy booth (hết giấy, lỗi máy in) khi đang trong ca.';
+    $('dayMo').textContent = q === 'granted' ? 'Đang bật. ' + (NV && NV.ql ? 'Bạn nhận: sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth.' : 'Bạn nhận: cảnh báo máy booth khi đang trong ca.') : q === 'denied' ? 'Đã chặn thông báo. Mở Cài đặt của trình duyệt / điện thoại để cho phép lại.' : NV && NV.ql ? 'Nhận ngay sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth.' : 'Nhận cảnh báo máy booth (hết giấy, lỗi máy in) khi đang trong ca.';
     $('nDay').textContent = q === 'granted' ? 'Gửi lại đăng ký' : 'Bật thông báo'; $('nDay').classList.toggle('an', q === 'denied');
   }
   function batDay(hoi) {
