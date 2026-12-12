@@ -513,12 +513,23 @@ async def main():
         for lang in ('vi', 'en'):
             pg = await trang(b, '/chinh-sach/#thanh-toan', lang=lang); await pg.wait_for_timeout(500)
             t = await pg.inner_text('#app')
-            kt(await pg.evaluate("['bao-mat','cookie','thanh-toan'].every(i=>document.getElementById(i))") and ('80.000đ' in t or '80,000đ' in t) and ('7 ngày' in t or '7 days' in t) and ('link album' in t or 'album link' in t), 'chính sách (%s): đủ 3 mục, số cọc + ngày giữ ảnh lấy từ cấu hình' % lang)
+            kt(await pg.evaluate("['bao-mat','cookie','thanh-toan','dieu-khoan'].every(i=>document.getElementById(i))") and ('80.000đ' in t or '80,000đ' in t) and ('7 ngày' in t or '7 days' in t) and ('link album' in t or 'album link' in t), 'chính sách (%s): đủ 3 mục, số cọc + ngày giữ ảnh lấy từ cấu hình' % lang)
             kt(not pg._loi, 'chính sách (%s) không lỗi JS %s' % (lang, pg._loi))
             if lang == 'vi': await chup(pg, 'chinh-sach')
             await pg.close()
+        # 12/12: HTML gốc (chưa chạy JS) có sẵn chân trang + chính sách để máy quét / người duyệt hồ sơ TMĐT đọc được
+        dn = json.load(open(os.path.join(GOC, 'cau-hinh/mirafilm.json'), encoding='utf-8'))['doanh_nghiep']
+        for f in ('index.html', 'phong/index.html', 'dat-lich/index.html', 'lay-so/index.html', 'a/index.html', 'chinh-sach/index.html'):
+            h = open(os.path.join(GOC, f), encoding='utf-8').read()
+            kt('<!--tinh:chan-trang-->' in h and dn['ma_so_thue'] in h and '/chinh-sach/#dieu-khoan' in h, 'chân trang tĩnh có trong HTML gốc: ' + f)
+        h = open(os.path.join(GOC, 'chinh-sach/index.html'), encoding='utf-8').read()
+        kt(all(x in h for x in ('id="dieu-khoan"', 'id="bao-mat"', 'id="thanh-toan"', 'khiếu nại', 'Giao nhận')), 'chính sách tĩnh có đủ mục trong HTML gốc')
+        import subprocess
+        r = subprocess.run([sys.executable, os.path.join(GOC, 'tools/tinh-phap-ly.py'), '--kiem'], capture_output=True, text=True)
+        kt(r.returncode == 0, 'bản tĩnh khớp bản JS vẽ (lệch thì chạy tools/tinh-phap-ly.py) ' + r.stdout.strip())
         pg = await trang(b, '/')
         await pg.wait_for_timeout(800)
+        kt(await pg.locator('footer.mfpl').count() == 1, 'chân trang không bị nhân đôi (dùng lại bản tĩnh)')
         kt(await pg.locator('.mf-dl').count() == 0, 'cookie: lần đầu vào chưa hiện thanh (không che 2 nút Đặt lịch / Lấy số)')
         await pg.evaluate("window.scrollTo(0, innerHeight)")
         await pg.wait_for_selector('.mf-dl', timeout=5000)
