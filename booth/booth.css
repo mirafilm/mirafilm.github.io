@@ -322,6 +322,7 @@ tr.nhomCn td{white-space:normal}
 .hvHai{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.hvHai .the{margin:0}
 .pheu .thanh{grid-template-columns:minmax(100px,140px) minmax(0,1fr) 84px}.pheu .roi{color:var(--do);font-size:12px}
 @media (max-width:1000px){.hvBoc,.hvHai{grid-template-columns:1fr}}
+@media (max-width:600px){#hv .thanh{grid-template-columns:minmax(80px,1fr) minmax(0,1.3fr)}#hv .thanh small{grid-column:1/-1;white-space:normal;margin-top:-2px}}
 
 /* 12/12 mục gom: hàng nút chuyển tab con */
 #gopThanh{margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--vien)}
