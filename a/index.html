@@ -57,6 +57,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 .vid video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
 .anh{position:relative;border-radius:8px;overflow:hidden;background:#2A1512;aspect-ratio:2/3;cursor:zoom-in}
 .anh img{width:100%;height:100%;object-fit:cover;display:block}
+.anh.vien img{object-fit:contain}
 .tim{position:absolute;right:6px;bottom:6px;width:44px;height:44px;border-radius:999px;border:0;background:rgba(20,2,2,.55);color:var(--gold);display:grid;place-items:center;cursor:pointer}
 .chan{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
 
@@ -270,13 +271,32 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
   var DT = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   var KHO = {}, XONG = {};
   function layFile(t) {
-    if (!KHO[t]) KHO[t] = fetch(f(t)).then(function (r) { if (!r.ok) throw new Error('tai ' + r.status); return r.blob(); })
+    if (!KHO[t]) KHO[t] = (coVien(t) ? blobVien(t).catch(function () { return taiGoc(t); }) : taiGoc(t))
       .then(function (b) { var x = new File([b], 'mirafilm-' + ID + '-' + t, { type: b.type || (/\.mp4$/.test(t) ? 'video/mp4' : 'image/jpeg') }); XONG[t] = x; return x; })
       .catch(function (e) { delete KHO[t]; throw e; });
     return KHO[t];
   }
+  function taiGoc(t) { return fetch(f(t)).then(function (r) { if (!r.ok) throw new Error('tai ' + r.status); return r.blob(); }); }
+  // 12/12 (Hào): viền ảnh lẻ – máy chủ trả A.vien khi phiên khớp mirafilm.json › vien_anh_le (vd CN1 + filter Analog → viền đen).
+  // Vẽ viền ngay trên máy khách (a/vien.js, chỉ tải khi cần) cho lưới, ảnh xem và ảnh lưu; ảnh gốc trên R2 giữ nguyên. Lỗi vẽ → dùng ảnh gốc.
+  var VIEN = null, VJS = null, VK = {};
+  function coVien(t) { return !!VIEN && /^(t-)?anh\d+\.jpg$/.test(t); }
+  function napVien() { if (!VJS) VJS = new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'vien.js?v=1'; s.onload = ok; s.onerror = function () { VJS = null; loi(new Error('vien.js')); }; document.head.appendChild(s); }); return VJS; }
+  function blobVien(t) {
+    if (!VK[t]) VK[t] = Promise.all([napVien(), taiGoc(t)]).then(function (a) {
+      return new Promise(function (ok, loi) { var u = URL.createObjectURL(a[1]), i = new Image();
+        i.onload = function () { try { var c = window.vienAnh(i, VIEN); URL.revokeObjectURL(u); c.toBlob(function (b) { if (b) ok(b); else loi(new Error('vien')); }, 'image/jpeg', .92); } catch (e) { loi(e); } };
+        i.onerror = function () { URL.revokeObjectURL(u); loi(new Error('anh')); }; i.src = u; });
+    }).catch(function (e) { delete VK[t]; throw e; });
+    return VK[t];
+  }
+  function hienVien(img, t) { if (!coVien(t)) return; blobVien(t).then(function (b) { if (img.getAttribute('data-v') === t) img.src = URL.createObjectURL(b); }, function () { }); img.setAttribute('data-v', t); }
+  function xuong(u, ten) { var a = document.createElement('a'); a.href = u; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); }
   function taiTruoc(ds) { if (!DT || !navigator.canShare || !window.File) return; ds.filter(function (t) { return /\.jpg$/.test(t) && !/^(t-|nho)/.test(t); }).reduce(function (p, t) { return p.then(function () { return layFile(t).catch(function () { }); }); }, Promise.resolve()); }
-  function taiVe(ds) { ds.forEach(function (t, i) { setTimeout(function () { var a = document.createElement('a'); a.href = f(t) + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 600); }); bao(T[L].daLuu); }
+  function taiVe(ds) { ds.forEach(function (t, i) { setTimeout(function () {
+    if (!coVien(t)) return xuong(f(t) + '?tai=1', '');
+    blobVien(t).then(function (b) { var u = URL.createObjectURL(b); xuong(u, 'mirafilm-' + ID + '-' + t); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }, function () { xuong(f(t) + '?tai=1', ''); });
+  }, i * 600); }); bao(T[L].daLuu); }
   function chiaSe(files) { return navigator.share({ files: files }); }
   async function luu(ds) {
     if (!ds.length) return;
@@ -340,16 +360,18 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
     var anh = Object.keys(so).sort(function (a, b) { return a - b; }).map(function (n) { return { t: 'anh' + n + '.jpg' }; });
     $('anhs').innerHTML = anh.map(function (x) {
       // lưới dùng ảnh nhỏ t-anhN.jpg (~640px) nếu máy đã gửi – ảnh 2400×3600 chỉ mở khi bấm xem (03/12: lưới ảnh to làm phóng to trang bị giật)
-      return '<div class="anh" data-f="' + x.t + '"><img loading="lazy" decoding="async" src="' + f(co['t-' + x.t] || !co[x.t] ? 't-' + x.t : x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
+      return '<div class="anh' + (VIEN ? ' vien' : '') + '" data-f="' + x.t + '"' + (VIEN ? ' style="background:' + VIEN.mau + '"' : '') + '><img loading="lazy" decoding="async" src="' + f(co['t-' + x.t] || !co[x.t] ? 't-' + x.t : x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
+    if (VIEN) [].forEach.call(document.querySelectorAll('#anhs .anh img'), function (im) { var t = im.getAttribute('src').split('/').pop(); hienVien(im, t); });
     chu();
   }
   $('anhs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tim]');
     if (b) { var t = b.getAttribute('data-tim'); TIM[t] = !TIM[t]; b.innerHTML = iconT(TIM[t]); try { localStorage.setItem('mf_tim_' + ID, JSON.stringify(TIM)); } catch (x) { } demTim(); return; }
     var a = e.target.closest('.anh'); if (!a) return;
-    var t2 = a.getAttribute('data-f'); $('xemAnh').src = f(A.file.some(function (x) { return x.t === t2; }) ? t2 : 't-' + t2); $('xem').classList.add('on'); $('luuXem').onclick = function (ev) { ev.preventDefault(); luu([t2]); }; taiTruoc([t2]);
+    var t2 = a.getAttribute('data-f'), tx = A.file.some(function (x) { return x.t === t2; }) ? t2 : 't-' + t2, xa = $('xemAnh');
+    if (coVien(tx)) { var nh = a.querySelector('img'); xa.src = nh.src; hienVien(xa, tx); } else { xa.removeAttribute('data-v'); xa.src = f(tx); } $('xem').classList.add('on'); $('luuXem').onclick = function (ev) { ev.preventDefault(); luu([t2]); }; taiTruoc([t2]);
   });
-  $('dongXem').addEventListener('click', function () { $('xem').classList.remove('on'); $('xemAnh').removeAttribute('src'); });
+  $('dongXem').addEventListener('click', function () { $('xem').classList.remove('on'); $('xemAnh').removeAttribute('src'); $('xemAnh').removeAttribute('data-v'); });
 
   // ===== gop y cua khach tren album (07/12) – bat bang cau-hinh danh_gia.gop_y_album =====
   // Hien sau khi xem xong hieu ung, duoi luoi anh. KHONG hoi ten NV (Hao 07/12: de NV hoi thuc khach bam cho minh) – may chu tu gan gop y vao ca theo gio chup.
@@ -465,7 +487,8 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
       // 09/12 (Hào): quét QR trên tờ in ngay lúc máy booth chưa gửi xong ảnh ghép → album chưa có; tự hỏi lại 3 giây/lần (~2 phút) thay vì bắt khách tải lại trang
       if (!j.ok && !j.het && !A && ++soKhong <= 40) { $('cho').textContent = T[L].dangLen; soLan++; setTimeout(tai, 3000); return; }
       if (!j.ok) { $('cho').textContent = j.het ? T[L].het(+j.ngay || 7) : T[L].khong; ve0(DAI); return; }
-      var dem = (A ? A.file.length : -1); A = j.d;
+      var dem = (A ? A.file.length : -1), vc = JSON.stringify(VIEN); A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
+      if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       if (A.file.length !== dem) { ve(); taiTruoc(['ghep.jpg'].concat(A.file.map(function (x) { return x.t; }).filter(function (t) { return t !== 'ghep.jpg'; }))); }
       var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };
       var thieu = !co('hau-truong.mp4') || !co('ghep.jpg') || !co('hieu-ung.mp4');   // hieu-ung.mp4: may booth dung xong ~30 giay sau khi in
