@@ -209,7 +209,7 @@
     if (lenh === 'viecQL') {   // 09/12: Việc quản lý (thay Bảng điều hành sheet) – mẫu theo Ngọc Anh CN1 + CN3, cùng dạng máy chủ trả về
       if (!S.ql) loi('Chỉ quản lý');
       if (!S.vq) {
-        var kk = 0, C = function (so, xong) { return { can: true, so: so, xong: xong }; }, M = function (xong) { return { can: true, xong: xong, key: 'N|' + (++kk) + '|9' }; }, K0 = { can: false };
+        var dem = 0, C = function (so, xong) { return { can: true, so: so, xong: xong }; }, M = function (xong) { return { can: true, xong: xong, key: 'N|' + (++dem) + '|9' }; }, K0 = { can: false };
         var h0 = hom(), h1 = cong(h0, -1), h2 = cong(h0, -2), h5 = cong(h0, -5);
         var KHO_DS = [['Dụng cụ vệ sinh', 'Nước lau sàn', 'Chai', 1, 'chai', [3, 0.5]], ['Dụng cụ vệ sinh', 'Xịt thơm phòng & phụ kiện', 'Chai', 2, 'chai', [3, 1]], ['Dụng cụ vệ sinh', 'Giấy cồn', 'Hộp', 2, 'hop', [3, 0.5]],
           ['Khăn giấy', 'Khăn giấy khô', 'Bịch', 5, 'hop', [9, 1]], ['Khăn giấy', 'Giấy vệ sinh cuộn lớn', 'Cuộn', 5, 'cuon', [8, 3]],

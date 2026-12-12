@@ -23,12 +23,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with: { fetch-depth: 2 }   # kiem-cau-hinh.py so với commit trước nếu không tải được web
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install pillow
+      # 11/12: không chỉ kiểm cú pháp JSON mà cả nội dung: giá là số, giờ đúng dạng, ngày có +07:00,
+      # phòng chỉ thêm vào CUỐI (so với bản đang chạy trên mirafilm.vn), mã CN nhắc ở chot_ca/pos365 phải có thật
       - name: Kiểm tra file cấu hình (máy chủ đặt lịch đọc file này)
-        run: for f in cau-hinh/*.json; do python3 -m json.tool "$f" > /dev/null || { echo "::error::$f không phải JSON hợp lệ"; exit 1; }; done
+        run: python3 tools/kiem-cau-hinh.py
       - name: Đồng bộ ảnh mẫu
         if: github.event_name != 'push'
         run: python3 tools/dong-bo-anh.py
@@ -53,6 +56,11 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: pip install playwright==1.48.0 && python -m playwright install --with-deps chromium
+      # 11/12: ESLint chỉ bắt lỗi thật (biến chưa khai báo, khoá trùng, mã không bao giờ chạy…), không ép kiểu viết
+      - uses: actions/setup-node@v6
+        with: { node-version: '22' }
+      - name: Kiểm lỗi JavaScript (ESLint)
+        run: npm i --no-save --no-package-lock --silent eslint@9 globals@16 && npx eslint .
       - name: Mở thử các trang (máy chủ giả lập)
         run: python3 tools/kiem-thu/kiem_thu.py --anh
       - name: Lưu ảnh chụp khi lỗi
@@ -70,7 +78,7 @@ jobs:
       - uses: actions/checkout@v6
         with: { ref: main }
       - name: Gói web (bỏ .git, .github)
-        run: mkdir -p /tmp/web && rsync -a --exclude .git --exclude .github ./ /tmp/web/
+        run: mkdir -p /tmp/web && rsync -a --exclude .git --exclude .github --exclude eslint.config.mjs ./ /tmp/web/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: { path: /tmp/web }
