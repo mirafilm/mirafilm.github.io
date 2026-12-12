@@ -74,7 +74,7 @@
   try { var pcq = /[?&]pc=([01])/.exec(location.search); if (pcq) localStorage.setItem('mf_pc', pcq[1]); if (localStorage.getItem('mf_pc') === '1') document.documentElement.classList.add('pc'); } catch (e) {}
   function bar() {
     if (LIVE) return '';
-    return '<div class="demo-bar">' + (L === 'vi' ? 'BẢN DEMO – dữ liệu mẫu · ' : 'DEMO – sample data · ') + '<a href="./">' + (L === 'vi' ? 'Mục lục' : 'Index') + '</a></div>';
+    return '<div class="demo-bar">' + (L === 'vi' ? 'BẢN DEMO: dữ liệu mẫu · ' : 'DEMO – sample data · ') + '<a href="./">' + (L === 'vi' ? 'Mục lục' : 'Index') + '</a></div>';
   }
   function langToggle() {
     return '<div class="lang"><button type="button" data-lang="vi" class="' + (L === 'vi' ? 'on' : '') + '">VI</button><button type="button" data-lang="en" class="' + (L === 'en' ? 'on' : '') + '">EN</button></div>';
@@ -176,7 +176,7 @@
         .then(function (r) { return r.json(); })
         // Chỉ thử lại khi mạng lỗi hoặc máy chủ bận. Lỗi trong hàm xử lý của trang KHÔNG được gửi lại lệnh (tránh đặt lịch 2 lần).
         .then(function (j) { setTimeout(function () { if (j.ok) ok && ok(j.d); else if (ban.test(j.err || '') && tries < 3) { tries++; setTimeout(go, 1500 * tries); } else fail && fail(new Error(ban.test(j.err || '') ? 'Hệ thống đang bận, vui lòng bấm lại sau vài giây' : (j.err || 'Lỗi'))); }, 0); },
-          function () { if (++tries < 3) return setTimeout(go, 800 * tries); fail && fail(new Error('Mất kết nối – vui lòng thử lại')); });
+          function () { if (++tries < 3) return setTimeout(go, 800 * tries); fail && fail(new Error('Mất kết nối. Vui lòng thử lại')); });
     })();
   }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }

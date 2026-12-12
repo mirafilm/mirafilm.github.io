@@ -8,16 +8,16 @@
   function ve(d) {
     var h = '<div class="bao" id="dyBao"></div>';
     var cho = (d.doi || []).filter(function (x) { return x.tt === 'cho'; });
-    if (cho.length) h += '<h2>Cần duyệt – đổi ca / xoay gấp (' + cho.length + ')</h2><div class="the" style="border-color:var(--vang)">' + cho.map(function (x) {
+    if (cho.length) h += '<h2>Cần duyệt: đổi ca / xoay gấp (' + cho.length + ')</h2><div class="the" style="border-color:var(--vang)">' + cho.map(function (x) {
       return '<div style="padding:8px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(x.ten) + ' · ' + (x.loai === 'doi' ? 'đổi ca, làm thay ' + e(x.thay) : 'xoay gấp') + '</b><span class="cai">' + e(x.luc.slice(11, 16)) + '</span></div>' +
         '<p class="cai" style="margin:2px 0 6px">' + e(x.cn) + ' · ' + thu(x.ngay) + ' · ' + e(x.ca) + ' ' + e(x.gio) + (x.ly_do ? ' · ' + e(x.ly_do) : '') + '</p>' +
-        (x.sau_bd ? '<p class="cai" style="color:var(--cam);margin:0 0 6px">Gửi khi ca đã bắt đầu – ghi chú cho phép mới duyệt được.</p>' : '') +
+        (x.sau_bd ? '<p class="cai" style="color:var(--cam);margin:0 0 6px">Gửi khi ca đã bắt đầu. Ghi chú cho phép mới duyệt được.</p>' : '') +
         '<input id="dyGc' + e(x.id) + '" placeholder="' + (x.sau_bd ? 'Ghi chú cho phép (bắt buộc)' : 'Ghi chú (không bắt buộc)') + '" maxlength="150" style="padding:9px;font-size:15px">' +
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="kn" data-dd="' + e(x.id) + '">Duyệt</button><button class="kn2" data-dt="' + e(x.id) + '">Không duyệt</button></div></div>';
     }).join('') + '</div>';
     // 10/12: Đối chiếu công 7 ngày – Lịch (Bảng chung) ↔ Chốt ca ↔ Vào ca. Lương vẫn theo Chốt ca; mục đỏ = sẽ thiếu lương nếu bỏ qua.
     var dc = (Array.isArray(d.dc) ? d.dc : []).filter(function (x) { return x.tt === 'cho'; }), NHAN = { thieu_chot: ['Thiếu trong chốt ca', 'var(--cam)'], quen_vao: ['Quên vào ca', 'var(--vang)'], ngoai_lich: ['Không có trong lịch', 'var(--vang)'], vao_muon: ['Vào muộn', 'var(--phu)'] };
-    if (dc.length) h += '<h2>Cần duyệt – đối chiếu công 7 ngày (' + dc.length + ')</h2><div class="the" style="border-color:var(--vang)">' + dc.map(function (x) {
+    if (dc.length) h += '<h2>Cần duyệt: đối chiếu công 7 ngày (' + dc.length + ')</h2><div class="the" style="border-color:var(--vang)">' + dc.map(function (x) {
       var n = NHAN[x.loai] || ['', 'var(--phu)'], dau = function (ok, t) { return '<span class="dc-o' + (ok ? '' : ' thieu') + '">' + (ok ? '✓' : '✗') + ' ' + t + '</span>'; };
       var nut = x.loai === 'thieu_chot' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="them_chot">Thêm vào chốt ca</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="khong">Không làm</button>'
         : x.loai === 'quen_vao' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="du">Đã làm đủ ca</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="khong">Không làm ca này</button>'
@@ -34,14 +34,14 @@
     // giờ làm: làm thêm / về sớm chờ duyệt, quên ra ca, vào ca chưa xác minh vị trí
     var gio = d.gio || [], choG = gio.filter(function (r) { return r.duyet === 'cho'; }), choX = gio.filter(function (r) { return r.xm === 'cho'; }), khac = gio.filter(function (r) { return r.duyet !== 'cho' && r.xm !== 'cho'; }).slice(0, 12);
     // 11/12: Vào ca không xác minh vị trí (cờ đỏ) – quản lý bấm Xác nhận có mặt để gỡ cờ (Hào: không trừ công, tránh bấm nhầm)
-    if (choX.length) h = h.replace('<div class="bao" id="dyBao"></div>', '<div class="bao" id="dyBao"></div>' + '<h2>Cần duyệt – vào ca không xác minh vị trí (' + choX.length + ')</h2><div class="the" style="border-color:var(--cam)">' + choX.map(function (r) {
+    if (choX.length) h = h.replace('<div class="bao" id="dyBao"></div>', '<div class="bao" id="dyBao"></div>' + '<h2>Cần duyệt: vào ca không xác minh vị trí (' + choX.length + ')</h2><div class="the" style="border-color:var(--cam)">' + choX.map(function (r) {
       var v = r.vt || {}, vi = v.tt === 'xa' ? 'GPS báo cách tiệm ' + (v.kc >= 1000 ? (v.kc / 1000).toFixed(1).replace('.', ',') + ' km' : v.kc + ' m') : 'không lấy được vị trí' + (v.loi ? ' (' + v.loi + ')' : '');
       return '<div class="dc-mn"><div class="hang2"><b style="font-weight:600">' + e(r.ten) + '</b><span class="dc-nhan" style="color:var(--cam);border-color:var(--cam)">⚑ Không xác minh</span></div>' +
         '<p class="cai" style="margin:2px 0 4px">' + e(r.cn) + ' · ' + thu(r.ngay) + ' · ' + e(r.ca || 'ngoài lịch') + ' · vào ' + e(String(r.vao).slice(11, 16)) + (/^\d{4}-/.test(r.ra) ? ' – ra ' + e(String(r.ra).slice(11, 16)) : ' · đang trong ca') + '</p>' +
         '<p class="cai" style="margin:0">📍 ' + e(vi) + '</p>' + (v.nv ? '<p class="dc-bao">💬 ' + e(r.ten) + ': “' + e(v.nv) + '”</p>' : '') +
         '<div class="dc-nut"><button class="kn" data-xm="' + r.id + '" data-co="1">Xác nhận có mặt</button></div></div>';
     }).join('') + '<p class="cai" style="margin:8px 0 0">Xác nhận để gỡ cờ. Công vẫn tính theo chốt ca như bình thường.</p></div>');   // lên đầu tab: việc gấp nhất
-    if (choG.length) h += '<h2>Cần duyệt – làm thêm / về sớm (' + choG.length + ')</h2><div class="the" style="border-color:var(--vang)">' + choG.map(function (r) {
+    if (choG.length) h += '<h2>Cần duyệt: làm thêm / về sớm (' + choG.length + ')</h2><div class="the" style="border-color:var(--vang)">' + choG.map(function (r) {
       var them = r.them > 0, ph = them ? r.them : r.som;
       return '<div style="padding:8px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(r.ten) + ' · ' + (them ? 'làm thêm ' : 'về sớm ') + ph + ' phút</b><span class="cai">' + e(r.cn) + ' ' + e(r.ca) + ' ' + thu(r.ngay) + '</span></div>' +
         '<p class="cai" style="margin:2px 0 6px">Hết ca ' + e(String(r.kt).slice(11, 16)) + ', ra ' + e(String(r.ra).slice(11, 16)) + ' · ' + e(r.ly_do || r.ghi || '') + '</p>' +
@@ -70,9 +70,9 @@
 
     if (khac.length) h += '<h2>Giờ làm cần lưu ý</h2><div class="the">' + khac.map(function (r) {
       var lydo = r.vt && r.vt.tt !== 'ok' ? (r.vt.tt === 'chua_ghim' ? 'chưa ghim vị trí ' + r.cn : 'vào ca không xác minh vị trí' + (r.vt.loi ? ' (' + r.vt.loi + ')' : '')) : '';
-      if (r.xm === 'dong' || r.xm === 'tuchoi') lydo += r.xm === 'dong' ? ' – QL xác nhận có mặt' : '';
+      if (r.xm === 'dong' || r.xm === 'tuchoi') lydo += r.xm === 'dong' ? ', QL xác nhận có mặt' : '';
       if (/^Quên/.test(r.ghi || '')) lydo = (lydo ? lydo + ' · ' : '') + 'quên ra ca';
-      if (r.duyet === 'dong' || r.duyet === 'tuchoi') lydo = (lydo ? lydo + ' · ' : '') + (r.them ? 'làm thêm ' + r.them + '′' : 'về sớm ' + r.som + '′') + (r.duyet === 'dong' ? ' – đã duyệt' : ' – không duyệt');
+      if (r.duyet === 'dong' || r.duyet === 'tuchoi') lydo = (lydo ? lydo + ' · ' : '') + (r.them ? 'làm thêm ' + r.them + '′' : 'về sớm ' + r.som + '′') + (r.duyet === 'dong' ? ', đã duyệt' : ', không duyệt');
       return '<div class="kd"><span class="km">' + e(r.cn) + '</span><div class="kt"><span>' + e(r.ten) + ' · ' + e(r.ca || '') + ' ' + thu(r.ngay) + '</span><span class="cai">' + e(lydo) + '</span></div><span></span></div>';
     }).join('') + '</div>';
     // ghi chú đặt hàng

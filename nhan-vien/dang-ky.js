@@ -120,16 +120,16 @@
           [['XẾP', '✓ Xếp'], ['XOAY GẤP', '⚡ Xoay gấp'], ['ĐK', 'Chỉ ĐK'], ['ĐỔI/NGHỈ', 'Đổi/nghỉ'], ['', '✕']].map(function (k) { return '<button type="button" class="kn2' + (k[0] && x.tt === k[0] ? ' on' : '') + '" data-tt="' + k[0] + '" data-ten2="' + e(x.ten) + '">' + k[1] + '</button>'; }).join('') + '</div></div>';
       }).join('') : '<p class="cai">Chưa có ai đăng ký ca này.</p>';
       var dsNV = ((D.cns[CN] || {}).nv || []).filter(function (t) { return !c.ds.some(function (x) { return x.ten === t; }); });
-      h += '<select id="dkOThem" style="margin-top:10px"><option value="">+ Xếp thêm người…</option>' + dsNV.map(function (t) { return '<option value="' + e(t) + '">' + e(t) + (oCN[t] ? ' – đang ở ' + oCN[t] : '') + '</option>'; }).join('') + '</select>';
+      h += '<select id="dkOThem" style="margin-top:10px"><option value="">+ Xếp thêm người…</option>' + dsNV.map(function (t) { return '<option value="' + e(t) + '">' + e(t) + (oCN[t] ? ', đang ở ' + oCN[t] : '') + '</option>'; }).join('') + '</select>';
     } else {
       var cuaToi = c.ds.filter(function (x) { return x.ten === me; })[0], hom = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), gap = n.d >= hom && Date.parse(n.d) - Date.parse(hom) < 7 * 864e5;
       h += '<div style="margin:2px 0 10px">' + (c.ds.length ? c.ds.map(function (x) { return the(x, me); }).join(' ') : '<span class="cai">Chưa có ai.</span>') + '</div>';
-      if (!cuaToi) h += '<button type="button" class="kn" data-bam="1" style="width:100%;padding:12px">Đăng ký ca này</button>' + (D.conHan === false ? '<p class="cai" style="margin:6px 0 0">Đã hết hạn đăng ký – vẫn đăng ký được nhưng sẽ ghi là đăng ký trễ.</p>' : '');
+      if (!cuaToi) h += '<button type="button" class="kn" data-bam="1" style="width:100%;padding:12px">Đăng ký ca này</button>' + (D.conHan === false ? '<p class="cai" style="margin:6px 0 0">Đã hết hạn đăng ký, vẫn đăng ký được nhưng sẽ ghi là đăng ký trễ.</p>' : '');
       else if (cuaToi.tt === 'ĐK') h += '<p class="cai" style="margin:0 0 8px">Bạn đã đăng ký, chờ quản lý xếp.</p><button type="button" class="kn2" data-bam="1" style="width:100%;padding:11px">Bỏ đăng ký</button>';
       else h += '<p class="cai" style="margin:0">' + (cuaToi.tt === 'ĐỔI/NGHỈ' ? 'Bạn đã đổi / nghỉ ca này.' : 'Bạn đã được xếp ca này. Muốn nghỉ: nhờ bạn khác chạm vào ô này và chọn "Làm thay", hoặc báo quản lý.') + '</p>';
       if (gap && (!cuaToi || cuaToi.tt === 'ĐK')) {
         var lamThay = c.ds.filter(function (x) { return x.ten !== me && (x.tt === 'XẾP' || x.tt === 'XOAY GẤP'); });
-        h += '<div class="oca-gap"><b style="font-size:14px">Ca gấp – gửi quản lý duyệt</b><div class="seg" id="dkOLoai" style="margin:8px 0"><button type="button" data-l="xoay" class="on">⚡ Xoay gấp (thêm mình)</button><button type="button" data-l="doi"' + (lamThay.length ? '' : ' disabled') + '>Làm thay bạn khác</button></div>' +
+        h += '<div class="oca-gap"><b style="font-size:14px">Ca gấp (gửi quản lý duyệt)</b><div class="seg" id="dkOLoai" style="margin:8px 0"><button type="button" data-l="xoay" class="on">⚡ Xoay gấp (thêm mình)</button><button type="button" data-l="doi"' + (lamThay.length ? '' : ' disabled') + '>Làm thay bạn khác</button></div>' +
           '<div id="dkOThayK" class="an"><select id="dkOThay">' + lamThay.map(function (x) { return '<option value="' + e(x.ten) + '">Làm thay ' + e(x.ten) + '</option>'; }).join('') + '</select></div>' +
           '<input id="dkOLy" maxlength="200" placeholder="Lý do, VD: chị Thoa bận việc gia đình" style="margin-top:6px"><button type="button" class="kn" id="dkOGui" style="width:100%;padding:12px;margin-top:8px">Gửi quản lý duyệt</button></div>';
       }
@@ -157,7 +157,7 @@
     var h = '';
     h += '<div class="the"><div class="hang2"><h2>Đổi ca / xoay gấp</h2><button class="kn2" id="xdMo" type="button">+ Gửi yêu cầu</button></div>' +
       '<form id="xdF" class="an" style="margin-top:8px"></form>' +
-      (DOI.length ? DOI.map(function (x) { var t = TT_DOI[x.tt] || [x.tt, 'var(--phu)']; return '<div class="kd"><span class="km">' + e(x.ca) + '</span><div class="kt"><span>' + (x.loai === 'doi' ? 'Đổi ca – làm thay ' + e(x.thay) : 'Xoay gấp') + ' · ' + e(x.cn) + ' ' + thu(x.ngay) + '</span><span class="cai">' + e(x.ly_do || '') + (x.ql_gc ? ' · QL: ' + e(x.ql_gc) : '') + '</span></div><span class="cai" style="color:' + t[1] + '">' + t[0] + '</span></div>'; }).join('')
+      (DOI.length ? DOI.map(function (x) { var t = TT_DOI[x.tt] || [x.tt, 'var(--phu)']; return '<div class="kd"><span class="km">' + e(x.ca) + '</span><div class="kt"><span>' + (x.loai === 'doi' ? 'Đổi ca, làm thay ' + e(x.thay) : 'Xoay gấp') + ' · ' + e(x.cn) + ' ' + thu(x.ngay) + '</span><span class="cai">' + e(x.ly_do || '') + (x.ql_gc ? ' · QL: ' + e(x.ql_gc) : '') + '</span></div><span class="cai" style="color:' + t[1] + '">' + t[0] + '</span></div>'; }).join('')
         : '<p class="cai" style="margin:6px 0 0">Gửi <b>trước giờ ca</b>, quản lý duyệt xong mới chốt ca được.</p>') + '</div>';
     if (!CT) h += '<p class="cai">Đang tải ca + lương…</p>';
     else if (CT.loi) h += '<div class="the"><p class="bao">' + e(CT.loi) + '</p></div>';
@@ -199,7 +199,7 @@
     f.onsubmit = function (ev) {
       ev.preventDefault(); $('xdGui').disabled = true;
       A.nv('xinDoi', { cn: $('xdCN').value, ngay: $('xdNgay').value, ca: $('xdCa').value, loai: loai, thay: $('xdThay').value, lyDo: $('xdLy').value })
-        .then(function (r) { bao(r.sauBD ? 'Đã gửi – ca đã bắt đầu nên quản lý cần ghi chú cho phép khi duyệt.' : 'Đã gửi quản lý duyệt.', true); taiToi(); }, function (er) { bao(er.message); $('xdGui').disabled = false; });
+        .then(function (r) { bao(r.sauBD ? 'Đã gửi, ca đã bắt đầu nên quản lý cần ghi chú cho phép khi duyệt.' : 'Đã gửi quản lý duyệt.', true); taiToi(); }, function (er) { bao(er.message); $('xdGui').disabled = false; });
     };
   }
   function taiToi() {
