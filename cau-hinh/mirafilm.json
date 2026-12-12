@@ -403,6 +403,17 @@
     "_ghi_chu": "Chống spam đặt lịch + bốc số (04/12). site_key công khai; máy chủ chỉ bắt buộc khi Worker có bí mật TURNSTILE_SECRET. Xoá dòng site_key = tắt ô xác minh.",
     "site_key": "0x4AAAAAAGfG_3rgyi7QjVaa"
   },
+  "vien_anh_le": {
+    "_ghi_chu": "Viền ảnh lẻ trên album /a/ (12/12/2026, Hào duyệt): lề đều 4 cạnh, mép ảnh mờ + hạt nhiễu kiểu phim. Áp cho ảnh lẻ anhN.jpg ở lưới, lúc xem và lúc khách lưu; ảnh gốc trên R2 và ảnh ghép không đổi. quy_tac: dòng đầu khớp được dùng – cn / phong / kieu (chữ có trong tên filter của phiên, không phân biệt hoa thường) bỏ trống = mọi; mau = màu viền (kiểu color4 ở CN1 tên \"Cycle Wizard A1 - Analog\", máy chưa đổi tên vẫn là \"Nikon\"). le = độ dày lề (phần cạnh ngắn ảnh, 0.025 = 2,5%), mo = độ rộng mép mờ, hat = độ hạt nhiễu (0–120). bat=false = tắt hết. Đọc bởi Worker api.mirafilm.vn (≤ 1 giờ).",
+    "bat": true,
+    "le": 0.025,
+    "mo": 0.028,
+    "hat": 52,
+    "quy_tac": [
+      { "cn": "CN1", "kieu": "analog", "mau": "#0b0b0b" },
+      { "cn": "CN1", "kieu": "nikon", "mau": "#0b0b0b" }
+    ]
+  },
   "story": {
     "_ghi_chu": "Ảnh story (10/12/2026, Hào duyệt): thẻ trên album /a/ hỏi khách cho tiệm đăng ảnh/video lên mạng xã hội – Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi lên sau | Không đồng ý. bat=false = ẩn thẻ. tep_khach_toi_da / tep_khach_mb: số tệp và dung lượng mỗi tệp khách tự gửi. Ảnh đã đồng ý giữ luu_anh.story_ngay ngày rồi xoá hẳn. Đọc bởi Worker api.mirafilm.vn.",
     "bat": true,
