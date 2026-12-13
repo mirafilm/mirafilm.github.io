@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;src:url(/chung/font/playfair-vi.woff2)}
+@font-face{font-family:PI;src:url(/chung/font/playfair-italic-vi.woff2)}
+@font-face{font-family:Pin;src:url(/chung/font/pinyon-vi.woff2)}
+@font-face{font-family:M;src:url(/chung/font/plexmono-latin-400.woff2)}
+@font-face{font-family:M;src:url(/chung/font/plexmono-vietnamese-400.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+1EA0-1EF9}
+@font-face{font-family:M6;src:url(/chung/font/plexmono-latin-600.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1350px;background:#140202;overflow:hidden}
+.p{position:relative;width:1080px;height:1350px;background:radial-gradient(120% 70% at 50% 30%,#4C0B09 0%,#2A0404 45%,#140202 80%);color:#E9E6D7;font-family:M}
+.lo{position:absolute;top:0;bottom:0;width:44px;background:#0A0101;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:18px 0}
+.lo i{display:block;width:16px;height:22px;border-radius:3px;background:#2A0505}
+.lo.t{left:0}.lo.r{right:0}
+.chum{position:absolute;left:50%;top:-120px;width:900px;height:900px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,226,170,.18),rgba(255,226,170,0));pointer-events:none}
+.dau{position:absolute;top:76px;left:96px;right:96px;display:flex;justify-content:space-between;font-size:20px;letter-spacing:.14em;color:rgba(233,230,215,.62)}
+.dau b{display:block;font-family:M6;color:#D4A95E;letter-spacing:.08em;margin-top:6px}
+.dau .r{text-align:right}
+.khung{position:absolute;left:50%;top:170px;width:560px;height:840px;transform:translateX(-50%);padding:14px;background:linear-gradient(145deg,#2B2622,#0E0C0B);border-radius:4px;box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06)}
+.khung img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.ten{position:absolute;left:0;right:0;top:1040px;text-align:center}
+.ten .now{font-family:Pin;font-size:92px;line-height:1;background:linear-gradient(165deg,#F7EBC9 0%,#E2C07E 30%,#B98C4C 62%,#7A5629 100%);-webkit-background-clip:text;color:transparent;display:inline-block;padding:0 .1em}
+.ten .now2{display:block;text-transform:uppercase;font-size:22px;letter-spacing:.3em;color:#D4A95E;margin-bottom:18px}
+.ten h1{font-family:P;font-weight:600;font-size:92px;letter-spacing:.02em;line-height:1;margin-top:-6px}
+.ve{position:absolute;left:96px;right:96px;bottom:72px;height:72px;border-top:1px dashed rgba(233,230,215,.28);display:flex;justify-content:space-between;align-items:flex-end;font-size:20px;color:rgba(233,230,215,.62);letter-spacing:.06em}
+.ve b{color:#D4A95E;font-family:M6;font-weight:400}
+.ve::before,.ve::after{content:"";position:absolute;top:-14px;width:28px;height:28px;border-radius:50%;background:#140202}
+.ve::before{left:-62px}.ve::after{right:-62px}
+.hat{position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+</style></head><body><div class="p">
+<div class="chum"></div>
+<div class="lo t"></div><div class="lo r"></div>
+<div class="dau"><div>MIRAFILM GIỚI THIỆU<b>PHÒNG 02</b></div><div class="r">ĐANG CHIẾU TẠI<b>P. TÂN ĐỊNH (Q1)</b></div></div>
+<div class="khung"><img src="/anh/1mOlZQPOW_RBQrUak5R1xAuZzCjH5VPhX.webp"></div>
+<div class="ten"><span class="now2">Đang chiếu</span><h1>The Velvet Noir</h1></div>
+<div class="ve"><span>Photobooth | Đặt lịch online</span><b>mirafilm.vn</b></div>
+<div class="hat"></div>
+</div>
+<script>document.querySelectorAll('.lo').forEach(l=>{for(let i=0;i<22;i++)l.appendChild(document.createElement('i'))})</script>
+</body></html>
