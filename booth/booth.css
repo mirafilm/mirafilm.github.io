@@ -13,8 +13,10 @@
 *{box-sizing:border-box}
 html,body{margin:0;color:var(--chu);font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 html{background:var(--nen)}
-body{min-height:100vh;background:radial-gradient(120% 60% at 50% -10%,#4C0B09 0%,#2A0404 40%,#140202 75%) fixed}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{min-height:100vh}
+/* 13/12: nền gradient + hạt phim là 2 lớp cố định riêng (GPU giữ sẵn) – trước đây nền 'fixed' + hạt mix-blend-mode phủ cả trang làm cuộn lưới ảnh giật */
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% -10%,#4C0B09 0%,#2A0404 40%,#140202 75%);will-change:transform}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.045;will-change:transform;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 a{color:var(--vang)}
 .mf{display:block;height:32px;width:auto;flex:none}   /* logo mf giống trang chủ (04/12) */
 /* đầu trang */
@@ -358,3 +360,15 @@ tr.nhomCn td{white-space:normal}
 .maHang{display:flex;flex-wrap:wrap;gap:0 18px;align-items:flex-start}.maHang .chip{margin-bottom:12px}
 @media (min-width:821px){.maHang .maPhan{padding-right:18px;border-right:1px solid var(--vien)}}
 @media (max-width:820px){.maHang{display:block}}
+
+/* 13/12: trình xem ảnh story toàn màn hình + Lưu vào Ảnh */
+.stThe .dai .stAnh{padding:0;border:0;background:none;cursor:zoom-in;display:block}
+#stXem{position:fixed;inset:0;z-index:200;background:#000;display:none;flex-direction:column}#stXem.mo{display:flex}
+#stXem .sxDau{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;color:#fff}
+#stXem .sxDau button{height:38px;min-width:44px;padding:0 14px;border-radius:19px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:15px system-ui,-apple-system,sans-serif;cursor:pointer}
+#stXem .sxDau button.on{background:var(--vang);border-color:var(--vang);color:#2A0404;font-weight:600}#stXem .sxDau b{font:600 15px system-ui,-apple-system,sans-serif}
+#stXem .sxDai{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}#stXem .sxDai::-webkit-scrollbar{display:none}
+#stXem .sxO{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;min-height:0}
+#stXem .sxO img,#stXem .sxO video{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#stXem .sxDuoi{padding:10px 12px calc(env(safe-area-inset-bottom) + 12px)}
+#stXem .sxDuoi button{width:100%;height:48px;border-radius:12px;border:0;background:var(--vang);color:#2A0404;font:600 16px system-ui,-apple-system,sans-serif;cursor:pointer}
