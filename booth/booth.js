@@ -65,7 +65,7 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veHv */   // 12/12 tab Hành vi ở hanh-vi.js
+/* global veHv, veMa */   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 var TABS = [['tq', 'Tổng quan', 0, ''],
   ['cc', 'Chốt ca', 0, 'Ca & tiền', 'tien'], ['ds', 'Đối soát ca', 0, 'Ca & tiền', 'tien'], ['hd', 'Hoá đơn chi', 0, 'Ca & tiền', 'tien'], ['vc', 'Vào ca', 0, 'Ca & tiền'],

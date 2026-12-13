@@ -11,8 +11,8 @@ function maOp(ds, v) { return ds.map(function (x) { return '<option value="' + x
 function maNgay(l) { return l ? thuNgay(l.slice(0, 10)) + ' ' + l.slice(11, 16) : ''; }
 
 function veMa() {
-  var h = '<h2>Mã ưu đãi</h2><div class="chip maPhan">' + [['td', 'Theo dõi'], ['ly', 'Lý do cấp mã'], ['ds', 'Danh sách mã']].map(function (x) {
-    return '<button class="' + (x[0] === MA_PHAN ? 'on' : '') + '" onclick="MA_PHAN=\'' + x[0] + '\';veMa()">' + x[1] + '</button>' }).join('') + '</div><div id="maNoi"><p class="nho">Đang tải…</p></div>';
+  var h = '<h2>Mã ưu đãi</h2><div class="maHang"><div class="chip maPhan">' + [['td', 'Theo dõi'], ['ly', 'Lý do cấp mã'], ['ds', 'Danh sách mã']].map(function (x) {
+    return '<button class="' + (x[0] === MA_PHAN ? 'on' : '') + '" onclick="MA_PHAN=\'' + x[0] + '\';veMa()">' + x[1] + '</button>' }).join('') + '</div>' + (MA_PHAN === 'td' ? maLoc() : '') + '</div><div id="maNoi"><p class="nho">Đang tải…</p></div>';
   $('ma').innerHTML = h;
   ({ td: maTheoDoi, ly: maLyDoVe, ds: maDsVe })[MA_PHAN]();
 }
@@ -30,14 +30,16 @@ function maLyTen(x) { var l = (MA_D.lyDo || []).filter(function (y) { return y.i
 function maTheoDoiVe() {
   var d = MA_D, k = khoang(MA_KY), cn = MA_CN, la = maLaAdmin();
   var trongKy = function (l) { return l && l.slice(0, 10) >= k.tu && l.slice(0, 10) <= k.den; };
-  var ds = d.ds.filter(function (x) { return !cn || x.cn === cn || (!x.cn && x.mayCn === cn); });
+  // 13/12 (Hào): nhân viên có thể bấm nhầm chi nhánh khi lấy mã → mã đã dùng tính theo chi nhánh của máy khách dùng
+  d.ds.forEach(function (x) { x.cnTK = (x.tt === 'Đã dùng' && x.mayCn) || x.cn || x.mayCn; });
+  var ds = d.ds.filter(function (x) { return !cn || x.cnTK === cn; });
   var cap = ds.filter(function (x) { return x.cap && trongKy(x.cap); }), dung = ds.filter(function (x) { return x.tt === 'Đã dùng' && trongKy(x.dung); });
   var tienGiam = dung.reduce(function (s, x) { return s + (x.giam || x.gia); }, 0);
-  var giu = ds.filter(function (x) { return x.cap && x.tt === 'Chưa dùng' && (Date.parse(d.bay.replace(' ', 'T')) - Date.parse(x.cap.replace(' ', 'T'))) > MA_GIU * 864e5; });
+  var giu = ds.filter(function (x) { return x.cap && x.tt === 'Chưa dùng' && x.ly !== 'Phiếu in' && (Date.parse(d.bay.replace(' ', 'T')) - Date.parse(x.cap.replace(' ', 'T'))) > MA_GIU * 864e5; });
   var lot = dung.filter(function (x) { return !x.cap; }), lech = dung.filter(function (x) { return x.cap && x.mayCn && x.cn && x.mayCn !== x.cn; });
 
   // 1. Kho theo mệnh giá (kho dùng chung mọi chi nhánh)
-  var h = maLoc() + '<div class="the"><div class="maDauThe"><h3>Kho mã theo mệnh giá</h3><span class="nho">Dùng chung 3 chi nhánh</span></div>' +
+  var h = '<div class="the"><div class="maDauThe"><h3>Kho mã theo mệnh giá</h3><span class="nho">Dùng chung 3 chi nhánh</span></div>' +
     '<table class="maKho ph"><tr><th>Mệnh giá</th><th class="r">Còn trong kho</th><th class="r">Đã cấp, chưa dùng</th><th class="r">Dùng 4 tuần qua</th><th>Đủ dùng khoảng</th><th class="r">Báo khi còn</th><th></th></tr>' +
     d.kho.map(function (g) {
       var ngayDu = g.dung28 ? Math.floor(g.con / (g.dung28 / 28)) : -1, it = g.con <= g.nguong;
@@ -63,8 +65,8 @@ function maTheoDoiVe() {
   var can = [];
   if (lot.length) can.push(['do', lot.length + ' mã dùng ở máy mà không ai lấy trên app NV', 'Mã chỉ nên đến tay khách qua app NV hoặc phiếu in. Mã lọt ra ngoài là dấu hiệu lộ danh sách.', lot.map(function (x) { return x.ma + ' (' + maK(x.gia) + ', ' + (x.mayCn || '') + ' ' + maNgay(x.dung) + ')' })]);
   if (giu.length) can.push(['vang', giu.length + ' mã cấp quá ' + MA_GIU + ' ngày mà khách chưa dùng', 'Hỏi lại người lấy: khách chưa quay lại hay lấy nhầm. Lấy nhầm thì trả mã về kho.', giu.map(function (x) { return x.ma + ' (' + maK(x.gia) + ', ' + x.boi + ', ' + x.cn + ', ' + maNgay(x.cap) + ')' })]);
-  if (lech.length) can.push(['vang', lech.length + ' mã cấp ở chi nhánh này nhưng dùng ở chi nhánh khác', 'Có thể khách đổi chi nhánh. Nhiều lần cùng một người thì nên hỏi.', lech.map(function (x) { return x.ma + ' (cấp ' + x.cn + ' bởi ' + x.boi + ', dùng ' + x.mayCn + ')' })]);
-  var theoNv = {}; cap.forEach(function (x) { var o = theoNv[x.boi] || (theoNv[x.boi] = { ten: x.boi, cn: {}, n: 0, tien: 0, dung: 0, chua: 0, ly: {} }); o.n++; o.cn[x.cn] = 1; o.ly[maLyTen(x)] = (o.ly[maLyTen(x)] || 0) + 1; if (x.tt === 'Đã dùng') { o.dung++; o.tien += x.giam || x.gia; } else if (x.tt === 'Chưa dùng') o.chua++; });
+  if (lech.length) can.push(['vang', lech.length + ' mã chọn chi nhánh khác với máy khách dùng', 'Thường là nhân viên bấm nhầm chi nhánh khi lấy mã, hoặc khách sang chi nhánh khác. Thống kê đã tính theo chi nhánh của máy.', lech.map(function (x) { return x.ma + ' (' + x.boi + ' chọn ' + x.cn + ', dùng ở ' + x.mayCn + ')' })]);
+  var theoNv = {}; cap.forEach(function (x) { var o = theoNv[x.boi] || (theoNv[x.boi] = { ten: x.boi, cn: {}, n: 0, tien: 0, dung: 0, chua: 0, ly: {} }); o.n++; if (x.cnTK) o.cn[x.cnTK] = 1; o.ly[maLyTen(x)] = (o.ly[maLyTen(x)] || 0) + 1; if (x.tt === 'Đã dùng') { o.dung++; o.tien += x.giam || x.gia; } else if (x.tt === 'Chưa dùng') o.chua++; });
   var nvDs = Object.keys(theoNv).map(function (t) { return theoNv[t] }).sort(function (a, b) { return b.n - a.n });
   var tb = nvDs.length ? cap.length / nvDs.length : 0, nhieu = nvDs.filter(function (o) { return o.n >= 5 && o.n > tb * 2; });
   if (nhieu.length) can.push(['vang', nhieu.map(function (o) { return o.ten }).join(', ') + ' cấp nhiều gấp đôi mức trung bình', 'Trung bình ' + tb.toFixed(1) + ' mã một người trong kỳ. Xem lý do từng mã ở bảng nhân viên bên dưới.', []]);
@@ -80,7 +82,7 @@ function maTheoDoiVe() {
     '<div><span>Khách đã dùng</span><b>' + dung.length + '</b><span>' + (cap.length ? tl + '% mã cấp trong kỳ' : 'chưa cấp mã nào') + '</span></div>' +
     '<div><span>Tiền đã giảm</span><b>' + tien(tienGiam) + '</b><span>theo phiên đã trả tiền</span></div>' +
     '<div><span>Khách chưa dùng</span><b>' + cap.filter(function (x) { return x.tt === 'Chưa dùng' }).length + '</b><span>trong số mã cấp trong kỳ</span></div></div>';
-  var theoCn = {}; cap.forEach(function (x) { var o = theoCn[x.cn] || (theoCn[x.cn] = { n: 0, dung: 0, tien: 0, ly: {} }); o.n++; o.ly[maLyTen(x)] = (o.ly[maLyTen(x)] || 0) + 1; if (x.tt === 'Đã dùng') { o.dung++; o.tien += x.giam || x.gia; } });
+  var theoCn = {}; cap.forEach(function (x) { var o = theoCn[x.cnTK || '?'] || (theoCn[x.cnTK || '?'] = { n: 0, dung: 0, tien: 0, ly: {} }); o.n++; o.ly[maLyTen(x)] = (o.ly[maLyTen(x)] || 0) + 1; if (x.tt === 'Đã dùng') { o.dung++; o.tien += x.giam || x.gia; } });
   var top = function (ly) { var t = Object.keys(ly).sort(function (a, b) { return ly[b] - ly[a] })[0]; return t ? esc(t) + ' <span class="nho">(' + ly[t] + ')</span>' : ''; };
   h += '<div class="hai"><div class="the"><h3>Theo chi nhánh</h3><table><tr><th>Chi nhánh</th><th class="r">Cấp</th><th class="r">Đã dùng</th><th class="r">Tiền giảm</th><th>Lý do nhiều nhất</th></tr>' +
     (Object.keys(theoCn).sort().map(function (c) { var o = theoCn[c]; return '<tr><td><b>' + esc(c) + '</b></td><td class="r">' + o.n + '</td><td class="r">' + o.dung + '</td><td class="r">' + tien(o.tien) + '</td><td>' + top(o.ly) + '</td></tr>' }).join('') || '<tr><td colspan="5" class="nho">Chưa cấp mã nào trong kỳ.</td></tr>') + '</table></div>';
@@ -124,11 +126,9 @@ function maLyDoBang() {
         '<td class="r">' + (dem[x.id] || 0) + '</td><td class="maNutLen"><button class="n" onclick="maLyDoi(' + i + ',-1)" aria-label="Lên"' + (i ? '' : ' disabled') + '>↑</button><button class="n" onclick="maLyDoi(' + i + ',1)" aria-label="Xuống"' + (i < MA_LY.length - 1 ? '' : ' disabled') + '>↓</button></td></tr>';
     }).join('') + '</table>' +
     (la ? '<div class="hang" style="margin:12px 0 0"><button class="n" onclick="MA_LY.push({id:0,ten:\'\',toiDa:0,ghi:0,bat:1});maLyDoBang()">+ Thêm lý do</button><button class="n chinh" onclick="maLyLuu()">Lưu danh sách</button><span class="nho" id="maLyBao"></span></div>' : '') + '</div>';
-  h += '<div class="the"><h3>Gợi ý từ cách dùng hiện tại</h3><ul class="maGoiY">' +
-    '<li>“Khách mất QR / mã cũ lỗi” hợp với Bella/Unibooth cũ. Máy MirafilmBooth không dùng QR mã cũ, nên cân nhắc đổi thành “Khách trả tiền nhưng máy chưa nhận”.</li>' +
-    '<li>“In lỗi, in lại” và “Máy lỗi, bù lượt” nên giới hạn tới giá gói lớn nhất để không ai lấy mã cao hơn mức cần bù.</li>' +
-    '<li>“KM fanpage / Instagram” và “Khách quen / tri ân” là khuyến mãi chủ động: đặt mệnh giá tối đa thấp (vd. 30k) và bắt ghi tên khách.</li>' +
-    '<li>“Khác” luôn bắt ghi thêm. Khi một nội dung ghi thêm lặp lại nhiều lần, tách thành lý do riêng.</li></ul></div>';
+  h += '<div class="the"><h3>Không cần mã ưu đãi</h3><ul class="maGoiY">' +
+    '<li>In lại ảnh lỗi: nhân viên vào màn Nội bộ trên máy booth › Lượt gần đây › In lại (miễn phí, cần PIN nhân viên). Lý do in lại: Máy in lỗi / kẹt giấy | Ảnh in bị lỗi màu | Khách làm hỏng ảnh | Lý do khác.</li>' +
+    '<li>Mã ưu đãi chỉ dùng khi khách cần chụp lại 1 lượt mới hoặc được khuyến mãi.</li></ul></div>';
   $('maNoi').innerHTML = h;
 }
 function maLyDoi(i, b) { var x = MA_LY.splice(i, 1)[0]; MA_LY.splice(i + b, 0, x); maLyDoBang(); }
