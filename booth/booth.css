@@ -13,8 +13,10 @@
 *{box-sizing:border-box}
 html,body{margin:0;color:var(--chu);font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 html{background:var(--nen)}
-body{min-height:100vh;background:radial-gradient(120% 60% at 50% -10%,#4C0B09 0%,#2A0404 40%,#140202 75%) fixed}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{min-height:100vh}
+/* 13/12: nền gradient + hạt phim là 2 lớp cố định riêng (GPU giữ sẵn) – trước đây nền 'fixed' + hạt mix-blend-mode phủ cả trang làm cuộn lưới ảnh giật */
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% -10%,#4C0B09 0%,#2A0404 40%,#140202 75%);will-change:transform}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.045;will-change:transform;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 a{color:var(--vang)}
 .mf{display:block;height:32px;width:auto;flex:none}   /* logo mf giống trang chủ (04/12) */
 /* đầu trang */
