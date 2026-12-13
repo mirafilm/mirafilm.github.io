@@ -20,7 +20,7 @@ body{width:1080px;height:1350px;background:#140202;overflow:hidden}
 .ten{position:absolute;left:0;right:0;top:1040px;text-align:center}
 .ten .now{font-family:Pin;font-size:92px;line-height:1;background:linear-gradient(165deg,#F7EBC9 0%,#E2C07E 30%,#B98C4C 62%,#7A5629 100%);-webkit-background-clip:text;color:transparent;display:inline-block;padding:0 .1em}
 .ten .now2{display:block;text-transform:uppercase;font-size:22px;letter-spacing:.3em;color:#D4A95E;margin-bottom:18px}
-.ten h1{font-family:P;font-weight:600;font-size:92px;letter-spacing:.02em;line-height:1;margin-top:-6px}
+.ten h1{display:inline-block;white-space:nowrap;font-family:P;font-weight:600;font-size:92px;letter-spacing:.02em;line-height:1;margin-top:-6px}
 .ve{position:absolute;left:96px;right:96px;bottom:72px;height:72px;border-top:1px dashed rgba(233,230,215,.28);display:flex;justify-content:space-between;align-items:flex-end;font-size:20px;color:rgba(233,230,215,.62);letter-spacing:.06em}
 .ve b{color:#D4A95E;font-family:M6;font-weight:400}
 .ve::before,.ve::after{content:"";position:absolute;top:-14px;width:28px;height:28px;border-radius:50%;background:#140202}
@@ -29,11 +29,29 @@ body{width:1080px;height:1350px;background:#140202;overflow:hidden}
 </style></head><body><div class="p">
 <div class="chum"></div>
 <div class="lo t"></div><div class="lo r"></div>
-<div class="dau"><div>MIRAFILM GIỚI THIỆU<b>PHÒNG 02</b></div><div class="r">ĐANG CHIẾU TẠI<b>P. TÂN ĐỊNH (Q1)</b></div></div>
-<div class="khung"><img src="/anh/1mOlZQPOW_RBQrUak5R1xAuZzCjH5VPhX.webp"></div>
-<div class="ten"><span class="now2">Đang chiếu</span><h1>The Velvet Noir</h1></div>
-<div class="ve"><span>Photobooth | Đặt lịch online</span><b>mirafilm.vn</b></div>
+<div class="dau"><div>MIRAFILM GIỚI THIỆU<b id="so"></b></div><div class="r">ĐANG CHIẾU TẠI<b id="cn"></b></div></div>
+<div class="khung"><img id="anh" alt=""></div>
+<div class="ten"><span class="now2">Đang chiếu</span><h1 id="ten"></h1></div>
+<div class="ve"><span id="loai"></span><b>mirafilm.vn</b></div>
 <div class="hat"></div>
 </div>
-<script>document.querySelectorAll('.lo').forEach(l=>{for(let i=0;i<22;i++)l.appendChild(document.createElement('i'))})</script>
+<script>
+// Poster "Đang chiếu" (canvas-design, triết lý Chiếu nhung – poster-triet-ly.md). ?p=<tên phòng>&a=<số ảnh mẫu, từ 0>
+// Đọc tên phòng, chi nhánh, loại từ cau-hinh/mirafilm.json và ảnh mẫu từ cau-hinh/anh-mau.json → đổi phòng không cần sửa file này.
+(async function () {
+  var q = new URLSearchParams(location.search), ten = q.get('p') || 'The Velvet Noir', ai = +(q.get('a') || 0);
+  var C = await (await fetch('/cau-hinh/mirafilm.json')).json(), A = await (await fetch('/cau-hinh/anh-mau.json')).json();
+  var LOAI = { pb: 'Photobooth', oh: 'Photobooth (Overhead)', sb: 'Self-booth' };
+  C.chi_nhanh.forEach(function (b) { b.phong.forEach(function (r, i) { if (r.ten !== ten) return;
+    document.getElementById('so').textContent = 'PHÒNG ' + ('0' + (i + 1)).slice(-2);
+    document.getElementById('cn').textContent = b.phuong.vi.replace(/, TP HCM$/, '').toUpperCase();
+    document.getElementById('ten').textContent = ten.replace(/^The /, 'The ');
+    document.getElementById('loai').textContent = LOAI[r.loai] + (b.dat_online ? ' | Đặt lịch online' : '');
+  }); });
+  var ds = A.phong[ten] || [], im = document.getElementById('anh'); im.src = '/anh/' + ds[Math.min(ai, ds.length - 1)] + '.webp';
+  await im.decode().catch(function () {}); await document.fonts.ready;
+  var h = document.getElementById('ten'), fs = 92; while (h.scrollWidth > 880 && fs > 50) { fs -= 2; h.style.fontSize = fs + 'px'; }   // tên dài (The Pop Art - Grunge) thu nhỏ cho vừa lề
+  document.body.dataset.xong = '1';
+})();
+document.querySelectorAll('.lo').forEach(l=>{for(let i=0;i<22;i++)l.appendChild(document.createElement('i'))})</script>
 </body></html>

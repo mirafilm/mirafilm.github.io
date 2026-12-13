@@ -25,7 +25,7 @@
     if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var d = document.createElement('div'); d.className = 'intro'; d.setAttribute('aria-hidden', 'true');
     d.innerHTML = MF.LOGO + '<span class="cr">' + T[MF.L].pres + '</span>';
-    document.body.appendChild(d);
+    document.body.appendChild(d); document.body.classList.add('mo-man');   // 14/12: credits trang chủ đợi màn đen tắt rồi mới lên (cinema.css mục 14/12)
     var end = function () { d.classList.add('out'); setTimeout(function () { d.remove(); }, 400); };
     d.addEventListener('click', end); setTimeout(end, 650);   // 10/12: rút từ 1,5 s xuống 0,65 s (khách từ TikTok/Instagram tưởng web lỗi)
   }
