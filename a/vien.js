@@ -12,8 +12,11 @@ window.vienAnh = function (img, v) {
   // bản mờ: thu nhỏ rồi phóng lại (Safari chưa chắc có ctx.filter)
   var k = Math.max(6, Math.round(ng / 90)), s = document.createElement('canvas'); s.width = Math.max(2, Math.round(w / k)); s.height = Math.max(2, Math.round(h / k));
   var sg = s.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(img, 0, 0, s.width, s.height);
-  var t = document.createElement('canvas'); t.width = W; t.height = H; var tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(s, m, m, w, h);
-  var A = g.getImageData(0, 0, W, H), Bm = tg.getImageData(0, 0, W, H).data, d = A.data;
+  // 13/12: không tạo canvas mờ cỡ lớn nữa (Safari iPhone giới hạn tổng bộ nhớ canvas) – lấy màu mờ từ ảnh nhỏ, nội suy ở dải mép
+  var sw = s.width, sh = s.height, sd = sg.getImageData(0, 0, sw, sh).data; s.width = s.height = 0;
+  var A = g.getImageData(0, 0, W, H), d = A.data, Bm = [0, 0, 0];
+  function mo3(x, y) { var fx = Math.max(0, Math.min(sw - 1.001, (x - m) / k - .5)), fy = Math.max(0, Math.min(sh - 1.001, (y - m) / k - .5)), ix = fx | 0, iy = fy | 0, ax = fx - ix, ay = fy - iy,
+    p = (iy * sw + ix) * 4, q = p + sw * 4; for (var z = 0; z < 3; z++) Bm[z] = (sd[p + z] * (1 - ax) + sd[p + 4 + z] * ax) * (1 - ay) + (sd[q + z] * (1 - ax) + sd[q + 4 + z] * ax) * ay; }
   var hat = v.hat == null ? 52 : v.hat, nen = 7, ht = Math.max(1, Math.round(ng / 900));   // hạt cùng cỡ dù ảnh nhỏ (lưới) hay to (lưu)
   var o2 = Math.max(12, Math.round(F * 1.6)), gx = Math.ceil(W / o2) + 2, gy = Math.ceil(H / o2) + 2, L = new Float32Array(gx * gy), i;
   for (i = 0; i < L.length; i++) L[i] = Math.random() * 2 - 1;
@@ -26,7 +29,7 @@ window.vienAnh = function (img, v) {
       var dd = Math.min(x - m, y - m, m + w - 1 - x, m + h - 1 - y), j = (y * W + x) * 4, n = hang[(x / ht) | 0];
       if (dd < B) {
         var r = d[j], gg = d[j + 1], b = d[j + 2], u = Math.max(0, Math.min(1, dd / B)), mo = 1 - u * u;
-        r += (Bm[j] - r) * mo; gg += (Bm[j + 1] - gg) * mo; b += (Bm[j + 2] - b) * mo;
+        mo3(x, y); r += (Bm[0] - r) * mo; gg += (Bm[1] - gg) * mo; b += (Bm[2] - b) * mo;
         var vv = (dd + lf(x, y) * F * 0.06) / F, a = vv <= 0 ? 1 : vv >= 1 ? 0 : 1 - vv * vv * (3 - 2 * vv);
         r += (cr - r) * a; gg += (cg - gg) * a; b += (cb - b) * a;
         var q = n * hat * (1 - u) * (1 - a * 0.85) + n * nen * (1 - a);
