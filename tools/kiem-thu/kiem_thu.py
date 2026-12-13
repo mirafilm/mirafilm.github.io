@@ -958,6 +958,18 @@ async def main():
         await pg.click('.anh[data-f="anh1.jpg"] img')
         async with pg.expect_download() as tai: await pg.click('#luuXem')
         kt('anh1.jpg' in (await tai.value).suggested_filename, 'tải ảnh: máy tính bấm LƯU → tải thẳng file, không mở bảng chia sẻ')
+        # 14/12: trình xem vuốt/chuyển ảnh, chỉ ảnh gốc mới cho nhấn giữ lưu, ảnh lưới chặn menu nhấn giữ
+        await pg.wait_for_timeout(600)
+        kt(await pg.inner_text('#xemSo') == '1 / 2' and await pg.evaluate("document.querySelector('#xRay .xo:nth-child(1) img').classList.contains('full')"), 'trình xem: đếm 1 / 2, ảnh đang xem là ảnh gốc (cho nhấn giữ lưu)')
+        await pg.click('#xSau'); await pg.wait_for_timeout(900)
+        kt(await pg.inner_text('#xemSo') == '2 / 2' and await pg.evaluate("document.querySelector('#xRay .xo:nth-child(2) img').classList.contains('full') && !document.querySelector('#xRay .xo:nth-child(1) img').classList.contains('full')"), 'trình xem: nút › sang ảnh 2, ảnh 1 trả về bản nhỏ')
+        async with pg.expect_download() as tai: await pg.click('#luuXem')
+        kt('anh2.jpg' in (await tai.value).suggested_filename, 'trình xem: LƯU lưu đúng ảnh đang xem sau khi chuyển')
+        await pg.keyboard.press('ArrowLeft'); await pg.wait_for_timeout(500)
+        kt(await pg.inner_text('#xemSo') == '1 / 2', 'trình xem: phím ← về ảnh trước')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        kt(not await pg.evaluate("document.getElementById('xem').classList.contains('on')") and await pg.evaluate("document.querySelectorAll('#xRay img').length") == 0, 'trình xem: Esc đóng, bỏ ảnh khỏi bộ nhớ')
+        kt(not await pg.evaluate("var e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});document.querySelector('#anhs .anh img').dispatchEvent(e)"), 'lưới ảnh: chặn menu nhấn giữ lưu bản nhỏ')
         kt(await pg.locator('#rieng').count() == 0, 'tải ảnh: không còn câu báo riêng (đã nằm trong chính sách bảo mật)')
         kt(not pg._loi, 'tải ảnh không lỗi JS %s' % pg._loi); await chup(pg, 'anh'); await pg.close()
 
@@ -995,7 +1007,7 @@ async def main():
         await pg.wait_for_timeout(12500)
         kt(await pg.locator('.anh.vien').count() == 2 and await pg.evaluate("[].every.call(document.querySelectorAll('#anhs .anh img'), function (i) { return i.src.indexOf('blob:') === 0 })"), 'viền ảnh lẻ: lưới ảnh đã vẽ viền')
         await pg.click('.anh[data-f="anh1.jpg"] img'); await pg.wait_for_timeout(1500)
-        kt((await pg.get_attribute('#xemAnh', 'src') or '').startswith('blob:'), 'viền ảnh lẻ: ảnh xem có viền')
+        kt(await pg.evaluate("(function(i){return i.src.indexOf('blob:')===0&&i.classList.contains('full')})(document.querySelector('#xRay .xo:nth-child(1) img'))"), 'viền ảnh lẻ: ảnh xem có viền (bản gốc)')
         async with pg.expect_download() as tai: await pg.click('#luuXem')
         dl = await tai.value; tep = await dl.path(); goc = sorted(f for f in os.listdir(os.path.join(GOC, 'anh')) if f.endswith('.jpg'))[0]
         try:

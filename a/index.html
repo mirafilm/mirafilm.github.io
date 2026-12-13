@@ -64,11 +64,28 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 .day{display:none;margin-top:2px}
 .day.hien{display:block}
 .day .nut{max-width:484px;margin:0 auto}   /* 10/12 Hào: nút Lưu tất cả cố định dưới ảnh cuối, trước hộp góp ý (không bám đáy màn hình, không che chân trang) */
-.xem{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+/* 14/12 (Hào): trình xem ảnh – vuốt trái/phải sang ảnh khác, chụm 2 ngón phóng to ngay trong khung (không phóng cả trang → hết lệch khung),
+   chạm 2 lần phóng/thu, vuốt xuống để đóng. Ảnh nhỏ (lưới, ảnh xem tạm) chặn nhấn giữ "Lưu vào Ảnh" – chỉ ảnh gốc mới cho nhấn giữ lưu */
+.anh img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.xem{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 .xem.on{display:flex}
-.xem img{max-width:100%;max-height:calc(100svh - 120px);object-fit:contain}
-.xem .dong{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;width:44px;height:44px;border:0;border-radius:999px;background:rgba(233,230,215,.12);cursor:pointer}
+.xtren{flex:none;height:calc(56px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:space-between;padding-left:16px;padding-right:10px;position:relative;z-index:2;transition:opacity .2s}
+.xso{font-size:12.5px;letter-spacing:.12em;color:var(--muted)}
+.xem .dong{width:44px;height:44px;border:0;border-radius:999px;background:rgba(233,230,215,.12);cursor:pointer;display:grid;place-items:center}
+.xkhung{position:relative;flex:1;min-height:0;width:100%;overflow:hidden}
+.xray{display:flex;height:100%;will-change:transform}
+.xray.troi{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.xo{flex:0 0 100%;height:100%;position:relative;overflow:hidden}
+.xo img{width:100%;height:100%;object-fit:contain;display:block;transform-origin:50% 50%;-webkit-touch-callout:none;-webkit-user-drag:none}
+.xo img.full{-webkit-touch-callout:default}
+.xo img.troi{transition:transform .25s ease}
+.xduoi{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;position:relative;z-index:2;transition:opacity .2s}
 .xem .nut{max-width:320px}
+.xem.zoom .xtren,.xem.zoom .xduoi{opacity:.15}
+.xchuyen{display:none;position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border:0;border-radius:999px;background:rgba(233,230,215,.14);cursor:pointer;z-index:2;place-items:center}
+.xchuyen[disabled]{opacity:0;pointer-events:none}
+.xtruoc{left:12px}.xsau{right:12px}
+@media (hover:hover) and (pointer:fine){.xchuyen{display:grid}}
 .bao{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#22100D;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:12.5px;z-index:30;display:none}
 @media (prefers-reduced-motion:reduce){.to.chay{animation-duration:.01s}.intro .mf,.intro span{animation-duration:.01s}}
 /* gop y cua khach (07/12): 1 cau + 3 mat cuoi + ma ly do; khong hoi ten NV, may chu gan theo ca */
@@ -137,7 +154,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
  <p class="chan" id="han"></p>
 </main>
 </div>
-<div class="xem" id="xem" role="dialog" aria-modal="true"><button class="dong" id="dongXem" aria-label="Đóng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9E6D7" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img id="xemAnh" alt=""><a class="nut" id="luuXem" href="#"></a></div>
+<div class="xem" id="xem" role="dialog" aria-modal="true"><div class="xtren"><span class="xso" id="xemSo" aria-live="polite"></span><button class="dong" id="dongXem" aria-label="Đóng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9E6D7" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="xkhung" id="xKhung"><div class="xray" id="xRay"></div><button class="xchuyen xtruoc" id="xTruoc" aria-label="‹"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E9E6D7" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="xchuyen xsau" id="xSau" aria-label="›"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E9E6D7" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="xduoi"><a class="nut" id="luuXem" href="#"></a></div></div>
 <div class="bao" id="bao"></div>
 <script>
 (function () {
@@ -368,10 +385,121 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
     var b = e.target.closest('[data-tim]');
     if (b) { var t = b.getAttribute('data-tim'); TIM[t] = !TIM[t]; b.innerHTML = iconT(TIM[t]); try { localStorage.setItem('mf_tim_' + ID, JSON.stringify(TIM)); } catch (x) { } demTim(); return; }
     var a = e.target.closest('.anh'); if (!a) return;
-    var t2 = a.getAttribute('data-f'), tx = A.file.some(function (x) { return x.t === t2; }) ? t2 : 't-' + t2, xa = $('xemAnh');
-    if (coVien(tx)) { var nh = a.querySelector('img'); xa.src = nh.src; hienVien(xa, tx); } else { xa.removeAttribute('data-v'); xa.src = f(tx); } $('xem').classList.add('on'); $('luuXem').onclick = function (ev) { ev.preventDefault(); luu([t2]); }; taiTruoc([t2]);
+    moXem([].indexOf.call($('anhs').querySelectorAll('.anh'), a));
   });
-  $('dongXem').addEventListener('click', function () { $('xem').classList.remove('on'); $('xemAnh').removeAttribute('src'); $('xemAnh').removeAttribute('data-v'); });
+  // lưới: chặn menu nhấn giữ (Android "Tải ảnh xuống") – ảnh lưới chỉ là bản nhỏ
+  $('anhs').addEventListener('contextmenu', function (e) { if (e.target.tagName === 'IMG') e.preventDefault(); });
+
+  // ===== trình xem ảnh (14/12, Hào): vuốt trái/phải sang ảnh khác, chụm phóng to trong khung, chạm 2 lần phóng/thu, vuốt xuống đóng.
+  // Bộ nhớ (Safari iPhone): chỉ ảnh đang xem dùng bản gốc, các ảnh khác giữ bản nhỏ của lưới; rời ảnh thì trả lại bản nhỏ.
+  // Nhấn giữ "Lưu vào Ảnh" chỉ bật khi ảnh gốc đã hiện (class full) – không lưu nhầm bản xem trước chất lượng thấp.
+  var XV = { ds: [], i: 0, s: 1, x: 0, y: 0, mo: false };
+  function xImg(i) { var o = $('xRay').children[i]; return o && o.firstChild; }
+  function tGoc(t) { return A.file.some(function (x) { return x.t === t; }) ? t : 't-' + t; }
+  function moXem(i) {
+    XV.ds = [].map.call($('anhs').querySelectorAll('.anh'), function (c) { return { t: c.getAttribute('data-f'), nho: c.querySelector('img').src }; });
+    if (!XV.ds[i]) return;
+    $('xRay').innerHTML = XV.ds.map(function (d) { return '<div class="xo"><img alt="" draggable="false" src="' + d.nho + '"></div>'; }).join('');
+    $('xem').classList.add('on'); XV.mo = true; document.documentElement.style.overflow = 'hidden';
+    den(i, false);
+  }
+  function dongXem() {
+    if (!XV.mo) return; XV.mo = false; $('xem').classList.remove('on', 'zoom'); document.documentElement.style.overflow = '';
+    [].forEach.call($('xRay').querySelectorAll('img'), function (im) { if (im.dataset.u) URL.revokeObjectURL(im.dataset.u); });
+    $('xRay').innerHTML = ''; XV.ds = [];
+  }
+  function veGoc(i) {   // ảnh i: đổi bản nhỏ → bản gốc (có viền thì vẽ viền trên máy)
+    var im = xImg(i), d = XV.ds[i]; if (!im || im.dataset.g) return; var tx = tGoc(d.t); im.dataset.g = tx;
+    var dat = function (u, blob) { if (im.dataset.g !== tx) { if (blob) URL.revokeObjectURL(u); return; } if (blob) im.dataset.u = u;
+      var tam = new Image(); tam.onload = function () { if (im.dataset.g !== tx) return; im.src = u; if (tx === d.t) im.classList.add('full'); }; tam.src = u; };
+    if (coVien(tx)) blobVien(tx).then(function (b) { dat(URL.createObjectURL(b), true); }, function () { dat(f(tx)); });
+    else dat(f(tx));
+  }
+  function traNho(i) {   // rời ảnh i: trả bản nhỏ, giải phóng ảnh gốc
+    var im = xImg(i); if (!im || !im.dataset.g) return;
+    delete im.dataset.g; im.classList.remove('full'); im.src = XV.ds[i].nho; if (im.dataset.u) { URL.revokeObjectURL(im.dataset.u); delete im.dataset.u; }
+  }
+  function den(i, troi) {
+    var n = XV.ds.length; i = Math.max(0, Math.min(n - 1, i)); var cu = XV.i;
+    datZoom(1, 0, 0, troi); XV.i = i;
+    $('xRay').classList.toggle('troi', !!troi); $('xRay').style.transform = 'translateX(' + (-100 * i) + '%)';
+    if (cu !== i) setTimeout(function () { if (XV.i !== cu) traNho(cu); }, troi ? 300 : 0);
+    $('xemSo').textContent = n > 1 ? (i + 1) + ' / ' + n : '';
+    $('xTruoc').disabled = i === 0; $('xSau').disabled = i === n - 1;
+    var t = XV.ds[i].t; $('luuXem').onclick = function (ev) { ev.preventDefault(); luu([t]); }; taiTruoc([t]);
+    veGoc(i);
+  }
+  // phóng to: transform trên ảnh đang xem, tâm khung là gốc toạ độ
+  function khungXem() { var r = $('xKhung').getBoundingClientRect(); return { w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }
+  function coAnh(K) { var im = xImg(XV.i), nw = im && im.naturalWidth || 2, nh = im && im.naturalHeight || 3, k = Math.min(K.w / nw, K.h / nh); return { w: nw * k, h: nh * k }; }
+  function datZoom(s, x, y, troi) {
+    var K = khungXem(), c = coAnh(K); s = Math.max(1, Math.min(5, s));
+    var mx = Math.max(0, (c.w * s - K.w) / 2), my = Math.max(0, (c.h * s - K.h) / 2);
+    XV.s = s; XV.x = Math.max(-mx, Math.min(mx, x)); XV.y = Math.max(-my, Math.min(my, y));
+    var im = xImg(XV.i); if (!im) return;
+    im.classList.toggle('troi', !!troi); im.style.transform = s === 1 && !XV.x && !XV.y ? '' : 'translate(' + XV.x + 'px,' + XV.y + 'px) scale(' + s + ')';
+    $('xem').classList.toggle('zoom', s > 1.01);
+  }
+  var G = null, chamCuoi = { t: 0, x: 0, y: 0 };
+  function kc(a, b) { return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); }
+  function batDau1(p) { G = { k: 1, x0: p.clientX, y0: p.clientY, tx: XV.x, ty: XV.y, t0: Date.now(), kieu: '', dx: 0, dy: 0 }; }
+  var xk = $('xKhung');
+  xk.addEventListener('touchstart', function (e) {
+    var tc = e.touches;
+    if (tc.length >= 2) { var K = khungXem(); G = { k: 2, d0: kc(tc[0], tc[1]), s0: XV.s, mx: (tc[0].clientX + tc[1].clientX) / 2 - K.cx, my: (tc[0].clientY + tc[1].clientY) / 2 - K.cy, tx: XV.x, ty: XV.y };
+      $('xRay').classList.remove('troi'); $('xRay').style.transform = 'translateX(' + (-100 * XV.i) + '%)'; var im = xImg(XV.i); if (im) im.classList.remove('troi'); return; }
+    batDau1(tc[0]);
+  }, { passive: true });
+  xk.addEventListener('touchmove', function (e) {
+    e.preventDefault(); if (!G) return; var tc = e.touches, K = khungXem();
+    if (G.k === 2 && tc.length >= 2) {   // chụm: giữ điểm giữa 2 ngón đứng yên trên ảnh
+      var s = Math.max(.85, Math.min(5, G.s0 * kc(tc[0], tc[1]) / G.d0)), mx = (tc[0].clientX + tc[1].clientX) / 2 - K.cx, my = (tc[0].clientY + tc[1].clientY) / 2 - K.cy;
+      var ux = (G.mx - G.tx) / G.s0, uy = (G.my - G.ty) / G.s0, im = xImg(XV.i);
+      XV.s = s; XV.x = mx - ux * s; XV.y = my - uy * s;
+      if (im) im.style.transform = 'translate(' + XV.x + 'px,' + XV.y + 'px) scale(' + s + ')'; $('xem').classList.toggle('zoom', s > 1.01); return;
+    }
+    if (G.k !== 1) return;
+    var p = tc[0]; G.dx = p.clientX - G.x0; G.dy = p.clientY - G.y0;
+    if (XV.s > 1.01) { datZoom(XV.s, G.tx + G.dx, G.ty + G.dy); G.kieu = 'keo'; return; }
+    if (!G.kieu && Math.hypot(G.dx, G.dy) > 8) G.kieu = Math.abs(G.dx) >= Math.abs(G.dy) ? 'ngang' : (G.dy > 0 ? 'doc' : 'x');
+    if (G.kieu === 'ngang') { var dau = (XV.i === 0 && G.dx > 0) || (XV.i === XV.ds.length - 1 && G.dx < 0), dx = dau ? G.dx / 3 : G.dx;
+      $('xRay').style.transform = 'translateX(calc(' + (-100 * XV.i) + '% + ' + dx + 'px))'; }
+    else if (G.kieu === 'doc') { var im2 = xImg(XV.i); if (im2) im2.style.transform = 'translateY(' + G.dy + 'px) scale(' + (1 - Math.min(.25, G.dy / 1200)) + ')'; $('xem').style.background = 'rgba(0,0,0,' + Math.max(.35, 1 - G.dy / 400) + ')'; }
+  }, { passive: false });
+  xk.addEventListener('touchend', function (e) {
+    if (!G) return; var tc = e.touches;
+    if (G.k === 2) {
+      if (tc.length === 1) { batDau1(tc[0]); G.kieu = 'keo'; return; }   // nhấc 1 ngón: ngón còn lại kéo tiếp
+      G = null; if (XV.s < 1.05) datZoom(1, 0, 0, true); else datZoom(XV.s, XV.x, XV.y, true); return;
+    }
+    if (tc.length) return;
+    var g = G, dt = Date.now() - g.t0; G = null;
+    if (g.kieu === 'ngang') { var v = Math.abs(g.dx) / Math.max(1, dt), K = khungXem();
+      den(Math.abs(g.dx) > K.w * .2 || v > .45 ? XV.i + (g.dx < 0 ? 1 : -1) : XV.i, true); return; }
+    if (g.kieu === 'doc') { $('xem').style.background = ''; if (g.dy > 110) { dongXem(); return; } datZoom(1, 0, 0, true); return; }
+    if (g.kieu === 'keo') { if (XV.s < 1.05) datZoom(1, 0, 0, true); else datZoom(XV.s, XV.x, XV.y, true); return; }
+    if (g.kieu) return;
+    if (dt < 300) {   // chạm 2 lần: phóng 2,5× tại chỗ chạm / thu về
+      var bay = Date.now();
+      if (bay - chamCuoi.t < 320 && Math.hypot(g.x0 - chamCuoi.x, g.y0 - chamCuoi.y) < 40) {
+        chamCuoi.t = 0; var K2 = khungXem(), qx = g.x0 - K2.cx, qy = g.y0 - K2.cy;
+        if (XV.s > 1.01) datZoom(1, 0, 0, true); else datZoom(2.5, -1.5 * qx, -1.5 * qy, true);
+        e.preventDefault(); return;
+      }
+      chamCuoi = { t: bay, x: g.x0, y: g.y0 };
+    }
+  });
+  xk.addEventListener('touchcancel', function () { G = null; $('xem').style.background = ''; datZoom(XV.s < 1.05 ? 1 : XV.s, XV.x, XV.y, true); den(XV.i, true); });
+  // Safari iPhone: chặn phóng cả trang khi đang mở trình xem (nguyên nhân ảnh bị lệch khung, phải tải lại trang)
+  ['gesturestart', 'gesturechange'].forEach(function (k) { $('xem').addEventListener(k, function (e) { e.preventDefault(); }); });
+  $('xem').addEventListener('touchmove', function (e) { if (e.target.closest('#xKhung') === null) e.preventDefault(); }, { passive: false });
+  $('xem').addEventListener('contextmenu', function (e) { if (e.target.tagName === 'IMG' && !e.target.classList.contains('full')) e.preventDefault(); });
+  $('xem').addEventListener('dblclick', function (e) { if (e.target.tagName !== 'IMG') return; var K = khungXem(); if (XV.s > 1.01) datZoom(1, 0, 0, true); else datZoom(2.5, -1.5 * (e.clientX - K.cx), -1.5 * (e.clientY - K.cy), true); });
+  $('xTruoc').addEventListener('click', function () { den(XV.i - 1, true); });
+  $('xSau').addEventListener('click', function () { den(XV.i + 1, true); });
+  document.addEventListener('keydown', function (e) { if (!XV.mo) return; if (e.key === 'ArrowLeft') den(XV.i - 1, true); else if (e.key === 'ArrowRight') den(XV.i + 1, true); else if (e.key === 'Escape') dongXem(); });
+  window.addEventListener('resize', function () { if (XV.mo) { $('xRay').classList.remove('troi'); datZoom(1, 0, 0); } });
+  $('dongXem').addEventListener('click', dongXem);
 
   // ===== gop y cua khach tren album (07/12) – bat bang cau-hinh danh_gia.gop_y_album =====
   // Hien sau khi xem xong hieu ung, duoi luoi anh. KHONG hoi ten NV (Hao 07/12: de NV hoi thuc khach bam cho minh) – may chu tu gan gop y vao ca theo gio chup.
