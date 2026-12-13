@@ -932,45 +932,7 @@ function veAt() {
   }, function (e) { $('at').innerHTML = ''; bao(e.message) });
 }
 // ---------- mã ưu đãi
-var MA_TT = 'Chưa dùng', MA_DS = [];
-function veMa() {
-  var het = new Date(); het.setFullYear(het.getFullYear() + 1);
-  $('ma').innerHTML = '<h2>Mã ưu đãi</h2><div class="the"><h3>Tạo mã mới</h3><div class="hang">' +
-    '<label>Mệnh giá<select id="mGia">' + [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120].map(function (x) { return '<option value="' + x * 1000 + '"' + (x === 50 ? ' selected' : '') + '>' + x + '.000đ</option>' }).join('') + '</select></label>' +
-    '<label>Số lượng<input id="mSl" type="number" min="1" max="200" value="10" style="width:90px"></label>' +
-    '<label>Hết hạn<input id="mHet" type="date" value="' + ngay(het) + '"></label>' +
-    '<label>Ghi chú<input id="mGhi" placeholder="vd. Bù khách in lỗi" style="width:220px"></label>' +
-    '<button class="n chinh" onclick="taoMa()">Tạo mã</button></div>' +
-    '<p class="nho">Mã 6 chữ số, dùng 1 lần, dùng được ở mọi máy chạy app MirafilmBooth. Chỉ tính là đã dùng khi khách trả tiền xong. Mã giảm bằng hoặc hơn giá gói thì khách chụp miễn phí (phần dư không hoàn).</p><div id="mMoi"></div></div>' +
-    '<div class="the"><div class="hang"><label>Trạng thái<select id="mTt" onchange="MA_TT=this.value;taiMa()">' + ['Chưa dùng', 'Đã dùng', 'Đã xoá', 'Tất cả'].map(function (x) { return '<option' + (x === MA_TT ? ' selected' : '') + '>' + x + '</option>' }).join('') + '</select></label>' +
-    '<button class="n" onclick="inDs()">In các mã đang chọn</button><button class="n do" onclick="xoaMa()">Xoá các mã đang chọn</button><span class="nho" id="mDem"></span></div><div class="cuon" id="mBang"></div></div>';
-  taiMa();
-}
-function taiMa() {
-  $('mBang').innerHTML = '<p class="nho">Đang tải…</p>';
-  goi('ma', { tt: MA_TT }).then(function (ds) {
-    MA_DS = ds; $('mDem').textContent = ds.length + ' mã';
-    $('mBang').innerHTML = '<table><tr><th><input type="checkbox" onclick="[].forEach.call(document.querySelectorAll(\'.mChon\'),function(c){c.checked=this.checked}.bind(this))"></th><th>Mã</th><th class="r">Mệnh giá</th><th>Tạo lúc</th><th>Hết hạn</th><th>Ghi chú</th><th>Trạng thái</th><th>Cấp cho NV (app)</th><th>Dùng lúc</th><th>Máy</th></tr>' +
-      (ds.map(function (m) { var c = m.tt === 'Chưa dùng' ? 'la' : m.tt === 'Đã dùng' ? 'vang' : 'do'; return '<tr><td><input type="checkbox" class="mChon" value="' + esc(m.ma) + '"></td><td style="font-family:ui-monospace,monospace;font-size:15px;letter-spacing:.08em">' + esc(m.ma) + '</td><td class="r">' + tien(m.gia) + '</td><td>' + esc(m.tao.slice(0, 16)) + '</td><td>' + esc(m.het) + '</td><td>' + esc(m.ghi) + '</td><td><span class="nhan ' + c + '">' + esc(m.tt) + '</span></td><td>' + (m.cap ? esc(m.capBoi) + ' · ' + esc(m.capCn) + '<div class="nho">' + esc(m.cap.slice(5, 16)) + ' – ' + esc(m.capLy) + '</div>' : '') + '</td><td>' + esc(m.dung.slice(0, 16)) + '</td><td>' + esc(m.may) + '</td></tr>' }).join('') || '<tr><td colspan="10" class="nho">Không có mã</td></tr>') + '</table>';
-  }, function (e) { $('mBang').innerHTML = ''; bao(e.message) });
-}
-function taoMa() {
-  var a = { gia: +$('mGia').value, sl: +$('mSl').value, het: $('mHet').value, ghi: $('mGhi').value };
-  if (!confirm('Tạo ' + a.sl + ' mã ' + tien(a.gia) + (a.het ? ', hết hạn ' + a.het : '') + '?')) return;
-  bao(''); $('mMoi').innerHTML = '<p class="nho">Đang tạo…</p>';
-  goi('taoMa', a).then(function (r) {
-    $('mMoi').innerHTML = '<p>Đã tạo ' + r.ma.length + ' mã ' + tien(r.gia) + ': <b style="font-family:ui-monospace,monospace;letter-spacing:.06em">' + r.ma.join(' · ') + '</b></p><button class="n" onclick="inMa(' + esc(JSON.stringify(r.ma)) + ',' + r.gia + ',\'' + esc(r.het) + '\')">In phiếu</button> <button class="n" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + r.ma.join('\\n') + '\')">Sao chép</button>';
-    taiMa();
-  }, function (e) { $('mMoi').innerHTML = ''; bao(e.message) });
-}
-function chon() { return [].map.call(document.querySelectorAll('.mChon:checked'), function (c) { return c.value }); }
-function xoaMa() {
-  var ds = chon(); if (!ds.length) { bao('Chưa chọn mã nào'); return; }
-  if (!confirm('Xoá ' + ds.length + ' mã? Chỉ xoá được mã chưa dùng; mã đã xoá không dùng lại được.')) return;
-  goi('xoaMa', { ds: ds }).then(function (r) { bao(''); alert('Đã xoá ' + r.xoa + ' mã'); taiMa(); }, function (e) { bao(e.message) });
-}
-function inDs() { var ds = chon(); if (!ds.length) { bao('Chưa chọn mã nào'); return; } var m = {}; MA_DS.forEach(function (x) { m[x.ma] = x }); inPhieu(ds.map(function (x) { return m[x] })); }
-function inMa(ds, gia, het) { inPhieu(ds.map(function (x) { return { ma: x, gia: gia, het: het } })); }
+// Mã ưu đãi: booth/ma.js (13/12)
 function inPhieu(ds) {
   $('inMa').innerHTML = ds.map(function (m) { return '<div class="phieu">MIRAFILM PHOTOBOOTH<br>Mã ưu đãi ' + tien(m.gia) + '<b>' + esc(m.ma) + '</b>Nhập ở màn Thanh toán · dùng 1 lần' + (m.het ? '<br>Hạn dùng: ' + esc(m.het.split('-').reverse().join('/')) : '') + '</div>' }).join('');
   window.print();
