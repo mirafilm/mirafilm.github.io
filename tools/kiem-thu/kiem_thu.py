@@ -398,7 +398,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
             if PHIEN_GIA.get('tre_ghep') and req.url.split('?')[0].endswith('/ghep.jpg'):   # 13/12 giả lập ảnh ghép tải chậm
                 await asyncio.sleep(PHIEN_GIA['tre_ghep'])
             anh = sorted(f for f in os.listdir(os.path.join(GOC, 'anh')) if f.endswith('.jpg'))[0]
-            return await route.fulfill(status=200, content_type='image/jpeg', body=open(os.path.join(GOC, 'anh', anh), 'rb').read(), headers=dict({'Access-Control-Allow-Origin': '*'}, **({'Content-Disposition': 'attachment; filename="mirafilm-' + req.url.split('/')[-1].split('?')[0] + '"'} if 'tai=1' in req.url else {})))
+            return await route.fulfill(status=200, content_type='image/jpeg', body=open(os.path.join(GOC, 'anh', anh), 'rb').read(), headers=dict({'Access-Control-Allow-Origin': req.headers.get('origin') or '*', 'Access-Control-Allow-Credentials': 'true'} if '/story/' in req.url else {'Access-Control-Allow-Origin': '*'}, **({'Content-Disposition': 'attachment; filename="mirafilm-' + req.url.split('/')[-1].split('?')[0] + '"'} if 'tai=1' in req.url else {})))
         else:
             body = {'loi': 'gia lap'}
         goc = req.headers.get('origin') or '*'   # trang /booth/ gửi kèm cookie → phải trả đúng origin + Allow-Credentials như máy chủ thật
@@ -799,13 +799,20 @@ async def main():
         t = await pg.inner_text('#st')
         kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')
         kt('Ảnh khách tự chỉnh: 3 tệp' in t and 'The Cabin | 16:02' not in t and 'Đã đăng' in t, 'Ảnh story: Chờ đăng gồm album khách đã gửi ảnh chỉnh, ẩn album còn chờ khách gửi')
-        lk = await pg.eval_on_selector_all('#st .stThe >> nth=0 >> .dai a', "ds => ds.map(a => [a.getAttribute('href').split('/').pop(), a.querySelector('img').getAttribute('src').split('/').pop()])")
+        lk = await pg.eval_on_selector_all('#st .stThe >> nth=0 >> .dai .stAnh', "ds => ds.map(a => [a.getAttribute('onclick').split(\"'\")[3], a.querySelector('img').getAttribute('src').split('/').pop()])")
         kt(lk[:3] == [['anh1.jpg', 't-anh1.jpg'], ['anh2.jpg', 't-anh2.jpg'], ['anh3.jpg', 'anh3.jpg']], 'ảnh story: lưới hiện ảnh nhỏ t-, bấm mở ảnh đầy đủ (không lặp ảnh t-) ' + str(lk))
+        if os.environ.get('ANH_SX'): await pg.evaluate("navigator.canShare = () => true; navigator.share = () => Promise.resolve()")   # ảnh demo: giả lập iPhone (có bảng chia sẻ tệp)
+        await pg.click('#st .stThe >> nth=0 >> .dai .stAnh >> nth=1'); await pg.wait_for_timeout(400)   # 13/12 trình xem toàn màn hình trong /booth (không mở album khách)
+        kt(await pg.is_visible('#stXem') and (await pg.inner_text('#sxSo')) == '2 / 6', 'ảnh story: chạm ảnh mở trình xem toàn màn hình đúng ảnh 2/6 (%s)' % await pg.inner_text('#sxSo'))
+        await pg.click('#sxChon'); kt((await pg.inner_text('#sxChon')) == '✓ Đã chọn' and '1 đã chọn' in await pg.inner_text('#sxLuu'), 'ảnh story: chọn ảnh trong trình xem → nút lưu ảnh đã chọn')
+        if os.environ.get('ANH_SX'):
+            vp = pg.viewport_size; await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(400); await pg.screenshot(path=os.environ['ANH_SX']); await pg.set_viewport_size(vp)
+        await pg.click('#stXem .sxDau button >> nth=0'); kt(not await pg.is_visible('#stXem'), 'ảnh story: đóng trình xem')
         await pg.click('#st .stThe >> nth=0 >> text=Tải về'); await pg.wait_for_timeout(150)
         ct = await pg.eval_on_selector_all('#st .stChon button', "ds => ds.map(b => b.dataset.t)")
         kt(ct == ['anh1.jpg', 'anh2.jpg', 'anh3.jpg', 'anh4.jpg', 'ghep.jpg', 'hieu-ung.mp4'], 'ảnh story: Tải về mở bảng chọn từng tệp, không có ảnh nhỏ t- ' + str(ct))
         await pg.click('#st .stChon button >> nth=1'); await pg.click('#st .stChon button >> nth=5')
-        kt((await pg.inner_text('#st .stThe >> nth=0 >> .nuts .vang')) == 'Tải 4 tệp', 'ảnh story: bỏ chọn 2 tệp → nút "Tải 4 tệp"')
+        kt((await pg.inner_text('#st .stThe >> nth=0 >> .nuts .vang')) in ('Tải về (4)', 'Lưu vào Ảnh (4)'), 'ảnh story: bỏ chọn 2 tệp → nút "Tải về (4)" / iPhone "Lưu vào Ảnh (4)"')
         if os.environ.get('ANH_ST'):   # chụp màn hình bảng chọn tải (chỉ khi cần xem)
             vp = pg.viewport_size; await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
             await pg.locator('#st .stThe >> nth=0').screenshot(path=os.environ['ANH_ST']); await pg.set_viewport_size(vp)
