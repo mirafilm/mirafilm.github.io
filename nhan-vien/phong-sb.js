@@ -24,7 +24,7 @@
   }
   function ve() {
     var k = $('thePSB'); if (!k || !D) return;
-    var dau = '<div class="hang2"><h2>Phòng selfbooth<button type="button" class="hoi" data-hoi="Khách đã thu tiền thì màn phòng khoá: dẫn khách vào phòng rồi bấm Mở phòng, máy luôn cho đủ ảnh chụp thử. Bấm nhanh khi khách gọi trong phòng: Tạm dừng (máy lỗi, khách cần chỉnh đồ), Tiếp tục, Chạy giờ ngay, Bù giờ. Bắt đầu / Kết thúc / in ảnh vẫn làm ở PC quầy.">?</button></h2><span class="cai">' + CN + '</span></div>';
+    var dau = '<div class="hang2"><h2>Phòng selfbooth<button type="button" class="hoi" data-hoi="Quầy thu tiền xong thì màn phòng khoá. Dẫn khách vào rồi bấm Mở phòng: khách được chụp thử đủ tấm, sau đó mới tính giờ. Khi khách gọi trong phòng: Tạm dừng (máy lỗi, khách cần chỉnh đồ), Tiếp tục, Chạy giờ ngay, Bù giờ. Thu tiền, kết thúc, in ảnh vẫn làm ở PC quầy.">?</button></h2><span class="cai">' + CN + '</span></div>';
     var h = D.ds.map(function (p) {
       var t = p.tt, m = e(p.may), tt = t.tt, c = con(p), mat = p.giay > 10;
       var nut = function (l, ten, cls, a) { return '<button type="button" class="sb-n' + (cls ? ' ' + cls : '') + '" data-sb="' + m + '" data-l="' + l + '"' + (a ? ' data-a="' + a + '"' : '') + (mat ? ' disabled' : '') + '>' + ten + '</button>'; };
@@ -34,7 +34,7 @@
         return dong + '<div class="cai">' + (cu ? 'Lượt trước: ' + (cu.thu ? 'Test máy' : e(cu.ten)) + ' · ' + (cu.so || 0) + ' ảnh' : 'Chưa có lượt nào từ lúc mở app phòng') + '</div></li>';
       }
       if (tt === 'cho') {   // 14/12 (Hào): quầy đã thu tiền, màn phòng khoá tới khi nhân viên dẫn khách vào và bấm Mở phòng
-        return dong + '<div class="sb-than"><div class="sb-tin"><div>' + e(t.ten) + '</div><div class="cai">Gói ' + t.goi + '′ · đã thu tiền, màn phòng đang khoá' + (t.cho ? ' · ' + t.cho + ' ảnh bấm lúc khoá sẽ không tính' : '') + '</div></div></div>' +
+        return dong + '<div class="sb-than"><div class="sb-tin"><div>' + e(t.ten) + '</div><div class="cai">Đã thu tiền · gói ' + t.goi + '′ · màn phòng đang khoá' + (t.cho ? ' · khách đã bấm ' + t.cho + ' ảnh trước khi mở (không tính)' : '') + '</div></div></div>' +
           '<div class="sb-nut">' + nut('moPhong', '🔓 Mở phòng cho ' + e(t.ten), 'vang sb-mo') + '</div>' +
           (p.nk && p.nk.length ? '<div class="sb-nk">' + p.nk.slice(0, 2).map(function (x) { return '<div>' + e(x) + '</div>'; }).join('') + '</div>' : '') + '</li>';
       }
