@@ -8,7 +8,7 @@
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mmss(s) { s = Math.max(0, Math.ceil(s || 0)); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); }
   function con(p) { var t = p.tt; return t.con == null ? null : Math.max(0, t.con - (t.tt === 'chay' ? p.tuoi + (Date.now() - LAY) / 1000 : 0)); }
-  var NHAN = { ranh: 'Trống', thu: 'Chụp thử', chay: 'Đang chụp', dung: 'Tạm dừng', het: 'Hết giờ', dong: 'Đang gom ảnh' };
+  var NHAN = { ranh: 'Trống', cho: 'Chờ mở phòng', thu: 'Chụp thử', chay: 'Đang chụp', dung: 'Tạm dừng', het: 'Hết giờ', dong: 'Đang gom ảnh' };
   function so(p) {
     var t = p.tt, c = con(p);
     if (t.tt === 'thu') return (t.chup || 0) + '/' + (t.chup_thu || 0);
@@ -24,7 +24,7 @@
   }
   function ve() {
     var k = $('thePSB'); if (!k || !D) return;
-    var dau = '<div class="hang2"><h2>Phòng selfbooth<button type="button" class="hoi" data-hoi="Bấm nhanh khi khách gọi trong phòng: Tạm dừng (máy lỗi, khách cần chỉnh đồ), Tiếp tục, Chạy giờ ngay, Bù giờ. Bắt đầu / Kết thúc / in ảnh vẫn làm ở PC quầy.">?</button></h2><span class="cai">' + CN + '</span></div>';
+    var dau = '<div class="hang2"><h2>Phòng selfbooth<button type="button" class="hoi" data-hoi="Khách đã thu tiền thì màn phòng khoá: dẫn khách vào phòng rồi bấm Mở phòng, máy luôn cho đủ ảnh chụp thử. Bấm nhanh khi khách gọi trong phòng: Tạm dừng (máy lỗi, khách cần chỉnh đồ), Tiếp tục, Chạy giờ ngay, Bù giờ. Bắt đầu / Kết thúc / in ảnh vẫn làm ở PC quầy.">?</button></h2><span class="cai">' + CN + '</span></div>';
     var h = D.ds.map(function (p) {
       var t = p.tt, m = e(p.may), tt = t.tt, c = con(p), mat = p.giay > 10;
       var nut = function (l, ten, cls, a) { return '<button type="button" class="sb-n' + (cls ? ' ' + cls : '') + '" data-sb="' + m + '" data-l="' + l + '"' + (a ? ' data-a="' + a + '"' : '') + (mat ? ' disabled' : '') + '>' + ten + '</button>'; };
@@ -32,6 +32,11 @@
       if (tt === 'ranh') {
         var cu = t.cuoi;
         return dong + '<div class="cai">' + (cu ? 'Lượt trước: ' + (cu.thu ? 'Test máy' : e(cu.ten)) + ' · ' + (cu.so || 0) + ' ảnh' : 'Chưa có lượt nào từ lúc mở app phòng') + '</div></li>';
+      }
+      if (tt === 'cho') {   // 14/12 (Hào): quầy đã thu tiền, màn phòng khoá tới khi nhân viên dẫn khách vào và bấm Mở phòng
+        return dong + '<div class="sb-than"><div class="sb-tin"><div>' + e(t.ten) + '</div><div class="cai">Gói ' + t.goi + '′ · đã thu tiền, màn phòng đang khoá' + (t.cho ? ' · ' + t.cho + ' ảnh bấm lúc khoá sẽ không tính' : '') + '</div></div></div>' +
+          '<div class="sb-nut">' + nut('moPhong', '🔓 Mở phòng cho ' + e(t.ten), 'vang sb-mo') + '</div>' +
+          (p.nk && p.nk.length ? '<div class="sb-nk">' + p.nk.slice(0, 2).map(function (x) { return '<div>' + e(x) + '</div>'; }).join('') + '</div>' : '') + '</li>';
       }
       dong += '<div class="sb-than"><div class="sb-so' + ((tt === 'chay' && c <= 60) || tt === 'het' ? ' do' : '') + (tt === 'thu' ? ' sb-thu' : '') + '" id="sbSo' + m + '">' + so(p) + '</div>' +
         '<div class="sb-tin"><div>' + (t.thu ? 'Test máy' : e(t.ten)) + '</div><div class="cai">Gói ' + t.goi + '′' + (t.them ? ' + bù ' + t.them + '′' : '') + ' · <b>' + (t.so || 0) + ' ảnh</b></div></div></div>';
