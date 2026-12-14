@@ -24,21 +24,21 @@ body{display:flex;flex-direction:column}
 @keyframes troi{from{transform:scale(1.0)}to{transform:scale(1.06)}}
 .mo{position:absolute;left:0;right:0;bottom:0;height:12vh;background:linear-gradient(180deg,rgba(20,17,16,0),var(--nen));pointer-events:none;z-index:2}
 .chu{flex:none;text-align:center;padding:3vh 4vw 6vh}
-.phong{font-family:"Mono VI",ui-monospace,monospace;font-size:1.5vw;letter-spacing:.42em;color:var(--vang);text-transform:uppercase}
+/* 14/12 Hào "hơi nhiều font": chỉ 2 kiểu chữ | Playfair cho câu chính, Mono một cỡ cho mọi dòng phụ (tên phòng vàng) */
+.phong,.phu{font-family:"Mono VI",ui-monospace,monospace;font-size:1.25vw;letter-spacing:.06em;line-height:1.7}
+.phong{color:var(--vang)}
 .loi{font-family:"Playfair VI",Georgia,serif;font-size:4.6vw;font-weight:500;line-height:1.15;margin-top:1.4vh}
 .loi i{color:var(--vang)}
-.phu{font-family:"Mono VI",ui-monospace,monospace;font-size:1.25vw;color:var(--phu);margin-top:1.8vh;letter-spacing:.06em}
-.en{font-family:"Playfair VI",Georgia,serif;font-style:italic;font-size:1.9vw;color:var(--phu);margin-top:1vh}
+.phu{color:var(--phu);margin-top:1.8vh}
 .vach{width:6vw;height:2px;background:var(--vang);margin:2.2vh auto 0;opacity:.8}
 /* 14/12 Hào: màn phòng LG 27MR400-B (1920×1080) dựng DỌC → 1080×1920: lưới 2×2 ảnh dọc + chữ phía dưới */
 @media (max-aspect-ratio:1/1){
   .khung{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:1.6vw;padding:3vw 4vw 0}
   .chu{padding:3vh 6vw 7vh}
-  .phong{font-size:2.9vw}
+  .phong,.phu{font-size:2.6vw}
   .loi{font-size:8.6vw;margin-top:2vh}
-  .phu{font-size:2.5vw;margin-top:2.2vh;line-height:1.7}
+  .phu{margin-top:2.4vh}
   .phu span{display:block}
-  .en{font-size:3.6vw;margin-top:1.4vh}
   .vach{width:14vw;margin-top:2.6vh}
 }
 </style>
@@ -48,7 +48,6 @@ body{display:flex;flex-direction:column}
 <div class="chu">
   <div class="phong" id="phong"></div>
   <div class="loi" id="loi"></div>
-  <div class="en" id="en"></div>
   <div class="vach"></div>
   <div class="phu" id="phu"></div>
 </div>
@@ -59,10 +58,10 @@ body{display:flex;flex-direction:column}
   function e(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   $('phong').textContent = PHONG ? PHONG + ' | Mirafilm' : 'Mirafilm';
   if (TEN) {
-    $('loi').innerHTML = 'Chào <i>' + e(TEN) + '</i>,<br>phòng đã sẵn sàng'; $('en').textContent = 'Hi ' + TEN + ', your room is ready';
-    $('phu').innerHTML = '<span>Đợi nhân viên mở phòng rồi bắt đầu chụp nhé</span><span>Please wait for staff to unlock the room</span>';
+    $('loi').innerHTML = 'Chào <i>' + e(TEN) + '</i>,<br>phòng đã sẵn sàng'
+    $('phu').innerHTML = '<span>Đợi nhân viên mở phòng rồi bắt đầu chụp nhé</span><span>Your room is ready | please wait for staff</span>';
   } else {
-    $('loi').innerHTML = 'Phòng đang chờ<br><i>vị khách tiếp theo</i>'; $('en').textContent = 'Waiting for our next guest';
+    $('loi').innerHTML = 'Phòng đang chờ<br><i>vị khách tiếp theo</i>'
     $('phu').innerHTML = '<span>Mời bạn ra quầy để nhận phòng</span><span>Please check in at the counter</span>';
   }
   var O = 4, khung = $('khung'), o = [];
