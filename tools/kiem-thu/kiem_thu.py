@@ -749,11 +749,14 @@ async def main():
         await pg.fill('#qEm', 'NV06'); await pg.fill('#qPin', '1234'); await pg.fill('#qMoi', 'Moi2026ab'); await pg.click('#nQ'); await pg.wait_for_timeout(700)
         await pg.click('#nDuyet'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#vqlNoi')   # 09/12: mặc định Việc quản lý (thay Bảng điều hành sheet)
-        kt('Việc hằng ngày' in t and 'Kho | Phụ kiện | Đặt hàng' in t and 'cần đặt 1 món' in t and 'Mở tiệm' in t, 'quản lý: Việc quản lý – việc ngày, kho có món cần đặt')
+        kt('Việc hằng ngày' in t and 'Kho | Phụ kiện | Đặt hàng' in t and 'Mở tiệm' in t, 'quản lý: Việc quản lý – việc ngày, kho có món cần đặt')
+        cl = await pg.inner_text('#vqlNoi .vq-cl')   # 14/12 (Hào): danh sách Cần làm theo độ gấp ở đầu, mục chi tiết thu gọn
+        kt(cl.strip().startswith('TRỄ HẠN') and 'Giải trình lệch' in cl and 'Hoá đơn CN3' in cl and await pg.locator('#vqlNoi details[open]').count() == 0, 'quản lý: Cần làm – trễ hạn trước hôm nay, chi tiết thu gọn')
         await pg.click('#vqlNoi input[data-key="N|40|9"]'); await pg.wait_for_timeout(400)
-        await pg.fill('#vqL0', 'Thối nhầm 40k'); await pg.click('#vqlNoi [data-ly="0"]'); await pg.wait_for_timeout(400)
-        await pg.click('#vqlNoi [data-kiem="PK|CN3"]'); await pg.wait_for_timeout(300); await pg.click('#vqO [data-co="0"]'); await pg.click('#vqXongKiem'); await pg.wait_for_timeout(400)
+        await pg.click('#vqlNoi [data-lyo="0"]'); await pg.wait_for_timeout(200); await pg.fill('#vqLyNd', 'Thối nhầm 40k'); await pg.click('#vqLyLuu'); await pg.wait_for_timeout(400)
+        await pg.click('#vqlNoi details:has-text("Kho | Phụ kiện") summary'); await pg.click('#vqlNoi [data-kiem="PK|CN3"]'); await pg.wait_for_timeout(300); await pg.click('#vqO [data-co="0"]'); await pg.click('#vqXongKiem'); await pg.wait_for_timeout(400)
         kt(PHIEN_GIA.get('vql') == [['vqlTick', {'key': 'N|40|9', 'xong': True}], ['vqlLyDo', {'key': 'S|CN3|30|Ngọc Anh', 'nd': 'Thối nhầm 40k'}], ['vqlKiem', {'loai': 'PK', 'cn': 'CN3', 'so': {'7': 11}}]], 'quản lý: tick hoá đơn, ghi lý do lệch, đếm phụ kiện (%s)' % PHIEN_GIA.get('vql'))
+        await pg.click('#vqlNoi details:has-text("Chi từ két") summary'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#vqChi')   # 10/12: Chi từ két
         kt('Ngoài ca, trước Ca 1' in t and '−300.000' in t and 'chưa ảnh' in t, 'quản lý: Chi từ két – danh sách 3 ngày, chi ngoài ca ghi rõ')
         await pg.click('#vqChiThem'); await pg.wait_for_timeout(400)

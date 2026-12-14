@@ -266,8 +266,25 @@
             KH('CN3', 'TK', '30/11', false, KHO('CN3')), KH('CN3', 'PK', '06/12', true, PK([12, 15, 26, 1, 4, 3, 10, 0, 40, 9]))],
           lichSau: [{ cn: 'CN1', thieu: 3, ds: 'T2 ca 3, T4 ca 2, T7 ca 1' }, { cn: 'CN3', thieu: 1, ds: 'T2 ca 3' }] };
       }
+      // 14/12 bản thử: soi camera giao cho quản lý + ghi số điện nước theo lịch (điện ngày 1 lúc 10:00 CN1, CN2 | nước CN1 ngày 11, CN2 ngày 1 | CN3 GS25 gửi email)
+      if (!S.vq.soiCau) {
+        S.vq.soiCau = ['Có mặt ở quầy khi khách tới', 'Két, máy, phòng không bỏ trống', 'Quầy gọn, phòng sẵn sàng', 'Không dùng điện thoại riêng khi có khách', 'Làm đúng thứ tự check-in', 'Chủ động chào khách', 'Hướng dẫn tạo dáng', 'Tiễn khách'];
+        S.vq.soiTD = [5, 6, 7];
+        S.vq.soi = S.qlCN.indexOf('CN1') >= 0 ? [{ id: 71, ngay: cong(hom(), -1), cn: 'CN3', ca: 'Ca 3', tu: '19:40', den: '19:50', het: hom() }] : [{ id: 72, ngay: cong(hom(), -1), cn: 'CN1', ca: 'Ca 2', tu: '15:10', den: '15:20', het: hom() }];
+        var CT = [{ cn: 'CN1', loai: 'dien', ten: 'công tơ phụ Mirafilm', dv: 'kWh', ngay: 1, gio: '10:00', truoc: 12480, tb: 760 }, { cn: 'CN1', loai: 'nuoc', ten: 'đồng hồ nước', dv: 'm³', ngay: 11, gio: '10:00', truoc: 1532, tb: 18 },
+          { cn: 'CN2', loai: 'dien', ten: 'công tơ phụ WINGS', dv: 'kWh', ngay: 1, gio: '10:00', truoc: 5450.7, tb: 780 }, { cn: 'CN2', loai: 'nuoc', ten: 'đồng hồ nước', dv: 'm³', ngay: 1, gio: '10:00', truoc: 884, tb: 14 }].filter(function (c) { return S.qlCN.indexOf(c.cn) >= 0; });
+        var hn = hom(), thg = hn.slice(0, 8), toi = [];
+        S.vq.dn = { ky: [], gs25: S.qlCN.indexOf('CN3') >= 0 ? 'Điện T11: 1.680 kWh | nước trọn gói' : '' };
+        CT.forEach(function (c) { var han = thg + p2(c.ngay), sau = cong(thg + '01', 40).slice(0, 8) + p2(c.ngay), kt = cong(thg + '01', -5).slice(0, 8) + p2(c.ngay);
+          if (han <= hn) S.vq.dn.ky.push({ key: 'DN|' + c.cn + '|' + c.loai + '|' + han.slice(0, 7), cn: c.cn, loai: c.loai, ten: c.ten, dv: c.dv, han: han, gio: c.gio, truoc: { so: c.truoc, ngay: kt.slice(8, 10) + '/' + kt.slice(5, 7) }, tb: c.tb, xong: null });
+          toi.push([han <= hn ? sau : han, (c.loai === 'nuoc' ? 'Nước ' : 'Điện ') + c.cn]); });
+        toi.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+        S.vq.dn.toi = toi.filter(function (t, i) { return !i || t[0] === toi[0][0] || i < 2; }).map(function (t) { return t[1] + ' ' + ngayNhan(t[0]); }).join(' | ');
+      }
       return S.vq;
     }
+    if (lenh === 'soiGui') { S.vq.soi = S.vq.soi.filter(function (x) { return x.id !== a.id; }); return { ok: true }; }
+    if (lenh === 'dnGhi') { S.vq.dn.ky.forEach(function (x) { if (x.key === a.key) x.xong = { so: a.so, anh: a.anh, luc: gioNay(), ten: S.ten }; }); return { ok: true }; }
     if (lenh === 'vqlTick') { var t1 = function (x) { if (x && x.key === a.key) x.xong = !!a.xong; };
       S.vq.ngay.forEach(function (r) { t1(r.hd); t1(r.chi); t1(r.cong); }); S.vq.tuan.forEach(t1);
       S.vq.kho.forEach(function (x) { if (x.dKey === a.key) x.dat = 'đã đặt ' + hom().slice(8, 10) + '/' + hom().slice(5, 7); }); return { ok: true }; }

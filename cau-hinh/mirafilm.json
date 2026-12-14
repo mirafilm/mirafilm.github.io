@@ -330,6 +330,17 @@
     "don_khach_thang": 12,
     "story_ngay": 30
   },
+  "dien_nuoc": {
+    "_ghi_chu": "14/12/2026 (Hào duyệt): lịch quản lý ghi số công tơ trong app NV › Quản lý. ngay = ngày trong tháng, gio = giờ bắt đầu. Kỳ = tháng đọc số; số tự vào ô vàng tab 'Điện nước (mới)' (Tổng hợp tháng) ở dòng tháng trước. tu_ky = tháng bắt đầu nhắc. CN3 không ghi: GS25 gửi chỉ số và hoá đơn qua email (Apps Script đọc).",
+    "tu_ky": "2027-01",
+    "cong_to": [
+      { "cn": "CN1", "loai": "dien", "ten": "công tơ phụ Mirafilm", "ngay": 1, "gio": "10:00" },
+      { "cn": "CN1", "loai": "nuoc", "ten": "đồng hồ nước", "ngay": 11, "gio": "10:00" },
+      { "cn": "CN2", "loai": "dien", "ten": "công tơ phụ WINGS", "ngay": 1, "gio": "10:00" },
+      { "cn": "CN2", "loai": "nuoc", "ten": "đồng hồ nước", "ngay": 1, "gio": "10:00" }
+    ],
+    "khong_ghi": { "CN3": "GS25 gửi qua email, không cần ghi" }
+  },
   "app_nv": {
     "_ghi_chu": "Trước mo_tu: nhân viên chỉ XEM trong app Mirafilm NV (không vào ca, chốt ca, đăng ký ca, thao tác Lượt khách; Ưu đãi vẫn dùng được). Bỏ trống = mở luôn.",
     "mo_tu": "2026-12-07T00:00:00+07:00",
