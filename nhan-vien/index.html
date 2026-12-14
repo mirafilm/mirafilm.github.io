@@ -248,11 +248,28 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 .sb-yc { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(232,176,74,.1); color: #E8B04A; font-size: 14px; line-height: 1.45; }
 .sb-ly { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; color: var(--phu); } .sb-ly label { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; } .sb-ly input { accent-color: var(--vang); width: auto; margin: 0; }
 .sb-nk { margin-top: 8px; font-size: 12px; color: var(--phu); }
+/* 15/12 bảng thông báo */
+.dau-phai { display: flex; align-items: center; gap: 12px; }
+.chuong { position: relative; width: 40px; height: 40px; margin: -10px 0; display: flex; align-items: center; justify-content: center; background: none; color: var(--phu); border-radius: 10px; padding: 0; }
+.chuong svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.chuong:active { transform: scale(.96); }
+.tb-dem { position: absolute; top: 4px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--vang); color: #141110; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; }
+.tb-moi { border-color: var(--vang); }
+.tb-moi h2, #tabTB h2 { color: var(--vang); }
+.tb-m { padding: 10px 0; border-top: 1px solid var(--vien); } .tb-moi .hang2 + .tb-m, .tb-ds .tb-m:first-child { border-top: 0; padding-top: 2px; }
+.tb-t { font-size: 15px; font-weight: 600; line-height: 1.35; display: flex; align-items: baseline; gap: 8px; }
+.tb-cham { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--vang); transform: translateY(-1px); }
+.tb-p { font-size: 12px; color: var(--phu); margin: 2px 0 6px; }
+.tb-nd { font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; } .tb-nd a { color: var(--vang); }
+.tb-nd.gon { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.tb-cuoi { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; } .tb-cuoi .kn { padding: 7px 14px; font-size: 13px; }
+.tb-xem { background: none; color: var(--vang); font-size: 13px; padding: 6px 0; text-decoration: underline; }
+.tb-m.doc .tb-t { font-weight: 500; } .tb-m.doc .tb-nd { color: #CFC8BD; }
 </style>
 </head>
 <body>
 <div class="khung">
-  <div class="dau"><div class="logo"><img src="icon-mf.svg" alt="Mirafilm"></div><div class="ten" id="tenNV"></div></div>
+  <div class="dau"><div class="logo"><img src="icon-mf.svg" alt="Mirafilm"></div><div class="dau-phai"><button type="button" class="chuong an" id="nChuong" aria-label="Thông báo"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><b class="tb-dem an" id="tbDem"></b></button><div class="ten" id="tenNV"></div></div></div>
 
   <!-- đăng nhập -->
   <section id="mDN" class="an">
@@ -287,6 +304,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     <div class="the an" id="theXem" style="border:1.5px solid #E8B04A;background:rgba(232,176,74,.08)"></div>
     <div class="bao" id="bao"></div>
     <div id="tabCa">
+    <div class="the tb-moi an" id="theTBMoi"></div>
     <div class="hang2" style="gap:10px;margin-bottom:12px"><div class="seg" id="segCa" style="flex:1"><button type="button" data-s="segToi" class="on">Ca của tôi</button><button type="button" data-s="segKhach">Lượt khách</button></div>
       </div>
     <div id="segToi">
@@ -327,8 +345,10 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     <div id="tabDuyet" class="an"><div class="seg" id="segQL" style="margin-bottom:10px"><button type="button" data-q="vqlNoi" class="on">Việc quản lý <b id="vqlDem" class="vq-dem"></b></button><button type="button" data-q="dyNoi">Cần duyệt <b id="dyDem" class="vq-dem"></b></button></div><div id="vqlNoi"></div><div id="dyNoi" class="an"></div></div>
     <div id="tabSoTay" class="an"></div>
     <div id="tabUuDai" class="an"></div>
+    <div id="tabTB" class="an"></div>
     <div id="tabThem" class="an">
     <div class="the an" id="theViTri"><h2>Vị trí chi nhánh (cho Vào ca)</h2><p class="cai" id="vtTT" style="margin:0 0 8px"></p><div class="luoi" id="vtNut"></div><div class="bao" id="vtBao"></div></div>
+    <div class="the" id="theTBThem"><div class="hang2"><h2>Bảng thông báo</h2><span class="cai" id="tbThem" style="margin-left:auto"></span><button class="kn2" type="button" id="nTBThem">Mở</button></div></div>
     <div class="the an" id="theSoTayQL"><div class="hang2"><h2>Sổ tay chi nhánh</h2><button class="kn2" type="button" id="nSoTayQL">Mở</button></div></div>
     <div class="the" id="theDay">
       <h2>Thông báo trên điện thoại</h2>
@@ -364,6 +384,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 <script src="uu-dai.js?v=551b0d09"></script>
 <script src="story.js?v=641ef7d6"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
+<script src="thong-bao.js?v=2ad50dd4"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -400,13 +421,14 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     b._t = setTimeout(function () { b.removeAttribute('data-chac'); b.classList.remove('chac'); b.innerHTML = cu; }, 4000);
   };
   function chonTab(t) {
-    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabUuDai', 'tabThem'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
+    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabUuDai', 'tabThem', 'tabTB'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
     [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     if (t === 'tabChot') window.ChotCa.mo();
     if (t === 'tabLich') window.DangKy.mo();
     if (t === 'tabDuyet') { window.ViecQL.mo(); window.Duyet.mo(); }
     if (t === 'tabSoTay') window.SoTay.mo();
     if (t === 'tabUuDai') window.UuDai.mo();
+    if (t === 'tabTB') window.ThongBao.tai();
     if (t === 'tabCa' && !$('segKhach').classList.contains('an')) window.Khach.mo(); else window.Khach.dung();
     window.scrollTo(0, 0);
   }
@@ -414,6 +436,8 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   window.chonTabNV = chonTab;
   [].forEach.call(document.querySelectorAll('#segQL button'), function (b) { b.onclick = function () { [].forEach.call(document.querySelectorAll('#segQL button'), function (x) { x.classList.toggle('on', x === b); $(x.getAttribute('data-q')).classList.toggle('an', x !== b); }); }; });   // 09/12: Quản lý = Việc quản lý | Cần duyệt
   $('nSoTayQL').onclick = function () { chonTab('tabSoTay'); };
+  window.MoTB = function () { chonTab('tabTB'); };   // 15/12 Bảng thông báo: chuông đầu app, Thêm › Bảng thông báo
+  $('nChuong').onclick = $('nTBThem').onclick = window.MoTB;
   function chonSeg(sg) {
     ['segToi', 'segKhach'].forEach(function (x) { $(x).classList.toggle('an', x !== sg); });
     [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.classList.toggle('on', b.getAttribute('data-s') === sg); });
@@ -422,7 +446,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
   function moKhachCN(cn) { window.Khach.dat(cn); chonTab('tabCa'); chonSeg('segKhach'); }
 
-  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
+  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
 
   // Vào ca: theo lịch (máy chủ kiểm) + GPS trong 150 m quanh tiệm (quản lý ghim vị trí ở Thêm). Ra ca lệch giờ hết ca > 15′ → ghi lý do.
   function layViTri() {
@@ -632,7 +656,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
@@ -647,6 +671,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     veDay();
     if (window.Notification && Notification.permission === 'granted') batDay(false);   // giữ đăng ký luôn mới (đổi máy / hết hạn)
     if (/#duyet/.test(location.hash) && d.ql) chonTab('tabDuyet');
+    if (/#tb/.test(location.hash)) chonTab('tabTB');
     var mk0 = /#khach-(CN\d)/.exec(location.hash); if (mk0 && d.ql) moKhachCN(mk0[1]);   // 08/12: thông báo cọc chưa tự khớp → Lượt khách đúng chi nhánh
     clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
     try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
@@ -690,7 +715,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     var co = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     if (!co) { $('dayMo').textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone: thêm app vào màn hình chính (mục dưới) rồi mở từ biểu tượng Mirafilm NV để bật thông báo.' : 'Trình duyệt này không hỗ trợ thông báo.'; $('nDay').classList.add('an'); return; }
     var q = Notification.permission;
-    $('dayMo').textContent = q === 'granted' ? 'Đang bật. ' + (NV && NV.ql ? 'Bạn nhận: sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth.' : 'Bạn nhận: cảnh báo máy booth khi đang trong ca.') : q === 'denied' ? 'Đã chặn thông báo. Mở Cài đặt của trình duyệt / điện thoại để cho phép lại.' : NV && NV.ql ? 'Nhận ngay sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth.' : 'Nhận cảnh báo máy booth (hết giấy, lỗi máy in) khi đang trong ca.';
+    $('dayMo').textContent = q === 'granted' ? 'Đang bật. ' + (NV && NV.ql ? 'Bạn nhận: sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth, thông báo mới.' : 'Bạn nhận: thông báo mới, cảnh báo máy booth khi đang trong ca.') : q === 'denied' ? 'Đã chặn thông báo. Mở Cài đặt của trình duyệt / điện thoại để cho phép lại.' : NV && NV.ql ? 'Nhận ngay sự cố, ghi chú gửi quản lý, chốt ca lệch, cảnh báo máy booth.' : 'Nhận cảnh báo máy booth (hết giấy, lỗi máy in) khi đang trong ca.';
     $('nDay').textContent = q === 'granted' ? 'Gửi lại đăng ký' : 'Bật thông báo'; $('nDay').classList.toggle('an', q === 'denied');
   }
   function batDay(hoi) {
@@ -711,6 +736,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) {
     if (ev.data && ev.data.banMoi) { if (!DA_BAM && Date.now() - BAT_DAU < 10000) location.reload(); else CO_BAN_MOI = true; return; }
     if (ev.data && /#duyet/.test(ev.data.mo || '') && NV && NV.ql) chonTab('tabDuyet');
+    if (ev.data && /#tb/.test(ev.data.mo || '') && NV) { window.ThongBao.tai(); chonTab('tabTB'); }
     var mk = /#khach-(CN\d)/.exec((ev.data && ev.data.mo) || ''); if (mk && NV && NV.ql) moKhachCN(mk[1]);
   });
   // hướng dẫn "thêm vào màn hình chính" (ẩn khi đã mở như app)
