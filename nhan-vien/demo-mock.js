@@ -31,12 +31,17 @@
     SB = [{ may: 'DESKTOP-P5FLIU4', phong: 'The Prologue', tt: 'chay', ten: 'Chị Lan', goi: 10, so: 38, chup: 3, het: t0 + 412, bu: 0, nk: [hm(-188) + ' Bắt đầu (quầy)'] },
       { may: 'DRAMA-CN2', phong: 'The Drama', tt: 'cho', ten: 'Nhóm Minh Thư', goi: 15, so: 0, chup: 0, het: null, bu: 0, nk: [hm(-60) + ' Bắt đầu Nhóm Minh Thư (quầy)'] }];
   } } catch (e) { }
+  // 14/12 bản thử chế độ Admin: ?sb=1&adm=1 → admin Hào, không trong ca, Prologue trống (bấm Chụp test), Drama đang chụp
+  var ADM = /[?&]adm=1/.test(location.search);
+  if (ADM && SB) { S.ten = 'Hào'; S.dangCa = null; S.ql = true; S.qlCN = ['CN1', 'CN2', 'CN3'];
+    SB[0] = { may: 'DESKTOP-P5FLIU4', phong: 'The Prologue', tt: 'ranh', cuoi: { ten: 'Quang', so: 23 }, goi: 0, so: 0, chup: 0, het: null, bu: 0, nk: [] };
+    SB[1] = { may: 'DRAMA-CN2', phong: 'The Drama', tt: 'chay', ten: 'Nhóm Minh Thư', goi: 15, so: 41, chup: 5, het: Date.now() / 1000 + 523, bu: 0, nk: [] }; }
   function sbXem() {
     var bay = Date.now() / 1000;
     return { bay: Date.now(), ds: SB.map(function (r) {
       var con = r.tt === 'dung' ? r.conDung : r.het != null ? Math.max(0, r.het - bay) : null;
       if (r.tt === 'chay' && con <= 0) { r.tt = 'het'; }
-      return { may: r.may, phong: r.phong, giay: 1, tuoi: 0, nk: r.nk.slice().reverse(), tt: { tt: r.tt, ten: r.ten, goi: r.goi, so: r.so, chup: r.chup, chup_thu: 5, con: con, them: r.bu, bu_toi_da: 5, tether: 'ok', obs: 'ok' } };
+      return { may: r.may, phong: r.phong, giay: 1, tuoi: 0, nk: r.nk.slice().reverse(), yc: r.yc ? { ai: r.yc.ai, goi: r.yc.goi, giay: Math.round(Date.now() / 1000 - r.yc.luc) } : null, tt: { tt: r.tt, cuoi: r.cuoi, ten: r.ten, goi: r.goi, so: r.so, chup: r.chup, chup_thu: 5, con: con, them: r.bu, bu_toi_da: 5, tether: 'ok', obs: 'ok' } };
     }) };
   }
   function sbLenh(a) {
@@ -166,7 +171,7 @@
   function btNV(lenh, a) {
     a = a || {};
     var ht = caHT(), GIO = { 'Ca 1': ['09:30', '13:30'], 'Ca 2': ['13:30', '17:30'], 'Ca 3': ['17:30', '22:30'] };
-    if (lenh === 'vao') return { email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, qlCN: S.qlCN, dangCa: S.dangCa, phaiDoi: false, vtCfg: { bk: 150, batBuoc: true },
+    if (lenh === 'vao') return { admin: ADM || undefined, chiXem: ADM || undefined, email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, qlCN: S.qlCN, dangCa: S.dangCa, phaiDoi: false, vtCfg: { bk: 150, batBuoc: true },
       caMo: [{ cn: 'CN1', ngay: ht.ngay, ca: ht.ca, gio: GIO[ht.ca].join(' – ') }] };
     if (lenh === 'vaoCa') {   // 11/12: bắt buộc xác minh vị trí (giống máy chủ)
       if (!a.vt && !a.khongXM) return { canXacMinh: true, tb: 'Chưa lấy được vị trí' + (a.vtLoi ? ' (' + a.vtLoi + ')' : ''), choKXM: true, bk: 150 };
@@ -195,8 +200,10 @@
     if (lenh === 'lichSu') return S.caCu;
     if (lenh === 'doiMK') return { tok: 'demo', vai: 'nv' };
     if (lenh === 'sbPhong') { if (!SB || a.cn !== 'CN2') return { ds: [] }; return sbXem(); }
-    if (lenh === 'sbLenh') return sbLenh(a);
-    if (lenh === 'tinhHinh') { var dsCN = SB ? ['CN2'] : S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3']; return { cn: dsCN, ql: S.ql, may: SB ? [{ phong: 'The Reverie', cn: 'CN2', man: 'cho', giay: 410, loi: '', phut: 1 }, { phong: 'The Classic', cn: 'CN2', man: 'chup', giay: 236, loi: '', phut: 1 }] : MAY.filter(function (m) { return dsCN.indexOf(m.cn) >= 0; }), tb: S.tb, ghi: S.ghi }; }
+    if (lenh === 'sbLenh') { if (ADM) loi('Tài khoản admin chỉ XEM – chỉ được bấm Chụp test selfbooth (ở chế độ Admin)'); return sbLenh(a); }
+    if (lenh === 'sbTest') { var rr = SB.filter(function (x) { return x.may === a.may; })[0]; if (rr.tt !== 'ranh') loi(rr.phong + ' đang có lượt – đợi phòng trống rồi chụp test'); rr.yc = { ai: S.ten, goi: a.goi, luc: Date.now() / 1000 }; return { ok: true }; }
+    if (lenh === 'dsXem') return [{ email: 'tt@x', ten: 'Thu Tâm', cn: 'CN2' }, { email: 'ht@x', ten: 'Hoa Trúc', cn: 'CN1', ql: true, qlCN: ['CN2'] }];
+    if (lenh === 'tinhHinh') { var dsCN = ADM ? ['CN1', 'CN2', 'CN3'] : SB ? ['CN2'] : S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3']; return { cn: dsCN, ql: S.ql, may: SB ? [{ phong: 'The Reverie', cn: 'CN2', man: 'cho', giay: 410, loi: '', phut: 1 }, { phong: 'The Classic', cn: 'CN2', man: 'chup', giay: 236, loi: '', phut: 1 }] : MAY.filter(function (m) { return dsCN.indexOf(m.cn) >= 0; }), tb: S.tb, ghi: S.ghi }; }
     if (lenh === 'ghiChu') { if (String(a.nd || '').trim().length < 3) loi('Ghi rõ hơn một chút'); S.ghi.unshift({ id: ++S.idGhi, luc: luc(), ten: S.ten, cn: a.cn, loai: a.loai, nd: a.nd, xong: '', xong_boi: '' }); return { id: S.idGhi }; }
     if (lenh === 'xongGhiChu') { var g = S.ghi.filter(function (x) { return x.id === a.id; })[0]; if (g.loai === 'ql' && !S.ql) loi('Chỉ quản lý đánh dấu đã xử lý'); g.xong = luc(); g.xong_boi = S.ten; return { ok: true }; }
     if (lenh === 'xongTB') { S.tb.forEach(function (t) { if (t.id === a.id) t.xong = luc(); }); return { ok: true }; }
