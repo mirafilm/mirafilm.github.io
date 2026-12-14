@@ -94,7 +94,8 @@ function moVo(d) {
   $('toiVai').textContent = d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
   $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' });
   veNavDuoi(d);
-  var mo = location.hash.slice(1); if (mo === 'story') mo = 'st';   // 12/12: /booth/#at, #hv… mở thẳng tab (cả tab con trong mục gom)
+  var mo = location.hash.slice(1); if (mo === 'story') mo = 'st';
+  if (/^gg-/.test(mo)) { GG_KQ = mo.slice(3); mo = 'rv'; history.replaceState(null, '', location.pathname); }   // 14/12: Google chuyển về sau khi kết nối   // 12/12: /booth/#at, #hv… mở thẳng tab (cả tab con trong mục gom)
   tab(tabCo(d).some(function (t) { return t[0] === mo }) ? mo : 'tq');   // 10/12: thông báo "khách rút đồng ý" mở thẳng Ảnh story
 }
 function tab(t) {
@@ -230,21 +231,36 @@ function veRv() {
   goi('rvDS', {}).then(function (d) {
     RV_D = d; var cns = Object.keys(d.nv); if (cns.indexOf(RV_CN) < 0) RV_CN = cns[0] || '';
     var la = TOI && TOI.vai === 'admin', nv = d.nv[RV_CN] || [];
-    var h = '<h2>Review Google</h2><p class="nho" style="margin:-8px 0 14px">Nhập review có nêu tên nhân viên. Review được tính khi có tên nhân viên, chi nhánh có phiên chụp ngày đó và tài khoản có ít nhất 3 review khác. Đánh giá cao ngay sau một review xấu sẽ bị gắn cờ để anh xem.</p>' +
-      '<div class="the"><div class="chip" style="margin-bottom:10px">' + cns.map(function (c) { return '<button class="' + (RV_CN === c ? 'on' : '') + '" onclick="RV_CN=\'' + c + '\';RV_NV=[];veRv()">' + c + '</button>' }).join('') + '</div>' +
+    var h = '<h2>Review Google</h2><p class="nho" style="margin:-8px 0 14px">Máy chủ tự kéo review Google cả 3 chi nhánh lúc 7 giờ sáng và dò tên nhân viên trong nội dung. Review được tính khi nêu tên nhân viên và chi nhánh có phiên chụp ngày đó. Đánh giá cao ngay sau một review xấu bị gắn cờ để anh xem.</p><div id="rvGG" class="the"><p class="nho" style="margin:0">Đang kiểm tra kết nối Google…</p></div><details class="the"><summary class="nho" style="cursor:pointer">Nhập tay một review</summary><div style="margin-top:12px">' +
+      '<div><div class="chip" style="margin-bottom:10px">' + cns.map(function (c) { return '<button class="' + (RV_CN === c ? 'on' : '') + '" onclick="RV_CN=\'' + c + '\';RV_NV=[];veRv()">' + c + '</button>' }).join('') + '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><input id="rvNgay" type="date" value="' + ngay(new Date()) + '" max="' + ngay(new Date()) + '"><span class="chip" style="margin:0" id="rvSao">' + [1, 2, 3, 4, 5].map(function (s) { return '<button class="' + (RV_SAO === s ? 'on' : '') + '" onclick="RV_SAO=' + s + ';rvVeSao()">' + s + ' sao</button>' }).join('') + '</span></div>' +
       '<textarea id="rvNd" rows="3" placeholder="Dán nội dung review" style="width:100%;box-sizing:border-box;margin-bottom:10px"></textarea>' +
       '<p class="nho" style="margin:0 0 4px">Nhân viên được nêu tên</p><div class="chip" id="rvNv">' + (nv.map(function (x) { return '<button class="' + (RV_NV.indexOf(x.email) >= 0 ? 'on' : '') + '" onclick="rvChonNv(\'' + esc(x.email) + '\')">' + esc(x.ten) + '</button>' }).join('') || '<span class="nho">Chưa có nhân viên ở chi nhánh này</span>') + '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input id="rvTk" placeholder="Tên tài khoản" style="width:170px"><input id="rvSo" type="number" min="0" placeholder="Số review của tài khoản" style="width:200px"><input id="rvLink" placeholder="Link review" style="flex:1;min-width:180px"><button class="n chinh" onclick="rvThem()">Lưu</button></div></div>';
-    h += '<h3 style="margin:18px 0 8px">Đã nhập</h3><div class="the" style="padding:6px 8px"><div class="cuon"><table><tr><th>Ngày</th><th class="r">Sao</th><th>Nội dung</th><th>Nhân viên</th><th>Tính</th>' + (la ? '<th></th>' : '') + '</tr>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input id="rvTk" placeholder="Tên tài khoản" style="width:170px"><input id="rvSo" type="number" min="0" placeholder="Số review của tài khoản" style="width:200px"><input id="rvLink" placeholder="Link review" style="flex:1;min-width:180px"><button class="n chinh" onclick="rvThem()">Lưu</button></div></div></div></details>';
+    h += '<h3 style="margin:18px 0 8px">Review</h3><div class="the" style="padding:6px 8px"><div class="cuon"><table><tr><th>Ngày</th><th class="r">Sao</th><th>Nội dung</th><th>Nhân viên</th><th>Tính</th>' + (la ? '<th></th>' : '') + '</tr>' +
       (d.ds.map(function (r) {
         return '<tr><td>' + esc(thuNgay(r.ngay)) + '<div class="nho">' + esc(r.cn) + ' | ' + esc(r.nguoi || '') + '</div></td><td class="r">' + r.sao + '</td><td style="max-width:300px">' + esc(r.nd) + '<div class="nho">' + esc(r.tai_khoan || '') + (r.so_review ? ' | ' + r.so_review + ' review' : '') + (r.link ? ' | <a href="' + esc(r.link) + '" target="_blank" rel="noopener">mở</a>' : '') + '</div></td><td>' + esc(r.nv.join(', ') || '–') + '</td>' +
           '<td>' + (r.tinh ? 'Tính' : '<span style="color:var(--do)">Không tính</span>') + (r.co ? '<div class="nho">' + esc(r.co) + '</div>' : '') + (r.sua ? '<div class="nho">' + esc(r.sua) + '</div>' : '') + '</td>' +
           (la ? '<td style="white-space:nowrap"><button class="n" onclick="rvEp(' + r.id + ',\'' + (r.tinh ? 'bo' : 'tinh') + '\')">' + (r.tinh ? 'Không tính' : 'Cho tính') + '</button> <button class="n do" onclick="rvXoa(' + r.id + ')">Xoá</button></td>' : '') + '</tr>' }).join('') ||
-        '<tr><td colspan="6" class="nho" style="padding:14px">Chưa nhập review nào.</td></tr>') + '</table></div></div>';
-    $('rv').innerHTML = h;
+        '<tr><td colspan="6" class="nho" style="padding:14px">Chưa có review nào.</td></tr>') + '</table></div></div>';
+    $('rv').innerHTML = h; rvGG();
   }, function (e) { $('rv').innerHTML = ''; bao(e.message) });
 }
+// 14/12: kết nối Google Business Profile (admin đăng nhập 1 lần), máy chủ tự kéo review 7h05 mỗi sáng
+var GG_KQ = '';
+function rvGG() {
+  goi('ggTT', {}).then(function (t) {
+    var kq = { ok: 'Đã kết nối Google. Bấm Kéo ngay để lấy review lần đầu.', loi: 'Kết nối chưa thành công, anh bấm Kết nối Google lại.', huy: 'Anh đã huỷ đăng nhập Google.' }[GG_KQ]; GG_KQ = '';
+    var k = t.keo, h = (kq ? '<p style="margin:0 0 8px">' + kq + '</p>' : '');
+    if (!t.khoa) h += '<p class="nho" style="margin:0">Chưa có khoá GG_CLIENT_ID / GG_CLIENT_SECRET trên Cloudflare.</p>';
+    else if (!t.ket_noi) h += '<p style="margin:0 0 10px">Chưa kết nối Google. Đăng nhập bằng tài khoản đang quản lý hồ sơ Google của Mirafilm.</p><button class="n chinh" onclick="ggKetNoi()">Kết nối Google</button>';
+    else h += '<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><span>Đã kết nối Google' + (k ? ' | Lần kéo cuối ' + esc(lucNgan(k.luc)) + ', ' + k.moi + ' review mới' : ' | Chưa kéo lần nào') + '</span><span><button class="n chinh" onclick="ggKeo(this)">Kéo ngay</button> <button class="n" onclick="ggKetNoi()">Kết nối lại</button></span></div>' +
+      (k && k.vi_tri && k.vi_tri.some(function (v) { return !v.cn }) ? '<p class="nho" style="margin:8px 0 0">Chưa khớp chi nhánh: ' + esc(k.vi_tri.filter(function (v) { return !v.cn }).map(function (v) { return v.ten }).join(', ')) + '</p>' : '');
+    if ($('rvGG')) $('rvGG').innerHTML = h;
+  }, function (e) { if ($('rvGG')) $('rvGG').innerHTML = '<p class="nho" style="margin:0">' + esc(e.message) + '</p>'; });
+}
+function ggKetNoi() { goi('ggKetNoi', {}).then(function (r) { location.href = r.url; }, function (e) { bao(e.message) }); }
+function ggKeo(b) { b.disabled = true; b.textContent = 'Đang kéo…'; goi('ggKeo', {}).then(function (r) { bao('Đã kéo: ' + r.moi + ' review mới, ' + r.sua + ' cập nhật'); veRv(); }, function (e) { bao(e.message); b.disabled = false; b.textContent = 'Kéo ngay'; }); }
 function rvVeSao() { [].forEach.call($('rvSao').querySelectorAll('button'), function (b, i) { b.classList.toggle('on', i + 1 === RV_SAO) }); }
 function rvChonNv(e) { var i = RV_NV.indexOf(e); if (i >= 0) RV_NV.splice(i, 1); else RV_NV.push(e); [].forEach.call($('rvNv').querySelectorAll('button'), function (b, j) { b.classList.toggle('on', RV_NV.indexOf(RV_D.nv[RV_CN][j].email) >= 0) }); }
 function rvThem() {
