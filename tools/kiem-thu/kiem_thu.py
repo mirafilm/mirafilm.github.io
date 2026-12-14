@@ -36,6 +36,9 @@ ST_QL = [{'album': 'abcdefgh2345', 'cn': 'CN3', 'phong': 'The Marquee', 'gio': '
           'tep': [{'t': 'anh1.jpg', 'kb': 1}], 'kf': [], 'het': '2027-01-09'},
          {'album': 'gggggggggggg', 'cn': 'CN3', 'phong': 'The Cabin', 'gio': '11:10', 'ngay': '2026-12-10', 'chon': 'dong_y', 'tag': '', 'luc': '2026-12-10 11:20:00', 'nv': ['Vy'], 'dep': '', 'tt': 'da_dang', 'kenh': ['ig', 'tiktok'], 'tt_boi': 'Ngọc Anh', 'tt_luc': '2026-12-10 12:40:00', 'chep': True,
           'tep': [{'t': 'anh1.jpg', 'kb': 1}], 'kf': [], 'het': '2027-01-09'}]
+UD_LY = [{'id': 1, 'ten': 'Máy lỗi, bù lượt', 'toiDa': 0, 'ghi': 0, 'bat': 1}, {'id': 2, 'ten': 'Khách đặt lịch', 'toiDa': 0, 'ghi': 0, 'bat': 1}, {'id': 5, 'ten': 'Khác', 'toiDa': 0, 'ghi': 1, 'bat': 1}]
+
+
 def gia_lap(fn, a):
     """Trả lời giả của máy chủ "Boc so cho" (đúng dạng {ok, d})."""
     pb = [[10, 80000, '2 ảnh nhỏ (15x5cm)'], [10, 110000, '2 ảnh lớn (15x10cm)']]
@@ -194,9 +197,13 @@ def gia_lap(fn, a):
             return {'ok': True}
         if lenh == 'udMa':   # tab Ưu đãi (04/12)
             UD = PHIEN_GIA.setdefault('ud', {'con': {50000: 12, 70000: 9}, 'da': []})
-            return {'gia': [{'gia': g, 'con': n} for g, n in sorted(UD['con'].items())], 'lyDo': ['Khách mất QR / mã cũ lỗi', 'Máy lỗi – bù lượt', 'Khác'], 'nguong': 10, 'da': UD['da']}
+            return {'gia': [{'gia': g, 'con': n} for g, n in sorted(UD['con'].items())], 'lyDo': ['Máy lỗi, bù lượt', 'Khách đặt lịch', 'Khác'], 'lyDo2': UD_LY, 'nguong': 10, 'da': UD['da']}
         if lenh == 'layMa':
             UD = PHIEN_GIA.setdefault('ud', {'con': {50000: 12, 70000: 9}, 'da': []})
+            if a[2].get('lyId'):   # 13/12: lý do theo danh sách quản trị
+                l = [x for x in UD_LY if x['id'] == a[2]['lyId']][0]
+                if l['ghi'] and len(a[2].get('ghi', '')) < 2: raise ValueError('Ghi thêm')
+                a[2]['ly'] = l['ten'] + (' – ' + a[2]['ghi'] if a[2].get('ghi') else ''); PHIEN_GIA['layMa'] = a[2]
             if len(a[2].get('ly', '')) < 3: raise ValueError('Ghi lý do cấp mã')
             g = int(a[2]['gia']); UD['con'][g] -= 1; ma = '48%04d' % (len(UD['da']) + 1)
             UD['da'].insert(0, {'ma': ma, 'gia': g, 'het': '', 'tt': 'Chưa dùng', 'dung': '', 'may': '', 'luc': '2026-12-04 18:40:00', 'boi': 'Vân Uyên', 'ly': a[2]['ly'], 'cn': a[2]['cn'], 'cuaToi': True})
@@ -326,6 +333,10 @@ def gia_lap(fn, a):
                      'tam': 120000, 'giam': 50000, 'ma': '482913', 'tm': 70000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'DESKTOP-2DMKH39|20261202-140100', 'al': 'abcdefgh2345', 'af': ['anh1.jpg', 'ghep.jpg', 'hau-truong.mp4', 'nho.jpg'], 'mo': 2},
                     {'luc': '2026-12-02 15:30:00', 'may': 'DESKTOP-OOIA55O', 'phong': 'The Marquee', 'cn': 'CN3', 'kho': 'nho', 'sl': 4, 'to': 2, 'khung': '2x6 Bedazzled', 'kieu': 'Fujifilm',
                      'tam': 130000, 'giam': 0, 'ma': '', 'tm': 0, 'ck': 130000, 'tt': 'CK', 'ghi': '', 'id': 'DESKTOP-OOIA55O|20261202-153000', 'al': '', 'af': [], 'mo': 0}]
+        if lenh == 'maTQ':   # 13/12 tab Mã ưu đãi › Theo dõi
+            return {'bay': '2026-12-04 18:00:00', 'kho': [{'gia': 50000, 'con': 7, 'cap': 1, 'dung28': 31, 'sapHet': 0, 'nguong': 15}], 'lyDo': UD_LY,
+                    'ds': [{'ma': '482913', 'gia': 50000, 'cap': '2026-12-02 13:50:00', 'boi': 'Vân Uyên', 'cn': 'CN1', 'ly': 'Máy lỗi, bù lượt', 'lyId': 1, 'tt': 'Đã dùng', 'dung': '2026-12-02 14:01:00', 'mayCn': 'CN3', 'giam': 50000},
+                           {'ma': '296804', 'gia': 50000, 'cap': '', 'boi': '', 'cn': '', 'ly': '', 'lyId': 0, 'tt': 'Đã dùng', 'dung': '2026-12-03 20:14:00', 'mayCn': 'CN3', 'giam': 50000}]}
         if lenh == 'ma':
             return [{'ma': '482913', 'gia': 50000, 'tao': '2026-12-02 14:00:00', 'het': '2027-12-02', 'ghi': 'thử', 'tt': 'Chưa dùng', 'dung': '', 'may': ''}]
         if lenh == 'taoMa':
@@ -698,7 +709,7 @@ async def main():
         await pg.click('#tabUuDai [data-gia="50000"]'); await pg.click('#udLay'); await pg.wait_for_timeout(200)
         kt(await pg.locator('#udMaMoi').count() == 0 and 'Bấm lần nữa' in await pg.inner_text('#udLay'), 'lấy mã phải bấm 2 lần')
         await pg.click('#udLay'); await pg.wait_for_timeout(600)
-        kt(await pg.inner_text('#udMaMoi') == '480001' and 'còn 11' in await pg.inner_text('#tabUuDai') and 'Khách mất QR' in await pg.inner_text('#tabUuDai'), 'ưu đãi: lấy mã hiện mã to + vào danh sách đã lấy, số còn giảm')
+        kt(await pg.inner_text('#udMaMoi') == '480001' and 'còn 11' in await pg.inner_text('#tabUuDai') and 'Máy lỗi, bù lượt' in await pg.inner_text('#tabUuDai') and PHIEN_GIA.get('layMa', {}).get('lyId') == 1, 'ưu đãi: lấy mã theo lý do quản trị đặt, hiện mã to + vào danh sách đã lấy, số còn giảm')
         await pg.click('#tabUuDai [data-tra]'); await pg.click('#tabUuDai [data-tra]'); await pg.wait_for_timeout(600)
         kt('Chưa có.' in await pg.inner_text('#tabUuDai'), 'ưu đãi: trả lại mã lấy nhầm')
         await pg.click('#tabUuDai >> text=KM chờ'); await pg.wait_for_timeout(500)
@@ -877,6 +888,8 @@ async def main():
         kt('Màu filter' in t and 'Chỉnh tay trên máy' in t and 'Ghi đè bằng bản Drive' in t and 'Chờ máy rảnh' in t and 'ghim' in t and 'Dùng bản mới' in t and 'Máy chưa nhận' in t and 'droplet kiểu mới' in t, 'quản trị booth: màu filter từng phòng (đang dùng / chờ máy rảnh / chỉnh tay / ghim)')
         kt(await pg.locator('#mayFilter button:has-text("Bản trước")').count() == 2, 'quản trị booth: nút Bản trước chỉ khi máy có bản cũ hơn')
         await pg.click('#nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
+        t = await pg.text_content('#ma'); kt('Kho mã theo mệnh giá' in t and 'sắp hết' in t and '296804' in t and 'chọn CN1, dùng ở CN3' in t, 'quản trị booth: Mã ưu đãi › Theo dõi – kho, mã lọt, chi nhánh tính theo máy')
+        await pg.click('#ma .maPhan >> text=Danh sách mã'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=482913').count() > 0, 'quản trị booth: danh sách mã')
         await pg.click('#nav >> text=Vào ca'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#vc'); kt('ĐANG TRONG CA (1)' in t.upper() and '5.0' in t, 'quản trị booth: tab Vào ca – đang ca + số giờ')
