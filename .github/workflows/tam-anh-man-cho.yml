@@ -1,0 +1,23 @@
+# TẠM (14/12, nhánh claude/khoa-man-phong): tải ảnh mẫu Hào chọn cho màn chờ khoá phòng selfbooth từ Drive (lh3) về selfbooth/anh/.
+# Xoá file này trước khi gộp vào main.
+name: Tạm - ảnh màn chờ selfbooth
+on:
+  push:
+    branches: [claude/khoa-man-phong]
+    paths: ['.github/workflows/tam-anh-man-cho.yml']
+permissions:
+  contents: write
+jobs:
+  tai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir -p selfbooth/anh
+          for id in 1Izlc7V925KSNHRbnknQanarpodtOsJHi 1-v7qvMO1EYoc60qObdv3Otiv1En0cA3f 1fDLBmwNzbwB6fa9dIQLsBFt-0Sg1cMbk 1uoqYcJ7sEhbME7cgyyCfFdNdM0Jt77fF 1AdHVDlq5tDSJZNserGXsIQLymIK6NEfq 1dH3uZESYWRyxdWa6ygokNIsMdoLYNP4R 1FK3p6fvkfAOeP3q0yUtDAAGBzWjIU8VF 1kyXb-Azc4Ruomr7EEuk3EpEjkqDO96dh; do
+            curl -sfL -A 'Mozilla/5.0' "https://lh3.googleusercontent.com/d/$id=w2000" -o "selfbooth/anh/goc-$id.jpg"
+            ls -la "selfbooth/anh/goc-$id.jpg"
+          done
+          git add selfbooth/anh
+          git -c user.name="mirafilm-bot" -c user.email="mirafilm.vn@gmail.com" commit -m "Tạm: ảnh gốc màn chờ selfbooth"
+          git push -q origin HEAD:claude/khoa-man-phong
