@@ -37,7 +37,7 @@
     var them = function (ngayHan, gio, ten, phu, nut) { var m = ngayHan < d.hom ? 0 : ngayHan === d.hom ? 1 : ngayHan <= han3 ? 2 : -1; if (m >= 0) CL.push({ m: m, n: ngayHan, g: gio || '99', ten: ten, phu: phu, nut: nut }); };
     var hop = function (key) { return '<label class="vq-o"><input type="checkbox" data-key="' + e(key) + '"></label>'; };
     soi.forEach(function (x) { them(x.het, '0a', 'Soi camera ' + x.cn + ' | ' + x.ca, thu(x.ngay) + ' | camera ' + x.tu + '–' + x.den, '<button class="kn" data-soi="' + e(x.id) + '">Soi</button>'); });
-    dnKy.forEach(function (x) { if (!x.xong) them(x.han, x.gio, 'Ghi số ' + (x.loai === 'nuoc' ? 'nước ' : 'điện ') + x.cn, x.ten + ' | kỳ trước ' + so(x.truoc.so), '<button class="kn" data-dn="' + e(x.key) + '">Ghi số</button>'); });
+    dnKy.forEach(function (x) { if (!x.xong) them(x.han, x.gio, 'Ghi số ' + (x.loai === 'nuoc' ? 'nước ' : 'điện ') + x.cn, x.ten + (x.truoc.ngay === '–' ? ' | chưa có số kỳ trước' : ' | kỳ trước ' + so(x.truoc.so)), '<button class="kn" data-dn="' + e(x.key) + '">Ghi số</button>'); });
     (d.lech || []).forEach(function (x, i) { if (!x.lyDo) them(x.ngay, '', 'Giải trình lệch ' + tien(x.lech), x.cn + ' | ' + thu(x.ngay), '<button class="kn2" data-lyo="' + i + '">Ghi lý do</button>'); });
     ngay.forEach(function (r) { var nay = r.ngay === d.hom;
       ['hd', 'chi', 'cong', 'chot', 'viecCa'].forEach(function (k) { var x = r[k]; if (!x || !x.can || x.xong) return; var tu = k === 'chot' || k === 'viecCa';
@@ -66,7 +66,7 @@
       h += mo2('Điện | Nước', (dnNay.length ? dnNay.filter(function (x) { return x.xong; }).length + '/' + dnNay.length + ' đã ghi | ' : '') + 'kỳ tới ' + e(String(d.dn.toi || '').split(' | ')[0])) + '<div class="the">' + dnNay.map(function (x) {
         var xg = x.xong, tre = !xg && x.han < d.hom;
         return '<div class="vq-t"><span class="vq-o ' + (xg ? 'vq-ok' : tre ? 'vq-thieu' : 'vq-cho') + '">' + (xg ? '✓' : tre ? '!' : '·') + '</span><span class="vq-tt"><span>' + (x.loai === 'nuoc' ? 'Nước ' : 'Điện ') + e(x.cn) + ' | ' + e(x.ten) + '</span>' +
-          (xg ? '<small>' + so(xg.so) + ' ' + e(x.dv) + ' | dùng ' + so(xg.so - x.truoc.so) + ' ' + e(x.dv) + ' | ' + e(xg.luc) + '</small>' : '<small>Kỳ trước ' + so(x.truoc.so) + '</small>') + '</span>' +
+          (xg ? '<small>' + so(xg.so) + ' ' + e(x.dv) + (x.truoc.ngay !== '–' ? ' | dùng ' + so(xg.so - x.truoc.so) + ' ' + e(x.dv) : '') + ' | ' + (xg.luc === 'sheet' ? 'ghi trên sheet' : e(xg.luc)) + '</small>' : '<small>Kỳ trước ' + so(x.truoc.so) + '</small>') + '</span>' +
           (xg && xg.anh ? '<img class="vq-anh" src="' + e(xg.anh) + '" alt="">' : '<span></span>') + '<button class="kn2" data-dn="' + e(x.key) + '">' + (xg ? 'Sửa' : 'Ghi số') + '</button></div>';
       }).join('') + (d.dn.gs25 ? '<div class="vq-t"><span class="vq-o vq-ok">✓</span><span class="vq-tt"><span>CN3 | GS25 gửi qua email, không cần ghi</span><small>' + e(d.dn.gs25) + '</small></span><span></span><span></span></div>' : '') +
         '<p class="cai" style="margin:6px 0 0">Lịch: điện ngày 1 lúc 10:00 | nước CN1 ngày 11, CN2 ngày 1. Kỳ tới: ' + e(d.dn.toi) + '.</p></div></details>';
@@ -185,13 +185,13 @@
   function moDN(key) {
     var x = ((D.dn && D.dn.ky) || []).filter(function (k) { return k.key === key; })[0]; if (!x) return;
     var o = tam(), anhB64 = x.xong && x.xong.anh || '', ten = (x.loai === 'nuoc' ? 'nước ' : 'điện ') + x.cn;
-    o.lastChild.innerHTML = '<div class="oca-dau"><div><b>Ghi số ' + e(ten) + '</b><p class="cai" style="margin:2px 0 0">' + e(x.ten) + ' | trước ' + so(x.truoc.so) + ' (' + e(x.truoc.ngay) + ')' + (x.tb ? ' | TB ' + so(x.tb) + '/tháng' : '') + '</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
+    o.lastChild.innerHTML = '<div class="oca-dau"><div><b>Ghi số ' + e(ten) + '</b><p class="cai" style="margin:2px 0 0">' + e(x.ten) + (x.truoc.ngay === '–' ? ' | kỳ đầu, chưa có số trước' : ' | trước ' + so(x.truoc.so) + ' (' + e(x.truoc.ngay) + ')') + (x.tb ? ' | TB ' + so(x.tb) + '/tháng' : '') + '</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
       '<label class="vq-dn-anh" id="vqDnKhung">' + (anhB64 ? '<img src="' + e(anhB64) + '" alt="">' : '<span>Chạm để chụp mặt công tơ</span>') + '<input type="file" accept="image/*" capture="environment" id="vqDnFile" hidden></label>' +
       '<p class="vq-nhom">Chỉ số mới (' + e(x.dv) + ')</p><input id="vqDnSo" inputmode="decimal" autocomplete="off" placeholder="Số trên mặt công tơ" value="' + (x.xong ? e(String(x.xong.so).replace('.', ',')) : '') + '" style="width:100%;box-sizing:border-box;font-size:22px;padding:10px 12px;letter-spacing:.04em">' +
       '<p class="cai" id="vqDnTinh" style="margin:6px 0 12px;min-height:18px"></p><button class="chinh" id="vqDnLuu" style="width:100%">Lưu</button>';
     $('vqDong').onclick = function () { o.remove(); };
     var tinh = function () { var v = parseFloat(($('vqDnSo').value || '').replace(/\./g, '').replace(',', '.')), el = $('vqDnTinh'), ok = isFinite(v);
-      if (!ok) { el.textContent = ''; el.className = 'cai'; return; }
+      if (!ok || x.truoc.ngay === '–') { el.textContent = ''; el.className = 'cai'; return; }
       var dung = v - x.truoc.so, canh = dung < 0 ? 'Nhỏ hơn kỳ trước: kiểm lại số, hoặc báo anh Hào nếu công tơ vừa thay.' : x.tb && dung > x.tb * 1.6 ? 'Cao gấp ' + so(dung / x.tb) + ' lần trung bình: kiểm lại số trên ảnh.' : x.tb && dung < x.tb * 0.4 ? 'Thấp bất thường so với trung bình: kiểm lại số trên ảnh.' : '';
       el.textContent = 'Dùng ' + so(dung) + ' ' + x.dv + ' từ ' + x.truoc.ngay + (canh ? '. ' + canh : ''); el.className = 'cai' + (canh ? ' vq-tre' : ''); };
     $('vqDnSo').oninput = tinh; tinh();
