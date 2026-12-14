@@ -83,7 +83,7 @@
       if (!dsCN || !dsCN.length) dsCN = CN ? [CN] : ['CN1', 'CN2', 'CN3'];
       var thu = function (i) {
         if (i >= dsCN.length) { k.classList.add('an'); return; }
-        A.nv('sbPhong', { cn: dsCN[i] }).then(function (d) { if (d.ds.length) { CN = dsCN[i]; chay(d); } else thu(i + 1); }, function () { thu(i + 1); });
+        A.nv('sbPhong', { cn: dsCN[i] }).then(function (d) { if (d && d.ds && d.ds.length) { CN = dsCN[i]; chay(d); } else thu(i + 1); }, function () { thu(i + 1); });
       };
       return thu(CN && dsCN.indexOf(CN) >= 0 ? dsCN.indexOf(CN) : 0);
     }
