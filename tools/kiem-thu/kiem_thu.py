@@ -983,7 +983,7 @@ async def main():
         kt('anh2.jpg' in (await tai.value).suggested_filename, 'trình xem: LƯU lưu đúng ảnh đang xem sau khi chuyển')
         await pg.keyboard.press('ArrowLeft'); await pg.wait_for_timeout(500)
         kt(await pg.inner_text('#xemSo') == '1 / 2', 'trình xem: phím ← về ảnh trước')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(450)  # 14/12: đóng có hiệu ứng thu về ô 0,22s
         kt(not await pg.evaluate("document.getElementById('xem').classList.contains('on')") and await pg.evaluate("document.querySelectorAll('#xRay img').length") == 0, 'trình xem: Esc đóng, bỏ ảnh khỏi bộ nhớ')
         kt(not await pg.evaluate("var e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});document.querySelector('#anhs .anh img').dispatchEvent(e)"), 'lưới ảnh: chặn menu nhấn giữ lưu bản nhỏ')
         kt(await pg.locator('#rieng').count() == 0, 'tải ảnh: không còn câu báo riêng (đã nằm trong chính sách bảo mật)')

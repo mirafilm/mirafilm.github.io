@@ -401,9 +401,33 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
     if (!XV.ds[i]) return;
     $('xRay').innerHTML = XV.ds.map(function (d) { return '<div class="xo"><img alt="" draggable="false" src="' + d.nho + '"></div>'; }).join('');
     $('xem').classList.add('on'); XV.mo = true; document.documentElement.style.overflow = 'hidden';
-    den(i, false);
+    den(i, false); catCan(i, false);
+  }
+  // 14/12 (Hào duyệt): mở ảnh kiểu "cắt cận" – ảnh phóng ra từ đúng ô vừa bấm (340 ms), đóng thì thu về ô đang xem (220 ms).
+  // Chỉ transform/opacity (Web Animations), không thêm canvas. Ô không nằm trong màn hình → chỉ mờ dần. Tắt khi máy bật giảm chuyển động.
+  function catCan(i, dong, xong) {
+    var im = xImg(i), o = $('anhs').querySelectorAll('.anh img')[i], x = $('xem');
+    if (giam.matches || !im || !x.animate) { if (xong) xong(); return; }
+    var r = o && o.getBoundingClientRect(), b = im.getBoundingClientRect(), w = im.naturalWidth, h = im.naturalHeight;
+    var trong = r && r.width && r.bottom > 0 && r.top < innerHeight && w && h && b.width;
+    var em = dong ? 'cubic-bezier(.23,1,.32,1)' : 'cubic-bezier(.32,.72,0,1)', tg = dong ? 220 : 340, nen = [{ opacity: 0 }, { opacity: 1 }], a;
+    if (dong) nen.reverse();
+    if (trong) {   // khung ảnh thật bên trong img (object-fit: contain)
+      var k = Math.min(b.width / w, b.height / h), vw = w * k, vh = h * k, cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+      var s = Math.max(r.width / vw, r.height / vh), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+      var kh = [{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' }, { transform: im.style.transform || 'none' }];
+      if (dong) kh.reverse();
+      a = im.animate(kh, { duration: tg, easing: em });
+      x.animate([{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: '#000' }][dong ? 'reverse' : 'slice'](), { duration: dong ? 200 : 260, easing: 'ease-out' });
+      [].forEach.call(x.querySelectorAll('.xtren,.xduoi'), function (c) { c.animate(nen, { duration: dong ? 120 : 200, delay: dong ? 0 : 120, fill: 'backwards' }); });
+    } else a = x.animate(nen, { duration: dong ? 180 : 220, easing: 'ease-out' });
+    a.onfinish = a.oncancel = function () { if (xong) xong(); };
   }
   function dongXem() {
+    if (!XV.mo || XV.dang) return;
+    XV.dang = true; catCan(XV.i, true, function () { XV.dang = false; dongNgay(); });
+  }
+  function dongNgay() {
     if (!XV.mo) return; XV.mo = false; $('xem').classList.remove('on', 'zoom'); document.documentElement.style.overflow = '';
     [].forEach.call($('xRay').querySelectorAll('img'), function (im) { if (im.dataset.u) URL.revokeObjectURL(im.dataset.u); });
     $('xRay').innerHTML = ''; XV.ds = [];
