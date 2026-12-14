@@ -128,14 +128,14 @@
     pre(fn, args).then(function (d) { ok && ok(d); }, function (e) { fail && fail(e); });
   }
   // Bước 2 (04/12): đặt lịch + bốc số chạy trên Cloudflare khi cấu hình có may_chu_dat_lich (Apps Script vẫn tự chuyển lệnh nếu trang dùng bản cũ)
-  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlXem|dlHuy|dlNgayDoi|dlDoi)$/, CFGP = null;
+  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlXem|dlHuy|dlNgayDoi|dlDoi|btKq)$/, CFGP = null;
   function dlMayChu(fn) {
     if (!DL_HAM.test(fn)) return Promise.resolve(EXEC);
     if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
     return CFGP.then(function (c) { return (c && c.may_chu_dat_lich) ? String(c.may_chu_dat_lich).replace(/\/+$/, '') + '/' : EXEC; });
   }
   // Chống spam Turnstile (04/12): chỉ khi cau-hinh có turnstile.site_key; lấy token ngay trước dlDat / bsLaySo (khách thường không phải bấm gì)
-  var TS_HAM = /^(dlDat|bsLaySo)$/, TSP = null;
+  var TS_HAM = /^(dlDat|bsLaySo|btKq)$/, TSP = null;
   function tsKhoa() { if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; }); return CFGP.then(function (c) { return ((c && c.turnstile) || {}).site_key || ''; }); }
   function tsNap() {   // chỉ nạp thư viện; mỗi lần cần token thì dựng ô mới (callback phải gắn lúc render)
     if (!TSP) TSP = tsKhoa().then(function (k) {
@@ -163,7 +163,7 @@
       });
     }).catch(function () { return ''; });
   }
-  if (/\/(dat-lich|lay-so)\//.test(location.pathname)) setTimeout(tsNap, 1500);   // nạp sẵn lúc khách đang chọn
+  if (/\/(dat-lich|lay-so|loyalty)\//.test(location.pathname)) setTimeout(tsNap, 1500);   // nạp sẵn lúc khách đang chọn
   function goc(fn, args, ok, fail) {
     var tries = 0, ban = /Lock timeout|another process/i;
     (function go() {
