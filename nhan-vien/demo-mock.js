@@ -28,15 +28,15 @@
     S.ten = 'Thu Tâm'; S.dangCa = { id: 3, cn: 'CN2', vao: hom() + ' 13:31:00', ca: 'Ca 2', kt: hom() + ' 17:30:00', vt: 'ok' };
     var t0 = Date.now() / 1000;
     var hm = function (gy) { return new Date(Date.now() + gy * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }); };
-    SB = [{ may: 'DESKTOP-P5FLIU4', phong: 'The Prologue', tt: 'chay', ten: 'Chị Lan', goi: 10, so: 38, chup: 3, het: t0 + 412, bu: 0, nk: [hm(-188) + ' Bắt đầu (PC quầy · Thế Hùng)'] },
-      { may: 'DESKTOP-DRAMA01', phong: 'The Drama', tt: 'thu', ten: 'Nhóm Minh Thư', goi: 15, so: 2, chup: 2, het: null, bu: 0, nk: [hm(-60) + ' Bắt đầu (PC quầy · Thế Hùng)'] }];
+    SB = [{ may: 'DESKTOP-P5FLIU4', phong: 'The Prologue', tt: 'chay', ten: 'Chị Lan', goi: 10, so: 38, chup: 3, het: t0 + 412, bu: 0, nk: [hm(-188) + ' Bắt đầu (quầy)'] },
+      { may: 'DRAMA-CN2', phong: 'The Drama', tt: 'thu', ten: 'Nhóm Minh Thư', goi: 15, so: 2, chup: 2, het: null, bu: 0, nk: [hm(-60) + ' Bắt đầu (quầy)'] }];
   } } catch (e) { }
   function sbXem() {
     var bay = Date.now() / 1000;
     return { bay: Date.now(), ds: SB.map(function (r) {
       var con = r.tt === 'dung' ? r.conDung : r.het != null ? Math.max(0, r.het - bay) : null;
       if (r.tt === 'chay' && con <= 0) { r.tt = 'het'; }
-      return { may: r.may, phong: r.phong, giay: 1, tuoi: 0, nk: r.nk.slice().reverse(), tt: { tt: r.tt, ten: r.ten, goi: r.goi, so: r.so, chup: r.chup, chup_thu: 3, con: con, bu: r.bu, may_anh: true, obs_ok: true } };
+      return { may: r.may, phong: r.phong, giay: 1, tuoi: 0, nk: r.nk.slice().reverse(), tt: { tt: r.tt, ten: r.ten, goi: r.goi, so: r.so, chup: r.chup, chup_thu: 5, con: con, them: r.bu, bu_toi_da: 5, tether: 'ok', obs: 'ok' } };
     }) };
   }
   function sbLenh(a) {
@@ -44,7 +44,7 @@
     if (a.lenh === 'tamDung') { r.conDung = Math.max(0, r.het - bay); r.tt = 'dung'; r.nk.push(g + ' Tạm dừng (' + S.ten + ')'); }
     if (a.lenh === 'tiepTuc') { r.het = bay + r.conDung; r.tt = 'chay'; r.nk.push(g + ' Tiếp tục (' + S.ten + ')'); }
     if (a.lenh === 'chayNgay') { r.het = bay + r.goi * 60 + 15; r.tt = 'chay'; r.nk.push(g + ' Chạy giờ ngay (' + S.ten + ')'); }
-    if (a.lenh === 'giaHan') { if (r.bu + a.phut > 5) loi('Bù tối đa 5 phút mỗi lượt – cần thêm thì báo quản lý'); r.bu += a.phut; if (r.tt === 'dung') r.conDung += a.phut * 60; else { r.het = Math.max(r.het, bay) + a.phut * 60; r.tt = 'chay'; } r.nk.push(g + ' Bù +' + a.phut + '′ – ' + a.ly + ' (' + S.ten + ')'); }
+    if (a.lenh === 'buGio') { if (r.bu + a.phut > 5) loi('Bù tối đa 5 phút mỗi lượt – cần thêm thì báo quản lý'); r.bu += a.phut; if (r.tt === 'dung') r.conDung += a.phut * 60; else { r.het = Math.max(r.het, bay) + a.phut * 60; r.tt = 'chay'; } r.nk.push(g + ' Bù +' + a.phut + '′ – ' + a.ly + ' (' + S.ten + ')'); }
     return { ok: true };
   }
   try { if (localStorage.getItem('mfdemo_noi')) S.dangCa = { id: 2, cn: 'CN1', vao: hom() + ' 17:30:00', ca: 'Ca 3', kt: hom() + ' 22:30:00', vt: 'ok', noi: 'Ca 2' }; } catch (e) { }   // 10/12 bản thử nối ca tự động

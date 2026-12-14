@@ -1,7 +1,8 @@
-// Tab Ca › thẻ "Phòng selfbooth" (12/12, BẢN DEMO – Hào yêu cầu): nhân viên đang trong ca ở chi nhánh có phòng selfbooth (CN2)
+// Tab Ca › thẻ "Phòng selfbooth" (12/12 demo, 14/12 chạy thật CN2 – Hào duyệt): nhân viên đang trong ca ở chi nhánh có phòng selfbooth (CN2)
 // xem đồng hồ từng phòng và bấm nhanh Tạm dừng / Tiếp tục / Chạy giờ ngay / Bù giờ – không phải chạy qua PC admin.
 // Bắt đầu, Kết thúc, in, chọn ảnh vẫn làm ở app Mirafilm Selfbooth trên PC quầy (tránh bấm nhầm khi khách đông).
-// Máy chủ (chưa làm, chỉ có trong bản thử): btNV 'sbPhong' {cn} → {bay, ds:[{may, phong, tt:{…}, giay, tuoi, nk:[…]}]} · 'sbLenh' {cn, may, lenh, phut, ly}
+// Máy chủ (may-chu selfbooth.js sbNV): btNV 'sbPhong' {cn} → {bay, ds:[{may, phong, tt:{…trạng thái app phòng}, giay, tuoi, nk:[…]}]} · 'sbLenh' {cn, may, lenh, phut, ly}
+// tt từ app PC phòng (booth/Selfbooth.cs TrangThaiSb): tt ranh|thu|chay|dung|het|dong, ten, goi, so (ảnh), chup, chup_thu, con (giây), them (phút đã bù), obs, tether, thu (test máy), cuoi.
 (function () {
   var A = null, CN = '', D = null, LAY = 0, HEN = 0, DEM = 0, MO_BU = '', $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -10,7 +11,7 @@
   var NHAN = { ranh: 'Trống', thu: 'Chụp thử', chay: 'Đang chụp', dung: 'Tạm dừng', het: 'Hết giờ', dong: 'Đang gom ảnh' };
   function so(p) {
     var t = p.tt, c = con(p);
-    if (t.tt === 'thu') return t.chup + '/' + t.chup_thu;
+    if (t.tt === 'thu') return (t.chup || 0) + '/' + (t.chup_thu || 0);
     if (t.tt === 'chay' || t.tt === 'dung') return mmss(c);
     if (t.tt === 'het' || t.tt === 'dong') return '00:00';
     return '';
@@ -18,8 +19,8 @@
   function suc(p) {   // sức khoẻ phòng: app, Tether App + máy ảnh, OBS
     var t = p.tt, x = [];
     if (p.giay > 10) return '<span class="sb-k do">PC phòng mất kết nối</span>';
-    if (!t.may_anh) x.push('máy ảnh'); if (!t.obs_ok) x.push('OBS');
-    return x.length ? '<span class="sb-k do">Lỗi ' + x.join(' + ') + '</span>' : '<span class="sb-k">Máy ảnh · OBS ổn</span>';
+    if (t.tether && !/^(ok|vừa mở lại|giả lập)/.test(t.tether)) x.push('Tether'); if (t.obs && t.obs !== 'ok') x.push('OBS');
+    return x.length ? '<span class="sb-k do">Lỗi ' + x.join(' + ') + '</span>' : '<span class="sb-k">Tether · OBS ổn</span>';
   }
   function ve() {
     var k = $('thePSB'); if (!k || !D) return;
@@ -30,18 +31,18 @@
       var dong = '<li class="sb-p' + (tt === 'ranh' ? ' ranh' : '') + '"><div class="sb-dau"><b>' + e(String(p.phong).replace(/^The /, '')) + '</b><span class="sb-tt ' + tt + '">' + NHAN[tt] + '</span>' + suc(p) + '</div>';
       if (tt === 'ranh') {
         var cu = t.cuoi;
-        return dong + '<div class="cai">' + (cu ? 'Lượt trước: ' + e(cu.ten) + ' · ' + cu.so + ' ảnh · xong ' + e(cu.luc) : 'Chưa có lượt nào hôm nay') + '</div></li>';
+        return dong + '<div class="cai">' + (cu ? 'Lượt trước: ' + (cu.thu ? 'Test máy' : e(cu.ten)) + ' · ' + (cu.so || 0) + ' ảnh' : 'Chưa có lượt nào từ lúc mở app phòng') + '</div></li>';
       }
       dong += '<div class="sb-than"><div class="sb-so' + ((tt === 'chay' && c <= 60) || tt === 'het' ? ' do' : '') + (tt === 'thu' ? ' sb-thu' : '') + '" id="sbSo' + m + '">' + so(p) + '</div>' +
-        '<div class="sb-tin"><div>' + e(t.ten) + '</div><div class="cai">Gói ' + t.goi + '′' + (t.bu ? ' + bù ' + t.bu + '′' : '') + ' · <b>' + t.so + ' ảnh</b></div></div></div>';
+        '<div class="sb-tin"><div>' + (t.thu ? 'Test máy' : e(t.ten)) + '</div><div class="cai">Gói ' + t.goi + '′' + (t.them ? ' + bù ' + t.them + '′' : '') + ' · <b>' + (t.so || 0) + ' ảnh</b></div></div></div>';
       var ds = [];
       if (tt === 'thu') ds.push(nut('chayNgay', 'Chạy giờ ngay', 'vang'));
       if (tt === 'dung') ds.push(nut('tiepTuc', '▶ Tiếp tục', 'vang'));
       else if (tt === 'thu' || tt === 'chay') ds.push(nut('tamDung', '⏸ Tạm dừng'));
       if (tt === 'chay' || tt === 'dung' || tt === 'het') ds.push(nut('bu', '+ Bù giờ'));
       dong += ds.length ? '<div class="sb-nut">' + ds.join('') + '</div>' : '';
-      if (MO_BU === p.may) dong += '<div class="sb-bu"><p class="cai" style="margin:0 0 6px">Bù giờ cho khách (quản lý thấy trong nhật ký):</p><div class="sb-nut">' +
-        [1, 2, 3].map(function (n) { return nut('giaHan', '+' + n + ' phút', '', n); }).join('') + '</div>' +
+      if (MO_BU === p.may) dong += '<div class="sb-bu"><p class="cai" style="margin:0 0 6px">Bù giờ miễn phí khi có sự cố, tối đa ' + (p.tt.bu_toi_da || 5) + ' phút mỗi lượt (quản lý thấy trong nhật ký):</p><div class="sb-nut">' +
+        [1, 2, 3].map(function (n) { return nut('buGio', '+' + n + ' phút', '', n); }).join('') + '</div>' +
         '<div class="sb-ly">' + ['Máy ảnh / remote lỗi', 'Chờ nhân viên', 'Khác'].map(function (l, i) { return '<label><input type="radio" name="sbLy' + m + '" value="' + e(l) + '"' + (i ? '' : ' checked') + '> ' + l + '</label>'; }).join('') + '</div></div>';
       if (p.nk && p.nk.length) dong += '<div class="sb-nk">' + p.nk.slice(0, 2).map(function (x) { return '<div>' + e(x) + '</div>'; }).join('') + '</div>';
       return dong + '</li>';
@@ -53,7 +54,7 @@
         var may = b.getAttribute('data-sb'), l = b.getAttribute('data-l');
         if (l === 'bu') { MO_BU = MO_BU === may ? '' : may; ve(); return; }
         var a = { cn: CN, may: may, lenh: l };
-        if (l === 'giaHan') { a.phut = +b.getAttribute('data-a'); var r = k.querySelector('input[name="sbLy' + may + '"]:checked'); a.ly = r ? r.value : ''; }
+        if (l === 'buGio') { a.phut = +b.getAttribute('data-a'); var r = k.querySelector('input[name="sbLy' + may + '"]:checked'); a.ly = r ? r.value : ''; }
         var lam = function () { b.disabled = true; A.nv('sbLenh', a).then(function () { MO_BU = ''; tai(CN); }, function (x) { A.bao(x.message); b.disabled = false; }); };
         if (l === 'tamDung' || l === 'tiepTuc') lam(); else window.hai(b, 'Bấm lần nữa', lam);   // tạm dừng phải nhanh; còn lại bấm 2 lần cho chắc
       };
