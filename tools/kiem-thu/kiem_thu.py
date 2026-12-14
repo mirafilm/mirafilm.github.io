@@ -350,9 +350,15 @@ def gia_lap(fn, a):
                   {'k': 4, 'ten': 'Nikon', 'dang': 'fAnalog|%d' % (T - 864e5), 'dangTen': 'Elevator Analog.xmp', 'moi': {'id': 'fAnalog', 't': T, 'ten': 'Elevator Analog.xmp', 'nguon': 'CN1 › The Elevator'}, 'ghim': 'fAnalog|%d' % (T - 864e5), 'tay': 0, 'ghiDe': 0,
                    'ls': [{'id': 'fAnalog', 't': T, 'ten': 'Elevator Analog.xmp'}, {'id': 'fAnalog', 't': T - 864e5, 'ten': 'Elevator Analog.xmp'}]}]
             vn = [{'k': k, 'ten': t, 'dang': '', 'dangTen': '', 'moi': {'id': 'v' + t, 't': T, 'ten': 'VN ' + t + '.xmp', 'nguon': 'CN1 › The Velvet Noir'}, 'ghim': '', 'tay': 0, 'ghiDe': 0, 'ls': [{'id': 'v' + t, 't': T, 'ten': 'VN ' + t + '.xmp'}]} for k, t in ((1, 'Canon'), (2, 'Olympus'), (3, 'Fuji'), (4, 'Nikon'))]
+            # 15/12 máy tự đẩy bản chỉnh tay lên Drive: Canon chỉ có trên máy, Olympus vừa đẩy, Fuji chỉnh tay khi Drive cũng đổi
+            cb = [{'k': 1, 'ten': 'Canon', 'dang': '', 'dangTen': '', 'moi': None, 'ghim': '', 'tay': 0, 'chi': 1, 'ghiDe': 0, 'dayYc': 0, 'daDay': '', 'ls': []},
+                  {'k': 2, 'ten': 'Olympus', 'dang': 'cOly|%d' % T, 'dangTen': 'Cabin Olympus.xmp', 'moi': {'id': 'cOly', 't': T, 'ten': 'Cabin Olympus.xmp', 'nguon': 'CN3 › The Cabin'}, 'ghim': '', 'tay': 0, 'chi': 0, 'ghiDe': 0, 'dayYc': 0, 'daDay': '2026-12-14 23:51:20', 'ls': [{'id': 'cOly', 't': T, 'ten': 'Cabin Olympus.xmp'}]},
+                  {'k': 3, 'ten': 'Fuji', 'dang': 'cFuji|%d' % (T - 864e5), 'dangTen': 'Cabin Fuji.xmp', 'moi': {'id': 'cFuji', 't': T, 'ten': 'Cabin Fuji.xmp', 'nguon': 'CN3 › The Cabin'}, 'ghim': '', 'tay': 1, 'chi': 0, 'ghiDe': 0, 'dayYc': 0, 'daDay': '', 'ls': [{'id': 'cFuji', 't': T, 'ten': 'Cabin Fuji.xmp'}, {'id': 'cFuji', 't': T - 864e5, 'ten': 'Cabin Fuji.xmp'}]},
+                  {'k': 4, 'ten': 'Nikon', 'dang': '', 'dangTen': '', 'moi': None, 'ghim': '', 'tay': 0, 'chi': 1, 'ghiDe': 0, 'dayYc': 1, 'daDay': '', 'ls': []}]
             return {'thuMuc': 'https://drive.google.com/drive/folders/hub', 'loi': '', 'may': [
                 {'may': 'DESKTOP-MI6I3FM', 'phong': 'The Elevator', 'cn': 'CN1', 'tt': '1 bản mới chờ máy rảnh · Canon đang chỉnh tay (giữ nguyên) · 18:45 09/12', 'kieu': ev},
-                {'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'tt': 'máy chưa có droplet kiểu mới (thiếu droplet\\xmp)', 'kieu': vn}]}
+                {'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'tt': 'máy chưa có droplet kiểu mới (thiếu droplet\\xmp)', 'kieu': vn},
+                {'may': 'DESKTOP-HL6JP78', 'phong': 'The Cabin', 'cn': 'CN3', 'tt': 'đã đồng bộ · đã đẩy lên Drive: Olympus 23:51 · Fuji đang chỉnh tay (giữ nguyên) · Canon chỉ có trên máy · 23:52 14/12', 'kieu': cb}]}
         if lenh == 'may':
             return [{'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'tt': 'Chờ duyệt', 'pb': '0.6', 'cuoi': '2026-12-02 14:00:00', 'dk': '2026-12-02 14:00:00', 'ghi': ''}]
         return {'ok': True}
@@ -890,6 +896,8 @@ async def main():
         t = await pg.inner_text('#mayFilter')
         kt('Màu filter' in t and 'Chỉnh tay trên máy' in t and 'Ghi đè bằng bản Drive' in t and 'Chờ máy rảnh' in t and 'ghim' in t and 'Dùng bản mới' in t and 'Máy chưa nhận' in t and 'droplet kiểu mới' in t, 'quản trị booth: màu filter từng phòng (đang dùng / chờ máy rảnh / chỉnh tay / ghim)')
         kt(await pg.locator('#mayFilter button:has-text("Bản trước")').count() == 2, 'quản trị booth: nút Bản trước chỉ khi máy có bản cũ hơn')
+        kt('Đã đẩy lên Drive' in t and 'từ máy, 14/12 23:51' in t and 'Chỉ có trên máy' in t and 'Chờ máy đẩy lên' in t and await pg.locator('#mayFilter button:has-text("Đẩy bản máy lên Drive")').count() == 3 and await pg.locator('#mayFilter button:has-text("Huỷ đẩy lên")').count() == 1, '15/12 màu filter: đã đẩy lên Drive / chỉ có trên máy / nút Đẩy bản máy lên Drive')
+        await pg.locator('#mayFilter').screenshot(path='/tmp/kiem-thu/booth-filter-day-drive.png') if LUU_ANH else None
         await pg.click('#nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
         t = await pg.text_content('#ma'); kt('Kho mã theo mệnh giá' in t and 'sắp hết' in t and '296804' in t and 'chọn CN1, dùng ở CN3' in t, 'quản trị booth: Mã ưu đãi › Theo dõi – kho, mã lọt, chi nhánh tính theo máy')
         await pg.click('#ma .maPhan >> text=Danh sách mã'); await pg.wait_for_timeout(500)
