@@ -1,6 +1,6 @@
 {
  "_ghi_chu": "Ảnh mẫu từng phòng (id Drive). TỰ ĐỘNG: GitHub Action tools/dong-bo-anh.py đọc bsAnh của máy chủ 'Boc so cho' mỗi 2 tiếng, tải ảnh mới vào anh/ và ghi file này. Không sửa tay.",
- "cap_nhat": "2026-12-09 04:49 UTC",
+ "cap_nhat": "2026-12-14 14:13 UTC",
  "phong": {
   "The Prologue": [
    "1Izlc7V925KSNHRbnknQanarpodtOsJHi",
@@ -37,8 +37,9 @@
   "The Drama": [
    "1AdHVDlq5tDSJZNserGXsIQLymIK6NEfq",
    "1JYmWsp9ugE2CtCB9nLfKERiOuQssP0Tn",
+   "1dH3uZESYWRyxdWa6ygokNIsMdoLYNP4R",
    "1FK3p6fvkfAOeP3q0yUtDAAGBzWjIU8VF",
-   "1dH3uZESYWRyxdWa6ygokNIsMdoLYNP4R"
+   "1kyXb-Azc4Ruomr7EEuk3EpEjkqDO96dh"
   ],
   "The Velvet Noir": [
    "1mOlZQPOW_RBQrUak5R1xAuZzCjH5VPhX",
@@ -98,8 +99,8 @@
   "1USN2KRELrFmq77wC482-fet3h193bSMu": 1.5,
   "1rxcRwQe8NbjItuAFlj4PVd-LM_Y_H3fw": 1.5,
   "1ED3gprvsavNsVwgMDnXZUtvHjUlA3qOi": 1.5,
-  "1X0GCO0BzQAs4vWClnCX_BNap9UNq4pGb": 1.5,
   "1RweunM5SwKWEsyBEo_QADnsJRndaQp0D": 1.5,
+  "1X0GCO0BzQAs4vWClnCX_BNap9UNq4pGb": 1.5,
   "1i61K9PWSfhKZCTmHFUwK8Y8BNMUjkJ_Z": 1.5,
   "1JDBd39iT_jg3xPVmDI60gAD5IxdNPqrM": 1.5,
   "1va5Th7dlc_M16i3j8lkMjTyplQ0BiVdk": 0.55,
@@ -108,8 +109,9 @@
   "1Pjh3UlfUm0vMewnPbcRPM2IbY5665pqf": 0.578,
   "1AdHVDlq5tDSJZNserGXsIQLymIK6NEfq": 1.5,
   "1JYmWsp9ugE2CtCB9nLfKERiOuQssP0Tn": 1.5,
-  "1FK3p6fvkfAOeP3q0yUtDAAGBzWjIU8VF": 1.5,
   "1dH3uZESYWRyxdWa6ygokNIsMdoLYNP4R": 1.5,
+  "1FK3p6fvkfAOeP3q0yUtDAAGBzWjIU8VF": 1.5,
+  "1kyXb-Azc4Ruomr7EEuk3EpEjkqDO96dh": 1.5,
   "1mOlZQPOW_RBQrUak5R1xAuZzCjH5VPhX": 1.5,
   "1Vd8RZ6xgyD4JDr9hWJZRgfn7PC5pxhQu": 1.564,
   "1pM5DOGrKwi8K9E0rpTK-TVTsm5_2bJPM": 1.5,
