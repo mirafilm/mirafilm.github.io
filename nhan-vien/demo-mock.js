@@ -29,7 +29,7 @@
     var t0 = Date.now() / 1000;
     var hm = function (gy) { return new Date(Date.now() + gy * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }); };
     SB = [{ may: 'DESKTOP-P5FLIU4', phong: 'The Prologue', tt: 'chay', ten: 'Chị Lan', goi: 10, so: 38, chup: 3, het: t0 + 412, bu: 0, nk: [hm(-188) + ' Bắt đầu (quầy)'] },
-      { may: 'DRAMA-CN2', phong: 'The Drama', tt: 'thu', ten: 'Nhóm Minh Thư', goi: 15, so: 2, chup: 2, het: null, bu: 0, nk: [hm(-60) + ' Bắt đầu (quầy)'] }];
+      { may: 'DRAMA-CN2', phong: 'The Drama', tt: 'cho', ten: 'Nhóm Minh Thư', goi: 15, so: 0, chup: 0, het: null, bu: 0, nk: [hm(-60) + ' Bắt đầu Nhóm Minh Thư (quầy)'] }];
   } } catch (e) { }
   function sbXem() {
     var bay = Date.now() / 1000;
@@ -41,6 +41,7 @@
   }
   function sbLenh(a) {
     var r = SB.filter(function (x) { return x.may === a.may; })[0], bay = Date.now() / 1000, g = gioNay();
+    if (a.lenh === 'moPhong') { r.tt = 'thu'; r.nk.push(g + ' Mở phòng (' + S.ten + ')'); }
     if (a.lenh === 'tamDung') { r.conDung = Math.max(0, r.het - bay); r.tt = 'dung'; r.nk.push(g + ' Tạm dừng (' + S.ten + ')'); }
     if (a.lenh === 'tiepTuc') { r.het = bay + r.conDung; r.tt = 'chay'; r.nk.push(g + ' Tiếp tục (' + S.ten + ')'); }
     if (a.lenh === 'chayNgay') { r.het = bay + r.goi * 60 + 15; r.tt = 'chay'; r.nk.push(g + ' Chạy giờ ngay (' + S.ten + ')'); }
