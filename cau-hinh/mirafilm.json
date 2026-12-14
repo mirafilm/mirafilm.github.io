@@ -431,6 +431,29 @@
     "tep_khach_toi_da": 10,
     "tep_khach_mb": 100
   },
+  "loyalty": {
+    "_ghi_chu": "Khách hàng thân thiết | Loyalty Program (15/12/2026, Hào chốt). Chỉ lưu tên + số điện thoại, không ngày sinh, không gửi quảng cáo. Tích lượt ở màn Thanh toán máy chụp (tab Khách hàng thân thiết), album /a/ và app quầy CN2 (selfbooth). Mỗi lượt chụp tích cho 1 số, chỉ lượt có trả tiền (không Test, In lại, In thêm). moc_pb / moc_sb: luot = lượt thứ mấy; ma = loại quà (in_them: in thêm 1 tấm lớn hoặc 2 tấm nhỏ | giam: trừ tien | luot_nho / luot_lon / luot: 1 lượt 2 tấm khổ nhỏ / lớn / khổ khách chọn | in_them_sb: 1 combo in thêm | nang_goi: trả 5′ chụp 10′ | goi_5: 1 gói 5′); mk = kèm 1 móc khoá (app NV báo nhân viên trong ca). vong_pb / vong_sb: mốc lặp lại sau số lượt này (0 = không lặp). han_qua_ngay: hạn dùng quà. toi_da_ngay: số lượt tối đa mỗi số mỗi ngày (tính chung). tich_album_ngay: album tích được trong số ngày này. xoa_sau_thang: số không quay lại sau số tháng này thì máy chủ tự xoá. bat=false = tắt cả chương trình. Đọc bởi Worker api.mirafilm.vn, trang /a/, /loyalty/, app máy booth, app quầy CN2.",
+    "bat": true,
+    "moc_pb": [
+      { "luot": 3, "ma": "in_them", "ten": { "vi": "In thêm miễn phí", "en": "Free extra print" }, "mo_ta": { "vi": "1 tấm lớn hoặc 2 tấm nhỏ", "en": "1 large or 2 small prints" } },
+      { "luot": 5, "ma": "giam", "tien": 50000, "ten": { "vi": "Giảm 50.000đ", "en": "50,000đ off" } },
+      { "luot": 10, "ma": "luot_nho", "ten": { "vi": "1 lượt khổ nhỏ miễn phí", "en": "Free small session" } },
+      { "luot": 15, "ma": "luot_lon", "ten": { "vi": "1 lượt 2 tấm lớn miễn phí", "en": "Free session, 2 large prints" } },
+      { "luot": 20, "ma": "luot", "mk": true, "ten": { "vi": "1 lượt 2 tấm + 1 móc khoá", "en": "Free session + 1 keychain" }, "mo_ta": { "vi": "khổ lớn hoặc nhỏ, móc khoá bất kì", "en": "large or small, any keychain" } }
+    ],
+    "vong_pb": 20,
+    "moc_sb": [
+      { "luot": 3, "ma": "in_them_sb", "ten": { "vi": "In thêm 1 combo miễn phí", "en": "Free extra print combo" } },
+      { "luot": 5, "ma": "giam", "tien": 100000, "ten": { "vi": "Giảm 100.000đ", "en": "100,000đ off" } },
+      { "luot": 7, "ma": "nang_goi", "ten": { "vi": "Nâng gói 5′ lên 10′ miễn phí", "en": "Free upgrade 5′ to 10′" } },
+      { "luot": 10, "ma": "goi_5", "mk": true, "ten": { "vi": "1 gói 5′ + 1 móc khoá", "en": "Free 5′ package + 1 keychain" } }
+    ],
+    "vong_sb": 10,
+    "han_qua_ngay": 60,
+    "toi_da_ngay": 3,
+    "tich_album_ngay": 7,
+    "xoa_sau_thang": 12
+  },
   "danh_gia": {
     "_ghi_chu": "Đánh giá nhân viên giai đoạn 1 (07/12). gop_y_album: true = hiện khung góp ý (3 mặt cười + lý do) dưới album mirafilm.vn/a/ cho khách thật; false = chỉ bản xem thử /a/#demo. gop_y_tu: tự bật từ mốc này (Hào: bắt đầu 08/12). Máy chủ đọc lại ≤ 6 giờ.",
     "gop_y_album": true,
