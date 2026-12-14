@@ -245,6 +245,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 .sb-nut { display: flex; gap: 8px; margin-top: 10px; } .sb-nut button { flex: 1; }
 .sb-n { padding: 12px 6px; font-size: 15px; font-weight: 600; background: var(--vien); color: var(--kem); } .sb-n.vang { background: var(--vang); color: #141110; } .sb-n:disabled { opacity: .45; }
 .sb-bu { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--vien); border-radius: 12px; } .sb-bu .sb-nut { margin-top: 0; }
+.sb-yc { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(232,176,74,.1); color: #E8B04A; font-size: 14px; line-height: 1.45; }
 .sb-ly { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; color: var(--phu); } .sb-ly label { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; } .sb-ly input { accent-color: var(--vang); width: auto; margin: 0; }
 .sb-nk { margin-top: 8px; font-size: 12px; color: var(--phu); }
 </style>
@@ -519,7 +520,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     nho('tinhHinh', {}, function (d) {
       TH = d; $('khoiCN').classList.remove('an'); $('capNhat').textContent = 'cập nhật ' + new Date().toTimeString().slice(0, 5);
       window.StoryCa.tai(cnHienTai());   // 10/12 Ảnh story trong ca
-      window.PhongSB.tai(cnHienTai());   // 14/12 Phòng selfbooth (nhân viên trong ca CN2)
+      window.PhongSB.tai(cnHienTai(), d.cn);   // 14/12 Phòng selfbooth (nhân viên trong ca CN2)
       var nhieu = d.cn.length > 1;
       // 08/12 (Hào): máy gọn 2 cột – chấm màu + phòng + số tờ; tắt/mất kết nối không ghi số giờ
       $('dsMay').innerHTML = d.may.length ? d.may.map(function (m) {
@@ -613,9 +614,12 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
     document.body.classList.toggle('chi-xem', !!(d.chiXem || mo));
     if (d.admin) {
       h.classList.remove('an');
-      h.innerHTML = '<b>👁 Chế độ XEM NHƯ</b> <span class="cai">– admin chỉ xem, không ghi vào chốt ca / đăng ký ca / chấm công.</span><br><select id="chonXem" style="margin-top:8px;width:100%"><option value="">Đang tải danh sách…</option></select>';
+      // 14/12 (Hào): chế độ Admin (mặc định) = xem mọi chi nhánh, chỉ bấm được Chụp test selfbooth; hoặc chọn "xem như" từng người
+      h.innerHTML = (XEM ? '<b>👁 Chế độ XEM NHƯ</b> <span class="cai">| chỉ xem, không ghi vào chốt ca, đăng ký ca, chấm công.</span>'
+        : '<b>🛠 Chế độ ADMIN</b><br><span class="cai">Xem mọi chi nhánh. Chỉ bấm được Chụp test selfbooth.</span>') +
+        '<br><select id="chonXem" style="margin-top:8px;width:100%"><option value="">Đang tải danh sách…</option></select>';
       nv('dsXem', { xemNhu: '' }).then(function (ds) {
-        var o = '<option value="">— Chọn nhân viên / quản lý —</option>';
+        var o = '<option value="">🛠 Admin · tất cả chi nhánh</option>';
         ds.forEach(function (x) { o += '<option value="' + x.email + '"' + (x.email === XEM ? ' selected' : '') + '>' + (x.ql ? '★ QL ' + (x.qlCN && x.qlCN.length ? x.qlCN.join(', ') : 'CN1, CN2, CN3') + ' · ' + x.ten : x.ten + (x.cn ? ' · ' + x.cn.split(',').join(', ') : '')) + '</option>'; });
         $('chonXem').innerHTML = o;
       }, function (e) { $('chonXem').innerHTML = '<option>' + e.message + '</option>'; });
@@ -628,7 +632,7 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
