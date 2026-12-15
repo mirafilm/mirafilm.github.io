@@ -148,8 +148,16 @@
     });
     return TSP;
   }
-  var TS_W = null;
+  // 15/12 (Hào: tra số /loyalty/ hơi lâu): lấy sẵn token khi trang mở, bấm Kiểm tra là gửi ngay; token dùng xong thì lấy sẵn token kế (token sống 300 giây, chỉ dùng 1 lần)
+  var TS_SAN = null, LY = /\/loyalty\//.test(location.pathname);
+  function tsSan() { TS_SAN = { luc: Date.now(), p: tsMoi() }; return TS_SAN.p; }
   function tsToken() {
+    var s = TS_SAN; TS_SAN = null; if (LY) setTimeout(tsSan, 1500);
+    if (s && Date.now() - s.luc < 240000) return s.p.then(function (t) { return t || tsMoi(); });
+    return tsMoi();
+  }
+  var TS_W = null;
+  function tsMoi() {
     return tsNap().then(function (k) {
       if (!k || !window.turnstile) return '';
       return new Promise(function (ok) {
@@ -163,7 +171,8 @@
       });
     }).catch(function () { return ''; });
   }
-  if (/\/(dat-lich|lay-so|loyalty)\//.test(location.pathname)) setTimeout(tsNap, 1500);   // nạp sẵn lúc khách đang chọn
+  if (/\/(dat-lich|lay-so)\//.test(location.pathname)) setTimeout(tsNap, 1500);   // nạp sẵn lúc khách đang chọn
+  if (LY) setTimeout(tsSan, 300);   // /loyalty/: lấy sẵn token luôn
   function goc(fn, args, ok, fail) {
     var tries = 0, ban = /Lock timeout|another process/i;
     (function go() {
