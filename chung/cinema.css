@@ -215,3 +215,11 @@ a.dang-mo{opacity:.6;pointer-events:none}
   @keyframes spotPoster{0%{opacity:.45;transform:scale(.9)}40%,60%{opacity:1;transform:scale(1)}100%{opacity:.45;transform:scale(.9)}}
 }
 @media (prefers-reduced-motion:reduce){.trang-chu .h1c .a,.trang-chu .h1c .cin,.trang-chu .h1c .b,.trang-chu .lead2,.trang-chu .cta2,.trang-chu .credits,.trang-chu .credrow,.frames2 .pf .fr2{animation:none!important}}
+
+/* 15/12 – bảng giá trên điện thoại: mỗi dòng giá và mỗi tiêu đề nằm trọn 1 dòng (Hào: "Photobooth - Overhead", "10 phút | 2 combo ảnh" bị gãy). Giấy rộng hơn, cỡ chữ co theo bề ngang giấy, chữ không bao giờ xuống dòng giữa cụm. */
+@media (max-width:767px){.paperwrap{margin-left:3%;margin-right:3%}.paper{padding-left:16px;padding-right:16px}}
+.paperwrap{container-type:inline-size}
+.paper{font-size:min(13px,calc((100cqw - 32px) / 23.5))}
+.paper h3{white-space:nowrap;letter-spacing:.04em;font-size:min(22px,calc((100cqw - 32px) / 13.2))}
+.pl span,.pl b{white-space:nowrap}
+.pl i{min-width:10px}
