@@ -98,6 +98,14 @@ def gia_lap(fn, a):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         lenh = a[1]
         PHIEN_GIA.setdefault('xemNhu', []).append(a[2].get('xemNhu', ''))
+        if lenh == 'tbDS':   # 15/12 bảng thông báo
+            ds = PHIEN_GIA.setdefault('tbnv', [{'id': 2, 'luc': '2026-12-15 02:10:00', 'tieu': 'Khách hàng thân thiết', 'nd': 'Dòng 1\n\n1. Photobooth\n2. Móc khoá\n3. Selfbooth\n4. Xem mirafilm.vn/loyalty/', 'cn': '', 'boi': 'Anh Hào', 'doc': ''},
+                                               {'id': 1, 'luc': '2026-12-13 21:05:00', 'tieu': 'Chụp test', 'nd': 'Cũ', 'cn': '', 'boi': 'Anh Hào', 'doc': '2026-12-14 09:40:00'}])
+            return {'ds': ds, 'moi': len([x for x in ds if not x['doc']])}
+        if lenh == 'tbDoc':
+            for x in PHIEN_GIA.get('tbnv', []):
+                if x['id'] == a[2]['id']: x['doc'] = '2026-12-15 08:00:00'
+            return {'ok': True}
         if lenh == 'storyCa':
             return {'tu': '2026-12-10 13:00:00', 'ds': ST_DS}
         if lenh == 'storyDep':
@@ -597,6 +605,14 @@ async def main():
         kt('Bấm lần nữa để Vào ca CN3' in await pg.inner_text('#theCa') and not PHIEN_GIA.get('ca'), 'nhân viên: Vào ca bấm 1 lần chưa vào (hỏi lại)')
         await pg.click('#theCa button.chac'); await pg.wait_for_timeout(1500)
         kt('Đang trong ca · Ca 1 · CN3' in await pg.inner_text('#theCa') and await pg.locator('#nRa').count() == 1, 'nhân viên: vào ca → đồng hồ + nút Ra ca')
+        # 15/12 bảng thông báo: chuông có số chưa đọc, thẻ Thông báo mới đầu tab Ca, bấm Đã đọc → hết
+        kt((await pg.inner_text('#tbDem')) == '1' and await pg.locator('#theTBMoi:visible').count() == 1 and 'Khách hàng thân thiết' in await pg.inner_text('#theTBMoi'), 'thông báo: chuông 1 chưa đọc + thẻ Thông báo mới đầu tab Ca')
+        kt(await pg.locator('#theTBMoi a[href="https://mirafilm.vn/loyalty/"]').count() == 1, 'thông báo: đường dẫn bấm được')
+        await pg.click('#theTBMoi [data-doc="2"]'); await pg.wait_for_timeout(600)
+        kt(await pg.locator('#theTBMoi:visible').count() == 0 and await pg.locator('#tbDem:visible').count() == 0, 'thông báo: bấm Đã đọc → hết chấm, thẻ ẩn')
+        await pg.click('#nChuong'); await pg.wait_for_timeout(400)
+        kt(await pg.locator('#tabTB:visible .tb-m').count() == 2 and 'Đã đọc 15/12 08:00' in await pg.inner_text('#tabTB'), 'thông báo: chuông mở bảng, ghi giờ đã đọc')
+        await pg.click('#thanh button[data-t="tabCa"]'); await pg.wait_for_timeout(300)
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pg.click('#nRa'); await pg.wait_for_timeout(200)
         kt('Bấm lần nữa' in await pg.inner_text('#nRa') and not PHIEN_GIA.get('raDaBam'), 'nhân viên: Ra ca cần bấm 2 lần (không dùng hộp thoại)')
@@ -814,7 +830,7 @@ async def main():
         await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN CA & TIỀN TIỀN CA VÀO CA ẢNH & KHÁCH PHIÊN CHỤP ẢNH STORY VẬN HÀNH MÃ ƯU ĐÃI NHÂN VIÊN ĐÁNH GIÁ NV'.split(), 'quản trị booth: quản lý thấy menu gom (12/12: Tiền ca = Chốt ca + Đối soát + Hoá đơn chi; Đánh giá NV = Soi camera)')
+        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN CA & TIỀN TIỀN CA VÀO CA ẢNH & KHÁCH PHIÊN CHỤP ẢNH STORY VẬN HÀNH MÃ ƯU ĐÃI NHÂN VIÊN ĐÁNH GIÁ NV THÔNG BÁO NV'.split(), 'quản trị booth: quản lý thấy menu gom (12/12: Tiền ca = Chốt ca + Đối soát + Hoá đơn chi; Đánh giá NV = Soi camera; 15/12 + Thông báo NV)')
         await pg.click('#nav >> text=Ảnh story'); await pg.wait_for_timeout(600)   # 10/12 Ảnh story
         t = await pg.inner_text('#st')
         kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')
@@ -889,7 +905,7 @@ async def main():
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
         kt(await pg.locator('#nav button.on').inner_text() == 'Máy & giá' and await pg.locator('#gopThanh button').all_inner_texts() == ['Máy chụp', 'Giá & khung'] and not await pg.is_visible('#may'), '12/12 gom tab: Máy & giá có hàng nút Máy chụp | Giá & khung')
         kt(await pg.evaluate("location.hash") == '#gia', '12/12 gom tab: địa chỉ ghi #gia (mở lại đúng tab con)')
-        kt(await pg.locator('#nav button').count() == 10, '12/12 gom tab: admin còn 10 mục menu')
+        kt(await pg.locator('#nav button').count() == 11, '12/12 gom tab: admin còn 10 mục menu (+ Thông báo NV 15/12 = 11)')
         await pg.click('#gopThanh button:text-is("Máy chụp")'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
         await pg.click('#nav >> text=Máy & giá'); await pg.click('#gopThanh button:text-is("Máy chụp")'); await pg.wait_for_timeout(700)
