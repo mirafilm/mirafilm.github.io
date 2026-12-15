@@ -932,7 +932,7 @@ async def main():
         await pg.click('#nav >> text=Phiên chụp'); await pg.wait_for_timeout(600)
         kt(await pg.locator('table.ph img.tn').count() >= 1 and 'The Marquee' in await pg.inner_text('#ph'), 'quản trị booth: phiên chụp có ảnh nhỏ + doanh thu theo phòng')
         await pg.click('table.ph tr.dong:has-text("Basic 4")'); await pg.wait_for_timeout(300)
-        kt(await pg.locator('#phCt img.ghep').count() == 1 and 'Mở album' in await pg.inner_text('#phCt'), 'quản trị booth: chi tiết phiên có bản in + link album')
+        kt(await pg.locator('#phCt img.ghep').count() == 1 and 'Xem ảnh' in await pg.inner_text('#phCt') and 'Sao chép link' in await pg.inner_text('#phCt'), 'quản trị booth: chi tiết phiên có bản in + Xem ảnh trong /booth + chép link album')
         await pg.evaluate("PH_PHONG='';PH_KY='thang';PH_CANH=false;PH_TEST=false;PH_TIM='';vePh()"); await pg.wait_for_timeout(500)   # 11/12 (Hào): lọc phiên theo chi nhánh → phòng trong 1 ô
         kt(await pg.locator('#ph select.phongSel option').all_inner_texts() == ['Tất cả', 'Cả CN1', 'The Pop Art - Grunge', 'The Velvet Noir', 'The Elevator', 'Cả CN3', 'The Marquee', 'The Cabin', 'The Spotlight'] and await pg.locator('#ph select.phongSel optgroup').count() == 2, 'Phiên chụp: ô phòng gom theo chi nhánh (Cả CNx + phòng theo thứ tự cấu hình, CN chưa go live không phiên thì ẩn)')
         await pg.select_option('#ph select.phongSel', 'cn:CN3'); await pg.wait_for_timeout(500)
