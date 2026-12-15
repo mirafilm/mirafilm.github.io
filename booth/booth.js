@@ -511,7 +511,6 @@ function veSt2() {
     var meta = [];
     if (x.dep) meta.push('<em><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg> ' + esc(x.dep) + ' đề cử</em>');
     if (x.chon === 'chinh_sau') meta.push(x.kf.length ? '<em>Ảnh khách tự chỉnh: ' + x.kf.length + ' tệp</em>' : '<span style="color:var(--vang)">Chờ khách gửi ảnh chỉnh</span>');
-    meta.push(x.tag ? 'tag ' + esc(x.tag) : 'không tag');
     if (vid) meta.push(vid + ' video');
     var dau = '<div class="tt"><b>' + esc(x.phong) + ' | ' + esc(x.gio) + '</b><span>' + esc(x.cn) + ' | ' + stDM(x.ngay) + '</span></div>';
     if (ST_TAI === x.album) return '<div class="the stThe">' + dau + stChonTai(x) + '</div>';

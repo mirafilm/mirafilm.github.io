@@ -7,7 +7,7 @@
   var SAO = function (d) { return '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (d ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>'; };
   function chip(x) {
     var c = '';
-    if (x.chon === 'dong_y') c = '<span class="sc xanh">Khách đồng ý' + (x.tag ? ' | ' + e(x.tag) : '') + '</span>';
+    if (x.chon === 'dong_y') c = '<span class="sc xanh">Khách đồng ý</span>';
     else if (x.chon === 'chinh_sau') c = x.kf ? '<span class="sc xanh">Đồng ý | đã gửi ' + x.kf + ' tệp chỉnh</span>' : '<span class="sc vang">Đồng ý | chờ ảnh chỉnh</span>';
     else if (x.chon === 'khong' || x.chon === 'rut') c = '<span class="sc cam">Khách không đồng ý</span>';
     else c = '<span class="sc">' + (x.mo ? 'Chưa trả lời | mở album ' + x.mo + ' lần' : 'Chưa mở album') + '</span>';
