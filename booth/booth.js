@@ -829,12 +829,15 @@ function tkThem() { goi('themTK', { email: $('tkEmail').value, ten: $('tkTen').v
 // ---------- phiên chụp
 // ---------- phiên chụp (ảnh khách từ album R2)
 var PH_TEST = false;   // 06/12: chỉ xem lượt test (nhân viên chụp/in miễn phí, kèm tên)
-var PH_KY = 'nay', PH_PHONG = '', PH_CANH = false, PH_DS = [], PH_CHON = '', PH_LUOI = false, PH_TIM = '', PH_MO1 = false;
+var PH_LOAI = '', PH_KY = 'nay', PH_PHONG = '', PH_CANH = false, PH_DS = [], PH_CHON = '', PH_LUOI = false, PH_TIM = '', PH_MO1 = false;
 try { PH_LUOI = localStorage.getItem('mfbooth_luoi') === '1' } catch (e) { }
 function maTim(t) { t = String(t || '').trim(); var m = /#([a-z0-9]{8,16})/i.exec(t) || /([a-z0-9]{12})/i.exec(t); return m ? m[1].toLowerCase() : t.toLowerCase(); }
 function doiLuoi(v) { PH_LUOI = v; try { localStorage.setItem('mfbooth_luoi', v ? '1' : '0') } catch (e) { } vePh(); }
 function goc() { return mayChu().then(function (u) { return u.replace(/\?api=1$/, '').replace(/\/$/, '') }); }
 function laTest(p) { return /^Test/.test(p.tt || ''); }
+function laSb(p) { return p.loai === 'sb'; }   // 15/12 (Hào): lượt selfbooth CN2 = 1 phiên (quầy ghi tiền, máy phòng ghi ảnh/album)
+function tnPh(p) { var a = p.af || []; if (a.indexOf('nho.jpg') >= 0) return 'nho.jpg'; if (a.indexOf('ghep.jpg') >= 0) return 'ghep.jpg';
+  var t = a.filter(function (x) { return /^t-anh\d+\.jpg$/.test(x) }).sort(function (x, y) { return parseInt(x.slice(5)) - parseInt(y.slice(5)) }); return t[0] || ''; }
 function ttNhan(p) { return /⚠/.test(p.ghi || '') ? 'do' : laTest(p) ? 'test' : p.tt === 'Mã 100%' || p.tt === 'Thử' ? 'vang' : 'la'; }
 function khoChu(k) { return k === 'nho' ? 'nhỏ' : k === 'lon' ? 'lớn' : (k || '') }
 function chipKy(bien, ham, dsKy) { return (dsKy || [['nay', 'Hôm nay'], ['7', '7 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']]).map(function (x) { return '<button class="' + (window[bien] === x[0] ? 'on' : '') + '" onclick="' + bien + '=\'' + x[0] + '\';' + ham + '()">' + x[1] + '</button>' }).join(''); }
@@ -845,21 +848,23 @@ function vePh() {
     var ds = r[0], G = r[1], sd = soDo(r[2] || {}); PH_GOC = G;
     ds.forEach(function (p) { p._ph = p.phong || p.may; p._cn = p.cn || sd.phongCn[p._ph] || ''; });
     var mt = maTim(PH_TIM), cnLoc = /^cn:/.test(PH_PHONG) ? PH_PHONG.slice(3) : '';
-    PH_DS = ds.filter(function (p) { return (!PH_PHONG || (cnLoc ? p._cn === cnLoc : p._ph === PH_PHONG)) && (!PH_CANH || /⚠/.test(p.ghi || '')) && (!PH_TEST || laTest(p)) && (!mt || (p.al || '').toLowerCase().indexOf(mt) >= 0 || String(p.id).toLowerCase().indexOf(mt) >= 0) });
+    PH_DS = ds.filter(function (p) { return (!PH_PHONG || (cnLoc ? p._cn === cnLoc : p._ph === PH_PHONG)) && (!PH_CANH || /⚠/.test(p.ghi || '')) && (!PH_TEST || laTest(p)) && (!PH_LOAI || (PH_LOAI === 'sb') === laSb(p)) && (!mt || (p.al || '').toLowerCase().indexOf(mt) >= 0 || String(p.id).toLowerCase().indexOf(mt) >= 0) });
     var canh = PH_DS.filter(function (p) { return /⚠/.test(p.ghi || '') }).length;
     var h = '<h2>Phiên chụp</h2><div class="timPh"><input id="phTim" placeholder="Mã album hoặc dán link" value="' + esc(PH_TIM) + '" onkeydown="if(event.key===\'Enter\'){PH_TIM=this.value;vePh()}" onchange="PH_TIM=this.value;vePh()">' +
       '<div class="doiXem"><button class="' + (PH_LUOI ? '' : 'on') + '" onclick="doiLuoi(false)" aria-label="Danh sách"><svg class="icn" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg></button><button class="' + (PH_LUOI ? 'on' : '') + '" onclick="doiLuoi(true)" aria-label="Lưới ảnh"><svg class="icn" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></button></div></div><div class="chip locPh">' + '<span class="kyChip">' + chipKy('PH_KY', 'vePh', KY_PH) + '</span><select class="kySel" aria-label="Thời gian" onchange="PH_KY=this.value;vePh()">' + KY_PH.map(function (x) { return '<option value="' + x[0] + '"' + (PH_KY === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select>' +
       '<select class="phongSel" aria-label="Chi nhánh, phòng" onchange="PH_PHONG=this.value;vePh()">' + chonPhongPh(sd, ds) + '</select>' +
+      '<select class="phongSel" aria-label="Loại" onchange="PH_LOAI=this.value;vePh()">' + [['', 'Mọi loại'], ['pb', 'Photobooth'], ['sb', 'Self-booth']].map(function (x) { return '<option value="' + x[0] + '"' + (PH_LOAI === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select>' +
       '<button class="' + (PH_CANH ? 'on' : '') + '" onclick="PH_CANH=!PH_CANH;vePh()" title="Chỉ phiên cần kiểm"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/></svg><span class="pc">Cần kiểm</span></button><button class="' + (PH_TEST ? 'on' : '') + '" onclick="PH_TEST=!PH_TEST;vePh()" title="Chỉ lượt test"><span class="mb">Test</span><span class="pc">Lượt test</span></button></div>';
     if (PH_LUOI) h += '<div class="phBoc"><div class="phDs" style="flex:3 1 520px;min-width:0">' + luoiPh(G) + '</div><aside class="phCt the" id="phCt"><p class="nho">Bấm một ảnh để xem chi tiết.</p></aside></div>';
     else h += '<div class="phBoc"><div class="phDs the" style="padding:6px 8px"><table class="ph"><thead><tr><th>Bản in</th><th>Lúc · phòng</th><th>Khung · màu</th><th>Thanh toán</th><th class="r">Thu</th></tr></thead><tbody>' +
       (PH_DS.map(function (p, i) {
         var n0 = p.luc.slice(0, 10), dau = !i || PH_DS[i - 1].luc.slice(0, 10) !== n0 ? '<tr class="ngayTr"><td colspan="5">' + dongNgayPh(n0) + '</td></tr>' : '';
-        var tn = p.af.indexOf('nho.jpg') >= 0 ? 'nho.jpg' : p.af.indexOf('ghep.jpg') >= 0 ? 'ghep.jpg' : '';
+        var tn = tnPh(p);
         return dau + '<tr class="dong' + (p.id === PH_CHON ? ' on' : '') + '" onclick="chonPh(' + i + ')"><td class="c1">' + (tn ? '<img class="tn" loading="lazy" decoding="async" src="' + G + '/f/' + p.al + '/' + tn + '" alt="" onload="if(this.naturalWidth>this.naturalHeight)this.className=\'tn ngang\'">' : '<span class="tn"></span>') + '</td>' +
           '<td class="c2"><b style="font-weight:500">' + esc(lucNgan(p.luc)) + '</b><div class="nho">' + esc(p.phong || p.may) + '</div></td>' +
-          '<td class="c3">' + esc(p.khung || '—') + '<div class="nho">' + esc(p.kieu || '—') + ' · ' + khoChu(p.kho) + (laTest(p) ? '' : ' ×' + p.sl) + '</div></td>' +
-          '<td class="c4"><span class="nhan ' + ttNhan(p) + '">' + esc(/⚠/.test(p.ghi || '') ? '⚠ ' + p.tt : p.tt) + '</span>' + (p.nvTen ? '<div class="nho">' + esc(p.nvTen) + (laTest(p) ? ' · ' + (p.to > 0 ? p.to + ' tờ in' : 'không in') : '') + '</div>' : laTest(p) ? '<div class="nho">' + (p.to > 0 ? p.to + ' tờ in' : 'không in') + '</div>' : '') + '</td><td class="c5 r" style="font-variant-numeric:tabular-nums">' + tien(p.tm + p.ck) + '</td></tr>' }).join('') || '<tr><td class="nho" style="padding:14px">Chưa có phiên trong khoảng này</td></tr>') +
+          (laSb(p) ? '<td class="c3">Self-booth · ' + esc((p.khung || '').replace(/^Gói /, '')) + '<div class="nho">' + esc(p.khach || '—') + ' · ' + (p.soAnh ? p.soAnh + ' ảnh' : 'đang chụp / chưa báo ảnh') + '</div></td>' :
+          '<td class="c3">' + esc(p.khung || '—') + '<div class="nho">' + esc(p.kieu || '—') + ' · ' + khoChu(p.kho) + (laTest(p) ? '' : ' ×' + p.sl) + '</div></td>') +
+          '<td class="c4"><span class="nhan ' + ttNhan(p) + '">' + esc(/⚠/.test(p.ghi || '') ? '⚠ ' + p.tt : p.tt) + '</span>' + (laSb(p) && p.sau ? '<div class="nho">' + esc(p.sau) + '</div>' : '') + (p.nvTen ? '<div class="nho">' + esc(p.nvTen) + (laTest(p) ? ' · ' + (p.to > 0 ? p.to + ' tờ in' : 'không in') : '') + '</div>' : laTest(p) ? '<div class="nho">' + (p.to > 0 ? p.to + ' tờ in' : 'không in') + '</div>' : '') + '</td><td class="c5 r" style="font-variant-numeric:tabular-nums">' + tien(p.tm + p.ck) + '</td></tr>' }).join('') || '<tr><td class="nho" style="padding:14px">Chưa có phiên trong khoảng này</td></tr>') +
       '</tbody></table></div><aside class="phCt the" id="phCt"><p class="nho">Bấm một phiên để xem ảnh khách, video và thanh toán.</p></aside></div>';
     $('ph').innerHTML = h;
     if (PH_MO1 && PH_DS.length === 1) { PH_MO1 = false; chonPh(0); return; }   // mở từ Góp ý khách: vào thẳng chi tiết phiên
@@ -886,7 +891,7 @@ function luoiPh(G) {   // 05/12: lưới 3 ảnh/hàng (điện thoại), 6 ản
   PH_DS.forEach(function (p, i) {
     var n = p.luc.slice(0, 10);
     if (n !== ngayTr) { if (ngayTr) h += '</div>'; h += '<div class="ngayPh"><span>' + dongNgayPh(n) + '</span></div><div class="luoiPh">'; ngayTr = n; }
-    var tn = p.af.indexOf('nho.jpg') >= 0 ? 'nho.jpg' : p.af.indexOf('ghep.jpg') >= 0 ? 'ghep.jpg' : '';
+    var tn = tnPh(p);
     h += '<div class="o' + (p.id === PH_CHON ? ' on' : '') + '" onclick="chonPh(' + i + ')">' + (tn ? '<img loading="lazy" decoding="async" src="' + G + '/f/' + p.al + '/' + tn + '" alt="">' : '') + (/⚠/.test(p.ghi || '') ? '<span class="canh">⚠</span>' : '') + (laTest(p) ? '<span class="canh" style="background:#2a2440;color:#b9a8f0">Test' + (p.nvTen ? ' · ' + esc(p.nvTen) : '') + '</span>' : '') +
       '<div class="nh"><span>' + esc(String(p.luc).slice(11, 16)) + '</span><span>' + Math.round((p.tm + p.ck) / 1000) + 'k</span></div></div>';
   });
@@ -912,8 +917,10 @@ function chonPh(i) {
     '<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3 style="color:var(--chu);font-size:17px;margin:0 0 10px">' + esc(p.luc.slice(11, 16)) + ' · ' + esc(p.phong || p.may) + '</h3><span class="nhan ' + ttNhan(p) + '">' + esc(p.tt) + '</span></div>' +
     (p.af.indexOf('ghep.jpg') >= 0 ? '<a href="' + f('ghep.jpg') + '" target="_blank" rel="noopener"><img class="ghep" decoding="async" src="' + f(p.af.indexOf('nho.jpg') >= 0 ? 'nho.jpg' : 'ghep.jpg') + '" alt="Bản in"></a>' : '<p class="nho">' + (p.al ? 'Ảnh đang gửi lên…' : 'Phiên này chưa có album ảnh (app cũ / máy chủ Apps Script)') + '</p>') +
     (anh.length ? '<div class="anhs">' + anh.map(function (t) { return '<a href="' + f(t) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + f(p.af.indexOf('t-' + t) >= 0 ? 't-' + t : t) + '" alt=""></a>' }).join('') + '</div>' : '') +
-    '<dl><dt>Ngày giờ</dt><dd>' + esc(p.luc) + '</dd><dt>Khung</dt><dd>' + esc(p.khung || '—') + ' · ' + khoChu(p.kho) + (laTest(p) ? ' · ' + (p.to > 0 ? p.to + ' tờ in' : 'không in') : ' ×' + p.sl + ' (' + p.to + ' tờ)') + '</dd><dt>Màu ảnh</dt><dd>' + esc(p.kieu || '—') + '</dd>' +
-    (p.nvTen ? '<dt>Nhân viên (PIN)</dt><dd><b>' + esc(p.nvTen) + '</b> · ' + esc(p.nv) + ', đối chiếu với người trong ảnh</dd>' : '') + '<dt>Thanh toán</dt><dd>' + tien(p.tam) + (p.giam ? ' − ' + tien(p.giam) + (p.ma ? ' (mã ' + esc(p.ma) + ')' : '') : '') + ' → TM ' + tien(p.tm) + ' · CK ' + tien(p.ck) + '</dd>' +
+    (laSb(p) ? '<dl><dt>Ngày giờ</dt><dd>' + esc(p.luc) + '</dd><dt>Khách</dt><dd>' + esc(p.khach || '—') + '</dd><dt>Gói</dt><dd>' + esc(p.khung || '—') + (p.to ? ' · in thêm ' + p.to : '') + (p.phut ? ' · chụp thật ' + p.phut + ' phút' : '') + '</dd>' +
+      '<dt>Ảnh</dt><dd>' + (p.soAnh ? p.soAnh + ' ảnh' : '—') + '</dd><dt>Sau chụp</dt><dd>' + esc(p.sau || '—') + '</dd>' + (p.nvTen ? '<dt>Ghi bởi</dt><dd>' + esc(p.nvTen) + '</dd>' : '') : '') +
+    (laSb(p) ? '' : '<dl><dt>Ngày giờ</dt><dd>' + esc(p.luc) + '</dd><dt>Khung</dt><dd>' + esc(p.khung || '—') + ' · ' + khoChu(p.kho) + (laTest(p) ? ' · ' + (p.to > 0 ? p.to + ' tờ in' : 'không in') : ' ×' + p.sl + ' (' + p.to + ' tờ)') + '</dd><dt>Màu ảnh</dt><dd>' + esc(p.kieu || '—') + '</dd>') +
+    (p.nvTen && !laSb(p) ? '<dt>Nhân viên (PIN)</dt><dd><b>' + esc(p.nvTen) + '</b> · ' + esc(p.nv) + ', đối chiếu với người trong ảnh</dd>' : '') + '<dt>Thanh toán</dt><dd>' + tien(p.tam) + (p.giam ? ' − ' + tien(p.giam) + (p.ma ? ' (mã ' + esc(p.ma) + ')' : '') : '') + ' → TM ' + tien(p.tm) + ' · CK ' + tien(p.ck) + '</dd>' +
     (p.ghi ? '<dt>Ghi chú</dt><dd>' + esc(p.ghi) + '</dd>' : '') + '<dt>Album</dt><dd>' + (p.al ? 'Khách đã mở ' + p.mo + ' lần · ' + p.af.filter(function (t) { return /mp4$/.test(t) }).length + ' video' : '—') + '</dd><dt>Máy</dt><dd>' + esc(p.may) + '</dd></dl>' +
     (p.al ? '<div class="nut3"><a href="' + link + '" target="_blank" rel="noopener">Mở album</a><button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + link + '\');this.textContent=\'Đã chép\'">Sao chép link</button>' +
       (function () { var k = 0; return p.af.filter(function (t) { return /mp4$/.test(t) }).sort(function (a, b) { return (b === 'hau-truong.mp4') - (a === 'hau-truong.mp4') || (a < b ? -1 : 1) }).map(function (t) { return '<a href="' + f(t) + '" target="_blank" rel="noopener">' + (t === 'hau-truong.mp4' ? 'Hậu trường' : 'Video ảnh' + (++k > 1 ? ' ' + k : '')) + '</a>' }).join(''); })() + '</div>' : '');
@@ -942,7 +949,7 @@ function veAt() {
   dangTai('at'); var d = new Date(), k;
   if (AT_KY === '7' || AT_KY === '30') { var t = new Date(d); t.setDate(d.getDate() - (AT_KY === '7' ? 6 : 29)); k = { tu: ngay(t), den: ngay(d) }; } else k = khoang(AT_KY);
   Promise.all([goi('phien', k), cauHinh(), goi('may').catch(function () { return [] })]).then(function (kq) {
-    var tat = kq[0], sd = soDo(kq[1]), mayPh = {}, mayCn = {}, live = {};
+    var tat = kq[0].filter(function (p) { return !laSb(p) }), sd = soDo(kq[1]), mayPh = {}, mayCn = {}, live = {};   // 15/12: Analytics chỉ photobooth (khung, màu, khổ) – selfbooth không có các cột này
     kq[2].forEach(function (m) { if (m.phong) mayPh[m.may] = m.phong; if (m.cn) mayCn[m.may] = m.cn; });
     sd.cn.forEach(function (c) { live[c.ma] = c.live; });
     tat.forEach(function (p) { p._ph = p.phong || mayPh[p.may] || p.may; p._cn = p.cn || sd.phongCn[p._ph] || mayCn[p.may] || ''; });   // phiên cũ chưa gán phòng → lấy phòng của máy
