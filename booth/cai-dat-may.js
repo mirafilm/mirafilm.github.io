@@ -1,5 +1,7 @@
 // 15/12/2026 /booth › Máy booth › Cài đặt máy (chỉ admin). Chỉnh 1 số mục booth.json cho Tất cả máy → chi nhánh → riêng máy (tầng sau đè tầng trước).
 // Máy chủ: btQL cdMay (xem) / cdDat {pv, k, v | xoa}. Máy nhận qua báo sống (2 phút), áp khi rảnh ở màn chờ, báo lại "đã nhận".
+/* global $, esc, goi, bao */
+/* exported veCaiDat, cdDat */
 var CDM = { d: null, pv: '*' };
 function cdTenPv(pv) { return pv === '*' ? 'Tất cả máy' : pv.indexOf('may:') === 0 ? (cdMayCua(pv.slice(4)) || {}).phong || pv.slice(4) : pv; }
 function cdMayCua(ma) { return ((CDM.d || {}).may || []).filter(function (m) { return m.may === ma })[0]; }
