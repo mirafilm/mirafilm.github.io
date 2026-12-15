@@ -536,6 +536,8 @@ async def main():
         pg = await trang(b, '/dat-lich/?cn=CN2')
         await pg.click('[data-p="1"]'); await pg.wait_for_timeout(500)
         kt(await pg.evaluate("document.querySelectorAll('[data-goi]').length") == 2, 'self-booth có nút chọn gói')
+        kt(await pg.evaluate("[...document.querySelectorAll('[data-goi] .bai')].map(x=>x.children.length).join()") == '1,2', 'gói self-booth vẽ 1/2 tấm khung xếp như bài (15/12)')
+        kt(await pg.evaluate("((document.querySelector('.cbT')||{}).textContent||'').indexOf('ảnh ghép khung') >= 0"), 'có dòng giải thích 1 combo = 1 ảnh ghép khung (15/12)')
         kt(not pg._loi, 'đặt lịch self-booth không lỗi JS %s' % pg._loi); await pg.close()
 
         print('Trang phòng')
