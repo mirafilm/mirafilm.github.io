@@ -46,7 +46,7 @@
     (d.tuan || []).forEach(function (x) { if (!x.xong) them(x.han, '', x.ten, 'việc tuần | hạn ' + thu(x.han), x.nut ? '<button class="kn2" data-mo="' + e(x.nut[1]) + '">' + e(x.nut[0]) + '</button>' : x.tu ? '<span class="vq-o vq-cho">·</span>' : hop(x.key)); });
     (d.kho || []).forEach(function (x) { var can = (x.mon || []).filter(function (m) { return m.dat > 0; });
       if (!x.kiemKy) them(x.han, '', 'Kiểm ' + x.ten.toLowerCase() + ' ' + x.cn, 'kỳ kiểm kho ' + (d.kyKho || ''), '<button class="kn" data-kiem="' + e(x.key) + '">Kiểm</button>');
-      else if (can.length && !x.dat) them(d.hom, '21', 'Đặt hàng ' + x.ten.toLowerCase() + ' ' + x.cn, can.length + ' món: ' + can.slice(0, 3).map(function (m) { return m.ten; }).join(', ') + (can.length > 3 ? '…' : ''), '<button class="kn2" data-dat="' + e(x.dKey) + '">Đã đặt</button>'); });
+      else if (can.length && !x.dat) them(d.hom, '21', 'Đặt hàng ' + x.ten.toLowerCase() + ' ' + x.cn, can.length + ' món: ' + can.slice(0, 3).map(function (m) { return m.ten; }).join(', ') + (can.length > 3 ? '…' : ''), '<button class="kn" data-dh="' + e(x.key) + '">Đặt</button>'); });
     CL.sort(function (p, q) { return p.m - q.m || (p.n < q.n ? -1 : p.n > q.n ? 1 : p.g < q.g ? -1 : p.g > q.g ? 1 : 0); });
     var dem = [0, 0, 0]; CL.forEach(function (x) { dem[x.m]++; });
     var canGT = (d.lech || []).filter(function (x) { return !x.lyDo; }).length, tre = (d.tuan || []).filter(function (x) { return !x.xong && x.han < d.hom; }).length;
@@ -99,8 +99,8 @@
       return '<div class="vq-k"><span><b>' + e(x.cn) + '</b> ' + e(x.ten) + '</span><span class="cai' + (hon ? ' vq-tre' : '') + '">' + (x.kiemKy ? '✓ kiểm ' + e(x.kiem) : 'hạn ' + thu(x.han)) + '</span>' +
         '<span class="cai">' + (x.dat ? '✓ ' + e(x.dat) : can.length ? '<span style="color:var(--cam)">cần đặt ' + can.length + ' món</span>' : 'không cần đặt') + '</span>' +
         (x.kiemKy ? (can.length && !x.dat ? '<button class="kn2" data-dat="' + e(x.dKey) + '">Đã đặt</button>' : '<span></span>') : '<button class="kn" data-kiem="' + e(x.key) + '">Kiểm</button>') + '</div>' +
-        (can.length && !x.dat ? '<div class="vq-dai">' + can.slice(0, 6).map(function (m) { return '<span class="vq-mon">' + anh(m) + '<b>' + sl(m.dat) + '</b></span>'; }).join('') + (can.length > 6 ? '<span class="vq-them">+' + (can.length - 6) + '</span>' : '') + '<span class="vq-dai-ten">' + can.map(function (m) { return e(m.ten); }).join(', ') + '</span></div>' : '');
-    }).join('') + '<p class="cai" style="margin:6px 0 0">Ảnh nhỏ = món cần đặt, số vàng = số lượng. Bấm Kiểm → đếm từng món cạnh ảnh, app ghi số vào tab Tồn kho / Phụ kiện.</p></div></details>';
+        (can.length && !x.dat ? '<div class="vq-dai" role="button" tabindex="0" data-dh="' + e(x.key) + '" aria-label="Mở link đặt hàng">' + can.slice(0, 6).map(function (m) { return '<span class="vq-mon">' + anh(m) + '<b>' + sl(m.dat) + '</b></span>'; }).join('') + (can.length > 6 ? '<span class="vq-them">+' + (can.length - 6) + '</span>' : '') + '<span class="vq-dai-ten">' + can.map(function (m) { return e(m.ten); }).join(', ') + '</span><span class="vq-dai-mo">Link đặt ›</span></div>' : '');
+    }).join('') + '<p class="cai" style="margin:6px 0 0">Ảnh nhỏ = món cần đặt, số vàng = số lượng, chạm vào để mở link đặt. Bấm Kiểm → đếm từng món cạnh ảnh, app ghi số vào tab Tồn kho / Phụ kiện.</p></div></details>';
     // 5. lịch tuần sau
     var thieuCa = (d.lichSau || []).reduce(function (t, x) { return t + x.thieu; }, 0);
     h += mo2('Lịch ca tuần ' + e(d.tuanSau), thieuCa ? thieuCa + ' ca thiếu | hạn ' + e(d.hanLich) : '✓ đủ người', thieuCa) + '<div class="the">' + (d.lichSau || []).map(function (x) {
@@ -120,6 +120,7 @@
     $('vqChiThem').onclick = function () { window.ChiKet.mo({ goi: function (l, a) { return A.nv(l, a); }, xong: function () { A.bao('Đã lưu khoản chi.', true); veChi(); } }); };
     veChi();
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-kiem]'), function (b) { b.onclick = function () { moKiem(b.getAttribute('data-kiem')); }; });
+    [].forEach.call(document.querySelectorAll('#vqlNoi [data-dh]'), function (b) { b.onclick = function () { moDat(b.getAttribute('data-dh')); }; b.onkeydown = function (ev) { if (ev.key === 'Enter') moDat(b.getAttribute('data-dh')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-mo]'), function (b) { b.onclick = function () { var m = b.getAttribute('data-mo');
       if (m === 'lich') window.chonTabNV('tabLich'); else $('vqBao').textContent = m === 'kho' ? 'Bản thử: màn kiểm kho làm ở bước 2.' : ''; }; });
   }
@@ -168,6 +169,34 @@
     $('vqXongKiem').onclick = function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.disabled = true; A.nv('vqlKiem', { loai: k.loai, cn: k.cn, so: (function () { var g = {}; (k.mon || []).forEach(function (m, i) { g[m.dong] = so[i]; }); return g; })() }).then(function () { o.remove(); mo(); }, function (er) { $('vqBao').textContent = er.message; }); };
   }
   window.vqMoKiem = moKiem;
+  // 15/12 (Hào): màn Đặt hàng – món cần đặt kèm link mua lấy từ sheet (Tồn kho cột "Link mua hàng", Phụ kiện cột "Link đặt"); quản lý dán link mới thì app ghi ngược vào ô đó
+  function moDat(id) {
+    var k = (D.kho || []).filter(function (x) { return x.key === id; })[0]; if (!k) return;
+    var o = tam(), can = (k.mon || []).filter(function (m) { return m.dat > 0; }), khac = (k.mon || []).filter(function (m) { return !(m.dat > 0); });
+    function nut(m) { var i = k.mon.indexOf(m), l = m.link || [];
+      return '<span class="vq-dh-nut" id="vqDH' + i + '">' + l.map(function (u, j) { return '<a class="kn" href="' + e(u) + '" target="_blank" rel="noopener">' + (l.length > 1 ? 'Link ' + (j + 1) : 'Mở link') + '</a>'; }).join('') +
+        '<button class="kn2" data-sua="' + i + '" aria-label="' + (l.length ? 'Sửa link ' : 'Thêm link ') + e(m.ten) + '">' + (l.length ? 'Sửa' : '+ Link') + '</button></span>'; }
+    function dong(m) { return '<div class="vq-dem-r vq-dh-r">' + anh(m) + '<span class="vq-tt"><span>' + e(m.ten) + '</span><small>' + (m.dat > 0 ? '<b class="vq-dh-sl">cần ' + e(sl(m.dat)) + ' ' + e(m.dvt) + '</b>' : 'còn ' + e(sl(m.ton)) + ' ' + e(m.dvt)) + (m.ncc ? ' | ' + e(m.ncc) : '') + '</small></span>' + nut(m) + '</div>'; }
+    o.lastChild.innerHTML = '<div class="oca-dau"><div><b>Đặt hàng ' + e(k.ten.toLowerCase()) + ' ' + e(k.cn) + '</b><p class="cai" style="margin:2px 0 0">' + (can.length ? can.length + ' món cần đặt. ' : '') + 'Chạm Mở link để mua. Món chưa có link: chạm + Link rồi dán link vào.' + (k.loai === 'TK' ? ' Link tồn kho dùng chung 3 chi nhánh.' : '') + '</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
+      '<p class="bao" id="vqDhBao" style="margin:0"></p>' + (can.length ? can.map(dong).join('') : '<p class="cai">Kỳ này không có món cần đặt.</p>') +
+      (khac.length ? '<details class="vq-dh-khac"><summary>Món khác (' + khac.length + ')</summary>' + khac.map(dong).join('') + '</details>' : '') +
+      (k.kiemKy && can.length && !k.dat ? '<button class="chinh" id="vqDaDat">Đã đặt xong</button>' : '');
+    $('vqDong').onclick = function () { o.remove(); };
+    if ($('vqDaDat')) $('vqDaDat').onclick = function () { var b = this; b.disabled = true; A.nv('vqlTick', { key: k.dKey, xong: true }).then(function () { o.remove(); mo(); }, function (er) { $('vqDhBao').textContent = er.message; b.disabled = false; }); };
+    function gan() { [].forEach.call(o.querySelectorAll('[data-sua]'), function (b) { b.onclick = function () { sua(+b.getAttribute('data-sua')); }; }); }
+    function sua(i) { var m = k.mon[i], ch = $('vqDH' + i);
+      ch.innerHTML = '<input type="url" inputmode="url" id="vqDHi' + i + '" placeholder="Dán link (https://…)" value="' + e((m.link || [])[0] || '') + '" autocomplete="off"><button class="kn" id="vqDHl' + i + '">Lưu</button>';
+      ch.className = 'vq-dh-nut sua'; var ip = $('vqDHi' + i); ip.focus();
+      $('vqDHl' + i).onclick = function () { var b = this, u = ip.value.trim(), c = u.match(/https?:\/\/\S+/i); if (c) u = c[0];
+        if (u && !/^https?:\/\/\S+$/i.test(u)) { $('vqDhBao').textContent = 'Link phải bắt đầu bằng https://'; return; }
+        b.disabled = true; A.nv('vqlLink', { loai: k.loai, cn: k.cn, dong: m.dong, link: u }).then(function () {
+          m.link = u ? [u] : []; if (k.loai === 'TK') (D.kho || []).forEach(function (x) { if (x.loai === 'TK') (x.mon || []).forEach(function (y) { if (y.dong === m.dong) y.link = m.link; }); });
+          ch.outerHTML = nut(m); gan(); $('vqDhBao').textContent = ''; A.bao(u ? 'Đã lưu link, sheet cập nhật trong vài phút.' : 'Đã xoá link.', true);
+        }, function (er) { $('vqDhBao').textContent = er.message; b.disabled = false; }); };
+      ip.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('vqDHl' + i).click(); } };
+    }
+    gan();
+  }
   function cong(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
   function moLy(i) {
     var x = D.lech[i], o = tam();

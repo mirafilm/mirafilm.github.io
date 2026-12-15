@@ -249,7 +249,7 @@
         var KHO_DS = [['Dụng cụ vệ sinh', 'Nước lau sàn', 'Chai', 1, 'chai', [3, 0.5]], ['Dụng cụ vệ sinh', 'Xịt thơm phòng & phụ kiện', 'Chai', 2, 'chai', [3, 1]], ['Dụng cụ vệ sinh', 'Giấy cồn', 'Hộp', 2, 'hop', [3, 0.5]],
           ['Khăn giấy', 'Khăn giấy khô', 'Bịch', 5, 'hop', [9, 1]], ['Khăn giấy', 'Giấy vệ sinh cuộn lớn', 'Cuộn', 5, 'cuon', [8, 3]],
           ['Giấy in & bọc ảnh', 'Film DNP 4x6', 'Thùng', 2, 'xap', [0.5, 1]], ['Giấy in & bọc ảnh', 'Bọc ảnh nhỏ', 'Xấp', 5, 'xap', [10, 2]], ['Giấy in & bọc ảnh', 'Bọc ảnh lớn', 'Xấp', 5, 'xap', [10, 2]], ['Giấy in & bọc ảnh', 'Bao thư trắng', 'Bọc', 2, 'thu', [1, 0.5]]];
-        var KHO = function (cn) { var j2 = cn === 'CN1' ? 0 : 1; return KHO_DS.map(function (r, i) { return { dong: 7 + i, nhom: r[0], ten: r[1], dvt: r[2], min: r[3], hv: r[4], ton: r[5][j2], dat: Math.max(0, Math.ceil(r[3] - r[5][j2])) }; }); };
+        var KHO = function (cn) { var j2 = cn === 'CN1' ? 0 : 1; return KHO_DS.map(function (r, i) { return { link: i % 3 === 2 ? [] : ['https://vn.shp.ee/demo' + i], ncc: i % 3 === 2 ? 'Nhóm Zalo · Thế giới giấy' : 'Shopee', dong: 7 + i, nhom: r[0], ten: r[1], dvt: r[2], min: r[3], hv: r[4], ton: r[5][j2], dat: Math.max(0, Math.ceil(r[3] - r[5][j2])) }; }); };
         var PK_DS = [['Cài tóc', 'Cài Mickey', 14, 'cai'], ['Cài tóc', 'Cài nơ', 17, 'cai'], ['Cài tóc', 'Cài tai mèo, thỏ', 30, 'cai'], ['Đội đầu', 'Nón lá', 4, 'mu'], ['Đội đầu', 'Voan cô dâu', 4, 'mu'], ['Đội đầu', 'Mũ hải tặc', 4, 'mu'], ['Đội đầu', 'Vương miện', 10, 'mu'],
           ['Phụ kiện nhỏ', 'Hoa cầm tay', 2, 'hoa'], ['Phụ kiện nhỏ', 'Mắt kính', 46, 'hop'], ['Phụ kiện nhỏ', 'Hoa cài tóc', 12, 'hoa']];
         var PK = function (co) { return PK_DS.map(function (r, i) { return { dong: 7 + i, nhom: r[0], ten: r[1], dvt: 'Cái', min: r[2], hv: r[3], ton: co[i], dat: Math.max(0, r[2] - co[i]) }; }); };
@@ -298,6 +298,7 @@
       S.vq.kho.forEach(function (x) { if (x.dKey === a.key) x.dat = 'đã đặt ' + hom().slice(8, 10) + '/' + hom().slice(5, 7); }); return { ok: true }; }
     if (lenh === 'vqlKiem') { S.vq.kho.forEach(function (x) { if (x.loai !== a.loai || x.cn !== a.cn) return; x.kiemKy = true; x.kiem = hom().slice(8, 10) + '/' + hom().slice(5, 7); x.dat = '';
       x.mon.forEach(function (m) { if (a.so[m.dong] !== undefined) m.ton = a.so[m.dong]; m.dat = Math.max(0, Math.ceil(m.min - m.ton)); }); }); return { ok: true }; }
+    if (lenh === 'vqlLink') { S.vq.kho.forEach(function (x) { if (x.loai !== a.loai || (a.loai === 'PK' && x.cn !== a.cn)) return; x.mon.forEach(function (m) { if (m.dong === a.dong) m.link = a.link ? [a.link] : []; }); }); return { ok: true }; }
     if (lenh === 'vqlLyDo') { S.vq.lech.forEach(function (x) { if (x.key === a.key) x.lyDo = a.nd; }); return { ok: true }; }
     if (lenh === 'duyet') {
       if (!S.ql) loi('Chỉ quản lý');

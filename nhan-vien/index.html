@@ -223,7 +223,11 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 .vq-dn-anh { display: flex; align-items: center; justify-content: center; height: 170px; border: 1px dashed var(--vien); border-radius: 12px; overflow: hidden; color: var(--phu); font-size: 13px; cursor: pointer; } .vq-dn-anh img { width: 100%; height: 100%; object-fit: cover; }
 .vq-anh { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; display: block; background: #2A2421; }
 .vq-hv { display: flex; align-items: center; justify-content: center; } .vq-hv svg { width: 70%; height: 70%; fill: none; stroke: #CDB79A; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.vq-dai { display: flex; align-items: center; gap: 6px; padding: 0 0 7px; overflow: hidden; }
+.vq-dai { display: flex; align-items: center; gap: 6px; padding: 0 0 7px; overflow: hidden; cursor: pointer; } .vq-dai-mo { flex: none; margin-left: auto; font-size: 11.5px; color: var(--vang); white-space: nowrap; }
+.vq-dh-r { grid-template-columns: 40px minmax(0, 1fr) auto; } .vq-dh-r .vq-anh { width: 40px; height: 40px; border-radius: 9px; } .vq-dh-sl { color: var(--vang); font-weight: 600; }
+.vq-dh-nut { display: flex; gap: 4px; align-items: center; } .vq-dh-nut .kn, .vq-dh-nut .kn2 { padding: 6px 10px; font-size: 12.5px; white-space: nowrap; text-decoration: none; }
+.vq-dh-r:has(.vq-dh-nut.sua) { grid-template-columns: 40px minmax(0, 1fr); } .vq-dh-nut.sua { grid-column: 1 / -1; } .vq-dh-nut.sua input { flex: 1; min-width: 0; font-size: 14px; }
+.vq-dh-khac summary { padding: 10px 0 6px; font-size: 13px; color: var(--phu); cursor: pointer; }
 .vq-mon { position: relative; flex: none; } .vq-mon b { position: absolute; right: -4px; bottom: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--vang); color: #141110; font-size: 10px; line-height: 15px; text-align: center; }
 .vq-them { font-size: 11px; color: var(--phu); flex: none; } .vq-dai-ten { font-size: 11.5px; color: var(--phu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; margin-left: 4px; }
 .vq-nhom { font-size: 11px; color: var(--vang); text-transform: uppercase; letter-spacing: .04em; margin: 10px 0 2px; }

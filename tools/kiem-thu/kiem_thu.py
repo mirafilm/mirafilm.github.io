@@ -167,7 +167,7 @@ def gia_lap(fn, a):
                     'lech': [{'key': 'S|CN3|30|Ngọc Anh', 'ngay': '2026-12-02', 'cn': 'CN3', 'lech': -40000, 'lyDo': ''}],
                     'tuan': [{'key': 'T|9|10', 'han': '2026-12-03', 'ten': 'Phân ca & công bố lịch', 'xong': False, 'nut': ['Bảng ca', 'lich']}],
                     'kho': [{'key': 'PK|CN3', 'loai': 'PK', 'cn': 'CN3', 'ten': 'Phụ kiện', 'nhanMin': 'chuẩn', 'kiemKy': False, 'kiem': '', 'han': '2026-12-31', 'dKey': 'K|DP|CN3', 'dat': '',
-                             'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai'}, {'dong': 8, 'ten': 'Film DNP 4x6', 'dvt': 'Thùng', 'nhom': 'GIẤY IN', 'ton': 1, 'min': 2, 'dat': 1, 'anh': '', 'hv': 'xap'}, {'dong': 9, 'ten': 'Pin', 'dvt': 'Cục', 'nhom': 'GIẤY IN', 'ton': 4, 'min': '–', 'dat': 0, 'anh': '', 'hv': 'hop'}]}],
+                             'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai', 'link': ['https://vn.shp.ee/a', 'https://vn.shp.ee/b'], 'ncc': ''}, {'dong': 8, 'ten': 'Film DNP 4x6', 'dvt': 'Thùng', 'nhom': 'GIẤY IN', 'ton': 1, 'min': 2, 'dat': 1, 'anh': '', 'hv': 'xap'}, {'dong': 9, 'ten': 'Pin', 'dvt': 'Cục', 'nhom': 'GIẤY IN', 'ton': 4, 'min': '–', 'dat': 0, 'anh': '', 'hv': 'hop'}]}],
                     'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}]}
         if lenh == 'chiKet':   # 10/12: Chi từ két (quản lý app NV + admin /booth)
             return {'hom': '2026-12-04', 'cn': {c: {'hienTai': {'ngay': '2026-12-04', 'ca': 'Ca 3'}, 'khoan': ['Rác', 'Sửa chữa & Bảo trì', 'Khác']} for c in ('CN1', 'CN3')},
@@ -175,7 +175,7 @@ def gia_lap(fn, a):
                                                                       {'id': 4, 'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'so': 70000, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'anh': '/hd/x.jpg', 'luc': '12-04 15:00'}]}
         if lenh in ('chiKetThem', 'chiKetXoa'):
             PHIEN_GIA.setdefault('chiKet', []).append([lenh, a[2]]); return {'ok': True, 'id': 9}
-        if lenh in ('vqlTick', 'vqlLyDo', 'vqlKiem'):
+        if lenh in ('vqlTick', 'vqlLyDo', 'vqlKiem', 'vqlLink'):
             PHIEN_GIA.setdefault('vql', []).append([lenh, a[2]]); return {'ok': True}
         if lenh == 'duyet':
             return {'hom': '2026-12-04', 'cc': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'ten': 'Kim Thoa', 'luc': '', 'nv': ['Kim Thoa'], 'banGiao': 8200000, 'phaiCon': 8250000, 'lech': -50000, 'lechNhan': 0, 'giaiTrinh': 'Thối nhầm 50k', 'chuLay': 0, 'tongChi': 0}],
@@ -776,12 +776,18 @@ async def main():
         kt(cl.strip().startswith('TRỄ HẠN') and 'Giải trình lệch' in cl and 'Hoá đơn CN3' in cl and await pg.locator('#vqlNoi details[open]').count() == 0, 'quản lý: Cần làm – trễ hạn trước hôm nay, chi tiết thu gọn')
         await pg.click('#vqlNoi input[data-key="N|40|9"]'); await pg.wait_for_timeout(400)
         await pg.click('#vqlNoi [data-lyo="0"]'); await pg.wait_for_timeout(200); await pg.fill('#vqLyNd', 'Thối nhầm 40k'); await pg.click('#vqLyLuu'); await pg.wait_for_timeout(400)
-        await pg.click('#vqlNoi details:has-text("Kho | Phụ kiện") summary'); await pg.click('#vqlNoi [data-kiem="PK|CN3"]'); await pg.wait_for_timeout(300); await pg.click('#vqO [data-co="0"]')
+        await pg.click('#vqlNoi details:has-text("Kho | Phụ kiện") summary')
+        await pg.click('#vqlNoi .vq-dai[data-dh="PK|CN3"]'); await pg.wait_for_timeout(300)   # 15/12 (Hào): màn Đặt hàng – link mua từ sheet, dán link mới
+        kt(await pg.evaluate("[...document.querySelectorAll('#vqDH0 a')].map(a => a.textContent + '=' + a.href).join(',')") == 'Link 1=https://vn.shp.ee/a,Link 2=https://vn.shp.ee/b' and (await pg.inner_text('#vqDH1')).strip() == '+ Link', 'Đặt hàng: món có 2 link hiện Link 1/2, món chưa có link hiện + Link')
+        await pg.click('#vqDH1 [data-sua]'); await pg.fill('#vqDHi1', 'Shopee film https://vn.shp.ee/film?x=1'); await chup(pg, 'nv-dat-hang-dan-link', False); await pg.click('#vqDHl1'); await pg.wait_for_timeout(300)
+        kt(await pg.get_attribute('#vqDH1 a', 'href') == 'https://vn.shp.ee/film?x=1', 'Đặt hàng: dán cả câu có link → lấy đúng link, hiện Mở link')
+        await chup(pg, 'nv-dat-hang', False); await pg.click('#vqDong')
+        await pg.click('#vqlNoi [data-kiem="PK|CN3"]'); await pg.wait_for_timeout(300); await pg.click('#vqO [data-co="0"]')
         await pg.click('#vqS1'); await pg.keyboard.type('2,5'); await pg.keyboard.press('Enter')   # 15/12 (Hào): gõ thẳng số, Enter sang món sau
         kt(await pg.evaluate("document.activeElement.id") == 'vqS2' and (await pg.text_content('#vqT1')) == ' | trước 1' and (await pg.text_content('#vqT0')) == ' | trước 10' and (await pg.text_content('#vqT2')) == '', 'Kiểm: gõ số thay − / +, Enter sang món sau, hiện "trước X" khi khác lần kiểm trước')
         await chup(pg, 'nv-kiem-go-so', False)
         await pg.click('#vqXongKiem'); await pg.wait_for_timeout(400)
-        kt(PHIEN_GIA.get('vql') == [['vqlTick', {'key': 'N|40|9', 'xong': True}], ['vqlLyDo', {'key': 'S|CN3|30|Ngọc Anh', 'nd': 'Thối nhầm 40k'}], ['vqlKiem', {'loai': 'PK', 'cn': 'CN3', 'so': {'7': 11, '8': 2.5, '9': 4}}]], 'quản lý: tick hoá đơn, ghi lý do lệch, đếm phụ kiện (%s)' % PHIEN_GIA.get('vql'))
+        kt(PHIEN_GIA.get('vql') == [['vqlTick', {'key': 'N|40|9', 'xong': True}], ['vqlLyDo', {'key': 'S|CN3|30|Ngọc Anh', 'nd': 'Thối nhầm 40k'}], ['vqlLink', {'loai': 'PK', 'cn': 'CN3', 'dong': 8, 'link': 'https://vn.shp.ee/film?x=1'}], ['vqlKiem', {'loai': 'PK', 'cn': 'CN3', 'so': {'7': 11, '8': 2.5, '9': 4}}]], 'quản lý: tick hoá đơn, ghi lý do lệch, đếm phụ kiện (%s)' % PHIEN_GIA.get('vql'))
         await pg.click('#vqlNoi details:has-text("Chi từ két") summary'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#vqChi')   # 10/12: Chi từ két
         kt('Ngoài ca, trước Ca 1' in t and '−300.000' in t and 'chưa ảnh' in t, 'quản lý: Chi từ két – danh sách 3 ngày, chi ngoài ca ghi rõ')
