@@ -464,13 +464,34 @@ function veNavDuoi(d) {
 
 // ================= ẢNH STORY (10/12, Hào duyệt demo) – quản lý (chi nhánh mình) + admin =================
 // Khách tự bấm trên album /a/: Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi sau | Không. Ảnh đã đồng ý chép sang kho riêng, giữ luu_anh.story_ngay ngày.
-// Ở đây: xem ảnh, Tải về, Bỏ qua, Đã đăng (+ kênh). Khách rút lại sau khi đã đăng → quản lý nhận thông báo đẩy để gỡ bài.
+// Ở đây: xem ảnh, Tải về, Bỏ qua, Đã đăng (+ kênh). 15/12 (Hào): khách rút lại sau khi đã đăng → thôi, không báo gỡ bài.
+// 15/12: dòng tỉ lệ đồng ý theo chi nhánh + theo nhân viên đang vào ca lúc chụp (30 ngày, không tính lượt test).
 var ST_TT = 'cho', ST_CN = '', ST_KENH = { ig: 'Instagram', tiktok: 'TikTok', fb: 'Facebook', threads: 'Threads' }, ST_MO = '', ST_D = null;
 function stGoc() { return mayChu().then(function (u) { return u.replace(/\?api=1$/, '') }) }
 function stDM(s) { return s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) : '' }
 function veSt() {
   dangTai('st');
   Promise.all([goi('story', { tt: 'tat_ca', cn: ST_CN, ky: 30 }), stGoc()]).then(function (r) { ST_D = { d: r[0], goc: r[1] }; veSt2(); }, function (e) { $('st').innerHTML = ''; bao(e.message) });
+}
+var ST_TL = false;
+// 15/12 (Hào): bảng tỉ lệ làm lại theo bộ nhận diện – mỗi dòng 1 thanh 100% (đồng ý kem | không xám | chưa trả lời để trống),
+// % đồng ý số lớn bên phải; máy tính 2 cột (chi nhánh | nhân viên), điện thoại xếp dọc, không bảng tràn ngang.
+function stTiLe(tl) {
+  if (!tl || !tl.cn || !tl.cn.length) return '';
+  var pt = function (a, b) { return b ? Math.round(a * 100 / b) : 0 }, IT = 5;
+  var dong = function (ten, x) {
+    var it = x.n < IT, dy = pt(x.dy, x.n), kh = pt(x.kh, x.n);
+    return '<li class="' + (it ? 'it' : '') + '"><span class="ten">' + esc(ten) + '</span><b class="pt">' + (x.n ? dy + '%' : '–') + '</b>' +
+      '<span class="vach" role="img" aria-label="' + x.dy + ' đồng ý, ' + x.kh + ' không, ' + (x.n - x.dy - x.kh) + ' chưa trả lời trên ' + x.n + ' album"><i class="dy" style="width:' + dy + '%"></i><i class="kh" style="width:' + kh + '%"></i></span>' +
+      '<span class="so">' + x.dy + '/' + x.n + ' album' + (x.kh ? ' | ' + x.kh + ' không' : '') + (it ? ' | ít dữ liệu' : '') + '</span></li>';
+  };
+  var nv = (tl.nv || []).slice().sort(function (p, q) { return ((q.n >= IT) - (p.n >= IT)) || (pt(q.dy, q.n) - pt(p.dy, p.n)) || (q.n - p.n) });
+  var tong = tl.cn.reduce(function (t, x) { return { n: t.n + x.n, dy: t.dy + x.dy } }, { n: 0, dy: 0 });
+  var h = '<details class="the stTlO"' + (ST_TL ? ' open' : '') + ' ontoggle="ST_TL=this.open"><summary><b>Tỉ lệ khách đồng ý</b><span class="nho">' + pt(tong.dy, tong.n) + '% trên ' + tong.n + ' album | 30 ngày</span></summary>' +
+    '<p class="chuGiai nho"><span><i class="dy"></i>Đồng ý</span><span><i class="kh"></i>Không</span><span><i></i>Chưa trả lời</span></p><div class="stTlCot">' +
+    '<section><h3>Chi nhánh</h3><ul class="stTlDs">' + tl.cn.map(function (x) { return dong(x.cn, x) }).join('') + '</ul></section>';
+  if (nv.length) h += '<section><h3>Nhân viên trong ca</h3><ul class="stTlDs">' + nv.map(function (x) { return dong(x.ten, x) }).join('') + '</ul></section>';
+  return h + '</div><p class="nho ghi">Album tính cho mọi người đang vào ca lúc khách chụp, không tính lượt chụp test. Dưới ' + IT + ' album là ít dữ liệu, xếp cuối.</p></details>';
 }
 function stChoKhach(x) { return x.tt === 'cho' && x.chon === 'chinh_sau' && !x.kf.length }
 function veSt2() {
@@ -480,6 +501,7 @@ function veSt2() {
   var h = '<h2>Ảnh story</h2><p class="nho" style="margin:-8px 0 12px">30 ngày | ' + dem.cho + ' chờ đăng | ' + dem.cho_khach + ' chờ khách gửi | ' + dem.da_dang + ' đã đăng</p>' +
     '<div class="chip locTq"><select aria-label="Trạng thái" onchange="ST_TT=this.value;veSt2()">' + op([['cho', 'Chờ đăng'], ['cho_khach', 'Chờ khách gửi ảnh'], ['da_dang', 'Đã đăng'], ['bo_qua', 'Bỏ qua'], ['tat_ca', 'Tất cả']], ST_TT) + '</select>' +
     '<select aria-label="Chi nhánh" onchange="ST_CN=this.value;veSt()">' + op([['', CN.length > 1 ? 'Tất cả chi nhánh' : CN[0] || '']].concat(CN.length > 1 ? CN.map(function (c) { return [c, c] }) : []), ST_CN) + '</select></div>';
+  h += stTiLe(d.tl);
   var url = function (x, t, tai) { return goc + '/story/' + x.album + '/' + t + (tai ? '?tai=1' : '') };
   h += '<div class="stLuoi">' + loc.map(function (x) {
     var tenT = x.tep.map(function (f) { return f.t });

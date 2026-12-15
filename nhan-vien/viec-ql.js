@@ -43,7 +43,7 @@
       ['hd', 'chi', 'cong', 'chot', 'viecCa'].forEach(function (k) { var x = r[k]; if (!x || !x.can || x.xong) return; var tu = k === 'chot' || k === 'viecCa';
         if (nay && (tu || k === 'cong')) return;   // hôm nay: chốt ca / việc ca app tự điền, Đ.chỉnh công giữ tới chốt tháng
         them(r.ngay, nay ? '22' : '', TEN[k] + ' ' + r.cn + (tu ? ' ' + x.so : ''), (nay ? 'cuối ngày' : thu(r.ngay)) + (r.ghi && !nay ? ' | ' + r.ghi : ''), tu ? '<span class="vq-o vq-thieu">!</span>' : hop(x.key)); }); });
-    (d.tuan || []).forEach(function (x) { if (!x.xong) them(x.han, '', x.ten, 'việc tuần | hạn ' + thu(x.han), x.nut ? '<button class="kn2" data-mo="' + e(x.nut[1]) + '">' + e(x.nut[0]) + '</button>' : x.tu ? '<span class="vq-o vq-cho">·</span>' : hop(x.key)); });
+    (d.tuan || []).forEach(function (x) { if (!x.xong) them(x.han, '', x.ten, (x.mo ? x.mo + ' | ' : 'việc tuần | ') + 'hạn ' + thu(x.han), x.nut ? '<button class="kn2" data-mo="' + e(x.nut[1]) + '">' + e(x.nut[0]) + '</button>' : x.tu ? '<span class="vq-o vq-cho">·</span>' : hop(x.key)); });
     (d.kho || []).forEach(function (x) { var can = (x.mon || []).filter(function (m) { return m.dat > 0; });
       if (!x.kiemKy) them(x.han, '', 'Kiểm ' + x.ten.toLowerCase() + ' ' + x.cn, 'kỳ kiểm kho ' + (d.kyKho || ''), '<button class="kn" data-kiem="' + e(x.key) + '">Kiểm</button>');
       else if (can.length && !x.dat) them(d.hom, '21', 'Đặt hàng ' + x.ten.toLowerCase() + ' ' + x.cn, can.length + ' món: ' + can.slice(0, 3).map(function (m) { return m.ten; }).join(', ') + (can.length > 3 ? '…' : ''), '<button class="kn2" data-dat="' + e(x.dKey) + '">Đã đặt</button>'); });
@@ -121,7 +121,7 @@
     veChi();
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-kiem]'), function (b) { b.onclick = function () { moKiem(b.getAttribute('data-kiem')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-mo]'), function (b) { b.onclick = function () { var m = b.getAttribute('data-mo');
-      if (m === 'lich') window.chonTabNV('tabLich'); else $('vqBao').textContent = m === 'kho' ? 'Bản thử: màn kiểm kho làm ở bước 2.' : ''; }; });
+      if (m === 'lich') window.chonTabNV('tabLich'); else if (m === 'story') window.open('/booth/#story', '_blank'); else $('vqBao').textContent = m === 'kho' ? 'Bản thử: màn kiểm kho làm ở bước 2.' : ''; }; });
   }
   // danh sách chi từ két 3 ngày (mọi khoản: nhân viên ghi trong chốt ca + quản lý / admin), xoá được
   function veChi() {
