@@ -167,7 +167,7 @@ def gia_lap(fn, a):
                     'lech': [{'key': 'S|CN3|30|Ngọc Anh', 'ngay': '2026-12-02', 'cn': 'CN3', 'lech': -40000, 'lyDo': ''}],
                     'tuan': [{'key': 'T|9|10', 'han': '2026-12-03', 'ten': 'Phân ca & công bố lịch', 'xong': False, 'nut': ['Bảng ca', 'lich']}],
                     'kho': [{'key': 'PK|CN3', 'loai': 'PK', 'cn': 'CN3', 'ten': 'Phụ kiện', 'nhanMin': 'chuẩn', 'kiemKy': False, 'kiem': '', 'han': '2026-12-31', 'dKey': 'K|DP|CN3', 'dat': '',
-                             'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai'}]}],
+                             'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai'}, {'dong': 8, 'ten': 'Film DNP 4x6', 'dvt': 'Thùng', 'nhom': 'GIẤY IN', 'ton': 1, 'min': 2, 'dat': 1, 'anh': '', 'hv': 'xap'}, {'dong': 9, 'ten': 'Pin', 'dvt': 'Cục', 'nhom': 'GIẤY IN', 'ton': 4, 'min': '–', 'dat': 0, 'anh': '', 'hv': 'hop'}]}],
                     'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}]}
         if lenh == 'chiKet':   # 10/12: Chi từ két (quản lý app NV + admin /booth)
             return {'hom': '2026-12-04', 'cn': {c: {'hienTai': {'ngay': '2026-12-04', 'ca': 'Ca 3'}, 'khoan': ['Rác', 'Sửa chữa & Bảo trì', 'Khác']} for c in ('CN1', 'CN3')},
@@ -776,8 +776,12 @@ async def main():
         kt(cl.strip().startswith('TRỄ HẠN') and 'Giải trình lệch' in cl and 'Hoá đơn CN3' in cl and await pg.locator('#vqlNoi details[open]').count() == 0, 'quản lý: Cần làm – trễ hạn trước hôm nay, chi tiết thu gọn')
         await pg.click('#vqlNoi input[data-key="N|40|9"]'); await pg.wait_for_timeout(400)
         await pg.click('#vqlNoi [data-lyo="0"]'); await pg.wait_for_timeout(200); await pg.fill('#vqLyNd', 'Thối nhầm 40k'); await pg.click('#vqLyLuu'); await pg.wait_for_timeout(400)
-        await pg.click('#vqlNoi details:has-text("Kho | Phụ kiện") summary'); await pg.click('#vqlNoi [data-kiem="PK|CN3"]'); await pg.wait_for_timeout(300); await pg.click('#vqO [data-co="0"]'); await pg.click('#vqXongKiem'); await pg.wait_for_timeout(400)
-        kt(PHIEN_GIA.get('vql') == [['vqlTick', {'key': 'N|40|9', 'xong': True}], ['vqlLyDo', {'key': 'S|CN3|30|Ngọc Anh', 'nd': 'Thối nhầm 40k'}], ['vqlKiem', {'loai': 'PK', 'cn': 'CN3', 'so': {'7': 11}}]], 'quản lý: tick hoá đơn, ghi lý do lệch, đếm phụ kiện (%s)' % PHIEN_GIA.get('vql'))
+        await pg.click('#vqlNoi details:has-text("Kho | Phụ kiện") summary'); await pg.click('#vqlNoi [data-kiem="PK|CN3"]'); await pg.wait_for_timeout(300); await pg.click('#vqO [data-co="0"]')
+        await pg.click('#vqS1'); await pg.keyboard.type('2,5'); await pg.keyboard.press('Enter')   # 15/12 (Hào): gõ thẳng số, Enter sang món sau
+        kt(await pg.evaluate("document.activeElement.id") == 'vqS2' and (await pg.text_content('#vqT1')) == ' | trước 1' and (await pg.text_content('#vqT0')) == ' | trước 10' and (await pg.text_content('#vqT2')) == '', 'Kiểm: gõ số thay − / +, Enter sang món sau, hiện "trước X" khi khác lần kiểm trước')
+        await chup(pg, 'nv-kiem-go-so', False)
+        await pg.click('#vqXongKiem'); await pg.wait_for_timeout(400)
+        kt(PHIEN_GIA.get('vql') == [['vqlTick', {'key': 'N|40|9', 'xong': True}], ['vqlLyDo', {'key': 'S|CN3|30|Ngọc Anh', 'nd': 'Thối nhầm 40k'}], ['vqlKiem', {'loai': 'PK', 'cn': 'CN3', 'so': {'7': 11, '8': 2.5, '9': 4}}]], 'quản lý: tick hoá đơn, ghi lý do lệch, đếm phụ kiện (%s)' % PHIEN_GIA.get('vql'))
         await pg.click('#vqlNoi details:has-text("Chi từ két") summary'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#vqChi')   # 10/12: Chi từ két
         kt('Ngoài ca, trước Ca 1' in t and '−300.000' in t and 'chưa ảnh' in t, 'quản lý: Chi từ két – danh sách 3 ngày, chi ngoài ca ghi rõ')
