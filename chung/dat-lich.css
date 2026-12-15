@@ -103,7 +103,7 @@ input[aria-invalid="true"]{border-color:#F08A7E!important}
 .rm button b,.room .nm{text-wrap:balance}
 /* 15/12: Gói self-booth – 1/2/3 tấm ảnh ghép khung xếp xoè như bài (dat-lich.js › bai) */
 .cine .pk .bai{position:relative;display:block;width:72px;height:52px;margin:8px auto 0}
-.cine .pk .bai i{position:absolute;left:50%;bottom:0;width:34px;height:43px;margin-left:-17px;border-radius:2px;background:#F1E6CC;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,.45);transform-origin:50% 120%;transform:translateX(calc(var(--i) * 15px)) rotate(calc(var(--i) * 13deg))}
+.cine .pk .bai .la{position:absolute;left:50%;bottom:0;width:34px;height:43px;margin-left:-17px;border-radius:2px;background:#F1E6CC;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,.45);transform-origin:50% 120%;transform:translateX(calc(var(--i) * 15px)) rotate(calc(var(--i) * 13deg))}
 .cine .pk .bai img{display:block;width:100%;height:100%;object-fit:cover;border-radius:1px}
-.cine .pk.on .bai i{box-shadow:0 2px 6px rgba(58,10,6,.45)}
+.cine .pk.on .bai .la{box-shadow:0 2px 6px rgba(58,10,6,.45)}
 .cine .cbT{margin:8px 2px 0;line-height:1.45}

@@ -26,6 +26,8 @@
     hm: function (m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); },
     // 10/12 (góp ý Impeccable): tên loại phòng không ngoặc ("Photobooth | Overhead") + 1 dòng giải thích (mirafilm.json › mo_ta_loai_phong)
     loai: function (k) { var x = KIND[k]; return x ? tr(x).replace(/ \((.*)\)$/, ' | $1') : ''; },
+    // 15/12: hình 1/2/3 tấm ảnh ghép khung self-booth xếp xoè như bài (giải thích "combo ảnh"), ảnh từ mirafilm.json › khung_anh.selfbooth; CSS .bai ở mf.css
+    bai: function (n, cls) { var ds = ((CFG.khung_anh || {}).selfbooth || []).map(function (x) { return '/khung/sb/' + String(x.anh).replace(/\.jpg$/, '') + '_s.webp'; }); if (!ds.length || !(n > 0)) return ''; var h = ''; for (var i = 0; i < n; i++) h += '<span class="la" style="--i:' + (i - (n - 1) / 2) + '"><img src="' + ds[i % ds.length] + '" alt="" loading="lazy"></span>'; return '<span class="bai' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + h + '</span>'; },
     moTa: function (k) { var x = (CFG.mo_ta_loai_phong || {})[k]; return x ? tr(x).replace('{phut}', CFG.gia.sb_goi.map(function (g) { return g.phut; }).join('/')) : ''; }
   };
   // Liên hệ nhanh khi gặp lỗi: Zalo (nếu Hào điền mirafilm.json › thuong_hieu.mang_xa_hoi.zalo) + Instagram + hotline (doanh_nghiep.dien_thoai)
