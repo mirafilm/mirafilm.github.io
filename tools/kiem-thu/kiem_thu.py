@@ -166,7 +166,7 @@ def gia_lap(fn, a):
                     'ngay': [{'ngay': '2026-12-03', 'cn': 'CN3', 'chot': {'can': True, 'so': '3/3', 'xong': True}, 'viecCa': {'can': True, 'so': '2/3', 'xong': False}, 'hd': {'can': True, 'key': 'N|40|9', 'xong': False}, 'chi': {'can': False}, 'cong': {'can': True, 'key': 'N|40|10', 'xong': True}, 'ghi': 'Việc ca: Ca 1 (Uyên): Mở tiệm'}],
                     'lech': [{'key': 'S|CN3|30|Ngọc Anh', 'ngay': '2026-12-02', 'cn': 'CN3', 'lech': -40000, 'lyDo': ''}],
                     'tuan': [{'key': 'T|9|10', 'han': '2026-12-03', 'ten': 'Phân ca & công bố lịch', 'xong': False, 'nut': ['Bảng ca', 'lich']},
-                             {'key': 'ST|CN1', 'han': '2026-12-06', 'ten': 'Xử lý ảnh story CN1', 'mo': 'Tuần này đã đăng 1/3 | 4 ảnh chờ', 'tu': True, 'xong': False, 'nut': ['Mở', 'story']}],
+                             {'key': 'ST|CN1', 'han': '2026-12-06', 'ten': 'Đăng story ảnh khách CN1', 'mo': 'Tuần này đã đăng 1/3 | 4 ảnh chờ', 'tu': True, 'xong': False, 'nut': ['Mở', 'story']}],
                     'kho': [{'key': 'PK|CN3', 'loai': 'PK', 'cn': 'CN3', 'ten': 'Phụ kiện', 'nhanMin': 'chuẩn', 'kiemKy': False, 'kiem': '', 'han': '2026-12-31', 'dKey': 'K|DP|CN3', 'dat': '',
                              'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai'}]}],
                     'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}]}
@@ -776,7 +776,7 @@ async def main():
         await pg.click('#nDuyet'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#vqlNoi')   # 09/12: mặc định Việc quản lý (thay Bảng điều hành sheet)
         kt('Việc hằng ngày' in t and 'Kho | Phụ kiện | Đặt hàng' in t and 'Mở tiệm' in t, 'quản lý: Việc quản lý – việc ngày, kho có món cần đặt')
-        kt('Xử lý ảnh story CN1' in t and 'Tổng hợp ảnh khách' not in t, 'quản lý: việc tuần Xử lý ảnh story thay Tổng hợp ảnh khách (15/12)')
+        kt('Đăng story ảnh khách CN1' in t and 'Tổng hợp ảnh khách' not in t, 'quản lý: việc tuần Đăng story ảnh khách thay Tổng hợp ảnh khách (15/12)')
         cl = await pg.inner_text('#vqlNoi .vq-cl')   # 14/12 (Hào): danh sách Cần làm theo độ gấp ở đầu, mục chi tiết thu gọn
         kt(cl.strip().startswith('TRỄ HẠN') and 'Giải trình lệch' in cl and 'Hoá đơn CN3' in cl and await pg.locator('#vqlNoi details[open]').count() == 0, 'quản lý: Cần làm – trễ hạn trước hôm nay, chi tiết thu gọn')
         if LUU_ANH: await pg.locator('#vqlNoi .vq-cl').screenshot(path='/tmp/kiem-thu/story-viec-ql.png')
@@ -840,9 +840,10 @@ async def main():
         await pg.click('#nav >> text=Ảnh story'); await pg.wait_for_timeout(600)   # 10/12 Ảnh story
         t = await pg.inner_text('#st')
         kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')
-        kt('Tỉ lệ khách đồng ý' in t and 'CN1 45%' in t, 'Ảnh story: dòng tỉ lệ đồng ý theo chi nhánh (15/12)')
+        kt('Tỉ lệ khách đồng ý' in t and '38% trên 65 album' in t, 'Ảnh story: dòng tỉ lệ đồng ý theo chi nhánh (15/12)')
         if LUU_ANH:
             await pg.click('#st .stTlO summary'); await pg.wait_for_timeout(200)
+            kt([await pg.locator('#st .stTlDs >> nth=1 >> .ten').nth(i).inner_text() for i in range(2)] == ['Vy', 'Kim Thoa'], 'Ảnh story: nhân viên xếp theo tỉ lệ đồng ý')
             await pg.screenshot(path='/tmp/kiem-thu/story-ti-le.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 900})
             await pg.click('#st .stTlO summary')
         kt('Ảnh khách tự chỉnh: 3 tệp' in t and 'The Cabin | 16:02' not in t and 'Đã đăng' in t, 'Ảnh story: Chờ đăng gồm album khách đã gửi ảnh chỉnh, ẩn album còn chờ khách gửi')
@@ -992,6 +993,9 @@ async def main():
         await chup(pg, 'booth-phien-dt'); await pg.click('#phCt .dongCt'); await chup(pg, 'booth-ds-dt')
         await pg.click('#navDuoi >> text=Thêm'); await pg.click('#themDs >> text=Số liệu'); await pg.click('#gopThanh button:text-is("Analytics")'); await pg.wait_for_timeout(600); await chup(pg, 'booth-at-dt')
         await pg.click('#navDuoi >> text=Thêm'); await pg.click('#themDs >> text=Ảnh story'); await pg.wait_for_timeout(600); await chup(pg, 'booth-story-dt')
+        if LUU_ANH:
+            await pg.click('#st .stTlO summary'); await pg.wait_for_timeout(200)
+            await pg.locator('#st .stTlO').screenshot(path='/tmp/kiem-thu/story-ti-le-dt.png')
         kt(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Ảnh story: điện thoại không vuốt ngang')
         moi = await pg.evaluate("BAN"); await pg.evaluate("BAN='cu00000';kiemBan(1)"); await pg.wait_for_timeout(1500)
         kt(moi and await pg.evaluate("BAN") == moi and await pg.evaluate("sessionStorage.getItem('mfbooth_tai_' + BAN)") == '1' and '?v=' not in pg.url, 'quản trị booth: đang chạy bản cũ → tự tải lại bản mới (10/12)')

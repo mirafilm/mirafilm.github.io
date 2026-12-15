@@ -268,8 +268,8 @@
             { key: 'T|1|8', han: h1, ten: 'Giải trình lệch (mục 2)', xong: false },
             { key: 'T|1|9', han: h0, ten: '22h nhắc chưa đăng kí', xong: false },
             { key: 'T|1|10', han: cong(h0, 1), ten: 'Phân ca & công bố lịch', xong: false, nut: ['Bảng ca', 'lich'] },
-            { key: 'ST|CN1', han: cong(h0, 4), ten: 'Xử lý ảnh story CN1', mo: 'Tuần này đã đăng 1/3 | 4 ảnh chờ, 1 ảnh quá 3 ngày', tu: true, xong: false, nut: ['Mở', 'story'] },
-            { key: 'ST|CN3', han: cong(h0, 4), ten: 'Xử lý ảnh story CN3', mo: 'Tuần này đã đăng 3/3 | không còn ảnh chờ', tu: true, xong: true, nut: ['Mở', 'story'] }],   // 15/12: thay Tổng hợp + Up story ảnh khách
+            { key: 'ST|CN1', han: cong(h0, 4), ten: 'Đăng story ảnh khách CN1', mo: 'Tuần này đã đăng 1/3 | 4 ảnh chờ, 1 ảnh quá 3 ngày', tu: true, xong: false, nut: ['Mở', 'story'] },
+            { key: 'ST|CN3', han: cong(h0, 4), ten: 'Đăng story ảnh khách CN3', mo: 'Tuần này đã đăng 3/3 | không còn ảnh chờ', tu: true, xong: true, nut: ['Mở', 'story'] }],   // 15/12: thay Tổng hợp + Up story ảnh khách
           kho: [KH('CN1', 'TK', '30/11', false, KHO('CN1')), KH('CN1', 'PK', '06/12', true, PK([14, 17, 30, 4, 4, 4, 10, 2, 46, 12])),
             KH('CN3', 'TK', '30/11', false, KHO('CN3')), KH('CN3', 'PK', '06/12', true, PK([12, 15, 26, 1, 4, 3, 10, 0, 40, 9]))],
           lichSau: [{ cn: 'CN1', thieu: 3, ds: 'T2 ca 3, T4 ca 2, T7 ca 1' }, { cn: 'CN3', thieu: 1, ds: 'T2 ca 3' }] };

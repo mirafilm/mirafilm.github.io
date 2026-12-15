@@ -150,7 +150,7 @@
       var val = (v.viec || {})[x.c], mo = x.mo ? '<small>' + String(x.mo).split(/\s*[·|]\s*/).map(function (t) { return '– ' + e(t); }).join('<br>') + '</small>' : '';
       // 15/12 (Hào duyệt): ảnh khách máy tự điền từ thẻ đồng ý trên album – không chọn tay, không gửi ảnh vào Zalo
       if (x.tu === 'story') { var t = x.st || {}, vang = t.album > 0 && !t.dongY && !t.khong;
-        return '<label class="ds"><b>ẢNH STORY</b><small>– Mời khách bấm "Đồng ý" cuối album. Không gửi ảnh khách vào Zalo.</small>' +
+        return '<label class="ds"><b>ẢNH STORY</b><small>– Mời khách bấm "Đồng ý" cuối album. Không cần gửi ảnh khách vào Zalo.</small>' +
           '<span class="ccTu' + (vang ? ' canh' : '') + '"><span>' + (t.album ? t.album + ' album | ' + t.dongY + ' đồng ý | ' + t.khong + ' không | ' + t.chua + ' chưa trả lời' : 'Chưa có album nào trong ca') + '</span><i>Máy tự điền, không cần chọn</i></span></label>'; }
       return x.loai === 'ds' ? '<label class="ds"><b>' + e(x.ten) + '</b>' + mo + '<select data-viec="' + x.c + '"><option value="">– chọn –</option>' + x.ds.map(function (t) { return '<option' + (val === t ? ' selected' : '') + '>' + e(t) + '</option>'; }).join('') + '</select></label>'
         : '<label><input type="checkbox" data-viec="' + x.c + '"' + (val ? ' checked' : '') + '><span><b>' + e(x.ten) + '</b>' + mo + '</span></label>';

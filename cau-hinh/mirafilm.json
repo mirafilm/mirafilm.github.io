@@ -426,7 +426,7 @@
     ]
   },
   "story": {
-    "_ghi_chu": "Ảnh story (10/12/2026, Hào duyệt): thẻ trên album /a/ hỏi khách cho tiệm đăng ảnh/video lên mạng xã hội – Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi lên sau | Không đồng ý. bat=false = ẩn thẻ. tep_khach_toi_da / tep_khach_mb: số tệp và dung lượng mỗi tệp khách tự gửi. Ảnh đã đồng ý giữ luu_anh.story_ngay ngày rồi xoá hẳn.  15/12 (Hào duyệt luồng mới): nhân viên không gửi ảnh khách vào nhóm Zalo nữa; Chốt ca tự điền ô Ảnh khách. muc_tuan = số story mỗi chi nhánh cần đăng mỗi tuần, xu_ly_ngay = ảnh đồng ý chờ quá số ngày này thì việc Xử lý ảnh story của quản lý chưa xong. Đọc bởi Worker api.mirafilm.vn.",
+    "_ghi_chu": "Ảnh story (10/12/2026, Hào duyệt): thẻ trên album /a/ hỏi khách cho tiệm đăng ảnh/video lên mạng xã hội – Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi lên sau | Không đồng ý. bat=false = ẩn thẻ. tep_khach_toi_da / tep_khach_mb: số tệp và dung lượng mỗi tệp khách tự gửi. Ảnh đã đồng ý giữ luu_anh.story_ngay ngày rồi xoá hẳn.  15/12 (Hào duyệt luồng mới): nhân viên không gửi ảnh khách vào nhóm Zalo nữa; Chốt ca tự điền ô Ảnh khách. muc_tuan = số story mỗi chi nhánh cần đăng mỗi tuần, xu_ly_ngay = ảnh đồng ý chờ quá số ngày này thì việc Đăng story ảnh khách của quản lý chưa xong. Đọc bởi Worker api.mirafilm.vn.",
     "bat": true,
     "tep_khach_toi_da": 10,
     "tep_khach_mb": 100,

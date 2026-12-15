@@ -474,15 +474,24 @@ function veSt() {
   Promise.all([goi('story', { tt: 'tat_ca', cn: ST_CN, ky: 30 }), stGoc()]).then(function (r) { ST_D = { d: r[0], goc: r[1] }; veSt2(); }, function (e) { $('st').innerHTML = ''; bao(e.message) });
 }
 var ST_TL = false;
+// 15/12 (Hào): bảng tỉ lệ làm lại theo bộ nhận diện – mỗi dòng 1 thanh 100% (đồng ý kem | không xám | chưa trả lời để trống),
+// % đồng ý số lớn bên phải; máy tính 2 cột (chi nhánh | nhân viên), điện thoại xếp dọc, không bảng tràn ngang.
 function stTiLe(tl) {
   if (!tl || !tl.cn || !tl.cn.length) return '';
-  var pt = function (a, b) { return b ? Math.round(a * 100 / b) + '%' : '–' };
-  var dong = function (ten, x) { return '<tr><td>' + esc(ten) + '</td><td>' + x.n + '</td><td><b>' + pt(x.dy, x.n) + '</b> <span class="nho">' + x.dy + '</span></td><td>' + pt(x.kh, x.n) + '</td><td>' + pt(x.n - x.dy - x.kh, x.n) + '</td></tr>' };
-  var bang = function (ls, cot) { return '<table class="stTl"><thead><tr><th>' + cot + '</th><th>Album</th><th>Đồng ý</th><th>Không</th><th>Chưa trả lời</th></tr></thead><tbody>' + ls.join('') + '</tbody></table>' };
-  var h = '<details class="the stTlO"' + (ST_TL ? ' open' : '') + ' ontoggle="ST_TL=this.open"><summary><b>Tỉ lệ khách đồng ý</b> <span class="nho">' + tl.cn.map(function (x) { return esc(x.cn) + ' ' + pt(x.dy, x.n) }).join(' | ') + '</span></summary>' +
-    bang(tl.cn.map(function (x) { return dong(x.cn, x) }), 'Chi nhánh');
-  if (tl.nv && tl.nv.length) h += bang(tl.nv.map(function (x) { return dong(x.ten, x) }), 'Nhân viên trong ca') + '<p class="nho" style="margin:6px 0 0">Album tính cho mọi người đang vào ca lúc khách chụp. 30 ngày gần nhất, không tính lượt chụp test.</p>';
-  return h + '</details>';
+  var pt = function (a, b) { return b ? Math.round(a * 100 / b) : 0 }, IT = 5;
+  var dong = function (ten, x) {
+    var it = x.n < IT, dy = pt(x.dy, x.n), kh = pt(x.kh, x.n);
+    return '<li class="' + (it ? 'it' : '') + '"><span class="ten">' + esc(ten) + '</span><b class="pt">' + (x.n ? dy + '%' : '–') + '</b>' +
+      '<span class="vach" role="img" aria-label="' + x.dy + ' đồng ý, ' + x.kh + ' không, ' + (x.n - x.dy - x.kh) + ' chưa trả lời trên ' + x.n + ' album"><i class="dy" style="width:' + dy + '%"></i><i class="kh" style="width:' + kh + '%"></i></span>' +
+      '<span class="so">' + x.dy + '/' + x.n + ' album' + (x.kh ? ' | ' + x.kh + ' không' : '') + (it ? ' | ít dữ liệu' : '') + '</span></li>';
+  };
+  var nv = (tl.nv || []).slice().sort(function (p, q) { return ((q.n >= IT) - (p.n >= IT)) || (pt(q.dy, q.n) - pt(p.dy, p.n)) || (q.n - p.n) });
+  var tong = tl.cn.reduce(function (t, x) { return { n: t.n + x.n, dy: t.dy + x.dy } }, { n: 0, dy: 0 });
+  var h = '<details class="the stTlO"' + (ST_TL ? ' open' : '') + ' ontoggle="ST_TL=this.open"><summary><b>Tỉ lệ khách đồng ý</b><span class="nho">' + pt(tong.dy, tong.n) + '% trên ' + tong.n + ' album | 30 ngày</span></summary>' +
+    '<p class="chuGiai nho"><span><i class="dy"></i>Đồng ý</span><span><i class="kh"></i>Không</span><span><i></i>Chưa trả lời</span></p><div class="stTlCot">' +
+    '<section><h3>Chi nhánh</h3><ul class="stTlDs">' + tl.cn.map(function (x) { return dong(x.cn, x) }).join('') + '</ul></section>';
+  if (nv.length) h += '<section><h3>Nhân viên trong ca</h3><ul class="stTlDs">' + nv.map(function (x) { return dong(x.ten, x) }).join('') + '</ul></section>';
+  return h + '</div><p class="nho ghi">Album tính cho mọi người đang vào ca lúc khách chụp, không tính lượt chụp test. Dưới ' + IT + ' album là ít dữ liệu, xếp cuối.</p></details>';
 }
 function stChoKhach(x) { return x.tt === 'cho' && x.chon === 'chinh_sau' && !x.kf.length }
 function veSt2() {
