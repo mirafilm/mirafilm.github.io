@@ -143,7 +143,7 @@
   function lyQua() { var L = lyCfg(), q = L && L.moc_pb && L.moc_pb[0]; return q ? { n: q.luot, ten: MF.tr(q.ten) } : null; }
   function lyMenu(I) {
     var q = lyQua(); if (!q) return ''; var vi = MF.L === 'vi';
-    return '<a class="mi" href="/loyalty/">' + I('<rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5-1.5S10 8 12 8Zm0 0c1.5-3 5-4 5-1.5S14 8 12 8Z"/>') + '<span>' + (vi ? 'Khách hàng thân thiết' : 'Loyalty Program') + '<small>' + (vi ? 'Lượt thứ ' + q.n + ' ' + q.ten.toLowerCase() : 'Visit ' + q.n + ': ' + q.ten.toLowerCase()) + '</small></span></a>';
+    return '<a class="mi" href="/loyalty/">' + I('<rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5-1.5S10 8 12 8Zm0 0c1.5-3 5-4 5-1.5S14 8 12 8Z"/>') + '<span>' + (vi ? 'Khách hàng thân thiết' : 'Loyalty Program') + '<small>' + (vi ? 'Đạt mốc, nhận quà' : 'Reach a milestone, get a gift') + '</small></span></a>';
   }
   function lyTem() {
     var q = lyQua(); if (!q) return ''; var vi = MF.L === 'vi';
