@@ -231,3 +231,6 @@ a.dang-mo{opacity:.6;pointer-events:none}
 .lytem .v{text-wrap:balance;font-weight:700;font-size:14px;line-height:19px}
 .lytem .x{font-size:12.5px;line-height:17px;color:#7A1410;text-decoration:underline;text-underline-offset:3px}
 .lytem:active{background:rgba(122,20,16,.1)}
+/* 15/12: hình combo self-booth trong dòng bảng giá – nằm ngang dòng chữ, không làm dòng cao thêm */
+.pl .bai.nho{height:20px;vertical-align:-5px;margin:-2px 0 -2px 8px}.pl .bai.nho .la{bottom:auto;top:50%;margin-top:-10.5px;transform-origin:50% 50%;transform:translateX(calc(var(--i) * 9px)) rotate(calc(var(--i) * 10deg))}
+.pl:has(.bai){margin:8px 0}
