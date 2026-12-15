@@ -8,7 +8,7 @@ Mở các trang chính bằng Chromium (Playwright) trên một máy chủ tĩnh
 Chạy tay:  pip install playwright && python -m playwright install chromium
            python3 tools/kiem-thu/kiem_thu.py            (thêm --anh để lưu ảnh chụp vào /tmp/kiem-thu)
 """
-import asyncio, functools, http.server, json, os, socketserver, sys, threading
+import asyncio, functools, time, http.server, json, os, socketserver, sys, threading
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CONG = 8765
@@ -369,6 +369,29 @@ def gia_lap(fn, a):
                 {'may': 'DESKTOP-MI6I3FM', 'phong': 'The Elevator', 'cn': 'CN1', 'tt': '1 bản mới chờ máy rảnh · Canon đang chỉnh tay (giữ nguyên) · 18:45 09/12', 'kieu': ev},
                 {'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'tt': 'máy chưa có droplet kiểu mới (thiếu droplet\\xmp)', 'kieu': vn},
                 {'may': 'DESKTOP-HL6JP78', 'phong': 'The Cabin', 'cn': 'CN3', 'tt': 'đã đồng bộ · đã đẩy lên Drive: Olympus 23:51 · Fuji đang chỉnh tay (giữ nguyên) · Canon chỉ có trên máy · 23:52 14/12', 'kieu': cb}]}
+        if lenh in ('cdMay', 'cdDat'):   # 15/12 cài đặt chung máy booth (Tất cả → CN → riêng máy)
+            CD = PHIEN_GIA.setdefault('cd', [{'pv': '*', 'k': 'giay_chon_khung', 'v': 120, 'nguoi': 'admin@mirafilm.vn', 'luc': '2026-12-15 13:40:00'},
+                                            {'pv': '*', 'k': 'chu_bat', 'v': True, 'nguoi': 'admin@mirafilm.vn', 'luc': '2026-12-15 13:40:00'},
+                                            {'pv': 'may:DESKTOP-2DMKH39', 'k': 'nhac_vay_tay', 'v': True, 'nguoi': 'admin@mirafilm.vn', 'luc': '2026-12-15 13:41:00'}])
+            LS = PHIEN_GIA.setdefault('cdLs', [{'luc': '2026-12-15 13:41:00', 'nguoi': 'admin@mirafilm.vn', 'pv': 'may:DESKTOP-2DMKH39', 'k': 'nhac_vay_tay', 'cu': None, 'moi': True},
+                                              {'luc': '2026-12-15 13:40:00', 'nguoi': 'admin@mirafilm.vn', 'pv': '*', 'k': 'giay_chon_khung', 'cu': 90, 'moi': 120}])
+            if lenh == 'cdDat':
+                x = a[2]; cu = next((o for o in CD if o['pv'] == x['pv'] and o['k'] == x['k']), None)
+                if cu: CD.remove(cu)
+                if not x.get('xoa'): CD.append({'pv': x['pv'], 'k': x['k'], 'v': x['v'], 'nguoi': 'admin@mirafilm.vn', 'luc': '2026-12-15 13:50:00'})
+                LS.insert(0, {'luc': '2026-12-15 13:50:00', 'nguoi': 'admin@mirafilm.vn', 'pv': x['pv'], 'k': x['k'], 'cu': cu['v'] if cu else None, 'moi': None if x.get('xoa') else x['v']})
+                return {'ok': True}
+            dm = [{'k': 'che_do_chup', 'nhom': 'Cách chụp', 'ten': 'Chế độ chụp', 'loai': 'chon', 'chon': [['chup_lai', 'Chụp lại từng tấm'], ['tu_dong', 'Tự động, khách chọn ảnh']]},
+                  {'k': 'dem_dau', 'nhom': 'Cách chụp', 'ten': 'Đếm ngược tấm đầu', 'loai': 'so', 'min': 1, 'max': 30, 'dv': 'giây'},
+                  {'k': 'giay_chon_khung', 'nhom': 'Thời gian khách chọn', 'ten': 'Chọn tông + khung', 'loai': 'so', 'min': 15, 'max': 600, 'buoc': 15, 'dv': 'giây'},
+                  {'k': 'nhac_vay_tay', 'nhom': 'Nhắc khách', 'ten': 'Vẫy tay để máy lấy nét', 'loai': 'bat'},
+                  {'k': 'chu_bat', 'nhom': 'Khách nhận', 'ten': 'Điền tên lên ảnh', 'loai': 'bat'}]
+            gt = {'che_do_chup': 'chup_lai', 'dem_dau': 5, 'giay_chon_khung': 120, 'nhac_vay_tay': False, 'chu_bat': True}
+            may = [{'may': 'DESKTOP-MI6I3FM', 'phong': 'The Elevator', 'cn': 'CN1', 'tt': 'Đang dùng', 'song': int(time.time() * 1000), 'v': 'a1', 'bc': {'v': 'a1', 'gt': gt, 'cho': 0}},
+                   {'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'tt': 'Đang dùng', 'song': int(time.time() * 1000), 'v': 'a1', 'bc': {'v': 'x', 'gt': dict(gt, giay_chon_khung=90, chu_bat=False), 'cho': 1}},
+                   {'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'tt': 'Đang dùng', 'song': int(time.time() * 1000) - 3600000, 'v': 'b2', 'bc': {'v': 'b0', 'gt': dict(gt, dem_dau=3), 'cho': 1}},
+                   {'may': 'DESKTOP-HL6JP78', 'phong': 'The Cabin', 'cn': 'CN3', 'tt': 'Đang dùng', 'song': int(time.time() * 1000), 'v': 'a1', 'bc': None}]
+            return {'dm': dm, 'cn': ['CN1', 'CN2', 'CN3'], 'lop': CD, 'may': may, 'ls': LS}
         if lenh == 'may':
             return [{'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'tt': 'Chờ duyệt', 'pb': '0.6', 'cuoi': '2026-12-02 14:00:00', 'dk': '2026-12-02 14:00:00', 'ghi': ''}]
         return {'ok': True}
@@ -936,6 +959,25 @@ async def main():
         kt(await pg.locator('#mayFilter button:has-text("Bản trước")').count() == 2, 'quản trị booth: nút Bản trước chỉ khi máy có bản cũ hơn')
         kt('Đã đẩy lên Drive' in t and 'từ máy, 14/12 23:51' in t and 'Chỉ có trên máy' in t and 'Chờ máy đẩy lên' in t and await pg.locator('#mayFilter button:has-text("Đẩy bản máy lên Drive")').count() == 3 and await pg.locator('#mayFilter button:has-text("Huỷ đẩy lên")').count() == 1, '15/12 màu filter: đã đẩy lên Drive / chỉ có trên máy / nút Đẩy bản máy lên Drive')
         await pg.locator('#mayFilter').screenshot(path='/tmp/kiem-thu/booth-filter-day-drive.png') if LUU_ANH else None
+        t = await pg.inner_text('#mayCaiDat')
+        kt('Cài đặt máy' in t and 'Đã nhận' in t and 'Chờ màn chờ' in t and 'Chờ máy mở' in t and 'App chưa hỗ trợ' in t and 'Đặt cho tất cả' in t and 'Chưa đặt · máy tự giữ' in t and 'Máy đang: 120 giây (2) · 90 giây (1)' in t, '15/12 cài đặt máy: Tất cả máy – tình trạng nhận, nguồn, giá trị máy đang chạy')
+        await pg.locator('#mayCaiDat').screenshot(path='/tmp/kiem-thu/booth-cai-dat-tat-ca.png') if LUU_ANH else None
+        await pg.click('#mayCaiDat .cdPham button:text-is("CN3")'); await pg.wait_for_timeout(300)
+        t = await pg.inner_text('#mayCaiDat')
+        tm = await pg.inner_text('#mayCaiDat .cdMayTT')
+        kt('Theo Tất cả máy' in t and 'The Elevator' not in tm and 'The Cabin' in tm, '15/12 cài đặt máy: CN3 kế thừa Tất cả máy, chỉ hiện máy CN3')
+        await pg.locator('#mayCaiDat .cdHang:has-text("Chọn tông + khung") button[aria-label="Giảm"]').click(); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#mayCaiDat .cdHang:has-text("Chọn tông + khung")')
+        kt('Riêng CN3' in t and '105' in t and 'Bỏ đặt' in t, '15/12 cài đặt máy: bấm − ở CN3 → đặt riêng CN3 105 giây')
+        kt('105 giây' in await pg.text_content('#mayCaiDat .cdLs'), '15/12 cài đặt máy: lịch sử ghi thay đổi')
+        await pg.select_option('#mayCaiDat .cdPham select', 'may:DESKTOP-2DMKH39'); await pg.wait_for_timeout(300)
+        t = await pg.inner_text('#mayCaiDat')
+        kt('Riêng máy này' in t and 'Theo CN3' in t and 'Máy đang: 3 giây' in t, '15/12 cài đặt máy: riêng The Spotlight – riêng máy + theo CN3 + giá trị máy đang chạy')
+        await pg.locator('#mayCaiDat').screenshot(path='/tmp/kiem-thu/booth-cai-dat-rieng-may.png') if LUU_ANH else None
+        await pg.click('#mayCaiDat .cdPham button:text-is("CN3")'); await pg.wait_for_timeout(300)
+        await pg.locator('#mayCaiDat .cdHang:has-text("Chọn tông + khung") >> text=Bỏ đặt').click(); await pg.wait_for_timeout(500)
+        kt('Theo Tất cả máy' in await pg.inner_text('#mayCaiDat .cdHang:has-text("Chọn tông + khung")'), '15/12 cài đặt máy: Bỏ đặt → quay về theo Tất cả máy')
+        await pg.click('#mayCaiDat .cdPham button:text-is("Tất cả máy")'); await pg.wait_for_timeout(300)
         await pg.click('#nav >> text=Mã ưu đãi'); await pg.wait_for_timeout(500)
         t = await pg.text_content('#ma'); kt('Kho mã theo mệnh giá' in t and 'sắp hết' in t and '296804' in t and 'chọn CN1, dùng ở CN3' in t, 'quản trị booth: Mã ưu đãi › Theo dõi – kho, mã lọt, chi nhánh tính theo máy')
         await pg.click('#ma .maPhan >> text=Danh sách mã'); await pg.wait_for_timeout(500)

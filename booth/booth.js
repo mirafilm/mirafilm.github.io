@@ -1074,7 +1074,8 @@ function veMay() {   // 07/12: nhóm theo chi nhánh CN1 → CN3, trong nhóm th
     var le = ds.filter(function (m) { return ttCn(sd, m._cn) === 99 });
     if (le.length) h += '<tr class="nhomCn"><td colspan="6">Chưa gán chi nhánh<span>' + le.length + ' máy. Gán phòng trong app máy booth</span></td></tr>' + le.map(dongMay).join('');
     $('may').innerHTML = '<h2>Máy booth</h2><p class="nho">Máy chạy MirafilmBooth tự đăng ký khi mở app. Máy mới phải được <b>Duyệt</b> thì mới kiểm mã ưu đãi và gửi phiên được. "Đặt lại" dùng khi cài lại máy (máy sẽ đăng ký lại, cần duyệt lại).</p><div class="the cuon bangMayBooth"><table><tr class="dauBang"><th>Phòng</th><th>Mã máy</th><th>Trạng thái</th><th>Phiên bản</th><th>Liên lạc cuối</th><th></th></tr>' +
-      (ds.length ? h : '<tr><td colspan="6" class="nho">Chưa có máy nào đăng ký. Mở app MirafilmBooth (bản 0.6 trở lên) trên máy có mạng</td></tr>') + '</table></div><div id="mayFilter"></div>';
+      (ds.length ? h : '<tr><td colspan="6" class="nho">Chưa có máy nào đăng ký. Mở app MirafilmBooth (bản 0.6 trở lên) trên máy có mạng</td></tr>') + '</table></div><div id="mayCaiDat"></div><div id="mayFilter"></div>';
+    if (TOI && TOI.vai === 'admin' && window.veCaiDat) veCaiDat();   // 15/12 cài đặt chung máy (cai-dat-may.js)
     veFilter();
   }, function (e) { $('may').innerHTML = ''; bao(e.message) });
 }
