@@ -118,7 +118,7 @@ function khoang(k) { var d = new Date(); if (k === 'qua') d.setDate(d.getDate() 
 // ================= ĐÁNH GIÁ NV (07/12, Hào duyệt) – chỉ admin =================
 // Góp ý khách dưới album /a/: 3 mức + mã lý do; máy chủ tự gán người trong ca theo giờ chụp (khách không chọn tên nhân viên).
 var GY_KY = 'nay', GY_CN = '', GY_MUC = ['', 'Chưa tốt', 'Ổn', 'Rất tốt'];
-var GY_LY = [['nv', 'Nhân viên', [['cho', 'Đón khách / chờ'], ['hd', 'Hướng dẫn chụp'], ['td', 'Thái độ']]], ['ht', 'Máy chụp và ảnh', [['may', 'Máy chụp'], ['in', 'Ảnh in'], ['al', 'Album, video']]]];
+var GY_LY = [['nv', 'Nhân viên', [['cho', 'Đón khách / chờ'], ['hd', 'Hướng dẫn chụp'], ['td', 'Thái độ']]], ['ht', 'Máy chụp và ảnh', [['may', 'Máy chụp'], ['in', 'Ảnh in'], ['al', 'Album, video'], ['phong', 'Phòng, đạo cụ (SB)']]]];
 function veGy() {
   dangTai('gy'); var k = khoang(GY_KY);
   Promise.all([goi('gopYDS', { tu: k.tu, den: k.den, cn: GY_CN }), goc().catch(function () { return '' }), cauHinh()]).then(function (r) {
@@ -570,12 +570,29 @@ function stXem(id, dau) {
 function stSoXem() {
   if (!SX) return; var d = $('sxDai'), i = Math.round(d.scrollLeft / (d.clientWidth || 1)), t = SX.ds[i]; SX.i = i;
   $('sxSo').textContent = (i + 1) + ' / ' + SX.ds.length;
+  if (SX.ph) { var a = $('sxMo'); if (a && t) a.href = SX.url(t); return; }
   $('sxChon').classList.toggle('on', !!SX.chon[t]); $('sxChon').textContent = SX.chon[t] ? '✓ Đã chọn' : 'Chọn';
   var n = Object.keys(SX.chon).length, cs = stCoChiaSe(); $('sxLuu').textContent = n ? (cs ? 'Lưu vào Ảnh' : 'Tải về') + ' | ' + n + ' đã chọn' : (cs ? 'Lưu ảnh này vào Ảnh' : 'Tải ảnh này');
   if (stCoChiaSe() && t) stLay(SX.id, t);   // tải sẵn ảnh đang xem để chạm Lưu là mở được bảng chia sẻ
 }
 function stChonXem() { var t = SX.ds[SX.i]; if (SX.chon[t]) delete SX.chon[t]; else { SX.chon[t] = 1; if (stCoChiaSe()) stLay(SX.id, t); } stSoXem(); }
 function stLuuXem() { var ds = Object.keys(SX.chon); if (!ds.length) ds = [SX.ds[SX.i]]; ds = SX.ds.filter(function (t) { return ds.indexOf(t) >= 0 }); stLuu(SX.id, ds); }
+// 15/12 Hào: QL xem ảnh của phiên ngay trong /booth (không mở trang album của khách: không có hộp đánh giá, ô story, không tính lượt mở)
+function phXem(dau) {
+  var p = PH_DS.filter(function (x) { return x.id === PH_CHON })[0]; if (!p || !p.al) return;
+  var G = PH_GOC, so = function (t) { return parseInt(t.replace(/\D/g, '')) || 0 };
+  var ds = p.af.filter(function (t) { return t === 'ghep.jpg' }).concat(p.af.filter(function (t) { return /^anh\d+\.jpg$/.test(t) }).sort(function (a, b) { return so(a) - so(b) }));
+  if (!ds.length) return;
+  SX = { ph: true, id: p.al, ds: ds, chon: {}, url: function (t) { return G + '/f/' + p.al + '/' + t } };
+  var o = $('stXem') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'stXem' }));
+  o.innerHTML = '<div class="sxDau"><button onclick="stDong()" aria-label="Đóng">✕</button><b id="sxSo"></b><span style="min-width:44px"></span></div>' +
+    '<div class="sxDai" id="sxDai" onscroll="stSoXem()">' + ds.map(function (t) {
+      var nho = p.af.indexOf('t-' + t) >= 0 ? SX.url('t-' + t) : '';
+      return '<div class="sxO"><img src="' + esc(SX.url(t)) + '"' + (nho ? ' style="background:url(' + esc(nho) + ') center/contain no-repeat"' : '') + ' alt="" loading="lazy"></div>';
+    }).join('') + '</div><div class="sxDuoi"><a class="sxNut" id="sxMo" target="_blank" rel="noopener">Mở ảnh cỡ lớn để lưu</a></div>';
+  o.classList.add('mo'); document.body.style.overflow = 'hidden';
+  var i = Math.max(0, ds.indexOf(dau)); requestAnimationFrame(function () { $('sxDai').scrollLeft = i * $('sxDai').clientWidth; stSoXem(); });
+}
 function stDong() { var o = $('stXem'); if (o) { o.classList.remove('mo'); o.innerHTML = ''; } document.body.style.overflow = ''; SX = null; }
 document.addEventListener('keydown', function (e) { if (!SX) return; if (e.key === 'Escape') stDong(); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var d = $('sxDai'); d.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * d.clientWidth, behavior: 'smooth' }); } });
 function stTT(id, tt, kenh) { return goi('storyTT', { album: id, tt: tt, kenh: kenh || [] }).then(function () { ST_MO = ''; veSt(); }, function (e) { bao(e.message) }) }
@@ -915,14 +932,14 @@ function chonPh(i) {
   var link = 'https://mirafilm.vn/a/#' + p.al;
   var h = '<button class="n dongCt" style="margin-bottom:10px" onclick="$(\'phCt\').classList.remove(\'mo\')">‹ Danh sách</button>' +
     '<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3 style="color:var(--chu);font-size:17px;margin:0 0 10px">' + esc(p.luc.slice(11, 16)) + ' · ' + esc(p.phong || p.may) + '</h3><span class="nhan ' + ttNhan(p) + '">' + esc(p.tt) + '</span></div>' +
-    (laSb(p) ? (anh.length ? '' : '<p class="nho">' + (p.al ? 'Ảnh đang gửi lên…' : 'Chưa có album') + '</p>') : p.af.indexOf('ghep.jpg') >= 0 ? '<a href="' + f('ghep.jpg') + '" target="_blank" rel="noopener"><img class="ghep" decoding="async" src="' + f(p.af.indexOf('nho.jpg') >= 0 ? 'nho.jpg' : 'ghep.jpg') + '" alt="Bản in"></a>' : '<p class="nho">' + (p.al ? 'Ảnh đang gửi lên…' : 'Phiên này chưa có album ảnh (app cũ / máy chủ Apps Script)') + '</p>') +
-    (anh.length ? '<div class="anhs">' + anh.map(function (t) { return '<a href="' + f(t) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + f(p.af.indexOf('t-' + t) >= 0 ? 't-' + t : t) + '" alt=""></a>' }).join('') + '</div>' : '') +
+    (laSb(p) ? (anh.length ? '' : '<p class="nho">' + (p.al ? 'Ảnh đang gửi lên…' : 'Chưa có album') + '</p>') : p.af.indexOf('ghep.jpg') >= 0 ? '<a href="javascript:void 0" onclick="phXem(\'ghep.jpg\')"><img class="ghep" decoding="async" src="' + f(p.af.indexOf('nho.jpg') >= 0 ? 'nho.jpg' : 'ghep.jpg') + '" alt="Bản in"></a>' : '<p class="nho">' + (p.al ? 'Ảnh đang gửi lên…' : 'Phiên này chưa có album ảnh (app cũ / máy chủ Apps Script)') + '</p>') +
+    (anh.length ? '<div class="anhs">' + anh.map(function (t) { return '<a href="javascript:void 0" onclick="phXem(\'' + t + '\')"><img loading="lazy" decoding="async" src="' + f(p.af.indexOf('t-' + t) >= 0 ? 't-' + t : t) + '" alt=""></a>' }).join('') + '</div>' : '') +
     (laSb(p) ? '<dl><dt>Ngày giờ</dt><dd>' + esc(p.luc) + '</dd><dt>Khách</dt><dd>' + esc(p.khach || '—') + '</dd><dt>Gói</dt><dd>' + esc(p.khung || '—') + (p.to ? ' · in thêm ' + p.to : '') + (p.phut ? ' · chụp thật ' + String(p.phut).replace('.', ',') + ' phút' : '') + '</dd>' +
       '<dt>Ảnh</dt><dd>' + (p.soAnh ? p.soAnh + ' ảnh' : '—') + '</dd><dt>Sau chụp</dt><dd>' + esc(p.sau || '—') + '</dd>' + (p.nvTen ? '<dt>Ghi bởi</dt><dd>' + esc(p.nvTen) + '</dd>' : '') : '') +
     (laSb(p) ? '' : '<dl><dt>Ngày giờ</dt><dd>' + esc(p.luc) + '</dd><dt>Khung</dt><dd>' + esc(p.khung || '—') + ' · ' + khoChu(p.kho) + (laTest(p) ? ' · ' + (p.to > 0 ? p.to + ' tờ in' : 'không in') : ' ×' + p.sl + ' (' + p.to + ' tờ)') + '</dd><dt>Màu ảnh</dt><dd>' + esc(p.kieu || '—') + '</dd>') +
     (p.nvTen && !laSb(p) ? '<dt>Nhân viên (PIN)</dt><dd><b>' + esc(p.nvTen) + '</b> · ' + esc(p.nv) + ', đối chiếu với người trong ảnh</dd>' : '') + '<dt>Thanh toán</dt><dd>' + tien(p.tam) + (p.giam ? ' − ' + tien(p.giam) + (p.ma ? ' (mã ' + esc(p.ma) + ')' : '') : '') + ' → TM ' + tien(p.tm) + ' · CK ' + tien(p.ck) + '</dd>' +
     (p.ghi ? '<dt>Ghi chú</dt><dd>' + esc(p.ghi) + '</dd>' : '') + '<dt>Album</dt><dd>' + (p.al ? 'Khách đã mở ' + p.mo + ' lần · ' + p.af.filter(function (t) { return /mp4$/.test(t) }).length + ' video' : '—') + '</dd><dt>Máy</dt><dd>' + esc(p.may) + '</dd></dl>' +
-    (p.al ? '<div class="nut3"><a href="' + link + '" target="_blank" rel="noopener">Mở album</a><button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + link + '\');this.textContent=\'Đã chép\'">Sao chép link</button>' +
+    (p.al ? '<div class="nut3"><button onclick="phXem()">Xem ảnh</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + link + '\');this.textContent=\'Đã chép\'">Sao chép link</button>' +
       (function () { var k = 0; return p.af.filter(function (t) { return /mp4$/.test(t) }).sort(function (a, b) { return (b === 'hau-truong.mp4') - (a === 'hau-truong.mp4') || (a < b ? -1 : 1) }).map(function (t) { return '<a href="' + f(t) + '" target="_blank" rel="noopener">' + (t === 'hau-truong.mp4' ? 'Hậu trường' : 'Video ảnh' + (++k > 1 ? ' ' + k : '')) + '</a>' }).join(''); })() + '</div>' : '');
   $('phCt').innerHTML = h; $('phCt').classList.add('mo'); $('phCt').scrollTop = 0; vuotDong($('phCt'), function () { $('phCt').classList.remove('mo') });
 }
