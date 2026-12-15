@@ -187,7 +187,7 @@ header{background:#140202;-webkit-backdrop-filter:none;backdrop-filter:none;padd
   .tqLuoi{grid-template-columns:minmax(0,1fr)}
   .locTq{display:block}.locTq .chip{flex-wrap:nowrap;gap:6px}.locTq .chip button{height:34px;padding:0 11px;font-size:12px;letter-spacing:0;flex:none}
   .bangMay .pc{display:none}.bangMay td small.dt{display:block}.bangMay td small{margin-left:17px}
-  .locPh{flex-wrap:nowrap;gap:6px}.locPh .kyChip{display:none}.locPh .kySel{display:block;flex:1;min-width:0}.locPh select{min-width:0;flex:1;height:38px}.locPh button{flex:none;padding:0 12px}.locPh .pc{display:none}
+  .locPh{flex-wrap:wrap;gap:6px}.locPh .kyChip{display:none}.locPh .kySel{display:block;flex:1 1 calc(33% - 6px);min-width:0}.locPh select{min-width:0;flex:1 1 calc(33% - 6px);height:38px}.locPh button{flex:1 1 40%;padding:0 12px;height:38px}.locPh .pc{display:none}
 }
 /* 07/12 (2): lọc Tổng quan = 2 dropdown; app trên iPhone: chừa dải mờ của iOS dưới thanh trạng thái; thanh 4 nút sát đáy */
 .locTq{display:flex;gap:8px}.locTq select{min-width:0}
@@ -210,7 +210,7 @@ nav#nav button{letter-spacing:0;padding:9px 12px}
 button.ra{background:transparent;color:var(--phu);border:1px solid var(--vien);box-shadow:none;font:500 13px system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;height:34px;padding:0 14px}
 button.ra:hover{background:var(--lom);color:var(--chu)}
 .icn{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
-.chip button .icn+.pc{margin-left:6px}
+.chip button .icn+.pc,.chip button .icn+.phCk{margin-left:6px}
 .doiXem button{display:grid;place-items:center}
 .bdTrong{margin:4px 0 0;padding:14px 0}
 header{position:relative}   /* 07/12 (Hào): đầu trang (logo mf + Đăng xuất) không dính theo khi cuộn */
@@ -381,6 +381,7 @@ tr.nhomCn td{white-space:normal}
 #stXem .sxO{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;min-height:0}
 #stXem .sxO img,#stXem .sxO video{max-width:100%;max-height:100%;object-fit:contain;display:block}
 #stXem .sxDuoi{padding:10px 12px calc(env(safe-area-inset-bottom) + 12px)}
+#stXem .sxDuoi .sxNut{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;height:48px;border-radius:12px;background:var(--vang);color:#2A0404;font:600 16px system-ui,-apple-system,sans-serif}
 #stXem .sxDuoi button{width:100%;height:48px;border-radius:12px;border:0;background:var(--vang);color:#2A0404;font:600 16px system-ui,-apple-system,sans-serif;cursor:pointer}
 
 /* 15/12 Thông báo NV */
