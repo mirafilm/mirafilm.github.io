@@ -46,7 +46,7 @@
     (d.tuan || []).forEach(function (x) { if (!x.xong) them(x.han, '', x.ten, (x.mo ? x.mo + ' | ' : 'việc tuần | ') + 'hạn ' + thu(x.han), x.nut ? '<button class="kn2" data-mo="' + e(x.nut[1]) + '">' + e(x.nut[0]) + '</button>' : x.tu ? '<span class="vq-o vq-cho">·</span>' : hop(x.key)); });
     (d.kho || []).forEach(function (x) { var can = (x.mon || []).filter(function (m) { return m.dat > 0; });
       if (!x.kiemKy) them(x.han, '', 'Kiểm ' + x.ten.toLowerCase() + ' ' + x.cn, 'kỳ kiểm kho ' + (d.kyKho || ''), '<button class="kn" data-kiem="' + e(x.key) + '">Kiểm</button>');
-      else if (can.length && !x.dat) them(d.hom, '21', 'Đặt hàng ' + x.ten.toLowerCase() + ' ' + x.cn, can.length + ' món: ' + can.slice(0, 3).map(function (m) { return m.ten; }).join(', ') + (can.length > 3 ? '…' : ''), '<button class="kn2" data-dat="' + e(x.dKey) + '">Đã đặt</button>'); });
+      else if (can.length && !x.dat) them(d.hom, '21', 'Đặt hàng ' + x.ten.toLowerCase() + ' ' + x.cn, can.length + ' món: ' + can.slice(0, 3).map(function (m) { return m.ten; }).join(', ') + (can.length > 3 ? '…' : ''), '<button class="kn" data-dh="' + e(x.key) + '">Đặt</button>'); });
     CL.sort(function (p, q) { return p.m - q.m || (p.n < q.n ? -1 : p.n > q.n ? 1 : p.g < q.g ? -1 : p.g > q.g ? 1 : 0); });
     var dem = [0, 0, 0]; CL.forEach(function (x) { dem[x.m]++; });
     var canGT = (d.lech || []).filter(function (x) { return !x.lyDo; }).length, tre = (d.tuan || []).filter(function (x) { return !x.xong && x.han < d.hom; }).length;
@@ -99,8 +99,8 @@
       return '<div class="vq-k"><span><b>' + e(x.cn) + '</b> ' + e(x.ten) + '</span><span class="cai' + (hon ? ' vq-tre' : '') + '">' + (x.kiemKy ? '✓ kiểm ' + e(x.kiem) : 'hạn ' + thu(x.han)) + '</span>' +
         '<span class="cai">' + (x.dat ? '✓ ' + e(x.dat) : can.length ? '<span style="color:var(--cam)">cần đặt ' + can.length + ' món</span>' : 'không cần đặt') + '</span>' +
         (x.kiemKy ? (can.length && !x.dat ? '<button class="kn2" data-dat="' + e(x.dKey) + '">Đã đặt</button>' : '<span></span>') : '<button class="kn" data-kiem="' + e(x.key) + '">Kiểm</button>') + '</div>' +
-        (can.length && !x.dat ? '<div class="vq-dai">' + can.slice(0, 6).map(function (m) { return '<span class="vq-mon">' + anh(m) + '<b>' + sl(m.dat) + '</b></span>'; }).join('') + (can.length > 6 ? '<span class="vq-them">+' + (can.length - 6) + '</span>' : '') + '<span class="vq-dai-ten">' + can.map(function (m) { return e(m.ten); }).join(', ') + '</span></div>' : '');
-    }).join('') + '<p class="cai" style="margin:6px 0 0">Ảnh nhỏ = món cần đặt, số vàng = số lượng. Bấm Kiểm → đếm từng món cạnh ảnh, app ghi số vào tab Tồn kho / Phụ kiện.</p></div></details>';
+        (can.length && !x.dat ? '<div class="vq-dai" role="button" tabindex="0" data-dh="' + e(x.key) + '" aria-label="Mở link đặt hàng">' + can.slice(0, 6).map(function (m) { return '<span class="vq-mon">' + anh(m) + '<b>' + sl(m.dat) + '</b></span>'; }).join('') + (can.length > 6 ? '<span class="vq-them">+' + (can.length - 6) + '</span>' : '') + '<span class="vq-dai-ten">' + can.map(function (m) { return e(m.ten); }).join(', ') + '</span><span class="vq-dai-mo">Link đặt ›</span></div>' : '');
+    }).join('') + '<p class="cai" style="margin:6px 0 0">Ảnh nhỏ = món cần đặt, số vàng = số lượng, chạm vào để mở link đặt. Bấm Kiểm → đếm từng món cạnh ảnh, app ghi số vào tab Tồn kho / Phụ kiện.</p></div></details>';
     // 5. lịch tuần sau
     var thieuCa = (d.lichSau || []).reduce(function (t, x) { return t + x.thieu; }, 0);
     h += mo2('Lịch ca tuần ' + e(d.tuanSau), thieuCa ? thieuCa + ' ca thiếu | hạn ' + e(d.hanLich) : '✓ đủ người', thieuCa) + '<div class="the">' + (d.lichSau || []).map(function (x) {
@@ -120,6 +120,7 @@
     $('vqChiThem').onclick = function () { window.ChiKet.mo({ goi: function (l, a) { return A.nv(l, a); }, xong: function () { A.bao('Đã lưu khoản chi.', true); veChi(); } }); };
     veChi();
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-kiem]'), function (b) { b.onclick = function () { moKiem(b.getAttribute('data-kiem')); }; });
+    [].forEach.call(document.querySelectorAll('#vqlNoi [data-dh]'), function (b) { b.onclick = function () { moDat(b.getAttribute('data-dh')); }; b.onkeydown = function (ev) { if (ev.key === 'Enter') moDat(b.getAttribute('data-dh')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-mo]'), function (b) { b.onclick = function () { var m = b.getAttribute('data-mo');
       if (m === 'lich') window.chonTabNV('tabLich'); else if (m === 'story') window.open('/booth/#story', '_blank'); else $('vqBao').textContent = m === 'kho' ? 'Bản thử: màn kiểm kho làm ở bước 2.' : ''; }; });
   }
@@ -140,19 +141,62 @@
     var k = (D.kho || []).filter(function (x) { return x.key === id; })[0]; if (!k) return;
     var o = $('vqO'); if (!o) { o = document.createElement('div'); o.id = 'vqO'; o.className = 'oca'; o.innerHTML = '<div class="oca-nen"></div><div class="oca-the"></div>'; document.body.appendChild(o); o.firstChild.onclick = function () { o.remove(); }; }
     var so = {}, nhom = '';
-    var h = '<div class="oca-dau"><div><b>Kiểm ' + e(k.ten.toLowerCase()) + ' ' + e(k.cn) + '</b><p class="cai" style="margin:2px 0 0">Đếm món nào sửa số món đó. Món chưa có ảnh: chạm ô ảnh để chụp.</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
+    var h = '<div class="oca-dau"><div><b>Kiểm ' + e(k.ten.toLowerCase()) + ' ' + e(k.cn) + '</b><p class="cai" style="margin:2px 0 0">' + (k.kiem ? 'Số đang hiện là lần kiểm ' + e(k.kiem) + '. ' : '') + 'Chạm vào số để gõ số mới, hoặc bấm − / +.</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
       (k.mon || []).map(function (m, i) { so[i] = Number(m.ton) || 0; var dn = m.nhom !== nhom ? '<p class="vq-nhom">' + e(nhom = m.nhom) + '</p>' : '';
-        return dn + '<div class="vq-dem-r"><button class="vq-chup" data-chup="' + i + '" aria-label="Ảnh ' + e(m.ten) + '">' + anh(m) + '</button><span class="vq-tt"><span>' + e(m.ten) + '</span><small>' + e(k.nhanMin || 'tối thiểu') + ' ' + e(sl(m.min)) + ' ' + e(m.dvt) + '</small></span>' +
-          '<span class="vq-sl"><button data-tr="' + i + '">−</button><b id="vqS' + i + '" class="' + (typeof m.min === 'number' && m.ton < m.min ? 'thieu' : '') + '">' + sl(m.ton) + '</b><button data-co="' + i + '">+</button></span></div>'; }).join('') +
+        return dn + '<div class="vq-dem-r"><button class="vq-chup" data-chup="' + i + '" aria-label="Ảnh ' + e(m.ten) + '">' + anh(m) + '</button><span class="vq-tt"><span>' + e(m.ten) + '</span><small>' + e(k.nhanMin || 'tối thiểu') + ' ' + e(sl(m.min)) + ' ' + e(m.dvt) + '<span class="vq-truoc" id="vqT' + i + '"></span></small></span>' +
+          '<span class="vq-sl"><button data-tr="' + i + '" aria-label="Bớt 1">−</button><input id="vqS' + i + '" data-so="' + i + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="Số ' + e(m.ten) + '" class="' + (typeof m.min === 'number' && so[i] < m.min ? 'thieu' : '') + '" value="' + sl(so[i]) + '"><button data-co="' + i + '" aria-label="Thêm 1">+</button></span></div>'; }).join('') +
       '<button class="chinh" id="vqXongKiem">Xong kiểm</button>';
     o.lastChild.innerHTML = h; $('vqDong').onclick = function () { o.remove(); };
-    function dat(i, v) { var m = k.mon[i]; so[i] = Math.max(0, v); var b = $('vqS' + i); b.textContent = sl(so[i]); b.className = typeof m.min === 'number' && so[i] < m.min ? 'thieu' : ''; }
+    // 15/12: quản lý gõ thẳng số (0,5 được), − / + vẫn còn để chỉnh 1 đơn vị. Số khác lần kiểm trước thì hiện "trước X" dưới ô.
+    var goc = (k.mon || []).map(function (m) { return Number(m.ton) || 0; });
+    function doc(t) { t = String(t).trim().replace(',', '.'); return /^\d{0,5}(\.\d{0,2})?$/.test(t) && t !== '' && t !== '.' ? Number(t) : null; }
+    function to(i) { var m = k.mon[i], b = $('vqS' + i), t = $('vqT' + i), doi = so[i] !== goc[i];
+      b.className = (typeof m.min === 'number' && so[i] < m.min ? 'thieu' : '') + (doi ? ' doi' : ''); t.textContent = doi ? ' | trước ' + sl(goc[i]) : ''; }
+    function dat(i, v) { so[i] = Math.max(0, Math.round(v * 100) / 100); $('vqS' + i).value = sl(so[i]); to(i); }
     [].forEach.call(o.querySelectorAll('[data-tr]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-tr'); dat(i, so[i] - 1); }; });
     [].forEach.call(o.querySelectorAll('[data-co]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-co'); dat(i, so[i] + 1); }; });
+    var oSo = [].slice.call(o.querySelectorAll('[data-so]'));
+    oSo.forEach(function (b, j) { var i = +b.getAttribute('data-so');
+      // chạm vào ô là bôi đen cả số → gõ là thay luôn (iPhone cần setSelectionRange, chặn mouseup kẻo bỏ bôi đen)
+      var vua = false; function boi() { try { b.setSelectionRange(0, b.value.length); } catch (er) { b.select(); } }
+      b.onfocus = function () { vua = true; boi(); setTimeout(boi, 0); };
+      b.onmouseup = function (ev) { if (vua) { ev.preventDefault(); vua = false; } };
+      b.oninput = function () { var n = doc(b.value); if (n != null) { so[i] = n; to(i); } };
+      b.onblur = function () { var n = doc(b.value); dat(i, n == null ? so[i] : n); };
+      b.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); if (oSo[j + 1]) oSo[j + 1].focus(); else b.blur(); } };
+    });
     [].forEach.call(o.querySelectorAll('[data-chup]'), function (b) { b.onclick = function () { $('vqBao').textContent = 'Ảnh lấy từ cột Hình ảnh tab Phụ kiện (sheet Tổng hợp tuần). Món chưa có ảnh: dán ảnh vào ô đó, app tự cập nhật trong ngày.'; }; });
-    $('vqXongKiem').onclick = function () { this.disabled = true; A.nv('vqlKiem', { loai: k.loai, cn: k.cn, so: (function () { var g = {}; (k.mon || []).forEach(function (m, i) { g[m.dong] = so[i]; }); return g; })() }).then(function () { o.remove(); mo(); }, function (er) { $('vqBao').textContent = er.message; }); };
+    $('vqXongKiem').onclick = function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.disabled = true; A.nv('vqlKiem', { loai: k.loai, cn: k.cn, so: (function () { var g = {}; (k.mon || []).forEach(function (m, i) { g[m.dong] = so[i]; }); return g; })() }).then(function () { o.remove(); mo(); }, function (er) { $('vqBao').textContent = er.message; }); };
   }
   window.vqMoKiem = moKiem;
+  // 15/12 (Hào): màn Đặt hàng – món cần đặt kèm link mua lấy từ sheet (Tồn kho cột "Link mua hàng", Phụ kiện cột "Link đặt"); quản lý dán link mới thì app ghi ngược vào ô đó
+  function moDat(id) {
+    var k = (D.kho || []).filter(function (x) { return x.key === id; })[0]; if (!k) return;
+    var o = tam(), can = (k.mon || []).filter(function (m) { return m.dat > 0; }), khac = (k.mon || []).filter(function (m) { return !(m.dat > 0); });
+    function nut(m) { var i = k.mon.indexOf(m), l = m.link || [];
+      return '<span class="vq-dh-nut" id="vqDH' + i + '">' + l.map(function (u, j) { return '<a class="kn" href="' + e(u) + '" target="_blank" rel="noopener">' + (l.length > 1 ? 'Link ' + (j + 1) : 'Mở link') + '</a>'; }).join('') +
+        '<button class="kn2" data-sua="' + i + '" aria-label="' + (l.length ? 'Sửa link ' : 'Thêm link ') + e(m.ten) + '">' + (l.length ? 'Sửa' : '+ Link') + '</button></span>'; }
+    function dong(m) { return '<div class="vq-dem-r vq-dh-r">' + anh(m) + '<span class="vq-tt"><span>' + e(m.ten) + '</span><small>' + (m.dat > 0 ? '<b class="vq-dh-sl">cần ' + e(sl(m.dat)) + ' ' + e(m.dvt) + '</b>' : 'còn ' + e(sl(m.ton)) + ' ' + e(m.dvt)) + (m.ncc ? ' | ' + e(m.ncc) : '') + '</small></span>' + nut(m) + '</div>'; }
+    o.lastChild.innerHTML = '<div class="oca-dau"><div><b>Đặt hàng ' + e(k.ten.toLowerCase()) + ' ' + e(k.cn) + '</b><p class="cai" style="margin:2px 0 0">' + (can.length ? can.length + ' món cần đặt. ' : '') + 'Chạm Mở link để mua. Món chưa có link: chạm + Link rồi dán link vào.' + (k.loai === 'TK' ? ' Link tồn kho dùng chung 3 chi nhánh.' : '') + '</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
+      '<p class="bao" id="vqDhBao" style="margin:0"></p>' + (can.length ? can.map(dong).join('') : '<p class="cai">Kỳ này không có món cần đặt.</p>') +
+      (khac.length ? '<details class="vq-dh-khac"><summary>Món khác (' + khac.length + ')</summary>' + khac.map(dong).join('') + '</details>' : '') +
+      (k.kiemKy && can.length && !k.dat ? '<button class="chinh" id="vqDaDat">Đã đặt xong</button>' : '');
+    $('vqDong').onclick = function () { o.remove(); };
+    if ($('vqDaDat')) $('vqDaDat').onclick = function () { var b = this; b.disabled = true; A.nv('vqlTick', { key: k.dKey, xong: true }).then(function () { o.remove(); mo(); }, function (er) { $('vqDhBao').textContent = er.message; b.disabled = false; }); };
+    function gan() { [].forEach.call(o.querySelectorAll('[data-sua]'), function (b) { b.onclick = function () { sua(+b.getAttribute('data-sua')); }; }); }
+    function sua(i) { var m = k.mon[i], ch = $('vqDH' + i);
+      ch.innerHTML = '<input type="url" inputmode="url" id="vqDHi' + i + '" placeholder="Dán link (https://…)" value="' + e((m.link || [])[0] || '') + '" autocomplete="off"><button class="kn" id="vqDHl' + i + '">Lưu</button>';
+      ch.className = 'vq-dh-nut sua'; var ip = $('vqDHi' + i); ip.focus();
+      $('vqDHl' + i).onclick = function () { var b = this, u = ip.value.trim(), c = u.match(/https?:\/\/\S+/i); if (c) u = c[0];
+        if (u && !/^https?:\/\/\S+$/i.test(u)) { $('vqDhBao').textContent = 'Link phải bắt đầu bằng https://'; return; }
+        b.disabled = true; A.nv('vqlLink', { loai: k.loai, cn: k.cn, dong: m.dong, link: u }).then(function () {
+          m.link = u ? [u] : []; if (k.loai === 'TK') (D.kho || []).forEach(function (x) { if (x.loai === 'TK') (x.mon || []).forEach(function (y) { if (y.dong === m.dong) y.link = m.link; }); });
+          ch.outerHTML = nut(m); gan(); $('vqDhBao').textContent = ''; A.bao(u ? 'Đã lưu link, sheet cập nhật trong vài phút.' : 'Đã xoá link.', true);
+        }, function (er) { $('vqDhBao').textContent = er.message; b.disabled = false; }); };
+      ip.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('vqDHl' + i).click(); } };
+    }
+    gan();
+  }
   function cong(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
   function moLy(i) {
     var x = D.lech[i], o = tam();
