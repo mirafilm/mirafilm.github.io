@@ -304,6 +304,8 @@ tr.nhomCn td{white-space:normal}
 .stThe .nw{white-space:nowrap}
 /* 15/12 (Hào): PC xếp thẻ thành lưới nhiều cột, thẻ nhỏ gọn; điện thoại vẫn 1 cột như cũ */
 .stLuoi{display:grid;gap:12px;align-items:start}.stLuoi .the{margin:0}
+.stTlO{margin:0 0 12px;padding:10px 14px}.stTlO summary{cursor:pointer;list-style:none;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.stTlO summary::-webkit-details-marker{display:none}.stTlO summary::after{content:"Xem";margin-left:auto;color:var(--phu,#9a8f80);font-size:12px}.stTlO[open] summary::after{content:"Thu gọn"}
+.stTl{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}.stTl th{text-align:left;font-weight:500;color:var(--phu,#9a8f80);font-size:12px;padding:4px 6px;border-bottom:1px solid var(--vien,#2a2522)}.stTl td{padding:6px;border-bottom:1px solid var(--vien,#2a2522)}.stTl td:not(:first-child),.stTl th:not(:first-child){text-align:right}
 @media (min-width:821px){
   .stLuoi{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
   .stLuoi .stThe{padding:8px 8px 10px}.stLuoi .stThe .dai{gap:3px;margin-bottom:7px}.stLuoi .stThe .dai img{border-radius:4px}

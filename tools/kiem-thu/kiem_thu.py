@@ -165,7 +165,8 @@ def gia_lap(fn, a):
             return {'hom': '2026-12-04', 'luc': '2026-12-04T10:05:00', 'tuanNhan': '30/11 – 06/12', 'kyKho': 'T2 14/12', 'chotThang': '31/12', 'tuanSau': '07/12 – 13/12', 'hanLich': 'T5 03/12',
                     'ngay': [{'ngay': '2026-12-03', 'cn': 'CN3', 'chot': {'can': True, 'so': '3/3', 'xong': True}, 'viecCa': {'can': True, 'so': '2/3', 'xong': False}, 'hd': {'can': True, 'key': 'N|40|9', 'xong': False}, 'chi': {'can': False}, 'cong': {'can': True, 'key': 'N|40|10', 'xong': True}, 'ghi': 'Việc ca: Ca 1 (Uyên): Mở tiệm'}],
                     'lech': [{'key': 'S|CN3|30|Ngọc Anh', 'ngay': '2026-12-02', 'cn': 'CN3', 'lech': -40000, 'lyDo': ''}],
-                    'tuan': [{'key': 'T|9|10', 'han': '2026-12-03', 'ten': 'Phân ca & công bố lịch', 'xong': False, 'nut': ['Bảng ca', 'lich']}],
+                    'tuan': [{'key': 'T|9|10', 'han': '2026-12-03', 'ten': 'Phân ca & công bố lịch', 'xong': False, 'nut': ['Bảng ca', 'lich']},
+                             {'key': 'ST|CN1', 'han': '2026-12-06', 'ten': 'Xử lý ảnh story CN1', 'mo': 'Tuần này đã đăng 1/3 | 4 ảnh chờ', 'tu': True, 'xong': False, 'nut': ['Mở', 'story']}],
                     'kho': [{'key': 'PK|CN3', 'loai': 'PK', 'cn': 'CN3', 'ten': 'Phụ kiện', 'nhanMin': 'chuẩn', 'kiemKy': False, 'kiem': '', 'han': '2026-12-31', 'dKey': 'K|DP|CN3', 'dat': '',
                              'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai'}]}],
                     'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}]}
@@ -241,7 +242,7 @@ def gia_lap(fn, a):
             g = PHIEN_GIA.get('cc')
             return {'cn': a[2].get('cn') or 'CN1', 'ngay': '2026-12-04', 'ca': a[2].get('ca') or 'Ca 2', 'hienTai': {'ngay': '2026-12-04', 'ca': 'Ca 2'}, 'cn2': False,
                     'caTruoc': 8000000, 'nguonTruoc': 'sheets', 'ckBooth': 90000, 'ckBoothLuot': 1, 'sb': None, 'sheetsDaGui': False, 'sheetsLuc': '',
-                    'viec': [{'c': 'F', 'ten': 'TRONG CA', 'mo': 'Lau gương', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': []}, {'c': 'I', 'ten': 'ẢNH KHÁCH', 'mo': '', 'ca': 'Mọi ca', 'loai': 'ds', 'ds': ['Đã gửi Zalo', 'Vắng khách']}],
+                    'viec': [{'c': 'F', 'ten': 'TRONG CA', 'mo': 'Lau gương', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': []}, {'c': 'I', 'ten': 'ẢNH KHÁCH', 'mo': '', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': [], 'tu': 'story', 'st': {'album': 12, 'dongY': 5, 'khong': 2, 'chua': 5}, 'gt': 'Story 5/12 đồng ý'}],
                     'khoan': ['Rác', 'Mua hàng Shopee', 'Khác'], 'chi': PHIEN_GIA.setdefault('chi', []), 'dangCa': ['Vân Uyên', 'Thế Hùng'], 'dsNV': ['Thế Hùng', 'Thu Tâm', 'Vân Uyên'],
                     'ketGiu': 8000000, 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'gio': '13:30 – 17:30', 'moCa': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'gio': '13:30 – 17:30'}], 'khoa': bool(g) and not PHIEN_GIA.get('ql'), 'ghi': {'v': g, 'ten': 'Vân Uyên', 'luc': '2026-12-04 17:31:00', 'sua_luc': '', 'sua_boi': ''} if g else None}
         if lenh == 'ccXem':   # 08/12: bảng xem lại hôm nay / hôm qua
@@ -281,7 +282,8 @@ def gia_lap(fn, a):
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
         if lenh == 'story':
-            return {'dem': {}, 'ds': ST_QL}
+            return {'dem': {}, 'ds': ST_QL, 'tl': {'cn': [{'cn': 'CN1', 'n': 40, 'dy': 18, 'kh': 6}, {'cn': 'CN3', 'n': 25, 'dy': 7, 'kh': 3}],
+                    'nv': [{'ten': 'Vy', 'n': 22, 'dy': 13, 'kh': 2}, {'ten': 'Kim Thoa', 'n': 18, 'dy': 4, 'kh': 3}]}}
         if lenh == 'storyTT':
             for x in ST_QL:
                 if x['album'] == a[2]['album']: x.update({'tt': a[2]['tt'], 'kenh': a[2].get('kenh', []), 'tt_boi': 'Hoa Trúc', 'tt_luc': '2026-12-10 18:40:00'})
@@ -711,6 +713,8 @@ async def main():
         kt('8.250.000' in await pg.inner_text('#tabChot') and 'Rác' in await pg.inner_text('#tabChot'), 'chốt ca: thêm khoản chi → trừ két')
         await pg.fill('#ccBG', '8200000'); await pg.press('#ccBG', 'Tab'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#tabChot')
+        kt('12 album | 5 đồng ý | 2 không | 5 chưa trả lời' in t and 'Máy tự điền' in t and await pg.locator('#tabChot [data-viec="I"]').count() == 0, 'chốt ca: ô Ảnh story máy tự điền, không chọn tay (15/12)')
+        if LUU_ANH: await pg.locator('#tabChot .the:has(.viec2)').screenshot(path='/tmp/kiem-thu/story-chot-ca.png')
         kt('Lệch' in t and await pg.locator('#ccGT').count() == 1 and await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: bàn giao lệch → bắt giải trình, khoá Gửi')
         await pg.fill('#ccGT', 'Thối nhầm khách 50k lúc 16:40')
         kt(await pg.locator('#ccGui:not([disabled])').count() == 1, 'chốt ca: ghi giải trình → mở Gửi')
@@ -772,8 +776,10 @@ async def main():
         await pg.click('#nDuyet'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#vqlNoi')   # 09/12: mặc định Việc quản lý (thay Bảng điều hành sheet)
         kt('Việc hằng ngày' in t and 'Kho | Phụ kiện | Đặt hàng' in t and 'Mở tiệm' in t, 'quản lý: Việc quản lý – việc ngày, kho có món cần đặt')
+        kt('Xử lý ảnh story CN1' in t and 'Tổng hợp ảnh khách' not in t, 'quản lý: việc tuần Xử lý ảnh story thay Tổng hợp ảnh khách (15/12)')
         cl = await pg.inner_text('#vqlNoi .vq-cl')   # 14/12 (Hào): danh sách Cần làm theo độ gấp ở đầu, mục chi tiết thu gọn
         kt(cl.strip().startswith('TRỄ HẠN') and 'Giải trình lệch' in cl and 'Hoá đơn CN3' in cl and await pg.locator('#vqlNoi details[open]').count() == 0, 'quản lý: Cần làm – trễ hạn trước hôm nay, chi tiết thu gọn')
+        if LUU_ANH: await pg.locator('#vqlNoi .vq-cl').screenshot(path='/tmp/kiem-thu/story-viec-ql.png')
         await pg.click('#vqlNoi input[data-key="N|40|9"]'); await pg.wait_for_timeout(400)
         await pg.click('#vqlNoi [data-lyo="0"]'); await pg.wait_for_timeout(200); await pg.fill('#vqLyNd', 'Thối nhầm 40k'); await pg.click('#vqLyLuu'); await pg.wait_for_timeout(400)
         await pg.click('#vqlNoi details:has-text("Kho | Phụ kiện") summary'); await pg.click('#vqlNoi [data-kiem="PK|CN3"]'); await pg.wait_for_timeout(300); await pg.click('#vqO [data-co="0"]'); await pg.click('#vqXongKiem'); await pg.wait_for_timeout(400)
@@ -834,6 +840,11 @@ async def main():
         await pg.click('#nav >> text=Ảnh story'); await pg.wait_for_timeout(600)   # 10/12 Ảnh story
         t = await pg.inner_text('#st')
         kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')
+        kt('Tỉ lệ khách đồng ý' in t and 'CN1 45%' in t, 'Ảnh story: dòng tỉ lệ đồng ý theo chi nhánh (15/12)')
+        if LUU_ANH:
+            await pg.click('#st .stTlO summary'); await pg.wait_for_timeout(200)
+            await pg.screenshot(path='/tmp/kiem-thu/story-ti-le.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 900})
+            await pg.click('#st .stTlO summary')
         kt('Ảnh khách tự chỉnh: 3 tệp' in t and 'The Cabin | 16:02' not in t and 'Đã đăng' in t, 'Ảnh story: Chờ đăng gồm album khách đã gửi ảnh chỉnh, ẩn album còn chờ khách gửi')
         lk = await pg.eval_on_selector_all('#st .stThe >> nth=0 >> .dai .stAnh', "ds => ds.map(a => [a.getAttribute('onclick').split(\"'\")[3], a.querySelector('img').getAttribute('src').split('/').pop()])")
         kt(lk[:3] == [['anh1.jpg', 't-anh1.jpg'], ['anh2.jpg', 't-anh2.jpg'], ['anh3.jpg', 'anh3.jpg']], 'ảnh story: lưới hiện ảnh nhỏ t-, bấm mở ảnh đầy đủ (không lặp ảnh t-) ' + str(lk))

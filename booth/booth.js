@@ -464,13 +464,25 @@ function veNavDuoi(d) {
 
 // ================= ẢNH STORY (10/12, Hào duyệt demo) – quản lý (chi nhánh mình) + admin =================
 // Khách tự bấm trên album /a/: Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi sau | Không. Ảnh đã đồng ý chép sang kho riêng, giữ luu_anh.story_ngay ngày.
-// Ở đây: xem ảnh, Tải về, Bỏ qua, Đã đăng (+ kênh). Khách rút lại sau khi đã đăng → quản lý nhận thông báo đẩy để gỡ bài.
+// Ở đây: xem ảnh, Tải về, Bỏ qua, Đã đăng (+ kênh). 15/12 (Hào): khách rút lại sau khi đã đăng → thôi, không báo gỡ bài.
+// 15/12: dòng tỉ lệ đồng ý theo chi nhánh + theo nhân viên đang vào ca lúc chụp (30 ngày, không tính lượt test).
 var ST_TT = 'cho', ST_CN = '', ST_KENH = { ig: 'Instagram', tiktok: 'TikTok', fb: 'Facebook', threads: 'Threads' }, ST_MO = '', ST_D = null;
 function stGoc() { return mayChu().then(function (u) { return u.replace(/\?api=1$/, '') }) }
 function stDM(s) { return s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) : '' }
 function veSt() {
   dangTai('st');
   Promise.all([goi('story', { tt: 'tat_ca', cn: ST_CN, ky: 30 }), stGoc()]).then(function (r) { ST_D = { d: r[0], goc: r[1] }; veSt2(); }, function (e) { $('st').innerHTML = ''; bao(e.message) });
+}
+var ST_TL = false;
+function stTiLe(tl) {
+  if (!tl || !tl.cn || !tl.cn.length) return '';
+  var pt = function (a, b) { return b ? Math.round(a * 100 / b) + '%' : '–' };
+  var dong = function (ten, x) { return '<tr><td>' + esc(ten) + '</td><td>' + x.n + '</td><td><b>' + pt(x.dy, x.n) + '</b> <span class="nho">' + x.dy + '</span></td><td>' + pt(x.kh, x.n) + '</td><td>' + pt(x.n - x.dy - x.kh, x.n) + '</td></tr>' };
+  var bang = function (ls, cot) { return '<table class="stTl"><thead><tr><th>' + cot + '</th><th>Album</th><th>Đồng ý</th><th>Không</th><th>Chưa trả lời</th></tr></thead><tbody>' + ls.join('') + '</tbody></table>' };
+  var h = '<details class="the stTlO"' + (ST_TL ? ' open' : '') + ' ontoggle="ST_TL=this.open"><summary><b>Tỉ lệ khách đồng ý</b> <span class="nho">' + tl.cn.map(function (x) { return esc(x.cn) + ' ' + pt(x.dy, x.n) }).join(' | ') + '</span></summary>' +
+    bang(tl.cn.map(function (x) { return dong(x.cn, x) }), 'Chi nhánh');
+  if (tl.nv && tl.nv.length) h += bang(tl.nv.map(function (x) { return dong(x.ten, x) }), 'Nhân viên trong ca') + '<p class="nho" style="margin:6px 0 0">Album tính cho mọi người đang vào ca lúc khách chụp. 30 ngày gần nhất, không tính lượt chụp test.</p>';
+  return h + '</details>';
 }
 function stChoKhach(x) { return x.tt === 'cho' && x.chon === 'chinh_sau' && !x.kf.length }
 function veSt2() {
@@ -480,6 +492,7 @@ function veSt2() {
   var h = '<h2>Ảnh story</h2><p class="nho" style="margin:-8px 0 12px">30 ngày | ' + dem.cho + ' chờ đăng | ' + dem.cho_khach + ' chờ khách gửi | ' + dem.da_dang + ' đã đăng</p>' +
     '<div class="chip locTq"><select aria-label="Trạng thái" onchange="ST_TT=this.value;veSt2()">' + op([['cho', 'Chờ đăng'], ['cho_khach', 'Chờ khách gửi ảnh'], ['da_dang', 'Đã đăng'], ['bo_qua', 'Bỏ qua'], ['tat_ca', 'Tất cả']], ST_TT) + '</select>' +
     '<select aria-label="Chi nhánh" onchange="ST_CN=this.value;veSt()">' + op([['', CN.length > 1 ? 'Tất cả chi nhánh' : CN[0] || '']].concat(CN.length > 1 ? CN.map(function (c) { return [c, c] }) : []), ST_CN) + '</select></div>';
+  h += stTiLe(d.tl);
   var url = function (x, t, tai) { return goc + '/story/' + x.album + '/' + t + (tai ? '?tai=1' : '') };
   h += '<div class="stLuoi">' + loc.map(function (x) {
     var tenT = x.tep.map(function (f) { return f.t });
