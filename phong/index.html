@@ -29,6 +29,7 @@
 .price .p+.l,.price .l{color:#2A0A06}
 .price .l small{display:block;font-size:12px;line-height:16px;color:rgba(42,10,6,.74);margin-top:1px}
 .price .p{align-self:center}
+.price.c3{grid-template-columns:auto 1fr auto}.price .bk{align-self:center;justify-self:center}.price .bk .bai{margin:0;width:62px;height:38px}.price .bk .bai .la{width:24px;height:30px;margin-left:-12px;transform:translateX(calc(var(--i) * 11px)) rotate(calc(var(--i) * 12deg))}
 .price .cbT{grid-column:1/-1;font-size:12px;line-height:17px;color:rgba(42,10,6,.74);padding-top:8px;border-top:1px dashed rgba(90,40,20,.3)}
 .price .cap{grid-column:1/-1;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(42,10,6,.74)}
 .acts{display:flex;gap:12px;padding:20px 16px 8px}
@@ -79,8 +80,8 @@
       con.forEach(function (x, j) { cot[c1.m >> j & 1].push(x); });
     } else con.forEach(function (x) { var c = hc[0] <= hc[1] + 0.01 ? 0 : 1; cot[c].push(x); hc[c] += x.r; });
     var dat = '/dat-lich/?cn=' + br.cn + '&r=' + encodeURIComponent(name), GIA = '';
-    var rows = kind === 'sb' ? MF.R.goi().map(function (p) { return [p.phut + t.min + '<small>' + t.cb(p.combo) + MF.R.bai(p.combo, 'nho') + '</small>', MF.money(p.gia)]; }) : [[t.small + '<small>5×15 cm</small>', MF.money(G[kind].nho)], [t.large + '<small>10×15 cm</small>', MF.money(G[kind].lon)]];
-    GIA += '<div class="price paper scal">' + (kind === 'sb' ? '<div class="cap">' + t.unlimited + '</div>' : '') + rows.map(function (r) { return '<span class="l">' + r[0] + '</span><span class="p">' + r[1] + '</span>'; }).join('') + (kind === 'sb' && MF.R.moTa('combo') ? '<span class="cbT">' + E(MF.R.moTa('combo')) + '</span>' : '') + '</div>';
+    var rows = kind === 'sb' ? MF.R.goi().map(function (p) { return [p.phut + t.min + '<small>' + t.cb(p.combo) + '</small>', MF.money(p.gia), MF.R.bai(p.combo, 'nho')]; }) : [[t.small + '<small>5×15 cm</small>', MF.money(G[kind].nho)], [t.large + '<small>10×15 cm</small>', MF.money(G[kind].lon)]];
+    GIA += '<div class="price paper scal' + (kind === 'sb' ? ' c3' : '') + '">' + (kind === 'sb' ? '<div class="cap">' + t.unlimited + '</div>' : '') + rows.map(function (r) { return '<span class="l">' + r[0] + '</span>' + (r[2] ? '<span class="bk">' + r[2] + '</span>' : '') + '<span class="p">' + r[1] + '</span>'; }).join('') + (kind === 'sb' && MF.R.moTa('combo') ? '<span class="cbT">' + E(MF.R.moTa('combo')) + '</span>' : '') + '</div>';
     GIA += '<div class="acts"><a class="pill line" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="pill gold" href="' + dat + '">' + t.book + '<span class="ic">' + MF.CLAP + '</span></a></div>';
     // 10/12 (góp ý Impeccable): giá + nút đặt ngay dưới ảnh đầu (trước nằm sau cả loạt ảnh, ~1.500 px); cuối trang lặp 1 nút đặt
     h += '<div class="gal g0">' + (ph.length ? '<div class="g1">' + o(ph[0], 0) + '</div>' : '') + '</div>' + GIA + '<div class="gal gsau">' + (con.length ? '<div class="gm">' + cot.map(function (c) { return '<div class="cot">' + c.map(function (x) { return o(x.id, x.i); }).join('') + '</div>'; }).join('') + '</div>' : '') + (cuoi ? '<div class="g1 gc">' + o(cuoi.id, cuoi.i) + '</div>' : '') + '</div>';

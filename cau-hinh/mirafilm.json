@@ -43,11 +43,12 @@
     "chinh_sach_cap_nhat": "2026-12-12"
   },
   "mo_ta_loai_phong": {
-    "_ghi_chu": "1 dòng giải thích loại phòng, hiện dưới tên phòng ở /phong/, đặt lịch, lấy số (10/12/2026, góp ý Impeccable: khách mới không hiểu Overhead / Self-booth / combo). combo = dòng giải thích dưới Gói self-booth ở /dat-lich/, kèm hình 1/2/3 tấm khung xếp như bài lấy từ khung_anh.selfbooth (15/12/2026, khách IG hỏi \"2 combo với 1 combo là sao\")",
+    "_ghi_chu": "1 dòng giải thích loại phòng, hiện dưới tên phòng ở /phong/, đặt lịch, lấy số (10/12/2026, góp ý Impeccable: khách mới không hiểu Overhead / Self-booth / combo). combo = dòng giải thích dưới Gói self-booth ở /dat-lich/ và trang phòng, combo_ngan = bản ngắn ở bảng giá trang chủ, kèm hình 1/2/3 tấm khung xếp như bài lấy từ khung_anh.selfbooth (15/12/2026, khách IG hỏi \"2 combo với 1 combo là sao\")",
     "pb": { "vi": "Chụp góc ngang | in 2 tấm", "en": "Eye-level shots | 2 prints" },
     "oh": { "vi": "Máy chụp từ trên cao | in 2 tấm", "en": "Camera shoots from above | 2 prints" },
     "sb": { "vi": "Tự bấm máy, chụp không giới hạn trong {phut} phút", "en": "Shoot yourself, unlimited shots for {phut} min" },
-    "combo": { "vi": "1 combo ảnh = 1 tấm ảnh ghép khung hoàn chỉnh. Bạn tự chọn ảnh, tiệm ghép khung và in cho bạn.", "en": "1 print set = 1 finished framed print. You pick your photos, we frame and print them for you." }
+    "combo": { "vi": "1 combo ảnh = 1 tấm ảnh ghép khung hoàn chỉnh. Bạn tự chọn ảnh, tiệm ghép khung và in cho bạn.", "en": "1 print set = 1 finished framed print. You pick your photos, we frame and print them for you." },
+    "combo_ngan": { "vi": "1 combo = 1 tấm ảnh ghép khung hoàn chỉnh", "en": "1 print set = 1 finished framed print" }
   },
   "loai_phong": {
     "pb": {
