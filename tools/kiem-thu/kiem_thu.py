@@ -8,7 +8,7 @@ Mở các trang chính bằng Chromium (Playwright) trên một máy chủ tĩnh
 Chạy tay:  pip install playwright && python -m playwright install chromium
            python3 tools/kiem-thu/kiem_thu.py            (thêm --anh để lưu ảnh chụp vào /tmp/kiem-thu)
 """
-import asyncio, functools, time, http.server, json, os, socketserver, sys, threading
+import asyncio, functools, time, http.server, json, os, re, socketserver, sys, threading
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CONG = 8765
@@ -281,6 +281,23 @@ def gia_lap(fn, a):
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
+        if lenh == 'kq':   # 15/12 /booth › Khách thân thiết: báo cáo (dữ liệu mẫu)
+            PHIEN_GIA['kq'] = a[2]
+            cn = [a[2]['cn']] if a[2].get('cn') in ('CN1', 'CN2', 'CN3') else ['CN1', 'CN2', 'CN3']
+            ccn = {'CN1': {'kh': 41, 'moi': 23, 'quay': 18, 'luot': 52}, 'CN2': {'kh': 22, 'moi': 15, 'quay': 7, 'luot': 26}, 'CN3': {'kh': 64, 'moi': 33, 'quay': 31, 'luot': 83}}
+            ky = {k: sum(ccn[c][k] for c in cn) for k in ('kh', 'moi', 'quay', 'luot')}
+            ky.update({'pb': ky['luot'] - (26 if 'CN2' in cn else 0), 'sb': 26 if 'CN2' in cn else 0, 'cn': {c: ccn[c] for c in cn},
+                       'nguon': {'may': round(ky['luot'] * .62), 'album': ky['luot'] - round(ky['luot'] * .62) - (9 if 'CN2' in cn else 0), 'quay': 9 if 'CN2' in cn else 0}})
+            moi = [6, 8, 11, 9, 14, 12, 15, 13, 17, 16, 19, 9]; quay = [0, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 8]
+            f = len(cn) / 3
+            tuan = [{'tu': '2026-%s' % t, 'moi': round(moi[i] * f), 'quay': round(quay[i] * f), 'kh': round(moi[i] * f) + round(quay[i] * f), 'luot': round((moi[i] + quay[i]) * f * 1.2)}
+                    for i, t in enumerate(['09-28', '10-05', '10-12', '10-19', '10-26', '11-02', '11-09', '11-16', '11-23', '11-30', '12-07', '12-14'])]
+            phat = [x for x in [{'cn': 'CN1', 'loai': 'pb', 'ma': 'in_them', 'moc': 3, 'mk': False, 'n': 9, 'giam': 360000}, {'cn': 'CN3', 'loai': 'pb', 'ma': 'in_them', 'moc': 3, 'mk': False, 'n': 14, 'giam': 560000},
+                    {'cn': 'CN1', 'loai': 'pb', 'ma': 'giam', 'moc': 5, 'mk': False, 'n': 3, 'giam': 150000}, {'cn': 'CN3', 'loai': 'pb', 'ma': 'giam', 'moc': 5, 'mk': False, 'n': 6, 'giam': 300000},
+                    {'cn': 'CN3', 'loai': 'pb', 'ma': 'luot_nho', 'moc': 10, 'mk': False, 'n': 1, 'giam': 80000},
+                    {'cn': 'CN2', 'loai': 'sb', 'ma': 'in_them_sb', 'moc': 3, 'mk': False, 'n': 4, 'giam': 200000}, {'cn': 'CN2', 'loai': 'sb', 'ma': 'giam', 'moc': 5, 'mk': False, 'n': 1, 'giam': 100000}] if x['cn'] in cn]
+            return {'tu': a[2]['tu'], 'den': a[2]['den'], 'cn': cn, 'tong': round(212 * f), 'ky': ky, 'tuan': tuan, 'bac': [round(118 * f), round(46 * f), round(31 * f), round(14 * f), round(3 * f)],
+                    'qua': {'phat': phat, 'tao': round(44 * f), 'cho': [x for x in [{'loai': 'pb', 'ma': 'in_them', 'moc': 3, 'n': 7}, {'loai': 'pb', 'ma': 'giam', 'moc': 5, 'n': 3}, {'loai': 'sb', 'ma': 'in_them_sb', 'moc': 3, 'n': 2}] if len(cn) > 1 or (x['loai'] == 'sb') == (cn[0] == 'CN2')], 'het': 2 if len(cn) > 1 else 0}}
         if lenh == 'story':
             return {'dem': {}, 'ds': ST_QL, 'tl': {'cn': [{'cn': 'CN1', 'n': 40, 'dy': 18, 'kh': 6}, {'cn': 'CN3', 'n': 25, 'dy': 7, 'kh': 3}],
                     'nv': [{'ten': 'Vy', 'n': 22, 'dy': 13, 'kh': 2}, {'ten': 'Kim Thoa', 'n': 18, 'dy': 4, 'kh': 3}]}}
@@ -869,7 +886,19 @@ async def main():
         await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN CA & TIỀN TIỀN CA VÀO CA ẢNH & KHÁCH PHIÊN CHỤP ẢNH STORY VẬN HÀNH MÃ ƯU ĐÃI NHÂN VIÊN ĐÁNH GIÁ NV THÔNG BÁO NV'.split(), 'quản trị booth: quản lý thấy menu gom (12/12: Tiền ca = Chốt ca + Đối soát + Hoá đơn chi; Đánh giá NV = Soi camera; 15/12 + Thông báo NV)')
+        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN CA & TIỀN TIỀN CA VÀO CA ẢNH & KHÁCH PHIÊN CHỤP ẢNH STORY KHÁCH THÂN THIẾT VẬN HÀNH MÃ ƯU ĐÃI NHÂN VIÊN ĐÁNH GIÁ NV THÔNG BÁO NV'.split(), 'quản trị booth: quản lý thấy menu gom (12/12: Tiền ca = Chốt ca + Đối soát + Hoá đơn chi; Đánh giá NV = Soi camera; 15/12 + Thông báo NV)')
+        await pg.click('#nav >> text=Khách thân thiết'); await pg.wait_for_timeout(600)   # 15/12 Khách thân thiết: báo cáo
+        t = await pg.inner_text('#kq')
+        kt('Khách quay lại' in t and '56' in t and 'Theo chi nhánh' in t and 'Quà đã phát theo chi nhánh' in t and PHIEN_GIA.get('kq', {}).get('tu'), 'Khách thân thiết: số liệu kỳ 30 ngày, theo chi nhánh, quà')
+        kt(await pg.locator('#kqBd svg path, #kqBd svg rect').count() >= 12, 'Khách thân thiết: biểu đồ 12 tuần')
+        kt(not re.search(r'0\d{9}', t), 'Khách thân thiết: không hiện số điện thoại')
+        if os.environ.get('ANH_KQ'):
+            await pg.screenshot(path=os.environ['ANH_KQ'] + '-pc.png', full_page=True)
+            vp = pg.viewport_size; await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(500); await pg.evaluate("veKq()"); await pg.wait_for_timeout(600)
+            an = await pg.add_style_tag(content='#navDuoi{display:none!important}'); await pg.screenshot(path=os.environ['ANH_KQ'] + '-dt.png', full_page=True); await an.evaluate('e => e.remove()'); await pg.set_viewport_size(vp); await pg.evaluate("veKq()"); await pg.wait_for_timeout(400)
+        await pg.select_option('#kq select >> nth=1', 'CN3'); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#kq')
+        kt(PHIEN_GIA['kq'].get('cn') == 'CN3' and 'Theo chi nhánh' not in t and '31' in t, 'Khách thân thiết: lọc CN3 gửi máy chủ, bỏ bảng theo chi nhánh')
         await pg.click('#nav >> text=Ảnh story'); await pg.wait_for_timeout(600)   # 10/12 Ảnh story
         t = await pg.inner_text('#st')
         kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')
@@ -950,7 +979,7 @@ async def main():
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
         kt(await pg.locator('#nav button.on').inner_text() == 'Máy & giá' and await pg.locator('#gopThanh button').all_inner_texts() == ['Máy chụp', 'Giá & khung'] and not await pg.is_visible('#may'), '12/12 gom tab: Máy & giá có hàng nút Máy chụp | Giá & khung')
         kt(await pg.evaluate("location.hash") == '#gia', '12/12 gom tab: địa chỉ ghi #gia (mở lại đúng tab con)')
-        kt(await pg.locator('#nav button').count() == 11, '12/12 gom tab: admin còn 10 mục menu (+ Thông báo NV 15/12 = 11)')
+        kt(await pg.locator('#nav button').count() == 12, '12/12 gom tab: admin còn 10 mục menu (+ Thông báo NV, Khách thân thiết 15/12 = 12)')
         await pg.click('#gopThanh button:text-is("Máy chụp")'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
         await pg.click('#nav >> text=Máy & giá'); await pg.click('#gopThanh button:text-is("Máy chụp")'); await pg.wait_for_timeout(700)

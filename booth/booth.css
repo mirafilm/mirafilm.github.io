@@ -441,6 +441,14 @@ tr.nhomCn td{white-space:normal}
 .cdChon button.on{background:var(--lom);border-color:var(--vang);color:var(--vang)}
 .cdLs summary{cursor:pointer;font-size:14px}.cdLs table{width:100%;margin-top:10px;font-size:13px;border-collapse:collapse}.cdLs td{padding:6px 8px;border-top:1px solid rgba(212,169,94,.1)}
 @media (max-width:640px){.cdHang{grid-template-columns:minmax(0,1fr) auto}.cdNguon{grid-column:1/-1;justify-content:flex-start;order:3}}
+/* 15/12 Khách thân thiết */
+.kqCham{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.kqTen{white-space:normal}
+.kqQua{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;padding-top:10px;border-top:1px solid var(--vien);font-size:13px;color:var(--phu)}.kqQua b{color:var(--chu);font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums}
+.kqHai{align-items:start}.kqBang th,.kqBang td:first-child{white-space:nowrap}
+.kqBang tr.kqTenDong td{border-bottom:0;padding-bottom:0;white-space:normal}.kqBang tr.kqSoDong td{padding-top:4px}
+@media (max-width:600px){.kqKpi{grid-template-columns:1fr 1fr}.kqKpi div:last-child:nth-child(odd){grid-column:1/-1}}
+.kqBang td.kqTen{white-space:normal}
 /* 15/12 (Hào): vuốt xuống ở đầu trang để tải lại tab (booth/vuot.js) – vòng tròn vàng; tắt kéo-tải-lại/nảy sẵn có của trình duyệt để không tải 2 lần */
 html,body{overscroll-behavior-y:none}
 #keoTai{position:fixed;left:50%;top:0;z-index:14;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--the);border:1px solid var(--vien);color:var(--phu);box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:0;transform:translate(-50%,-44px);pointer-events:none}
