@@ -481,7 +481,7 @@ function veSt2() {
     '<div class="chip locTq"><select aria-label="Trạng thái" onchange="ST_TT=this.value;veSt2()">' + op([['cho', 'Chờ đăng'], ['cho_khach', 'Chờ khách gửi ảnh'], ['da_dang', 'Đã đăng'], ['bo_qua', 'Bỏ qua'], ['tat_ca', 'Tất cả']], ST_TT) + '</select>' +
     '<select aria-label="Chi nhánh" onchange="ST_CN=this.value;veSt()">' + op([['', CN.length > 1 ? 'Tất cả chi nhánh' : CN[0] || '']].concat(CN.length > 1 ? CN.map(function (c) { return [c, c] }) : []), ST_CN) + '</select></div>';
   var url = function (x, t, tai) { return goc + '/story/' + x.album + '/' + t + (tai ? '?tai=1' : '') };
-  h += loc.map(function (x) {
+  h += '<div class="stLuoi">' + loc.map(function (x) {
     var tenT = x.tep.map(function (f) { return f.t });
     // 11/12: lưới hiện ảnh nhỏ t-anhN cho nhanh, bấm mở / tải về luôn ảnh đầy đủ anhN
     var anh = x.kf.concat(x.tep).filter(function (f) { return !/\.(mp4|mov)$/i.test(f.t) && !/^ghep/.test(f.t) && !(/^t-/.test(f.t) && tenT.indexOf(f.t.slice(2)) >= 0) }).slice(0, 4).map(function (f) { var nho = 't-' + f.t; return { t: f.t, nho: tenT.indexOf(nho) >= 0 ? nho : f.t } }), vid = x.kf.concat(x.tep).filter(function (f) { return /\.(mp4|mov)$/i.test(f.t) }).length;
@@ -493,15 +493,18 @@ function veSt2() {
     if (vid) meta.push(vid + ' video');
     var dau = '<div class="tt"><b>' + esc(x.phong) + ' | ' + esc(x.gio) + '</b><span>' + esc(x.cn) + ' | ' + stDM(x.ngay) + '</span></div>';
     if (ST_TAI === x.album) return '<div class="the stThe">' + dau + stChonTai(x) + '</div>';
-    if (x.tt !== 'cho') return '<div class="the stThe da">' + dau + '<div class="mt">' + (x.tt === 'da_dang' ? '<span style="color:var(--la)">Đã đăng</span> ' + esc(x.kenh.map(function (k) { return ST_KENH[k] || k }).join(' + ')) : 'Bỏ qua') + ' | ' + esc(x.tt_boi) + ' ' + esc(String(x.tt_luc).slice(11, 16)) + ' ' + stDM(x.tt_luc) + '</div>' +
+    // 15/12 (Hào): album đã đăng / bỏ qua cũng hiện ảnh như Chờ đăng (chạm mở trình xem)
+    var luoi = anh.length ? '<div class="dai">' + anh.map(function (f) { return '<button class="stAnh" onclick="stXem(\'' + x.album + '\',\'' + esc(f.t) + '\')"><img loading="lazy" decoding="async" src="' + esc(url(x, f.nho)) + '" alt=""></button>' }).join('') + '</div>' : (x.chep ? '' : '<p class="nho">Đang chép ảnh…</p>');
+    if (x.tt !== 'cho') return '<div class="the stThe da">' + luoi + dau + '<div class="mt">' + (x.tt === 'da_dang' ? '<span style="color:var(--la)">Đã đăng</span> ' + esc(x.kenh.map(function (k) { return ST_KENH[k] || k }).join(' + ')) : 'Bỏ qua') + ' | ' + esc(x.tt_boi) + ' ' + esc(String(x.tt_luc).slice(11, 16)) + ' ' + stDM(x.tt_luc) + '</div>' +
       '<div class="nuts"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'cho\')">Hoàn tác</button></div></div>';
     var mo = ST_MO === x.album;
-    return '<div class="the stThe">' + (anh.length ? '<div class="dai">' + anh.map(function (f) { return '<button class="stAnh" onclick="stXem(\'' + x.album + '\',\'' + esc(f.t) + '\')"><img loading="lazy" decoding="async" src="' + esc(url(x, f.nho)) + '" alt=""></button>' }).join('') + '</div>' : (x.chep ? '' : '<p class="nho">Đang chép ảnh…</p>')) + dau +
+    return '<div class="the stThe">' + luoi + dau +
       '<div class="mt">' + meta.concat(['Đồng ý ' + esc(String(x.luc).slice(11, 16)) + ' ' + stDM(x.luc), 'giữ tới ' + stDM(x.het)]).concat(x.nv.length ? ['trong ca: ' + esc(x.nv.join(', '))] : []).map(function (m) { return '<span class="nw">' + m + '</span>' }).join(' | ') + '</div>' +
       (mo ? '<div class="chip stKenh">' + Object.keys(ST_KENH).map(function (k) { return '<button data-k="' + k + '" onclick="this.classList.toggle(\'on\')">' + ST_KENH[k] + '</button>' }).join('') + '</div>' +
         '<div class="nuts"><button onclick="ST_MO=\'\';veSt2()">Huỷ</button><button class="vang" onclick="stDang(\'' + x.album + '\',this)">Lưu đã đăng</button></div>'
         : '<div class="nuts ba"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'bo_qua\')">Bỏ qua</button><button class="vang" onclick="ST_MO=\'' + x.album + '\';veSt2()">Đã đăng</button></div>') + '</div>';
-  }).join('') || '<p class="nho">Chưa có album nào ở mục này.</p>';
+  }).join('') + '</div>';
+  if (!loc.length) h = h.replace('<div class="stLuoi"></div>', '<p class="nho">Chưa có album nào ở mục này.</p>');
   $('st').innerHTML = h;
 }
 // 12/12: Tải về mở bảng chọn từng tệp (mặc định chọn hết), tệp ảnh đầy đủ – không tải bản nhỏ t-

@@ -61,7 +61,7 @@
       '<h3>Photobooth - Overhead</h3><div class="pr">' + t.oh + '</div>' + li(t.small, m(G.oh.nho)) + li(t.large, m(G.oh.lon)) + '<hr>' +
       '<div class="sub">' + t.extra + '</div>' + li(t.exS, '+' + m(G.in_them_pb.nho_2_tam)) + li(t.exL, '+' + m(G.in_them_pb.lon_1_tam)) + '<hr>' +
       '<h3>Self-booth</h3><div class="pr">' + t.sb + '</div>' + R.goi().map(function (p) { return li(p.phut + t.min + ' | ' + t.cb(p.combo), m(p.gia)); }).join('') + '<hr><div class="sub">' + t.extraSb + '</div>' + li(t.cb(1), '+' + m(G.in_them_sb_moi_combo)) +
-      '<div class="bars" aria-hidden="true"></div><div class="ctr">MF · ' + R.hm(open).replace(':', '') + ' · ' + R.hm(close).replace(':', '') + ' · ADMIT ONE</div></div></div></section>';
+      lyTem() + '<div class="bars" aria-hidden="true"></div><div class="ctr">MF · ' + R.hm(open).replace(':', '') + ' · ' + R.hm(close).replace(':', '') + ' · ADMIT ONE</div></div></div></section>';
     var KA = MF.CFG.khung_anh, nh = KA.photobooth.filter(function (x) { return x.kho === fSize; })[0];
     h += '<section class="frm" id="khung"><div class="sechead"><h2 class="h2c disp">' + t.frames + '</h2></div>' +
       '<div class="ftab" role="tablist"><button type="button" data-ft="pb" class="' + (fTab === 'pb' ? 'on' : '') + '">Photobooth</button><button type="button" data-ft="sb" class="' + (fTab === 'sb' ? 'on' : '') + '">Self-booth</button></div>';
@@ -138,6 +138,17 @@
   window.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var d = document.getElementById('dock'); if (d) d.classList.toggle('on', window.scrollY > window.innerHeight * .75); }); }, { passive: true });
   // Trang thật: "Lấy số chờ" mở bảng chọn chi nhánh → ?cn=CNx (luồng bốc số thật, cần mã quầy 4 số)
   // Menu trang chủ (☰ góc trên phải, luôn hiện): Đặt lịch · Lấy số chờ · Xem lại lịch đã đặt · các mục trong trang
+  // 15/12: lối vào trang Khách hàng thân thiết (/loyalty/): 1 mục trong menu ☰ + 1 dòng cuống vé ở cuối bảng giá. Ẩn khi loyalty.bat = false. Chữ quà lấy từ mốc đầu tiên trong cấu hình.
+  function lyCfg() { var L = MF.CFG && MF.CFG.loyalty; return L && L.bat ? L : null; }
+  function lyQua() { var L = lyCfg(), q = L && L.moc_pb && L.moc_pb[0]; return q ? { n: q.luot, ten: MF.tr(q.ten) } : null; }
+  function lyMenu(I) {
+    var q = lyQua(); if (!q) return ''; var vi = MF.L === 'vi';
+    return '<a class="mi" href="/loyalty/">' + I('<rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5-1.5S10 8 12 8Zm0 0c1.5-3 5-4 5-1.5S14 8 12 8Z"/>') + '<span>' + (vi ? 'Khách hàng thân thiết' : 'Loyalty Program') + '<small>' + (vi ? 'Đạt mốc, nhận quà' : 'Reach a milestone, get a gift') + '</small></span></a>';
+  }
+  function lyTem() {
+    var q = lyQua(); if (!q) return ''; var vi = MF.L === 'vi';
+    return '<a class="lytem" href="/loyalty/"><span class="k">' + (vi ? 'Khách quen' : 'Loyalty') + '</span><span class="v">' + (vi ? 'Lượt thứ ' + q.n + ' được ' + q.ten.toLowerCase() : 'Visit ' + q.n + ': ' + q.ten.toLowerCase()) + '</span><span class="x">' + (vi ? 'Xem quà và tra lượt tích →' : 'See gifts and check your visits →') + '</span></a>';
+  }
   function menuHTML() {
     var vi = MF.L === 'vi', I = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
     var cal = I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), tix = I('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v12" stroke-dasharray="2 2"/>'), srch = I('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>');
@@ -146,6 +157,7 @@
       '<a class="mi gold" href="' + lDat() + '">' + cal + '<span>' + (vi ? 'Đặt lịch' : 'Book a session') + '</span></a>' +
       '<a class="mi" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + tix + '<span>' + (vi ? 'Lấy số chờ' : 'Join the queue') + '<small>' + (vi ? 'Cần mã quầy 4 số, có tại quầy' : 'Needs the 4-digit code shown at the counter') + '</small></span></a>' +
       '<a class="mi" href="' + (MF.LIVE ? '/dat-lich/#tra-cuu' : lDat()) + '">' + srch + '<span>' + (vi ? 'Xem lại / dời lịch đã đặt' : 'View or reschedule my booking') + '<small>' + (vi ? 'Tra bằng số điện thoại' : 'Look up by phone number') + '</small></span></a>' +
+      lyMenu(I) +
       '<div class="msec">' + sec.map(function (x) { return '<a href="' + x[0] + '" data-mx>' + x[1] + '</a>'; }).join('') + '</div>' +
       '<div class="msoc"><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a><span>|</span><a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></div></div></div>';
   }
