@@ -65,7 +65,7 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veHv, veMa, veTb, veKq, veDv */   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global veHv, veMa, veTb, veKq, veDv, veVg */   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 var TABS = [['tq', 'Tổng quan', 0, ''],
   ['cc', 'Chốt ca', 0, 'Ca & tiền', 'tien'], ['ds', 'Đối soát ca', 0, 'Ca & tiền', 'tien'], ['hd', 'Hoá đơn chi', 0, 'Ca & tiền', 'tien'], ['vc', 'Vào ca', 0, 'Ca & tiền'],
@@ -106,6 +106,7 @@ function tab(t) {
   $('gopThanh').innerHTML = con.length < 2 ? '' : con.map(function (x) { return '<button class="' + (x[0] === t ? 'on' : '') + '" onclick="tab(\'' + x[0] + '\')">' + esc(x[1]) + '</button>' }).join('');
   if (history.replaceState) history.replaceState(null, '', t === 'tq' ? location.pathname : '#' + t);
   TABS.forEach(function (x) { $(x[0]).hidden = x[0] !== t });
+  if (t !== 'tq' && $('viecGap')) $('viecGap').hidden = true;   // 16/12 Việc gấp chỉ ở Tổng quan (viec-gap.js)
   [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { var bt = b.getAttribute('data-tab'); b.classList.toggle('on', bt === t || (g && bt !== 'them' && gopCua(bt) === g) || (bt === 'them' && NAV_DUOI.indexOf(t) < 0 && !(g && NAV_DUOI.some(function (n) { return gopCua(n) === g })))) });
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
   bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, kq: veKq, at: veAt, hv: veHv, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, soi: veSoi, rv: veRv, dt: veDt, tb: veTb, tk: veTk, dv: veDv })[t]();
@@ -351,6 +352,7 @@ function kyTq() {
   return { tu: hn, den: hn, stu: cong(hn, -1), sden: cong(hn, -1), sgio: gio, chu: 'hôm qua cùng giờ' };
 }
 function veTq() {
+  if (typeof veVg === 'function') veVg();   // 16/12 Việc gấp (admin) – tải riêng, không chờ số liệu
   var d = nd(ngay(new Date())), tu = ngay(new Date(d.getFullYear(), d.getMonth() - 1, 1));
   if (TQD && Date.now() - TQ_LUC < 60000) { veTqMoi(); return; }
   if (!TQD) dangTai('tq');

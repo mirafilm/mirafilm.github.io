@@ -1,0 +1,13 @@
+{
+  "_ghi_chu": [
+    "16/12/2026 (rà soát kỹ thuật): danh mục dùng chung giữa các kho, để test tự bắt lệch khi sửa một bên mà quên bên kia.",
+    "cai_dat_chung = các mục booth.json chỉnh từ /booth › Máy booth (Cài đặt chung). Phải khớp: may-chu/cloudflare/src/cai-dat-may.js › DANH_MUC (k + loai) và selfbooth/booth/CaiDatChung.cs › CDC_BAT, CDC_SO, che_do_chup.",
+    "Thêm/bớt mục: sửa cả 3 chỗ (file này + 2 kho). Test: may-chu npm test (test/hop-dong.test.mjs) và selfbooth booth/kiem-thu/hop-dong.mjs (chạy trong Phát hành app).",
+    "Khung self-booth (ô Canva) không ở đây: nguồn là cau-hinh/khung-sb.json › khung.*.canva_o, selfbooth/chon_anh_worker.py › SLOTS phải khớp (cũng do hop-dong.mjs kiểm)."
+  ],
+  "cai_dat_chung": {
+    "bat": ["lat_guong", "nhac_vay_tay", "nhac_filter", "lv_vung", "video_bat", "album_bat", "qr_bat", "hieu_ung_bat", "chu_bat", "ck_bat", "tm_nhan_thua", "tm_khoa"],
+    "so": ["dem_dau", "dem_sau", "so_lan_chup_lai", "giay_giu_anh", "so_tam_them", "giay_chon_khung", "giay_chon_anh", "giay_cho_tra", "giay_man_cuoi", "giay_toi_thieu", "den_giay_tat", "giu_luot_ngay"],
+    "chon": ["che_do_chup"]
+  }
+}

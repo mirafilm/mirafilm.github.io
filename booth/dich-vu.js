@@ -1,9 +1,15 @@
 // 16/12 /booth › Vận hành › Dịch vụ (Hào duyệt đề xuất): giới hạn các dịch vụ đang dùng, trạng thái kết nối, hạn gói/token. Chỉ admin (máy chủ chặn cả lệnh).
 // Máy chủ: btQL dv → { luc, loi{cf,gh,gas}, gh_top, chi_so[{k,nhom,ten,dv,kieu,mem,han,dung,pt,du_bao,cham,lich}], noi[{k,ten,tt,nd}], han[{id,ten,ngay,ghi,con,mau}], token{cf,gh} }
 //          dvDoc { nguon: cf | gas | gh } (nút Đọc ngay đọc lần lượt từng nguồn để hiện tiến độ, 10 lần/giờ mỗi nguồn) · dvHan { ds } (lưu bảng hạn). Số tự đọc 7h00 + 19h00; cảnh báo email + chuông app admin.
-/* global $, esc, goi, bao */
+/* global $, esc, goi, bao, dvNenHtml, dvApp */
 /* exported veDv, dvDoc, dvThem, dvXoa, dvLuu */
 var DV = null;
+// 16/12: lượt gọi API Apps Script cũ từ ngoài máy chủ mới (7 ngày). Chỉ còn dkCaToi (trang Đăng ký ca) là bình thường.
+function dvApiCu(a) {
+  var ham = Object.keys(a.ham || {}).sort(function (x, y) { return a.ham[y] - a.ham[x] }), la = ham.filter(function (f) { return f !== 'dkCaToi' });
+  return '<p class="nho dvPhu">API Apps Script cũ (7 ngày, gọi thẳng không qua api.mirafilm.vn): ' + (ham.length ? ham.map(function (f) { return esc(f) + ' ' + dvSo(a.ham[f]) }).join(', ') : 'không có lượt nào') +
+    (a.khoa ? '. Đã khoá các lệnh booth.' : la.length ? '. Còn nơi dùng địa chỉ cũ, chưa khoá được.' : '. Có thể khoá: chạy apiCuKhoa() trong Apps Script.') + '</p>';
+}
 function dvSo(n, dv) {
   if (n == null) return '–';
   var s = n >= 1e9 ? (Math.round(n / 1e8) / 10) + ' tỷ' : n >= 1e6 ? (Math.round(n / 1e5) / 10) + ' triệu' : String(Math.round(n * 10) / 10).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -52,7 +58,8 @@ function dvPhan1(d) {
     var ds = d.chi_so.filter(function (c) { return c.nhom === n });
     return '<div class="dvNhom">' + esc(n) + (n === 'GitHub' ? ' <span class="nho">(gói Free, tính theo tháng)</span>' : n === 'Cloudflare' ? ' <span class="nho">(gói Workers Paid 5 USD, phần trong gói)</span>' : '') + '</div>' + ds.map(dvDong).join('') +
       (n === 'GitHub' && d.gh_top && d.gh_top.length ? '<p class="nho dvPhu">Tốn nhiều nhất: ' + top(d.gh_top) + '</p>' : '') +
-      (n === 'Google' && d.gas_top && d.gas_top.length ? '<p class="nho dvPhu">Hôm qua tốn nhiều nhất: ' + top(d.gas_top) + '</p>' : '');
+      (n === 'Google' && d.gas_top && d.gas_top.length ? '<p class="nho dvPhu">Hôm qua tốn nhiều nhất: ' + top(d.gas_top) + '</p>' : '') +
+      (n === 'Google' && d.api_cu ? dvApiCu(d.api_cu) : '');
   }).join('') + '</div></div>';
 }
 // tiến độ nút Đọc ngay: { chay, cf|gas|gh: { tt: cho|dang|xong|loi, ms, loi } }
@@ -88,7 +95,9 @@ function dvVe(d) {
   h += '<div class="the"><h3>3. Hạn gói, token, tên miền</h3><p class="nho" style="margin-top:-4px">' + (d.han.some(function (x) { return x.mau }) ? 'Dòng gợi ý, anh điền ngày rồi bấm Lưu. ' : '') + 'Báo khi còn 30 ngày, 7 ngày và ngày hết hạn.</p>' +
     '<div class="dvHan">' + d.han.map(dvHanDong).join('') + '</div>' +
     '<div class="hang" style="margin-top:10px"><button class="n" onclick="dvThem()">+ Thêm dòng</button><button class="n chinh" onclick="dvLuu()">Lưu</button></div></div>';
+  h += (typeof dvNenHtml === 'function' ? dvNenHtml(d.nen) : '') + '<div id="dvApp"></div>';   // 16/12 Việc nền + Bản app (viec-gap.js)
   $('dv').innerHTML = h;
+  if (typeof dvApp === 'function') dvApp();
 }
 function dvDocBang() { return DV.han.map(function (x, i) { return { id: x.id, ten: $('dvT' + i).value, ngay: $('dvN' + i).value, ghi: $('dvG' + i).value } }); }
 function dvThem() { var ds = dvDocBang(); ds.push({ id: '', ten: '', ngay: '', ghi: '' }); DV.han = ds.map(function (x) { x.con = null; return x }); dvVe(DV); $('dvT' + (ds.length - 1)).focus(); }
