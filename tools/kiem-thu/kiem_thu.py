@@ -303,6 +303,19 @@ def gia_lap(fn, a):
             return {'thu': b(AP['moi'], 'a1b2c3d Lật ảnh trái phải ở màn chọn ảnh'), 'on_dinh': b(AP['od'], '9f8e7d6 Máy in: hàng dự phòng khi máy in văng'), 'truoc': b(AP['truoc'], '5c4b3a2 Màn chuẩn bị chụp BACK/START'),
                     'may_thu': AP['thu'], 'tu_mo_gio': 4, 'cho_mo': AP['moi'] != AP['od'],
                     'may': [{'may': m, 'phong': p, 'cn': c, 'tt': 'Đang dùng', 'ban': v, 'song': s, 'thu': m in AP['thu']} for m, p, c, v, s in may]}
+        if lenh in ('dp', 'dpDung', 'dpMdp'):   # 16/12 /booth › Dự phòng (du-phong.js) – dữ liệu mẫu
+            DP = PHIEN_GIA.setdefault('dp', {'dung': {'CN1': None, 'CN3': None}, 'mdp': {'CN1': ['48213907', '90514372', '17349026', '66021485', '30958814', '72146603'], 'CN3': []}})
+            if lenh == 'dpDung':
+                cn = a[2]['cn']
+                DP['dung'][cn] = {'tu': 1797411600, 'ai': 'Ngọc Anh', 'ly': a[2].get('ly', '')} if a[2].get('bat') else None
+            if lenh == 'dpMdp':
+                DP['mdp'][a[2]['cn']] = ['%08d' % (13572468 + i * 1111111) for i in range(20)]
+            hd = []
+            for cn, kiem in (('CN1', {'luc': 1797387900, 'ok': True, 'n': 3, 'nd': 'đúng 3 hoá đơn'}), ('CN3', {'luc': 1797387900, 'ok': False, 'doc': True, 'n': 3, 'nd': 'SAI: HD161226-0041: VAT 0 ≠ 8148 (8% đã gồm); chuyển khoản 0 ≠ 110000'})):
+                d = DP['dung'][cn]
+                hd.append({'cn': cn, 'bat': True, 'dung': bool(d), 'tu': d['tu'] if d else 0, 'ai': d['ai'] if d else '', 'ly': d['ly'] if d else '', 'cs': [[1797300000, 1797303600, 'Hoa Trúc', 'SePay mất kết nối']] if cn == 'CN3' else [], 'kiem': kiem, 'tay': {'n': 4, 't': 400000} if d else {'n': 0, 't': 0}})
+            return {'hd': hd, 'mdp': [{'cn': cn, 'con': DP['mdp'][cn], 'dung': [{'ma': '55512340', 'luc': '2026-12-15 20:12', 'may': 'The Pop Art - Grunge', 'viec': 'Thu tại quầy 110.000'}] if cn == 'CN1' else [], 'tao': '2026-12-16 23:10:00' if DP['mdp'][cn] else '', 'boi': 'Ngọc Anh'} for cn in ('CN1', 'CN3')],
+                    'sheet': 'https://docs.google.com/spreadsheets/d/demo', 'tai_lieu': 'https://claude.ai/artifact/Tuyk4iehiMCnmqqpYecH5c'}
         if lenh in ('dv', 'dvDoc', 'dvHan'):   # 16/12 /booth › Dịch vụ (rút gọn) + Việc nền
             nen = [['quet', 'Quét cọc đặt lịch + tự chuyển Vắng', 'phut', '', 1, 'do', 'CN1: Error: Lark 99991400 quota exceeded'], ['sepay', 'Đọc CK SePay + cảnh báo CK chưa qua', 'phut', '', 1, 'xanh', ''],
                    ['pos365', 'POS365 tự xuất hoá đơn', '5phut', '', 1, 'xanh', ''], ['anDanh', 'Che tên + SĐT khách cũ (luật dữ liệu)', 'ngay', '03:30', 0, 'xanh', ''],
@@ -920,7 +933,7 @@ async def main():
         await pg.fill('#dnEmail', 'hoatruc@mirafilm.vn'); await pg.fill('#dnMk', 'sai'); await pg.click('#dnNut'); await pg.wait_for_timeout(500)
         kt('Sai email' in await pg.inner_text('#baoDN'), 'quản trị booth: sai mật khẩu bị từ chối')
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
-        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN CA & TIỀN TIỀN CA VÀO CA ẢNH & KHÁCH PHIÊN CHỤP ẢNH STORY KHÁCH THÂN THIẾT VẬN HÀNH MÃ ƯU ĐÃI NHÂN VIÊN ĐÁNH GIÁ NV THÔNG BÁO NV'.split(), 'quản trị booth: quản lý thấy menu gom (12/12: Tiền ca = Chốt ca + Đối soát + Hoá đơn chi; Đánh giá NV = Soi camera; 15/12 + Thông báo NV)')
+        kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN CA & TIỀN TIỀN CA VÀO CA ẢNH & KHÁCH PHIÊN CHỤP ẢNH STORY KHÁCH THÂN THIẾT VẬN HÀNH MÃ ƯU ĐÃI DỰ PHÒNG NHÂN VIÊN ĐÁNH GIÁ NV THÔNG BÁO NV'.split(), 'quản trị booth: quản lý thấy menu gom (12/12: Tiền ca = Chốt ca + Đối soát + Hoá đơn chi; Đánh giá NV = Soi camera; 15/12 + Thông báo NV; 16/12 + Dự phòng)')
         kt(not await pg.is_visible('#viecGap'), '16/12 Việc gấp: quản lý không thấy (chỉ admin)')
         await pg.click('#nav >> text=Khách thân thiết'); await pg.wait_for_timeout(600)   # 15/12 Khách thân thiết: báo cáo
         t = await pg.inner_text('#kq')
@@ -1014,7 +1027,24 @@ async def main():
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
         kt(await pg.locator('#nav button.on').inner_text() == 'Máy & giá' and await pg.locator('#gopThanh button').all_inner_texts() == ['Máy chụp', 'Giá & khung'] and not await pg.is_visible('#may'), '12/12 gom tab: Máy & giá có hàng nút Máy chụp | Giá & khung')
         kt(await pg.evaluate("location.hash") == '#gia', '12/12 gom tab: địa chỉ ghi #gia (mở lại đúng tab con)')
-        kt(await pg.locator('#nav button').count() == 13, '12/12 gom tab: admin còn 10 mục menu (+ Thông báo NV, Khách thân thiết 15/12, Dịch vụ 16/12 = 13)')
+        kt(await pg.locator('#nav button').count() == 14, '12/12 gom tab: admin còn 10 mục menu (+ Thông báo NV, Khách thân thiết 15/12, Dịch vụ + Dự phòng 16/12 = 14)')
+        await pg.click('#nav >> text=Dự phòng'); await pg.wait_for_timeout(500)   # 16/12 tab Dự phòng
+        t = await pg.inner_text('#dp')
+        kt('Hoá đơn tự động' in t and 'Đang tự xuất' in t and 'SAI: HD161226-0041' in t and 'Mã dự phòng CN1' in t and 'còn 6 mã' in t and '4821 3907' in t and 'Đã dùng 1 mã' in t, 'Dự phòng: trạng thái hoá đơn, kiểm sáng sai, mã dự phòng')
+        await pg.screenshot(path='/tmp/kiem-thu/booth-du-phong-1.png', full_page=True) if LUU_ANH else None
+        await pg.click('#dp button:text-is("Tạm dừng, chuyển xuất tay") >> nth=1'); await pg.wait_for_timeout(300)
+        kt('Ghi lý do' in await pg.inner_text('#bao'), 'Dự phòng: tạm dừng phải ghi lý do')
+        await pg.fill('#dpLyCN3', 'POS365 xuất sai VAT'); pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await pg.click('#dp button:text-is("Tạm dừng, chuyển xuất tay") >> nth=1'); await pg.wait_for_timeout(600)
+        t = await pg.inner_text('#dp')
+        kt('Đang tạm dừng' in t and 'POS365 xuất sai VAT' in t and 'Bật lại hoá đơn tự động' in t and '4 khoản CK cần xuất tay' in t, 'Dự phòng: tạm dừng CN3 → thẻ đỏ, lý do, nút Bật lại')
+        pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await pg.click('#dp button:text-is("Tạo 20 mã")'); await pg.wait_for_timeout(600)
+        kt('Mã dự phòng CN3' in await pg.inner_text('#dp') and await pg.locator('#dp .the:has-text("Mã dự phòng CN3") code').count() == 20, 'Dự phòng: tạo 20 mã cho CN3')
+        await pg.screenshot(path='/tmp/kiem-thu/booth-du-phong-2.png', full_page=True) if LUU_ANH else None
+        pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await pg.click('#dp button:text-is("Bật lại hoá đơn tự động")'); await pg.wait_for_timeout(600)
+        kt('Đang tạm dừng' not in await pg.inner_text('#dp'), 'Dự phòng: bật lại → hết tạm dừng')
         await pg.click('#nav >> text=Tổng quan'); await pg.wait_for_timeout(600)   # 16/12 Việc gấp (admin) trên Tổng quan
         t = await pg.inner_text('#viecGap')
         kt('Việc gấp' in t and '2 làm ngay' in t and '2 trong tuần' in t and 'Quét cọc' in t and 'Máy in The Cabin' in t and 'Marquee' not in t and 'Xem 2 việc nên xem' in t, 'Việc gấp: đỏ + cam hiện ngay, vàng gói lại')
