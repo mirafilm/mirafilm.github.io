@@ -981,7 +981,7 @@ async def main():
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
         kt(await pg.locator('#nav button.on').inner_text() == 'Máy & giá' and await pg.locator('#gopThanh button').all_inner_texts() == ['Máy chụp', 'Giá & khung'] and not await pg.is_visible('#may'), '12/12 gom tab: Máy & giá có hàng nút Máy chụp | Giá & khung')
         kt(await pg.evaluate("location.hash") == '#gia', '12/12 gom tab: địa chỉ ghi #gia (mở lại đúng tab con)')
-        kt(await pg.locator('#nav button').count() == 12, '12/12 gom tab: admin còn 10 mục menu (+ Thông báo NV, Khách thân thiết 15/12 = 12)')
+        kt(await pg.locator('#nav button').count() == 13, '12/12 gom tab: admin còn 10 mục menu (+ Thông báo NV, Khách thân thiết 15/12, Dịch vụ 16/12 = 13)')
         await pg.click('#gopThanh button:text-is("Máy chụp")'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
         await pg.click('#nav >> text=Máy & giá'); await pg.click('#gopThanh button:text-is("Máy chụp")'); await pg.wait_for_timeout(700)

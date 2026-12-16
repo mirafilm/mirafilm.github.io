@@ -26,7 +26,7 @@ function dvHanDong(x, i) {
     '<input id="dvG' + i + '" value="' + esc(x.ghi || '') + '" maxlength="120" placeholder="Ghi chú" aria-label="Ghi chú"><button class="n" title="Xoá dòng" aria-label="Xoá dòng" onclick="dvXoa(' + i + ')">×</button></div>';
 }
 function dvVe(d) {
-  DV = d;
+  d = d || {}; d.token = d.token || {}; d.chi_so = d.chi_so || []; d.noi = d.noi || []; d.han = d.han || []; DV = d;
   var h = '<h2>Dịch vụ<button class="n" style="float:right;font:600 13px system-ui,sans-serif" onclick="dvDoc()">Đọc ngay</button></h2>' +
     '<p class="nho" style="margin:-8px 0 16px">' + (d.luc ? 'Số đọc lúc ' + dvLuc(d.luc) : 'Chưa đọc lần nào') +
     '. Máy chủ tự đọc 7h00 và 19h00. Khi dùng ≥ 70%, ≥ 90%, dự báo chạm trần trong 7 ngày hoặc hạn còn 30/7 ngày, máy chủ gửi email và chuông app cho admin (không gửi nhóm nhân viên).</p>';
