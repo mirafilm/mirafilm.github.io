@@ -271,6 +271,15 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 .tb-cuoi { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; } .tb-cuoi .kn { padding: 7px 14px; font-size: 13px; }
 .tb-xem { background: none; color: var(--vang); font-size: 13px; padding: 6px 0; text-decoration: underline; }
 .tb-m.doc .tb-t { font-weight: 500; } .tb-m.doc .tb-nd { color: #CFC8BD; }
+/* Đánh bóng 16/12 (charles-polish): ô nhập ≥ 16px để iPhone không tự phóng to khi chạm (bản gọn 08/12 để 13–15px),
+   chữ nhỏ nhất 11px (bỏ 9,5/10/10,5px), nút "?" giữ cỡ nhìn nhưng vùng chạm 44px, vòng focus cho bàn phím */
+input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea, li.thieu input, .vq-nhap input, .vq-dh-nut.sua input, .vq-sl input { font-size: 16px; }
+.vq-kpi span, .vq-h span, .vq-tu { font-size: 11px; }
+.hoi { position: relative; font-size: 11px; } .hoi::after { content: ""; position: absolute; inset: -14px; }
+:focus-visible { outline: 2px solid var(--kem); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid rgba(232, 176, 74, .7); outline-offset: 1px; }
+::selection { background: rgba(232, 176, 74, .38); color: inherit; }
+code { font-variant-numeric: slashed-zero; }
 </style>
 </head>
 <body>
@@ -385,9 +394,9 @@ li { padding: 7px 0; font-size: 14px; gap: 8px; }
 <script src="khach.js?v=3585b761"></script>
 <script src="dang-ky.js?v=1d84af6c"></script>
 <script src="duyet.js?v=fe27f2c8"></script>
-<script src="viec-ql.js?v=f7988e65"></script><script src="chi-ket.js?v=75126349"></script>
+<script src="viec-ql.js?v=f7988e65"></script><script src="chi-ket.js?v=f1cc2158"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
-<script src="uu-dai.js?v=551b0d09"></script>
+<script src="uu-dai.js?v=0a5d6185"></script>
 <script src="story.js?v=bf2165a4"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
 <script src="thong-bao.js?v=2ad50dd4"></script>

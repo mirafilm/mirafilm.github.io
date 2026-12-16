@@ -18,7 +18,7 @@
 .hr{flex:0 0 auto;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
 .hr.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.slot{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;padding:0}
+.slot{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;padding:0}
 .slot.full{background:var(--sunk);border-color:transparent;color:var(--muted);text-decoration:line-through;cursor:default}
 .slot.on{background:var(--velvet);border-color:var(--velvet);color:var(--marquee)}
 .slot.in{background:#7A2A24;border-color:#7A2A24;color:#F7F5EE}
