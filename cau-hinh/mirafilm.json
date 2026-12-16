@@ -469,5 +469,9 @@
     "tu_tao_cn": ["CN1", "CN3"],
     "tai_khoan_ck": { "CN1": 19377, "CN3": 19377 },
     "tu_luc": "2026-12-10T04:00:00+07:00"
+  },
+  "gioi_han_dv": {
+    "_ghi_chu": "16/12: giới hạn gói của các dịch vụ cho tab /booth › Dịch vụ (đổi gói thì sửa số ở đây). gh_phut phút GitHub Actions/tháng (gói Free), cf_* phần có sẵn trong Workers Paid 5 USD/tháng, cf_r2 GB R2 miễn phí, gas_tg phút trigger Apps Script/ngày (Gmail thường).",
+    "gh_phut": 2000, "cf_req": 10000000, "cf_cpu": 30000000, "cf_do": 1000000, "cf_d1r": 25000000000, "cf_d1w": 50000000, "cf_r2": 10, "cf_r2a": 1000000, "gas_tg": 90
   }
 }

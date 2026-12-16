@@ -65,12 +65,12 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veHv, veMa, veTb, veKq */   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global veHv, veMa, veTb, veKq, veDv */   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 var TABS = [['tq', 'Tổng quan', 0, ''],
   ['cc', 'Chốt ca', 0, 'Ca & tiền', 'tien'], ['ds', 'Đối soát ca', 0, 'Ca & tiền', 'tien'], ['hd', 'Hoá đơn chi', 0, 'Ca & tiền', 'tien'], ['vc', 'Vào ca', 0, 'Ca & tiền'],
   ['ph', 'Phiên chụp', 0, 'Ảnh & khách'], ['st', 'Ảnh story', 0, 'Ảnh & khách'], ['kq', 'Khách thân thiết', 0, 'Ảnh & khách'], ['at', 'Analytics', 1, 'Ảnh & khách', 'so'], ['hv', 'Hành vi', 1, 'Ảnh & khách', 'so'],
-  ['may', 'Máy chụp', 1, 'Vận hành', 'mg'], ['gia', 'Giá & khung', 1, 'Vận hành', 'mg'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'],
+  ['may', 'Máy chụp', 1, 'Vận hành', 'mg'], ['gia', 'Giá & khung', 1, 'Vận hành', 'mg'], ['ma', 'Mã ưu đãi', 0, 'Vận hành'], ['dv', 'Dịch vụ', 1, 'Vận hành'],
   ['dt', 'Điểm tuần', 1, 'Nhân viên', 'dg'], ['gy', 'Góp ý khách', 1, 'Nhân viên', 'dg'], ['kbm', 'Khách bí mật', 1, 'Nhân viên', 'dg'], ['soi', 'Soi camera', 0, 'Nhân viên', 'dg'], ['rv', 'Review Google', 1, 'Nhân viên', 'dg'],
   ['tb', 'Thông báo NV', 0, 'Nhân viên'], ['tk', 'Tài khoản', 1, 'Nhân viên']];
 var GOP = { tien: 'Tiền ca', so: 'Số liệu', mg: 'Máy & giá', dg: 'Đánh giá NV' }, GOP_CUOI = {};
@@ -108,7 +108,7 @@ function tab(t) {
   TABS.forEach(function (x) { $(x[0]).hidden = x[0] !== t });
   [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { var bt = b.getAttribute('data-tab'); b.classList.toggle('on', bt === t || (g && bt !== 'them' && gopCua(bt) === g) || (bt === 'them' && NAV_DUOI.indexOf(t) < 0 && !(g && NAV_DUOI.some(function (n) { return gopCua(n) === g })))) });
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
-  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, kq: veKq, at: veAt, hv: veHv, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, soi: veSoi, rv: veRv, dt: veDt, tb: veTb, tk: veTk })[t]();
+  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, kq: veKq, at: veAt, hv: veHv, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, soi: veSoi, rv: veRv, dt: veDt, tb: veTb, tk: veTk, dv: veDv })[t]();
 }
 function dangTai(id) { $(id).innerHTML = '<p class="nho">Đang tải…</p>'; }
 function khoang(k) { var d = new Date(); if (k === 'qua') d.setDate(d.getDate() - 1); var tu = new Date(d); if (k === '7') tu.setDate(d.getDate() - 6); if (k === 'thang') tu.setDate(1); if (k === 'thangtruoc') { tu = new Date(d.getFullYear(), d.getMonth() - 1, 1); d = new Date(d.getFullYear(), d.getMonth(), 0); } return { tu: ngay(tu), den: ngay(d) }; }

@@ -459,3 +459,10 @@ html,body{overscroll-behavior-y:none}
 #stXem .sxDau,#stXem .sxDuoi{touch-action:none}
 #stXem .sxDai{touch-action:pan-x;overscroll-behavior:contain}#stXem .sxDai.zoom{overflow:hidden;touch-action:none}
 #stXem .sxO{overflow:hidden}#stXem .sxO img{transform-origin:50% 50%;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+
+/* 16/12 tab Dịch vụ */
+.dvNhom{font-weight:600;margin:14px 0 4px}.dvNhom:first-of-type{margin-top:4px}
+.dvDong{margin:8px 0 12px}.dvTen{font-size:14px;margin-bottom:2px}
+.dvThanh{grid-template-columns:minmax(0,1fr) auto;margin:2px 0}.dvPhu{margin:2px 0 0;font-size:12.5px}
+.dvHanDong{display:grid;grid-template-columns:minmax(0,2fr) 150px 110px minmax(0,2fr) 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--lom)}.dvHanDong input{width:100%;min-width:0}.dvCon{font-size:13px}.dvBang td.r{text-align:right;white-space:nowrap}
+@media (max-width:600px){.dvThanh{grid-template-columns:1fr}.dvThanh small{white-space:normal}.dvHanDong{grid-template-columns:minmax(0,1fr) auto}.dvHT{grid-column:1/-1}}
