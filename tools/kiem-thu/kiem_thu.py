@@ -1193,6 +1193,15 @@ async def main():
         kt(not await pg.evaluate("document.getElementById('xem').classList.contains('on')") and await pg.evaluate("document.querySelectorAll('#xRay img').length") == 0, 'trình xem: Esc đóng, bỏ ảnh khỏi bộ nhớ')
         kt(not await pg.evaluate("var e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});document.querySelector('#anhs .anh img').dispatchEvent(e)"), 'lưới ảnh: chặn menu nhấn giữ lưu bản nhỏ')
         kt(await pg.locator('#rieng').count() == 0, 'tải ảnh: không còn câu báo riêng (đã nằm trong chính sách bảo mật)')
+        # 17/12: chụm 2 ngón trên ảnh lưới → mở trình xem (phóng trong khung), không phóng cả trang
+        CHUM = ("(s)=>{var el=document.querySelector(s),r=el.getBoundingClientRect(),t=function(i){return new Touch({identifier:i,target:el,clientX:r.left+20+i*30,clientY:r.top+40})};"
+                "var e=new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t(0),t(1)],targetTouches:[t(0),t(1)],changedTouches:[t(1)]});el.dispatchEvent(e);return e.defaultPrevented}")
+        chan = await pg.evaluate(CHUM, '#anhs .anh[data-f="anh2.jpg"] img'); await pg.wait_for_timeout(500)
+        kt(chan and await pg.inner_text('#xemSo') == '2 / 2' and await pg.evaluate("getComputedStyle(document.documentElement).touchAction") == 'pan-x pan-y', 'album: chụm 2 ngón trên ảnh lưới mở đúng ảnh trong trình xem, trang không phóng')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(450)
+        await pg.evaluate("document.getElementById('photo').click()"); await pg.wait_for_timeout(500)
+        kt(await pg.evaluate("document.getElementById('xem').classList.contains('on') && document.querySelectorAll('#xRay img').length === 1"), 'album: chạm tấm ghép mở trình xem để phóng trong khung')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(450)
         kt(not pg._loi, 'tải ảnh không lỗi JS %s' % pg._loi); await chup(pg, 'anh'); await pg.close()
 
         print('Trang tải ảnh – ảnh ghép tải chậm (13/12)')
