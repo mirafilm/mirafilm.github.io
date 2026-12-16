@@ -47,7 +47,7 @@
     else h += d.da.map(function (r) {
       var dung = r.tt === 'Đã dùng';
       return '<div class="kh" style="display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--vien)">' +
-        '<div style="font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:1px">' + e(r.ma) + '<div class="cai" style="letter-spacing:0">' + k(r.gia) + ' · ' + e(r.cn) + '</div></div>' +
+        '<div style="font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:1px;font-variant-numeric:slashed-zero">' + e(r.ma) + '<div class="cai" style="letter-spacing:0">' + k(r.gia) + ' · ' + e(r.cn) + '</div></div>' +
         '<div style="min-width:0;font-size:13.5px;line-height:1.4"><div style="overflow:hidden;text-overflow:ellipsis">' + e(r.ly) + '</div><div class="cai">' + e(String(r.luc).slice(11, 16)) + ' ' + e(String(r.luc).slice(8, 10) + '/' + String(r.luc).slice(5, 7)) + (A.NV.ql ? ' · ' + e(r.boi) : '') + ' · ' +
         (dung ? '<span style="color:var(--xanh)">đã dùng' + (r.may ? ' ở ' + e(r.may) : '') + '</span>' : 'chưa dùng') + '</div></div>' +
         (!dung && (r.cuaToi || A.NV.ql) ? '<button class="kn2" type="button" data-tra="' + e(r.ma) + '">Trả lại</button>' : '<span></span>') + '</div>';
