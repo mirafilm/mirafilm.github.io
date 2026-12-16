@@ -4,6 +4,12 @@
 /* global $, esc, goi, bao, dvNenHtml, dvApp */
 /* exported veDv, dvDoc, dvThem, dvXoa, dvLuu */
 var DV = null;
+// 16/12: lượt gọi API Apps Script cũ từ ngoài máy chủ mới (7 ngày). Chỉ còn dkCaToi (trang Đăng ký ca) là bình thường.
+function dvApiCu(a) {
+  var ham = Object.keys(a.ham || {}).sort(function (x, y) { return a.ham[y] - a.ham[x] }), la = ham.filter(function (f) { return f !== 'dkCaToi' });
+  return '<p class="nho dvPhu">API Apps Script cũ (7 ngày, gọi thẳng không qua api.mirafilm.vn): ' + (ham.length ? ham.map(function (f) { return esc(f) + ' ' + dvSo(a.ham[f]) }).join(', ') : 'không có lượt nào') +
+    (a.khoa ? '. Đã khoá các lệnh booth.' : la.length ? '. Còn nơi dùng địa chỉ cũ, chưa khoá được.' : '. Có thể khoá: chạy apiCuKhoa() trong Apps Script.') + '</p>';
+}
 function dvSo(n, dv) {
   if (n == null) return '–';
   var s = n >= 1e9 ? (Math.round(n / 1e8) / 10) + ' tỷ' : n >= 1e6 ? (Math.round(n / 1e5) / 10) + ' triệu' : String(Math.round(n * 10) / 10).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -40,7 +46,8 @@ function dvVe(d) {
   h += '<div class="the"><h3>1. Đã dùng / giới hạn</h3>' + nhom.map(function (n) {
     var ds = d.chi_so.filter(function (c) { return c.nhom === n });
     return '<div class="dvNhom">' + esc(n) + (n === 'GitHub' ? ' <span class="nho">(gói Free, tính theo tháng)</span>' : n === 'Cloudflare' ? ' <span class="nho">(gói Workers Paid 5 USD, phần trong gói)</span>' : '') + '</div>' + ds.map(dvDong).join('') +
-      (n === 'GitHub' && d.gh_top && d.gh_top.length ? '<p class="nho dvPhu">Tốn nhiều nhất: ' + d.gh_top.map(function (x) { return esc(x.ten) + ' ' + dvSo(x.phut) + ' phút (' + x.luot + ' lượt)' }).join(', ') + '</p>' : '');
+      (n === 'GitHub' && d.gh_top && d.gh_top.length ? '<p class="nho dvPhu">Tốn nhiều nhất: ' + d.gh_top.map(function (x) { return esc(x.ten) + ' ' + dvSo(x.phut) + ' phút (' + x.luot + ' lượt)' }).join(', ') + '</p>' : '') +
+      (n === 'Google' && d.api_cu ? dvApiCu(d.api_cu) : '');
   }).join('') + '</div>';
   h += '<div class="the"><h3>2. Kết nối</h3><table class="gyBang dvBang">' + d.noi.map(function (n) { return '<tr><td><b style="font-weight:500">' + esc(n.ten) + '</b><div class="nho">' + esc(n.nd) + '</div></td><td class="r">' + dvTT(n.tt) + '</td></tr>' }).join('') + '</table></div>';
   h += '<div class="the"><h3>3. Hạn gói, token, tên miền</h3><p class="nho" style="margin-top:-4px">' + (d.han.some(function (x) { return x.mau }) ? 'Dòng gợi ý, anh điền ngày rồi bấm Lưu. ' : '') + 'Báo khi còn 30 ngày, 7 ngày và ngày hết hạn.</p>' +

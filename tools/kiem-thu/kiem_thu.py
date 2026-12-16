@@ -308,7 +308,9 @@ def gia_lap(fn, a):
                    ['pos365', 'POS365 tự xuất hoá đơn', '5phut', '', 1, 'xanh', ''], ['anDanh', 'Che tên + SĐT khách cũ (luật dữ liệu)', 'ngay', '03:30', 0, 'xanh', ''],
                    ['ggKeo', 'Kéo review Google', 'ngay', '07:05', 0, 'vang', 'invalid_grant'], ['saoLuu', 'Sao lưu D1 + đặt lịch (GitHub, thứ Hai)', 'ngoai', '', 0, 'xanh', '']]
             return {'luc': 1797410700000, 'loi': {}, 'gh_top': [], 'token': {'cf': True, 'gh': True}, 'han': [],
-                    'chi_so': [{'k': 'gh_phut', 'nhom': 'GitHub', 'ten': 'Actions – phút chạy kho riêng tư', 'dv': 'phút', 'kieu': 'thang', 'mem': False, 'han': 2000, 'dung': 1852, 'pt': 92.6, 'du_bao': 3300, 'cham': '2026-12-20', 'lich': []}],
+                    'chi_so': [{'k': 'gh_phut', 'nhom': 'GitHub', 'ten': 'Actions – phút chạy kho riêng tư', 'dv': 'phút', 'kieu': 'thang', 'mem': False, 'han': 2000, 'dung': 1852, 'pt': 92.6, 'du_bao': 3300, 'cham': '2026-12-20', 'lich': []},
+                               {'k': 'gas_tg', 'nhom': 'Google', 'ten': 'Apps Script – phút chạy trigger/ngày', 'dv': 'phút', 'kieu': 'ngay', 'mem': False, 'han': 90, 'dung': 31, 'pt': 34.4, 'du_bao': None, 'cham': '', 'lich': []}],
+                    'api_cu': {'khoa': False, 'ham': {'dkCaToi': 41, 'btQL': 2}},
                     'noi': [{'k': 'sepay', 'ten': 'SePay (đọc chuyển khoản)', 'tt': 'xanh', 'nd': 'Đọc được vừa xong'}],
                     'nen': [{'k': k, 'ten': t, 'kieu': ki, 'hen': h, 'tien': bool(ti), 'tt': tt, 'tot': 1797410400 - (420 if tt == 'do' else 60), 'phut': 7 if tt == 'do' else 1, 'loi_lien': 6 if tt == 'do' else 1 if tt == 'vang' else 0, 'loi': l, 'xong': '', 'kq': ''} for k, t, ki, h, ti, tt, l in nen]}
         if lenh == 'kq':   # 15/12 /booth › Khách thân thiết: báo cáo (dữ liệu mẫu)
@@ -1026,6 +1028,7 @@ async def main():
         await pg.click('#viecGap .vgDong:has-text("GitHub") button:text-is("Mở")'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#dv')
         kt(not await pg.is_visible('#viecGap') and '4. Việc nền máy chủ' in t and 'Hỏng' in t and 'Lark 99991400' in t and '5. Bản app máy booth' in t and 'Mở cho tất cả máy' in t and 'bản cũ' in t, 'Việc gấp → Mở tab Dịch vụ: Việc nền + Bản app')
+        kt('API Apps Script cũ' in t and 'dkCaToi 41' in t and 'btQL 2' in t and 'chưa khoá được' in t, 'Dịch vụ: lượt gọi API Apps Script cũ ngoài máy chủ mới')
         await pg.locator('#dv .the:has-text("4. Việc nền")').screenshot(path='/tmp/kiem-thu/booth-viec-nen.png') if LUU_ANH else None
         await pg.locator('#dvApp').screenshot(path='/tmp/kiem-thu/booth-ban-app.png') if LUU_ANH else None
         await pg.click('#dvApp button:text-is("Mở cho tất cả máy")'); await pg.wait_for_timeout(500)
