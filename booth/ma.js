@@ -59,7 +59,7 @@ function maTheoDoiVe() {
     '<label>Số lượng<input id="mSl" type="number" min="1" max="200" value="20" style="width:90px"></label>' +
     '<label>Hết hạn<input id="mHet" type="date" value="' + (function () { var x = new Date(); x.setFullYear(x.getFullYear() + 1); return ngay(x) })() + '"></label>' +
     '<button class="n chinh" onclick="taoMa()">Tạo mã</button></div><div id="mMoi"></div>' +
-    '<p class="nho" style="margin:0">Còn trong kho là mã chưa ai lấy. Khi một mệnh giá xuống tới mức “Báo khi còn”, app gửi thông báo cho quản lý. Mã 6 chữ số, dùng 1 lần trên mọi máy chạy app MirafilmBooth.</p></div>';
+    '<p class="nho ghiChu" style="margin:0">Còn trong kho là mã chưa ai lấy. Khi một mệnh giá xuống tới mức “Báo khi còn”, app gửi thông báo cho quản lý. Mã 6 chữ số, dùng 1 lần trên mọi máy chạy app MirafilmBooth.</p></div>';
 
   // 2. Cần xem
   var can = [];
@@ -94,7 +94,7 @@ function maTheoDoiVe() {
     (nvDs.map(function (o) { var nn = nhieu.indexOf(o) >= 0; return '<tr><td><b>' + esc(o.ten) + '</b> <span class="nho">' + esc(Object.keys(o.cn).join(', ')) + '</span></td><td class="r"><span class="' + (nn ? 'maCam' : '') + '">' + o.n + '</span></td><td class="r">' + o.dung + '</td><td class="r">' + o.chua + '</td><td class="r">' + tien(o.tien) + '</td><td>' + top(o.ly) + '</td></tr>' }).join('') || '<tr><td colspan="6" class="nho">Chưa cấp mã nào trong kỳ.</td></tr>') + '</table></div>';
   $('maNoi').innerHTML = h;
 }
-function maTaoNhanh(gia) { $('mGia').value = gia; $('mSl').focus(); $('maTao').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+function maTaoNhanh(gia) { $('maTao').classList.add('mo'); $('mGia').value = gia; $('mSl').focus(); $('maTao').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 function maNguong(gia, n) { goi('maNguong', { gia: gia, n: +n }).then(function () { bao(''); maTheoDoi(); }, function (e) { bao(e.message) }); }
 function taoMa() {
   var a = { gia: +$('mGia').value, sl: +$('mSl').value, het: $('mHet').value };

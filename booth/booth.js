@@ -7,6 +7,7 @@ try { TOK = localStorage.getItem('mfbooth_vao') ? 'cookie' : ''; localStorage.re
 function $(i) { return document.getElementById(i) }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
 function tien(n) { return (Number(n) || 0).toLocaleString('vi-VN') + 'đ' }
+function soHai(n) { return '<span class="soDai">' + tien(n) + '</span><span class="soNgan">' + trieu(n) + '</span>' }   // 17/12: điện thoại hiện số gọn (2,2tr) để bảng nhiều cột vừa màn hình
 function trieu(n) { n = Number(n) || 0; return Math.abs(n) >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: n >= 1e8 ? 0 : 1 }) + 'tr' : Math.round(n / 1000).toLocaleString('vi-VN') + 'k' }
 function ngay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) }
 var THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -342,7 +343,7 @@ var KY_TQ = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang
 function laMay(p) { return !/^(In (thêm|lại)|Test)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
 function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
 function locTq(tu, den, gio) { return (TQD || []).filter(function (p) { var n = p.luc.slice(0, 10); return n >= tu && n <= den && (TQC === 'tat' || p.cn === TQC) && (!gio || n < den || p.luc.slice(11, 19) <= gio); }); }
-function ssTq(a, b, chu) { if (!b) return '<span class="ss">' + esc(chu) + ': chưa có số</span>'; var p = Math.round((a - b) / b * 100); return '<span class="ss"><span class="' + (p >= 0 ? 'len' : 'xuong') + '">' + (p >= 0 ? '▲ +' : '▼ ') + p + '%</span> so với ' + esc(chu) + '</span>'; }
+function ssTq(a, b, chu) { if (!b) return '<span class="ss">' + esc(chu) + ': chưa có số</span>'; var p = Math.round((a - b) / b * 100); return '<span class="ss"><span class="cum ' + (p >= 0 ? 'len' : 'xuong') + '">' + (p >= 0 ? '▲ +' : '▼ ') + p + '%</span> <span class="cum">so với ' + esc(chu) + '</span></span>'; }
 function kyTq() {
   var hn = ngay(new Date()), gio = new Date().toTimeString().slice(0, 8), d = nd(hn);
   if (TQK === 'qua') return { tu: cong(hn, -1), den: cong(hn, -1), stu: cong(hn, -2), sden: cong(hn, -2), chu: 'hôm kia' };
@@ -379,7 +380,7 @@ function veTqMoi() {
     '<div class="hai2"><div class="the"><div class="nho">Số phiên</div><div class="soTo">' + a.n + '</div>' + ssTq(a.n, b.n, k.chu.replace(' cùng giờ', '')) + '</div>' +
     '<div class="the"><div class="nho">TB mỗi phiên</div><div class="soTo">' + tien(tb) + '</div>' + ssTq(tb, tbS, k.chu.replace(' cùng giờ', '')) + '</div></div>' +
     '<div class="the"><h3>' + (TQK === 'nay' || TQK === 'qua' ? 'Theo giờ · so với cùng thứ tuần trước' : 'Theo ngày') + '</h3><div class="bdTq" id="bdGio"></div><div class="chuThich" id="ctGio"></div></div>' +
-    '<p class="nho" style="margin:0 2px 16px">Chỉ gồm máy chạy app MRF (đầu nhận tiền + chuyển khoản trên máy), tính từ lúc go live: ' + (CN.filter(function (c) { return TQ_LIVE[c] }).map(function (c) { return c + ' từ ' + thuNgay(TQ_LIVE[c]) + ' ' + TQ_LIVE[c].slice(11, 16) }).join(' · ') || 'chưa chi nhánh nào') + (CN.filter(function (c) { return !TQ_LIVE[c] }).length ? '; ' + CN.filter(function (c) { return !TQ_LIVE[c] }).join(', ') + ' chưa go live (máy chạy thử, không tính)' : '') + '. Máy còn chạy Bella/Unibooth, in thêm tại quầy, phụ kiện: xem Doanh thu chốt ca.</p></div>' +
+    '<p class="nho ghiChu" style="margin:0 2px 16px">Chỉ gồm máy chạy app MRF (đầu nhận tiền + chuyển khoản trên máy), tính từ lúc go live: ' + (CN.filter(function (c) { return TQ_LIVE[c] }).map(function (c) { return c + ' từ ' + thuNgay(TQ_LIVE[c]) + ' ' + TQ_LIVE[c].slice(11, 16) }).join(' · ') || 'chưa chi nhánh nào') + (CN.filter(function (c) { return !TQ_LIVE[c] }).length ? '; ' + CN.filter(function (c) { return !TQ_LIVE[c] }).join(', ') + ' chưa go live (máy chạy thử, không tính)' : '') + '. Máy còn chạy Bella/Unibooth, in thêm tại quầy, phụ kiện: xem Doanh thu chốt ca.</p></div>' +
     '<div><div class="the"><h3>7 ngày gần nhất</h3><div class="bdTq" id="bdTuan"></div><div class="chuThich">' + (TQC === 'tat' ? CN : [TQC]).map(function (c) { return '<span><i style="background:' + MAU_CN[c] + '"></i>' + c + '</span>' }).join('') + '</div></div>' +
     '<div class="the"><h3>Theo máy</h3>' + theoMayTq(nay) + '</div></div></div>';
   $('tq').innerHTML = h; veBdGio(k); veBdTuan();
@@ -670,19 +671,19 @@ function veTqNoi() {
   if (nTr.slice(0, 7) !== dauTr.slice(0, 7)) nTr = cong(dauT, -1);
   var thang = sum(dauT, cuoi), thangTr = sum(dauTr, nTr);
   var mThang = d.may.filter(function (r) { return r.ngay >= dauT }), soP = 0, tm = 0, ck = 0; mThang.forEach(function (r) { soP += r.so; tm += r.tm; ck += r.ck; });
-  var h = '<h2>Doanh thu chốt ca</h2><p class="nho" style="margin:-8px 0 14px">Số chốt ca của 3 chi nhánh (gồm cả máy Bella/Unibooth, in thêm, phụ kiện). Số riêng của máy MRF ở Tổng quan.</p><div class="kpi">' +
+  var h = '<h2>Doanh thu chốt ca</h2><p class="nho ghiChu" style="margin:-8px 0 14px">Số chốt ca của 3 chi nhánh (gồm cả máy Bella/Unibooth, in thêm, phụ kiện). Số riêng của máy MRF ở Tổng quan.</p><div class="kpi">' +
     '<div><span>Tuần này · ' + thuNgay(t2).slice(3) + '–' + thuNgay(cuoi).slice(3) + '</span><b>' + trieu(tuan) + '</b><span>' + ptDoi(tuan, tuanTr) + ' so cùng kỳ tuần trước (' + trieu(tuanTr) + ')</span></div>' +
     '<div><span>Tháng ' + (dn.getMonth() + 1) + ' đến ' + thuNgay(cuoi).slice(3) + '</span><b>' + trieu(thang) + '</b><span>' + ptDoi(thang, thangTr) + ' so cùng kỳ tháng trước (' + trieu(thangTr) + ')</span></div>' +
-    '<div><span>Phiên máy booth tháng này</span><b>' + soP.toLocaleString('vi-VN') + '</b><span>' + (soP ? tien(Math.round((tm + ck) / soP / 1000) * 1000) + ' / phiên' : 'Chưa có phiên') + '</span></div>' +
-    '<div><span>Máy booth: tiền mặt / CK</span><b>' + (tm + ck ? Math.round(tm / (tm + ck) * 100) + ' / ' + (100 - Math.round(tm / (tm + ck) * 100)) : '–') + '<small style="font-size:15px">%</small></b><span>' + trieu(tm) + ' tiền mặt · ' + trieu(ck) + ' CK</span></div></div>';
-  h += '<p class="nho" style="margin:-6px 0 16px">Doanh thu chi nhánh lấy từ Chốt ca (cả booth, self-booth, phụ kiện), cập nhật 30 phút/lần' + (d.cap ? ', lần cuối ' + esc(d.cap.slice(11, 16) + ' ' + thuNgay(d.cap)) : '') + '. Ca chưa chốt thì chưa có số.</p>';
+    '<div><span><span class="soDai">Phiên máy booth tháng này</span><span class="soNgan">Phiên booth tháng này</span></span><b>' + soP.toLocaleString('vi-VN') + '</b><span>' + (soP ? tien(Math.round((tm + ck) / soP / 1000) * 1000) + ' / phiên' : 'Chưa có phiên') + '</span></div>' +
+    '<div><span><span class="soDai">Máy booth: tiền mặt / CK</span><span class="soNgan">Tiền mặt / CK</span></span><b>' + (tm + ck ? Math.round(tm / (tm + ck) * 100) + ' / ' + (100 - Math.round(tm / (tm + ck) * 100)) : '–') + '<small style="font-size:15px">%</small></b><span><span class="cum">' + trieu(tm) + ' TM</span> | <span class="cum">' + trieu(ck) + ' CK</span></span></div></div>';
+  h += '<p class="nho ghiChu" style="margin:-6px 0 16px">Doanh thu chi nhánh lấy từ Chốt ca (cả booth, self-booth, phụ kiện), cập nhật 30 phút/lần' + (d.cap ? ', lần cuối ' + esc(d.cap.slice(11, 16) + ' ' + thuNgay(d.cap)) : '') + '. Ca chưa chốt thì chưa có số.</p>';
   h += '<div class="the"><h3>1 · Doanh thu theo tuần: 3 chi nhánh</h3>' + chuGiai(CN.map(function (c) { return [MAU_CN[c], c] })) + '<div class="bd" id="bd1"></div></div>';
   h += '<div class="chip" style="margin-top:22px">' + CN.map(function (c) { return '<button class="' + (TQ_CN === c ? 'on' : '') + '" onclick="TQ_CN=\'' + c + '\';veTqNoi()"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;background:' + MAU_CN[c] + '"></i>' + c + '</button>' }).join('') + '</div>';
   h += '<div class="the"><h3>2 · ' + TQ_CN + ': doanh thu ngày, 30 ngày</h3>' + chuGiai([[MAU_CN[TQ_CN], 'Doanh thu ngày'], ['gach', 'Cùng thứ tuần trước']]) + '<div class="bd" id="bd2"></div></div>';
-  h += '<div class="the"><h3>3 · ' + TQ_CN + ', doanh thu từng máy, 14 ngày</h3><div id="cg3"></div><div class="bd" id="bd3"></div><p class="nho" style="margin:10px 0 0">Máy chạy app MirafilmBooth tự ghi doanh thu từng phiên. <b>Máy chưa chuyển app</b> = doanh thu chốt ca (trừ phụ kiện) − các máy đã biết.</p></div>';
-  h += '<div class="the"><h3>Doanh thu theo ngày: 14 ngày</h3><div class="cuon"><table><tr><th>Ngày</th>' + CN.map(function (c) { return '<th class="r">' + c + '</th>' }).join('') + '<th class="r">Tổng</th><th class="r">Phiên máy booth</th></tr>';
+  h += '<div class="the"><h3>3 · ' + TQ_CN + ', doanh thu từng máy, 14 ngày</h3><div id="cg3"></div><div class="bd" id="bd3"></div><p class="nho ghiChu" style="margin:10px 0 0">Máy chạy app MirafilmBooth tự ghi doanh thu từng phiên. <b>Máy chưa chuyển app</b> = doanh thu chốt ca (trừ phụ kiện) − các máy đã biết.</p></div>';
+  h += '<div class="the"><h3>Doanh thu theo ngày: 14 ngày</h3><div class="cuon"><table class="tdtSo"><tr><th>Ngày</th>' + CN.map(function (c) { return '<th class="r">' + c + '</th>' }).join('') + '<th class="r">Tổng</th><th class="r"><span class="soDai">Phiên máy booth</span><span class="soNgan">Phiên</span></th></tr>';
   var phNgay = {}; d.may.forEach(function (r) { phNgay[r.ngay] = (phNgay[r.ngay] || 0) + r.so; });
-  for (i = 0; i < 14; i++) { var n = cong(cuoi, -i), w = nd(n).getDay(); h += '<tr' + (w === 0 || w === 6 ? ' class="cuoiTuan"' : '') + '><td class="thu">' + thuNgay(n) + '</td>' + CN.map(function (c) { return '<td class="r">' + (DT[n] && DT[n][c] != null ? tien(DT[n][c]) : '<span class="nho">–</span>') + '</td>' }).join('') + '<td class="r"><b style="font-weight:600">' + tien(tong(n)) + '</b></td><td class="r">' + (phNgay[n] || '') + '</td></tr>'; }
+  for (i = 0; i < 14; i++) { var n = cong(cuoi, -i), w = nd(n).getDay(); h += '<tr' + (w === 0 || w === 6 ? ' class="cuoiTuan"' : '') + '><td class="thu">' + thuNgay(n) + '</td>' + CN.map(function (c) { return '<td class="r">' + (DT[n] && DT[n][c] != null ? soHai(DT[n][c]) : '<span class="nho">–</span>') + '</td>' }).join('') + '<td class="r"><b style="font-weight:600">' + soHai(tong(n)) + '</b></td><td class="r">' + (phNgay[n] || '') + '</td></tr>'; }
   h += '</table></div></div>';
   $('cc').innerHTML = h;
   veBd1(DT, cuoi, tong); veBd2(DT, cuoi); veBd3(DT, cuoi);
@@ -901,7 +902,7 @@ function vePh() {
         var n0 = p.luc.slice(0, 10), dau = !i || PH_DS[i - 1].luc.slice(0, 10) !== n0 ? '<tr class="ngayTr"><td colspan="5">' + dongNgayPh(n0) + '</td></tr>' : '';
         var tn = tnPh(p);
         return dau + '<tr class="dong' + (p.id === PH_CHON ? ' on' : '') + '" onclick="chonPh(' + i + ')"><td class="c1">' + (tn ? '<img class="tn" loading="lazy" decoding="async" src="' + G + '/f/' + p.al + '/' + tn + '" alt="" onload="if(this.naturalWidth>this.naturalHeight)this.className=\'tn ngang\'">' : '<span class="tn"></span>') + '</td>' +
-          '<td class="c2"><b style="font-weight:500">' + esc(lucNgan(p.luc)) + '</b><div class="nho">' + esc(p.phong || p.may) + '</div></td>' +
+          '<td class="c2"><b style="font-weight:500"><span class="ngPh">' + esc(thuNgay(p.luc)) + ' </span>' + esc(String(p.luc).slice(11, 16)) + '</b><div class="nho">' + esc(p.phong || p.may) + '</div></td>' +
           (laSb(p) ? '<td class="c3">Self-booth · ' + esc((p.khung || '').replace(/^Gói /, '')) + '<div class="nho">' + esc(p.khach || '—') + ' · ' + (p.soAnh ? p.soAnh + ' ảnh' : 'đang chụp / chưa báo ảnh') + '</div></td>' :
           '<td class="c3">' + esc(p.khung || '—') + '<div class="nho">' + esc(p.kieu || '—') + ' · ' + khoChu(p.kho) + (laTest(p) ? '' : ' ×' + p.sl) + '</div></td>') +
           '<td class="c4"><span class="nhan ' + ttNhan(p) + '">' + esc(/⚠/.test(p.ghi || '') ? '⚠ ' + p.tt : p.tt) + '</span>' + (laSb(p) ? (p.sau ? '<div class="nho">' + esc(p.sau) + '</div>' : '') : p.nvTen ? '<div class="nho">' + esc(p.nvTen) + (laTest(p) ? ' · ' + (p.to > 0 ? p.to + ' tờ in' : 'không in') : '') + '</div>' : laTest(p) ? '<div class="nho">' + (p.to > 0 ? p.to + ' tờ in' : 'không in') + '</div>' : '') + '</td><td class="c5 r" style="font-variant-numeric:tabular-nums">' + tien(p.tm + p.ck) + '</td></tr>' }).join('') || '<tr><td class="nho" style="padding:14px">Chưa có phiên trong khoảng này</td></tr>') +
@@ -1005,10 +1006,10 @@ function veAt() {
     that.forEach(function (p) { to += p.to; if (p.kho === 'nho') nho++; if (p.sl > 2) them++; if (p.al) { coAl++; if (p.mo > 0) mo++; } });
     var pt = function (a, b) { return b ? Math.round(a / b * 100) : 0 };
     var h = '<h2>Analytics</h2><div class="chip">' + chipKy('AT_KY', 'veAt', [['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']]) +
-      '<select onchange="AT_CN=this.value;AT_PHONG=\'\';veAt()" aria-label="Chi nhánh"><option value="">Mọi chi nhánh</option>' + sd.cn.map(function (c) { return '<option value="' + esc(c.ma) + '"' + (c.ma === AT_CN ? ' selected' : '') + '>' + esc(c.ma) + (c.live || AT_THU ? '' : ' (chưa go live)') + '</option>' }).join('') + '</select>' +
-      '<select onchange="AT_PHONG=this.value;veAt()" aria-label="Phòng"><option value="">' + (AT_CN ? 'Mọi phòng ' + esc(AT_CN) : 'Mọi phòng') + '</option>' + sd.cn.filter(function (c) { return !AT_CN || c.ma === AT_CN }).map(function (c) { return '<optgroup label="' + esc(c.ma) + '">' + c.phong.map(function (x) { return '<option' + (x === AT_PHONG ? ' selected' : '') + '>' + esc(x) + '</option>' }).join('') + '</optgroup>' }).join('') + '</select>' +
+      '<select onchange="AT_CN=this.value;AT_PHONG=\'\';veAt()" aria-label="Chi nhánh"><option value="">Mọi CN</option>' + sd.cn.map(function (c) { return '<option value="' + esc(c.ma) + '"' + (c.ma === AT_CN ? ' selected' : '') + '>' + esc(c.ma) + (c.live || AT_THU ? '' : ' (chưa go live)') + '</option>' }).join('') + '</select>' +
+      '<select onchange="AT_PHONG=this.value;veAt()" aria-label="Phòng"><option value="">' + (AT_CN ? 'Mọi phòng ' + esc(AT_CN) : 'Phòng') + '</option>' + sd.cn.filter(function (c) { return !AT_CN || c.ma === AT_CN }).map(function (c) { return '<optgroup label="' + esc(c.ma) + '">' + c.phong.map(function (x) { return '<option' + (x === AT_PHONG ? ' selected' : '') + '>' + esc(x) + '</option>' }).join('') + '</optgroup>' }).join('') + '</select>' +
       (cnThu.length ? '<button class="' + (AT_THU ? 'on' : '') + '" onclick="AT_THU=!AT_THU;veAt()">Xem cả dữ liệu thử</button>' : '') + '</div>' +
-      '<p class="nho" style="margin:-6px 0 12px">' + batDau + ' → ' + k.den + ' · ' + n + ' phiên. ' + (AT_THU ? '<b style="color:var(--cam,#E39A3B)">Đang xem cả dữ liệu thử</b> (mọi phiên, kể cả trước go live).' :
+      '<p class="nho ghiChu" style="margin:-6px 0 12px">' + batDau + ' → ' + k.den + ' · ' + n + ' phiên. ' + (AT_THU ? '<b style="color:var(--cam,#E39A3B)">Đang xem cả dữ liệu thử</b> (mọi phiên, kể cả trước go live).' :
         (cnLive.length ? 'Chỉ tính từ lúc go live: ' + cnLive.map(function (c) { return esc(c.ma) + ' từ ' + thuNgay(c.live) + ' ' + esc(c.live.slice(11, 16)) }).join(' · ') + '. ' : '') + (cnThu.length ? cnThu.map(function (c) { return esc(c.ma) }).join(', ') + ' chưa go live: dữ liệu thử, không tính.' : '')) + '</p>';
     h += '<div class="kpi"><div><span>Phiên</span><b>' + n + '</b><span>' + (n / soNgay).toFixed(1).replace('.', ',') + ' / ngày</span></div><div><span>Doanh thu</span><b>' + (dt / 1e6).toFixed(1).replace('.', ',') + ' tr</b><span>TM ' + pt(tm, dt) + '% · CK ' + (dt ? 100 - pt(tm, dt) : 0) + '%</span></div>' +
       '<div><span>Tờ in / phiên</span><b>' + (that.length ? (to / that.length).toFixed(1).replace('.', ',') : '0') + '</b><span>In thêm ở ' + pt(them, that.length) + '% phiên</span></div><div><span>Khổ nhỏ</span><b>' + pt(nho, that.length) + '%</b><span>Lớn ' + (that.length ? 100 - pt(nho, that.length) : 0) + '%</span></div>' +
@@ -1156,7 +1157,7 @@ function taiKhung() {
 // Bảng nhiều cột → mỗi dòng 1 thẻ (cột đầu làm tiêu đề, cột còn lại có nhãn theo tiêu đề cột); hàng nút lọc → ô thả xuống như Tổng quan.
 var DT_HEP = matchMedia('(max-width:820px)');
 function gonDT(goc) {
-  [].forEach.call(goc.querySelectorAll('table:not(.tdt):not(.ph):not(.bangMay):not(.gyBang)'), function (t) {
+  [].forEach.call(goc.querySelectorAll('table:not(.tdt):not(.ph):not(.bangMay):not(.gyBang):not(.tdtSo)'), function (t) {
     if (t.closest('.bangMayBooth,.bangVc')) return;
     t.classList.add('tdt'); var nhan = [];
     [].forEach.call(t.rows, function (r) {
@@ -1186,6 +1187,8 @@ function gonDT(goc) {
     if (tr && tr.classList.contains('coSel') && !tr.classList.contains('dtAn') && tr.querySelectorAll('select.chipSel').length + tr.querySelectorAll('select:not(.chipSel)').length < 2) { tr.appendChild(sel); ch.classList.add('dtAn'); }
   });
 }
+// 17/12: ghi chú dài trên điện thoại chỉ hiện 1 dòng, chạm để mở/thu
+document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('.ghiChu'); if (g && DT_HEP.matches && !e.target.closest('a,button,input,select')) g.classList.toggle('mo'); });
 (function () { var m = document.querySelector('main'), hen = 0; if (!m || !window.MutationObserver) return;
   new MutationObserver(function () { if (!hen) hen = requestAnimationFrame(function () { hen = 0; gonDT(m); }); }).observe(m, { childList: true, subtree: true });
   (DT_HEP.addEventListener ? DT_HEP.addEventListener('change', function () { gonDT(m) }) : DT_HEP.addListener(function () { gonDT(m) })); })();
