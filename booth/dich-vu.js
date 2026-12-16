@@ -14,7 +14,7 @@ function dvNgay(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
 function dvMau(c) { return c.mem ? 'var(--phu)' : c.pt >= 90 ? 'var(--do)' : c.pt >= 70 ? 'var(--vang)' : 'var(--la)'; }
 // đề xuất khi dự báo vượt giới hạn (16/12 Hào: dự báo mờ ngay trên thanh, vượt thì đề xuất, đỡ phải cuộn)
 var DV_DX = {
-  gh_phut: 'Thêm thẻ + hạn mức chi 10 USD ở GitHub Billing (phút vượt ~0,008 USD), hoặc bớt lượt chạy thử/phát hành app.',
+  gh_phut: 'Thêm thẻ + hạn mức chi 10 USD ở GitHub Billing (phút vượt ~0,006 USD), hoặc bớt lượt chạy thử/phát hành app.',
   cf_req: 'Gói Paid không cắt, vượt tính 0,30 USD/triệu lượt. Nếu tăng bất thường thì xem máy hoặc trang nào gọi nhiều.',
   cf_cpu: 'Gói Paid không cắt, vượt tính 0,02 USD/triệu ms CPU.',
   cf_do: 'Gói Paid không cắt, vượt tính 0,15 USD/triệu lượt Durable Object.',
