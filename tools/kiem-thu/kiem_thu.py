@@ -1022,9 +1022,9 @@ async def main():
         await pg.locator('#viecGap').screenshot(path='/tmp/kiem-thu/booth-viec-gap.png') if LUU_ANH else None
         await pg.click('#viecGap .vgThem'); await pg.wait_for_timeout(200)
         kt('Marquee' in await pg.inner_text('#viecGap'), 'Việc gấp: bấm Xem → hiện việc nên xem')
-        await pg.click('#viecGap .vgDong:has-text("Marquee") button:text-is("Để sau")'); await pg.wait_for_timeout(400)
+        await pg.click('#viecGap .vgDong:has-text("Marquee") button:text-is("✓ Đã xử lý")'); await pg.wait_for_timeout(400)
         t = await pg.inner_text('#viecGap')
-        kt('Marquee' not in t and '1 để sau' in t, 'Việc gấp: Để sau → ẩn, đếm việc đang để sau')
+        kt('Marquee' not in t and '1 đã xử lý' in t, 'Việc gấp: tick Đã xử lý → ẩn tới hết ngày, đếm việc đã xử lý')
         await pg.click('#viecGap .vgDong:has-text("GitHub") button:text-is("Mở")'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#dv')
         kt(not await pg.is_visible('#viecGap') and '4. Việc nền máy chủ' in t and 'Hỏng' in t and 'Lark 99991400' in t and '5. Bản app máy booth' in t and 'Mở cho tất cả máy' in t and 'bản cũ' in t, 'Việc gấp → Mở tab Dịch vụ: Việc nền + Bản app')

@@ -1,6 +1,6 @@
 // 16/12 (Hào: "mục cảnh báo trên /booth cho tôi xem những việc gấp cần làm ngay để không ảnh hưởng hệ thống"). Chỉ admin.
 //  • Tổng quan: khung "Việc gấp" trên cùng – gom cảnh báo đang mở (máy booth, việc nền máy chủ, giới hạn dịch vụ, hạn gói, bản app), đỏ → cam → vàng.
-//    Không có việc → 1 dòng xanh. Nút "Mở" đi tới tab xử lý, "Để sau" ẩn 24 giờ (việc đỏ 2 giờ). Chấm đỏ trên menu Tổng quan khi có việc đỏ.
+//    Không có việc → 1 dòng xanh. Nút "Mở" đi tới tab xử lý, "✓ Đã xử lý" ẩn tới hết ngày, hôm sau còn lỗi thì hiện lại (16/12 Hào). Chấm đỏ trên menu Tổng quan khi có việc đỏ.
 //  • Dịch vụ: thêm "4. Việc nền máy chủ" (nhịp tim từng việc cron) + "5. Bản app máy booth" (máy thử, mở cho tất cả, quay về bản trước).
 // Máy chủ: btQL viecGap → { luc, ds[{id,muc,nhom,tieu,nd,lam,tab}], an, dem{do,cam,vang} } · viecGapAn {id,muc} · dv (+ nen[]) · appXem / appMo / appVe / appMayThu {ds}
 /* global $, esc, goi, bao, tab, TOI */
@@ -11,17 +11,17 @@ function vgDong(x) {
   return '<div class="vgDong vg-' + x.muc + '"><div class="vgNd"><div class="vgTieu">' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + '</span></div>' +
     (x.nd ? '<div class="nho">' + esc(x.nd) + '</div>' : '') + (x.lam ? '<div class="vgLam">' + esc(x.lam) + '</div>' : '') + '</div>' +
     '<div class="vgNut">' + (x.tab ? '<button class="n" onclick="vgMo(\'' + x.tab + '\')">Mở</button>' : '') +
-    '<button class="n nhat" onclick="vgAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\',\'' + x.muc + '\')">Để sau</button></div></div>';
+    '<button class="n nhat" onclick="vgAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\',\'' + x.muc + '\')" title="Đã xử lý hôm nay: không báo lại tới hết ngày, mai còn lỗi thì báo tiếp">✓ Đã xử lý</button></div></div>';
 }
 function vgVe(d) {
   VG = d = d || { ds: [], dem: {} }; d.dem = d.dem || {};
   var el = $('viecGap'); if (!el) return;
   var nut = document.querySelector('nav button[data-tab="tq"]'); if (nut) nut.classList.toggle('coDo', !!d.dem.do);
   var luc = d.luc ? new Date(d.luc + 7 * 3600e3).toISOString().slice(11, 16) : '';
-  if (!d.ds.length) { el.innerHTML = '<div class="vgOn"><i></i>Không có việc gấp' + (d.an ? ' | ' + d.an + ' việc đang để sau' : '') + '<span>kiểm lúc ' + luc + '</span></div>'; return; }
+  if (!d.ds.length) { el.innerHTML = '<div class="vgOn"><i></i>Không có việc gấp' + (d.an ? ' | ' + d.an + ' việc đã xử lý hôm nay' : '') + '<span>kiểm lúc ' + luc + '</span></div>'; return; }
   var gap = d.ds.filter(function (x) { return x.muc !== 'vang' }), vang = d.ds.filter(function (x) { return x.muc === 'vang' });
   var dem = ['do', 'cam', 'vang'].filter(function (m) { return d.dem[m] }).map(function (m) { return '<span class="nhan ' + VG_MUC[m][1] + '">' + d.dem[m] + ' ' + VG_MUC[m][0].toLowerCase() + '</span>' }).join(' ');
-  el.innerHTML = '<div class="the vgHop' + (d.dem.do ? ' coDo' : '') + '"><h3>Việc gấp <span class="vgDem">' + dem + '</span><span class="nho vgLuc">kiểm lúc ' + luc + (d.an ? ' | ' + d.an + ' để sau' : '') + '</span></h3>' +
+  el.innerHTML = '<div class="the vgHop' + (d.dem.do ? ' coDo' : '') + '"><h3>Việc gấp <span class="vgDem">' + dem + '</span><span class="nho vgLuc">kiểm lúc ' + luc + (d.an ? ' | ' + d.an + ' đã xử lý' : '') + '</span></h3>' +
     gap.map(vgDong).join('') +
     (vang.length ? (gap.length ? '<button class="vgThem" onclick="vgVang()">' + (VG_VANG ? 'Ẩn' : 'Xem') + ' ' + vang.length + ' việc nên xem</button>' : '') + (VG_VANG || !gap.length ? vang.map(vgDong).join('') : '') : '') + '</div>';
 }
@@ -33,7 +33,7 @@ function veVg() {
 }
 function vgVang() { VG_VANG = !VG_VANG; vgVe(VG); }
 function vgMo(t) { tab(t); }
-function vgAn(id, muc) { bao('Đang ẩn…'); goi('viecGapAn', { id: id, muc: muc }).then(function (d) { bao(''); vgVe(d); }, function (e) { bao(e.message) }); }
+function vgAn(id, muc) { bao('Đang lưu…'); goi('viecGapAn', { id: id, muc: muc }).then(function (d) { bao(''); vgVe(d); }, function (e) { bao(e.message) }); }
 
 // ---------- Dịch vụ › 4. Việc nền ----------
 var NEN_KIEU = { phut: 'mỗi phút', '5phut': '5 phút/lần', ngay: 'hằng ngày', tuan: 'thứ Hai', gio: 'mỗi giờ', ngoai: 'GitHub, thứ Hai' };
