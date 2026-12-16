@@ -50,6 +50,10 @@
     "combo": { "vi": "1 combo ảnh = 1 tấm ảnh ghép khung hoàn chỉnh. Bạn tự chọn ảnh, tiệm ghép khung và in cho bạn.", "en": "1 print set = 1 finished framed print. You pick your photos, we frame and print them for you." },
     "combo_ngan": { "vi": "1 combo = 1 tấm ảnh ghép khung hoàn chỉnh", "en": "1 print set = 1 finished framed print" }
   },
+  "anh_dai_dien_phong": {
+    "_ghi_chu": "Ảnh trên thẻ phòng ở /dat-lich/ (id ảnh trong cau-hinh/anh-mau.json). Phòng không ghi ở đây: lấy ảnh ngang đầu tiên; chỉ có ảnh dọc thì hiện 2 ảnh dọc cạnh nhau (16/12/2026, Hào: ảnh dọc bị cắt)",
+    "The Elevator": "11MJ6M4sncRYPBUidtyhwzRvs51g4iQLG"
+  },
   "loai_phong": {
     "pb": {
       "vi": "Photobooth",
