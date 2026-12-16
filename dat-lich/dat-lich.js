@@ -142,6 +142,15 @@
     render(); var x = document.getElementById(dau); if (x) { x.scrollIntoView({ block: 'center' }); x.focus({ preventScroll: true }); }
     return false;
   }
+  // 16/12 (Hào): chữ nhiều cụm "A | B | C" chỉ xuống dòng giữa các cụm, dòng mới không bắt đầu/kết thúc bằng "|" (CSS .cum)
+  function cum(s) { return '<span class="cum">' + String(s).split(' | ').map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>'; }
+  // 16/12 (Hào): ảnh thẻ phòng. Ưu tiên mirafilm.json › anh_dai_dien_phong, rồi ảnh ngang đầu tiên; phòng chỉ có ảnh dọc thì đặt 2 ảnh dọc cạnh nhau như 2 khung phim (không cắt mất đầu)
+  function anhThe(ten) {
+    var a = MF.PH[ten] || [], tl = MF.TL || {}, chon = (MF.CFG.anh_dai_dien_phong || {})[ten];
+    if (chon && a.indexOf(chon) >= 0) return [chon];
+    var ngang = a.filter(function (id) { return (tl[id] || 1.5) >= 1.1; })[0];
+    return ngang ? [ngang] : a.slice(0, 2);
+  }
   function veForm(t) {
     var info = S.info, P = room(), sb = isSB(P), h = head(t.title);
     var cnd = (S.ds || MF.BR.map(function (b) { return { cn: b.cn, mo: true }; }));
@@ -149,10 +158,10 @@
     if (!info) { draw(h + (S.err ? '<div class="box err-box" role="alert"><b>' + t.formErr + '</b><span class="small muted">' + E(S.err) + '</span><button type="button" class="pill line" id="rform">' + t.retry + '</button>' + MF.lienHe() + '</div>' : '<div class="load">' + t.load + '</div>')); return; }
     var ph = P ? (MF.PH[goc(P.ten)] || []) : [];
     h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s2 + '</h2><div class="rooms">' + info.phong.map(function (r) {
-      var a = MF.PH[goc(r.ten)] || [];
-      return '<button type="button" class="room' + (r.i === S.p ? ' on' : '') + '" aria-pressed="' + (r.i === S.p) + '" data-p="' + r.i + '">' + (a[0] ? '<div class="fm"><img loading="lazy" src="' + MF.img(a[0]) + '" alt=""></div>' : '') + '<div class="rt"><span class="nm">' + E(goc(r.ten)) + '</span><span class="k">' + MF.R.loai(kindOf(r.ten)) + '</span></div>' + (r.i === S.p ? '<span class="sp" aria-hidden="true">✦</span>' : '') + '</button>';
+      var a = anhThe(goc(r.ten));
+      return '<button type="button" class="room' + (r.i === S.p ? ' on' : '') + '" aria-pressed="' + (r.i === S.p) + '" data-p="' + r.i + '">' + (a.length ? '<div class="fm' + (a.length > 1 ? ' hai' : '') + '">' + a.map(function (id) { return '<img loading="lazy" src="' + MF.img(id) + '" alt="">'; }).join('') + '</div>' : '') + '<div class="rt"><span class="nm">' + E(goc(r.ten)).replace(' - ', '\u00a0- ') + '</span><span class="k">' + cum(E(MF.R.loai(kindOf(r.ten)))) + '</span></div>' + (r.i === S.p ? '<span class="sp" aria-hidden="true">✦</span>' : '') + '</button>';
     }).join('') + '</div>';
-    if (P) { var kd = isSB(P) ? 'sb' : kindOf(P.ten), Gk = MF.CFG.gia[kd]; h += '<div class="giaP"><span class="mt">' + E(MF.R.moTa(kd)) + '</span>' + (Gk && Gk.nho ? '<span>' + (en() ? '2 small ' : '2 tấm nhỏ ') + money(Gk.nho) + ' | ' + (en() ? '2 large ' : '2 tấm lớn ') + money(Gk.lon) + ' | ' + t.depo + money(coc(P)) + '</span>' : '<span>' + t.depo + money(coc(P)) + '</span>') + '</div>'; }
+    if (P) { var kd = isSB(P) ? 'sb' : kindOf(P.ten), Gk = MF.CFG.gia[kd]; h += '<div class="giaP"><span class="mt">' + cum(E(MF.R.moTa(kd))) + '</span>' + (Gk && Gk.nho ? '<span>' + cum((en() ? '2 small ' : '2 tấm nhỏ ') + money(Gk.nho) + ' | ' + (en() ? '2 large ' : '2 tấm lớn ') + money(Gk.lon) + ' | ' + t.depo + money(coc(P))) + '</span>' : '<span>' + t.depo + money(coc(P)) + '</span>') + '</div>'; }
     if (ph.length) h += '<button type="button" class="lnk smt" id="smt" aria-expanded="' + !!S.mau + '">' + (S.mau ? t.smx : t.sm(ph.length)) + '</button>';
     if (ph.length && S.mau) h += '<div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""' + (MF.TL && MF.TL[id] ? ' style="aspect-ratio:' + MF.TL[id] + '"' : '') + '></button>'; }).join('') + '</div>';
     if (sb) h += '<h2 class="lbl" style="margin-top:8px">' + t.pkg + '</h2><div class="seg" style="--n:' + P.goi.length + '">' + P.goi.map(function (g, k) { var cb = String(g[2] || '').match(/(\d+) combo/); return '<button type="button" class="choice pk' + (k === S.goi ? ' on' : '') + '" aria-pressed="' + (k === S.goi) + '" data-goi="' + k + '"><b>' + g[0] + t.min + '</b><span class="pr">' + money(g[1]) + '</span>' + (cb ? MF.R.bai(+cb[1]) + '<span class="cb">' + (en() ? cb[1] + ' print set' + (+cb[1] > 1 ? 's' : '') : cb[1] + ' combo ảnh') + '</span>' : '') + '</button>'; }).join('') + '</div>' + (MF.R.moTa('combo') ? '<p class="small muted cbT">' + E(MF.R.moTa('combo')) + '</p>' : '');
