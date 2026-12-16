@@ -18,12 +18,28 @@ function dvSo(n, dv) {
 function dvLuc(ms) { var t = new Date(ms + 7 * 3600e3).toISOString(); return t.slice(11, 16) + ' ' + t.slice(8, 10) + '/' + t.slice(5, 7); }
 function dvNgay(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
 function dvMau(c) { return c.mem ? 'var(--phu)' : c.pt >= 90 ? 'var(--do)' : c.pt >= 70 ? 'var(--vang)' : 'var(--la)'; }
+// đề xuất khi dự báo vượt giới hạn (16/12 Hào: dự báo mờ ngay trên thanh, vượt thì đề xuất, đỡ phải cuộn)
+var DV_DX = {
+  gh_phut: 'Thêm thẻ + hạn mức chi 10 USD ở GitHub Billing (phút vượt ~0,008 USD), hoặc bớt lượt chạy thử/phát hành app.',
+  cf_req: 'Gói Paid không cắt, vượt tính 0,30 USD/triệu lượt. Nếu tăng bất thường thì xem máy hoặc trang nào gọi nhiều.',
+  cf_cpu: 'Gói Paid không cắt, vượt tính 0,02 USD/triệu ms CPU.',
+  cf_do: 'Gói Paid không cắt, vượt tính 0,15 USD/triệu lượt Durable Object.',
+  cf_d1r: 'Gói Paid không cắt, vượt tính 0,001 USD/triệu dòng đọc.',
+  cf_d1w: 'Gói Paid không cắt, vượt tính 1 USD/triệu dòng ghi.',
+  cf_r2a: 'Không cắt, vượt tính 4,5 USD/triệu thao tác ghi.',
+  gas_tg: 'Quá 90 phút/ngày thì trigger Apps Script dừng tới hôm sau (bản sao Sheets, chốt ca lên Sheets chậm). Chuyển thêm việc sang Cloudflare hoặc giãn trigger.'
+};
 function dvDong(c) {
-  var w = c.pt == null ? 0 : Math.min(100, c.pt), dbPt = c.du_bao != null && c.han ? Math.round(c.du_bao / c.han * 100) : null;
-  var phu = c.dung == null ? 'Chưa có số' : c.kieu === 'thang' ? 'Dự báo cuối tháng ' + dvSo(c.du_bao) + ' (' + dbPt + '%)' + (c.cham === 'da' ? ' | <b style="color:var(--do)">đã chạm trần</b>' : c.cham ? ' | <b style="color:var(--do)">chạm trần ngày ' + dvNgay(c.cham) + '</b>' : '') :
-    c.kieu === 'ngay' ? 'Số của hôm qua, giới hạn tính theo ngày' : c.mem ? 'Vượt phần miễn phí chỉ tính thêm ~0,015 USD/GB, không cắt' : 'Số hiện tại';
-  return '<div class="dvDong"><div class="dvTen">' + esc(c.ten) + '</div><div class="thanh dvThanh"><i><em style="width:' + w + '%;background:' + dvMau(c) + '"></em></i><small>' +
-    dvSo(c.dung) + ' / ' + dvSo(c.han, c.dv) + (c.pt == null ? '' : ' | <b style="color:' + dvMau(c) + '">' + String(c.pt).replace('.', ',') + '%</b>') + '</small></div><div class="nho dvPhu">' + phu + '</div></div>';
+  var w = c.pt == null ? 0 : Math.min(100, c.pt), dbPt = c.kieu === 'thang' && c.du_bao != null && c.han ? Math.round(c.du_bao / c.han * 100) : null;
+  var vuot = !c.mem && (c.cham || (dbPt != null && dbPt > 100) || (c.kieu === 'ngay' && c.pt >= 100));
+  var chip = c.mem ? '' : c.cham === 'da' || (c.kieu !== 'thang' && c.pt >= 100) ? 'đã chạm trần' : c.cham ? 'chạm trần ' + dvNgay(c.cham) : dbPt > 100 ? 'dự báo vượt' : '';
+  var tip = c.dung == null ? 'Chưa có số' : dbPt != null ? 'Dự báo cuối tháng ' + dvSo(c.du_bao, c.dv) + ' (' + dbPt + '%)' : c.kieu === 'ngay' ? 'Số của hôm qua, giới hạn tính theo ngày' : c.mem ? 'Vượt phần miễn phí chỉ tính thêm ~0,015 USD/GB, không cắt' : '';
+  return '<div class="dvDong"><div class="dvTen">' + esc(c.ten) + (c.kieu === 'ngay' ? ' <span class="nho">(hôm qua)</span>' : '') + '</div>' +
+    '<i class="dvBar" title="' + esc(tip) + '">' + (dbPt != null ? '<em class="dvDb" style="width:' + Math.min(100, dbPt) + '%;background:' + dvMau(c) + '"></em>' : '') + '<em style="width:' + w + '%;background:' + dvMau(c) + '"></em></i>' +
+    '<small title="' + esc(tip) + '">' + (c.dung == null ? 'chưa có số' : dvSo(c.dung) + ' / ' + dvSo(c.han, c.dv) + ' | <b style="color:' + dvMau(c) + '">' + String(c.pt).replace('.', ',') + '%</b>' +
+      (dbPt != null ? ' <span class="dvMo">→ ' + dbPt + '%</span>' : '')) + '</small>' +
+    (chip ? '<span class="nhan do dvChip">' + chip + '</span>' : '<span></span>') +
+    (vuot && DV_DX[c.k] ? '<div class="dvDx">Đề xuất: ' + esc(DV_DX[c.k]) + '</div>' : c.mem && c.pt > 100 ? '<div class="dvDx nho">' + esc(tip) + '</div>' : '') + '</div>';
 }
 function dvTT(tt) { return '<span class="nhan ' + (tt === 'xanh' ? 'la' : tt === 'vang' ? 'vang' : 'do') + '">' + (tt === 'xanh' ? 'Ổn' : tt === 'vang' ? 'Cần xem' : 'Mất kết nối') + '</span>'; }
 function dvHanDong(x, i) {
@@ -43,7 +59,7 @@ function dvVe(d) {
   if (loi.length) h += '<div class="the" style="border-color:var(--do)"><h3>Lần đọc gần nhất bị lỗi</h3>' + loi.map(function (k) { return '<p class="nho">' + esc({ cf: 'Cloudflare', gh: 'GitHub', gas: 'Apps Script' }[k] || k) + ': ' + esc(d.loi[k]) + '</p>' }).join('') + '</div>';
   var nhom = [];
   d.chi_so.forEach(function (c) { if (nhom.indexOf(c.nhom) < 0) nhom.push(c.nhom) });
-  h += '<div class="the"><h3>1. Đã dùng / giới hạn</h3>' + nhom.map(function (n) {
+  h += '<div class="the"><h3>1. Đã dùng / giới hạn</h3><p class="nho dvChu">Thanh đậm là đã dùng, phần mờ là dự báo tới cuối tháng (→ %). Rê chuột lên thanh để xem số dự báo.</p>' + nhom.map(function (n) {
     var ds = d.chi_so.filter(function (c) { return c.nhom === n });
     return '<div class="dvNhom">' + esc(n) + (n === 'GitHub' ? ' <span class="nho">(gói Free, tính theo tháng)</span>' : n === 'Cloudflare' ? ' <span class="nho">(gói Workers Paid 5 USD, phần trong gói)</span>' : '') + '</div>' + ds.map(dvDong).join('') +
       (n === 'GitHub' && d.gh_top && d.gh_top.length ? '<p class="nho dvPhu">Tốn nhiều nhất: ' + d.gh_top.map(function (x) { return esc(x.ten) + ' ' + dvSo(x.phut) + ' phút (' + x.luot + ' lượt)' }).join(', ') + '</p>' : '') +
