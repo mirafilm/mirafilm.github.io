@@ -466,3 +466,18 @@ html,body{overscroll-behavior-y:none}
 .dvThanh{grid-template-columns:minmax(0,1fr) auto;margin:2px 0}.dvPhu{margin:2px 0 0;font-size:12.5px}
 .dvHanDong{display:grid;grid-template-columns:minmax(0,2fr) 150px 110px minmax(0,2fr) 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--lom)}.dvHanDong input{width:100%;min-width:0}.dvCon{font-size:13px}.dvBang td.r{text-align:right;white-space:nowrap}
 @media (max-width:600px){.dvThanh{grid-template-columns:1fr}.dvThanh small{white-space:normal}.dvHanDong{grid-template-columns:minmax(0,1fr) auto}.dvHT{grid-column:1/-1}}
+/* 16/12 Việc gấp (viec-gap.js) – Tổng quan admin + Dịch vụ › Việc nền, Bản app */
+#viecGap{margin-bottom:4px}
+.vgHop{padding:14px 16px}.vgHop.coDo{border-color:rgba(240,138,126,.55)}
+.vgHop h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}.vgDem{display:inline-flex;gap:6px;font:500 12px system-ui,sans-serif}.vgLuc{margin-left:auto;font-weight:400}
+.vgDong{display:flex;gap:12px;align-items:flex-start;padding:10px 0 10px 12px;border-top:1px solid var(--vien);border-left:3px solid var(--vang);margin-left:-2px}
+.vgDong.vg-do{border-left-color:var(--do)}.vgDong.vg-cam{border-left-color:#E8955A}.vgDong.vg-vang{border-left-color:rgba(212,169,94,.55)}
+.vgNd{flex:1;min-width:0}.vgTieu{font-weight:500}.vgNhom{margin-left:8px;font-size:12px;color:var(--phu);font-weight:400}
+.vgLam{font-size:13px;color:var(--vang);margin-top:2px}.vgNut{display:flex;gap:6px;flex-shrink:0}.vgNut .nhat{opacity:.75}
+.vgThem{background:none;border:0;color:var(--vang);font:500 13px system-ui,sans-serif;padding:10px 0 2px;cursor:pointer}
+.vgOn{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--phu);margin:0 2px 14px}.vgOn i{width:8px;height:8px;border-radius:50%;background:var(--la)}.vgOn span{margin-left:auto}.vgOn.vgLoi i{background:var(--do)}
+.nhan.cam{background:#3a2014;color:#E8955A}
+nav button.coDo::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--do);margin-left:6px;vertical-align:middle}
+.appBan{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.appBan>div{background:var(--lom);border-radius:10px;padding:10px 12px;min-width:0}.appBan .mono{font:12px var(--mono)}
+.appThu{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+@media (max-width:820px){.vgDong{flex-direction:column;gap:8px}.vgLuc{margin-left:0;width:100%}.appBan{grid-template-columns:1fr}}

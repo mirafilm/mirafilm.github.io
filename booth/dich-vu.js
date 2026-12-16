@@ -1,7 +1,7 @@
 // 16/12 /booth › Vận hành › Dịch vụ (Hào duyệt đề xuất): giới hạn các dịch vụ đang dùng, trạng thái kết nối, hạn gói/token. Chỉ admin (máy chủ chặn cả lệnh).
 // Máy chủ: btQL dv → { luc, loi{cf,gh,gas}, gh_top, chi_so[{k,nhom,ten,dv,kieu,mem,han,dung,pt,du_bao,cham,lich}], noi[{k,ten,tt,nd}], han[{id,ten,ngay,ghi,con,mau}], token{cf,gh} }
 //          dvDoc (đọc ngay, 6 lần/giờ) · dvHan { ds } (lưu bảng hạn). Số tự đọc 7h00 + 19h00; cảnh báo email + chuông app admin.
-/* global $, esc, goi, bao */
+/* global $, esc, goi, bao, dvNenHtml, dvApp */
 /* exported veDv, dvDoc, dvThem, dvXoa, dvLuu */
 var DV = null;
 function dvSo(n, dv) {
@@ -46,7 +46,9 @@ function dvVe(d) {
   h += '<div class="the"><h3>3. Hạn gói, token, tên miền</h3><p class="nho" style="margin-top:-4px">' + (d.han.some(function (x) { return x.mau }) ? 'Dòng gợi ý, anh điền ngày rồi bấm Lưu. ' : '') + 'Báo khi còn 30 ngày, 7 ngày và ngày hết hạn.</p>' +
     '<div class="dvHan">' + d.han.map(dvHanDong).join('') + '</div>' +
     '<div class="hang" style="margin-top:10px"><button class="n" onclick="dvThem()">+ Thêm dòng</button><button class="n chinh" onclick="dvLuu()">Lưu</button></div></div>';
+  h += (typeof dvNenHtml === 'function' ? dvNenHtml(d.nen) : '') + '<div id="dvApp"></div>';   // 16/12 Việc nền + Bản app (viec-gap.js)
   $('dv').innerHTML = h;
+  if (typeof dvApp === 'function') dvApp();
 }
 function dvDocBang() { return DV.han.map(function (x, i) { return { id: x.id, ten: $('dvT' + i).value, ngay: $('dvN' + i).value, ghi: $('dvG' + i).value } }); }
 function dvThem() { var ds = dvDocBang(); ds.push({ id: '', ten: '', ngay: '', ghi: '' }); DV.han = ds.map(function (x) { x.con = null; return x }); dvVe(DV); $('dvT' + (ds.length - 1)).focus(); }
