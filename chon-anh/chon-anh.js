@@ -845,3 +845,10 @@ document.addEventListener('click', function (e) {
   }
 });
 batDau();
+// 17/12 (Hào): không phóng cả trang (lệch khung, giật). Chụm 2 ngón trên 1 ô ảnh → mở ảnh đó ở màn xem lớn, phóng ngay trong khung.
+['gesturestart', 'gesturechange'].forEach(function (k) { document.addEventListener(k, function (e) { e.preventDefault(); }); });
+document.addEventListener('touchstart', function (e) {
+  if (e.touches.length < 2 || !e.target.closest) return;
+  var b = e.target.closest('.tile[data-anh]');
+  if (b && S.zoom == null) { e.preventDefault(); moZoom(+b.dataset.anh); }
+}, { passive: false });

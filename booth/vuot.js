@@ -119,4 +119,10 @@
   // Safari iPhone: chặn phóng cả trang khi đang mở trình xem ảnh
   ['gesturestart', 'gesturechange'].forEach(function (k) { document.addEventListener(k, function (e) { if ($('stXem') && $('stXem').classList.contains('mo')) e.preventDefault(); }); });
   window.addEventListener('resize', function () { if (Z.im) veLai(); });
+  // 17/12 (Hào): chụm 2 ngón lên ảnh nhỏ (Phiên chụp, Ảnh story) → mở trình xem, phóng trong khung thay vì phóng cả trang
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length < 2 || !e.target.closest || ($('stXem') && $('stXem').classList.contains('mo'))) return;
+    var b = e.target.closest('.stAnh,a[onclick^="phXem"]');
+    if (b) { e.preventDefault(); b.click(); }
+  }, { passive: false });
 })();
