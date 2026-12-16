@@ -529,3 +529,36 @@ nav#nav .nhom{opacity:1}
 ::selection{background:rgba(212,169,94,.38);color:inherit}
 .maSo,code{font-variant-numeric:slashed-zero}
 body{min-height:100svh}
+/* 17/12 (Hào): /booth trên điện thoại gọn, ít cuộn – ghi chú dài 1 dòng (chạm để mở), Việc gấp 1 hàng, Phiên chụp 2 dòng,
+   bảng số 14 ngày giữ dạng bảng với số gọn (2,2tr), form tạo mã chỉ mở khi bấm "+ Tạo" */
+.soNgan{display:none}
+@media (max-width:820px){
+  .ghiChu{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  .ghiChu.mo{display:block;-webkit-line-clamp:unset}
+  .ss .cum{white-space:nowrap}
+  /* Việc gấp: nội dung + nút ✓ trên 1 hàng; chạm nội dung để mở tab */
+  .vgDong{flex-direction:row;align-items:center;gap:10px;padding:8px 0 8px 10px}
+  .vgDong.coMo .vgNd{cursor:pointer}.vgDong.coMo .vgTieu:after{content:" ›";color:var(--phu)}
+  .vgDong.coMo .vgNut .n:not(.nhat){display:none}
+  .vgNut{flex:none}.vgNut .nhat{min-width:44px;min-height:40px;padding:0}.vgChu{display:none}
+  .vgNhom{display:none}
+  /* Phiên chụp: 2 dòng – giờ | phòng … tiền / khung · kiểu · khổ … trạng thái */
+  .ngPh{display:none}
+  table.ph tr.dong{grid-template-columns:32px minmax(0,1fr) auto;gap:2px 10px;padding:8px 2px;align-items:center}
+  table.ph tr.dong td.c1{grid-row:span 2}table.ph tr.dong .tn{width:32px;height:46px}
+  table.ph tr.dong td.c2{grid-column:2;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.ph tr.dong td.c2 .nho{display:inline}table.ph tr.dong td.c2 .nho:before{content:" | "}
+  table.ph tr.dong td.c3{grid-column:2;grid-row:2;font-size:13px;color:var(--phu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.ph tr.dong td.c3 .nho{display:inline}table.ph tr.dong td.c3 .nho:before{content:" · "}
+  table.ph tr.dong td.c4{grid-column:3;grid-row:2;text-align:right}table.ph tr.dong td.c4 .nho{display:none}
+  table.ph tr.dong td.c5{grid-column:3;grid-row:1}
+  table.ph tr.ngayTr td{padding:12px 4px 4px}
+  /* bảng số nhiều cột: vẫn là bảng, số gọn */
+  .soDai{display:none}.soNgan{display:inline}
+  table.tdtSo{width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+  table.tdtSo th,table.tdtSo td{padding:6px 4px;white-space:nowrap}
+  table.tdtSo th:first-child,table.tdtSo td:first-child{padding-left:0}
+  /* Mã ưu đãi: form tạo mã ẩn tới khi bấm "+ Tạo" ở một mệnh giá */
+  #maTao:not(.mo){display:none}
+  .chip.coSel>select,.chip select{padding:0 8px 0 12px;min-width:0}
+}

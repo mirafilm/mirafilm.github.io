@@ -8,10 +8,10 @@
 var VG = null, VG_VANG = false, APP = null;
 var VG_MUC = { do: ['Làm ngay', 'do'], cam: ['Trong tuần', 'cam'], vang: ['Nên xem', 'vang'] };
 function vgDong(x) {
-  return '<div class="vgDong vg-' + x.muc + '"><div class="vgNd"><div class="vgTieu">' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + '</span></div>' +
+  return '<div class="vgDong vg-' + x.muc + (x.tab ? ' coMo' : '') + '"><div class="vgNd"' + (x.tab ? ' onclick="if(DT_HEP.matches)vgMo(\'' + x.tab + '\')"' : '') + '><div class="vgTieu">' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + '</span></div>' +
     (x.nd ? '<div class="nho">' + esc(x.nd) + '</div>' : '') + (x.lam ? '<div class="vgLam">' + esc(x.lam) + '</div>' : '') + '</div>' +
     '<div class="vgNut">' + (x.tab ? '<button class="n" onclick="vgMo(\'' + x.tab + '\')">Mở</button>' : '') +
-    '<button class="n nhat" onclick="vgAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\',\'' + x.muc + '\')" title="Đã xử lý hôm nay: không báo lại tới hết ngày, mai còn lỗi thì báo tiếp">✓ Đã xử lý</button></div></div>';
+    '<button class="n nhat" onclick="vgAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\',\'' + x.muc + '\')" title="Đã xử lý hôm nay: không báo lại tới hết ngày, mai còn lỗi thì báo tiếp" aria-label="Đã xử lý">✓<span class="vgChu"> Đã xử lý</span></button></div></div>';
 }
 function vgVe(d) {
   VG = d = d || { ds: [], dem: {} }; d.dem = d.dem || {};
