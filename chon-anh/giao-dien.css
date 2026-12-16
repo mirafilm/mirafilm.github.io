@@ -126,7 +126,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .zoom .h button,.zoom .ar{width:44px;height:48px;border:0;border-radius:10px;background:rgba(28,14,14,.55);color:var(--the);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .zoom .m{flex-grow:1;position:relative;display:flex;align-items:center;justify-content:center;padding:0 16px;min-height:0}
 .zimg{max-width:100%;max-height:100%;border-radius:4px;overflow:hidden;background:#3a2a25}
-.zimg{width:100%}.zimg img{width:100%;height:auto;max-height:calc(100vh - 200px);object-fit:contain;cursor:zoom-in}
+.zimg{width:100%}.zimg img{width:100%;height:auto;max-height:calc(100vh - 200px);max-height:calc(100svh - 200px);object-fit:contain;cursor:zoom-in}
 #zimg{touch-action:none;position:relative}
 #zimg img{transform-origin:0 0;will-change:transform;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .zoom .m.phong .ar{opacity:.35}
@@ -272,3 +272,5 @@ button:focus-visible{outline-color:var(--gold)}
 .foot .taitim{min-height:48px}
 .toast{word-break:normal;overflow-wrap:anywhere}
 .list{scrollbar-color:rgba(233,230,215,.25) transparent;scrollbar-width:thin}
+/* 16/12 đánh bóng: nút Gửi không xuống dòng (EN "Send to print"), số combo chuyển xuống dòng phụ */
+.foot .btn{white-space:nowrap;flex:none}.foot .s{min-width:0}.cum{white-space:nowrap}

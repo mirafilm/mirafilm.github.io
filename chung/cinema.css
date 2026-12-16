@@ -140,7 +140,7 @@ body.cine{background:var(--night);color:var(--cream)}
 .fsmall{font-size:12.5px;color:rgba(233,230,215,.6)}
 .fcopy{font-size:11.5px;color:rgba(233,230,215,.4)}
 /* Thanh đặt lịch dính dưới */
-.dock{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:100%;max-width:480px;z-index:40;padding:10px 16px max(10px,calc(env(safe-area-inset-bottom) - 14px));background:linear-gradient(to top,rgba(10,1,1,.96) 60%,rgba(10,1,1,0));display:grid;grid-template-columns:1fr 1fr;gap:8px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.dock{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:100%;max-width:480px;z-index:40;padding:10px 16px max(10px,calc(env(safe-area-inset-bottom) - 14px));background:linear-gradient(to top,rgba(10,1,1,0.960) 60%,rgba(10,1,1,0.919) 65%,rgba(10,1,1,0.810) 70%,rgba(10,1,1,0.656) 75%,rgba(10,1,1,0.480) 80%,rgba(10,1,1,0.304) 85%,rgba(10,1,1,0.150) 90%,rgba(10,1,1,0.041) 95%,rgba(10,1,1,0.000) 100%);display:grid;grid-template-columns:1fr 1fr;gap:8px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .dock.on{transform:translate(-50%,0)}
 .dock .tk{--nc:#0B0101}
 .lang.cl{border-color:rgba(233,230,215,.35)}

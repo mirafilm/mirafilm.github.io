@@ -514,3 +514,6 @@ button:not(:disabled):not(nav button):not(#themSheet button.m):active{scale:.97}
 #themSheet button.m:active{background:var(--lom)}
 nav#nav .nhom{opacity:1}
 .vgThem{min-height:44px;padding:10px 0}
+::selection{background:rgba(212,169,94,.38);color:inherit}
+.maSo,code{font-variant-numeric:slashed-zero}
+body{min-height:100svh}
