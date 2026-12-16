@@ -63,8 +63,8 @@ a,button,input,label{touch-action:manipulation;-webkit-tap-highlight-color:trans
 
 /* Chuyển trang kiểu cắt cảnh (trình duyệt hỗ trợ: Chrome, Safari 18.2+) */
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:.18s ease-in both vtOut}
-::view-transition-new(root){animation:.28s ease-out .05s both vtIn}
+::view-transition-old(root){animation:.18s cubic-bezier(.32,.72,0,1) both vtOut}
+::view-transition-new(root){animation:.28s cubic-bezier(.32,.72,0,1) .05s both vtIn}
 @keyframes vtOut{to{opacity:0;filter:brightness(.2)}}
 @keyframes vtIn{from{opacity:0;filter:brightness(.2)}}
 /* 06/12: ảnh phòng bay từ trang chủ sang trang Phòng (đặt tên ở mf.js) */
