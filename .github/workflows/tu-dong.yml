@@ -55,7 +55,7 @@ jobs:
         with: { ref: main }
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
-      - run: pip install playwright==1.48.0 && python -m playwright install --with-deps chromium
+      - run: pip install playwright==1.63.0 && python -m playwright install --with-deps chromium
       # 11/12: ESLint chỉ bắt lỗi thật (biến chưa khai báo, khoá trùng, mã không bao giờ chạy…), không ép kiểu viết
       - uses: actions/setup-node@v6
         with: { node-version: '22' }
