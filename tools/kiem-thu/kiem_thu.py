@@ -306,18 +306,18 @@ def gia_lap(fn, a):
         if lenh == 'kho':   # 17/12 bản thử /booth › Vận hành › Kho (kho.js) – dữ liệu mẫu
             TK = [('Dụng cụ vệ sinh', 'Nước lau sàn', 'Chai', 1, 'chai', (3, 2, 1.5)), ('Dụng cụ vệ sinh', 'Xịt thơm phòng & phụ kiện', 'Chai', 2, 'chai', (3, 3, 2)), ('Dụng cụ vệ sinh', 'Giấy cồn', 'Hộp', 2, 'hop', (3, 2, 2)),
                   ('Khăn giấy', 'Khăn giấy khô', 'Bịch', 5, 'hop', (9, 6, 7)), ('Khăn giấy', 'Giấy vệ sinh cuộn lớn', 'Cuộn', 5, 'cuon', (8, 7, 3)),
-                  ('Giấy in & bọc ảnh', 'Film DNP 4x6', 'Thùng', 2, 'xap', (3, 4, 2)), ('Giấy in & bọc ảnh', 'Bọc ảnh nhỏ', 'Xấp', 5, 'xap', (10, 9, 14)), ('Giấy in & bọc ảnh', 'Bọc ảnh lớn', 'Xấp', 5, 'xap', (10, 9, 9)), ('Giấy in & bọc ảnh', 'Bao thư trắng', 'Bọc', 2, 'thu', (4, 5, 4))]
+                  ('Giấy in & bọc ảnh', 'Film DNP 4x6', 'Thùng', 2, 'xap', (3, 4, 2)), ('Giấy in & bọc ảnh', 'Film DNP 6x8', 'Thùng', 1, 'xap', (2, 1, 1)), ('Giấy in & bọc ảnh', 'Bọc ảnh nhỏ', 'Xấp', 5, 'xap', (10, 9, 14)), ('Giấy in & bọc ảnh', 'Bọc ảnh lớn', 'Xấp', 5, 'xap', (10, 9, 9)), ('Giấy in & bọc ảnh', 'Bao thư trắng', 'Bọc', 2, 'thu', (4, 5, 4))]
             PK = [('Cài tóc', 'Cài Mickey', 14, 'cai', (14, 14, 13, 0, 1, 1)), ('Cài tóc', 'Cài nơ', 17, 'cai', (17, 17, 17, 0, 0, 1)), ('Cài tóc', 'Cài tai mèo, thỏ', 30, 'cai', (30, 30, 30, 0, 2, 3)),
                   ('Đội đầu', 'Nón lá', 4, 'mu', (4, 4, 4, 0, 0, 1)), ('Đội đầu', 'Voan cô dâu', 4, 'mu', (4, 4, 4, 0, 1, 0)), ('Đội đầu', 'Vương miện', 10, 'mu', (10, 10, 10, 0, 0, 0)),
                   ('Phụ kiện nhỏ', 'Hoa cầm tay', 2, 'hoa', (2, 2, 1, 0, 0, 2)), ('Phụ kiện nhỏ', 'Mắt kính', 46, 'hop', (46, 43, 46, 1, 3, 4)), ('Phụ kiện nhỏ', 'Hoa cài tóc', 12, 'hoa', (12, 12, 12, 0, 0, 1))]
-            uoc = {'Film DNP 4x6': 700, 'Bọc ảnh nhỏ': 100, 'Bọc ảnh lớn': 100, 'Bao thư trắng': 200}   # tờ / đơn vị
+            uoc = {'Film DNP 4x6': 1400, 'Film DNP 6x8': 700, 'Bọc ảnh nhỏ': 100, 'Bọc ảnh lớn': 100, 'Bao thư trắng': 200}   # tờ / đơn vị
             daIn = {'CN1': 412, 'CN2': 655, 'CN3': 980}
             mon = []
             for j, cn in enumerate(('CN1', 'CN2', 'CN3')):
                 for g, t, dv, mi, hv, so in TK:
                     m = {'loai': 'TK', 'cn': cn, 'nhom': g, 'ten': t, 'dvt': dv, 'min': mi, 'ton': so[j], 'truoc': so[j] + (1 if t in ('Khăn giấy khô', 'Giấy cồn') else 0), 'hv': hv}
                     if t in uoc:
-                        n = daIn[cn] if t != 'Bọc ảnh lớn' else daIn[cn] // 3
+                        n = daIn[cn] // 3 if t in ('Bọc ảnh lớn', 'Film DNP 6x8') else daIn[cn]
                         m.update(inTu=n, uoc=max(0, round(so[j] - n / uoc[t], 1)))
                     mon.append(m)
                 for g, t, mi, hv, so in PK:
