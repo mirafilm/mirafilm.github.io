@@ -2,7 +2,7 @@
 // App NV: chuông đầu app (số chưa đọc), thẻ "Thông báo mới" đầu tab Ca, tab Thông báo (mở từ chuông / Thêm). Đọc xong bấm "Đã đọc".
 // Máy chủ: btNV 'tbDS' → {ds:[{id, luc, tieu, nd, cn, boi, doc}], moi} · 'tbDoc' {id}
 (function () {
-  var A = null, DS = [], MO = {}, $ = function (i) { return document.getElementById(i); };
+  var A = null, DS = [], MO = {}, SO_CU = 0, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function noiDung(t) {   // giữ xuống dòng, đường dẫn bấm được
     return e(t).replace(/(https?:\/\/[^\s<]+|\bmirafilm\.vn\/[^\s<]*)/g, function (u) { var h = /^http/.test(u) ? u : 'https://' + u; return '<a href="' + h.replace(/[.,)]+$/, '') + '" target="_blank" rel="noopener">' + u + '</a>'; });
@@ -22,6 +22,9 @@
     var moi = DS.filter(function (x) { return !x.doc; });
     var dem = $('tbDem'); if (dem) { dem.textContent = moi.length; dem.classList.toggle('an', !moi.length || chiXem()); }
     var ch = $('nChuong'); if (ch) ch.classList.toggle('an', !A);
+    // 18/12: có thông báo chưa đọc mới (nhiều hơn lần vẽ trước) → chuông lắc 1 lần, số đỏ bật ra
+    if (ch && A && !chiXem() && moi.length > SO_CU && window.MF_DONG) window.MF_DONG.chay(ch);
+    SO_CU = moi.length;
     // thẻ đầu tab Ca: chỉ thông báo chưa đọc
     var k = $('theTBMoi');
     if (k) {

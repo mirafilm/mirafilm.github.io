@@ -729,3 +729,9 @@ html.khoaCuon{overflow:hidden}
 }
 .lkMaP b.lkChua{color:var(--phu);font-weight:500}
 @media (max-width:820px){table.tdt tr.lkDong{position:relative}table.tdt tr.lkDong>td:last-child::after{position:absolute;top:22px;right:4px;margin:0}}
+/* 18/12 biểu đồ vào 1 lần (booth.js bdVao): cột mọc từ đáy lần lượt, đường vẽ ra, nền + nét đứt hiện dần. Không chạy khi tự làm mới. */
+.bdVao .cot{transform-box:fill-box;transform-origin:50% 100%;animation:bdMoc .5s cubic-bezier(.23,1,.32,1) both}
+.bdVao .duong{stroke-dasharray:1;animation:bdVe .7s cubic-bezier(.65,0,.35,1) both}
+.bdVao .mo{animation:bdMo .5s ease-out .2s both}
+@keyframes bdMoc{from{transform:scaleY(0)}}@keyframes bdVe{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes bdMo{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bdVao .cot,.bdVao .duong,.bdVao .mo{animation:none}}
