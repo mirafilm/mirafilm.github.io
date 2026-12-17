@@ -66,7 +66,7 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veHv, veMa, veTb, veKq, veDv, veVg, veDp */   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp */   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Dịch vụ (cấu hình, ít đụng) nằm trong Thêm.
@@ -988,7 +988,7 @@ function veAt() {
     ds.forEach(function (p) { dt += p.tm + p.ck; tm += p.tm; if (p.ma) { ma++; giam += p.giam } });
     that.forEach(function (p) { to += p.to; if (p.kho === 'nho') nho++; if (p.sl > 2) them++; if (p.al) { coAl++; if (p.mo > 0) mo++; } });
     var pt = function (a, b) { return b ? Math.round(a / b * 100) : 0 };
-    var h = '<h2>Analytics</h2><div class="chip">' + chipKy('AT_KY', 'veAt', [['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']]) +
+    var h = '<h2>Analytics</h2><div id="goiY"></div><div class="chip">' + chipKy('AT_KY', 'veAt', [['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']]) +
       '<select onchange="AT_CN=this.value;AT_PHONG=\'\';veAt()" aria-label="Chi nhánh"><option value="">Mọi CN</option>' + sd.cn.map(function (c) { return '<option value="' + esc(c.ma) + '"' + (c.ma === AT_CN ? ' selected' : '') + '>' + esc(c.ma) + (c.live || AT_THU ? '' : ' (chưa go live)') + '</option>' }).join('') + '</select>' +
       '<select onchange="AT_PHONG=this.value;veAt()" aria-label="Phòng"><option value="">' + (AT_CN ? 'Mọi phòng ' + esc(AT_CN) : 'Phòng') + '</option>' + sd.cn.filter(function (c) { return !AT_CN || c.ma === AT_CN }).map(function (c) { return '<optgroup label="' + esc(c.ma) + '">' + c.phong.map(function (x) { return '<option' + (x === AT_PHONG ? ' selected' : '') + '>' + esc(x) + '</option>' }).join('') + '</optgroup>' }).join('') + '</select>' +
       '<button class="' + (AT_THU ? 'on' : '') + '" onclick="AT_THU=!AT_THU;veAt()">Xem cả dữ liệu thử</button>'   /* 17/12: CN nào cũng có phiên trước go live → luôn cho xem */ + '</div>' +
@@ -1024,7 +1024,7 @@ function veAt() {
       thu.map(function (t, r) { return '<span>' + t + '</span>' + gioDs.map(function (x) { var v = luoi[r + '|' + x] || 0; return '<span title="' + t + ' ' + x + 'h: ' + v + ' phiên" style="background:rgba(232,176,74,' + (v ? (0.15 + v / lmx * 0.8).toFixed(2) : '0.05') + ')">' + (v || '') + '</span>' }).join('') }).join('') +
       '</div></div><p class="nho">Ô càng vàng càng nhiều phiên. Dùng để xếp ca.</p></div></div>';
     h += '<div class="the"><h3>5. Sắp có</h3><p class="nho">Số lần chụp lại, thời gian chọn khung, hết giờ chọn ảnh, khách bỏ đi ở màn giá: app cần ghi thêm, sẽ hiện ở đây khi có dữ liệu.</p></div>';
-    $('at').innerHTML = h;
+    $('at').innerHTML = h; if (typeof veGoiY === 'function') veGoiY();   // 17/12 Gợi ý tuần này (goi-y.js)
   }, function (e) { $('at').innerHTML = ''; bao(e.message) });
 }
 // ---------- mã ưu đãi
