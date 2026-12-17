@@ -16,7 +16,7 @@ function vgDong(x) {
 function vgVe(d) {
   VG = d = d || { ds: [], dem: {} }; d.dem = d.dem || {};
   var el = $('viecGap'); if (!el) return;
-  var nut = document.querySelector('nav button[data-tab="tq"]'); if (nut) nut.classList.toggle('coDo', !!d.dem.do);
+  var nut = document.querySelector('#nav button[data-gop="tq"]'); if (nut) nut.classList.toggle('coDo', !!d.dem.do);
   var luc = d.luc ? new Date(d.luc + 7 * 3600e3).toISOString().slice(11, 16) : '';
   if (!d.ds.length) { el.innerHTML = '<div class="vgOn" title="Kiểm lúc ' + luc + '"><i></i><b>Không có việc gấp' + (d.an ? ' | ' + d.an + ' đã xử lý hôm nay' : '') + '</b><span>' + luc + '</span></div>'; return; }   // 17/12 (Hào): luôn 1 dòng
   var gap = d.ds.filter(function (x) { return x.muc !== 'vang' }), vang = d.ds.filter(function (x) { return x.muc === 'vang' });

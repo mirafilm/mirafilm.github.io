@@ -575,20 +575,22 @@ body{min-height:100svh}
 .tqBa b{font:600 18px/1.25 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tqBa small,.cnSo small{font-size:12px;color:var(--phu);font-variant-numeric:tabular-nums}.tqBa small.len,.cnSo small.len{color:var(--la)}.tqBa small.xuong,.cnSo small.xuong{color:var(--do)}
 .tqGhi{margin:0 2px 16px}
-.tqCn h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tqVe{background:none;border:0;color:var(--vang);font:500 13px system-ui,sans-serif;cursor:pointer;padding:6px 0}
-.cnKhoi{padding:4px 0 8px}.cnKhoi+.cnKhoi{border-top:1px solid var(--vien);padding-top:12px}
-.cnDau{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:2px 0 8px}
-.cnDau[role=button]{cursor:pointer}
-.cnTen{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}.cnTen i{width:10px;height:10px;border-radius:3px;flex:none}
-.cnSo{display:flex;align-items:baseline;gap:8px;justify-self:end;font-variant-numeric:tabular-nums}.cnSo b{font-size:18px;font-weight:600}
-.cnPhu{grid-column:1/-1;font-size:12px;color:var(--phu);font-variant-numeric:tabular-nums;padding-left:18px}
-.cnThanh{grid-column:1/-1;display:block;height:4px;border-radius:2px;background:var(--lom);overflow:hidden;margin:6px 0 0 18px}.cnThanh em{display:block;height:100%;border-radius:2px}
-.cnPhong{display:flex;align-items:center;gap:10px;padding:8px 0 8px 18px;border-top:1px solid rgba(212,169,94,.08);cursor:pointer}
-.cnPhong .cham{width:8px;height:8px;border-radius:50%;flex:none;margin-left:-18px;margin-right:0;position:relative;left:1px}
+.cnDs{margin:12px 0 2px;border-top:1px solid var(--vien)}
+.cnDong{border-bottom:1px solid var(--vien)}
+.cnDong summary{list-style:none;display:grid;grid-template-columns:10px minmax(0,1fr) auto 52px 14px;gap:10px;align-items:center;padding:9px 0;cursor:pointer;font-variant-numeric:tabular-nums}
+.cnDong summary::-webkit-details-marker{display:none}
+.cnDong summary>i{width:10px;height:10px;border-radius:3px}
+.cnDong .cnTen{font-weight:600;font-size:15px;min-width:0}.cnDong .cnTen small{display:block;font-weight:400;font-size:12px;color:var(--phu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cnLoi{color:#E39A3B}
+.cnDong summary b{font-weight:600;font-size:15px;text-align:right}
+.cnDong summary>small{font-size:12px;text-align:right;color:var(--phu)}.cnDong summary>small.len{color:var(--la)}.cnDong summary>small.xuong{color:var(--do)}
+.cnMui{width:7px;height:7px;border-right:1.6px solid var(--phu);border-bottom:1.6px solid var(--phu);transform:rotate(-45deg);justify-self:center;transition:transform .15s}
+.cnDong[open] .cnMui{transform:rotate(45deg)}
+.cnDong[open]{padding-bottom:6px}
+.cnPhong{display:flex;align-items:center;gap:10px;padding:7px 0 7px 20px;cursor:pointer;border-top:1px solid rgba(212,169,94,.08)}
+.cnPhong .cham{width:7px;height:7px;border-radius:50%;flex:none}
 .cnPhong .pTen{flex:1;min-width:0;font-size:14px}.cnPhong .pTen small{display:block;font-size:12px;color:var(--phu)}.cnPhong .pTen small.chMay{color:#E39A3B}
 .cnPhong .pSo{text-align:right;font-variant-numeric:tabular-nums;flex:none}.cnPhong .pSo b{font-weight:500;font-size:14px;display:block}.cnPhong .pSo small{font-size:12px;color:var(--phu)}
-@media (hover:hover) and (pointer:fine){.cnPhong:hover,.cnDau[role=button]:hover{background:rgba(255,255,255,.025)}}
+@media (hover:hover) and (pointer:fine){.cnPhong:hover,.cnDong summary:hover{background:rgba(255,255,255,.025)}}
 /* Phiên chụp: 3 ô lọc 1 hàng, dòng ngày sát ô lọc */
 .locPh{margin-bottom:6px}
 .ngayPh:first-child{margin-top:4px}
@@ -618,8 +620,6 @@ body{min-height:100svh}
 .dvHanXem b{font-weight:500;display:block}.dvHanXem small{display:block;font-size:12px;color:var(--phu);font-variant-numeric:tabular-nums}.dvHanXem .nhan{flex:none}
 @media (max-width:820px){
   .vgLuc{width:auto;margin-left:auto}
-  .tqLuoi>div{display:contents}.tqLuoi{display:flex;flex-direction:column;gap:0}
-  .tqTrai>*{order:3}.tqTrai>.tqHero{order:1}.tqPhai>*{order:2}.tqTrai>.tqGhi{order:4}
   .tqHero .soTo{font-size:38px}
   .tqBa{gap:8px}.tqBa b{font-size:16px}
   .hai2{display:none}
@@ -635,4 +635,23 @@ body{min-height:100svh}
   .dvHanDong{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}.dvHanDong .dvHT{grid-column:1/-1}.dvHanDong button{width:44px}
   .dvHanDong input{height:40px;padding:6px 10px}.dvHanDong button{height:40px}
   .dvDau{align-items:center}
+}
+/* 17/12 (2): Tổng quan – 3 dòng chi nhánh trong thẻ Doanh thu; tab Chốt ca = bản gọn Dashboard DT + dự báo mùa vụ */
+.chuGiai i.db{background:rgba(212,169,94,.10);border:1px dashed rgba(212,169,94,.7)}
+.chuGiai i.nt{width:8px;height:8px;border-radius:50%;background:#B9AEA6;vertical-align:0}
+.ccNhanh{padding:8px 16px}.ccNhanh td small{display:block;font-size:11px;line-height:1.2}.ccNhanh td small .len{color:var(--la)}.ccNhanh td small .xuong{color:var(--do)}
+.ccNhanh td{vertical-align:top}.ccNhanh tr.ccTong td{font-weight:600;border-bottom:0}.ccCham{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px}
+.ccKpi .len{color:var(--la)}.ccKpi .xuong{color:var(--do)}
+.ccDbDong{margin:8px 0 0}
+.ccThem summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.ccThem summary::-webkit-details-marker{display:none}.ccThem summary h3{margin:0}
+.ccThem summary:after{content:"";width:7px;height:7px;border-right:1.6px solid var(--phu);border-bottom:1.6px solid var(--phu);transform:rotate(45deg);margin-right:4px}.ccThem[open] summary:after{transform:rotate(-135deg)}
+.ccCach{margin:0 2px 16px}
+@media (max-width:820px){.ccKpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ccKpi .pc2{grid-column:1/-1}.ccKpi b{font-size:22px}}
+/* 17/12 (3) Hào: 5 nút dưới (Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm), tab con của mục gom là 1 hàng vuốt ngang */
+@media (max-width:820px){
+  #gopThanh{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -14px 14px;padding:0 14px 10px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  #gopThanh::-webkit-scrollbar{display:none}
+  #gopThanh[hidden]{display:none}
+  #gopThanh button{flex:0 0 auto;white-space:nowrap;padding:7px 13px;min-height:36px}
+  #navDuoi button{font-size:10.5px !important}#navDuoi button .ic{width:44px}
 }
