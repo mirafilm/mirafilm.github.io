@@ -320,7 +320,7 @@ def gia_lap(fn, a):
             nen = [['quet', 'Quét cọc đặt lịch + tự chuyển Vắng', 'phut', '', 1, 'do', 'CN1: Error: Lark 99991400 quota exceeded'], ['sepay', 'Đọc CK SePay + cảnh báo CK chưa qua', 'phut', '', 1, 'xanh', ''],
                    ['pos365', 'POS365 tự xuất hoá đơn', '5phut', '', 1, 'xanh', ''], ['anDanh', 'Che tên + SĐT khách cũ (luật dữ liệu)', 'ngay', '03:30', 0, 'xanh', ''],
                    ['ggKeo', 'Kéo review Google', 'ngay', '07:05', 0, 'vang', 'invalid_grant'], ['saoLuu', 'Sao lưu D1 + đặt lịch (GitHub, thứ Hai)', 'ngoai', '', 0, 'xanh', '']]
-            return {'luc': 1797410700000, 'loi': {}, 'gh_top': [], 'token': {'cf': True, 'gh': True}, 'han': [],
+            return {'luc': 1797410700000, 'loi': {}, 'gh_top': [], 'token': {'cf': True, 'gh': True}, 'han': [{'id': 1, 'ten': 'SePay gói SHOP', 'ngay': '2027-02-10', 'ghi': '', 'con': 55}, {'id': 2, 'ten': 'Tên miền mirafilm.vn', 'ngay': '2027-11-25', 'ghi': 'Mắt Bão', 'con': 343}],
                     'chi_so': [{'k': 'gh_phut', 'nhom': 'GitHub', 'ten': 'Actions – phút chạy kho riêng tư', 'dv': 'phút', 'kieu': 'thang', 'mem': False, 'han': 2000, 'dung': 1852, 'pt': 92.6, 'du_bao': 3300, 'cham': '2026-12-20', 'lich': []},
                                {'k': 'gas_tg', 'nhom': 'Google', 'ten': 'Apps Script – phút chạy trigger/ngày', 'dv': 'phút', 'kieu': 'ngay', 'mem': False, 'han': 90, 'dung': 31, 'pt': 34.4, 'du_bao': None, 'cham': '', 'lich': []}],
                     'api_cu': {'khoa': False, 'ham': {'dkCaToi': 41, 'btQL': 2}},
@@ -984,14 +984,18 @@ async def main():
         for x in ST_QL: x.update({'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': ''}) if x['album'] == 'abcdefgh2345' else None
         await pg.click('#nav >> text=Tổng quan'); await pg.wait_for_timeout(600)
         t = await pg.inner_text('#tq'); kt('The Spotlight' in t and 'còn 22 tờ' in t and 'mất kết nối 8 giờ' in t, 'Tổng quan › Theo máy: từng phòng + trạng thái máy')
-        kt('⚠ Cấu hình máy: droplet_bat=false' in t, 'Theo máy: cảnh báo cấu hình máy (app tự soi booth.json) hiện dưới tên phòng')
+        kt('Cấu hình máy: droplet_bat=false' in t and 'Chi nhánh' in t and 'CN3' in t, 'Chi nhánh (17/12, thay Theo máy): cảnh báo cấu hình máy (app tự soi booth.json) hiện dưới tên phòng')
         await chup(pg, 'booth-theo-may')
-        await pg.click('.bangMay tr[data-phong="The Spotlight"]'); await pg.wait_for_timeout(600)
+        await pg.click('.cnPhong[data-phong="The Spotlight"]'); await pg.wait_for_timeout(600)
         kt(not await pg.is_hidden('#ph') and await pg.input_value('#ph select.phongSel') == 'The Spotlight', 'Theo máy: bấm phòng → Phiên chụp lọc đúng phòng')
+        kt(await pg.locator('#ph .locPh button', has_text='Cần kiểm').count() == 0 and await pg.locator('#ph .locPh button', has_text='test').count() == 0 and await pg.eval_on_selector('#ph select.loaiSel', "e => [...e.options].map(o => o.value).join()") == ',pb,sb,ck,test', '17/12 Phiên chụp: Cần kiểm + Lượt test nằm trong ô Loại (không còn nút riêng)')
+        await pg.select_option('#ph select.loaiSel', 'test'); await pg.wait_for_timeout(500)
+        kt(await pg.evaluate('PH_TEST && !PH_CANH && PH_LOAI === ""'), '17/12 Phiên chụp: chọn Lượt test trong ô Loại bật lọc test')
+        await pg.select_option('#ph select.loaiSel', ''); await pg.wait_for_timeout(500)
         kt(await pg.locator('#ph .kpi').count() == 0 and await pg.locator('#ph .phTom').count() == 0 and ' | 1 phiên' in await pg.inner_text('#ph tr.ngayTr >> nth=0'), 'Phiên chụp: số phiên + lượt test gom vào dòng ngày "Hôm nay | T5 10/12 | N phiên" (10/12)')
         await chup(pg, 'booth-ph-pc')
         await pg.wait_for_timeout(500); t = await pg.inner_text('#tq')
-        kt('Máy MRF' in t and '190.000' in t and '230.000' not in t and 'CN2 từ' in t and 'chưa go live' not in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay chỉ CN đã go live (CN1 từ 09/12, bỏ In thêm), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
+        kt('Doanh thu' in t and 'Máy MRF' not in t and '190.000' in t and '230.000' not in t and 'chưa go live' not in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay chỉ CN đã go live (CN1 từ 09/12, bỏ In thêm), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
         await chup(pg, 'booth-tq-pc')
         await pg.click('#nav >> text=Tổng quan'); await pg.wait_for_timeout(400)
         await pg.select_option('#tq .locTq select >> nth=0', 'qua'); await pg.wait_for_timeout(300)
@@ -1100,7 +1104,7 @@ async def main():
         await pg.click('#nav >> text=Vào ca'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#vc'); kt('ĐANG TRONG CA (1)' in t.upper() and '5.0' in t, 'quản trị booth: tab Vào ca – đang ca + số giờ')
         await pg.click('#nav >> text=Tiền ca'); await pg.click('#gopThanh button:text-is("Hoá đơn chi")'); await pg.wait_for_timeout(500)
-        t = await pg.inner_text('#hd'); kt('504.000' in t and '1/2' in t and 'CN1' in t and 'chưa ảnh' in t and await pg.locator('#hd img').count() == 1, 'quản trị booth: Hoá đơn chi theo tháng/tuần/chi nhánh, ảnh hoá đơn')
+        t = await pg.inner_text('#hd'); kt('504' in t and 'Thiếu ảnh' in t and 'CN1' in t and 'chưa ảnh' in t and await pg.locator('#hd img').count() == 1, 'quản trị booth: Hoá đơn chi theo tháng/tuần/chi nhánh, ảnh hoá đơn')
         await chup(pg, 'booth-hd-dt')
         PHIEN_GIA['chiKet'] = []; await pg.click('#hd >> text=+ Khoản chi'); await pg.wait_for_timeout(400); await chup(pg, 'booth-chi-ket', False)
         kt(await pg.locator('.ck-the #ckLuc option').count() == 6 and await pg.locator('.ck-seg button').count() == 2, 'quản trị booth: + Khoản chi mở form chọn chi nhánh + lúc chi (trong / ngoài ca)')

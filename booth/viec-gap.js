@@ -18,10 +18,10 @@ function vgVe(d) {
   var el = $('viecGap'); if (!el) return;
   var nut = document.querySelector('nav button[data-tab="tq"]'); if (nut) nut.classList.toggle('coDo', !!d.dem.do);
   var luc = d.luc ? new Date(d.luc + 7 * 3600e3).toISOString().slice(11, 16) : '';
-  if (!d.ds.length) { el.innerHTML = '<div class="vgOn"><i></i>Không có việc gấp' + (d.an ? ' | ' + d.an + ' việc đã xử lý hôm nay' : '') + '<span>kiểm lúc ' + luc + '</span></div>'; return; }
+  if (!d.ds.length) { el.innerHTML = '<div class="vgOn" title="Kiểm lúc ' + luc + '"><i></i><b>Không có việc gấp' + (d.an ? ' | ' + d.an + ' đã xử lý hôm nay' : '') + '</b><span>' + luc + '</span></div>'; return; }   // 17/12 (Hào): luôn 1 dòng
   var gap = d.ds.filter(function (x) { return x.muc !== 'vang' }), vang = d.ds.filter(function (x) { return x.muc === 'vang' });
   var dem = ['do', 'cam', 'vang'].filter(function (m) { return d.dem[m] }).map(function (m) { return '<span class="nhan ' + VG_MUC[m][1] + '">' + d.dem[m] + ' ' + VG_MUC[m][0].toLowerCase() + '</span>' }).join(' ');
-  el.innerHTML = '<div class="the vgHop' + (d.dem.do ? ' coDo' : '') + '"><h3>Việc gấp <span class="vgDem">' + dem + '</span><span class="nho vgLuc">kiểm lúc ' + luc + (d.an ? ' | ' + d.an + ' đã xử lý' : '') + '</span></h3>' +
+  el.innerHTML = '<div class="the vgHop' + (d.dem.do ? ' coDo' : '') + '"><h3>Việc gấp <span class="vgDem">' + dem + '</span><span class="nho vgLuc">' + (d.an ? d.an + ' đã xử lý | ' : '') + luc + '</span></h3>' +
     gap.map(vgDong).join('') +
     (vang.length ? (gap.length ? '<button class="vgThem" onclick="vgVang()">' + (VG_VANG ? 'Ẩn' : 'Xem') + ' ' + vang.length + ' việc nên xem</button>' : '') + (VG_VANG || !gap.length ? vang.map(vgDong).join('') : '') : '') + '</div>';
 }
