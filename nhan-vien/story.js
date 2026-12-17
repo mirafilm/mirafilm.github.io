@@ -38,7 +38,7 @@
     });
     [].forEach.call(k.querySelectorAll('[data-qr]'), function (b) { b.onclick = function () { qr(b.getAttribute('data-qr')); }; });
   }
-  function alertNho(t) { if (window.MF_NUT) { MF_NUT.bao(t); return; } var b = $('bao'); if (b) { b.textContent = t || ''; b.classList.remove('ok'); } }
+  function alertNho(t) { if (window.MF_NUT) { window.MF_NUT.bao(t); return; } var b = $('bao'); if (b) { b.textContent = t || ''; b.classList.remove('ok'); } }
   function qr(id) {
     var url = 'https://mirafilm.vn/a/#' + id, m = document.createElement('div');
     m.className = 'st-qr'; m.innerHTML = '<div class="the" style="text-align:center;background:#F1EDE2;color:#141110"><b style="font-size:18px">Quét để mở album</b><div id="stQR" style="display:flex;justify-content:center;margin:16px 0"></div><div style="font-size:13px">Mời khách bấm "Đồng ý" cuối album</div><div style="font-size:13px;margin-top:8px">Chạm để đóng</div></div>';

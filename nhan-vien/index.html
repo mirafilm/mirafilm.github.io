@@ -408,7 +408,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 <script src="viec-ql.js?v=f7988e65"></script><script src="chi-ket.js?v=f1cc2158"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
 <script src="uu-dai.js?v=0a5d6185"></script>
-<script src="story.js?v=bdf40a20"></script>
+<script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
 <script src="thong-bao.js?v=2ad50dd4"></script>
 <script>
@@ -438,7 +438,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   function nhoDoc(lenh, a) { try { var x = JSON.parse(localStorage.getItem(nhoK(lenh, a || {})) || 'null'); return x && x.d; } catch (e) { return null; } }
   function xoaNho() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mfnv_c|') === 0) localStorage.removeItem(k); }); } catch (x) { } }
   function hien(id) { ['mDN', 'mChinh'].forEach(function (x) { $(x).classList.toggle('an', x !== id); }); }
-  function bao(t, ok) { if (window.MF_NUT) { MF_NUT.bao(t, ok ? true : undefined); return; } var b = $('bao'); b.textContent = t || ''; b.classList.toggle('ok', !!ok); }   // 17/12: thanh báo nổi phía dưới (chung/nut.js)
+  function bao(t, ok) { if (window.MF_NUT) { window.MF_NUT.bao(t, ok ? true : undefined); return; } var b = $('bao'); b.textContent = t || ''; b.classList.toggle('ok', !!ok); }   // 17/12: thanh báo nổi phía dưới (chung/nut.js)
   function hhmm(l) { return String(l || '').slice(11, 16); }
   function thu(s) { var p = String(s).slice(0, 10).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + p[2] + '/' + p[1]; }
   window.hai = function (b, chu, fn) {   // bấm 1 lần → nút đổi thành "chu" (màu cam) 4 giây; bấm lần 2 mới làm
