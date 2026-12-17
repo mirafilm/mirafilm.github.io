@@ -477,7 +477,11 @@
     "gian_hang": { "CN1": "mirafilmphotobooth", "CN2": "mirafilm", "CN3": "mirafilmnt" },
     "tu_tao_cn": ["CN1", "CN3"],
     "tai_khoan_ck": { "CN1": 19377, "CN3": 19377 },
-    "tu_luc": "2026-12-10T04:00:00+07:00"
+    "tu_luc": "2026-12-10T04:00:00+07:00",
+    "thue_vat": [
+      { "tu": "2025-07-01T00:00:00+07:00", "suat": 0.08, "ghi_chu": "Giảm 2% theo Nghị quyết 204/2025/QH15 (01/07/2025–31/12/2026)" },
+      { "tu": "2027-01-01T00:00:00+07:00", "suat": 0.10, "ghi_chu": "Hết giảm, về 10% (17/12, Hào). Máy chủ chọn suất theo giờ CK (giờ VN). Đổi luật thì thêm mốc mới, không sửa mốc cũ" }
+    ]
   },
   "gioi_han_dv": {
     "_ghi_chu": "16/12: giới hạn gói của các dịch vụ cho tab /booth › Dịch vụ (đổi gói thì sửa số ở đây). gh_phut phút GitHub Actions/tháng (gói Free), cf_* phần có sẵn trong Workers Paid 5 USD/tháng, cf_r2 GB R2 miễn phí, gas_tg phút trigger Apps Script/ngày (Gmail thường).",
