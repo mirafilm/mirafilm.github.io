@@ -211,6 +211,7 @@ function demo() {
     S.img['d' + i] = 'data:image/svg+xml,' + encodeURIComponent(s);
   }
   if (/tapchi|bao|valentine/.test(location.hash)) S.khung = RegExp.lastMatch;
+  if (/nhom/.test(location.hash) && window.NHOM) NHOM.batDau(false);   // demo chọn cùng nhóm: #demo2nhom (mở thêm tab = thêm 1 người)
   ve();
   // Bản giả lập: thay ảnh vẽ sẵn bằng ảnh mẫu thật của các phòng self-booth (để thấy tách nền, khuôn mặt… như khách thật)
   fetch('../cau-hinh/anh-mau.json').then(function (r) { return r.json(); }).then(function (j) {
@@ -230,6 +231,8 @@ fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { re
   if (+c.tai_len_toi_da_moi_combo > 0) UP_MOI_COMBO = +c.tai_len_toi_da_moi_combo;
   if (+c.anh_nho_canh_px > 0) UP_NHO = +c.anh_nho_canh_px;
   if (+c.anh_lon_canh_px > 0) UP_CANH = +c.anh_lon_canh_px;
+  // 17/12: chọn ảnh cùng nhóm (nhom.js) – bật bằng chon_anh_sb.nhom = true; ?nhom=1 trên link để thử trước khi bật cho mọi khách
+  if ((c.nhom || /[?&]nhom=1/.test(location.search)) && window.NHOM && S.f && !S.demo) NHOM.batDau(true, c.nhom_toi_da);
 }).catch(function () {});
 function chuanUp(ds) { return (ds || []).map(function (u) { return { id: u.id, ten: u.ten, so: u.so, up: 1, w: u.w, h: u.h, nho: u.w && u.h && Math.min(u.w, u.h) < UP_NHO ? 1 : 0 }; }); }
 function upToiDa() { return UP_MOI_COMBO * Math.max(1, S.tong || 1); }
@@ -631,12 +634,12 @@ function ve() {
       lh += '<button class="tile' + (u ? ' used' : '') + (a.nho ? ' nho' : '') + (a.cho ? ' cho' : '') + '" data-anh="' + i + '" aria-label="' + T('xemTam') + a.so + '">' + (src(i) ? '<img alt="" loading="lazy" src="' + src(i) + '">' : '') +
         '<span class="n">#' + esc(a.so) + (a.up ? '<em class="dc">' + (a.cho ? T('dangUp') : T('dc')) + '</em>' : '') + (a.nho && !a.cho ? '<em class="dc nho">' + T('dcNho') + '</em>' : '') + '</span>' +
         (u ? '<span class="t">' + oTen(dung_[i]) + '</span>' : '') +
-        (a.cho ? '' : '<span class="tim' + (S.tim[a.id] ? ' on' : '') + '" data-tim="' + a.id + '" role="button" aria-label="' + T('tim') + a.so + '"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>') + '</button>';
+        (a.cho ? '' : '<span class="tim' + (S.tim[a.id] ? ' on' : '') + '" data-tim="' + a.id + '" role="button" aria-label="' + T('tim') + a.so + '"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>') + (window.NHOM ? NHOM.timHtml(a.id) : '') + '</button>';
     });
     lh += '</div></div>';
     var nt = dsTim().length;
     h += '\u0001<div class="foot">' + (nt ? '<button class="btn ghost taitim" data-k="taitim"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>' + T('taiTim', nt) + '</button>' : '') + '<div class="s' + (nt ? ' an' : '') + '"><b>' + T('daChon') + d + '/' + tong + '</b><span class="lb">' + (S.tong > 1 ? '<span class="cum">Combo ' + Math.min(S.daGui + 1, S.tong) + '/' + S.tong + '</span> | ' : '') + (d === tong ? T('kiemTra') : '<span class="cum">' + T('con') + (tong - d) + T('oTrong') + '</span>') + '</span></div>' +
-      '<button class="btn" data-k="gui"' + (d === tong && !S.dangGui && !S.upCho ? '' : ' disabled') + '>' + (S.dangGui ? T('dangGui') : T('gui')) + '</button></div>';
+      ((window.NHOM && NHOM.footHtml()) || '<button class="btn" data-k="gui"' + (d === tong && !S.dangGui && !S.upCho ? '' : ' disabled') + '>' + (S.dangGui ? T('dangGui') : T('gui')) + '</button>') + '</div>';
     if (S.snk && !S.zoom && !S.khungLon && !S.xem) h += '<div class="snk"><span>' + T('daDat', S.anh[S.gan[S.snk.o]].so, oTen(S.snk.o)) + '</span><button data-k="snkchinh">' +
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>' + T('chinh') + '</button></div>';
     var coNho = K.o.some(function (_, i) { var a = S.anh[S.gan[i]]; return a && a.nho; });
@@ -677,6 +680,7 @@ function ve() {
   if (S.ce) ceApply();
   if ($('list')) $('list').scrollTop = top;
   var m = $('main'); if (m) m.remove();
+  if (window.NHOM) NHOM.sauVe();
 }
 function zoomHtml() {
   var i = S.zoom, a = S.anh[i], act = oTen(S.act), at;
@@ -692,11 +696,12 @@ function zoomHtml() {
     '<div class="m"><div class="zimg" id="zimg">' + (src(i) ? '<img alt="" data-k="phong" src="' + (S.lon[a.id] || src(i)) + '">' : '<div style="width:320px;height:213px"></div>') + '</div>' +
     '<button class="ar" style="left:4px" data-k="ztruoc" aria-label="' + T('tTruoc') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>' +
     '<button class="ar" style="right:4px" data-k="zsau" aria-label="' + T('tSau') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
-    '<div class="f"><span>' + note + '</span><button class="btn" data-k="' + (at === S.act ? 'bo' : 'dat') + '">' + (at === S.act ? T('bo') : T('dat')) + act + '</button></div></div>';
+    '<div class="f"><span>' + note + '</span>' + ((window.NHOM && NHOM.nutDat(at, act)) || '<button class="btn" data-k="' + (at === S.act ? 'bo' : 'dat') + '">' + (at === S.act ? T('bo') : T('dat')) + act + '</button>') + '</div></div>';
 }
 
 // ---------- thao tác ----------
 function dat(i, bo) {
+  if (window.NHOM && NHOM.chan('dat', i, bo)) return;   // máy không giữ nút Gửi in: thành gợi ý cho máy chốt
   var tong = KHUNG[S.khung].o.length;
   Object.keys(S.gan).forEach(function (o) { if (S.gan[o] === i) delete S.gan[o]; });
   S.snk = null;
@@ -714,12 +719,13 @@ function gui() {
     var a = S.anh[S.gan[i]], c = catCua(i), w = cuaSo(i, c.id, c.z), r4 = function (v) { return Math.round(Math.min(1, Math.max(0, v)) * 10000) / 10000; };
     return { o: i + 1, ten: a.ten, id: a.id, cat: [r4(c.cx - w[0] / 2), r4(c.cy - w[1] / 2), r4(c.cx + w[0] / 2), r4(c.cy + w[1] / 2)] };
   });
-  if (S.demo) { S.daGui++; S.xong = { combo: S.daGui, tong: S.tong }; ve(); return; }
+  if (S.demo) { S.daGui++; S.xong = { combo: S.daGui, tong: S.tong }; if (window.NHOM) NHOM.daGui(S.xong); ve(); return; }
   S.dangGui = true; ve();
-  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ a: 'gui', f: S.f, khung: S.khung, bw: S.bw, chon: chon }) })
-    .then(function (r) { return r.json(); })
-    .then(function (r) { S.dangGui = false; if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; ve(); theoDoiGhep(); })
+  var body = { a: 'gui', f: S.f, khung: S.khung, bw: S.bw, chon: chon };
+  function thang() { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  // 17/12 chọn cùng nhóm: gửi qua máy chủ nhóm (chỉ máy giữ nút gửi được); máy chủ nhóm không trả lời thì gửi thẳng như cũ
+  (window.NHOM && NHOM.coThat() ? NHOM.guiIn(body).then(function (r) { return r.as || { ok: false, loi: r.err }; }, thang) : thang())
+    .then(function (r) { S.dangGui = false; if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
     .catch(function (e) { S.dangGui = false; ve(); alert(T('chuaGui', loiDich(e.message || e))); });
 }
 // xem lớn: tải bản nét hơn (1600px) cho tấm đang xem
@@ -801,22 +807,23 @@ function phongTo(e) { zTo(Z.s > 1 ? 1 : 2.5, e.clientX, e.clientY); }
 })();
 document.addEventListener('click', function (e) {
   var tm = e.target.closest('[data-tim]');
-  if (tm) { e.preventDefault(); e.stopPropagation(); var id = tm.dataset.tim; S.tim[id] = !S.tim[id]; if (!S.tim[id]) delete S.tim[id]; luuTim(); tm.classList.toggle('on', !!S.tim[id]); return ve(); }
+  if (tm) { e.preventDefault(); e.stopPropagation(); var id = tm.dataset.tim; S.tim[id] = !S.tim[id]; if (!S.tim[id]) delete S.tim[id]; luuTim(); if (window.NHOM) NHOM.tim(id, S.tim[id]); tm.classList.toggle('on', !!S.tim[id]); return ve(); }
   var b = e.target.closest('button,[data-k="phong"]'); if (!b) return;
   if (b.dataset.nn) return doiNN(b.dataset.nn, true);
   var tong = KHUNG[S.khung].o.length;
   if (b.dataset.khung) {  // đổi khung: giữ lại ảnh đã chọn của từng khung, bấm nhầm quay lại vẫn còn
     if (b.dataset.khung === S.khung) return;
+    if (window.NHOM && NHOM.chan('sua')) return;
     S.ganK[S.khung] = { gan: S.gan, act: S.act };
     var k = S.ganK[b.dataset.khung]; S.khung = b.dataset.khung; S.gan = k ? k.gan : {}; S.act = k ? k.act : 0; S.snk = null; return ve();
   }
-  if (b.dataset.o) { S.act = +b.dataset.o; if ((S.khungLon || S.xem) && S.gan[S.act] !== undefined) return ceMo(S.act); if (S.xem) return ve(); S.khungLon = false; return ve(); }
+  if (b.dataset.o) { S.act = +b.dataset.o; if ((S.khungLon || S.xem) && S.gan[S.act] !== undefined) { if (window.NHOM && NHOM.chan('sua')) return; return ceMo(S.act); } if (S.xem) return ve(); S.khungLon = false; return ve(); }
   if (b.dataset.anh) { moZoom(+b.dataset.anh); return; }
   switch (b.dataset.k) {
     case 'truoc': S.act = (S.act + tong - 1) % tong; return ve();
     case 'sau': S.act = (S.act + 1) % tong; return ve();
-    case 'mau': S.bw = false; return ve();
-    case 'td': S.bw = true; return ve();
+    case 'mau': if (window.NHOM && NHOM.chan('sua')) return; S.bw = false; return ve();
+    case 'td': if (window.NHOM && NHOM.chan('sua')) return; S.bw = true; return ve();
     case 'dong': S.zoom = null; S.phong = false; return ve();
     case 'khunglon': S.khungLon = true; return ve();
     case 'dongkhung': S.khungLon = false; return ve();
@@ -825,15 +832,15 @@ document.addEventListener('click', function (e) {
     case 'zsau': return moZoom((S.zoom + 1) % S.anh.length);
     case 'dat': return dat(S.zoom);
     case 'bo': return dat(S.zoom, true);
-    case 'gui': if (S.upCho) return toast(T('dangUpCho')); S.xem = true; S.snk = null; return ve();
+    case 'gui': if (window.NHOM && NHOM.chan('sua')) return; if (S.upCho) return toast(T('dangUpCho')); S.xem = true; S.snk = null; return ve();
     case 'taitim': if (!dsTim().length) return toast(T('timTrong')); S.timMo = true; return ve();
     case 'timdong': S.timMo = false; return ve();
     case 'taihet': return taiHet();
     case 'xoaup': return xoaUp(S.zoom);
     case 'guithat': S.xem = false; return gui();
     case 'xemdong': S.xem = false; return ve();
-    case 'snkchinh': var so = S.snk.o; S.snk = null; return ceMo(so);
-    case 'chinh': return ceMo(S.act);
+    case 'snkchinh': if (window.NHOM && NHOM.chan('sua')) return; var so = S.snk.o; S.snk = null; return ceMo(so);
+    case 'chinh': if (window.NHOM && NHOM.chan('sua')) return; return ceMo(S.act);
     case 'cedong': S.ce = null; return ve();
     case 'cegiua': var c0 = catTuDong(S.ce.o, S.ce.id); S.ce.cx = c0.cx; S.ce.cy = c0.cy; S.ce.z = 1; S.ce.tay = false; return ceApply();
     case 'cexong': if (S.ce.tay) S.cat[S.khung + '|' + S.ce.o] = { id: S.ce.id, z: S.ce.z, cx: S.ce.cx, cy: S.ce.cy };
@@ -841,7 +848,7 @@ document.addEventListener('click', function (e) {
       S.ce = null; return ve();
     case 'luu': return luuLink();
     case 'anbar': S.anBar = true; return ve();
-    case 'combo': S.xong = null; S.gan = {}; S.ganK = {}; S.act = 0; return ve();
+    case 'combo': if (window.NHOM && NHOM.chan('sua')) return; S.xong = null; S.gan = {}; S.ganK = {}; S.act = 0; return ve();
   }
 });
 batDau();
