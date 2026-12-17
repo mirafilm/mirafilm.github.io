@@ -67,7 +67,7 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp */   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp */   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Dịch vụ (cấu hình, ít đụng) nằm trong Thêm.
@@ -105,9 +105,8 @@ function tab(t) {
   var g = gopCua(t), con = g && TOI ? tabCo(TOI).filter(function (x) { return x[4] === g }) : [];
   if (g) GOP_CUOI[g] = t;
   [].forEach.call(document.querySelectorAll('nav button[data-tab]'), function (b) { var bg = b.getAttribute('data-gop'); b.classList.toggle('on', bg ? bg === g : b.getAttribute('data-tab') === t); if (bg === g) b.setAttribute('onclick', 'tab(\'' + t + '\')'); });
-  $('gopThanh').hidden = con.length < 2;
-  $('gopThanh').innerHTML = con.length < 2 ? '' : con.map(function (x) { return '<button class="' + (x[0] === t ? 'on' : '') + '" onclick="tab(\'' + x[0] + '\')">' + esc(x[1]) + '</button>' }).join('');
-  var gOn = $('gopThanh').querySelector('.on'); $('gopThanh').scrollLeft = gOn ? Math.max(0, gOn.offsetLeft - 40) : 0;
+  veGopThanh(t, con);   // 17/12 hàng tab con + nút ☰ danh sách dọc (lien-ket.js)
+  dongNgan();
   if (history.replaceState) history.replaceState(null, '', t === 'tq' ? location.pathname : '#' + t);
   TABS.forEach(function (x) { $(x[0]).hidden = x[0] !== t });
   if (t !== 'tq' && $('viecGap')) $('viecGap').hidden = true;   // 16/12 Việc gấp chỉ ở Tổng quan (viec-gap.js)
@@ -401,8 +400,8 @@ function veTqMoi() {
     '<div class="thanhTT"><span style="flex:' + (a.tm || 0) + ';background:var(--vang)"></span><span style="flex:' + (a.ck || 0) + ';background:#8C6A3A"></span>' + (a.dt ? '' : '<span style="flex:1;background:var(--lom)"></span>') + '</div>' +
     '<div class="dongTT"><span class="tr"><i style="background:var(--vang)"></i>Tiền mặt</span><span><b>' + tien(a.tm) + '</b> <span class="pt">' + (a.dt ? ptTM + '%' : '') + '</span></span></div>' +
     '<div class="dongTT"><span class="tr"><i style="background:#8C6A3A"></i>Chuyển khoản</span><span><b>' + tien(a.ck) + '</b> <span class="pt">' + (a.dt ? 100 - ptTM + '%' : '') + '</span></span></div>' +
-    '<div class="tqBa"><div><span>Phiên</span><b>' + a.n + '</b>' + ssNgan(a.n, b.n) + '</div><div><span>TB mỗi phiên</span><b>' + tien(tb) + '</b>' + ssNgan(tb, tbS) + '</div>' +
-    '<div><span>Mã ưu đãi</span><b>' + (a.giam ? '−' + tien(a.giam) : '0đ') + '</b><small>' + (a.giam ? 'trước giảm ' + trieu(a.tam) : 'không dùng') + '</small></div></div></div>';
+    '<div class="tqBa"><div><span>Phiên</span><b><a class="lk" href="javascript:void 0" onclick="moPhPhong(\'\')">' + a.n + '</a></b>' + ssNgan(a.n, b.n) + '</div><div><span>TB mỗi phiên</span><b>' + tien(tb) + '</b>' + ssNgan(tb, tbS) + '</div>' +
+    '<div><span>Mã ưu đãi</span><b>' + (a.giam ? '<a class="lk" href="javascript:void 0" onclick="nganMaTq()">−' + tien(a.giam) + '</a>' : '0đ') + '</b><small>' + (a.giam ? 'trước giảm ' + trieu(a.tam) : 'không dùng') + '</small></div></div></div>';
   var gio = '<div class="the"><h3>' + (TQK === 'nay' || TQK === 'qua' ? 'Theo giờ | so với cùng thứ tuần trước' : 'Theo ngày') + '</h3><div class="bdTq" id="bdGio"></div><div class="chuThich" id="ctGio"></div></div>';
   var tuan = '<div class="the"><h3>7 ngày gần nhất</h3><div class="bdTq" id="bdTuan"></div><div class="chuThich">' + (TQC === 'tat' ? CN : [TQC]).map(function (c) { return '<span><i style="background:' + MAU_CN[c] + '"></i>' + c + '</span>' }).join('') + '</div></div>';
   var chua = CN.filter(function (c) { return !TQ_LIVE[c] });
@@ -437,7 +436,7 @@ function theoCnTq(ds, so) {   // 17/12 (Hào): dưới số tổng 3 dòng nhỏ
         return '<div class="cnPhong" data-phong="' + esc(t) + '" onclick="moPhPhong(this.getAttribute(\'data-phong\'))" role="button" tabindex="0"><span class="cham" style="background:' + st[0] + '"></span>' +
           '<span class="pTen">' + esc(t) + '<small>' + (tt ? tt + ' | ' : '') + 'TM ' + trieu(x.tm) + ' | CK ' + trieu(x.ck) + '</small>' + (x.s && x.s.cauHinh ? '<small class="chMay">Cấu hình máy: ' + esc(x.s.cauHinh) + '</small>' : '') + '</span>' +
           '<span class="pSo"><b>' + tien(x.tm + x.ck) + '</b><small>' + x.n + ' phiên</small></span></div>';
-      }).join('') + (g.ca || g.them ? '<div class="cnPhong cnThem"><span class="cham"></span><span class="pTen">Thêm theo chốt ca<small>' + (g.ca ? g.ca + ' ca đã chốt | ' : '') + 'phụ kiện, in thêm quầy, chênh lệch</small></span><span class="pSo"><b>' + (g.them < 0 ? '−' + tien(-g.them) : tien(g.them)) + '</b></span></div>' : '') + '</details>';
+      }).join('') + (g.ca || g.them ? '<div class="cnPhong cnThem" onclick="tab(\'cc\')" role="button" tabindex="0"><span class="cham"></span><span class="pTen">Thêm theo chốt ca<small>' + (g.ca ? g.ca + ' ca đã chốt | ' : '') + 'phụ kiện, in thêm quầy, chênh lệch</small></span><span class="pSo"><b>' + (g.them < 0 ? '−' + tien(-g.them) : tien(g.them)) + '</b></span></div>' : '') + '</details>';
   }).join('');
   return h ? '<div class="cnDs">' + h + '</div>' : '';
 }
@@ -965,7 +964,7 @@ function chonPh(i) {
     (laSb(p) ? '<dl><dt>Ngày giờ</dt><dd>' + esc(p.luc) + '</dd><dt>Khách</dt><dd>' + esc(p.khach || '—') + '</dd><dt>Gói</dt><dd>' + esc(p.khung || '—') + (p.to ? ' · in thêm ' + p.to : '') + (p.phut ? ' · chụp thật ' + String(p.phut).replace('.', ',') + ' phút' : '') + '</dd>' +
       '<dt>Ảnh</dt><dd>' + (p.soAnh ? p.soAnh + ' ảnh' : '—') + '</dd><dt>Sau chụp</dt><dd>' + esc(p.sau || '—') + '</dd>' + (p.nvTen ? '<dt>Ghi bởi</dt><dd>' + esc(p.nvTen) + '</dd>' : '') : '') +
     (laSb(p) ? '' : '<dl><dt>Ngày giờ</dt><dd>' + esc(p.luc) + '</dd><dt>Khung</dt><dd>' + esc(p.khung || '—') + ' · ' + khoChu(p.kho) + (laTest(p) ? ' · ' + (p.to > 0 ? p.to + ' tờ in' : 'không in') : ' ×' + p.sl + ' (' + p.to + ' tờ)') + '</dd><dt>Màu ảnh</dt><dd>' + esc(p.kieu || '—') + '</dd>') +
-    (p.nvTen && !laSb(p) ? '<dt>Nhân viên (PIN)</dt><dd><b>' + esc(p.nvTen) + '</b> · ' + esc(p.nv) + ', đối chiếu với người trong ảnh</dd>' : '') + '<dt>Thanh toán</dt><dd>' + tien(p.tam) + (p.giam ? ' − ' + tien(p.giam) + (p.ma ? ' (mã ' + esc(p.ma) + ')' : '') : '') + ' → TM ' + tien(p.tm) + ' · CK ' + tien(p.ck) + '</dd>' +
+    (p.nvTen && !laSb(p) ? '<dt>Nhân viên (PIN)</dt><dd><b>' + esc(p.nvTen) + '</b> · ' + esc(p.nv) + ', đối chiếu với người trong ảnh</dd>' : '') + '<dt>Thanh toán</dt><dd>' + tien(p.tam) + (p.giam ? ' − ' + tien(p.giam) + (p.ma ? ' (mã <a class="lk" href="javascript:void 0" onclick="nganMa1(\'' + esc(p.ma) + '\',\'' + esc(p.luc) + '\')">' + esc(p.ma) + '</a>)' : '') : '') + ' → TM ' + tien(p.tm) + ' · CK ' + tien(p.ck) + '</dd>' +
     (p.ghi ? '<dt>Ghi chú</dt><dd>' + esc(p.ghi) + '</dd>' : '') + '<dt>Album</dt><dd>' + (p.al ? 'Khách đã mở ' + p.mo + ' lần · ' + p.af.filter(function (t) { return /mp4$/.test(t) }).length + ' video' : '—') + '</dd><dt>Máy</dt><dd>' + esc(p.may) + '</dd></dl>' +
     (p.al ? '<div class="nut3"><button onclick="phXem()">Xem ảnh</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + link + '\');this.textContent=\'Đã chép\'">Sao chép link</button>' +
       (function () { var k = 0; return p.af.filter(function (t) { return /mp4$/.test(t) }).sort(function (a, b) { return (b === 'hau-truong.mp4') - (a === 'hau-truong.mp4') || (a < b ? -1 : 1) }).map(function (t) { return '<a href="' + f(t) + '" target="_blank" rel="noopener">' + (t === 'hau-truong.mp4' ? 'Hậu trường' : 'Video ảnh' + (++k > 1 ? ' ' + k : '')) + '</a>' }).join(''); })() + '</div>' : '');
