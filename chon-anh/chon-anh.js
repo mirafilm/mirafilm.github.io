@@ -1,3 +1,4 @@
+/* global NHOM */
 /* Trang chọn ảnh ghép khung self-booth (mirafilm.vn/chon-anh/#<mã thư mục>). Tách khỏi index.html 30/11/2026. */
 var API = 'https://script.google.com/macros/s/AKfycbxl8dBI77yUPkthdDzZ2yw2Yepv1GX-y65FakG1LxUPD45cmOd0tEZO6x-6FVJELPCtPg/exec';
 var SVG = MF_KHUNG_SB.svg;  // hình ô tim / đặc biệt – nguồn: cau-hinh/khung-sb.json

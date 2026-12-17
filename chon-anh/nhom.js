@@ -1,3 +1,4 @@
+/* global NN, S, KHUNG, dat, esc, oTen, src, toast, ve */   // khai báo trong chon-anh.js (nạp sau, dùng chung trang)
 /* Chọn ảnh cùng nhóm (17/12/2026 – bản demo).
    Nhiều điện thoại cùng mở 1 link chọn ảnh (cùng quét QR trên màn phòng, hoặc quét mã "Mời bạn" trên máy bạn mình):
    - ai cũng xem ảnh, phóng to, thả tim; tim của cả nhóm hiện chung trên từng tấm (chấm màu theo người);
