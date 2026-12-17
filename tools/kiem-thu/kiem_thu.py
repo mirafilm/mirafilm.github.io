@@ -712,8 +712,8 @@ async def main():
         await pg.click('#nRa'); await pg.wait_for_timeout(600)
         kt('ra muộn 92 phút' in await pg.inner_text('#raLyTb'), 'nhân viên: ra muộn hơn giờ hết ca → hỏi lý do làm thêm')
         await pg.fill('#raLyND', 'Khách đông, chị Trúc nhờ ở lại'); await pg.click('#nRa'); await pg.wait_for_timeout(600)
-        kt(PHIEN_GIA.get('lyDoRa') == 'Khách đông, chị Trúc nhờ ở lại' and 'làm thêm 92 phút' in await pg.inner_text('#bao'), 'nhân viên: gửi lý do → ra ca, chờ quản lý duyệt làm thêm')
-        kt('Đã ra ca lúc 15:02' in await pg.inner_text('#bao') and await pg.locator('button.cn').count() == 2 and 'Ca 1 · CN1' in await pg.inner_text('#theCa'), 'nhân viên: ra ca → nút Vào ca theo ca đang mở trong lịch')
+        kt(PHIEN_GIA.get('lyDoRa') == 'Khách đông, chị Trúc nhờ ở lại' and 'làm thêm 92 phút' in await pg.inner_text('#mfToast'), 'nhân viên: gửi lý do → ra ca, chờ quản lý duyệt làm thêm')
+        kt('Đã ra ca lúc 15:02' in await pg.inner_text('#mfToast') and await pg.locator('button.cn').count() == 2 and 'Ca 1 · CN1' in await pg.inner_text('#theCa'), 'nhân viên: ra ca → nút Vào ca theo ca đang mở trong lịch')
         kt('vt' in PHIEN_GIA.get('vaoVT', {}) and 'vtLoi' in PHIEN_GIA.get('vaoVT', {}), 'nhân viên: Vào ca gửi kèm vị trí (hoặc lý do không lấy được)')
         kt('T5 03/12 · CN3' in await pg.inner_text('#ls'), 'nhân viên: lịch sử ca')
         PHIEN_GIA['thieuVao'] = True; await pg.click('#nRa') if await pg.locator('#nRa').count() else None
@@ -736,11 +736,11 @@ async def main():
         kt(await pg.locator('.st-qr').count() == 1, 'nhân viên: QR album cho khách quét lại'); await pg.click('.st-qr')
         if LUU_ANH: await (await pg.query_selector('#theStory')).screenshot(path='/tmp/kiem-thu/story-nv.png')
         await pg.click('#segGhi >> text=Gửi quản lý'); await pg.fill('#gND', 'Còn 1 xấp bọc ảnh'); await pg.click('#nGhiLuu'); await pg.wait_for_timeout(500)
-        kt('Đã gửi quản lý' in await pg.inner_text('#bao') and 'Gửi quản lý' in await pg.inner_text('#dsGhi') and 'Còn 1 xấp bọc ảnh' in await pg.inner_text('#dsGhi'), 'nhân viên: ghi chú gửi quản lý')
+        kt('Đã gửi quản lý' in await pg.inner_text('#mfToast') and 'Gửi quản lý' in await pg.inner_text('#dsGhi') and 'Còn 1 xấp bọc ảnh' in await pg.inner_text('#dsGhi'), 'nhân viên: ghi chú gửi quản lý')
         await pg.click('#nSuCo'); await pg.select_option('#sCN', 'CN1')
         kt(await pg.locator('#sPhong option').count() == 4, 'sự cố: chọn phòng theo chi nhánh')
         await pg.fill('#sMo', 'Đèn trần phòng chớp liên tục'); await pg.click('#nSuCoGui'); await pg.wait_for_timeout(500)
-        kt('Đã gửi nhóm Zalo' in await pg.inner_text('#bao') and PHIEN_GIA.get('suco', {}).get('phong') == 'The Pop Art', 'nhân viên: báo sự cố')
+        kt('Đã gửi nhóm Zalo' in await pg.inner_text('#mfToast') and PHIEN_GIA.get('suco', {}).get('phong') == 'The Pop Art', 'nhân viên: báo sự cố')
         kt(not pg._loi, 'nhân viên không lỗi JS %s' % pg._loi); await chup(pg, 'nhan-vien')
         PHIEN_GIA['tre'] = 3; await pg.reload(); await pg.wait_for_timeout(600)   # 05/12: mạng chậm → app hiện ngay dữ liệu lần trước
         kt(await pg.locator('#mChinh:not(.an)').count() == 1 and 'Vân Uyên' in await pg.inner_text('#tenNV') and 'T5 03/12 · CN3' in await pg.inner_text('#ls') and '12 tờ' in await pg.inner_text('#dsMay'),
@@ -814,7 +814,7 @@ async def main():
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         PHIEN_GIA['matMang'] = True
         await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(500)
-        kt('mất mạng' in (await pg.inner_text('#bao')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower(), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
+        kt('mất mạng' in (await pg.inner_text('#mfToast')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower(), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
         PHIEN_GIA['matMang'] = False
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'chỉ quản lý được sửa' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
@@ -1046,7 +1046,7 @@ async def main():
         kt('Hoá đơn tự động' in t and 'Đang tự xuất' in t and 'SAI: HD161226-0041' in t and 'Mã dự phòng CN1' in t and 'còn 6 mã' in t and '4821 3907' in t and 'Đã dùng 1 mã' in t, 'Dự phòng: trạng thái hoá đơn, kiểm sáng sai, mã dự phòng')
         await pg.screenshot(path='/tmp/kiem-thu/booth-du-phong-1.png', full_page=True) if LUU_ANH else None
         await pg.click('#dp button:text-is("Tạm dừng, chuyển xuất tay") >> nth=1'); await pg.wait_for_timeout(300)
-        kt('Ghi lý do' in await pg.inner_text('#bao'), 'Dự phòng: tạm dừng phải ghi lý do')
+        kt('Ghi lý do' in await pg.inner_text('#mfToast'), 'Dự phòng: tạm dừng phải ghi lý do')
         await pg.fill('#dpLyCN3', 'POS365 xuất sai VAT'); pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pg.click('#dp button:text-is("Tạm dừng, chuyển xuất tay") >> nth=1'); await pg.wait_for_timeout(600)
         t = await pg.inner_text('#dp')

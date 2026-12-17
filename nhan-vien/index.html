@@ -280,6 +280,16 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid rgba(232, 176, 74, .7); outline-offset: 1px; }
 ::selection { background: rgba(232, 176, 74, .38); color: inherit; }
 code { font-variant-numeric: slashed-zero; }
+/* 17/12 Phản hồi nút chuẩn (Hào): nhấn co .96 + tối/sáng nhẹ, rê chuột chỉ khi có chuột, nút khoá mờ + con trỏ cấm,
+   đang gửi = vòng xoay tại nút (chung/nut.js), kết quả ở thanh báo nổi trên thanh tab. */
+:root { --nut-day: 76px; }
+#bao:empty { display: none; }
+button { transition-property: scale, background-color, color, opacity, box-shadow, filter; }
+button:not([disabled]):active { box-shadow: inset 0 0 0 100vmax rgba(255,255,255,.06); }
+.chinh:not([disabled]):active, .vang:not([disabled]):active { box-shadow: inset 0 0 0 100vmax rgba(0,0,0,.08); }
+@media (hover:hover) and (pointer:fine) { button:not([disabled]):not(.thanh button):hover { box-shadow: inset 0 0 0 100vmax rgba(255,255,255,.05); } .chinh:not([disabled]):hover { box-shadow: none; filter: brightness(1.07); } }
+button:disabled { cursor: not-allowed; }
+button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 </style>
 </head>
 <body>
@@ -390,6 +400,7 @@ code { font-variant-numeric: slashed-zero; }
   <button data-t="tabUuDai" id="nUuDai"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
+<script src="/chung/nut.js?v=15f27394"></script>
 <script src="chot-ca.js?v=cac4b4b7"></script>
 <script src="khach.js?v=3585b761"></script>
 <script src="dang-ky.js?v=1d84af6c"></script>
@@ -397,7 +408,7 @@ code { font-variant-numeric: slashed-zero; }
 <script src="viec-ql.js?v=f7988e65"></script><script src="chi-ket.js?v=f1cc2158"></script>
 <script src="so-tay.js?v=eb6086e6"></script>
 <script src="uu-dai.js?v=0a5d6185"></script>
-<script src="story.js?v=bf2165a4"></script>
+<script src="story.js?v=bdf40a20"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
 <script src="thong-bao.js?v=2ad50dd4"></script>
 <script>
@@ -427,7 +438,7 @@ code { font-variant-numeric: slashed-zero; }
   function nhoDoc(lenh, a) { try { var x = JSON.parse(localStorage.getItem(nhoK(lenh, a || {})) || 'null'); return x && x.d; } catch (e) { return null; } }
   function xoaNho() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mfnv_c|') === 0) localStorage.removeItem(k); }); } catch (x) { } }
   function hien(id) { ['mDN', 'mChinh'].forEach(function (x) { $(x).classList.toggle('an', x !== id); }); }
-  function bao(t, ok) { var b = $('bao'); b.textContent = t || ''; b.classList.toggle('ok', !!ok); }
+  function bao(t, ok) { if (window.MF_NUT) { MF_NUT.bao(t, ok ? true : undefined); return; } var b = $('bao'); b.textContent = t || ''; b.classList.toggle('ok', !!ok); }   // 17/12: thanh báo nổi phía dưới (chung/nut.js)
   function hhmm(l) { return String(l || '').slice(11, 16); }
   function thu(s) { var p = String(s).slice(0, 10).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + p[2] + '/' + p[1]; }
   window.hai = function (b, chu, fn) {   // bấm 1 lần → nút đổi thành "chu" (màu cam) 4 giây; bấm lần 2 mới làm
