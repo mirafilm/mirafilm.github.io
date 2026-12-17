@@ -364,7 +364,7 @@ def gia_lap(fn, a):
                     {'id': 1, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-03', 'vao': '2026-12-03 10:00:00', 'ra': '2026-12-03 15:00:00', 'ghi': ''}]
         if a[0] not in ('tok-admin', 'tok-ql'):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
-        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa', 'doiSoat', 'maySong'):
+        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'taoMa', 'xoaMa', 'doiSoat', 'maySong', 'caChot'):
             raise ValueError('Tài khoản không có quyền này')
         if lenh == 'vao' and a[0] == 'tok-ql':
             return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'ten': 'Ngọc Anh', 'pv': ['CN1', 'CN3']}
@@ -377,6 +377,10 @@ def gia_lap(fn, a):
             dt = [{'ngay': '2026-11-%02d' % d, 'cn': cn, 'tong': g, 'sb': 0, 'booth': g, 'pk': 0} for d in range(1, 31) for cn, g in (('CN1', 2000000), ('CN2', 3000000), ('CN3', 5000000))]
             return {'hom': '2026-12-02', 'cap': '2026-12-02 10:00:00', 'dt': dt + [{'ngay': '2026-12-01', 'cn': 'CN3', 'tong': 4500000, 'sb': 0, 'booth': 4400000, 'pk': 100000}],
                     'may': [{'ngay': '2026-12-01', 'cn': 'CN3', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'so': 12, 'tm': 900000, 'ck': 360000}]}
+        if lenh == 'caChot':   # 17/12: ca đã chốt → Tổng quan dùng số chốt ca (CN1 Ca 3 hôm qua: 500k tiền mặt, máy không có phiên)
+            import datetime as _d
+            hq = (_d.datetime.now() - _d.timedelta(days=1)).strftime('%Y-%m-%d'); mai = _d.datetime.now().strftime('%Y-%m-%d')
+            return [{'cn': 'CN1', 'ngay': hq, 'ca': 'Ca 3', 'tu': hq + ' 17:30:00', 'den': mai + ' 04:00:00', 'tm': 500000, 'ck': 0}]
         if lenh == 'doiSoat':
             return {'nguong': 10000, 'doiSoatCn': ['CN1'], 'ds': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Kim Thoa', 'mayTM': 1450000, 'mayLuot': 15, 'ck': 220000, 'inThemTM': 40000, 'inThemCK': 0, 'pk': 50000, 'dtTM': 1410000, 'dtChot': 1720000, 'lech': -40000, 'giaiTrinh': 'Khách đổi tiền, két thiếu 40k', 'doiSoat': True, 'luc': '', 'sua': ''},
                                                                    {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Ngọc Giàu', 'mayTM': 600000, 'mayLuot': 6, 'ck': 0, 'inThemTM': 0, 'inThemCK': 0, 'pk': 0, 'dtTM': 2100000, 'dtChot': 2100000, 'lech': 1500000, 'giaiTrinh': '', 'doiSoat': False, 'luc': '', 'sua': ''}]}
@@ -1001,6 +1005,8 @@ async def main():
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh button:text-is("Tổng quan")'); await pg.wait_for_timeout(400)
         await pg.select_option('#tq .locTq select >> nth=0', 'qua'); await pg.wait_for_timeout(300)
         kt('Chưa có phiên nào hôm qua' in await pg.inner_text('#tq') and await pg.locator('#bdGio svg').count() == 0, 'Tổng quan: Theo giờ trống → 1 dòng chữ, không vẽ ô biểu đồ trống')
+        await pg.evaluate("document.querySelectorAll('#tq details.cnDong').forEach(function (d) { d.open = true })"); t = await pg.inner_text('#tq')
+        kt('580.000' in t and 'Thêm theo chốt ca' in t and '1 ca đã chốt' in t, 'Tổng quan: ca đã chốt dùng số Chốt ca (CN1 hôm qua 500k + máy 80k), từng máy vẫn chỉ tính máy (17/12)')
         await pg.select_option('#tq .locTq select >> nth=0', 'nay'); await pg.wait_for_timeout(300)
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh button:text-is("Chốt ca")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#cc'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg').count() == 1 and 'Dự báo cả tháng' in t and '6 tuần tới' in t, 'quản trị booth: tab Doanh thu chốt ca: bảng nhanh, dự báo, biểu đồ tuần + bảng 14 ngày có thứ (17/12)')
