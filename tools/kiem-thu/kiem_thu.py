@@ -377,6 +377,8 @@ def gia_lap(fn, a):
             dt = [{'ngay': '2026-11-%02d' % d, 'cn': cn, 'tong': g, 'sb': 0, 'booth': g, 'pk': 0} for d in range(1, 31) for cn, g in (('CN1', 2000000), ('CN2', 3000000), ('CN3', 5000000))]
             return {'hom': '2026-12-02', 'cap': '2026-12-02 10:00:00', 'dt': dt + [{'ngay': '2026-12-01', 'cn': 'CN3', 'tong': 4500000, 'sb': 0, 'booth': 4400000, 'pk': 100000}],
                     'may': [{'ngay': '2026-12-01', 'cn': 'CN3', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'so': 12, 'tm': 900000, 'ck': 360000}]}
+        if lenh == 'gyDaAn':   # 17/12 Gợi ý tuần: tick lưu máy chủ
+            return []
         if lenh == 'caChot':   # 17/12: ca đã chốt → Tổng quan dùng số chốt ca (CN1 Ca 3 hôm qua: 500k tiền mặt, máy không có phiên)
             import datetime as _d
             hq = (_d.datetime.now() - _d.timedelta(days=1)).strftime('%Y-%m-%d'); mai = _d.datetime.now().strftime('%Y-%m-%d')
@@ -1133,6 +1135,12 @@ async def main():
         kt(await pg.evaluate("PH_DS.length>0 && PH_DS.every(p=>p.phong==='The Marquee')"), 'Phiên chụp: chọn phòng trong chi nhánh → chỉ phiên phòng đó')
         await pg.evaluate("PH_PHONG='';PH_KY='nay';vePh()"); await pg.wait_for_timeout(400)
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh button:text-is("Analytics")'); await pg.wait_for_timeout(600)
+        kt(await pg.locator('#at #goiY').count() == 1 and await pg.evaluate("$('goiY').textContent.length > 0"), '17/12 Analytics: ô Gợi ý tuần này ở đầu tab')
+        gy = await pg.evaluate("""(()=>{ var h = ngay(new Date()), ds = [], i = 0, ph = function (d, n) { for (var k = 0; k < n; k++) ds.push({ luc: cong(h, -d) + ' 19:0' + (k % 10) + ':00', phong: 'P1', cn: 'CN1', to: 1, kieu: 'Canon R100', tm: 1, ck: 0, tt: 'TM', al: 'a' + (i++), mo: 0 }); };
+          for (var d = 7; d < 28; d++) ph(d, 3); for (d = 0; d < 7; d++) ph(d, 1);
+          var r = gyTinh(ds, { chi_nhanh: [{ ma_noi_bo: 'CN1', go_live_booth: '2020-01-01 00:00', phong: [{ ten: 'P1', loai: 'pb' }] }] }, null);
+          var a = r.ds.map(function (x) { return x.id }); GY_AN[gyTuan() + '|phong|P1'] = 1; var an = gyDaAn('phong|P1'); delete GY_AN[gyTuan() + '|phong|P1']; return [a, an]; })()""")
+        kt('phong|P1' in gy[0] and 'album|CN1' in gy[0] and gy[1], '17/12 Gợi ý tuần: phòng giảm ≥25%, khách ít mở album; tick ẩn tới hết tuần')
         t = (await pg.inner_text('#at')).lower(); kt('màu ảnh theo phòng' in t and 'giờ cao điểm' in t and 'bedazzled' not in t and 'chỉ tính từ lúc go live' in t and 'cn2 từ' in t, 'quản trị booth: analytics bỏ phiên trước go_live_booth (07/12)')
         await pg.click('#at >> text=Xem cả dữ liệu thử'); await pg.wait_for_timeout(600)
         t = (await pg.inner_text('#at')).lower(); kt('bedazzled' in t and 'đang xem cả dữ liệu thử' in t, 'quản trị booth: analytics màu ảnh, khung, giờ cao điểm (xem cả dữ liệu thử)')

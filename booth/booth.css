@@ -672,3 +672,5 @@ button.n:disabled,.stThe .nuts button:disabled{opacity:.45}
 .dangLamMoi{opacity:.55;pointer-events:none;transition:opacity .2s}
 .stThe.stRoi{overflow:hidden;opacity:0;padding-top:0;padding-bottom:0;border-width:0;transition:height .24s cubic-bezier(.23,1,.32,1),opacity .16s,padding .24s}
 @media (prefers-reduced-motion:reduce){.stThe.stRoi{transition:opacity .12s}}
+/* 17/12 Gợi ý tuần này (Analytics) – dùng khung Việc gấp */
+.vgDong.vg-la{border-left-color:var(--la)}.gyHop{margin-bottom:16px}
