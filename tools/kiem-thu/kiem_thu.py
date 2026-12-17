@@ -1169,7 +1169,7 @@ async def main():
         t = await pg.inner_text('#vc'); kt('CN1 · Ca 3 17:30' in t and 'chưa vào ca' in t and 'Đúng giờ 4 tuần' in t, 'quản trị booth: tab Vào ca – trong ca 3 CN + đúng giờ 4 tuần')
         await chup(pg, 'booth-vao-ca')
         await pg.click('#gopThanh .gopCuon button:text-is("Lịch tuần")'); await pg.wait_for_timeout(500)
-        t = await pg.inner_text('#lt'); kt('Hôm nay' in t and 'T2 14/12' in t and 'CN3' in t, 'quản trị booth: tab Lịch tuần – tuần này theo ngày')
+        t = await pg.inner_text('#lt'); kt('T2 14/12' in t and 'Ca 3' in t and 'CN3' in t and await pg.locator('#lt table.ltLuoi').count() >= 1, 'quản trị booth: tab Lịch tuần – lưới như Bảng ca')
         await chup(pg, 'booth-lich-tuan')
         await pg.click('#lt >> text=Tuần sau'); await pg.wait_for_timeout(400)
         kt('T2 21/12' in await pg.inner_text('#lt'), 'quản trị booth: Lịch tuần › Tuần sau')

@@ -758,3 +758,19 @@ html.khoaCuon{overflow:hidden}
 @media (max-width:820px){table.bangDg th{white-space:normal;vertical-align:bottom}.ltNguoi.tdtSo td,.ltNguoi.tdtSo th{white-space:nowrap}}
 .ltCuon{overflow-x:auto}@media (max-width:820px){.ltCuon{padding:10px 8px}.ltNguoi.tdtSo td,.ltNguoi.tdtSo th{padding:6px 3px}.ltNguoi .ltSo{display:block;margin-left:16px}.ltNguoi td:first-child{white-space:normal;min-width:92px}}
 @media (max-width:820px){.ltNguoi .ltO2 i{display:none}.ltNguoi .ltO2.lMuon{color:#E8955A}.ltNguoi .ltO2.lKhong{color:var(--do);text-decoration:line-through}.ltCuon{overflow-x:visible}.ltNguoi.tdtSo td:first-child{min-width:0;max-width:96px}}
+/* 18/12 Lịch tuần kẻ lưới như Bảng ca app NV */
+.ltLuoiThe{padding:0;overflow:hidden}.ltLuoi{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.ltLuoi caption{text-align:left;padding:12px 14px 8px;font-weight:600;font-size:14px}
+.ltLuoi th{font-weight:600;font-size:12.5px;color:var(--chu);padding:8px 4px;border-bottom:1px solid var(--vien);text-align:center;vertical-align:bottom}
+.ltLuoi th span{display:block;font-weight:400;color:var(--phu);font-size:11px;font-variant-numeric:tabular-nums}
+.ltLuoi tr.ltCnDau th{border-bottom:0;padding-bottom:0;font-size:13px}.ltLuoi tr.ltCnDau th+th{border-left:1px solid var(--vien)}
+.ltLuoi th:first-child,.ltLuoi td.ng{width:58px}
+.ltLuoi td{vertical-align:top;padding:5px 4px;border-top:1px solid var(--vien);border-left:1px solid var(--vien)}.ltLuoi td.ng{border-left:0;font-size:12px;color:var(--phu);text-align:center;line-height:1.3;font-variant-numeric:tabular-nums}
+.ltLuoi th.dauCn,.ltLuoi td.dauCn{border-left:1px solid rgba(212,169,94,.45)}
+.ltLuoi tr.hom td{background:rgba(212,169,94,.08)}.ltLuoi tr.hom td.ng{color:var(--vang);font-weight:600}.ltLuoi tr.qua td:not(.ng){opacity:.72}
+.ltLuoi td.dang{box-shadow:inset 0 0 0 2px var(--vang)}
+.ltThe{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin:2px 0}
+.ltThe .ltTn{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 7px;border-radius:999px;border:1.5px solid transparent;line-height:1.3}
+.ltThe .ltTn.vang{opacity:.55;text-decoration:line-through}.ltThe i{font-style:normal;font-size:11px;font-variant-numeric:tabular-nums}.ltThe i.cam{color:#E8955A}.ltThe i.do{color:var(--do)}
+@media (max-width:820px){.ltLuoiThe{margin-left:-8px;margin-right:-8px}.ltLuoi th:first-child,.ltLuoi td.ng{width:42px}.ltLuoi td{padding:4px 2px}.ltThe .ltTn{font-size:11px;padding:2px 5px}.ltLuoi th{font-size:12px;padding:6px 2px}.ltLuoi th span{font-size:10px}}
+.ltThe i.xoay{color:var(--phu)}
