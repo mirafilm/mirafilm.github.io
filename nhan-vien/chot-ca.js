@@ -84,7 +84,8 @@
   function ve2() {
     cssGon();
     var d = D, v = V, L = d.doiTien, tongChi = d.chi.reduce(function (t, c) { return t + c.so; }, 0), QL = !!A.NV.ql;
-    var tuDien = !!(d.ckTD && L), conLai = L ? L.t : 0, pkCK = n(v.pkCK), ckDoi = tuDien ? Math.max(0, conLai - pkCK) : n(v.ckDoi), quaPK = tuDien && pkCK > conLai, sbTM = d.cn2 && d.sb ? d.sb.tm || 0 : 0, quaTach = !tuDien && L && ckDoi + pkCK > conLai;
+    var sbCK = d.cn2 && d.sb ? d.sb.ck || 0 : 0, tuDien = !!(d.ckTD && L), conLai = L ? (tuDien ? Math.max(0, L.t - sbCK) : L.t) : 0,   /* 17/12: CN2 – CK self-booth ở quầy (tab Self-booth) không phải đổi tiền */
+      pkCK = n(v.pkCK), ckDoi = tuDien ? Math.max(0, conLai - pkCK) : n(v.ckDoi), quaPK = tuDien && pkCK > conLai, sbTM = d.cn2 && d.sb ? d.sb.tm || 0 : 0, quaTach = !tuDien && L && ckDoi + pkCK > conLai;
     var tmVao = n(v.dtTM) + (d.inThemTM || 0) + n(v.pkTM) + sbTM, phaiCon = n(v.nhan) + tmVao - ckDoi - tongChi;
     var lechMay = d.doiSoat && v.dtTM !== '' ? n(v.dtTM) - (d.mayTM || 0) : 0, quaMay = Math.abs(lechMay) > (d.lechToiDa || 10000);
     var lechNhan = v.nhan !== '' && d.caTruoc != null && n(v.nhan) !== d.caTruoc, lechBG = v.banGiao !== '' && n(v.banGiao) !== phaiCon;

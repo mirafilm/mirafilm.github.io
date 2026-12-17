@@ -275,3 +275,9 @@ button:focus-visible{outline-color:var(--gold)}
 /* 16/12 đánh bóng: nút Gửi không xuống dòng (EN "Send to print"), số combo chuyển xuống dòng phụ */
 .foot .btn{white-space:nowrap;flex:none}.foot .s{min-width:0}.cum{white-space:nowrap}
 html{touch-action:pan-x pan-y}
+/* 17/12 phản hồi nút chuẩn: nhấn co .97, khoá có con trỏ cấm, rê chuột chỉ khi có chuột */
+button,.btn{-webkit-tap-highlight-color:transparent;transition:scale .12s cubic-bezier(.23,1,.32,1),background-color .15s,color .15s,opacity .15s,filter .15s}
+button:not([disabled]):active,.btn:not([disabled]):active{scale:.97}
+button:disabled,.btn[disabled]{cursor:not-allowed}
+@media (hover:hover) and (pointer:fine){.btn:not([disabled]):hover{filter:brightness(1.08)}}
+@media (prefers-reduced-motion:reduce){button,.btn{transition-duration:.01s}}

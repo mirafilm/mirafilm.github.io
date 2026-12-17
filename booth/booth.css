@@ -521,7 +521,7 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webki
 input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px}
 :focus-visible{outline:2px solid var(--chu);outline-offset:2px}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(212,169,94,.7);outline-offset:1px}
-button{transition:scale .15s cubic-bezier(.32,.72,0,1),background-color .15s,color .15s}
+button{transition:scale .12s cubic-bezier(.23,1,.32,1),background-color .15s,color .15s,box-shadow .15s,filter .15s,opacity .15s}
 button:not(:disabled):not(nav button):not(#themSheet button.m):active{scale:.97}
 #themSheet button.m:active{background:var(--lom)}
 nav#nav .nhom{opacity:1}
@@ -656,3 +656,19 @@ body{min-height:100svh}
   #navDuoi button{font-size:10.5px !important}#navDuoi button .ic{width:44px}
 }
 .cnThem{cursor:default}.cnThem .cham{background:transparent;border:1px dashed var(--phu)}.cnThem .pTen{color:var(--phu)}
+/* 17/12 Phản hồi nút chuẩn (Hào): nhấn co .97 + sáng nhẹ, rê chuột chỉ trên máy có chuột, khoá rõ ràng,
+   đang xử lý = vòng xoay tại nút (chung/nut.js), báo kết quả ở thanh nổi phía dưới. */
+:root{--nut-day:20px}
+@media (max-width:820px){:root{--nut-day:84px}}
+#bao:empty{display:none}
+button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax rgba(255,255,255,.06)}
+button.n.chinh:not(:disabled):active,.stThe .nuts button.vang:not(:disabled):active{box-shadow:inset 0 0 0 100vmax rgba(0,0,0,.08)}
+@media (hover:hover) and (pointer:fine){
+  button.n:not(:disabled):hover,.chip button:not(.on):hover,.stThe .nuts button:not(:disabled):hover,.stKenh button:hover,.cdChon button:not(.on):hover,.phCt .nut3 button:hover,.phCt .nut3 a:hover{box-shadow:inset 0 0 0 100vmax rgba(255,255,255,.05)}
+  button.n.chinh:not(:disabled):hover,.stThe .nuts button.vang:not(:disabled):hover{box-shadow:none;filter:brightness(1.07)}
+}
+button:disabled,button[aria-disabled="true"]{cursor:not-allowed}
+button.n:disabled,.stThe .nuts button:disabled{opacity:.45}
+.dangLamMoi{opacity:.55;pointer-events:none;transition:opacity .2s}
+.stThe.stRoi{overflow:hidden;opacity:0;padding-top:0;padding-bottom:0;border-width:0;transition:height .24s cubic-bezier(.23,1,.32,1),opacity .16s,padding .24s}
+@media (prefers-reduced-motion:reduce){.stThe.stRoi{transition:opacity .12s}}
