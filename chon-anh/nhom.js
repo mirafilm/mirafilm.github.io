@@ -18,20 +18,20 @@ var NHOM = (function () {
       chiChot: '{0} đang giữ nút Gửi in. Bạn thả tim hoặc gợi ý ảnh nhé, hoặc bấm Xin gửi in.', xinGui: 'Xin gửi in', daXin: 'Đã xin…',
       xinNut: '{0} muốn giữ nút Gửi in', nhuong: 'Nhường', thoi: 'Thôi', nhanNut: 'Bạn đã giữ nút Gửi in', nhom: 'Cả nhóm',
       qrH: 'Cùng chọn ảnh', qrP: 'Bạn bè quét mã này để mở cùng bộ ảnh. Mọi người thả tim, gợi ý ảnh; chỉ 1 máy bấm Gửi in.', dong: 'Đóng',
-      tenH: 'Tên hiện với cả nhóm', luu: 'Lưu', daGuiN: '{0} đã gửi combo {1}', moiVao: '{0} vừa vào chọn cùng', timN: '{0} thả tim', du: 'Nhóm đã đủ {0} máy. Bạn vẫn xem và tải ảnh được.' },
+      tenH: 'Tên của bạn', tenP: 'Để cả nhóm biết ai thả tim, ai gợi ý ảnh', tenVD: 'Ví dụ: Lan', boQua: 'Bỏ qua', luu: 'Lưu', daGuiN: '{0} đã gửi combo {1}', moiVao: '{0} vừa vào chọn cùng', timN: '{0} thả tim', du: 'Nhóm đã đủ {0} máy. Bạn vẫn xem và tải ảnh được.' },
     en: { moi: 'With friends? Invite them to choose together', moiNut: 'Invite', ban: 'Friend', toi: ' (you)', nguoi: '{0} people choosing together',
       giuNut: 'You hold the Send button', aiGiu: '{0} holds the Send button', goiYcho: 'Suggest for ', daO: 'Already in ',
       daGoiY: 'Suggested photo #{0} for {1}. {2} sees it now.', goiY: '{0} suggests #{1} for {2}', dung: 'Use', bo: 'Skip', xem: 'View',
       chiChot: '{0} holds the Send button. Like or suggest photos, or tap Ask to send.', xinGui: 'Ask to send', daXin: 'Asked…',
       xinNut: '{0} wants the Send button', nhuong: 'Hand over', thoi: 'No', nhanNut: 'You now hold the Send button', nhom: 'Group',
       qrH: 'Choose together', qrP: 'Friends scan this to open the same photos. Everyone can like and suggest; one phone sends to print.', dong: 'Close',
-      tenH: 'Your name for the group', luu: 'Save', daGuiN: '{0} sent combo {1}', moiVao: '{0} joined', timN: '{0} liked', du: 'This group is full ({0} phones). You can still view and download photos.' }
+      tenH: 'Your name', tenP: 'So the group knows who liked and suggested what', tenVD: 'e.g. Anna', boQua: 'Skip', luu: 'Save', daGuiN: '{0} sent combo {1}', moiVao: '{0} joined', timN: '{0} liked', du: 'This group is full ({0} phones). You can still view and download photos.' }
   };
   function TN(k) { var s = (TXN[NN] && TXN[NN][k] !== undefined ? TXN[NN][k] : TXN.vi[k]), a = arguments; return String(s).replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1]; }); }
 
   // mã máy theo từng tab (sessionStorage): tải lại trang vẫn là mình, mở thêm tab = thêm 1 người (hết 30 giây không thấy thì tự rời nhóm)
   var me = (function () { var v; try { v = sessionStorage.getItem('ca_may'); if (!v) { v = Math.random().toString(36).slice(2, 8); sessionStorage.setItem('ca_may', v); } } catch (e) { v = Math.random().toString(36).slice(2, 8); } return v; })();
-  var D = null, bat = false, that = false, DU = false, khoiTao = false, TOI_DA = 6, tp = null, banCu = '', banHen = null, timCu = '', gyBo = {}, xinCho = false, timerChao = null;
+  var daHoiTen = false, D = null, bat = false, that = false, DU = false, khoiTao = false, TOI_DA = 6, tp = null, banCu = '', banHen = null, timCu = '', gyBo = {}, xinCho = false, timerChao = null;
 
   // ---------- luật chung (máy chủ thật chạy đúng hàm này) ----------
   function songMay(d, id, now) { return !!(d.may[id] && now - d.may[id].luc < ONLINE); }
@@ -144,7 +144,8 @@ var NHOM = (function () {
     if (laChot()) { var gm = JSON.stringify(D.goiY) + JSON.stringify(D.xin); if (gm !== gyCu) { gyCu = gm; } }
     veDai();
     if (can && (S.anh.length || S.xong)) ve(); else veTim();
-    if (!toi && !DU && !S.demo) gui({ t: 'chao' });
+    if (!toi && !DU && !S.demo) gui({ t: 'chao', ten: tenLuu() });
+    if (nhom() && !daHoiTen && !(D.may[me] && D.may[me].ten) && !S.ce && S.zoom == null) { daHoiTen = true; veTen(true); }   // 17/12 (Hào): có từ 2 người thì hỏi tên 1 lần
   }
 
   // ---------- vẽ ----------
@@ -206,10 +207,12 @@ var NHOM = (function () {
     document.getElementById('app').insertAdjacentHTML('beforeend', '<div class="klon nqr"><h3>' + TN('qrH') + '</h3><div class="qrw">' + qr + '</div><div class="lb">' + TN('qrP') + '</div>' +
       '<button class="btn ghost" data-k="nqrdong" style="min-width:160px">' + TN('dong') + '</button></div>');
   }
-  function veTen() {
+  function tenLuu() { try { return localStorage.getItem('ca_ten') || ''; } catch (e) { return ''; } }
+  function veTen(dau) {   // dau = tự hỏi lần đầu khi có nhóm (nút Bỏ qua)
+    if (document.querySelector('.nten')) return;
     var m = D && D.may[me], v = m && m.ten || '';
-    document.getElementById('app').insertAdjacentHTML('beforeend', '<div class="klon nten"><h3>' + TN('tenH') + '</h3><input id="ntenv" maxlength="16" value="' + esc(v) + '" placeholder="' + esc(tenMay(me)) + '" autocomplete="off">' +
-      '<div class="hai"><button class="btn ghost" data-k="ntendong">' + TN('dong') + '</button><button class="btn" data-k="ntenluu">' + TN('luu') + '</button></div></div>');
+    document.getElementById('app').insertAdjacentHTML('beforeend', '<div class="klon nten"><h3>' + TN('tenH') + '</h3><div class="lb">' + TN('tenP') + '</div><input id="ntenv" maxlength="16" value="' + esc(v) + '" placeholder="' + esc(TN('tenVD')) + '" autocomplete="given-name" enterkeyhint="done">' +
+      '<div class="hai"><button class="btn ghost" data-k="ntendong">' + TN(dau ? 'boQua' : 'dong') + '</button><button class="btn" data-k="ntenluu">' + TN('luu') + '</button></div></div>');
     setTimeout(function () { var i = document.getElementById('ntenv'); if (i) i.focus(); }, 50);
   }
 
@@ -254,7 +257,7 @@ var NHOM = (function () {
       case 'nqrdong': x = document.querySelector('.nqr'); if (x) x.remove(); return;
       case 'nten': return veTen();
       case 'ntendong': x = document.querySelector('.nten'); if (x) x.remove(); return;
-      case 'ntenluu': var v = document.getElementById('ntenv').value; x = document.querySelector('.nten'); if (x) x.remove(); return gui({ t: 'ten', ten: v });
+      case 'ntenluu': var v = document.getElementById('ntenv').value.trim(); x = document.querySelector('.nten'); if (x) x.remove(); try { localStorage.setItem('ca_ten', v); } catch (e) {} return gui({ t: 'ten', ten: v });
       case 'nxin': xinCho = true; gui({ t: 'xin' }); return ve();
       case 'nnhuong': return gui({ t: 'nhuong', cho: D.xin.may });
       case 'nthoi': return gui({ t: 'thoi' });
@@ -268,12 +271,14 @@ var NHOM = (function () {
     }
   });
 
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'ntenv') { e.preventDefault(); var b = document.querySelector('[data-k="ntenluu"]'); if (b) b.click(); } });
+
   // ---------- bật ----------
   function batDau(t, toiDa) {
     if (bat) return;
     bat = true; that = !!t; if (+toiDa > 1) TOI_DA = +toiDa;
     tp = that ? tpThat() : tpDemo();
-    gui({ t: 'chao' });
+    gui({ t: 'chao', ten: tenLuu() });
     timerChao = setInterval(function () { gui({ t: 'chao' }); }, that ? 12000 : 5000);
     if (!that && /nhom/.test(location.hash)) gia();
   }
