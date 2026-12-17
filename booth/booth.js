@@ -351,7 +351,7 @@ function veDs() {
 // ================= TỔNG QUAN "MÁY MRF" (05/12, Hào chốt) =================
 // Chỉ số từ máy: tiền mặt đầu nhận tiền + chuyển khoản trên máy (bảng phien). Không trộn chốt ca, không tính dòng In thêm/In lại tại quầy.
 // So sánh: hôm qua TỚI CÙNG GIỜ (không phải cả ngày hôm qua).
-var TQK = 'nay', TQC = 'tat', TQD = null, TQ_LUC = 0, GIO_TQ = 0, TQ_LIVE = {};
+var TQ_SD = { cn: [], phongCn: {}, tt: {} }, TQK = 'nay', TQC = 'tat', TQD = null, TQ_LUC = 0, GIO_TQ = 0, TQ_LIVE = {};
 var KY_TQ = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang', 'Tháng này']];
 function laMay(p) { return !/^(In (thêm|lại)|Test)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
 function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0, them: 0, ca: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; if (p.them) { r.them += (p.tm || 0) + (p.ck || 0); r.ca += p.ca ? 1 : 0; return; } r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
@@ -383,7 +383,7 @@ function veTq() {
   if (TQD && Date.now() - TQ_LUC < 60000) { veTqMoi(); return; }
   if (!TQD) dangTai('tq');
   Promise.all([goi('phien', { tu: tu < cong(ngay(d), -13) ? tu : cong(ngay(d), -13), den: ngay(d) }), goc(), goi('maySong').catch(function () { return [] }), cauHinh(), goi('caChot', { tu: tu < cong(ngay(d), -13) ? tu : cong(ngay(d), -13), den: ngay(d) }).catch(function () { return [] })]).then(function (r) {
-    var sd = soDo(r[3] || {}); TQ_LIVE = {}; sd.cn.forEach(function (c) { if (c.live) TQ_LIVE[c.ma] = c.live; });
+    var sd = TQ_SD = soDo(r[3] || {}); TQ_LIVE = {}; sd.cn.forEach(function (c) { if (c.live) TQ_LIVE[c.ma] = c.live; });
     // 07/12 (Hào): chỉ tính doanh thu từ lúc chi nhánh go live app MRF (chi_nhanh[].go_live_booth); trước đó / CN chưa go live = máy chạy thử
     TQD = r[0].filter(function (p) { var cn = p.cn = p.cn || sd.phongCn[p.phong] || '', l = TQ_LIVE[cn]; return laMay(p) && l && p.luc >= l; }); TQD = TQD.concat(caChotTq(r[4])).sort(function (x, y) { return x.luc < y.luc ? -1 : 1 }); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
   clearInterval(GIO_TQ); GIO_TQ = setInterval(function () { if (!$('tq').hidden && TQK === 'nay') { TQ_LUC = 0; veTq(); } }, 120000);
@@ -423,10 +423,11 @@ function ssNgan(a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100)
 var TQ_MO = {};   // chi nhánh đang mở trong thẻ Doanh thu (nhớ khi vẽ lại 2 phút/lần)
 function theoCnTq(ds, so) {   // 17/12 (Hào): dưới số tổng 3 dòng nhỏ từng chi nhánh, bấm mở ra từng máy
   var m = {}, ks = TQC === 'tat' ? CN : [TQC];
-  MAY_SONG.forEach(function (x) { if (ks.indexOf(x.cn) >= 0) m[x.phong] = { cn: x.cn, n: 0, tm: 0, ck: 0, s: x }; });
+  MAY_SONG.forEach(function (x) { if (ks.indexOf(x.cn) >= 0 && x.phong in TQ_SD.phongCn) m[x.phong] = { cn: x.cn, n: 0, tm: 0, ck: 0, s: x }; });
   ds.forEach(function (p) { if (p.them) return; var t = p.phong || p.may, x = m[t] = m[t] || { cn: p.cn, n: 0, tm: 0, ck: 0, s: null }; x.tm += p.tm || 0; x.ck += p.ck || 0; x.n++; if (!x.s) x.s = MAY_SONG.filter(function (q) { return q.phong === t })[0] || null; });
   var h = ks.map(function (c) {
-    var ph = Object.keys(m).filter(function (t) { return m[t].cn === c }).sort(); if (!ph.length && !TQ_LIVE[c]) return '';
+    var ph = Object.keys(m).filter(function (t) { return m[t].cn === c }).sort(function (a, b) { return ttPhong(TQ_SD, a) - ttPhong(TQ_SD, b) || (a < b ? -1 : 1) });   // 17/12 (Hào): đúng thứ tự phòng trong cấu hình, bỏ máy không phải phòng (PC admin CN2)
+    if (!ph.length && !TQ_LIVE[c]) return '';
     var g = gom(ds.filter(function (p) { return p.cn === c })), gs = gom(so.filter(function (p) { return p.cn === c }));
     var loi = ph.filter(function (t) { var st = ttMay(m[t].s); return st[0] !== '#4FA36B' }).length;
     return '<details class="cnDong"' + (TQ_MO[c] || TQC !== 'tat' ? ' open' : '') + ' ontoggle="TQ_MO[\'' + c + '\']=this.open"><summary><i style="background:' + MAU_CN[c] + '"></i><span class="cnTen">' + c +
