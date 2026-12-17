@@ -231,6 +231,8 @@ fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { re
   if (+c.tai_len_toi_da_moi_combo > 0) UP_MOI_COMBO = +c.tai_len_toi_da_moi_combo;
   if (+c.anh_nho_canh_px > 0) UP_NHO = +c.anh_nho_canh_px;
   if (+c.anh_lon_canh_px > 0) UP_CANH = +c.anh_lon_canh_px;
+  // 17/12: chọn ảnh cùng nhóm (nhom.js) – bật bằng chon_anh_sb.nhom = true; ?nhom=1 trên link để thử trước khi bật cho mọi khách
+  if ((c.nhom || /[?&]nhom=1/.test(location.search)) && window.NHOM && S.f && !S.demo) NHOM.batDau(true, c.nhom_toi_da);
 }).catch(function () {});
 function chuanUp(ds) { return (ds || []).map(function (u) { return { id: u.id, ten: u.ten, so: u.so, up: 1, w: u.w, h: u.h, nho: u.w && u.h && Math.min(u.w, u.h) < UP_NHO ? 1 : 0 }; }); }
 function upToiDa() { return UP_MOI_COMBO * Math.max(1, S.tong || 1); }
@@ -719,9 +721,10 @@ function gui() {
   });
   if (S.demo) { S.daGui++; S.xong = { combo: S.daGui, tong: S.tong }; if (window.NHOM) NHOM.daGui(S.xong); ve(); return; }
   S.dangGui = true; ve();
-  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ a: 'gui', f: S.f, khung: S.khung, bw: S.bw, chon: chon }) })
-    .then(function (r) { return r.json(); })
+  var body = { a: 'gui', f: S.f, khung: S.khung, bw: S.bw, chon: chon };
+  function thang() { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  // 17/12 chọn cùng nhóm: gửi qua máy chủ nhóm (chỉ máy giữ nút gửi được); máy chủ nhóm không trả lời thì gửi thẳng như cũ
+  (window.NHOM && NHOM.coThat() ? NHOM.guiIn(body).then(function (r) { return r.as || { ok: false, loi: r.err }; }, thang) : thang())
     .then(function (r) { S.dangGui = false; if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
     .catch(function (e) { S.dangGui = false; ve(); alert(T('chuaGui', loiDich(e.message || e))); });
 }

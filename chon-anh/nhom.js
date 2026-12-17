@@ -18,20 +18,20 @@ var NHOM = (function () {
       chiChot: '{0} đang giữ nút Gửi in. Bạn thả tim hoặc gợi ý ảnh nhé, hoặc bấm Xin gửi in.', xinGui: 'Xin gửi in', daXin: 'Đã xin…',
       xinNut: '{0} muốn giữ nút Gửi in', nhuong: 'Nhường', thoi: 'Thôi', nhanNut: 'Bạn đã giữ nút Gửi in', nhom: 'Cả nhóm',
       qrH: 'Cùng chọn ảnh', qrP: 'Bạn bè quét mã này để mở cùng bộ ảnh. Mọi người thả tim, gợi ý ảnh; chỉ 1 máy bấm Gửi in.', dong: 'Đóng',
-      tenH: 'Tên hiện với cả nhóm', luu: 'Lưu', daGuiN: '{0} đã gửi combo {1}', moiVao: '{0} vừa vào chọn cùng', timN: '{0} thả tim' },
+      tenH: 'Tên hiện với cả nhóm', luu: 'Lưu', daGuiN: '{0} đã gửi combo {1}', moiVao: '{0} vừa vào chọn cùng', timN: '{0} thả tim', du: 'Nhóm đã đủ {0} máy. Bạn vẫn xem và tải ảnh được.' },
     en: { moi: 'With friends? Invite them to choose together', moiNut: 'Invite', ban: 'Friend', toi: ' (you)', nguoi: '{0} people choosing together',
       giuNut: 'You hold the Send button', aiGiu: '{0} holds the Send button', goiYcho: 'Suggest for ', daO: 'Already in ',
       daGoiY: 'Suggested photo #{0} for {1}. {2} sees it now.', goiY: '{0} suggests #{1} for {2}', dung: 'Use', bo: 'Skip', xem: 'View',
       chiChot: '{0} holds the Send button. Like or suggest photos, or tap Ask to send.', xinGui: 'Ask to send', daXin: 'Asked…',
       xinNut: '{0} wants the Send button', nhuong: 'Hand over', thoi: 'No', nhanNut: 'You now hold the Send button', nhom: 'Group',
       qrH: 'Choose together', qrP: 'Friends scan this to open the same photos. Everyone can like and suggest; one phone sends to print.', dong: 'Close',
-      tenH: 'Your name for the group', luu: 'Save', daGuiN: '{0} sent combo {1}', moiVao: '{0} joined', timN: '{0} liked' }
+      tenH: 'Your name for the group', luu: 'Save', daGuiN: '{0} sent combo {1}', moiVao: '{0} joined', timN: '{0} liked', du: 'This group is full ({0} phones). You can still view and download photos.' }
   };
   function TN(k) { var s = (TXN[NN] && TXN[NN][k] !== undefined ? TXN[NN][k] : TXN.vi[k]), a = arguments; return String(s).replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1]; }); }
 
   // mã máy theo từng tab (sessionStorage): tải lại trang vẫn là mình, mở thêm tab = thêm 1 người (hết 30 giây không thấy thì tự rời nhóm)
   var me = (function () { var v; try { v = sessionStorage.getItem('ca_may'); if (!v) { v = Math.random().toString(36).slice(2, 8); sessionStorage.setItem('ca_may', v); } } catch (e) { v = Math.random().toString(36).slice(2, 8); } return v; })();
-  var D = null, bat = false, tp = null, banCu = '', banHen = null, timCu = '', gyBo = {}, xinCho = false, timerChao = null;
+  var D = null, bat = false, that = false, DU = false, khoiTao = false, TOI_DA = 6, tp = null, banCu = '', banHen = null, timCu = '', gyBo = {}, xinCho = false, timerChao = null;
 
   // ---------- luật chung (máy chủ thật chạy đúng hàm này) ----------
   function songMay(d, id, now) { return !!(d.may[id] && now - d.may[id].luc < ONLINE); }
@@ -40,6 +40,7 @@ var NHOM = (function () {
     var m = d.may[may], chot = d.chot === may;
     switch (op.t) {
       case 'chao':
+        if (!m && Object.keys(d.may).filter(function (k) { return songMay(d, k, now); }).length >= TOI_DA) return d;   // nhóm đủ người (máy chủ trả du)
         if (!m) { var n = Object.keys(d.may).length; m = d.may[may] = { ten: '', mau: n % MAU.length, so: n + 1, vao: now }; }
         if (op.ten) m.ten = String(op.ten).trim().slice(0, 16);
         m.luc = now;
@@ -92,7 +93,12 @@ var NHOM = (function () {
     return {
       op: function (op) {
         return fetch(API_NHOM, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ f: S.f, may: me, op: op }) })
-          .then(function (r) { return r.json(); }).then(function (r) { if (r.ok && r.d) nhan(r.d); if (!hen) hoi(); }).catch(function () {});
+          .then(function (r) { return r.json(); }).then(function (r) { DU = !!r.du; if (r.ok && r.d) nhan(r.d); if (!hen) hoi(); }).catch(function () {});
+      },
+      // Gửi in qua Worker: nhóm ≥ 2 máy thì chỉ máy giữ nút gửi được; Worker chuyển tiếp tới Apps Script "Chon anh"
+      guiIn: function (body) {
+        return fetch(API_NHOM, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ f: S.f, may: me, op: { t: 'guiIn', body: body } }) })
+          .then(function (r) { return r.json(); }).then(function (r) { if (r.d) nhan(r.d); return r; });
       }
     };
   }
@@ -100,7 +106,7 @@ var NHOM = (function () {
 
   // ---------- trạng thái ----------
   function nOnline() { if (!D) return 1; var now = Date.now(); return Object.keys(D.may).filter(function (k) { return songMay(D, k, now); }).length; }
-  function nhom() { return bat && D && nOnline() > 1; }
+  function nhom() { return bat && D && !DU && D.may[me] && nOnline() > 1; }
   function laChot() { return !D || D.chot === me || !nhom(); }
   function tenMay(id) { var m = D && D.may[id]; if (!m) return TN('ban'); return m.ten || (TN('ban') + ' ' + m.so); }
   function mauMay(id) { var m = D && D.may[id]; return MAU[m ? m.mau : 0]; }
@@ -130,11 +136,15 @@ var NHOM = (function () {
     // tim của tôi = tim trong nhóm
     var timMoi = JSON.stringify(D.tim);
     if (timMoi !== timCu) { timCu = timMoi; S.tim = {}; Object.keys(D.tim).forEach(function (id) { if (D.tim[id].indexOf(me) >= 0) S.tim[id] = true; }); can = true; }
-    if (!laChot() && D.ban) { var bm = JSON.stringify(D.ban); if (bm !== banCu) { banCu = bm; theoBan(D.ban); can = true; } }
+    if (!khoiTao && S.anh.length) {   // mở (lại) trang: khung đang có của nhóm thì nhận về, không đè bằng khung trống
+      khoiTao = true;
+      if (D.ban && !Object.keys(S.gan).length) { banCu = JSON.stringify(D.ban); theoBan(D.ban); can = true; }
+    }
+    if (!laChot() && D.ban && S.anh.length) { var bm = JSON.stringify(D.ban); if (bm !== banCu) { banCu = bm; theoBan(D.ban); can = true; } }
     if (laChot()) { var gm = JSON.stringify(D.goiY) + JSON.stringify(D.xin); if (gm !== gyCu) { gyCu = gm; } }
     veDai();
     if (can && (S.anh.length || S.xong)) ve(); else veTim();
-    if (!toi) gui({ t: 'chao' });
+    if (!toi && !DU && !S.demo) gui({ t: 'chao' });
   }
 
   // ---------- vẽ ----------
@@ -163,7 +173,9 @@ var NHOM = (function () {
     if (!el) { var top = document.querySelector('.app .top'); if (!top) return; top.insertAdjacentHTML('afterend', '<div class="nhom" id="nhom"></div>'); el = document.getElementById('nhom'); }
     if (!bat || S.het) { el.innerHTML = ''; el.className = 'nhom an'; return; }
     var h = '';
-    if (!nhom()) {
+    if (DU) {
+      h = '<div class="nr"><span class="nt">' + esc(TN('du', TOI_DA)) + '</span></div>';
+    } else if (!nhom()) {
       h = '<div class="nr"><span class="nt">' + TN('moi') + '</span><button class="nb" data-k="nmoi">' + svgNguoi() + TN('moiNut') + '</button></div>';
     } else {
       var now = Date.now(), ds = Object.keys(D.may).filter(function (k) { return songMay(D, k, now); })
@@ -206,7 +218,7 @@ var NHOM = (function () {
     if (!bat) return;
     veDai(); veTim();
     if (!laChot()) [].forEach.call(document.querySelectorAll('.msg [data-k="combo"]'), function (x) { x.style.display = 'none'; });   // combo tiếp theo do máy chốt mở
-    if (laChot() && D) {
+    if (laChot() && D && khoiTao && !DU) {
       var b = JSON.stringify(banTuS());
       if (b !== banCu) { banCu = b; clearTimeout(banHen); banHen = setTimeout(function () { gui({ t: 'ban', ban: JSON.parse(banCu) }); }, 250); }
     }
@@ -232,7 +244,7 @@ var NHOM = (function () {
     if (!nhom() || laChot()) return null;
     return '<button class="btn ghost" data-k="nxin"' + (xinCho ? ' disabled' : '') + '>' + (xinCho ? esc(TN('daXin', tenMay(D.chot))) : TN('xinGui')) + '</button>';
   }
-  function daGui(r) { if (bat) gui({ t: 'gui', combo: r.combo, tong: S.tong }); }
+  function daGui(r) { if (bat && !that) gui({ t: 'gui', combo: r.combo, tong: S.tong }); }
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-k]'); if (!b || !bat) return;
@@ -257,8 +269,9 @@ var NHOM = (function () {
   });
 
   // ---------- bật ----------
-  function batDau(that) {
-    bat = true;
+  function batDau(t, toiDa) {
+    if (bat) return;
+    bat = true; that = !!t; if (+toiDa > 1) TOI_DA = +toiDa;
     tp = that ? tpThat() : tpDemo();
     gui({ t: 'chao' });
     timerChao = setInterval(function () { gui({ t: 'chao' }); }, that ? 12000 : 5000);
@@ -280,5 +293,5 @@ var NHOM = (function () {
     setTimeout(function () { op({ t: 'goiy', khung: S.khung, o: 2, id: 'd3', so: '03' }, linh); }, 11000);
   }
   return { batDau: batDau, sauVe: sauVe, chan: chan, nutDat: nutDat, footHtml: footHtml, timHtml: timHtml, daGui: daGui, tim: function (id, on) { if (bat) gui({ t: 'tim', id: id, on: on ? 1 : 0 }); },
-    co: function () { return bat; }, apDung: apDung, _me: function () { return me; } };
+    co: function () { return bat; }, coThat: function () { return bat && that; }, guiIn: function (b) { return tp.guiIn(b); }, apDung: apDung, _me: function () { return me; } };
 })();

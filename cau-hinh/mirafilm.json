@@ -302,6 +302,9 @@
     "phut_moi_luot_uoc_tinh": 10
   },
   "chon_anh_sb": {
+    "_nhom": "17/12: chọn ảnh cùng nhóm – nhiều điện thoại cùng mở link, thả tim, gợi ý ảnh, chỉ 1 máy giữ nút Gửi in (chon-anh/nhom.js + Worker /chon-chung). nhom=true bật cho mọi khách; false thì chỉ link có ?nhom=1 (thử). nhom_toi_da = số máy tối đa trong 1 nhóm.",
+    "nhom": false,
+    "nhom_toi_da": 6,
     "khung": [
       {
         "id": "tapchi",
