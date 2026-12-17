@@ -29,7 +29,7 @@ function goi(lenh, a) {
   return api('btQL', ['', lenh, a || {}]).catch(function (e) { if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; } throw e; });
 }
 // 17/12: câu báo hiện ở thanh báo nổi phía dưới (chung/nut.js), không còn nằm cuối trang phải cuộn tìm
-function bao(t, ok) { if (window.MF_NUT) MF_NUT.bao(t, ok); else $('bao').textContent = t || ''; }
+function bao(t, ok) { if (window.MF_NUT) window.MF_NUT.bao(t, ok); else $('bao').textContent = t || ''; }
 function luuTok(d) { TOK = 'cookie'; try { localStorage.setItem('mfbooth_vao', '1'); if (d.email) localStorage.setItem('mfbooth_email', d.email) } catch (e) { } }
 function vao() {
   var e = $('dnEmail').value.trim(), m = $('dnMk').value; $('baoDN').textContent = '';
@@ -659,7 +659,7 @@ function stTT(id, tt, kenh, nut) {
   var the = nut && nut.closest('.stThe'), roi = the && !(ST_TT === 'tat_ca'), ve = function () { ST_MO = ''; veSt2(); };
   doi({ tt: tt, kenh: kenh || [], tt_boi: (TOI && TOI.ten) || '', tt_luc: n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()) + ' ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':00' });
   if (roi) { the.style.height = the.offsetHeight + 'px'; the.classList.add('stRoi'); void the.offsetHeight; the.style.height = '0px'; setTimeout(ve, 260); } else ve();
-  bao(''); if (window.MF_NUT) MF_NUT.toast(ST_NHAN[tt] + ' | ' + x.phong + ' ' + x.gio, { loai: 'ok', hoanTac: tt === 'cho' ? null : function () { stTT(id, cu.tt, cu.kenh) } });
+  bao(''); if (window.MF_NUT) window.MF_NUT.toast(ST_NHAN[tt] + ' | ' + x.phong + ' ' + x.gio, { loai: 'ok', hoanTac: tt === 'cho' ? null : function () { stTT(id, cu.tt, cu.kenh) } });
   return goi('storyTT', { album: id, tt: tt, kenh: kenh || [] }).then(null, function (e) { doi(cu); ve(); bao(e.message, false); });
 }
 function stDang(id, b) {
