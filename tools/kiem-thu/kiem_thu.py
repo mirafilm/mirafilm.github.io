@@ -303,6 +303,32 @@ def gia_lap(fn, a):
             return {'thu': b(AP['moi'], 'a1b2c3d Lật ảnh trái phải ở màn chọn ảnh'), 'on_dinh': b(AP['od'], '9f8e7d6 Máy in: hàng dự phòng khi máy in văng'), 'truoc': b(AP['truoc'], '5c4b3a2 Màn chuẩn bị chụp BACK/START'),
                     'may_thu': AP['thu'], 'tu_mo_gio': 4, 'cho_mo': AP['moi'] != AP['od'],
                     'may': [{'may': m, 'phong': p, 'cn': c, 'tt': 'Đang dùng', 'ban': v, 'song': s, 'thu': m in AP['thu']} for m, p, c, v, s in may]}
+        if lenh == 'kho':   # 17/12 bản thử /booth › Vận hành › Kho (kho.js) – dữ liệu mẫu
+            TK = [('Dụng cụ vệ sinh', 'Nước lau sàn', 'Chai', 1, 'chai', (3, 2, 1.5)), ('Dụng cụ vệ sinh', 'Xịt thơm phòng & phụ kiện', 'Chai', 2, 'chai', (3, 3, 2)), ('Dụng cụ vệ sinh', 'Giấy cồn', 'Hộp', 2, 'hop', (3, 2, 2)),
+                  ('Khăn giấy', 'Khăn giấy khô', 'Bịch', 5, 'hop', (9, 6, 7)), ('Khăn giấy', 'Giấy vệ sinh cuộn lớn', 'Cuộn', 5, 'cuon', (8, 7, 3)),
+                  ('Giấy in & bọc ảnh', 'Film DNP 4x6', 'Thùng', 2, 'xap', (3, 4, 2)), ('Giấy in & bọc ảnh', 'Bọc ảnh nhỏ', 'Xấp', 5, 'xap', (10, 9, 14)), ('Giấy in & bọc ảnh', 'Bọc ảnh lớn', 'Xấp', 5, 'xap', (10, 9, 9)), ('Giấy in & bọc ảnh', 'Bao thư trắng', 'Bọc', 2, 'thu', (4, 5, 4))]
+            PK = [('Cài tóc', 'Cài Mickey', 14, 'cai', (14, 14, 13, 0, 1, 1)), ('Cài tóc', 'Cài nơ', 17, 'cai', (17, 17, 17, 0, 0, 1)), ('Cài tóc', 'Cài tai mèo, thỏ', 30, 'cai', (30, 30, 30, 0, 2, 3)),
+                  ('Đội đầu', 'Nón lá', 4, 'mu', (4, 4, 4, 0, 0, 1)), ('Đội đầu', 'Voan cô dâu', 4, 'mu', (4, 4, 4, 0, 1, 0)), ('Đội đầu', 'Vương miện', 10, 'mu', (10, 10, 10, 0, 0, 0)),
+                  ('Phụ kiện nhỏ', 'Hoa cầm tay', 2, 'hoa', (2, 2, 1, 0, 0, 2)), ('Phụ kiện nhỏ', 'Mắt kính', 46, 'hop', (46, 43, 46, 1, 3, 4)), ('Phụ kiện nhỏ', 'Hoa cài tóc', 12, 'hoa', (12, 12, 12, 0, 0, 1))]
+            uoc = {'Film DNP 4x6': 700, 'Bọc ảnh nhỏ': 100, 'Bọc ảnh lớn': 100, 'Bao thư trắng': 200}   # tờ / đơn vị
+            daIn = {'CN1': 412, 'CN2': 655, 'CN3': 980}
+            mon = []
+            for j, cn in enumerate(('CN1', 'CN2', 'CN3')):
+                for g, t, dv, mi, hv, so in TK:
+                    m = {'loai': 'TK', 'cn': cn, 'nhom': g, 'ten': t, 'dvt': dv, 'min': mi, 'ton': so[j], 'truoc': so[j] + (1 if t in ('Khăn giấy khô', 'Giấy cồn') else 0), 'hv': hv}
+                    if t in uoc:
+                        n = daIn[cn] if t != 'Bọc ảnh lớn' else daIn[cn] // 3
+                        m.update(inTu=n, uoc=max(0, round(so[j] - n / uoc[t], 1)))
+                    mon.append(m)
+                for g, t, mi, hv, so in PK:
+                    mon.append({'loai': 'PK', 'cn': cn, 'nhom': g, 'ten': t, 'dvt': 'Cái', 'min': mi, 'ton': so[j], 'truoc': so[j] + so[3 + j], 'hong': so[3 + j], 'hv': hv})
+            return {'cap': '2026-12-17 22:05', 'mon': mon, 'cn': [
+                {'cn': 'CN1', 'tk': {'kiem': '2026-12-14 21:40', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '15/12', 'tuan': ['dung', 'dung', 'tre', 'dung', 'dung', 'khong', 'dung', 'dung']},
+                 'pk': {'kiem': '2026-11-30 22:10', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung', 'cho']}},
+                {'cn': 'CN2', 'tk': {'kiem': '2026-12-07 22:30', 'ai': 'Hoa Trúc', 'han': '2026-12-15', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'tre', 'khong', 'dung', 'tre', 'dung', 'dung', 'khong']},
+                 'pk': {'kiem': '2026-11-02 21:55', 'ai': 'Hoa Trúc', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'khong', 'dung', 'tre', 'dung', 'khong', 'cho']}},
+                {'cn': 'CN3', 'tk': {'kiem': '2026-12-15 10:05', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung']},
+                 'pk': {'kiem': '2026-11-30 22:40', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['tre', 'dung', 'dung', 'dung', 'dung', 'dung', 'dung', 'cho']}}]}
         if lenh in ('dp', 'dpDung', 'dpMdp'):   # 16/12 /booth › Dự phòng (du-phong.js) – dữ liệu mẫu
             DP = PHIEN_GIA.setdefault('dp', {'dung': {'CN1': None, 'CN3': None}, 'mdp': {'CN1': ['48213907', '90514372', '17349026', '66021485', '30958814', '72146603'], 'CN3': []}})
             if lenh == 'dpDung':

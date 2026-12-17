@@ -67,13 +67,13 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp */   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho */   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Dịch vụ (cấu hình, ít đụng) nằm trong Thêm.
 var TABS = [['tq', 'Tổng quan', 0, '', 'tq'], ['cc', 'Chốt ca', 0, '', 'tq'], ['ds', 'Đối soát ca', 0, '', 'tq'], ['hd', 'Hoá đơn chi', 0, '', 'tq'],
   ['ph', 'Phiên chụp', 0, '', 'ak'], ['st', 'Ảnh story', 0, '', 'ak'], ['kq', 'Khách thân thiết', 0, '', 'ak'], ['at', 'Analytics', 1, '', 'ak'], ['hv', 'Hành vi', 1, '', 'ak'],
-  ['vc', 'Vào ca', 0, '', 'vh'], ['ma', 'Mã ưu đãi', 0, '', 'vh'], ['dp', 'Dự phòng', 0, '', 'vh'],
+  ['vc', 'Vào ca', 0, '', 'vh'], ['ma', 'Mã ưu đãi', 0, '', 'vh'], ['kho', 'Kho', 0, '', 'vh'], ['dp', 'Dự phòng', 0, '', 'vh'],
   ['dt', 'Điểm tuần', 1, '', 'nv'], ['gy', 'Góp ý khách', 1, '', 'nv'], ['kbm', 'Khách bí mật', 1, '', 'nv'], ['soi', 'Soi camera', 0, '', 'nv'], ['rv', 'Review Google', 1, '', 'nv'], ['tb', 'Thông báo NV', 0, '', 'nv'], ['tk', 'Tài khoản', 1, '', 'nv'],
   ['may', 'Máy chụp', 1, 'Cấu hình', 'mg'], ['gia', 'Giá & khung', 1, 'Cấu hình', 'mg'], ['dv', 'Dịch vụ', 1, 'Cấu hình']];
 var GOP = { tq: 'Tổng quan', ak: 'Ảnh & khách', vh: 'Vận hành', nv: 'Nhân viên', mg: 'Máy & giá' }, GOP_CUOI = {};
@@ -113,7 +113,7 @@ function tab(t) {
   if (t !== 'tq' && $('viecGap')) $('viecGap').hidden = true;   // 16/12 Việc gấp chỉ ở Tổng quan (viec-gap.js)
   [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { var bt = b.getAttribute('data-tab'); b.classList.toggle('on', bt === t || (g && bt !== 'them' && gopCua(bt) === g) || (bt === 'them' && NAV_DUOI.indexOf(t) < 0 && !(g && NAV_DUOI.some(function (n) { return gopCua(n) === g })))) });
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
-  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, kq: veKq, at: veAt, hv: veHv, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, soi: veSoi, rv: veRv, dt: veDt, tb: veTb, tk: veTk, dv: veDv, dp: veDp })[t]();
+  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, kq: veKq, at: veAt, hv: veHv, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, soi: veSoi, rv: veRv, dt: veDt, tb: veTb, tk: veTk, dv: veDv, dp: veDp, kho: veKho })[t]();
 }
 // 17/12 (Hào: bấm Bỏ qua nhảy lên đầu trang): đã có nội dung thì giữ nguyên + làm mờ tới khi có dữ liệu mới,
 // không thay bằng dòng "Đang tải…" (trang ngắn lại làm trình duyệt kéo về đầu trang).
