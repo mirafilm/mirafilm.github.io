@@ -28,7 +28,8 @@ function api(fn, args) {
 function goi(lenh, a) {
   return api('btQL', ['', lenh, a || {}]).catch(function (e) { if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; } throw e; });
 }
-function bao(t) { $('bao').textContent = t || ''; }
+// 17/12: câu báo hiện ở thanh báo nổi phía dưới (chung/nut.js), không còn nằm cuối trang phải cuộn tìm
+function bao(t, ok) { if (window.MF_NUT) MF_NUT.bao(t, ok); else $('bao').textContent = t || ''; }
 function luuTok(d) { TOK = 'cookie'; try { localStorage.setItem('mfbooth_vao', '1'); if (d.email) localStorage.setItem('mfbooth_email', d.email) } catch (e) { } }
 function vao() {
   var e = $('dnEmail').value.trim(), m = $('dnMk').value; $('baoDN').textContent = '';
@@ -112,10 +113,16 @@ function tab(t) {
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
   bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, kq: veKq, at: veAt, hv: veHv, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, kbm: veKbm, soi: veSoi, rv: veRv, dt: veDt, tb: veTb, tk: veTk, dv: veDv, dp: veDp })[t]();
 }
-function dangTai(id) { $(id).innerHTML = '<p class="nho">Đang tải…</p>'; }
+// 17/12 (Hào: bấm Bỏ qua nhảy lên đầu trang): đã có nội dung thì giữ nguyên + làm mờ tới khi có dữ liệu mới,
+// không thay bằng dòng "Đang tải…" (trang ngắn lại làm trình duyệt kéo về đầu trang).
+function dangTai(id) { var e = $(id); if (e.children.length && !e.querySelector(':scope > p.nho:only-child')) { e.classList.add('dangLamMoi'); e.setAttribute('aria-busy', 'true'); clearTimeout(e._lm); e._lm = setTimeout(function () { xongLamMoi(e) }, 15000); return; } e.innerHTML = '<p class="nho">Đang tải…</p>'; }
 function khoang(k) { var d = new Date(); if (k === 'qua') d.setDate(d.getDate() - 1); var tu = new Date(d); if (k === '7') tu.setDate(d.getDate() - 6); if (k === 'thang') tu.setDate(1); if (k === 'thangtruoc') { tu = new Date(d.getFullYear(), d.getMonth() - 1, 1); d = new Date(d.getFullYear(), d.getMonth(), 0); } return { tu: ngay(tu), den: ngay(d) }; }
 
 
+
+function xongLamMoi(e) { clearTimeout(e._lm); e.classList.remove('dangLamMoi'); e.removeAttribute('aria-busy'); }
+// Mục vẽ lại xong (thay nội dung) → bỏ lớp mờ
+if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { var e = m.target; if (e.classList && e.classList.contains('dangLamMoi') && (m.addedNodes.length || m.removedNodes.length)) xongLamMoi(e); }); }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
 
 // ================= ĐÁNH GIÁ NV (07/12, Hào duyệt) – chỉ admin =================
 // Góp ý khách dưới album /a/: 3 mức + mã lý do; máy chủ tự gán người trong ca theo giờ chụp (khách không chọn tên nhân viên).
@@ -520,13 +527,13 @@ function veSt2() {
     // 15/12 (Hào): album đã đăng / bỏ qua cũng hiện ảnh như Chờ đăng (chạm mở trình xem)
     var luoi = anh.length ? '<div class="dai">' + anh.map(function (f) { return '<button class="stAnh" onclick="stXem(\'' + x.album + '\',\'' + esc(f.t) + '\')"><img loading="lazy" decoding="async" src="' + esc(url(x, f.nho)) + '" alt=""></button>' }).join('') + '</div>' : (x.chep ? '' : '<p class="nho">Đang chép ảnh…</p>');
     if (x.tt !== 'cho') return '<div class="the stThe da">' + luoi + dau + '<div class="mt">' + (x.tt === 'da_dang' ? '<span style="color:var(--la)">Đã đăng</span> ' + esc(x.kenh.map(function (k) { return ST_KENH[k] || k }).join(' + ')) : 'Bỏ qua') + ' | ' + esc(x.tt_boi) + ' ' + esc(String(x.tt_luc).slice(11, 16)) + ' ' + stDM(x.tt_luc) + '</div>' +
-      '<div class="nuts"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'cho\')">Hoàn tác</button></div></div>';
+      '<div class="nuts"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'cho\',null,this)">Hoàn tác</button></div></div>';
     var mo = ST_MO === x.album;
     return '<div class="the stThe">' + luoi + dau +
       '<div class="mt">' + meta.concat(['Đồng ý ' + esc(String(x.luc).slice(11, 16)) + ' ' + stDM(x.luc), 'giữ tới ' + stDM(x.het)]).concat(x.nv.length ? ['trong ca: ' + esc(x.nv.join(', '))] : []).map(function (m) { return '<span class="nw">' + m + '</span>' }).join(' | ') + '</div>' +
       (mo ? '<div class="chip stKenh">' + Object.keys(ST_KENH).map(function (k) { return '<button data-k="' + k + '" onclick="this.classList.toggle(\'on\')">' + ST_KENH[k] + '</button>' }).join('') + '</div>' +
         '<div class="nuts"><button onclick="ST_MO=\'\';veSt2()">Huỷ</button><button class="vang" onclick="stDang(\'' + x.album + '\',this)">Lưu đã đăng</button></div>'
-        : '<div class="nuts ba"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'bo_qua\')">Bỏ qua</button><button class="vang" onclick="ST_MO=\'' + x.album + '\';veSt2()">Đã đăng</button></div>') + '</div>';
+        : '<div class="nuts ba"><button onclick="ST_TAI=\'' + x.album + '\';ST_MO=\'\';veSt2()">Tải về</button><button onclick="stTT(\'' + x.album + '\',\'bo_qua\',null,this)">Bỏ qua</button><button class="vang" onclick="ST_MO=\'' + x.album + '\';veSt2()">Đã đăng</button></div>') + '</div>';
   }).join('') + '</div>';
   if (!loc.length) h = h.replace('<div class="stLuoi"></div>', '<p class="nho">Chưa có album nào ở mục này.</p>');
   $('st').innerHTML = h;
@@ -619,11 +626,24 @@ function phXem(dau) {
 }
 function stDong() { var o = $('stXem'); if (o) { o.classList.remove('mo'); o.innerHTML = ''; } document.body.style.overflow = ''; SX = null; }
 document.addEventListener('keydown', function (e) { if (!SX) return; if (e.key === 'Escape') stDong(); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var d = $('sxDai'); d.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * d.clientWidth, behavior: 'smooth' }); } });
-function stTT(id, tt, kenh) { return goi('storyTT', { album: id, tt: tt, kenh: kenh || [] }).then(function () { ST_MO = ''; veSt(); }, function (e) { bao(e.message) }) }
+// 17/12 (Hào: bấm Bỏ qua tự nhảy lên đầu trang): đổi trạng thái ngay tại chỗ, không tải lại cả mục.
+// Thẻ thu gọn rồi rời danh sách, thanh báo dưới có "Hoàn tác" 5 giây. Máy chủ báo lỗi → thẻ trở lại như cũ + báo lỗi.
+var ST_NHAN = { bo_qua: 'Đã bỏ qua', da_dang: 'Đã đăng', cho: 'Đã về Chờ đăng' };
+function stTT(id, tt, kenh, nut) {
+  var x = ST_D && ST_D.d.ds.filter(function (y) { return y.album === id })[0];
+  if (!x) return goi('storyTT', { album: id, tt: tt, kenh: kenh || [] }).then(function () { ST_MO = ''; veSt(); }, function (e) { bao(e.message) });
+  var cu = { tt: x.tt, kenh: x.kenh, tt_boi: x.tt_boi, tt_luc: x.tt_luc }, n = new Date(), p2 = function (v) { return ('0' + v).slice(-2) };
+  var doi = function (v) { x.tt = v.tt; x.kenh = v.kenh; x.tt_boi = v.tt_boi; x.tt_luc = v.tt_luc; };
+  var the = nut && nut.closest('.stThe'), roi = the && !(ST_TT === 'tat_ca'), ve = function () { ST_MO = ''; veSt2(); };
+  doi({ tt: tt, kenh: kenh || [], tt_boi: (TOI && TOI.ten) || '', tt_luc: n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()) + ' ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':00' });
+  if (roi) { the.style.height = the.offsetHeight + 'px'; the.classList.add('stRoi'); void the.offsetHeight; the.style.height = '0px'; setTimeout(ve, 260); } else ve();
+  bao(''); if (window.MF_NUT) MF_NUT.toast(ST_NHAN[tt] + ' | ' + x.phong + ' ' + x.gio, { loai: 'ok', hoanTac: tt === 'cho' ? null : function () { stTT(id, cu.tt, cu.kenh) } });
+  return goi('storyTT', { album: id, tt: tt, kenh: kenh || [] }).then(null, function (e) { doi(cu); ve(); bao(e.message, false); });
+}
 function stDang(id, b) {
   var k = [].map.call(b.closest('.stThe').querySelectorAll('.stKenh button.on'), function (x) { return x.getAttribute('data-k') });
   if (!k.length) { bao('Chọn kênh đã đăng'); return; }
-  b.disabled = true; stTT(id, 'da_dang', k);
+  stTT(id, 'da_dang', k, b);
 }
 function moThem() { $('themSheet').classList.add('mo'); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { });
