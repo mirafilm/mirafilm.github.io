@@ -490,5 +490,16 @@
   "gioi_han_dv": {
     "_ghi_chu": "16/12: giới hạn gói của các dịch vụ cho tab /booth › Dịch vụ (đổi gói thì sửa số ở đây). gh_phut phút GitHub Actions/tháng (gói Free), cf_* phần có sẵn trong Workers Paid 5 USD/tháng, cf_r2 GB R2 miễn phí, gas_tg phút trigger Apps Script/ngày (Gmail thường).",
     "gh_phut": 2000, "cf_req": 10000000, "cf_cpu": 30000000, "cf_do": 1000000, "cf_d1r": 25000000000, "cf_d1w": 50000000, "cf_r2": 10, "cf_r2a": 1000000, "gas_tg": 90
+  },
+  "kho": {
+    "_ghi_chu": "17/12: /booth › Vận hành › Kho ước tính tồn kho tới bây giờ = số quản lý kiểm − phần đã dùng từ lần kiểm. mon = đầu tên món ở tab Tồn kho, dvt = đơn vị phải trùng (khác thì /booth nhắc đổi), moi_dv = số dùng được trong 1 đơn vị. theo: to_pb = tờ 4x6 máy photobooth đã in (kể cả test), luot_nho / luot_lon = lượt khách in khổ nhỏ / lớn (1 bọc/lượt), combo_sb = combo self-booth (gói 5′ 1, 10′ 2, 15′ 3, + combo thêm), ngay = 1 mỗi ngày. Thùng DNP 4x6 = 2 cuộn × 700 tờ (Hào 17/12). Bọc ảnh mua theo kg, ~600 bọc/kg ước từ 2 lần đặt CN3 (28/09, 09/12) – sửa khi có số cân thật. Bao thư self-booth + dấu sáp: 1 mỗi combo (Hào 17/12); bao thư trắng: 1/ngày khi chủ lấy két. Bán lẻ phong bì (10k) chưa trừ.",
+    "uoc_tinh": [
+      { "mon": "Film DNP 4x6", "dvt": "Thùng", "moi_dv": 1400, "theo": "to_pb" },
+      { "mon": "Bọc ảnh nhỏ", "dvt": "kg", "moi_dv": 600, "theo": "luot_nho" },
+      { "mon": "Bọc ảnh lớn", "dvt": "kg", "moi_dv": 600, "theo": "luot_lon" },
+      { "mon": "Bao thư self-booth", "moi_dv": 1, "theo": "combo_sb" },
+      { "mon": "Dấu sáp", "moi_dv": 1, "theo": "combo_sb" },
+      { "mon": "Bao thư trắng", "moi_dv": 1, "theo": "ngay" }
+    ]
   }
 }

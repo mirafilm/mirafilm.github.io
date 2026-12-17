@@ -1,11 +1,12 @@
-// 17/12 BẢN THỬ /booth › Vận hành › Kho (Hào: "xem được tồn kho mọi lúc và phụ kiện, tình hình kiểm kho của quản lý").
+// 17/12 /booth › Vận hành › Kho (Hào duyệt: "xem được tồn kho mọi lúc và phụ kiện, tình hình kiểm kho của quản lý").
 // Chỉ xem, không sửa số: quản lý vẫn kiểm ở app NV › Quản lý › Việc quản lý. Admin thấy 3 CN, quản lý thấy CN mình.
-// Máy chủ (chưa làm): btQL 'kho' → { cap, cn[{cn, tk, pk}], mon[] }
-//   tk/pk = { kiem 'YYYY-MM-DD HH:MM', ai, han 'YYYY-MM-DD', dat '' | 'DD/MM', tuan[8 ô 'dung'|'tre'|'khong'|'cho'] }  ← bản chụp vql# + lịch sử vql_tick KIEM|…
-//   mon = { loai 'TK'|'PK', cn, nhom, ten, dvt, min, ton, truoc, hong (PK), hv, anh, inTu (tờ máy đã in từ lần kiểm), uoc (ước tính bây giờ) }
+// Máy chủ (cloudflare/src/kho.js): btQL 'kho' → { cap, cn[{cn, tk, pk}], mon[] }
+//   tk/pk = { kiem 'YYYY-MM-DD HH:MM', ai, han 'YYYY-MM-DD', kyNay, dat '' | 'DD/MM', tuan[8 ô 'dung'|'tre'|'khong'|'cho'] }  ← bản chụp vql# + lịch sử _lich_su_kho + đếm trong app
+//   mon = { loai 'TK'|'PK', cn, nhom, ten, dvt, min, ton, truoc, hong (PK), hv, dung + theo (đã dùng từ lần kiểm), uoc (ước tính bây giờ), uocLoi }
+//   Định mức ước tính: mirafilm.json › kho.uoc_tinh.
 /* global $, esc, goi, TOI */
 /* exported veKho */
-var KHO_CN = '', KHO_XEM = 'can', KHO_D = null;
+var KHO_CN = '', KHO_XEM = 'can', KHO_D = null, KHO_THEO = { to_pb: ['đã in', 'tờ'], luot_nho: ['', 'lượt in nhỏ'], luot_lon: ['', 'lượt in lớn'], combo_sb: ['', 'combo'], ngay: ['', 'ngày'] };
 var KHO_HV = { chai: '<path d="M10 3h4v3l2 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 13h8"/>', hop: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
   cuon: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>', xap: '<rect x="5" y="7" width="14" height="10" rx="1"/><path d="M7 5h10M7 19h10"/>',
   thu: '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 7l9 6 9-6"/>', cai: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M7 11L5 5l5 3M17 11l2-6-5 3"/>',
@@ -49,8 +50,10 @@ function khoDong(m) {
   var can = khoCan(m), c = m.uoc != null ? m.uoc : m.ton, doi = m.truoc != null && m.truoc !== m.ton ? m.ton - m.truoc : 0;
   var phu = m.loai === 'PK' ? 'chuẩn ' + khoSl(m.min) + (m.hong ? ' | <span style="color:var(--do)">hỏng/mất ' + khoSl(m.hong) + '</span>' : '')
     : 'tối thiểu ' + khoSl(m.min) + ' ' + esc(m.dvt);
-  var so = m.uoc != null ? '≈ ' + khoSl(m.uoc) + '<small>kiểm ' + khoSl(m.ton) + ' | đã in ' + m.inTu + ' tờ</small>'
+  var t = KHO_THEO[m.theo] || ['', ''];
+  var so = m.uoc != null ? '≈ ' + khoSl(m.uoc) + '<small>kiểm ' + khoSl(m.ton) + ' | ' + (t[0] ? t[0] + ' ' : '') + Number(m.dung).toLocaleString('vi-VN') + ' ' + t[1] + '</small>'
     : khoSl(m.ton) + (doi ? '<small>' + (doi > 0 ? '+' : '−') + khoSl(Math.abs(doi)) + ' so lần trước</small>' : '<small>&nbsp;</small>');
+  if (m.uocLoi) phu += ' | <span style="color:var(--vang)">' + esc(m.uocLoi) + '</span>';
   return '<div class="khoM">' + khoAnh(m) + '<span class="t">' + esc(m.ten) + '<small>' + phu + '</small></span>' +
     '<span class="s' + (can ? ' duoi' : '') + '">' + so + '</span>' +
     (can ? '<span class="nhan do">cần ' + khoSl(Math.ceil(m.min - c)) + '</span>' : '<span class="nhan la">đủ</span>') + '</div>';
@@ -59,7 +62,7 @@ function khoVe(d) {
   KHO_D = d;
   var cns = d.cn.map(function (x) { return x.cn; }), loc = function (m) { return !KHO_CN || m.cn === KHO_CN; };
   var op = function (ds, v) { return ds.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); };
-  var h = '<h2>Kho &amp; phụ kiện</h2><p class="nho" style="margin:-8px 0 14px">Số theo lần kiểm gần nhất của quản lý (app NV › Việc quản lý). Giấy in, bọc ảnh, bao thư tính tiếp tới bây giờ theo số tờ máy đã in. Cập nhật ' + esc(String(d.cap).slice(11, 16)) + ' ' + esc(khoNgay(d.cap)) + '.</p>';
+  var h = '<h2>Kho &amp; phụ kiện</h2><p class="nho" style="margin:-8px 0 14px">Số theo lần kiểm gần nhất của quản lý (app NV › Việc quản lý). Giấy in, bọc ảnh, bao thư (≈) tính tiếp tới bây giờ theo số tờ, số lượt máy đã in từ lần kiểm. Cập nhật ' + esc(String(d.cap).slice(11, 16)) + ' ' + esc(khoNgay(d.cap)) + '.</p>';
   h += '<div class="khoLoc">' + (cns.length > 1 ? '<select aria-label="Chi nhánh" onchange="KHO_CN=this.value;khoVe(KHO_D)">' + op([['', 'Tất cả chi nhánh']].concat(cns.map(function (c) { return [c, c]; })), KHO_CN) + '</select>' : '') +
     '<select aria-label="Xem" onchange="KHO_XEM=this.value;khoVe(KHO_D)">' + op([['can', 'Món cần đặt'], ['TK', 'Tồn kho'], ['PK', 'Phụ kiện']], KHO_XEM) + '</select></div>';
   // số nhanh
@@ -70,7 +73,7 @@ function khoVe(d) {
     '<div class="the"><span class="nho">Phụ kiện hỏng/mất</span><b>' + khoSl(hong) + '</b><span class="nho">tháng này</span></div>' +
     '<div class="the"><span class="nho">Kiểm trễ</span><b' + (tre ? ' style="color:var(--do)"' : ' style="color:var(--la)"') + '>' + tre + '</b><span class="nho">' + (tre ? 'lượt kiểm quá hạn' : 'đúng hạn hết') + '</span></div></div>';
   // tình hình kiểm kho
-  h += '<div class="the"><h3 style="margin:0 0 10px">Tình hình kiểm kho</h3><div class="khoKiem"><div class="dau"></div><div class="dau">Tồn kho | mỗi thứ Hai</div><div class="dau">Phụ kiện | cuối tháng</div>' +
+  h += '<div class="the"><h3 style="margin:0 0 10px">Tình hình kiểm kho</h3><div class="khoKiem"><div class="dau"></div><div class="dau">Tồn kho | 2 tuần/lần</div><div class="dau">Phụ kiện | cuối tháng</div>' +
     d.cn.filter(function (x) { return !KHO_CN || x.cn === KHO_CN; }).map(function (x) { return '<div class="cn">' + esc(x.cn) + '</div>' + khoO1(x.cn, 'TK', x.tk) + khoO1(x.cn, 'PK', x.pk); }).join('') + '</div>' +
     '<div class="khoChu"><span><i style="background:var(--la)"></i>đúng hạn</span><span><i style="background:#B07A3A"></i>trễ</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--do)"></i>không kiểm</span><span>8 kỳ gần nhất, cũ → mới</span></div></div>';
   // danh sách món
