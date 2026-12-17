@@ -6,7 +6,7 @@
 //   Định mức ước tính: mirafilm.json › kho.uoc_tinh.
 /* global $, esc, goi, TOI */
 /* exported veKho */
-var KHO_CN = '', KHO_XEM = 'can', KHO_D = null, KHO_THEO = { to_pb: ['đã in', 'tờ'], luot_nho: ['', 'lượt in nhỏ'], luot_lon: ['', 'lượt in lớn'], combo_sb: ['', 'combo'], ngay: ['', 'ngày'] };
+var KHO_CN = '', KHO_XEM = 'can', KHO_D = null, KHO_THEO = { to_pb: ['đã in', 'tờ'], tam_nho: ['', 'tấm nhỏ'], tam_lon: ['', 'tấm lớn'], cap_nho: ['', 'cặp ảnh nhỏ'], cap_lon: ['', 'cặp ảnh lớn'], combo_sb: ['', 'combo'], ngay: ['', 'ngày'] };
 var KHO_HV = { chai: '<path d="M10 3h4v3l2 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 13h8"/>', hop: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
   cuon: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>', xap: '<rect x="5" y="7" width="14" height="10" rx="1"/><path d="M7 5h10M7 19h10"/>',
   thu: '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 7l9 6 9-6"/>', cai: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M7 11L5 5l5 3M17 11l2-6-5 3"/>',

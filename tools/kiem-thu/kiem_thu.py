@@ -310,7 +310,7 @@ def gia_lap(fn, a):
             PK = [('Cài tóc', 'Cài Mickey', 14, 'cai', (14, 14, 13, 0, 1, 1)), ('Cài tóc', 'Cài nơ', 17, 'cai', (17, 17, 17, 0, 0, 1)), ('Cài tóc', 'Cài tai mèo, thỏ', 30, 'cai', (30, 30, 30, 0, 2, 3)),
                   ('Đội đầu', 'Nón lá', 4, 'mu', (4, 4, 4, 0, 0, 1)), ('Đội đầu', 'Voan cô dâu', 4, 'mu', (4, 4, 4, 0, 1, 0)), ('Đội đầu', 'Vương miện', 10, 'mu', (10, 10, 10, 0, 0, 0)),
                   ('Phụ kiện nhỏ', 'Hoa cầm tay', 2, 'hoa', (2, 2, 1, 0, 0, 2)), ('Phụ kiện nhỏ', 'Mắt kính', 46, 'hop', (46, 43, 46, 1, 3, 4)), ('Phụ kiện nhỏ', 'Hoa cài tóc', 12, 'hoa', (12, 12, 12, 0, 0, 1))]
-            uoc = {'Film DNP 4x6': (1400, 'to_pb'), 'Bọc ảnh nhỏ': (600, 'luot_nho'), 'Bao thư trắng': (1, 'ngay')}   # mirafilm.json › kho.uoc_tinh
+            uoc = {'Film DNP 4x6': (1400, 'to_pb'), 'Bọc ảnh nhỏ': (1200, 'tam_nho'), 'Bao thư trắng': (1, 'ngay')}   # mirafilm.json › kho.uoc_tinh
             daIn = {'CN1': 412, 'CN2': 655, 'CN3': 980}
             mon = []
             for j, cn in enumerate(('CN1', 'CN2', 'CN3')):
@@ -319,7 +319,7 @@ def gia_lap(fn, a):
                     if t == 'Bọc ảnh lớn':
                         m['uocLoi'] = 'Đổi ĐVT sang kg để app tự trừ'
                     elif t in uoc:
-                        n = 3 if t == 'Bao thư trắng' else daIn[cn] // (2 if t == 'Bọc ảnh nhỏ' else 1)
+                        n = 3 if t == 'Bao thư trắng' else daIn[cn] * (2 if t == 'Bọc ảnh nhỏ' else 1)
                         m.update(dung=n, theo=uoc[t][1], uoc=max(0, round(so[j] - n / uoc[t][0], 1)))
                     mon.append(m)
                 for g, t, mi, hv, so in PK:
@@ -1093,10 +1093,10 @@ async def main():
         kt('Tình hình kiểm kho' in t and '2 tuần/lần' in t and 'Trễ' in t and 'Món cần đặt' in t, 'Kho: tình hình kiểm từng CN + danh sách món cần đặt')
         await pg.select_option('#kho select[aria-label="Xem"]', 'TK'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#kho')
-        kt('đã in 980 tờ' in t and '490 lượt in nhỏ' in t and '3 ngày' in t and 'Đổi ĐVT sang kg' in t, 'Kho: giấy, bọc ảnh, bao thư ≈ ước tính theo số đã dùng; bọc lớn nhắc đổi đơn vị')
+        kt('đã in 980 tờ' in t and '1.960 tấm nhỏ' in t and '3 ngày' in t and 'Đổi ĐVT sang kg' in t, 'Kho: giấy, bọc ảnh, bao thư ≈ ước tính theo số đã dùng; bọc lớn nhắc đổi đơn vị')
         await pg.select_option('#kho select[aria-label="Chi nhánh"]', 'CN1'); await pg.select_option('#kho select[aria-label="Xem"]', 'PK'); await pg.wait_for_timeout(200)
-        t = await pg.inner_text('#kho')
-        kt('Cài Mickey' in t and 'CN2' not in t and 'hỏng/mất' in t, 'Kho: lọc CN1 › Phụ kiện')
+        t = await pg.inner_text('#kho > .the:last-child'); t2 = await pg.inner_text('#kho .khoKiem')
+        kt('Cài Mickey' in t and 'hỏng/mất' in t and 'CN1' in t2 and 'CN2' not in t2, 'Kho: lọc CN1 › Phụ kiện')
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh button:text-is("Tổng quan")'); await pg.wait_for_timeout(600)   # 16/12 Việc gấp (admin) trên Tổng quan
         t = await pg.inner_text('#viecGap')
         kt('Việc gấp' in t and '2 làm ngay' in t and '2 trong tuần' in t and 'Quét cọc' in t and 'Máy in The Cabin' in t and 'Marquee' not in t and 'Xem 2 việc nên xem' in t, 'Việc gấp: đỏ + cam hiện ngay, vàng gói lại')
