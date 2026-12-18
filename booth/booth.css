@@ -55,18 +55,16 @@ button.n:disabled{opacity:.5;cursor:default}
 .nhan.test{background:#2a2440;color:#b9a8f0}.nhan.la{background:#173322;color:var(--la)}.nhan.do{background:#3a1416;color:var(--do)}.nhan.vang{background:#3a2a12;color:var(--vang)}
 .bao{min-height:20px;font-size:14px;color:var(--do);margin:6px 0}
 /* đăng nhập */
-/* 18/12 (Hào): đăng nhập = vé vào phòng chiếu. Khoá cả trang: thanh tab, menu Thêm chỉ hiện sau khi mở khoá (body.khoa) */
+/* 18/12 (Hào): đăng nhập gọn, không khung (bỏ bản vé). Khoá cả trang: thanh tab, menu Thêm chỉ hiện sau khi mở khoá (body.khoa) */
 body.khoa #navDuoi,body.khoa #themSheet,body.khoa #vo{display:none !important}
 #dangNhap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
 #dangNhap .ve{width:100%;max-width:380px}
-#dangNhap .veDau,#dangNhap .veThan{background:rgba(31,14,11,.86);border:1px solid var(--vien)}
-#dangNhap .veDau{padding:36px 28px 28px;text-align:center;border-bottom:0;border-radius:16px 16px 0 0;-webkit-mask:radial-gradient(circle 12px at 0 100%,#0000 11.5px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,#0000 11.5px,#000 12px) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 100%,#0000 11.5px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,#0000 11.5px,#000 12px) right/51% 100% no-repeat}
-#dangNhap .mf{height:64px;margin:0 auto 20px}
+#dangNhap .veDau{padding:0 4px 32px;text-align:center}
+#dangNhap .mf{height:64px;margin:0 auto 6px}
 #dangNhap h1{font:400 34px/1.1 var(--serif);margin:0;letter-spacing:.005em}
-#dangNhap h1 em{font-style:italic;font-weight:500;color:var(--vang)}
+#dangNhap h1 em{font-style:normal;font-weight:500;color:var(--vang)}
 #dangNhap .ke{font-size:14px;color:var(--phu);margin:8px 0 0}
-#dangNhap .veRach{height:0;border-top:1px dashed rgba(212,169,94,.32);margin:0 16px}
-#dangNhap .veThan{padding:24px 24px 20px;text-align:left;border-top:0;border-radius:0 0 16px 16px;-webkit-mask:radial-gradient(circle 12px at 0 0,#0000 11.5px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,#0000 11.5px,#000 12px) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 0,#0000 11.5px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,#0000 11.5px,#000 12px) right/51% 100% no-repeat}
+#dangNhap .veThan{padding:0 4px;text-align:left}
 #dangNhap label{display:block;font-size:13px;color:var(--phu);margin:0 0 6px}
 #dangNhap input{width:100%;height:48px;font-size:16px;padding:0 14px;margin-bottom:16px;border-radius:10px;background:rgba(12,1,1,.7)}
 #dangNhap .oMk{position:relative}#dangNhap .oMk input{padding-right:48px}
@@ -82,7 +80,7 @@ body.khoa #navDuoi,body.khoa #themSheet,body.khoa #vo{display:none !important}
 #dangNhap .dnMo{padding:28px 0 32px;text-align:center;color:var(--phu);font-size:14px}
 #dangNhap .dnChan{max-width:380px;margin:20px 0 0;font-size:13px;line-height:1.6;color:var(--phu);text-align:center;text-wrap:balance}
 #dangNhap .dnChan a{color:var(--chu);text-underline-offset:3px}
-@media (max-width:360px){#dangNhap .veDau{padding:28px 20px 22px}#dangNhap .veThan{padding:20px 18px 16px}#dangNhap h1{font-size:30px}}
+@media (max-width:360px){#dangNhap h1{font-size:30px}}
 @media (prefers-reduced-motion:no-preference){#dangNhap .ve{animation:veVao .32s cubic-bezier(.2,.7,.2,1) both}@keyframes veVao{from{opacity:0;transform:translateY(8px)}}}
 /* biểu đồ tổng quan */
 .bd{position:relative}
