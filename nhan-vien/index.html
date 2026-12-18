@@ -294,7 +294,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 </head>
 <body>
 <div class="khung">
-  <div class="dau"><div class="logo"><img src="icon-mf.svg" alt="Mirafilm"></div><div class="dau-phai"><button type="button" class="chuong an" id="nChuong" aria-label="Thông báo"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><b class="tb-dem an" id="tbDem"></b></button><div class="ten" id="tenNV"></div></div></div>
+  <div class="dau"><div class="logo"><img src="icon-mf.svg" alt="Mirafilm"></div><div class="dau-phai"><button type="button" class="chuong an" id="nChuong" aria-label="Thông báo" data-dong="chuong"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><b class="tb-dem an" id="tbDem"></b></button><div class="ten" id="tenNV"></div></div></div>
 
   <!-- đăng nhập -->
   <section id="mDN" class="an">
@@ -393,14 +393,14 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 </div>
 <div class="modal an" id="khModal"></div>
 <nav class="thanh an" id="thanh">
-  <button data-t="tabCa" class="on"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Ca</button>
-  <button data-t="tabChot"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>Chốt ca</button>
-  <button data-t="tabLich"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h2M13 14h2M9 17h2"/></svg>Lịch</button>
-  <button data-t="tabDuyet" class="an" id="nDuyet"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Quản lý</button>
-  <button data-t="tabUuDai" id="nUuDai"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
-  <button data-t="tabThem"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
+  <button data-t="tabCa" class="on" data-dong="ve"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Ca</button>
+  <button data-t="tabChot" data-dong="tick"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 15l2 2 4-4"/></svg>Chốt ca</button>
+  <button data-t="tabLich" data-dong="tick"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/><path d="M9 14h2M13 14h2M9 17h2"/></svg>Lịch</button>
+  <button data-t="tabDuyet" class="an" id="nDuyet" data-dong="tick"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Quản lý</button>
+  <button data-t="tabUuDai" id="nUuDai" data-dong="lac"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
+  <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
-<script src="/chung/nut.js?v=15f27394"></script>
+<script src="/chung/nut.js?v=15f27394"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
 <script src="chot-ca.js?v=dffd3968"></script>
 <script src="khach.js?v=3585b761"></script>
 <script src="dang-ky.js?v=1d84af6c"></script>
@@ -410,7 +410,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 <script src="uu-dai.js?v=0a5d6185"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
-<script src="thong-bao.js?v=2ad50dd4"></script>
+<script src="thong-bao.js?v=dbb86a6b"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
