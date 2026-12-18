@@ -67,13 +67,13 @@ function ra(chuDong) {
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
 }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho */   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho */   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Dịch vụ (cấu hình, ít đụng) nằm trong Thêm.
 var TABS = [['tq', 'Tổng quan', 0, '', 'tq'], ['cc', 'Chốt ca', 0, '', 'tq'], ['ds', 'Đối soát ca', 0, '', 'tq'], ['hd', 'Hoá đơn chi', 0, '', 'tq'],
   ['ph', 'Phiên chụp', 0, '', 'ak'], ['st', 'Ảnh story', 0, '', 'ak'], ['kq', 'Khách thân thiết', 0, '', 'ak'], ['at', 'Analytics', 1, '', 'ak'],
-  ['vc', 'Vào ca', 0, '', 'vh'], ['ma', 'Mã ưu đãi', 0, '', 'vh'], ['kho', 'Kho', 0, '', 'vh'], ['dp', 'Dự phòng', 0, '', 'vh'],
+  ['vc', 'Ca làm', 0, '', 'vh'], ['ma', 'Mã ưu đãi', 0, '', 'vh'], ['kho', 'Kho', 0, '', 'vh'], ['dp', 'Dự phòng', 0, '', 'vh'],
   ['dt', 'Điểm tuần', 1, '', 'nv'], ['gy', 'Góp ý khách', 1, '', 'nv'], ['dg', 'Đánh giá NV', 0, '', 'nv'], ['tb', 'Thông báo NV', 0, '', 'nv'],
   ['may', 'Máy chụp', 1, 'Cấu hình', 'mg'], ['gia', 'Giá & khung', 1, 'Cấu hình', 'mg'], ['dv', 'Dịch vụ', 1, 'Cấu hình'], ['tk', 'Tài khoản', 1, 'Cấu hình']];
 // 18/12 (Hào): Tài khoản vào Thêm (ít dùng). Soi camera + Khách bí mật + Review Google gộp 1 tab Đánh giá NV (quản lý chỉ thấy phần Soi camera).
@@ -901,24 +901,7 @@ function nvThem() {
   if (!cn) { bao('Tick ít nhất 1 chi nhánh'); return; }
   goi('themTK', { email: $('nvEmail').value, ten: $('nvTen').value, vai: 'nv', cn: cn }).then(veTk, function (e) { bao(e.message) });
 }
-// Vào ca (web app nhân viên, 04/12): quản lý + admin xem; lương vẫn theo Chốt ca – bảng này để soát
-var VC_TU = '';
-function veVc() {
-  dangTai('vc'); if (!VC_TU) VC_TU = cong(ngay(new Date()), -6);
-  goi('chamCong', { tu: VC_TU }).then(function (ds) {
-    var h = '<h2>Vào ca</h2><p class="nho" style="margin:-8px 0 16px">Nhân viên bấm Vào ca / Ra ca trên mirafilm.vn/nhan-vien/ (giờ máy chủ). Lương vẫn tính theo Chốt ca, bảng này để soát. Bản sao trong Tổng hợp tháng › tab \'Vào ca (web)\'.</p>' +
-      '<div class="hang" style="margin-bottom:12px"><label>Từ ngày<input type="date" id="vcTu" value="' + VC_TU + '" onchange="VC_TU=this.value;veVc()"></label></div>';
-    var mo = ds.filter(function (r) { return !r.ra; });
-    if (mo.length) h += '<div class="the"><h3>Đang trong ca (' + mo.length + ')</h3>' + mo.map(function (r) { return '<div>' + esc(r.ten) + ' · ' + esc(r.cn) + ' · từ ' + esc(String(r.vao).slice(11, 16)) + '</div>'; }).join('') + '</div>';
-    var ngTr = '';   // 07/12: dòng tiêu đề theo ngày – điện thoại ẩn cột Ngày/Giờ cho vừa màn hình
-    h += '<div class="the cuon bangVc"><table><tr><th class="pc">Ngày</th><th>CN</th><th>Nhân viên</th><th>Vào</th><th>Ra</th><th class="pc">Giờ</th><th class="pc"></th></tr>' + (ds.length ? ds.map(function (r) {
-      var raOk = /^\d{4}-/.test(r.ra), gio = raOk ? ((Date.parse(r.ra.replace(' ', 'T')) - Date.parse(r.vao.replace(' ', 'T'))) / 36e5).toFixed(1) : '';
-      var tieuDe = r.ngay !== ngTr ? '<tr class="ngayVc mb"><td colspan="4">' + esc(thuNgay(r.ngay)) + '</td></tr>' : ''; ngTr = r.ngay;
-      return tieuDe + '<tr><td class="thu pc">' + esc(thuNgay(r.ngay)) + '</td><td>' + esc(r.cn) + '</td><td>' + esc(r.ten) + (r.ghi ? '<small class="mb nho">' + esc(r.ghi) + '</small>' : '') + '</td><td>' + esc(String(r.vao).slice(11, 16)) + '</td><td>' + (raOk ? esc(r.ra.slice(11, 16)) : '<span class="nhan ' + (r.ra ? 'do' : 'vang') + '">' + (r.ra ? esc(r.ra) : 'đang ca') + '</span>') + '</td><td class="pc">' + gio + '</td><td class="nho pc">' + esc(r.ghi || '') + '</td></tr>';
-    }).join('') : '<tr><td colspan="7" class="nho">Chưa có lượt nào.</td></tr>') + '</table></div>';
-    $('vc').innerHTML = h;
-  }, function (e) { $('vc').innerHTML = ''; bao(e.message) });
-}
+// Vào ca + Lịch tuần: booth/vao-ca.js (17/12)
 // Hoá đơn chi tiền mặt (app nhân viên, 04/12): ảnh lưu riêng 13 tháng, xếp theo tháng → tuần → chi nhánh
 var HD_KY = 'thang', HD_CN = '';
 function veHd() {

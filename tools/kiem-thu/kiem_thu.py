@@ -387,12 +387,15 @@ def gia_lap(fn, a):
         if lenh == 'hoaDon':
             return [{'id': 2, 'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'so': 70000, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'anh': '/hd/hoa-don/2026-12/CN1/' + 'a' * 48 + '.jpg', 'luc': ''},
                     {'id': 1, 'cn': 'CN3', 'ngay': '2026-12-01', 'ca': 'Ca 1', 'so': 434000, 'khoan': 'Mua hàng Shopee', 'nd': 'Bọc ảnh', 'nguoi': 'Hoa Trúc', 'anh': '', 'luc': ''}]
+        if lenh == 'vaoCaTQ':   # 17/12 Vào ca gọn + Lịch tuần – sinh bằng tongHopVaoCa của máy chủ (bây giờ = T5 17/12 19:05)
+            M = json.load(open(os.path.join(GOC, 'tools', 'kiem-thu', 'vao-ca-mau.json'), encoding='utf-8'))
+            return M.get((a[2] or {}).get('tuan') or '2026-12-14', M['2026-12-14'])
         if lenh == 'chamCong':
             return [{'id': 2, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-04', 'vao': '2026-12-04 09:58:00', 'ra': '', 'ghi': ''},
                     {'id': 1, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-03', 'vao': '2026-12-03 10:00:00', 'ra': '2026-12-03 15:00:00', 'ghi': ''}]
         if a[0] not in ('tok-admin', 'tok-ql'):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
-        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'maTQ', 'taoMa', 'xoaMa', 'doiSoat', 'maySong', 'caChot', 'soiDS'):
+        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'maTQ', 'taoMa', 'xoaMa', 'doiSoat', 'maySong', 'caChot', 'soiDS', 'vaoCaTQ'):
             raise ValueError('Tài khoản không có quyền này')
         if lenh == 'vao' and a[0] == 'tok-ql':
             return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'ten': 'Ngọc Anh', 'pv': ['CN1', 'CN3']}
@@ -1187,8 +1190,15 @@ async def main():
         t = await pg.text_content('#ma'); kt('Kho mã theo mệnh giá' in t and 'sắp hết' in t and '296804' in t and 'chọn CN1, dùng ở CN3' in t, 'quản trị booth: Mã ưu đãi › Theo dõi – kho, mã lọt, chi nhánh tính theo máy')
         await pg.click('#ma .maPhan >> text=Danh sách mã'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=482913').count() > 0, 'quản trị booth: danh sách mã')
-        await pg.click('#nav >> text=Vận hành'); await pg.click('#gopThanh .gopCuon button:text-is("Vào ca")'); await pg.wait_for_timeout(500)
-        t = await pg.inner_text('#vc'); kt('ĐANG TRONG CA (1)' in t.upper() and '5.0' in t, 'quản trị booth: tab Vào ca – đang ca + số giờ')
+        await pg.click('#nav >> text=Vận hành'); await pg.click('#gopThanh .gopCuon button:text-is("Ca làm")'); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#vc'); kt('CN1 · Ca 3 17:30' in t and 'chưa vào ca' in t and 'Đúng giờ 4 tuần' in t, 'quản trị booth: tab Vào ca – trong ca 3 CN + đúng giờ 4 tuần')
+        await chup(pg, 'booth-vao-ca')
+        t = await pg.inner_text('#ltKhoi'); kt('T2 14/12' in t and 'Ca 3' in t and 'CN3' in t and await pg.locator('#ltKhoi table.ltLuoi').count() >= 1, 'quản trị booth: Vào ca › Lịch tuần – lưới như Bảng ca')
+        await chup(pg, 'booth-lich-tuan')
+        await pg.click('#ltKhoi >> text=Tuần sau'); await pg.wait_for_timeout(400)
+        kt('T2 21/12' in await pg.inner_text('#ltKhoi'), 'quản trị booth: Lịch tuần › Tuần sau')
+        await pg.click('#ltKhoi >> text=Tuần này'); await pg.click('#ltKhoi >> text=Theo người'); await pg.wait_for_timeout(400)
+        kt(await pg.locator('table.ltNguoi tr').count() > 10, 'quản trị booth: Lịch tuần › Theo người'); await chup(pg, 'booth-lich-tuan-nguoi')
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Hoá đơn chi")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#hd'); kt('504' in t and 'Thiếu ảnh' in t and 'CN1' in t and 'chưa ảnh' in t and await pg.locator('#hd img').count() == 1, 'quản trị booth: Hoá đơn chi theo tháng/tuần/chi nhánh, ảnh hoá đơn')
         await chup(pg, 'booth-hd-dt')
