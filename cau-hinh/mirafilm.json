@@ -445,8 +445,8 @@
     "xu_ly_ngay": 3
   },
   "goi_y_khach": {
-    "_ghi_chu": "\"Gợi ý nền cho Mirafilm nhé?\" (18/12, bản xem thử /a/#demo): thẻ dưới album /a/ sau khung góp ý, 2 ô Nền chụp + Phụ kiện, mỗi ô = mô tả + tối đa anh_toi_da ảnh inspo. bat=false = chỉ bản xem thử. Ảnh thu nhỏ trên máy khách: cạnh dài anh_canh_dai px, JPEG chat_luong → ~200–400 KB/ảnh (10 ảnh ≈ 3–4 MB mỗi lượt); ảnh gốc > anh_mb_goc MB thì không nhận. ky_tu_toi_da = độ dài mô tả mỗi ô. Máy chủ (chưa làm) gắn CN + phòng theo album, giữ ảnh luu_anh.goi_y_ngay ngày.",
-    "bat": false,
+    "_ghi_chu": "\"Gợi ý nền cho Mirafilm nhé?\" (18/12, bản xem thử /a/#demo): thẻ dưới album /a/ sau khung góp ý, 2 ô Nền chụp + Phụ kiện, mỗi ô = mô tả + tối đa anh_toi_da ảnh inspo. bat=false = chỉ bản xem thử /a/#demo (bật 19/12, Hào "Ok triển khai gợi ý nền"). Ảnh thu nhỏ trên máy khách: cạnh dài anh_canh_dai px, JPEG chat_luong → ~200–400 KB/ảnh (10 ảnh ≈ 3–4 MB mỗi lượt); ảnh gốc > anh_mb_goc MB thì không nhận. ky_tu_toi_da = độ dài mô tả mỗi ô. Máy chủ (may-chu src/goi-y.js) gắn CN + phòng theo album, /booth › Ảnh & khách › Gợi ý nền, giữ ảnh luu_anh.goi_y_ngay ngày.",
+    "bat": true,
     "anh_toi_da": 5,
     "anh_mb_goc": 15,
     "anh_canh_dai": 1600,
