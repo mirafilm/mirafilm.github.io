@@ -1,3 +1,4 @@
+/* global veBan, NV_TEN */
 // 19/12 (Hào: "giao diện văn phòng tách bạch khỏi /booth, vì còn HCNS, Minh Phú, pháp lý, hợp đồng") – trang mirafilm.vn/van-phong/.
 // Chỉ admin. Cùng phiên đăng nhập với /booth (cookie httpOnly của api.mirafilm.vn), cùng máy chủ: btQL vpDS / vpSua / vpBo / vpDocLai / vpGui / vpCai.
 // Sổ chứng từ do thư ký (Claude Haiku → Sonnet) điền từ mail chungtu@mirafilm.vn và Drive "00. Hộp nhận"; anh chỉ xác nhận dòng không chắc.
@@ -92,19 +93,6 @@ function ve() {
 // ---------- Sơ đồ văn phòng (19/12, Hào: "các phòng ban có icon riêng, trải trên nền để hiểu dữ liệu đang vướng ở đâu, cần duyệt gì") ----------
 // Mỗi phòng = 1 ô trên mặt bằng: màu theo việc nặng nhất (đỏ vướng · cam trong tuần · vàng cần xem · xanh ổn), số việc, 2 dòng việc đầu.
 // Dữ liệu: sổ chứng từ (theo mảng), hạn & lịch, Việc gấp toàn hệ thống (btQL viecGap, chia theo nhóm). Phòng chưa nối dữ liệu ghi "Sắp có".
-var IC = {
-  gd: '<path d="M4 20h16"/><path d="M6 20V9l6-4 6 4v11"/><path d="M10 20v-5h4v5"/><circle cx="12" cy="10" r="1.2"/>',
-  lt: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
-  hc: '<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-  hd: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 17c1-1.5 2-1.5 3 0s2 1.5 3 0"/>',
-  ns: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/>',
-  kt: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/>',
-  tc: '<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4 2 4"/><circle cx="16.5" cy="13.5" r="1.3"/>',
-  vh: '<path d="M4 10l1.5-5h13L20 10"/><path d="M4 10v10h16V10"/><path d="M4 10c0 1.7 1.3 3 3 3s2.7-1.3 2.7-3c0 1.7 1.3 3 2.3 3s2.3-1.3 2.3-3c0 1.7 1.3 3 2.7 3s3-1.3 3-3"/><path d="M10 20v-4h4v4"/>',
-  it: '<rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01M12 7h4M12 17h4"/>',
-  mp: '<path d="M3 21h18"/><path d="M5 21V7l7-4v18"/><path d="M12 9h7v12"/><path d="M8 10h1M8 14h1M8 18h1M15 13h1M15 17h1"/>',
-  mk: '<path d="M4 10v4l11 5V5L4 10z"/><path d="M15 9a3 3 0 0 1 0 6"/><path d="M7 14l1 5h3l-1-4"/>'
-};
 // [mã, tên, mô tả ngắn, mảng sổ chứng từ, nhóm Việc gấp, liên kết ngoài]
 var PHONG = [
   ['gd', 'Phòng giám đốc', 'Việc chờ anh duyệt, xác nhận', '', [], ''],
@@ -147,21 +135,41 @@ function veHn() {
     var v = viecPhong(p), mau = v.length ? v[0].muc : 'xanh', mo = v.filter(function (x) { return x.muc !== 'xanh' });
     mo.forEach(function (x) { tong[x.muc]++; });
     var sap = !p[3] && !p[4].length && !p[5] && p[0] !== 'gd' && p[0] !== 'lt', chiLink = !p[3] && !p[4].length && p[5];
-    return '<button class="vpPhong p-' + p[0] + ' m-' + (sap ? 'sap' : mau) + '" onclick="tab(\'phong:' + p[0] + '\')"><span class="vpIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + IC[p[0]] + '</svg>' +
-      (mo.length ? '<b class="vpDem">' + mo.length + '</b>' : '') + '</span><span class="vpTen">' + esc(p[1]) + '</span>' +
-      '<span class="vpTom">' + (sap ? 'Sắp có' : chiLink && !v.length ? esc(p[2]) + ' (trên /booth)' : mo.length ? esc(mo[0].tieu) + (mo.length > 1 ? '<i> và ' + (mo.length - 1) + ' việc nữa</i>' : '') : (v.length ? esc(v[0].tieu) : 'Ổn')) + '</span></button>';
+    var tom = sap ? 'Sắp có' : chiLink && !v.length ? esc(p[2]) : mo.length ? '<b>' + esc(mo[0].tieu) + '</b>' + (mo.length > 1 ? ' và ' + (mo.length - 1) + ' việc nữa' : '') : (v.length ? esc(v[0].tieu) : 'Ổn, không có việc chờ');
+    var cho = '<span class="vpCho' + (sap ? ' vpTrong' : '') + '">' + veBan(p[0]) + (mo.length ? '<b class="vpBong">' + mo.length + '</b>' : '') + (sap ? '<span class="vpBien">Sắp có</span>' : '') + '</span>';
+    var ten = '<span class="vpTen">' + esc(p[1]) + '</span>';
+    return '<button class="vpPhong p-' + p[0] + ' m-' + (sap ? 'sap' : mau) + (mo.length ? ' dangLam' : '') + '" data-p="' + p[0] + '" onclick="tab(\'phong:' + p[0] + '\')" aria-label="' + esc(p[1] + (mo.length ? ', ' + mo.length + ' việc' : '')) + '">' +
+      (p[0] === 'lt' ? cho + '<span class="vpCo">' + ten + '<span class="vpTom">' + tom + '</span></span><i class="vpCua" aria-hidden="true"></i>' : ten + cho + '<span class="vpTom">' + tom + '</span>') + '</button>';
   });
   h += '<div class="vpTong">' + (tong.do ? '<span class="nhan do">' + tong.do + ' đang vướng</span>' : '') + (tong.cam ? '<span class="nhan cam">' + tong.cam + ' trong tuần</span>' : '') + (tong.vang ? '<span class="nhan vang">' + tong.vang + ' cần xem</span>' : '') + (!tong.do && !tong.cam && !tong.vang ? '<span class="nhan la">Mọi phòng đều ổn</span>' : '') + '</div>';
-  h += '<div class="vpMatBang">' + o.join('') + '<div class="vpHanhLang" aria-hidden="true"></div></div>';
+  h += '<div class="vpMatBang" id="matBang">' + o.join('') + '</div>';
   var xm = theoVP(D.ds).filter(function (r) { return r.tt === 'xac_minh' });
   xm.forEach(function (r) { var m = /(\d{6,12})/.exec(r.ghi_chu || ''); h += '<div class="the"><h3>Gmail xác minh chuyển tiếp</h3>' + (m ? '<div class="vpMa">' + esc(m[1]) + '</div><p class="nho">Dán mã này vào Gmail › Cài đặt › Chuyển tiếp, rồi bấm Đã xong.</p>' : '<div class="vpGhi">' + esc(r.ghi_chu) + '</div>') + '<div class="vpNut"><button class="n" onclick="boCT(' + r.id + ')">Đã xong</button></div></div>'; });
   h += '<div class="the"><h3>Agent làm gì gần đây</h3><table class="vpNk"><tbody>' + ((D.nk || []).slice(0, 8).map(function (x) {
     var t = new Date(x.luc * 1000 + 7 * 3600e3).toISOString(); return '<tr><td>' + t.slice(11, 16) + ' ' + t.slice(8, 10) + '/' + t.slice(5, 7) + '</td><td>' + esc(x.agent === 'thu_ky' ? 'Thư ký' : 'Lễ tân') + '</td><td>' + esc(x.viec) + ' · ' + esc(x.kq) + '</td></tr>' }).join('') || '<tr><td class="nho">Chưa có</td></tr>') + '</tbody></table></div>';
   $('hn').innerHTML = h;
+  giayBay();
+}
+// Lễ tân đưa giấy: chứng từ mới xếp xong (24 giờ qua, chưa xem) bay từ bàn Lễ tân tới bàn phòng nhận. Chỉ chạy 1 lần mỗi tệp.
+var GIAY_TOI = { pl: 'hc', vb: 'hc', hd: 'hd', ns: 'ns', kt: 'kt', cn: 'vh' };
+function giayBay() {
+  var mb = $('matBang'), da = +localStorage.getItem('vpGiay') || 0, nay = Date.now();
+  if (!mb || !mb.animate) return;
+  var moi = theoVP(D.ds).filter(function (r) { var t = r.nhan > 1e12 ? r.nhan : r.nhan * 1000; return r.tt === 'xong' && r.id > da && nay - t < 864e5 });
+  localStorage.setItem('vpGiay', Math.max.apply(null, [da].concat(D.ds.map(function (r) { return r.id }))));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var tam = function (ma) { var e = mb.querySelector('[data-p="' + ma + '"] .vpCho'), a = e.getBoundingClientRect(), b = mb.getBoundingClientRect(); return [a.left - b.left + a.width / 2, a.top - b.top + a.height * .55]; };
+  moi.slice(0, 4).forEach(function (r, i) {
+    var tu = tam('lt'), den = tam(GIAY_TOI[mangCua(r)] || 'gd'), g = document.createElement('i');
+    g.className = 'vpGiay'; g.style.left = tu[0] - 7 + 'px'; g.style.top = tu[1] - 8 + 'px'; mb.appendChild(g);
+    var dx = den[0] - tu[0], dy = den[1] - tu[1];
+    g.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 0 }, { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5 - 40) + 'px) rotate(-12deg)', opacity: 1, offset: .5 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(0)', opacity: 0 }],
+      { duration: 1100, delay: 300 + i * 500, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' }).onfinish = function () { g.remove(); };
+  });
 }
 function vePhong() {
   var p = PHONG.filter(function (x) { return x[0] === TAB.split(':')[1] })[0] || PHONG[0], v = viecPhong(p);
-  var h = '<button class="link vpLui" onclick="tab(\'hn\')">‹ Sơ đồ văn phòng</button><div class="vpDau"><span class="vpIc lon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + IC[p[0]] + '</svg></span><div><h2>' + esc(p[1]) + '</h2><span class="nho">' + esc(p[2]) + '</span></div></div>';
+  var h = '<button class="link vpLui" onclick="tab(\'hn\')">‹ Sơ đồ văn phòng</button><div class="vpDau' + (v.some(function (x) { return x.muc !== 'xanh' }) ? ' dangLam' : '') + '"><span class="vpCho">' + veBan(p[0]) + '</span><div><h2>' + esc(p[1]) + '</h2><div class="vpVai">' + esc(NV_TEN[p[0]].ten) + ' · ' + esc(NV_TEN[p[0]].viec) + '</div></div></div>';
   h += '<div class="the"><h3>Việc đang mở</h3>' + (v.length ? '<div class="vpDs">' + v.map(function (x) {
     var mo = /^sua:/.test(x.mo) ? 'moSua(' + x.mo.slice(4) + ')' : /^\//.test(x.mo) ? 'location.href=\'' + x.mo + '\'' : x.mo ? 'tab(\'' + x.mo + '\')' : '';
     return '<button class="vpDong"' + (mo ? ' onclick="' + mo + '"' : ' style="cursor:default"') + '><div><div class="t">' + esc(x.tieu) + '</div><div class="p">' + esc(x.nd) + '</div></div><div class="r"><span class="nhan ' + ({ do: 'do', cam: 'cam', vang: 'vang', xanh: 'la' })[x.muc] + '">' + ({ do: 'Vướng', cam: 'Trong tuần', vang: 'Cần xem', xanh: 'Ổn' })[x.muc] + '</span></div></button>' }).join('') + '</div>' : '<p class="nho">Không có việc nào đang mở.</p>') + '</div>';
