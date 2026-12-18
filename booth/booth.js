@@ -50,7 +50,7 @@ function datMK() {
   api('btDatMK', [DAT_T, a]).then(function (d) { luuTok(d); history.replaceState(null, '', location.pathname); $('datForm').hidden = true; $('dnForm').hidden = false; moVo(d); }, function (x) { $('baoDN').textContent = x.message; });
 }
 function hienDoiMK() {   // đăng nhập bằng PIN → bắt đặt mật khẩu riêng trước khi vào (04/12)
-  $('dangNhap').style.display = ''; $('vo').style.display = 'none'; $('dnForm').hidden = true; $('doiForm').hidden = false;
+  khoa(true); $('dangNhap').style.display = ''; $('vo').style.display = 'none'; $('dnForm').hidden = true; $('doiForm').hidden = false;
   $('doiCu').hidden = !!$('doiCu').value; (($('doiCu').hidden) ? $('doiMk1') : $('doiCu')).focus();
 }
 function doiMK() {
@@ -64,8 +64,11 @@ function ra(chuDong) {
   $('doiForm').hidden = true; $('dnForm').hidden = false;
   if (chuDong) api('btThoat', ['']).catch(function () { });
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
-  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
+  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true);
 }
+// 18/12 (Hào): chưa mở khoá thì không thấy tab nào (thanh dưới, menu Thêm, menu trái). Đăng xuất xoá luôn tên tab đã vẽ.
+function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
+function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.classList.toggle('on', h); b.setAttribute('aria-label', h ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
 /* global veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veLg, veHvc, veDtn */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
@@ -96,7 +99,7 @@ function moVo(d) {
     if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên. Dùng mirafilm.vn/nhan-vien/'; return; }
     d = Object.assign({}, d, { vai: 'ql' });
   }
-  TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = '';
+  TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = ''; khoa(false);
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
   $('toiVai').textContent = d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
   $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' });
@@ -1235,7 +1238,7 @@ function taiKhung() {
   var m = /^#dat=([0-9a-f]{48})$/.exec(location.hash);
   try { $('dnEmail').value = localStorage.getItem('mfbooth_email') || ''; } catch (e) { }
   if (m) { DAT_T = m[1]; $('dnForm').hidden = true; $('datForm').hidden = false; return; }
-  if (TOK) goi('vao').then(moVo, function () { ra() });
+  if (TOK) { $('dnForm').hidden = true; $('dnMo').hidden = false; goi('vao').then(moVo, function () { ra() }); }   // 18/12: đang mở phiên cũ thì không hiện form rồi nhảy
 })();
 
 // ---------- 10/12 (Hào): điện thoại không phải vuốt ngang ở mọi tab

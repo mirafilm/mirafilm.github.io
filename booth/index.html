@@ -9,32 +9,42 @@
 <link rel="apple-touch-icon" href="apple-icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MRF Booth">
-<link rel="stylesheet" href="booth.css?v=c3367b90">
-</head><body>
+<link rel="stylesheet" href="booth.css?v=3bffdf75">
+</head><body class="khoa">
 <div id="dangNhap">
-  <img class="mf" src="/nhan-vien/icon-mf.svg" alt="Mirafilm">
-  <h1>Mirafilm Booth</h1>
-  <div class="ke">Quản trị app photobooth</div>
-  <div id="dnForm">
-    <input id="dnEmail" type="email" placeholder="Email (…@mirafilm.vn)" autocomplete="username" autocapitalize="off">
-    <input id="dnMk" type="password" placeholder="Mật khẩu" autocomplete="current-password">
-    <button class="n chinh" id="dnNut" onclick="vao()">Đăng nhập</button>
-    <button class="link" onclick="quenMK()">Đặt / quên mật khẩu (tài khoản admin)</button>
+  <div class="ve">
+    <div class="veDau">
+      <img class="mf" src="/nhan-vien/icon-mf.svg" alt="Mirafilm">
+      <h1>Mirafilm<em>Booth</em></h1>
+      <p class="ke">Quản trị app photobooth</p>
+    </div>
+    <div class="veThan">
+      <div id="dnMo" class="dnMo" hidden>Đang mở phiên đăng nhập…</div>
+      <div id="dnForm">
+        <label for="dnEmail">Email</label>
+        <input id="dnEmail" type="email" placeholder="ten@mirafilm.vn" autocomplete="username" autocapitalize="off">
+        <label for="dnMk">Mật khẩu</label>
+        <div class="oMk"><input id="dnMk" type="password" autocomplete="current-password"><button type="button" class="hienMk" onclick="hienMk(this)" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <button class="n chinh" id="dnNut" onclick="vao()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.3"/></svg>Mở khoá</button>
+        <button class="link" onclick="quenMK()">Quên mật khẩu admin</button>
+      </div>
+      <div id="datForm" hidden>
+        <p class="nho">Đặt mật khẩu mới: ít nhất 8 ký tự, có cả chữ và số.</p>
+        <input id="datMk1" type="password" placeholder="Mật khẩu mới" autocomplete="new-password">
+        <input id="datMk2" type="password" placeholder="Nhập lại" autocomplete="new-password">
+        <button class="n chinh" onclick="datMK()">Lưu mật khẩu</button>
+      </div>
+      <div id="doiForm" hidden>
+        <p class="nho">Em đang đăng nhập bằng PIN đăng ký ca. Đặt mật khẩu riêng (ít nhất 8 ký tự, có cả chữ và số), dùng chung cho app nhân viên.</p>
+        <input id="doiCu" type="password" placeholder="PIN đăng ký ca (4 số)" inputmode="numeric" autocomplete="current-password">
+        <input id="doiMk1" type="password" placeholder="Mật khẩu mới" autocomplete="new-password">
+        <input id="doiMk2" type="password" placeholder="Nhập lại" autocomplete="new-password">
+        <button class="n chinh" onclick="doiMK()">Lưu mật khẩu</button>
+      </div>
+      <div class="bao" id="baoDN" role="alert"></div>
+    </div>
   </div>
-  <div id="datForm" hidden>
-    <p class="nho" style="margin:0 0 14px">Đặt mật khẩu mới: ít nhất 8 ký tự, có cả chữ và số.</p>
-    <input id="datMk1" type="password" placeholder="Mật khẩu mới" autocomplete="new-password">
-    <input id="datMk2" type="password" placeholder="Nhập lại" autocomplete="new-password">
-    <button class="n chinh" onclick="datMK()">Lưu mật khẩu</button>
-  </div>
-  <div id="doiForm" hidden>
-    <p class="nho" style="margin:0 0 14px">Em đang đăng nhập bằng PIN đăng ký ca. Đặt mật khẩu riêng (ít nhất 8 ký tự, có cả chữ và số), dùng chung cho app nhân viên.</p>
-    <input id="doiCu" type="password" placeholder="PIN đăng ký ca (4 số)" inputmode="numeric" autocomplete="current-password">
-    <input id="doiMk1" type="password" placeholder="Mật khẩu mới" autocomplete="new-password">
-    <input id="doiMk2" type="password" placeholder="Nhập lại" autocomplete="new-password">
-    <button class="n chinh" onclick="doiMK()">Lưu mật khẩu</button>
-  </div>
-  <div class="bao" id="baoDN" style="margin-top:14px"></div>
+  <p class="dnChan">Chỉ dành cho quản trị và quản lý<br>Nhân viên vào <a href="/nhan-vien/">app nhân viên</a></p>
 </div>
 <div id="vo" style="display:none">
   <header>
@@ -76,5 +86,5 @@
 <div id="themSheet" onclick="if(event.target===this)this.classList.remove('mo')"><div class="tm" id="themDs"></div></div>
 <div id="tip"></div>
 <div id="inMa"></div>
-<script src="/chung/nut.js?v=15f27394"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script><script src="/nhan-vien/chi-ket.js?v=f1cc2158"></script><script src="booth.js?v=a8065fd4"></script><script src="du-bao.js?v=683c3a3c"></script><script src="goi-y.js?v=ec9a7326"></script><script src="hanh-vi.js?v=b747a5c7"></script><script src="vao-ca.js?v=1cc1bed7"></script><script src="ma.js?v=cb9d740f"></script><script src="khach-than-thiet.js?v=9effccf8"></script><script src="thong-bao.js?v=a85bbbc7"></script><script src="cai-dat-may.js?v=abe78080"></script><script src="du-phong.js?v=bf89193d"></script><script src="kho.js?v=99d1040f"></script><script src="luong.js?v=c77536b3"></script><script src="tai-chinh.js?v=54f43d6a"></script><script src="dich-vu.js?v=46c8de6a"></script><script src="viec-gap.js?v=6c5ba4b9"></script><script src="lien-ket.js?v=7fcdb42a"></script><script src="vuot.js?v=173900a5"></script>
+<script src="/chung/nut.js?v=15f27394"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script><script src="/nhan-vien/chi-ket.js?v=f1cc2158"></script><script src="booth.js?v=d4e2f8a3"></script><script src="du-bao.js?v=683c3a3c"></script><script src="goi-y.js?v=ec9a7326"></script><script src="hanh-vi.js?v=b747a5c7"></script><script src="vao-ca.js?v=1cc1bed7"></script><script src="ma.js?v=cb9d740f"></script><script src="khach-than-thiet.js?v=9effccf8"></script><script src="thong-bao.js?v=a85bbbc7"></script><script src="cai-dat-may.js?v=abe78080"></script><script src="du-phong.js?v=bf89193d"></script><script src="kho.js?v=99d1040f"></script><script src="luong.js?v=c77536b3"></script><script src="tai-chinh.js?v=54f43d6a"></script><script src="dich-vu.js?v=46c8de6a"></script><script src="viec-gap.js?v=6c5ba4b9"></script><script src="lien-ket.js?v=7fcdb42a"></script><script src="vuot.js?v=173900a5"></script>
 </body></html>
