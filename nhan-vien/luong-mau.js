@@ -3,7 +3,7 @@
 //   luong({th:'YYYY-MM', cn:[…]}) → { th, hom, dangChay, cap, tuan[], nguoi[], cn{} }
 //   tuan  = [{ tu, den, nhan, tt: 'xong' (tuần đã hết) | 'chay' (đang chạy) }]  – phần tuần nằm trong tháng, T2→CN
 //   nguoi = [{ ma, ten, cn, tong, ca, gio, luong, thuong, dc, tuan{tu: {ca, gio, tong, duyet{so, boi, luc}|null}}, dsCa[], dsDc[], canh }]
-//   cn{CNx} = { tam{tong, luong, thuong, dc, ca, gio}, du{daXep, chuaXep, thuongUoc, baoVe, keToan, nv, tong}, truoc{cungKy, caThang}, ngay[], truocNgay[] }
+//   cn{CNx} = { tam{tong, luong, thuong, dc, ca, gio}, du{daXep, chuaXep, thuongUoc, baoVe, keToan, quanLy (chỉ admin), nv, tong}, truoc{cungKy, caThang}, ngay[], truocNgay[] }
 (function () {
   var NV = {
     CN1: [['NV03', 'Kim Thoa'], ['NV05', 'Bảo Hân'], ['NV07', 'Huỳnh Như'], ['NV11', 'Vân Uyên'], ['NV14', 'Thu Tâm'], ['NV19', 'Minh Thư'], ['NV22', 'Gia Hân']],
@@ -11,7 +11,16 @@
     CN3: [['NV09', 'Ngọc Ngà'], ['NV13', 'Khiết Miêu'], ['NV15', 'Ngọc Giàu'], ['NV17', 'Bích Ngọc'], ['NV20', 'Tường Vi'], ['NV26', 'Thảo My']]
   };
   var LUONG_GIO = { CN1: 25000, CN2: 27000, CN3: 25000 };
-  var BAO_VE = { CN1: 4500000, CN2: 6900000, CN3: 7400000 }, KE_TOAN = { CN1: 667000, CN2: 667000, CN3: 666000 };
+  var QUAN_LY = { CN1: 6000000, CN2: 9000000, CN3: 6000000 };   // bản thử: Lương MB quản lý chia theo CN (Sổ thu chi) – CHỈ trả cho admin
+  // Bảo vệ (bản đồ hệ thống / Sổ thu chi _cp_du_bao Q9:S14): CN1 cố định tháng = lương BV tháng trước (BCTC);
+  // CN2 27k/giờ, CN3 30k/giờ × 1,08 VAT; lịch BV CN2, CN3: T2–T5 12h–22h (10 giờ) · T6 12h–23h (11) · T7–CN 10h–23h (13).
+  var BV_GIO = { CN2: 27000, CN3: 30000 }, BV_VAT = 1.08, BV_CN1_THANG_TRUOC = 4500000;
+  function gioBV(d) { var t = thu(d); return t === 0 || t === 6 ? 13 : t === 5 ? 11 : 10; }
+  function baoVe(cn, tu, den) {   // {tien, gio} từ ngày tu tới den (gồm)
+    var g = 0; for (var d = tu; d <= den; d = cong(d, 1)) g += gioBV(d);
+    return { gio: g, tien: cn === 'CN1' ? null : Math.round(g * BV_GIO[cn] * BV_VAT) };
+  }
+  var KE_TOAN = { CN1: 667000, CN2: 667000, CN3: 666000 };
   var DUYET = {};   // 'tu|ma|cn' → {so, boi, luc}  (bản thử: giữ trong trang)
   function p2(n) { return ('0' + n).slice(-2); }
   function iso(d) { return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()); }
@@ -89,7 +98,10 @@
       while (d <= cuoi) { for (var c = 1; c <= 3; c++) { var tien = nguoiCa(d, c) * gioCa(d, c) * LUONG_GIO[cn]; caCon += nguoiCa(d, c); if (d <= hetLich) daXep += tien; else chuaXep += tien; } d = cong(d, 1); }
       var thuongUoc = tam.ca ? Math.round(tam.thuong / tam.ca * caCon / 1000) * 1000 : 0;
       var nvDu = tam.tong + daXep + chuaXep + thuongUoc;
-      var du = { daXep: daXep, chuaXep: chuaXep, thuongUoc: thuongUoc, caCon: caCon, baoVe: BAO_VE[cn], keToan: KE_TOAN[cn], nv: nvDu, tong: nvDu + BAO_VE[cn] + KE_TOAN[cn] };
+      var bvT = baoVe(cn, th + '-01', cuoi), bvDa = baoVe(cn, th + '-01', x.den), bvTien = cn === 'CN1' ? BV_CN1_THANG_TRUOC : bvT.tien;
+      var bv = { tien: bvTien, gio: bvT.gio, da: cn === 'CN1' ? Math.round(bvTien * bvDa.gio / bvT.gio) : bvDa.tien, cach: cn === 'CN1' ? 'cố định tháng = T' + +thTruoc(th).slice(5) : bvT.gio + ' giờ × ' + BV_GIO[cn] / 1000 + 'k × 1,08' };
+      var du = { daXep: daXep, chuaXep: chuaXep, thuongUoc: thuongUoc, caCon: caCon, baoVe: bvTien, bv: bv, keToan: KE_TOAN[cn], nv: nvDu, tong: nvDu + bvTien + KE_TOAN[cn] };
+      if (a.admin) { du.quanLy = QUAN_LY[cn]; du.tong += QUAN_LY[cn]; }
       // lũy kế theo ngày (biểu đồ)
       var ngay = [], s = 0, theoNgay = {};
       x.ca.forEach(function (c) { theoNgay[c.d] = (theoNgay[c.d] || 0) + c.luong + c.thuong; });
@@ -99,7 +111,7 @@
       x.truoc.forEach(function (c) { tn[c.d] = (tn[c.d] || 0) + c.luong + c.thuong; });
       var thT = thTruoc(th);
       for (d = thT + '-01'; d <= cuoiThang(thT); d = cong(d, 1)) { s2 += tn[d] || 0; truocNgay.push(s2); if (+d.slice(8) <= +x.den.slice(8)) cungKy = s2; }
-      cnOut[cn] = { tam: tam, du: du, truoc: { cungKy: cungKy, caThang: s2, coDinh: BAO_VE[cn] + KE_TOAN[cn] }, ngay: ngay, truocNgay: truocNgay };
+      cnOut[cn] = { tam: tam, du: du, truoc: { cungKy: cungKy, caThang: s2, coDinh: (cn === 'CN1' ? BV_CN1_THANG_TRUOC : baoVe(cn, thTruoc(th) + '-01', cuoiThang(thTruoc(th))).tien) + KE_TOAN[cn] + (a.admin ? QUAN_LY[cn] : 0) }, ngay: ngay, truocNgay: truocNgay };
     });
     nguoi.sort(function (a, b) { return a.cn < b.cn ? -1 : a.cn > b.cn ? 1 : b.tong - a.tong; });
     return { th: th, hom: hom, dangChay: dangChay, cuoi: cuoi, den: dangChay ? cong(hom, -1) : cuoi, cap: hom + ' 06:00', tuan: tuan, nguoi: nguoi, cn: cnOut };
