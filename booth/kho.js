@@ -6,25 +6,27 @@
 //   Định mức ước tính: mirafilm.json › kho.uoc_tinh.
 /* global $, esc, goi, TOI */
 /* exported veKho */
-var KHO_CN = '', KHO_XEM = 'can', KHO_D = null, KHO_THEO = { to_pb: ['đã in', 'tờ'], tam_nho: ['', 'tấm nhỏ'], tam_lon: ['', 'tấm lớn'], cap_nho: ['', 'cặp ảnh nhỏ'], cap_lon: ['', 'cặp ảnh lớn'], combo_sb: ['', 'combo'], ngay: ['', 'ngày'] };
-var KHO_HV = { chai: '<path d="M10 3h4v3l2 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 13h8"/>', hop: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
-  cuon: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>', xap: '<rect x="5" y="7" width="14" height="10" rx="1"/><path d="M7 5h10M7 19h10"/>',
-  thu: '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 7l9 6 9-6"/>', cai: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M7 11L5 5l5 3M17 11l2-6-5 3"/>',
-  mu: '<path d="M4 17h16M7 17c0-5 2-9 5-9s5 4 5 9"/>', hoa: '<circle cx="12" cy="9" r="2"/><path d="M8 9a4 4 0 0 0 8 0M12 11v9M12 16l-3-2"/>' };
+var KHO_LO = 'TK', KHO_CHI = false, KHO_MO = '', KHO_D = null, KHO_THEO = { to_pb: ['đã in', 'tờ'], tam_nho: ['', 'tấm nhỏ'], tam_lon: ['', 'tấm lớn'], cap_nho: ['', 'cặp ảnh nhỏ'], cap_lon: ['', 'cặp ảnh lớn'], combo_sb: ['', 'combo'], ngay: ['', 'ngày'] };
+// 18/12 (Hào): điện thoại khó xem → dạng lưới như tab Tồn kho của Tổng hợp tuần: mỗi món 1 dòng, cột chi nhánh, cột Đặt; bấm dòng mở chi tiết ngay dưới + góp ý cho quản lý.
 (function () {
   var s = document.createElement('style');
-  s.textContent = '.khoLoc{display:flex;gap:8px;margin:0 0 14px}.khoLoc select{min-width:0;flex:1 1 0;height:38px;border-radius:999px;padding:0 12px;max-width:220px}' +
-    '.khoKiem{display:grid;grid-template-columns:56px 1fr 1fr;gap:0}.khoKiem>div{padding:10px 8px;border-bottom:1px solid var(--vien);min-width:0}.khoKiem>.dau{font-size:12px;color:var(--phu);padding-top:0}.khoKiem>.cn{font-weight:600;padding-left:0}' +
-    '.khoKiem .tt{display:block;font-size:14px}.khoKiem .tt.tre{color:var(--do)}.khoKiem .tt.ok{color:var(--la)}.khoKiem small{display:block;color:var(--phu);font-size:12px;margin-top:2px}' +
-    '.khoO{display:flex;gap:3px;margin-top:6px}.khoO i{width:12px;height:12px;border-radius:3px;background:var(--lom)}.khoO i.dung{background:var(--la)}.khoO i.tre{background:#B07A3A}.khoO i.khong{background:transparent;box-shadow:inset 0 0 0 1.5px var(--do)}.khoO i.cho{background:transparent;box-shadow:inset 0 0 0 1px var(--vien)}' +
-    '.khoChu{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--phu);margin-top:10px}.khoChu span{display:inline-flex;align-items:center;gap:5px}.khoChu i{width:10px;height:10px;border-radius:3px;display:inline-block}' +
-    '.khoSo{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.khoSo .the{margin:0;padding:14px 16px}.khoSo b{display:block;font:600 26px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:4px 0 2px}' +
-    '.khoNhom{font-size:12px;color:var(--vang);margin:14px 0 4px;font-weight:600}.khoNhom:first-child{margin-top:0}' +
-    '.khoM{display:grid;grid-template-columns:36px 1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--vien)}.khoM:last-child{border-bottom:0}' +
-    '.khoM .a{width:36px;height:36px;border-radius:8px;background:var(--lom);display:grid;place-items:center;overflow:hidden}.khoM .a img{width:100%;height:100%;object-fit:cover}.khoM .a svg{width:20px;height:20px;fill:none;stroke:var(--phu);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}' +
-    '.khoM .t{min-width:0;font-size:14px}.khoM .t small{display:block;color:var(--phu);font-size:12px;margin-top:2px}.khoM .s{text-align:right;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}.khoM .s small{display:block;color:var(--phu);font-size:12px}.khoM .s.duoi{color:var(--do)}' +
-    '.khoM .nhan{white-space:nowrap}.khoTrong{color:var(--phu);font-size:14px;margin:0}' +
-    '@media (max-width:820px){.khoSo{gap:8px}.khoSo .the{padding:10px 12px}.khoSo b{font-size:22px}.khoKiem{grid-template-columns:44px 1fr 1fr}.khoKiem>div{padding:9px 6px}.khoM{grid-template-columns:32px 1fr auto;gap:8px}.khoM .a{width:32px;height:32px}.khoM .nhan{grid-column:2/4;justify-self:start;margin-top:-4px}}';
+  s.textContent = '.khoDau{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}.khoDau h2{margin:0}.khoDau small{color:var(--phu);font-size:12px}' +
+    '.khoCn{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px;margin-bottom:6px}.khoCn>div{border:1px solid var(--vien);border-radius:12px;padding:8px 10px;min-width:0;font-size:12px;line-height:1.5}' +
+    '.khoCn b{display:block;font-size:14px;margin-bottom:2px}.khoCn .tre{color:var(--do)}.khoCn .ok{color:var(--la)}.khoCn .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--phu)}' +
+    '.khoLs{margin:0 0 12px;font-size:12px;color:var(--phu)}.khoLs summary{cursor:pointer;padding:4px 0}' +
+    '.khoKiem{display:grid;grid-template-columns:40px 1fr 1fr;margin-top:6px}.khoKiem>div{padding:6px 4px;border-bottom:1px solid var(--vien);min-width:0}.khoKiem>.dau{font-size:11px}' +
+    '.khoO{display:flex;gap:3px;margin-top:3px}.khoO i{width:11px;height:11px;border-radius:3px;background:var(--lom)}.khoO i.dung{background:var(--la)}.khoO i.tre{background:#B07A3A}.khoO i.khong{background:transparent;box-shadow:inset 0 0 0 1.5px var(--do)}.khoO i.cho{background:transparent;box-shadow:inset 0 0 0 1px var(--vien)}' +
+    '.khoTab{display:flex;gap:6px;align-items:center;margin:0 0 6px;flex-wrap:wrap}.khoTab button{height:34px;border-radius:999px;padding:0 14px;border:1px solid var(--vien);background:none;color:inherit;font:inherit;font-size:14px}' +
+    '.khoTab button.on{background:var(--vang);border-color:var(--vang);color:#1a1410;font-weight:600}.khoTab button i{font-style:normal;color:var(--do);margin-left:5px;font-weight:600}.khoTab button.on i{color:#8a1c12}.khoTab .chi{margin-left:auto;font-size:13px;padding:0 12px}' +
+    '.khoBang{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;table-layout:fixed}.khoBang th{position:sticky;top:0;background:var(--nen,#1b1411);z-index:1;font-size:12px;color:var(--phu);font-weight:500;padding:6px 2px;text-align:center;border-bottom:1px solid var(--vien)}' +
+    '.khoBang th:first-child{text-align:left;padding-left:0}.khoBang td{padding:7px 2px;border-bottom:1px solid var(--vien);text-align:center;vertical-align:middle}.khoBang td.t{text-align:left;padding:7px 6px 7px 0;line-height:1.3;overflow-wrap:anywhere}' +
+    '.khoBang td.t small{display:block;color:var(--phu);font-size:11px}.khoBang .g td{color:var(--vang);font-size:12px;font-weight:600;text-align:left;padding:12px 0 4px;border-bottom:0}' +
+    '.khoBang td.n{font-size:15px}.khoBang td.n small{display:block;font-size:10px;color:var(--phu);line-height:1.1}.khoBang td.duoi{color:var(--do);background:rgba(200,60,50,.14)}.khoBang td.trong{color:var(--phu);opacity:.5}' +
+    '.khoBang td.d{font-weight:600;color:var(--phu)}.khoBang td.d.co{color:var(--do)}.khoBang tr.r{cursor:pointer}.khoBang tr.r.mo td{border-bottom:0;background:var(--lom)}.khoBang .gy{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--vang);margin-left:5px;vertical-align:2px}' +
+    '.khoBang tr.ct td{background:var(--lom);text-align:left;padding:2px 10px 12px;font-size:13px;line-height:1.5}.khoCt p{margin:0 0 4px}.khoCt .ln{color:var(--phu)}.khoCt .bl{border-top:1px solid var(--vien);margin-top:8px;padding-top:8px}' +
+    '.khoCt .bl p{margin:0 0 6px}.khoCt .bl small{color:var(--phu)}.khoCt textarea{width:100%;min-height:54px;border-radius:10px;padding:8px;font:inherit;font-size:14px;box-sizing:border-box}' +
+    '.khoCt .n{margin-top:6px;display:block}.khoTrong{color:var(--phu);font-size:14px;margin:8px 0}' +
+    '@media (min-width:821px){.khoBang,.khoCn,.khoTab,.khoLs{max-width:760px}}';
   document.head.appendChild(s);
 })();
 function khoSl(n) { return n == null ? '–' : String(Math.round(n * 100) / 100).replace('.', ','); }
@@ -38,50 +40,74 @@ function khoTinh(k) {   // trạng thái kỳ kiểm của 1 loại ở 1 CN
   if (k.han < hom) return { lop: 'tre', chu: 'Trễ ' + khoCach(k.han, hom) + ' ngày' };
   return { lop: '', chu: 'Hạn ' + khoNgay(k.han) };
 }
-function khoO(ds) { return '<span class="khoO" aria-label="8 kỳ gần nhất">' + (ds || []).map(function (x) { return '<i class="' + x + '" title="' + ({ dung: 'Kiểm đúng hạn', tre: 'Kiểm trễ', khong: 'Không kiểm', cho: 'Kỳ này, chưa tới hạn' })[x] + '"></i>'; }).join('') + '</span>'; }
-function khoO1(cn, lo, k) {
-  var t = khoTinh(k), mon = KHO_D.mon.filter(function (m) { return m.cn === cn && m.loai === lo; }), can = mon.filter(khoCan).length;
-  return '<div><span class="tt ' + t.lop + '">' + esc(t.chu) + '</span><small>' + (k.kiem && !k.kyNay ? 'lần cuối ' + esc(khoNgay(k.kiem)) + ' | ' : '') + esc(k.ai || '') +
-    (can ? ' | <span style="color:var(--do)">' + can + ' món ' + (lo === 'TK' ? 'dưới tối thiểu' : 'thiếu') + '</span>' : '') + (k.dat ? ' | đã đặt ' + esc(k.dat) : '') + '</small>' + khoO(k.tuan) + '</div>';
-}
 function khoCan(m) { var c = m.uoc != null ? m.uoc : m.ton; return typeof m.min === 'number' && c < m.min; }
-function khoAnh(m) { return '<span class="a">' + (m.anh ? '<img src="' + esc(m.anh) + '" alt="" loading="lazy">' : '<svg viewBox="0 0 24 24">' + (KHO_HV[m.hv] || KHO_HV.hop) + '</svg>') + '</span>'; }
-function khoDong(m) {
-  var can = khoCan(m), c = m.uoc != null ? m.uoc : m.ton, doi = m.truoc != null && m.truoc !== m.ton ? m.ton - m.truoc : 0;
-  var phu = m.loai === 'PK' ? 'chuẩn ' + khoSl(m.min) + (m.hong ? ' | <span style="color:var(--do)">hỏng/mất ' + khoSl(m.hong) + '</span>' : '')
-    : 'tối thiểu ' + khoSl(m.min) + ' ' + esc(m.dvt);
-  var t = KHO_THEO[m.theo] || ['', ''];
-  var so = m.uoc != null ? '≈ ' + khoSl(m.uoc) + '<small>kiểm ' + khoSl(m.ton) + ' | ' + (t[0] ? t[0] + ' ' : '') + Number(m.dung).toLocaleString('vi-VN') + ' ' + t[1] + '</small>'
-    : khoSl(m.ton) + (doi ? '<small>' + (doi > 0 ? '+' : '−') + khoSl(Math.abs(doi)) + ' so lần trước</small>' : '<small>&nbsp;</small>');
-  if (m.uocLoi) phu += ' | <span style="color:var(--vang)">' + esc(m.uocLoi) + '</span>';
-  return '<div class="khoM">' + khoAnh(m) + '<span class="t">' + esc(m.ten) + '<small>' + phu + '</small></span>' +
-    '<span class="s' + (can ? ' duoi' : '') + '">' + so + '</span>' +
-    (can ? '<span class="nhan do">cần ' + khoSl(Math.ceil(m.min - c)) + '</span>' : '<span class="nhan la">đủ</span>') + '</div>';
+function khoCot() { return KHO_D.cn.map(function (x) { return x.cn; }); }
+function khoGom(lo) {   // món theo tên: { nhom, ten, dvt, min, o: { CN1: món, … }, dat: tổng cần đặt }
+  var ds = [], theo = {};
+  KHO_D.mon.forEach(function (m) { if (m.loai !== lo) return; if (!theo[m.ten]) { theo[m.ten] = { nhom: m.nhom, ten: m.ten, dvt: m.dvt, min: m.min, o: {}, dat: 0 }; ds.push(theo[m.ten]); } theo[m.ten].o[m.cn] = m; });
+  ds.forEach(function (g) { Object.keys(g.o).forEach(function (c) { var m = g.o[c]; if (khoCan(m)) g.dat += Math.ceil(m.min - (m.uoc != null ? m.uoc : m.ton)); }); });
+  return ds;
+}
+function khoO(ds) { return '<span class="khoO">' + (ds || []).map(function (x) { return '<i class="' + x + '" title="' + ({ dung: 'Kiểm đúng hạn', tre: 'Kiểm trễ', khong: 'Không kiểm', cho: 'Kỳ này, chưa tới hạn' })[x] + '"></i>'; }).join('') + '</span>'; }
+function khoO1(k) {   // ô ngắn: ✓ 14/12 | Trễ 3 ngày | Hạn 31/12
+  var t = khoTinh(k), chu = t.lop === 'ok' ? '✓ ' + k.kiem.slice(8, 10) + '/' + k.kiem.slice(5, 7) : /^Hạn/.test(t.chu) ? 'hạn ' + k.han.slice(8, 10) + '/' + k.han.slice(5, 7) : t.chu;
+  return '<span class="' + t.lop + '">' + esc(chu) + '</span>';
+}
+function khoK(k) { return esc(k).replace(/'/g, '\\\''); }
+function khoMoDong(k) { KHO_MO = KHO_MO === k ? '' : k; khoVe(KHO_D); }
+function khoGui(k) {
+  var o = $('khoGyNd'), nd = o ? o.value.trim() : '';
+  if (!nd) { if (o) o.focus(); return; }
+  goi('khoGy', { k: k, nd: nd }).then(function (r) { KHO_D.gy = r.gy; khoVe(KHO_D); }, function (e) { alert(e.message); });
+}
+function khoChiTiet(g, cot) {
+  var k = KHO_LO + '|' + g.ten, h = '<div class="khoCt">';
+  cot.forEach(function (c) {
+    var m = g.o[c]; if (!m) return;
+    var t = KHO_THEO[m.theo] || ['', ''], v = m.uoc != null ? m.uoc : m.ton, dong = '<b>' + c + '</b>: ';
+    if (m.uoc != null) dong += 'kiểm ' + khoSl(m.ton) + ', ' + (t[0] ? t[0] + ' ' : '') + Number(m.dung).toLocaleString('vi-VN') + ' ' + t[1] + ' → còn ≈ ' + khoSl(m.uoc);
+    else dong += 'còn ' + khoSl(m.ton) + (m.truoc != null && m.truoc !== m.ton ? ' (lần trước ' + khoSl(m.truoc) + ')' : '');
+    if (KHO_LO === 'PK') dong += ', chuẩn ' + khoSl(m.min) + (m.hong ? ', <span style="color:var(--do)">hỏng/mất ' + khoSl(m.hong) + '</span>' : '');
+    if (khoCan(m)) dong += ', <span style="color:var(--do)">cần ' + khoSl(Math.ceil(m.min - v)) + '</span>';
+    if (m.uocLoi) dong += ' <span class="ln">(' + esc(m.uocLoi) + ')</span>';
+    h += '<p>' + dong + '</p>';
+  });
+  var gy = (KHO_D.gy || {})[k] || [];
+  h += '<div class="bl" onclick="event.stopPropagation()">' + gy.map(function (x) { return '<p><b>' + esc(x.ai) + '</b> <small>' + esc(x.luc) + (x.cn ? ' | ' + esc(x.cn) : '') + '</small><br>' + esc(x.nd) + '<br><small style="color:' + (x.xem ? 'var(--la)">✓ ' + esc(x.nguoiXem) + ' đã xem ' + esc(x.lucXem) + (x.tl ? ': ' + esc(x.tl) : '') : 'var(--vang)">Quản lý chưa xem') + '</small></p>'; }).join('') +
+    '<textarea id="khoGyNd" placeholder="Góp ý cho quản lý về món này (hiện ở app NV › Việc quản lý)"></textarea>' +
+    '<button class="n chinh" onclick="khoGui(\'' + khoK(k) + '\')">Gửi góp ý</button></div>';
+  return h + '</div>';
 }
 function khoVe(d) {
   KHO_D = d;
-  var cns = d.cn.map(function (x) { return x.cn; }), loc = function (m) { return !KHO_CN || m.cn === KHO_CN; };
-  var op = function (ds, v) { return ds.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); };
-  var h = '<h2>Kho &amp; phụ kiện</h2><p class="nho" style="margin:-8px 0 14px">Số theo lần kiểm gần nhất của quản lý (app NV › Việc quản lý). Giấy in, bọc ảnh, bao thư (≈) tính tiếp tới bây giờ theo số tờ, số lượt máy đã in từ lần kiểm. Cập nhật ' + esc(String(d.cap).slice(11, 16)) + ' ' + esc(khoNgay(d.cap)) + '.</p>';
-  h += '<div class="khoLoc">' + (cns.length > 1 ? '<select aria-label="Chi nhánh" onchange="KHO_CN=this.value;khoVe(KHO_D)">' + op([['', 'Tất cả chi nhánh']].concat(cns.map(function (c) { return [c, c]; })), KHO_CN) + '</select>' : '') +
-    '<select aria-label="Xem" onchange="KHO_XEM=this.value;khoVe(KHO_D)">' + op([['can', 'Món cần đặt'], ['TK', 'Tồn kho'], ['PK', 'Phụ kiện']], KHO_XEM) + '</select></div>';
-  // số nhanh
-  var mon = d.mon.filter(loc), canTK = mon.filter(function (m) { return m.loai === 'TK' && khoCan(m); }).length, canPK = mon.filter(function (m) { return m.loai === 'PK' && khoCan(m); }).length;
-  var hong = mon.reduce(function (t, m) { return t + (m.hong || 0); }, 0), tre = 0;
-  d.cn.filter(function (x) { return !KHO_CN || x.cn === KHO_CN; }).forEach(function (x) { ['tk', 'pk'].forEach(function (l) { if (khoTinh(x[l]).lop === 'tre') tre++; }); });
-  h += '<div class="khoSo"><div class="the"><span class="nho">Cần đặt</span><b' + (canTK + canPK ? ' style="color:var(--do)"' : '') + '>' + (canTK + canPK) + '</b><span class="nho">' + canTK + ' kho | ' + canPK + ' phụ kiện</span></div>' +
-    '<div class="the"><span class="nho">Phụ kiện hỏng/mất</span><b>' + khoSl(hong) + '</b><span class="nho">tháng này</span></div>' +
-    '<div class="the"><span class="nho">Kiểm trễ</span><b' + (tre ? ' style="color:var(--do)"' : ' style="color:var(--la)"') + '>' + tre + '</b><span class="nho">' + (tre ? 'lượt kiểm quá hạn' : 'đúng hạn hết') + '</span></div></div>';
-  // tình hình kiểm kho
-  h += '<div class="the"><h3 style="margin:0 0 10px">Tình hình kiểm kho</h3><div class="khoKiem"><div class="dau"></div><div class="dau">Tồn kho | 2 tuần/lần</div><div class="dau">Phụ kiện | cuối tháng</div>' +
-    d.cn.filter(function (x) { return !KHO_CN || x.cn === KHO_CN; }).map(function (x) { return '<div class="cn">' + esc(x.cn) + '</div>' + khoO1(x.cn, 'TK', x.tk) + khoO1(x.cn, 'PK', x.pk); }).join('') + '</div>' +
-    '<div class="khoChu"><span><i style="background:var(--la)"></i>đúng hạn</span><span><i style="background:#B07A3A"></i>trễ</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--do)"></i>không kiểm</span><span>8 kỳ gần nhất, cũ → mới</span></div></div>';
-  // danh sách món
-  var ds = mon.filter(function (m) { return KHO_XEM === 'can' ? khoCan(m) : m.loai === KHO_XEM; }), nhom = null, nd = '';
-  if (KHO_XEM === 'can') ds.sort(function (x, y) { return x.cn < y.cn ? -1 : x.cn > y.cn ? 1 : x.loai < y.loai ? 1 : x.loai > y.loai ? -1 : 0; });
-  ds.forEach(function (m) { var g = KHO_XEM === 'can' ? (KHO_CN ? '' : m.cn + ' | ') + (m.loai === 'TK' ? 'Tồn kho' : 'Phụ kiện') : (KHO_CN ? '' : m.cn + ' | ') + m.nhom;
-    if (g !== nhom) { nhom = g; nd += '<p class="khoNhom">' + esc(g) + '</p>'; } nd += khoDong(m); });
-  h += '<div class="the"><h3 style="margin:0 0 10px">' + ({ can: 'Món cần đặt', TK: 'Tồn kho', PK: 'Phụ kiện' })[KHO_XEM] + '</h3>' + (nd || '<p class="khoTrong">Không có món nào dưới mức tối thiểu.</p>') + '</div>';
+  var cot = khoCot(), n = cot.length;
+  var h = '<div class="khoDau"><h2>Kho</h2><small>cập nhật ' + esc(String(d.cap).slice(11, 16)) + ' ' + esc(khoNgay(d.cap)) + '</small></div>';
+  // 1. tình hình kiểm: 1 hàng, mỗi chi nhánh 1 ô
+  h += '<div class="khoCn" style="--n:' + n + '">' + d.cn.map(function (x) { return '<div><b>' + esc(x.cn) + '</b><div class="l">Kho ' + khoO1(x.tk) + '</div><div class="l">PK ' + khoO1(x.pk) + '</div></div>'; }).join('') + '</div>';
+  h += '<details class="khoLs"><summary>Ai kiểm, 8 kỳ gần nhất</summary><div class="khoKiem"><div class="dau"></div><div class="dau">Tồn kho (2 tuần/lần)</div><div class="dau">Phụ kiện (cuối tháng)</div>' +
+    d.cn.map(function (x) { return '<div><b>' + esc(x.cn) + '</b></div>' + ['tk', 'pk'].map(function (l) { var k = x[l]; return '<div>' + esc(k.ai || '–') + (k.kiem ? ' ' + esc(khoNgay(k.kiem)) : '') + (k.dat ? ', đặt ' + esc(k.dat) : '') + khoO(k.tuan) + '</div>'; }).join(''); }).join('') +
+    '</div></details>';
+  // 2. lưới món × chi nhánh
+  var tk = khoGom('TK'), pk = khoGom('PK'), dem = function (ds) { var c = ds.filter(function (g) { return g.dat > 0; }).length; return c ? '<i>' + c + '</i>' : ''; };
+  h += '<div class="khoTab"><button class="' + (KHO_LO === 'TK' ? 'on' : '') + '" onclick="KHO_LO=\'TK\';KHO_MO=\'\';khoVe(KHO_D)">Tồn kho' + dem(tk) + '</button>' +
+    '<button class="' + (KHO_LO === 'PK' ? 'on' : '') + '" onclick="KHO_LO=\'PK\';KHO_MO=\'\';khoVe(KHO_D)">Phụ kiện' + dem(pk) + '</button>' +
+    '<button class="chi' + (KHO_CHI ? ' on' : '') + '" onclick="KHO_CHI=!KHO_CHI;khoVe(KHO_D)">Chỉ món cần đặt</button></div>';
+  var ds = (KHO_LO === 'TK' ? tk : pk).filter(function (g) { return !KHO_CHI || g.dat > 0; }), nhom = null, rows = '';
+  ds.forEach(function (g) {
+    if (g.nhom !== nhom) { nhom = g.nhom; rows += '<tr class="g"><td colspan="' + (n + 2) + '">' + esc(nhom) + '</td></tr>'; }
+    var k = KHO_LO + '|' + g.ten, mo = KHO_MO === k, coGy = ((d.gy || {})[k] || []).length;
+    rows += '<tr class="r' + (mo ? ' mo' : '') + '" onclick="khoMoDong(\'' + khoK(k) + '\')"><td class="t">' + esc(g.ten) + (coGy ? '<span class="gy" title="Có góp ý"></span>' : '') +
+      '<small>' + (KHO_LO === 'TK' ? 'min ' + khoSl(g.min) + ' ' + esc(g.dvt).toLowerCase() : 'chuẩn ' + khoSl(g.min)) + '</small></td>' +
+      cot.map(function (c) {
+        var m = g.o[c]; if (!m) return '<td class="n trong">·</td>';
+        var v = m.uoc != null ? m.uoc : m.ton;
+        return '<td class="n' + (khoCan(m) ? ' duoi' : '') + '">' + (m.uoc != null ? '≈' : '') + khoSl(v) + (KHO_LO === 'PK' && m.hong ? '<small>hỏng ' + khoSl(m.hong) + '</small>' : '') + '</td>';
+      }).join('') + '<td class="d' + (g.dat ? ' co' : '') + '">' + (g.dat ? khoSl(g.dat) : '–') + '</td></tr>';
+    if (mo) rows += '<tr class="ct"><td colspan="' + (n + 2) + '">' + khoChiTiet(g, cot) + '</td></tr>';
+  });
+  h += '<table class="khoBang"><colgroup><col><col span="' + n + '" style="width:' + (n > 1 ? 54 : 72) + 'px"><col style="width:44px"></colgroup><thead><tr><th>Món</th>' + cot.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '<th>Đặt</th></tr></thead><tbody>' +
+    (rows || '<tr><td colspan="' + (n + 2) + '"><p class="khoTrong">Không có món nào cần đặt.</p></td></tr>') + '</tbody></table>' +
+    '<p class="nho" style="margin-top:10px">Ô đỏ: dưới mức tối thiểu. ≈: số kiểm gần nhất trừ phần máy đã in từ lúc kiểm. Chấm vàng: có góp ý. Bấm 1 dòng để xem chi tiết và góp ý cho quản lý.</p>';
   $('kho').innerHTML = h;
 }
 function veKho() { $('kho').innerHTML = '<p class="nho">Đang tải…</p>'; goi('kho', {}).then(khoVe, function (e) { $('kho').innerHTML = '<p class="nho">' + esc(e.message) + '</p>'; }); }
