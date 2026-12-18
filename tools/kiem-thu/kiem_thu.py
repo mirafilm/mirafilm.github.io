@@ -324,13 +324,18 @@ def gia_lap(fn, a):
                     mon.append(m)
                 for g, t, mi, hv, so in PK:
                     mon.append({'loai': 'PK', 'cn': cn, 'nhom': g, 'ten': t, 'dvt': 'Cái', 'min': mi, 'ton': so[j], 'truoc': so[j] + so[3 + j], 'hong': so[3 + j], 'hv': hv})
-            return {'cap': '2026-12-17 22:05', 'mon': mon, 'cn': [
+            gy = PHIEN_GIA.setdefault('khoGy', {'TK|Film DNP 4x6': [{'ai': 'Anh Hào', 'luc': '16/12 21:10', 'nd': 'CN3 in nhiều cuối tuần, đặt sớm 2 thùng trước thứ Sáu nhé', 'xem': True}]})
+            return {'cap': '2026-12-17 22:05', 'mon': mon, 'gy': gy, 'cn': [
                 {'cn': 'CN1', 'tk': {'kiem': '2026-12-14 21:40', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '15/12', 'tuan': ['dung', 'dung', 'tre', 'dung', 'dung', 'khong', 'dung', 'dung']},
                  'pk': {'kiem': '2026-11-30 22:10', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung', 'cho']}},
                 {'cn': 'CN2', 'tk': {'kiem': '2026-12-07 22:30', 'ai': 'Hoa Trúc', 'han': '2026-12-15', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'tre', 'khong', 'dung', 'tre', 'dung', 'dung', 'khong']},
                  'pk': {'kiem': '2026-11-02 21:55', 'ai': 'Hoa Trúc', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'khong', 'dung', 'tre', 'dung', 'khong', 'cho']}},
                 {'cn': 'CN3', 'tk': {'kiem': '2026-12-15 10:05', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung']},
                  'pk': {'kiem': '2026-11-30 22:40', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['tre', 'dung', 'dung', 'dung', 'dung', 'dung', 'dung', 'cho']}}]}
+        if lenh == 'khoGy':   # 18/12 góp ý của chủ cho quản lý về 1 món kho (bản thử)
+            gy = PHIEN_GIA.setdefault('khoGy', {})
+            gy.setdefault(a[2]['k'], []).append({'ai': 'Anh Hào', 'luc': '18/12 10:05', 'nd': a[2]['nd'], 'xem': False})
+            return {'gy': gy}
         if lenh in ('dp', 'dpDung', 'dpMdp'):   # 16/12 /booth › Dự phòng (du-phong.js) – dữ liệu mẫu
             DP = PHIEN_GIA.setdefault('dp', {'dung': {'CN1': None, 'CN3': None}, 'mdp': {'CN1': ['48213907', '90514372', '17349026', '66021485', '30958814', '72146603'], 'CN3': []}})
             if lenh == 'dpDung':
@@ -1103,13 +1108,17 @@ async def main():
         kt('Đang tạm dừng' not in await pg.inner_text('#dp'), 'Dự phòng: bật lại → hết tạm dừng')
         await pg.click('#gopThanh .gopCuon button:text-is("Kho")'); await pg.wait_for_timeout(500)   # 17/12 tab Kho
         t = await pg.inner_text('#kho')
-        kt('Tình hình kiểm kho' in t and '2 tuần/lần' in t and 'Trễ' in t and 'Món cần đặt' in t, 'Kho: tình hình kiểm từng CN + danh sách món cần đặt')
-        await pg.select_option('#kho select[aria-label="Xem"]', 'TK'); await pg.wait_for_timeout(200)
-        t = await pg.inner_text('#kho')
-        kt('đã in 980 tờ' in t and '1.960 tấm nhỏ' in t and '3 ngày' in t and 'Đổi ĐVT sang kg' in t, 'Kho: giấy, bọc ảnh, bao thư ≈ ước tính theo số đã dùng; bọc lớn nhắc đổi đơn vị')
-        await pg.select_option('#kho select[aria-label="Chi nhánh"]', 'CN1'); await pg.select_option('#kho select[aria-label="Xem"]', 'PK'); await pg.wait_for_timeout(200)
-        t = await pg.inner_text('#kho > .the:last-child'); t2 = await pg.inner_text('#kho .khoKiem')
-        kt('Cài Mickey' in t and 'hỏng/mất' in t and 'CN1' in t2 and 'CN2' not in t2, 'Kho: lọc CN1 › Phụ kiện')
+        kt('Trễ 3 ngày' in t and 'Tồn kho' in t and await pg.locator('#kho table.khoBang th').count() == 5 and await pg.locator('#kho td.duoi').count() == 3, 'Kho: lưới món × 3 CN, ô đỏ dưới tối thiểu (18/12)')
+        await pg.click('#kho tr.r:has-text("Film DNP 4x6")'); await pg.wait_for_timeout(200)
+        t = await pg.inner_text('#kho tr.ct')
+        kt('đã in 980 tờ' in t and 'cần 1' in t and 'đặt sớm 2 thùng' in t, 'Kho: bấm dòng mở chi tiết ngay dưới + góp ý cũ')
+        await pg.fill('#khoGyNd', 'Đặt thêm 1 thùng cho CN3'); await pg.click('#kho tr.ct button'); await pg.wait_for_timeout(300)
+        kt('Đặt thêm 1 thùng cho CN3' in await pg.inner_text('#kho tr.ct'), 'Kho: gửi góp ý cho quản lý')
+        await pg.click('#kho .khoTab button:has-text("Chỉ món cần đặt")'); await pg.wait_for_timeout(200)
+        kt(await pg.locator('#kho tr.r').count() == 3, 'Kho: lọc chỉ món cần đặt')
+        await pg.click('#kho .khoTab button:has-text("Phụ kiện")'); await pg.wait_for_timeout(200)
+        t = await pg.inner_text('#kho table')
+        kt('Cài Mickey' in t and 'hỏng 1' in t, 'Kho: tab Phụ kiện có số hỏng')
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Tổng quan")'); await pg.wait_for_timeout(600)   # 16/12 Việc gấp (admin) trên Tổng quan
         t = await pg.inner_text('#viecGap')
         kt('Việc gấp' in t and '2 làm ngay' in t and '2 trong tuần' in t and 'Quét cọc' in t and 'Máy in The Cabin' in t and 'Marquee' not in t and 'Xem 2 việc nên xem' in t, 'Việc gấp: đỏ + cam hiện ngay, vàng gói lại')
