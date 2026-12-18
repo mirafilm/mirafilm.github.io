@@ -28,7 +28,6 @@
       (coKq ? '<li><b>Loyalty Program:</b> name and phone number, the date and branch of each visit you collect, and rewards used. Only to count visits and give rewards; we never send marketing messages. Collected only when you tick the consent box. See <a href="#khach-than-thiet">Loyalty Program</a>.</li>' : '') +
       '<li><b>Album feedback:</b> rating, reasons and comments. Used to improve our service; it is not linked to your name or phone number.</li>' +
       '<li><b>Messages</b> you send us on social media or messaging apps: to reply to you.</li>' +
-      '<li><b>Website analytics</b> (only if you accept cookies): a third-party analytics tool records taps, scrolls and device type. Name and phone fields are always masked.</li>' +
       '<li><b>Security cameras</b> in our shops: for safety, handling complaints and checking service quality. Footage is overwritten automatically after a few days.</li></ul>' +
       '<h3>Legal basis</h3><p>Your consent, performing the service you ask for, and legal duties (invoices, accounting).</p>' +
       '<h3>How long we keep it</h3><ul>' +
@@ -38,11 +37,11 @@
       '<li>Name and phone number on bookings and queue tickets: masked after ' + dkT + ' months (we keep only the amount and status for bookkeeping).</li>' +
       (coKq ? '<li>Loyalty Program: deleted automatically when a number has no visit for ' + kqT + ' months, or right away when you delete it yourself.</li>' : '') +
       '<li>Invoices and accounting records: as long as accounting law requires.</li></ul>' +
-      '<h3>Who can see it</h3><p>Only staff who need it for their shift. We never sell or rent your data. We share data only as needed with service providers that help us run the service: cloud hosting and storage, banks and payment notification services, website analytics (only if you accept), and messaging platforms. Some of them have servers outside Vietnam and are bound by confidentiality commitments.</p>' +
+      '<h3>Who can see it</h3><p>Only staff who need it for their shift. We never sell or rent your data. We share data only as needed with service providers that help us run the service: cloud hosting and storage, banks and payment notification services, and messaging platforms. Some of them have servers outside Vietnam and are bound by confidentiality commitments.</p>' +
       '<h3>Your rights</h3><p>You can ask to see, correct or delete your data, restrict or object to its use, withdraw consent, or complain. Email ' + mailA + ' (for an album, include the album code). We reply within 2 working days. Withdrawing consent does not affect what was done before; if you withdraw it for an upcoming booking we may not be able to hold the slot.</p>' +
       '<h3>Security</h3><p>Encrypted connections, role-based staff access, protection against unusual access, and automatic deletion on schedule. If a data breach happens we notify the authorities and affected people as the law requires.</p>' +
       '<h3>Children</h3><p>Customers under 16 can book as usual. By booking, you confirm that you have your parent’s or guardian’s consent.</p>' +
-      '<h2 id="cookie">Cookies</h2><p>The site only stores what it needs to work (your language, your booking and queue number on this device). Third-party analytics cookies are set only after you tap Accept. You can change your choice at any time.</p><button type="button" class="ck" data-mfck>Change cookie choice</button>' +
+      '<h2 id="cookie">Cookies</h2><p>The site only stores what it needs to work (your language, your booking and queue number on this device). We use no analytics or advertising cookies. Page views are counted anonymously, without cookies and without tracking individual visitors.</p>' +
       '<h2 id="thanh-toan">Payment, deposit &amp; refunds</h2>' +
       '<h3>Prices</h3><p>Prices are shown on our home page and at the counter, in VND.</p>' +
       '<h3>Online booking</h3><ul><li>Deposit: ' + cocPb + ' for Photobooth and Overhead, ' + cocSb + ' for Self-booth, paid by bank transfer to the company account using the QR code shown when you book. Please use the transfer note we show.</li>' +
@@ -80,7 +79,6 @@
       (coKq ? '<li><b>Khách hàng thân thiết:</b> tên, số điện thoại, ngày và chi nhánh của các lượt bạn tích, quà đã dùng. Chỉ để tính lượt và tặng quà, không gửi tin quảng cáo. Chỉ lưu khi bạn tick ô đồng ý. Xem mục <a href="#khach-than-thiet">Khách hàng thân thiết</a>.</li>' : '') +
       '<li><b>Góp ý trên album:</b> mức hài lòng, lý do, ghi chú. Dùng để cải thiện chất lượng phục vụ; không gắn với tên hay số điện thoại của bạn.</li>' +
       '<li><b>Tin nhắn</b> bạn gửi qua các trang mạng xã hội, ứng dụng nhắn tin: để trả lời bạn.</li>' +
-      '<li><b>Đo lường web</b> (chỉ khi bạn đồng ý cookie): công cụ đo lường của bên thứ ba ghi thao tác bấm, cuộn, loại thiết bị. Ô nhập tên, số điện thoại luôn được che.</li>' +
       '<li><b>Camera an ninh</b> tại tiệm: để bảo đảm an toàn, giải quyết khiếu nại và kiểm tra chất lượng phục vụ. Hình tự ghi đè sau vài ngày.</li></ul>' +
       '<h3>Cơ sở xử lý</h3><p>Sự đồng ý của bạn, việc thực hiện dịch vụ bạn yêu cầu, và nghĩa vụ theo pháp luật (hoá đơn, kế toán).</p>' +
       '<h3>Thời gian lưu</h3><ul>' +
@@ -90,11 +88,11 @@
       '<li>Tên, số điện thoại trên đơn đặt lịch và vé chờ: che sau ' + dkT + ' tháng (chỉ giữ số tiền, trạng thái để làm sổ sách).</li>' +
       (coKq ? '<li>Khách hàng thân thiết: tự xoá khi số không có lượt mới trong ' + kqT + ' tháng, hoặc xoá ngay khi bạn tự xoá.</li>' : '') +
       '<li>Hoá đơn, chứng từ kế toán: theo thời hạn của luật kế toán.</li></ul>' +
-      '<h3>Ai được xem</h3><p>Chỉ nhân viên cần cho ca làm. Mirafilm không bán, không cho thuê dữ liệu. Dữ liệu chỉ được chia sẻ ở mức cần thiết với các nhà cung cấp dịch vụ giúp Mirafilm vận hành: lưu trữ và máy chủ đám mây, ngân hàng và dịch vụ báo nhận thanh toán, công cụ đo lường web (chỉ khi bạn đồng ý), nền tảng nhắn tin. Một số đặt máy chủ ở nước ngoài và đều có cam kết bảo mật.</p>' +
+      '<h3>Ai được xem</h3><p>Chỉ nhân viên cần cho ca làm. Mirafilm không bán, không cho thuê dữ liệu. Dữ liệu chỉ được chia sẻ ở mức cần thiết với các nhà cung cấp dịch vụ giúp Mirafilm vận hành: lưu trữ và máy chủ đám mây, ngân hàng và dịch vụ báo nhận thanh toán, nền tảng nhắn tin. Một số đặt máy chủ ở nước ngoài và đều có cam kết bảo mật.</p>' +
       '<h3>Quyền của bạn</h3><p>Bạn có quyền xem, sửa, xoá dữ liệu, hạn chế hoặc phản đối việc xử lý, rút lại sự đồng ý và khiếu nại. Gửi email tới ' + mailA + ' (với album, ghi kèm mã album). Mirafilm trả lời trong 2 ngày làm việc. Rút đồng ý không ảnh hưởng việc đã làm trước đó; rút đồng ý với lịch sắp tới thì Mirafilm có thể không giữ chỗ được.</p>' +
       '<h3>Bảo mật</h3><p>Mã hoá đường truyền, phân quyền truy cập theo vai trò nhân viên, chặn truy cập bất thường, tự xoá dữ liệu đúng hạn. Nếu xảy ra sự cố lộ dữ liệu, Mirafilm báo cơ quan chức năng và người bị ảnh hưởng theo quy định.</p>' +
       '<h3>Trẻ em</h3><p>Khách dưới 16 tuổi đặt lịch bình thường. Khi đặt lịch, bạn cần bảo đảm đã có sự đồng ý của cha mẹ hoặc người giám hộ.</p>' +
-      '<h2 id="cookie">Cookie</h2><p>Web chỉ lưu những gì cần để chạy (ngôn ngữ, lịch đã đặt và số chờ trên máy bạn). Cookie đo lường của bên thứ ba chỉ được đặt sau khi bạn bấm Đồng ý. Bạn đổi lựa chọn bất cứ lúc nào.</p><button type="button" class="ck" data-mfck>Đổi lựa chọn cookie</button>' +
+      '<h2 id="cookie">Cookie</h2><p>Web chỉ lưu những gì cần để chạy (ngôn ngữ, lịch đã đặt và số chờ trên máy bạn). Mirafilm không dùng cookie đo lường hay quảng cáo. Lượt xem trang được đếm ẩn danh, không dùng cookie và không theo dõi từng người.</p>' +
       '<h2 id="thanh-toan">Thanh toán, cọc &amp; hoàn tiền</h2>' +
       '<h3>Giá</h3><p>Giá niêm yết trên trang chủ và tại quầy, tính bằng VNĐ.</p>' +
       '<h3>Đặt lịch online</h3><ul><li>Cọc ' + cocPb + ' cho Photobooth và Overhead, ' + cocSb + ' cho Self-booth, chuyển khoản vào tài khoản công ty bằng mã QR hiện khi đặt. Vui lòng ghi đúng nội dung chuyển khoản được hướng dẫn.</li>' +

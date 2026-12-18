@@ -564,6 +564,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     pg = await (b.new_page(viewport={'width': kich[0], 'height': kich[1]}, user_agent=ua) if ua else b.new_page(viewport={'width': kich[0], 'height': kich[1]}))
     if init: await pg.add_init_script(init)
     pg._loi = []
+    pg._req = []
+    pg.on('request', lambda r: pg._req.append(r.url))
     pg.on('pageerror', lambda e: pg._loi.append(str(e)[:200]))
 
     async def api(route):
@@ -654,7 +656,7 @@ async def main():
         kt(await pg.evaluate("document.getElementById('okdl').checked && document.getElementById('ten').value === 'Khách Thử'"), 'đặt lịch: vẽ lại vẫn giữ ô đồng ý + tên')
         kt(await pg.locator('footer.mfpl a[href="/chinh-sach/#thanh-toan"]').count() == 1, 'đặt lịch: chân trang có link chính sách thanh toán, hoàn tiền')
         await pg.evaluate("window.scrollTo(0, innerHeight)"); await pg.wait_for_timeout(300)
-        kt(await pg.locator('.mf-dl [data-dl="co"]').count() == 1 and await pg.evaluate("typeof window.clarity") == 'undefined', 'chưa đồng ý cookie → hỏi (sau khi cuộn), chưa tải Clarity')
+        kt(await pg.locator('.mf-dl').count() == 0 and await pg.evaluate("typeof window.clarity") == 'undefined' and not any('clarity' in u for u in pg._req), '18/12 bỏ Clarity: không thanh hỏi cookie, không tải Clarity')
         kt(not pg._loi, 'đặt lịch không lỗi JS %s' % pg._loi)
         await chup(pg, 'dat-lich'); await pg.close()
         pg = await trang(b, '/dat-lich/?cn=CN2')
@@ -725,17 +727,10 @@ async def main():
         pg = await trang(b, '/')
         await pg.wait_for_timeout(800)
         kt(await pg.locator('footer.mfpl').count() == 1, 'chân trang không bị nhân đôi (dùng lại bản tĩnh)')
-        kt(await pg.locator('.mf-dl').count() == 0, 'cookie: lần đầu vào chưa hiện thanh (không che 2 nút Đặt lịch / Lấy số)')
-        await pg.evaluate("window.scrollTo(0, innerHeight)")
-        await pg.wait_for_selector('.mf-dl', timeout=5000)
-        await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); await pg.wait_for_timeout(1500)
-        kt(await pg.evaluate("getComputedStyle(document.querySelector('.mf-dl')).display") == 'none', 'cookie: tới chân trang thì ẩn thanh (không che chân trang)')
-        await pg.evaluate("window.scrollTo(0, innerHeight)"); await pg.wait_for_timeout(700)
-        await pg.click('[data-dl="khong"]')
-        kt(await pg.evaluate("localStorage.getItem('mf_dl')") == 'khong' and await pg.locator('.mf-dl').count() == 0, 'cookie: bấm Không → ẩn thanh, nhớ lựa chọn')
-        await pg.reload(); await pg.wait_for_timeout(500)
-        kt(await pg.locator('.mf-dl').count() == 0, 'cookie: tải lại không hỏi nữa')
-        await pg.click('footer.mfpl [data-mfck]'); kt(await pg.locator('.mf-dl').count() == 1, 'cookie: nút Cookie ở chân trang mở lại thanh')
+        await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); await pg.wait_for_timeout(800)
+        kt(await pg.locator('.mf-dl').count() == 0 and not any('clarity' in u for u in pg._req), '18/12 bỏ Clarity: cuộn hết trang vẫn không có thanh cookie, không gọi Clarity')
+        kt(await pg.locator('footer.mfpl a[href="/chinh-sach/#cookie"]').count() == 1 and await pg.locator('footer.mfpl [data-mfck]').count() == 0, 'chân trang: Cookie là link tới mục Cookie')
+        kt(await pg.evaluate("typeof window.mfSK") == 'function', 'mfSK vẫn có (không làm gì) cho trang đang gọi')
         kt(not pg._loi, 'cookie không lỗi JS %s' % pg._loi); await pg.close()
 
         print('Chọn ảnh (chế độ mẫu)')

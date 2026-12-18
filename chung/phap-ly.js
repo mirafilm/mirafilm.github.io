@@ -1,7 +1,7 @@
 /* Chân trang gộp (09/12/2026) – thay foot2 của trang chủ + chân trang pháp lý: logo, thông tin doanh nghiệp (Luật TMĐT 2025, NĐ 248/2026 Điều 4),
    1 hàng liên hệ (email · điện thoại · Instagram · TikTok), 1 hàng chính sách (Bảo mật · Thanh toán & hoàn tiền · Cookie).
    Gắn ở mọi trang khách: /, /phong/, /dat-lich/, /lay-so/, /a/, /chinh-sach/. Dữ liệu: cau-hinh/mirafilm.json › doanh_nghiep (ô trống = không hiện) + thuong_hieu.
-   Đặt SAU #app (không bị trang vẽ lại xoá). "Cookie" mở lại thanh đồng ý của chung/do-luong.js (chỉ hiện ở trang có do-luong). */
+   Đặt SAU #app (không bị trang vẽ lại xoá). "Cookie" dẫn tới mục Cookie của /chinh-sach/ (18/12 bỏ thanh hỏi cookie). */
 (function () {
   function lang() { try { if (window.MF && MF.L) return MF.L; var v = localStorage.getItem('mf_lang'); if (v === 'vi' || v === 'en') return v; } catch (e) {} return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; }
   function es(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -23,7 +23,7 @@
     if (mxh.instagram) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.instagram) + '">Instagram</a>');
     if (mxh.tiktok) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.tiktok) + '">TikTok</a>');
     // có nút Cookie: điện thoại ghi gọn "Bảo mật | Cookie" trên 1 dòng (Hào 09/12), màn rộng ghi đủ "Chính sách bảo mật | Cookie"
-    var coCk = !!document.querySelector('script[src*="do-luong"]');
+    var coCk = false;   // 18/12: bỏ Clarity + thanh hỏi cookie → "Cookie" luôn là link tới mục Cookie trong trang chính sách
     // trang không có thanh cookie (album): "Cookie" mở mục Cookie trong trang chính sách – mọi trang cùng 1 kiểu "Bảo mật | Cookie"
     var bm = '<p class="hang"><a href="/chinh-sach/#bao-mat"><span class="gon">' + t.bmg + '</span><span class="du">' + t.bm + '</span></a><i>|</i>' + (coCk ? '<button type="button" data-mfck>' + t.ck + '</button>' : '<a href="/chinh-sach/#cookie">' + t.ck + '</a>') + '</p>';
     // 12/12: + Điều khoản dịch vụ (Luật TMĐT Điều 11) – điện thoại gọn "Điều khoản | Hoàn tiền", màn rộng ghi đủ
