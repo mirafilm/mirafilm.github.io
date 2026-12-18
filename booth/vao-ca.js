@@ -21,7 +21,7 @@ function vcNguoi(x) { return '<div class="vcNg"><span>' + esc(x.ten) + (x.tt ===
 function veVc() {
   dangTai('vc');
   vcTai('').then(function (d) {
-    var h = '<h2>Vào ca</h2><p class="nho" style="margin:-8px 0 16px">Cập nhật ' + esc(d.bay.slice(11)) + '. Đúng giờ = bấm Vào ca trước giờ ca + ' + d.dungGio + '′, cùng cách tính với điểm Tin cậy.</p>';
+    var h = '<h2>Ca làm</h2><p class="nho" style="margin:-8px 0 16px">Cập nhật ' + esc(d.bay.slice(11)) + '. Đúng giờ = bấm Vào ca trước giờ ca + ' + d.dungGio + '′, cùng cách tính với điểm Tin cậy.</p>';
     h += '<div class="vcBa">' + d.nay.map(function (n) {
       var c = n.dang, t = '<div class="the vcCn"><h3>' + vcCham(n.cn) + esc(n.cn) + (c ? ' <span class="nho">· ' + esc(c.ca) + ' ' + esc(c.gio) + '</span>' : '') + '</h3>';
       if (c) t += c.ds.length ? c.ds.map(vcNguoi).join('') : '<p class="nho">Ca này chưa xếp ai.</p>';

@@ -73,7 +73,7 @@ function ra(chuDong) {
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Dịch vụ (cấu hình, ít đụng) nằm trong Thêm.
 var TABS = [['tq', 'Tổng quan', 0, '', 'tq'], ['cc', 'Chốt ca', 0, '', 'tq'], ['ds', 'Đối soát ca', 0, '', 'tq'], ['hd', 'Hoá đơn chi', 0, '', 'tq'],
   ['ph', 'Phiên chụp', 0, '', 'ak'], ['st', 'Ảnh story', 0, '', 'ak'], ['kq', 'Khách thân thiết', 0, '', 'ak'], ['at', 'Analytics', 1, '', 'ak'], ['hv', 'Hành vi', 1, '', 'ak'],
-  ['vc', 'Vào ca', 0, '', 'vh'], ['ma', 'Mã ưu đãi', 0, '', 'vh'], ['kho', 'Kho', 0, '', 'vh'], ['dp', 'Dự phòng', 0, '', 'vh'],
+  ['vc', 'Ca làm', 0, '', 'vh'], ['ma', 'Mã ưu đãi', 0, '', 'vh'], ['kho', 'Kho', 0, '', 'vh'], ['dp', 'Dự phòng', 0, '', 'vh'],
   ['dt', 'Điểm tuần', 1, '', 'nv'], ['gy', 'Góp ý khách', 1, '', 'nv'], ['kbm', 'Khách bí mật', 1, '', 'nv'], ['soi', 'Soi camera', 0, '', 'nv'], ['rv', 'Review Google', 1, '', 'nv'], ['tb', 'Thông báo NV', 0, '', 'nv'], ['tk', 'Tài khoản', 1, '', 'nv'],
   ['may', 'Máy chụp', 1, 'Cấu hình', 'mg'], ['gia', 'Giá & khung', 1, 'Cấu hình', 'mg'], ['dv', 'Dịch vụ', 1, 'Cấu hình']];
 var GOP = { tq: 'Tổng quan', ak: 'Ảnh & khách', vh: 'Vận hành', nv: 'Nhân viên', mg: 'Máy & giá' }, GOP_CUOI = {};

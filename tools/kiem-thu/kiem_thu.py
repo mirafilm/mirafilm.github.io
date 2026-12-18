@@ -1165,7 +1165,7 @@ async def main():
         t = await pg.text_content('#ma'); kt('Kho mã theo mệnh giá' in t and 'sắp hết' in t and '296804' in t and 'chọn CN1, dùng ở CN3' in t, 'quản trị booth: Mã ưu đãi › Theo dõi – kho, mã lọt, chi nhánh tính theo máy')
         await pg.click('#ma .maPhan >> text=Danh sách mã'); await pg.wait_for_timeout(500)
         kt(await pg.locator('text=482913').count() > 0, 'quản trị booth: danh sách mã')
-        await pg.click('#nav >> text=Vận hành'); await pg.click('#gopThanh .gopCuon button:text-is("Vào ca")'); await pg.wait_for_timeout(500)
+        await pg.click('#nav >> text=Vận hành'); await pg.click('#gopThanh .gopCuon button:text-is("Ca làm")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#vc'); kt('CN1 · Ca 3 17:30' in t and 'chưa vào ca' in t and 'Đúng giờ 4 tuần' in t, 'quản trị booth: tab Vào ca – trong ca 3 CN + đúng giờ 4 tuần')
         await chup(pg, 'booth-vao-ca')
         t = await pg.inner_text('#ltKhoi'); kt('T2 14/12' in t and 'Ca 3' in t and 'CN3' in t and await pg.locator('#ltKhoi table.ltLuoi').count() >= 1, 'quản trị booth: Vào ca › Lịch tuần – lưới như Bảng ca')
