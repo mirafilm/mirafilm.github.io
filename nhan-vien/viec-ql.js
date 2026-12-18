@@ -47,6 +47,7 @@
     (d.kho || []).forEach(function (x) { var can = (x.mon || []).filter(function (m) { return m.dat > 0; });
       if (!x.kiemKy) them(x.han, '', 'Kiểm ' + x.ten.toLowerCase() + ' ' + x.cn, 'kỳ kiểm kho ' + (d.kyKho || ''), '<button class="kn" data-kiem="' + e(x.key) + '">Kiểm</button>');
       else if (can.length && !x.dat) them(d.hom, '21', 'Đặt hàng ' + x.ten.toLowerCase() + ' ' + x.cn, can.length + ' món: ' + can.slice(0, 3).map(function (m) { return m.ten; }).join(', ') + (can.length > 3 ? '…' : ''), '<button class="kn" data-dh="' + e(x.key) + '">Đặt</button>'); });
+    (d.gyKho || []).forEach(function (x) { if (!x.xem) them(d.hom, '00', 'Góp ý kho: ' + x.mon, x.ai + ': ' + x.nd, '<button class="kn" data-gyx="' + e(x.id) + '">Xem</button>'); });   // 18/12 góp ý của chủ ở /booth › Kho
     CL.sort(function (p, q) { return p.m - q.m || (p.n < q.n ? -1 : p.n > q.n ? 1 : p.g < q.g ? -1 : p.g > q.g ? 1 : 0); });
     var dem = [0, 0, 0]; CL.forEach(function (x) { dem[x.m]++; });
     var canGT = (d.lech || []).filter(function (x) { return !x.lyDo; }).length, tre = (d.tuan || []).filter(function (x) { return !x.xong && x.han < d.hom; }).length;
@@ -94,7 +95,14 @@
         '<span class="cai' + (tr ? ' vq-tre' : '') + '">' + (tr ? 'trễ · ' : '') + thu(x.han) + '</span>' + (x.nut ? '<button class="kn2" data-mo="' + e(x.nut[1]) + '">' + e(x.nut[0]) + '</button>' : '<span></span>') + '</div>';
     }).join('') + '</div></details>';
     // 4. kho – 09/12: ảnh nhỏ từng món (dải ảnh món cần đặt; màn Kiểm có ảnh cạnh ô đếm)
-    h += mo2('Kho | Phụ kiện | Đặt hàng', 'kỳ kiểm ' + e(d.kyKho)) + '<div class="the">' + (d.kho || []).map(function (x) {
+    var gyK = d.gyKho || [], gyMoi = gyK.filter(function (x) { return !x.xem; }).length;
+    h += mo2('Kho | Phụ kiện | Đặt hàng', (gyMoi ? gyMoi + ' góp ý mới | ' : '') + 'kỳ kiểm ' + e(d.kyKho), gyMoi).replace('<details class="vq-mo">', '<details class="vq-mo" id="vqKho"' + (gyMoi ? ' open' : '') + '>') +
+      (gyK.length ? '<div class="the vq-gy">' + gyK.map(function (x) {
+        return '<div class="vq-gy1' + (x.xem ? ' xem' : '') + '" id="vqGy' + e(x.id) + '"><div class="cai"><b>' + e(x.ai) + '</b> | ' + e(x.luc) + ' | ' + e(x.loai === 'PK' ? 'Phụ kiện' : 'Tồn kho') + '</div>' +
+          '<div class="vq-gy-mon">' + e(x.mon) + (x.cn ? ' <span class="cai">' + e(x.cn) + '</span>' : '') + '</div><div>' + e(x.nd) + '</div>' +
+          (x.xem ? '<div class="cai vq-gy-tl">✓ ' + e(x.nguoiXem) + ' đã xem ' + e(x.lucXem) + (x.tl ? ': ' + e(x.tl) : '') + '</div>'
+            : '<textarea id="vqGyT' + e(x.id) + '" rows="2" placeholder="Trả lời anh (không bắt buộc), vd: đã đặt 2 thùng"></textarea><button class="kn" data-gyd="' + e(x.id) + '">Đã xem</button>') + '</div>';
+      }).join('') + '</div>' : '') + '<div class="the">' + (d.kho || []).map(function (x) {
       var hon = x.han < d.hom && !x.kiemKy, can = (x.mon || []).filter(function (m) { return m.dat > 0; });
       return '<div class="vq-k"><span><b>' + e(x.cn) + '</b> ' + e(x.ten) + '</span><span class="cai' + (hon ? ' vq-tre' : '') + '">' + (x.kiemKy ? '✓ kiểm ' + e(x.kiem) : 'hạn ' + thu(x.han)) + '</span>' +
         '<span class="cai">' + (x.dat ? '✓ ' + e(x.dat) : can.length ? '<span style="color:var(--cam)">cần đặt ' + can.length + ' món</span>' : 'không cần đặt') + '</span>' +
@@ -119,6 +127,9 @@
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-dn]'), function (b) { b.onclick = function () { moDN(b.getAttribute('data-dn')); }; });
     $('vqChiThem').onclick = function () { window.ChiKet.mo({ goi: function (l, a) { return A.nv(l, a); }, xong: function () { A.bao('Đã lưu khoản chi.', true); veChi(); } }); };
     veChi();
+    [].forEach.call(document.querySelectorAll('#vqlNoi [data-gyx]'), function (b) { b.onclick = function () { var k = $('vqKho'); if (k) k.open = true; var g = $('vqGy' + b.getAttribute('data-gyx')); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
+    [].forEach.call(document.querySelectorAll('#vqlNoi [data-gyd]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-gyd'); b.disabled = true;
+      A.nv('vqlGyKho', { id: id, tl: (($('vqGyT' + id) || {}).value || '').trim() }).then(mo, function (er) { $('vqBao').textContent = er.message; b.disabled = false; }); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-kiem]'), function (b) { b.onclick = function () { moKiem(b.getAttribute('data-kiem')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-dh]'), function (b) { b.onclick = function () { moDat(b.getAttribute('data-dh')); }; b.onkeydown = function (ev) { if (ev.key === 'Enter') moDat(b.getAttribute('data-dh')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-mo]'), function (b) { b.onclick = function () { var m = b.getAttribute('data-mo');

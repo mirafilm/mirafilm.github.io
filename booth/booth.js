@@ -1241,7 +1241,7 @@ function taiKhung() {
 // Bảng nhiều cột → mỗi dòng 1 thẻ (cột đầu làm tiêu đề, cột còn lại có nhãn theo tiêu đề cột); hàng nút lọc → ô thả xuống như Tổng quan.
 var DT_HEP = matchMedia('(max-width:820px)');
 function gonDT(goc) {
-  [].forEach.call(goc.querySelectorAll('table:not(.tdt):not(.ph):not(.bangMay):not(.gyBang):not(.tdtSo)'), function (t) {
+  [].forEach.call(goc.querySelectorAll('table:not(.tdt):not(.ph):not(.bangMay):not(.gyBang):not(.tdtSo):not(.khoBang)'), function (t) {
     if (t.closest('.bangMayBooth,.bangVc')) return;
     t.classList.add('tdt'); var nhan = [];
     [].forEach.call(t.rows, function (r) {
