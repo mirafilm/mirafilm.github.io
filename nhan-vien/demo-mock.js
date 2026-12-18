@@ -335,14 +335,14 @@
       if (lenh === 'cheoDS') return S.cheo.filter(function (x) { return S.ql ? (qc2.indexOf(x.a.cn) >= 0 || qc2.indexOf(x.b.cn) >= 0) : (x.a.ten === S.ten || x.b.ten === S.ten); }).map(ra);
       if (lenh === 'xinCheo') { if (a.cn === a.cn2) loi('Cùng chi nhánh thì dùng Đổi ca (làm thay)'); var id = S.cheo.length + 1;
         S.cheo.unshift({ id: id, luc: luc(), ly_do: a.lyDo || '', tt: 'cho_b', a: { ten: S.ten, cn: a.cn, ngay: a.ngay, ca: a.ca, gio: '', duyet: '' }, b: { ten: a.ten2, cn: a.cn2, ngay: a.ngay2, ca: a.ca2, gio: '', duyet: '' } }); return { id: id }; }
-      var y = S.cheo.filter(function (x) { return x.id === a.id; })[0]; if (!y) loi('Không thấy yêu cầu');
-      if (lenh === 'cheoTraLoi') { y.tt = a.dong ? 'cho_ql' : 'tuchoi'; if (!a.dong) y.tuchoi = S.ten; return { ok: true, tt: y.tt }; }
-      if (lenh === 'cheoHuy') { y.tt = 'huy'; return { ok: true }; }
-      var yy = ra(y); if (!yy.duyetA && !yy.duyetB) loi('Phần chi nhánh của bạn đã duyệt');
-      if (!a.dong) { y.tt = 'tuchoi'; y.tuchoi = S.ten; return { ok: true, tt: 'tuchoi' }; }
-      if (yy.duyetA) y.a.duyet = S.ten; if (yy.duyetB) y.b.duyet = S.ten;
-      if (y.a.duyet && y.b.duyet) { y.tt = 'dong'; return { ok: true, tt: 'dong' }; }
-      return { ok: true, tt: 'cho_ql', con: y.a.duyet ? y.b.cn : y.a.cn };
+      var yc = S.cheo.filter(function (x) { return x.id === a.id; })[0]; if (!yc) loi('Không thấy yêu cầu');
+      if (lenh === 'cheoTraLoi') { yc.tt = a.dong ? 'cho_ql' : 'tuchoi'; if (!a.dong) yc.tuchoi = S.ten; return { ok: true, tt: yc.tt }; }
+      if (lenh === 'cheoHuy') { yc.tt = 'huy'; return { ok: true }; }
+      var yy = ra(yc); if (!yy.duyetA && !yy.duyetB) loi('Phần chi nhánh của bạn đã duyệt');
+      if (!a.dong) { yc.tt = 'tuchoi'; yc.tuchoi = S.ten; return { ok: true, tt: 'tuchoi' }; }
+      if (yy.duyetA) yc.a.duyet = S.ten; if (yy.duyetB) yc.b.duyet = S.ten;
+      if (yc.a.duyet && yc.b.duyet) { yc.tt = 'dong'; return { ok: true, tt: 'dong' }; }
+      return { ok: true, tt: 'cho_ql', con: yc.a.duyet ? yc.b.cn : yc.a.cn };
     }
     // 18/12 Thêm › Nhân viên theo chi nhánh (quản lý)
     if (lenh === 'nvCN' || lenh === 'nvCNDoi') {
