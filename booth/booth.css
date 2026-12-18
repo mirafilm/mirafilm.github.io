@@ -735,3 +735,102 @@ html.khoaCuon{overflow:hidden}
 .bdVao .mo{animation:bdMo .5s ease-out .2s both}
 @keyframes bdMoc{from{transform:scaleY(0)}}@keyframes bdVe{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes bdMo{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.bdVao .cot,.bdVao .duong,.bdVao .mo{animation:none}}
+/* 17/12 Vào ca gọn + Lịch tuần (booth/vao-ca.js) */
+.vcCham{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.vcBa{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}.vcBa .the{margin:0}
+.vcCn h3{margin:0 0 10px;font-size:15px}.vcCn h3 .nho{font-weight:400}
+.vcNg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--vien);font-size:14px}
+.vcNg .nhan{white-space:nowrap;font-variant-numeric:tabular-nums}.vcToi{margin:10px 0 0}
+.bangDg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.bangDg th{font-weight:500;font-size:12px;color:var(--phu);text-align:left;padding:6px;border-bottom:1px solid var(--vien)}
+.bangDg td{padding:9px 6px;border-bottom:1px solid var(--vien);font-size:14px}.bangDg .r{text-align:right}.bangDg tr.coGan{cursor:pointer}.bangDg tr.vcGan td{padding-top:0;border-bottom:1px solid var(--vien);line-height:1.5}
+.vcNk summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.vcNk summary::-webkit-details-marker{display:none}.vcNk summary h3{margin:0}
+.vcNk summary::after{content:"Xem";color:var(--phu);font-size:13px}.vcNk[open] summary::after{content:"Thu gọn"}.vcNk .bangVc{padding:0;margin-top:8px}
+.ltLoc{align-items:center}.chonNhom{display:inline-flex;border:1px solid var(--vien);border-radius:999px;padding:3px;gap:2px}
+.chonNhom button{background:none;border:0;color:var(--phu);font:500 13px system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:34px}.chonNhom button.chon{background:#6E1212;color:var(--chu)}
+.ltBang{padding:6px 14px}.ltHang{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr));gap:12px;padding:10px 0;border-top:1px solid var(--vien)}.ltBang.mot .ltHang{grid-template-columns:78px 1fr}
+.ltDau{border-top:0;font-size:12px;color:var(--phu);padding:6px 0}.ltNgay{font-size:13px;color:var(--phu);font-variant-numeric:tabular-nums}.ltHang.homNay .ltNgay{color:var(--vang);font-weight:600}
+.ltHang.homNay{background:linear-gradient(90deg,rgba(212,169,94,.07),transparent);margin:0 -14px;padding-left:14px;padding-right:14px}.ltHang.qua .ltTen{color:var(--phu)}
+.ltO .mb{display:none}.ltCa{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:13.5px;line-height:1.45}.ltCa.dang{box-shadow:inset 2px 0 0 var(--vang);padding-left:8px}
+.ltGio{flex:0 0 58px;color:var(--phu);font-variant-numeric:tabular-nums}.ltGio small{font-size:11px}.ltDs{display:flex;flex-wrap:wrap;gap:2px 0}.ltDs .ltTen:not(:last-child)::after{content:" · ";color:var(--phu);font-style:normal;white-space:pre}.ltTen i{font-style:normal;font-size:11.5px}.ltTen i.cam{color:#E8955A}.ltTen i.do{color:var(--do)}
+.ltTen.dk,.ltO2.dk{opacity:.5;font-style:italic}.ltTen small{color:var(--phu);font-size:11px}.ltDs .nhan{font-size:11px;padding:0 6px;margin-left:4px}
+.ltNguoi{border-collapse:collapse;width:100%;font-size:13px}.ltNguoi th{font-weight:500;font-size:12px;color:var(--phu);padding:6px;text-align:left;border-bottom:1px solid var(--vien)}
+.ltNguoi td{padding:8px 6px;border-bottom:1px solid var(--vien);vertical-align:top;white-space:nowrap}.ltNguoi .homNay{background:rgba(212,169,94,.07)}.ltNguoi th.homNay{color:var(--vang)}
+.ltO2{display:block;font-variant-numeric:tabular-nums}.ltO2.dang{color:var(--vang)}.ltO2 i{font-style:normal;font-size:11px}.ltO2 i.cam{color:#E8955A}.ltO2 i.do{color:var(--do)}
+@media (max-width:820px){
+  .ltHang,.ltBang.mot .ltHang{grid-template-columns:1fr;gap:6px}.ltDau{display:none}.ltO .mb{display:block;font-size:12px;font-weight:500;color:var(--phu);margin-bottom:2px}.ltBang.mot .ltO .mb{display:none}
+  .ltNgay br{display:none}.ltHang.homNay .ltNgay::before{content:""}.ltLoc{gap:8px}.ltLoc select{flex:1}
+  .bangDg th,.bangDg td{padding:8px 4px}.ltNguoi td:first-child{position:sticky;left:0;background:#1F0E0B}
+}
+@media (max-width:820px){table.bangDg th{white-space:normal;vertical-align:bottom}.ltNguoi.tdtSo td,.ltNguoi.tdtSo th{white-space:nowrap}}
+.ltCuon{overflow-x:auto}@media (max-width:820px){.ltCuon{padding:10px 8px}.ltNguoi.tdtSo td,.ltNguoi.tdtSo th{padding:6px 3px}.ltNguoi .ltSo{display:block;margin-left:16px}.ltNguoi td:first-child{white-space:normal;min-width:92px}}
+@media (max-width:820px){.ltNguoi .ltO2 i{display:none}.ltNguoi .ltO2.lMuon{color:#E8955A}.ltNguoi .ltO2.lKhong{color:var(--do);text-decoration:line-through}.ltCuon{overflow-x:visible}.ltNguoi.tdtSo td:first-child{min-width:0;max-width:96px}}
+/* 18/12 Lịch tuần kẻ lưới như Bảng ca app NV */
+.ltLuoiThe{padding:0;overflow:hidden}.ltLuoi{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.ltLuoi caption{text-align:left;padding:12px 14px 8px;font-weight:600;font-size:14px}
+.ltLuoi th{font-weight:600;font-size:12.5px;color:var(--chu);padding:8px 4px;border-bottom:1px solid var(--vien);text-align:center;vertical-align:bottom}
+.ltLuoi th span{display:block;font-weight:400;color:var(--phu);font-size:11px;font-variant-numeric:tabular-nums}
+.ltLuoi tr.ltCnDau th{border-bottom:0;padding-bottom:0;font-size:13px}.ltLuoi tr.ltCnDau th+th{border-left:1px solid var(--vien)}
+.ltLuoi th:first-child,.ltLuoi td.ng{width:58px}
+.ltLuoi td{vertical-align:top;padding:5px 4px;border-top:1px solid var(--vien);border-left:1px solid var(--vien)}.ltLuoi td.ng{border-left:0;font-size:12px;color:var(--phu);text-align:center;line-height:1.3;font-variant-numeric:tabular-nums}
+.ltLuoi th.dauCn,.ltLuoi td.dauCn{border-left:1px solid rgba(212,169,94,.45)}
+.ltLuoi tr.hom td{background:rgba(212,169,94,.08)}.ltLuoi tr.hom td.ng{color:var(--vang);font-weight:600}.ltLuoi tr.qua td:not(.ng){opacity:.72}
+.ltLuoi td.dang{box-shadow:inset 0 0 0 2px var(--vang)}
+.ltThe{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin:2px 0}
+.ltThe .ltTn{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 7px;border-radius:999px;border:1.5px solid transparent;line-height:1.3}
+.ltThe .ltTn.vang{opacity:.55;text-decoration:line-through}.ltThe i{font-style:normal;font-size:11px;font-variant-numeric:tabular-nums}.ltThe i.cam{color:#E8955A}.ltThe i.do{color:var(--do)}
+@media (max-width:820px){.ltLuoiThe{margin-left:-8px;margin-right:-8px}.ltLuoi th:first-child,.ltLuoi td.ng{width:42px}.ltLuoi td{padding:4px 2px}.ltThe .ltTn{font-size:11px;padding:2px 5px}.ltLuoi th{font-size:12px;padding:6px 2px}.ltLuoi th span{font-size:10px}}
+.ltThe i.xoay{color:var(--phu)}
+@media (max-width:820px){.ltCnNut{display:flex;width:100%}.ltCnNut button{flex:1}.ltCnNut .vcCham{margin-right:6px}}
+.ltTieuDe{margin:8px 0 12px;font-size:16px}
+.bangDg tr.dgThem td{cursor:pointer;color:var(--phu);padding:10px 6px}
+
+/* 18/12 Đánh giá NV (Soi camera + Khách bí mật + Review Google trên 1 tab) */
+.dgTom{margin-bottom:18px}
+.dgTom .dgO{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;background:rgba(31,14,11,.78);border:1px solid var(--vien);border-radius:14px;padding:14px 16px}
+.dgTom .dgO span{font-size:12px;color:var(--phu)}.dgTom .dgO b{font:600 24px/30px system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--chu)}.dgTom .dgO b.co{color:var(--vang)}
+.dgTom .dgO:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.dgTom .dgO:hover{background:var(--lom)}}
+.dgPhan{margin-bottom:22px;scroll-margin-top:16px}
+.dgTieu{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 10px}.dgTieu .nho{font:400 13px system-ui,sans-serif;letter-spacing:0;text-transform:none}
+details.dgGap{padding:12px 16px}details.dgGap>summary{cursor:pointer;list-style:none;display:flex;align-items:center;font-size:14px;min-height:24px}
+details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary::after{content:"Xem";margin-left:auto;color:var(--phu);font-size:13px}details.dgGap[open]>summary::after{content:"Thu gọn"}
+.rvGon{padding:10px 14px;font-size:14px}.rvThe{padding:12px 14px}.rvThe p{margin:6px 0 0;font-size:14px}
+
+/* 18/12 Góp ý khách: câu khách bấm + Lý do khác trong thẻ, quay lại từ ảnh thì nháy thẻ */
+.gyLy{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.gyLy li{padding-left:14px;position:relative}.gyLy li:before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--phu)}
+.gyLy li.gyKhac{background:var(--lom);border-radius:8px;padding:8px 10px}.gyLy li.gyKhac:before{display:none}.gyLy li.gyKhac span{display:block;font-size:12px;color:var(--phu);margin-bottom:2px}
+.gyGhi{font-style:italic}
+.gyThe{scroll-margin:80px}.gyThe.gyNhay{animation:gyNhay 1.6s ease-out}
+@keyframes gyNhay{0%,30%{border-color:var(--vang);box-shadow:0 0 0 3px rgba(212,169,94,.25)}100%{border-color:var(--vien);box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.gyThe.gyNhay{animation:none;border-color:var(--vang)}}
+.phCt .veGy{display:inline-flex !important}
+
+/* 18/12 Điểm tuần: danh sách div, chi tiết mở ngay dưới người bấm */
+.dtBang{padding:4px 12px}
+.dtHang{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,2fr) 60px 80px 110px minmax(0,1.4fr);gap:8px 14px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--vien);cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums}
+.dtHang.dtTieu{cursor:default;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--phu)}
+.dtHang .r{text-align:right}.dtTen b{font-weight:500;display:block}.dtTen small{display:block}
+.dtNv .dtCt{display:none;padding:12px 4px 16px;border-bottom:1px solid var(--vien)}.dtNv.mo .dtCt{display:block}.dtNv.mo>.dtHang{background:var(--lom);border-bottom-color:transparent;border-radius:10px 10px 0 0}
+.dtNv:last-child>.dtHang,.dtNv:last-child .dtCt{border-bottom:0}
+.dtHang:focus-visible{outline:2px solid var(--vang);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.dtNv>.dtHang:hover{background:rgba(255,255,255,.03)}}
+@media (max-width:820px){
+  .dtHang.dtTieu{display:none}
+  .dtHang{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;padding:12px 6px}
+  .dtHang .dtTen{grid-column:1/-1}.dtHang .r{text-align:left}
+  .dtHang [data-l]:before{content:attr(data-l);display:block;font-size:11px;color:var(--phu);margin-bottom:1px}
+  .dtHang .dtNhom{grid-column:1/-1}
+  .dtNv .dtCt{padding:10px 6px 14px}
+}
+
+/* 18/12 Analytics gộp Hành vi: nút đổi Số liệu phiên | Hành vi khách */
+.atXem{display:inline-flex;border:1px solid var(--vien);border-radius:999px;padding:3px;margin:0 0 14px;gap:2px}
+.atXem button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;font-size:14px;color:var(--phu)}
+.atXem button.on{background:var(--lom);color:var(--vang);font-weight:500}
+.atXem button:focus-visible{outline:2px solid var(--vang);outline-offset:1px}
+@media (max-width:820px){.atXem{display:flex}.atXem button{flex:1;text-align:center}}
+@media (max-width:820px){
+  .dtHang .dtTen{grid-column:1/3}.dtHang .dtNhom{grid-column:3;grid-row:1;text-align:right;font-size:12px;color:var(--vang);align-self:start}.dtHang .dtNhom:before{display:none}
+  .dgTom{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dgTom .dgO{padding:10px 10px}.dgTom .dgO span{font-size:11px;line-height:1.3}.dgTom .dgO b{font-size:22px;line-height:28px}
+}
