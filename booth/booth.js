@@ -1234,12 +1234,14 @@ function taiKhung() {
     }).catch(function (e) { $('khungDs').textContent = 'Không đọc được danh sách khung: ' + e.message; });
 }
 // mở trang: link đặt mật khẩu (#dat=…) hoặc phiên còn hạn
-(function () {
+// 19/12: chờ tải xong mọi file js của trang (lien-ket.js…) rồi mới mở phiên – trước đây máy nhanh trả 'vao' trước khi lien-ket.js nạp → veGopThanh is not defined
+function moTrang() {
   var m = /^#dat=([0-9a-f]{48})$/.exec(location.hash);
   try { $('dnEmail').value = localStorage.getItem('mfbooth_email') || ''; } catch (e) { }
   if (m) { DAT_T = m[1]; $('dnForm').hidden = true; $('datForm').hidden = false; return; }
   if (TOK) { $('dnForm').hidden = true; $('dnMo').hidden = false; goi('vao').then(moVo, function () { ra() }); }   // 18/12: đang mở phiên cũ thì không hiện form rồi nhảy
-})();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', moTrang); else moTrang();
 
 // ---------- 10/12 (Hào): điện thoại không phải vuốt ngang ở mọi tab
 // Bảng nhiều cột → mỗi dòng 1 thẻ (cột đầu làm tiêu đề, cột còn lại có nhãn theo tiêu đề cột); hàng nút lọc → ô thả xuống như Tổng quan.
