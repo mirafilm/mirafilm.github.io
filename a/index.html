@@ -662,7 +662,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // ===== 18/12 (Hào): "Gợi ý nền cho Mirafilm nhé?" dưới album /a/, sau khung góp ý. Bật/giới hạn ở mirafilm.json › goi_y_khach (máy chủ trả A.bat_gn).
   // 2 ô giống nhau: nen (nền chụp) + pk (phụ kiện), mỗi ô = mô tả + tối đa anh_toi_da ảnh inspo. Ảnh thu nhỏ trên máy khách (cạnh dài anh_canh_dai, JPEG) trước khi gửi
   // → mỗi ảnh ~200–400 KB dù ảnh gốc 5–10 MB / HEIC. Ảnh gốc quá anh_mb_goc MB thì báo, không gửi. Mỗi album gửi 1 lần (Gửi thêm = gợi ý mới).
-  // Gửi (CHƯA có ở máy chủ, bản xem thử /a/#demo): PUT /goi-y-len/<album>/<o>/<i> từng ảnh → POST {fn:'btGoiY', args:[{album, nen, pk, anh:{nen:n, pk:n}}]}.
+  // Máy chủ: may-chu cloudflare/src/goi-y.js (btGoiY → PUT /goi-y-len/<id>/<o>/<i>?k=<khoa>). /booth › Ảnh & khách › Gợi ý nền.
   var GNC = null, GN = { nen: { mo: '', anh: [] }, pk: { mo: '', anh: [] }, gui: false, loi: '' }, GN_XONG = false;
   try { GN_XONG = !DEMO && localStorage.getItem('mf_gn_' + ID) === '1'; } catch (e) { }
   var GNT = {
@@ -737,25 +737,23 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (b.hasAttribute('data-lai')) { GN = { nen: { mo: '', anh: [] }, pk: { mo: '', anh: [] }, gui: false, loi: '', lai: true }; GN_XONG = false; GN.ve = true; veGN(); return; }
     if (b.id === 'gnGui') gnGui();
   });
-  async function gnGui() {
+  async function gnGui() {   // 19/12 máy chủ: btGoiY (mô tả + số ảnh) → {id, khoa} → PUT /goi-y-len/<id>/<o>/<i>?k=<khoa> từng ảnh
     var t = GNT[L] || GNT.vi, ds = [];
     ['nen', 'pk'].forEach(function (o) { GN[o].anh.forEach(function (a, i) { ds.push([o, i, a.blob]); }); });
     var xong = function () { GN.gui = false; GN_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gn_' + ID, '1'); } catch (x) { } GN.ve = true; veGN(); $('gn').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     try {
+      GN.gui = t.gui + '…'; GN.ve = true; veGN();
+      var g = DEMO ? {} : await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btGoiY', args: [{ album: ID, nen: GN.nen.mo.trim(), pk: GN.pk.mo.trim(), anh: { nen: GN.nen.anh.length, pk: GN.pk.anh.length } }] }) })).json();
+      if (!DEMO && !g.ok) throw new Error(g.err);
       for (var i = 0; i < ds.length; i++) {
         GN.gui = t.dangGui(i + 1, ds.length); GN.ve = true; veGN();
         if (DEMO) { await new Promise(function (ok) { setTimeout(ok, 350); }); continue; }
-        var j = await (await fetch(API + '/goi-y-len/' + ID + '/' + ds[i][0] + '/' + ds[i][1], { method: 'PUT', body: ds[i][2] })).json();
+        var j = await (await fetch(API + '/goi-y-len/' + g.d.id + '/' + ds[i][0] + '/' + ds[i][1] + '?k=' + g.d.khoa, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: ds[i][2] })).json();
         if (!j.ok) throw new Error(j.err);
-      }
-      if (!DEMO) {
-        var r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btGoiY', args: [{ album: ID, nen: GN.nen.mo.trim(), pk: GN.pk.mo.trim(), anh: { nen: GN.nen.anh.length, pk: GN.pk.anh.length } }] }) })).json();
-        if (!r.ok) throw new Error(r.err);
       }
       xong();
     } catch (er) { GN.gui = false; GN.loi = er && er.message && !/fetch/i.test(er.message) ? er.message : T[L].loiMang; GN.ve = true; veGN(); }
   }
-
   // ===== anh story (10/12, Hao duyet): khach dong y cho tiem dang anh len mang xa hoi. Bat bang mirafilm.json › story.bat (may chu tra A.bat_st).
   // 3 lua chon: dong_y | chinh_sau (khach chinh anh roi gui len day: PUT /story-len/<album>/<duoi>) | khong. Doi lua chon duoc (khong = may chu xoa ban chep).
   var ST = { nhom: false, doi: false, gui: '' }, iconOk = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>';
