@@ -8,7 +8,7 @@ Mở các trang chính bằng Chromium (Playwright) trên một máy chủ tĩnh
 Chạy tay:  pip install playwright && python -m playwright install chromium
            python3 tools/kiem-thu/kiem_thu.py            (thêm --anh để lưu ảnh chụp vào /tmp/kiem-thu)
 """
-import asyncio, functools, time, http.server, json, os, re, socketserver, sys, threading
+import asyncio, datetime, functools, time, http.server, json, os, re, socketserver, sys, threading
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CONG = 8765
@@ -350,10 +350,11 @@ def gia_lap(fn, a):
                 for g, t, mi, hv, so in PK:
                     mon.append({'loai': 'PK', 'cn': cn, 'nhom': g, 'ten': t, 'dvt': 'Cái', 'min': mi, 'ton': so[j], 'truoc': so[j] + so[3 + j], 'hong': so[3 + j], 'hv': hv})
             gy = khoGyMau()
+            HAN_TRE3 = (datetime.datetime.utcnow() + datetime.timedelta(hours=7) - datetime.timedelta(days=3)).strftime('%Y-%m-%d')   # 19/12: trễ 3 ngày tính theo ngày VN (kho.js khoHom), không cố định 15/12
             return {'cap': '2026-12-17 22:05', 'mon': mon, 'gy': gy, 'cn': [
                 {'cn': 'CN1', 'tk': {'kiem': '2026-12-14 21:40', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '15/12', 'tuan': ['dung', 'dung', 'tre', 'dung', 'dung', 'khong', 'dung', 'dung']},
                  'pk': {'kiem': '2026-11-30 22:10', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung', 'cho']}},
-                {'cn': 'CN2', 'tk': {'kiem': '2026-12-07 22:30', 'ai': 'Hoa Trúc', 'han': '2026-12-15', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'tre', 'khong', 'dung', 'tre', 'dung', 'dung', 'khong']},
+                {'cn': 'CN2', 'tk': {'kiem': '2026-12-07 22:30', 'ai': 'Hoa Trúc', 'han': HAN_TRE3, 'kyNay': False, 'dat': '', 'tuan': ['dung', 'tre', 'khong', 'dung', 'tre', 'dung', 'dung', 'khong']},
                  'pk': {'kiem': '2026-11-02 21:55', 'ai': 'Hoa Trúc', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'khong', 'dung', 'tre', 'dung', 'khong', 'cho']}},
                 {'cn': 'CN3', 'tk': {'kiem': '2026-12-15 10:05', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung']},
                  'pk': {'kiem': '2026-11-30 22:40', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['tre', 'dung', 'dung', 'dung', 'dung', 'dung', 'dung', 'cho']}}]}
@@ -1159,7 +1160,11 @@ async def main():
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh .gopCuon button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
         kt(await pg.locator('#nav button.on').inner_text() == 'Máy & giá' and await pg.locator('#gopThanh .gopCuon button').all_inner_texts() == ['Máy chụp', 'Giá & khung'] and not await pg.is_visible('#may'), '12/12 gom tab: Máy & giá có hàng nút Máy chụp | Giá & khung')
         kt(await pg.evaluate("location.hash") == '#gia', '12/12 gom tab: địa chỉ ghi #gia (mở lại đúng tab con)')
-        kt(await pg.locator('#nav button').count() == 7 and (await pg.locator('#nav button').all_inner_texts())[-1].lower() == 'tài khoản', '18/12 gom tab: admin 7 mục menu (… + Cấu hình: Máy & giá, Dịch vụ, Tài khoản)')
+        kt(await pg.locator('#nav button').count() == 8 and (await pg.locator('#nav button').all_inner_texts())[-1].lower() == 'tài khoản' and 'tài chính' in [x.lower() for x in await pg.locator('#nav button').all_inner_texts()], '18/12 gom tab: admin 8 mục menu (… Tài chính + Cấu hình: Máy & giá, Dịch vụ, Tài khoản)')
+        await pg.evaluate(open(os.path.join(GOC, 'booth', 'tai-chinh-mau.js')).read()); await pg.evaluate("tab('hvc')"); await pg.wait_for_timeout(500)   # 18/12 bản thử Tài chính (dữ liệu mẫu)
+        t = await pg.inner_text('#hvc'); kt('Ca nào bù được chi phí' in t and 'Gợi ý số người' in t and await pg.locator('#hvc .tcNhiet .o:not(.trong)').count() >= 20, 'Tài chính › Hoà vốn ca: 4 số, bảng nhiệt tuần, gợi ý người/ca')
+        await pg.evaluate("tab('dtn')"); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#dtn'); kt('Tiền vào theo nguồn' in t and 'Sắp chi' in t and await pg.locator('#dtnBd svg rect').count() > 40, 'Tài chính › Dòng tiền: vào/ra theo ngày, số dư, sắp chi')
         await pg.evaluate("tab('dg')"); await pg.wait_for_timeout(800); t = await pg.inner_text('#dg')
         kt('Soi camera' in t and 'Khách bí mật' in t and 'Review Google' in t and await pg.locator('#dgTom .dgO').count() == 3 and 'Bạn Vy dễ thương' in t and 'Phòng đẹp' not in ' '.join(await pg.locator('#rv > .rvThe').all_inner_texts()), '18/12 Đánh giá NV: 3 phần trên 1 tab, review chỉ hiện cái nêu tên NV (còn lại gập)')
         kt(await pg.evaluate("location.hash") == '#dg' and await pg.evaluate("tab('rv'), !$('dg').hidden"), '18/12 link cũ #rv/#soi/#kbm mở tab Đánh giá NV')

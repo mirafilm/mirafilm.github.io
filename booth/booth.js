@@ -50,7 +50,7 @@ function datMK() {
   api('btDatMK', [DAT_T, a]).then(function (d) { luuTok(d); history.replaceState(null, '', location.pathname); $('datForm').hidden = true; $('dnForm').hidden = false; moVo(d); }, function (x) { $('baoDN').textContent = x.message; });
 }
 function hienDoiMK() {   // đăng nhập bằng PIN → bắt đặt mật khẩu riêng trước khi vào (04/12)
-  $('dangNhap').style.display = ''; $('vo').style.display = 'none'; $('dnForm').hidden = true; $('doiForm').hidden = false;
+  khoa(true); $('dangNhap').style.display = ''; $('vo').style.display = 'none'; $('dnForm').hidden = true; $('doiForm').hidden = false;
   $('doiCu').hidden = !!$('doiCu').value; (($('doiCu').hidden) ? $('doiMk1') : $('doiCu')).focus();
 }
 function doiMK() {
@@ -64,10 +64,13 @@ function ra(chuDong) {
   $('doiForm').hidden = true; $('dnForm').hidden = false;
   if (chuDong) api('btThoat', ['']).catch(function () { });
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
-  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = '';
+  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true);
 }
+// 18/12 (Hào): chưa mở khoá thì không thấy tab nào (thanh dưới, menu Thêm, menu trái). Đăng xuất xoá luôn tên tab đã vẽ.
+function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
+function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.classList.toggle('on', h); b.setAttribute('aria-label', h ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veLg */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veLg, veHvc, veDtn */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Dịch vụ (cấu hình, ít đụng) nằm trong Thêm.
@@ -75,11 +78,12 @@ var TABS = [['tq', 'Tổng quan', 0, '', 'tq'], ['cc', 'Chốt ca', 0, '', 'tq']
   ['ph', 'Phiên chụp', 0, '', 'ak'], ['st', 'Ảnh story', 0, '', 'ak'], ['gn', 'Gợi ý nền', 0, '', 'ak'], ['kq', 'Khách thân thiết', 0, '', 'ak'], ['at', 'Analytics', 1, '', 'ak'],
   ['vc', 'Ca làm', 0, '', 'vh'], ['ma', 'Mã ưu đãi', 0, '', 'vh'], ['kho', 'Kho', 0, '', 'vh'], ['dp', 'Dự phòng', 0, '', 'vh'],
   ['lg', 'Lương', 0, '', 'nv'], ['dt', 'Điểm tuần', 1, '', 'nv'], ['gy', 'Góp ý khách', 1, '', 'nv'], ['dg', 'Đánh giá NV', 0, '', 'nv'], ['tb', 'Thông báo NV', 0, '', 'nv'],
+  ['hvc', 'Hoà vốn ca', 1, '', 'tc'], ['dtn', 'Dòng tiền', 1, '', 'tc'],   // 18/12 bản thử Tài chính (chỉ admin) ở tai-chinh.js
   ['may', 'Máy chụp', 1, 'Cấu hình', 'mg'], ['gia', 'Giá & khung', 1, 'Cấu hình', 'mg'], ['dv', 'Dịch vụ', 1, 'Cấu hình'], ['tk', 'Tài khoản', 1, 'Cấu hình']];
 // 18/12 (Hào): Tài khoản vào Thêm (ít dùng). Soi camera + Khách bí mật + Review Google gộp 1 tab Đánh giá NV (quản lý chỉ thấy phần Soi camera).
 //   Hành vi gộp vào Analytics (chung bộ lọc + Gợi ý tuần). Link cũ #kbm #soi #rv #hv vẫn mở đúng chỗ (TAB_CU).
 var TAB_CU = { kbm: ['dg', 'kbm'], soi: ['dg', 'soi'], rv: ['dg', 'rv'], hv: ['at', 'hv'] };
-var GOP = { tq: 'Tổng quan', ak: 'Ảnh & khách', vh: 'Vận hành', nv: 'Nhân viên', mg: 'Máy & giá' }, GOP_CUOI = {};
+var GOP = { tq: 'Tổng quan', ak: 'Ảnh & khách', vh: 'Vận hành', nv: 'Nhân viên', tc: 'Tài chính', mg: 'Máy & giá' }, GOP_CUOI = {};
 function tabCo(d) { return TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }) }
 function gopCua(t) { for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === t) return TABS[i][4] || ''; return ''; }
 function menuNhom(d, nut) {   // mục gom chỉ hiện 1 nút (tên mục gom, mở tab con dùng lần cuối)
@@ -95,7 +99,7 @@ function moVo(d) {
     if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên. Dùng mirafilm.vn/nhan-vien/'; return; }
     d = Object.assign({}, d, { vai: 'ql' });
   }
-  TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = '';
+  TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = ''; khoa(false);
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
   $('toiVai').textContent = d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
   $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' });
@@ -117,7 +121,7 @@ function tab(t) {
   if (t !== 'tq' && $('viecGap')) $('viecGap').hidden = true;   // 16/12 Việc gấp chỉ ở Tổng quan (viec-gap.js)
   [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { var bt = b.getAttribute('data-tab'); b.classList.toggle('on', bt === t || (g && bt !== 'them' && gopCua(bt) === g) || (bt === 'them' && NAV_DUOI.indexOf(t) < 0 && !(g && NAV_DUOI.some(function (n) { return gopCua(n) === g })))) });
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
-  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, gn: veGn, kq: veKq, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, dg: veDg, dt: veDt, tb: veTb, tk: veTk, dv: veDv, dp: veDp, kho: veKho, lg: veLg })[t]();
+  bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, gn: veGn, kq: veKq, at: veAt, ma: veMa, may: veMay, gia: veGia, vc: veVc, hd: veHd, gy: veGy, dg: veDg, dt: veDt, tb: veTb, tk: veTk, dv: veDv, dp: veDp, kho: veKho, lg: veLg, hvc: veHvc, dtn: veDtn })[t]();
 }
 // 17/12 (Hào: bấm Bỏ qua nhảy lên đầu trang): đã có nội dung thì giữ nguyên + làm mờ tới khi có dữ liệu mới,
 // không thay bằng dòng "Đang tải…" (trang ngắn lại làm trình duyệt kéo về đầu trang).
@@ -1230,18 +1234,20 @@ function taiKhung() {
     }).catch(function (e) { $('khungDs').textContent = 'Không đọc được danh sách khung: ' + e.message; });
 }
 // mở trang: link đặt mật khẩu (#dat=…) hoặc phiên còn hạn
-(function () {
+// 19/12: chờ tải xong mọi file js của trang (lien-ket.js…) rồi mới mở phiên – trước đây máy nhanh trả 'vao' trước khi lien-ket.js nạp → veGopThanh is not defined
+function moTrang() {
   var m = /^#dat=([0-9a-f]{48})$/.exec(location.hash);
   try { $('dnEmail').value = localStorage.getItem('mfbooth_email') || ''; } catch (e) { }
   if (m) { DAT_T = m[1]; $('dnForm').hidden = true; $('datForm').hidden = false; return; }
-  if (TOK) goi('vao').then(moVo, function () { ra() });
-})();
+  if (TOK) { $('dnForm').hidden = true; $('dnMo').hidden = false; goi('vao').then(moVo, function () { ra() }); }   // 18/12: đang mở phiên cũ thì không hiện form rồi nhảy
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', moTrang); else moTrang();
 
 // ---------- 10/12 (Hào): điện thoại không phải vuốt ngang ở mọi tab
 // Bảng nhiều cột → mỗi dòng 1 thẻ (cột đầu làm tiêu đề, cột còn lại có nhãn theo tiêu đề cột); hàng nút lọc → ô thả xuống như Tổng quan.
 var DT_HEP = matchMedia('(max-width:820px)');
 function gonDT(goc) {
-  [].forEach.call(goc.querySelectorAll('table:not(.tdt):not(.ph):not(.bangMay):not(.gyBang):not(.tdtSo):not(.khoBang)'), function (t) {
+  [].forEach.call(goc.querySelectorAll('table:not(.tdt):not(.tcBang):not(.tcCtB):not(.ph):not(.bangMay):not(.gyBang):not(.tdtSo):not(.khoBang)'), function (t) {
     if (t.closest('.bangMayBooth,.bangVc')) return;
     t.classList.add('tdt'); var nhan = [];
     [].forEach.call(t.rows, function (r) {
