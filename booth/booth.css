@@ -775,3 +775,5 @@ html.khoaCuon{overflow:hidden}
 @media (max-width:820px){.ltLuoiThe{margin-left:-8px;margin-right:-8px}.ltLuoi th:first-child,.ltLuoi td.ng{width:42px}.ltLuoi td{padding:4px 2px}.ltThe .ltTn{font-size:11px;padding:2px 5px}.ltLuoi th{font-size:12px;padding:6px 2px}.ltLuoi th span{font-size:10px}}
 .ltThe i.xoay{color:var(--phu)}
 @media (max-width:820px){.ltCnNut{display:flex;width:100%}.ltCnNut button{flex:1}.ltCnNut .vcCham{margin-right:6px}}
+.ltTieuDe{margin:8px 0 12px;font-size:16px}
+.bangDg tr.dgThem td{cursor:pointer;color:var(--phu);padding:10px 6px}

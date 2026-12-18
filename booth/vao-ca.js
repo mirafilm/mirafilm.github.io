@@ -1,6 +1,6 @@
 /* global $, esc, goi, dangTai, bao, thuNgay, cong, ngay */
 // 17/12 (Hào): tab Vào ca cũ là 1 danh sách dài. Giờ: Vào ca = ai đang trong ca ở 3 CN + đúng giờ 4 tuần (+ nhật ký thu gọn);
-// Lịch tuần = tab riêng xem tuần này / tuần sau (đã chốt) ai làm ca nào. Số liệu: lệnh vaoCaTQ (may-chu src/vao-ca.js).
+// Lịch tuần (tuần này / tuần sau đã chốt, ai làm ca nào) nằm ngay trong tab Vào ca (18/12, Hào gộp). Số liệu: lệnh vaoCaTQ (may-chu src/vao-ca.js).
 var VC_D = {}, LT_TUAN = '', LT_XEM = 'ngay', LT_CN = '';
 function vcTai(tuan) {
   var k = tuan || 'nay', c = VC_D[k];
@@ -30,23 +30,25 @@ function veVc() {
       if (n.toi) t += '<p class="nho vcToi">' + (n.toi.ngay === d.bay.slice(0, 10) ? 'Ca tới' : thuNgay(n.toi.ngay)) + ': ' + esc(n.toi.ca) + ' ' + esc(n.toi.gio.slice(0, 5)) + ' · ' + esc(n.toi.ds.map(function (x) { return x.ten }).join(', ') || 'chưa xếp') + '</p>';
       return t + '</div>';
     }).join('') + '</div>';
+    h += '<div id="ltKhoi"></div>';   // 18/12 (Hào): Lịch tuần gộp vào tab Vào ca, ngay dưới "đang trong ca"
     // đúng giờ 4 tuần
     h += '<div class="the cuon"><h3>Đúng giờ 4 tuần</h3><table class="bangDg tdtSo"><tr><th>Nhân viên</th><th class="r">Ca</th><th class="r">Đúng giờ</th><th class="r">Muộn</th><th class="r">Không bấm</th><th class="r pc">Ra sớm</th></tr>' +
       (d.dg.length ? d.dg.map(function (p) {
         var pc = p.pDung == null ? '–' : p.pDung + '%', mau = p.pDung == null ? '' : p.pDung >= 90 ? 'la' : p.pDung >= 70 ? '' : 'cam';
         var gan = p.gan.map(function (g) { return thuNgay(g.ngay) + ' ' + esc(g.ca) + ' ' + esc(g.cn) + ': ' + (g.loai === 'khong' ? 'không bấm vào ca' : g.loai === 'muon' ? 'muộn ' + g.phut + '′' : 'ra sớm ' + g.phut + '′'); }).join(' | ');
-        return '<tr onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden"' + (gan ? ' class="coGan"' : '') + '><td>' + vcCham(p.cn) + esc(p.ten) + '</td><td class="r">' + p.lich + '</td><td class="r"><span class="nhan ' + mau + '">' + pc + '</span></td><td class="r">' + (p.muon ? p.muon + (p.tbMuon ? ' <small class="nho">~' + p.tbMuon + '′</small>' : '') : '–') + '</td><td class="r">' + (p.khong || '–') + '</td><td class="r pc">' + (p.raSom || '–') + '</td></tr>' +
+        var an = p.pDung != null && p.pDung >= 90;   // 18/12 (Hào: gọn): người đúng giờ ≥ 90% gom vào 1 dòng "Xem thêm"
+        return '<tr onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden" class="' + (gan ? 'coGan' : '') + (an ? ' dgAn' : '') + '"' + (an ? ' hidden' : '') + '><td>' + vcCham(p.cn) + esc(p.ten) + '</td><td class="r">' + p.lich + '</td><td class="r"><span class="nhan ' + mau + '">' + pc + '</span></td><td class="r">' + (p.muon ? p.muon + (p.tbMuon ? ' <small class="nho">~' + p.tbMuon + '′</small>' : '') : '–') + '</td><td class="r">' + (p.khong || '–') + '</td><td class="r pc">' + (p.raSom || '–') + '</td></tr>' +
           '<tr class="vcGan" hidden><td colspan="6" class="nho">' + (gan || 'Không có lần muộn nào.') + '</td></tr>';
-      }).join('') : '<tr><td colspan="6" class="nho">Chưa có ca nào trong 4 tuần.</td></tr>') + '</table>' +
+      }).join('') + (function () { var n = d.dg.filter(function (p) { return p.pDung != null && p.pDung >= 90 }).length; return n ? '<tr class="dgThem" onclick="[].forEach.call(this.parentNode.querySelectorAll(\'tr.dgAn\'),function(r){r.hidden=false});this.remove()"><td colspan="6" class="nho">+ ' + n + ' người đúng giờ từ 90% trở lên · Xem</td></tr>' : ''; })() : '<tr><td colspan="6" class="nho">Chưa có ca nào trong 4 tuần.</td></tr>') + '</table>' +
       '<p class="nho ghi">Xếp người cần nhắc lên đầu. Chạm 1 dòng để xem các lần gần nhất. Muộn trên ' + d.duCa + '′ là quá ngưỡng đủ ca; không bấm vào ca làm giảm phần Giữ ca của điểm Tin cậy.</p></div>';
     // nhật ký thu gọn
     var ngTr = '';
-    h += '<details class="the vcNk"><summary><h3>Nhật ký vào / ra 7 ngày (' + d.nhat.length + ')</h3></summary><div class="cuon bangVc"><table><tr><th class="pc">Ngày</th><th>CN</th><th>Nhân viên</th><th>Vào</th><th>Ra</th><th class="pc">Giờ</th><th class="pc"></th></tr>' + d.nhat.map(function (r) {
+    h += '<details class="the vcNk"><summary><h3>Lịch sử vào ca 7 ngày (' + d.nhat.length + ' lượt)</h3></summary><div class="cuon bangVc"><table><tr><th class="pc">Ngày</th><th>CN</th><th>Nhân viên</th><th>Vào</th><th>Ra</th><th class="pc">Giờ</th><th class="pc"></th></tr>' + d.nhat.map(function (r) {
       var raOk = /^\d{4}-/.test(r.ra), gio = raOk ? ((Date.parse(r.ra.replace(' ', 'T')) - Date.parse(r.vao.replace(' ', 'T'))) / 36e5).toFixed(1) : '';
       var td = r.ngay !== ngTr ? '<tr class="ngayVc mb"><td colspan="4">' + esc(thuNgay(r.ngay)) + '</td></tr>' : ''; ngTr = r.ngay;
       return td + '<tr><td class="thu pc">' + esc(thuNgay(r.ngay)) + '</td><td>' + esc(r.cn) + '</td><td>' + esc(r.ten) + (r.ghi ? '<small class="mb nho">' + esc(r.ghi) + '</small>' : '') + '</td><td>' + esc(String(r.vao).slice(11, 16)) + '</td><td>' + (raOk ? esc(r.ra.slice(11, 16)) : '<span class="nhan ' + (r.ra ? 'do' : 'vang') + '">' + (r.ra ? esc(r.ra) : 'đang ca') + '</span>') + '</td><td class="pc">' + gio + '</td><td class="nho pc">' + esc(r.ghi || '') + '</td></tr>';
     }).join('') + '</table></div><p class="nho ghi">Bản sao trong Tổng hợp tháng › tab \'Vào ca (web)\'. Lương vẫn tính theo Chốt ca.</p></details>';
-    $('vc').innerHTML = h;
+    $('vc').innerHTML = h; veLt();
   }, function (e) { $('vc').innerHTML = ''; bao(e.message) });
 }
 // ── Lịch tuần ──
@@ -61,14 +63,14 @@ function ltThe(x) {
 }
 function ltTuan(n) { var d = VC_D.nay && VC_D.nay.d; LT_TUAN = n === 0 || !d ? '' : cong(d.tuanNay, 7 * n); veLt(); }
 function veLt() {
-  dangTai('lt');
+  var k = $('ltKhoi'); if (!k) return; k.style.opacity = '.55';
   vcTai(LT_TUAN).then(function (d) {
     var cns = d.nay.map(function (n) { return n.cn }), hom = d.bay.slice(0, 10), lech = Math.round((Date.parse(d.tuan) - Date.parse(d.tuanNay)) / 6048e5);
     if (LT_CN && cns.indexOf(LT_CN) < 0) LT_CN = '';
     var dt = window.matchMedia('(max-width:820px)').matches;   // 18/12 (Hào): điện thoại = 3 nút CN chuyển qua lại, không xếp 3 lưới dài
     if (dt && !LT_CN && cns.length > 1) LT_CN = cns[0];
     var xem = LT_CN ? [LT_CN] : cns, ngays = []; for (var i = 0; i < 7; i++) ngays.push(cong(d.tuan, i));
-    var h = '<h2>Lịch tuần</h2><div class="hang ltLoc"><div class="chonNhom">' + [[-1, 'Tuần trước'], [0, 'Tuần này'], [1, 'Tuần sau']].map(function (x) { return '<button class="' + (lech === x[0] ? 'chon' : '') + '" onclick="ltTuan(' + x[0] + ')">' + x[1] + '</button>'; }).join('') + '</div>' +
+    var h = '<h3 class="ltTieuDe">Lịch tuần</h3><div class="hang ltLoc"><div class="chonNhom">' + [[-1, 'Tuần trước'], [0, 'Tuần này'], [1, 'Tuần sau']].map(function (x) { return '<button class="' + (lech === x[0] ? 'chon' : '') + '" onclick="ltTuan(' + x[0] + ')">' + x[1] + '</button>'; }).join('') + '</div>' +
       (dt && cns.length > 1 ? '<div class="chonNhom ltCnNut">' + cns.map(function (c) { return '<button class="' + (c === LT_CN ? 'chon' : '') + '" onclick="LT_CN=\'' + c + '\';veLt()">' + vcCham(c) + c + '</button>'; }).join('') + '</div>' :
       '<select onchange="LT_CN=this.value;veLt()"><option value="">' + (cns.length > 1 ? 'Tất cả chi nhánh' : cns[0]) + '</option>' + (cns.length > 1 ? cns.map(function (c) { return '<option' + (c === LT_CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') : '') + '</select>') +
       '<div class="chonNhom">' + [['ngay', 'Theo ngày'], ['nguoi', 'Theo người']].map(function (x) { return '<button class="' + (LT_XEM === x[0] ? 'chon' : '') + '" onclick="LT_XEM=\'' + x[0] + '\';veLt()">' + x[1] + '</button>'; }).join('') + '</div></div>';
@@ -100,6 +102,6 @@ function veLt() {
       }).join('') + '</table></div>';
     }
     h += '<p class="nho ghi">Lịch lấy từ Bảng ca (người được XẾP / XOAY GẤP). Mỗi người 1 màu, viền gạch = mới đăng ký. Ca đã qua chỉ ghi khi có chuyện: +phút = vào muộn, không bấm = không bấm Vào ca. Ô viền vàng = ca đang chạy.</p>';
-    $('lt').innerHTML = h;
-  }, function (e) { $('lt').innerHTML = ''; bao(e.message) });
+    k.innerHTML = h; k.style.opacity = '';
+  }, function (e) { k.style.opacity = ''; bao(e.message) });
 }
