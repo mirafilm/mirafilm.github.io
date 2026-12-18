@@ -311,6 +311,9 @@
     if (lenh === 'caToi') return { ten: S.ten, luc: gioNay() + ' ' + hom().slice(8, 10) + '/' + hom().slice(5, 7), thang: [
       { ym: hom().slice(0, 7), nhan: 'Tháng ' + hom().slice(5, 7) + '/' + hom().slice(0, 4), ca: S.caCu.map(function (c, i) { return { d: c.ngay, cn: c.cn, ca: i ? 'Ca 1' : 'Ca 2', loai: 'T2-T5', gio: 4, luong: 100000, thuong: i ? 0 : 20000 }; }), tong: { ca: S.caCu.length, gio: 4 * S.caCu.length, luong: 100000 * S.caCu.length, thuong: 20000 } },
       { ym: 'truoc', nhan: 'Tháng trước', ca: [{ d: cong(hom(), -30), cn: 'CN1', ca: 'Ca 3', loai: 'T6', gio: 6, luong: 150000, thuong: 50000 }], tong: { ca: 1, gio: 6, luong: 150000, thuong: 50000 } }] };
+    // 18/12 bản thử tab Lương (luong-mau.js): quản lý xem + duyệt theo tuần, chỉ CN mình phụ trách
+    if (lenh === 'luong') { if (!S.ql) loi('Chỉ quản lý xem được bảng lương'); if (!window.LuongMau) loi('Thiếu luong-mau.js'); return window.LuongMau({ th: a.th, cn: a.cn && S.qlCN.indexOf(a.cn) >= 0 ? [a.cn] : S.qlCN }); }
+    if (lenh === 'luongDuyet') { if (!S.ql) loi('Chỉ quản lý được duyệt'); (a.ds || []).forEach(function (x) { if (S.qlCN.indexOf(x.cn) < 0) loi('Không phụ trách ' + x.cn); }); return window.LuongMau.duyet(a.ds || [], S.ten); }
     if (lenh === 'dsDoi') return (S.doi || []).filter(function (x) { return S.ql || x.ten === S.ten; });
     if (lenh === 'xinDoi') { S.doi = S.doi || []; if (S.doi.some(function (x) { return x.ten === S.ten && x.ngay === a.ngay && x.ca === a.ca && x.tt === 'cho'; })) loi('Bạn đã gửi yêu cầu cho ca này, chờ quản lý duyệt');
       var bd = a.ngay === hom() && gioNay() >= ({ 'Ca 1': '09:30', 'Ca 2': '13:30', 'Ca 3': '17:30' })[a.ca];
