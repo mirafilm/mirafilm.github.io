@@ -1,0 +1,78 @@
+// BẢN THỬ 18/12 – dữ liệu MẪU cho /booth › Tài chính (tai-chinh.js). Chỉ dùng cho demo/kiểm thử, không gọi máy chủ.
+// Số gốc lấy từ Sổ thu chi 18/12 (DT TB ca nhân 1,75 cho khớp DT thật T11 ~324tr; tab 'Ca bù lương' cộng lại chỉ ra ~184tr/tháng): tab 'Ca bù lương' (DT TB ca 8 tuần, NV định mức, lương/giờ, giờ BV trong ca)
+// và tab 'Dòng tiền' (lệnh chi lớn T12, khoản khác, giấy in 4,8% DT). Doanh thu từng ca là số ngẫu nhiên quanh DT TB.
+//   window.TaiChinhMau.hoaVon()  → cùng dạng máy chủ sẽ trả cho lệnh 'tcHoaVon'
+//   window.TaiChinhMau.dongTien({th}) → cùng dạng lệnh 'tcDongTien'
+(function () {
+  function p2(n) { return ('0' + n).slice(-2); }
+  function iso(d) { return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()); }
+  function nd(s) { return new Date(s + 'T00:00:00Z'); }
+  function cong(s, n) { return iso(new Date(nd(s).getTime() + n * 864e5)); }
+  function thu(s) { return nd(s).getUTCDay(); }
+  function loai(s) { var t = thu(s); return t === 0 || t === 6 ? 'T7-CN' : t === 5 ? 'T6' : 'T2-T5'; }
+  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  var HOM = '2026-12-18';
+  // [giờ, NV định mức, DT TB ca, % ngày có khách, giờ BV trong ca] – Sổ thu chi 'Ca bù lương' 18/12
+  var CA = {
+    CN1: { 'T2-T5': [[4, 1, 50667, .57, 0], [4, 1, 95000, .83, 0], [5, 2, 183333, 1, 0]], T6: [[4, 1, 960000, .78, 0], [4, 1, 471111, .89, 0], [6, 2, 1016667, .89, 0]], 'T7-CN': [[5, 1, 290625, .94, 0], [4, 2, 419375, 1, 0], [6, 2, 1031875, 1, 0]] },
+    CN2: { 'T2-T5': [[4, 2, 45938, .69, 1.5], [4, 2, 111563, .94, 4], [5, 2, 244688, 1, 4.5]], T6: [[4, 2, 707778, .78, 1.5], [4, 2, 657778, 1, 4], [6, 3, 1782222, .89, 5.5]], 'T7-CN': [[5, 2, 513125, 1, 3.5], [4, 3, 533750, 1, 4], [6, 4, 1673125, 1, 5.5]] },
+    CN3: { 'T2-T5': [[4, 1, 115313, .94, 1.5], [4, 2, 225000, 1, 4], [5, 2, 353125, 1, 4.5]], T6: [[4, 1, 1114444, 1, 1.5], [4, 2, 1463333, .89, 4], [6, 2, 2085556, .89, 5.5]], 'T7-CN': [[5, 2, 1051875, 1, 3.5], [4, 2, 1450000, 1, 4], [6, 2, 1825000, 1, 5.5]] }
+  };
+  var LUONG_GIO = { CN1: 25000, CN2: 27000, CN3: 25000 }, BV_GIO = { CN2: 27000, CN3: 30000 };
+  var NV = { CN1: ['Kim Thoa', 'Bảo Hân', 'Huỳnh Như', 'Vân Uyên', 'Thu Tâm', 'Minh Thư', 'Gia Hân'], CN2: ['Hoa Trúc', 'Trúc Anh', 'Phương Vy', 'Thanh Ngân', 'Khánh Linh', 'Mai Anh'], CN3: ['Ngọc Ngà', 'Khiết Miêu', 'Ngọc Giàu', 'Bích Ngọc', 'Tường Vi', 'Thảo My'] };
+  // Chi phí cố định THÁNG theo chi nhánh (không gồm lương ca và bảo vệ theo giờ – hai khoản này tính thẳng vào từng ca).
+  var CO_DINH = {
+    CN1: [['Thuê mặt bằng', 28000000], ['Điện nước', 4770000], ['Bảo vệ (cố định tháng)', 4500000], ['Lương quản lý', 6000000], ['Bảo hiểm quản lý', 860000], ['Kế toán', 667000], ['Wifi, phần mềm, máy chủ', 1100000], ['Vận hành khác (Shopee, marketing, sửa chữa, rác)', 8000000]],
+    CN2: [['Thuê mặt bằng (đã trừ Wings trả)', 28800000], ['Điện nước (đã trừ Wings)', 7100000], ['Lương quản lý', 9000000], ['Bảo hiểm quản lý', 860000], ['Kế toán', 667000], ['Wifi, phần mềm, máy chủ', 1100000], ['Vận hành khác (Shopee, marketing, sửa chữa, rác)', 10000000]],
+    CN3: [['Thuê + điện nước (GS25)', 20263000], ['Lương quản lý', 6000000], ['Bảo hiểm quản lý', 860000], ['Kế toán', 666000], ['Wifi, phần mềm, máy chủ', 1100000], ['Vận hành khác (Shopee, marketing, sửa chữa, rác)', 8000000]]
+  };
+  function hoaVon() {
+    seed = 7; var ds = [], tu = '2026-10-19';
+    for (var d = tu; d <= HOM; d = cong(d, 1)) {
+      Object.keys(CA).forEach(function (cn) {
+        CA[cn][loai(d)].forEach(function (r, i) {
+          if (d === HOM && i > 0) return;   // hôm nay mới chốt Ca 1
+          var co = rnd() < r[3], heSo = 0.45 + rnd() * 1.1, mua = d >= '2026-12-01' ? 1.08 : 1, dt = co ? Math.round(r[2] * 1.75 * heSo * mua / 10000) * 10000 : 0;
+          var nv = r[1] + (r[1] > 1 && rnd() < 0.08 ? -1 : 0), ten = [], o = Math.floor(rnd() * NV[cn].length);
+          for (var k = 0; k < nv; k++) ten.push(NV[cn][(o + k) % NV[cn].length]);
+          var thuong = dt >= 1500000 ? 20000 * nv : 0;
+          ds.push({ d: d, cn: cn, ca: 'Ca ' + (i + 1), loai: loai(d), gio: r[0], nv: ten, luong: r[0] * LUONG_GIO[cn] * nv, thuong: thuong, dt: dt, bv: cn === 'CN1' ? 0 : Math.round(r[4] * BV_GIO[cn] * 1.08), nvDm: r[1] });
+        });
+      });
+    }
+    return { hom: HOM, cap: HOM + ' 09:20:00', tu: tu, ca: ds, coDinh: CO_DINH, bienDoi: [['Giấy in', 0.048], ['Bọc ảnh nilong', 0.006], ['Bọc ảnh giấy, phong bì', 0.005]],
+      gioCa: { 'T2-T5': [4, 4, 5], T6: [4, 4, 6], 'T7-CN': [5, 4, 6] }, luongGio: LUONG_GIO, nguong: { them: 250000 } };
+  }
+  // Dòng tiền công ty = TK MB công ty + tiền mặt két + phong bì chưa nhận. Thực tới hôm nay, dự báo tới 15 tháng sau.
+  function dongTien() {
+    seed = 11; var ngay = [], du = 91800000, thang = '2026-12';
+    var LICH = {   // khoản ra cố định theo ngày (Sổ thu chi 'Dòng tiền' mục 1 + 2)
+      '2026-12-01': [['giay', 21900000, 'Giấy in lô 01/12']],
+      '2026-12-03': [['luong', 83036000, 'Lương T11 (NV + quản lý)'], ['bv', 29965680, 'Bảo vệ Đông Dương T11'], ['dn', 5535190, 'Điện CN1 T11'], ['dn', 10421529, 'Điện CN2 T11'], ['thue', 45000000, 'Thuê CN2 T12']],
+      '2026-12-05': [['vh', 2580000, 'Bảo hiểm 2 quản lý']],
+      '2026-12-08': [['boc', 3558000, 'Bọc ảnh, phong bì, seal']],
+      '2026-12-10': [['thue', 20263338, 'GS25: thuê, điện, nước CN3']],
+      '2026-12-15': [['thue', 28000000, 'Thuê CN1 T12']],
+      '2026-12-22': [['giay', 16000000, 'Giấy in (dự kiến)']],
+      '2027-01-03': [['luong', 106000000, 'Lương T12 (dự phóng tab Lương)'], ['bv', 31000000, 'Bảo vệ T12'], ['dn', 5600000, 'Điện CN1 T12'], ['dn', 10500000, 'Điện CN2 T12'], ['thue', 47250000, 'Thuê CN2 T1 (giá 2027)']],
+      '2027-01-10': [['thue', 20300000, 'GS25 CN3 T1']],
+      '2027-01-15': [['thue', 28000000, 'Thuê CN1 T1']]
+    };
+    var VAO = { '2026-12-03': [['von', 100000000, 'Chủ nộp thêm']], '2026-12-05': [['khac', 20249197, 'Wings + chị Hằng trả']], '2027-01-05': [['khac', 21000000, 'Wings + chị Hằng trả (dự kiến)']] };
+    for (var d = thang + '-01'; d <= '2027-01-15'; d = cong(d, 1)) {
+      var l = loai(d), tb = l === 'T7-CN' ? 16500000 : l === 'T6' ? 14000000 : 5600000, thuc = d <= HOM;
+      var dt = thuc ? Math.round(tb * (0.7 + rnd() * 0.6) / 1e4) * 1e4 : tb * (d >= '2027-01-01' ? 0.8 : 1);
+      if (d === HOM) dt = Math.round(dt * 0.35);
+      var v = { ck: Math.round(dt * 0.58), tm: Math.round(dt * 0.4), coc: Math.round(dt * 0.02) }, r = { vh: thuc ? Math.round((500000 + rnd() * 900000) / 1e4) * 1e4 : 900000 }, ghi = [];
+      (VAO[d] || []).forEach(function (x) { v[x[0]] = (v[x[0]] || 0) + x[1]; ghi.push(['+', x[2], x[1]]); });
+      (LICH[d] || []).forEach(function (x) { r[x[0]] = (r[x[0]] || 0) + x[1]; ghi.push(['-', x[2], x[1]]); });
+      var tv = 0, tr = 0; Object.keys(v).forEach(function (k) { tv += v[k]; }); Object.keys(r).forEach(function (k) { tr += r[k]; });
+      du += tv - tr; ngay.push({ d: d, thuc: thuc, vao: v, ra: r, tv: tv, tr: tr, du: du, ghi: ghi });
+    }
+    var sap = []; Object.keys(LICH).forEach(function (d) { if (d > HOM) LICH[d].forEach(function (x) { sap.push({ d: d, ten: x[2], so: x[1], loai: x[0] }); }); });
+    return { th: thang, hom: HOM, dauKy: 91800000, ngay: ngay, sap: sap,
+      tenVao: { ck: 'Khách chuyển khoản', tm: 'Tiền mặt (két, phong bì)', coc: 'Cọc đặt lịch', khac: 'Wings, chị Hằng trả', von: 'Chủ nộp thêm' },
+      tenRa: { luong: 'Lương NV + quản lý', bv: 'Bảo vệ', thue: 'Thuê mặt bằng', dn: 'Điện nước', giay: 'Giấy in', boc: 'Bọc ảnh, phong bì', vh: 'Vận hành (wifi, phần mềm, marketing, sửa chữa, bảo hiểm)' } };
+  }
+  window.TaiChinhMau = { hoaVon: hoaVon, dongTien: dongTien };
+})();
