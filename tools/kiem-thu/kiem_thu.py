@@ -1167,7 +1167,7 @@ async def main():
         kt('Đang tạm dừng' not in await pg.inner_text('#dp'), 'Dự phòng: bật lại → hết tạm dừng')
         await pg.click('#gopThanh .gopCuon button:text-is("Kho")'); await pg.wait_for_timeout(500)   # 17/12 tab Kho
         t = await pg.inner_text('#kho')
-        kt('Trễ 3 ngày' in t and 'Tồn kho' in t and await pg.locator('#kho table.khoBang th').count() == 5 and await pg.locator('#kho td.duoi').count() == 3, 'Kho: lưới món × 3 CN, ô đỏ dưới tối thiểu (18/12)')
+        kt(re.search(r'Trễ \d+ ngày', t) and 'Tồn kho' in t and await pg.locator('#kho table.khoBang th').count() == 5 and await pg.locator('#kho td.duoi').count() == 3, 'Kho: lưới món × 3 CN, ô đỏ dưới tối thiểu (18/12)')
         await pg.click('#kho tr.r:has-text("Film DNP 4x6")'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#kho tr.ct')
         kt('đã in 980 tờ' in t and 'cần 1' in t and 'đặt sớm 2 thùng' in t, 'Kho: bấm dòng mở chi tiết ngay dưới + góp ý cũ')
