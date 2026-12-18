@@ -12,7 +12,11 @@
   function thu(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] + ' ' + p[2] + '/' + p[1]; }
   var KY = { 'ĐK': ['', 'đăng ký'], 'XẾP': ['✓ ', 'đã xếp'], 'XOAY GẤP': ['⚡ ', 'xoay gấp'], 'ĐỔI/NGHỈ': ['', 'đổi / nghỉ'] };
   function qlO(cn) { return !!A.NV.ql && (!A.NV.qlCN || !A.NV.qlCN.length || A.NV.qlCN.indexOf(cn) >= 0); }   // quản lý được xếp ở CN này (máy chủ cũng chặn)
-  function cnCua() { return A.NV.ql ? ['CN1', 'CN2', 'CN3'] : (((INFO.nv.filter(function (x) { return x.ten === A.NV.ten; })[0]) || {}).cns || A.NV.cn || []); }
+  function cnCua() {   // 18/12: cột tên ở file Đăng ký ca không bị xoá khi bỏ CN → lọc theo chi nhánh trong hồ sơ app (quản lý chỉnh ở Thêm › Nhân viên theo chi nhánh)
+    if (A.NV.ql) return ['CN1', 'CN2', 'CN3'];
+    var cot = ((INFO.nv.filter(function (x) { return x.ten === A.NV.ten; })[0]) || {}).cns, hs = A.NV.cn || [];
+    return cot ? (hs.length ? cot.filter(function (c) { return hs.indexOf(c) >= 0; }) : cot) : hs;
+  }
 
   function khung(noiDung) {
     var segs = [['toi', 'Ca của tôi'], ['chung', A.NV.ql ? 'Bảng ca · Xếp ca' : 'Bảng ca · Đăng ký']];

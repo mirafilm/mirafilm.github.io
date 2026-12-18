@@ -325,6 +325,20 @@
     // 15/12 bảng thông báo (mẫu: thông báo Khách hàng thân thiết + 1 thông báo cũ đã đọc)
     if (!S.tbnv) S.tbnv = [{ id: 2, luc: hom() + ' 02:10:00', tieu: 'Khách hàng thân thiết', nd: "Từ hôm nay Mirafilm chạy chương trình Khách hàng thân thiết. Khách để lại SĐT là được tích lượt, đủ mốc có quà. Các em không phải nhớ quy tắc gì, máy tự làm:\n\n1. Photobooth: ở màn thanh toán có thêm tab \"Khách hàng thân thiết\". Khách tự bấm số, tự bấm \"Dùng quà\", máy tự trừ tiền. Khách quên nhập thì nhắc khách quét QR nhận ảnh, album sẽ cho tích lượt.\n\n2. Quà có móc khoá: app NV sẽ báo \"đưa khách 1 móc khoá\". Nhận báo thì đưa khách chọn 1 móc khoá ở quầy.\n\n3. Selfbooth CN2 (app quầy): có ô \"SĐT khách\" dưới Thanh toán. Hỏi khách \"Bạn có muốn tích lượt khách hàng thân thiết không?\". Có thì gõ số:\n   - Khách cũ: app hiện tên, số lượt, quà. Khách muốn dùng quà thì bấm \"Dùng quà\", tổng tiền tự trừ.\n   - Số mới: hỏi khách đồng ý lưu tên + SĐT rồi tick ô.\n   Bấm Thu tiền như bình thường, app tự tích lượt. Khách không muốn thì để trống ô.\n\nKhách hỏi số lượt: vào mirafilm.vn/loyalty/ tra bằng SĐT.", cn: '', boi: 'Anh Hào', doc: '' },
       { id: 1, luc: cong(hom(), -2) + ' 21:05:00', tieu: 'Chụp test cho mọi nhân viên', nd: 'Từ hôm nay nhân viên chi nhánh nào cũng chụp test được ở máy booth: vào Nội bộ, chọn tên mình, nhập PIN.', cn: '', boi: 'Anh Hào', doc: cong(hom(), -1) + ' 09:40:00' }];
+    // 18/12 Thêm › Nhân viên theo chi nhánh (quản lý)
+    if (lenh === 'nvCN' || lenh === 'nvCNDoi') {
+      if (!S.ql) loi('Chỉ quản lý chỉnh được chi nhánh của nhân viên');
+      S.nvcn = S.nvcn || [['Bảo Hân', 'CN1'], ['Hoa Trúc', 'CN2'], ['Huỳnh Như', 'CN1'], ['Kim Thoa', 'CN3'], ['Minh Thư', 'CN2'], ['Ngọc Anh', 'CN1,CN3'], ['Thế Hùng', 'CN2'], ['Thu Tâm', 'CN2'], ['Vân Uyên', 'CN1,CN3']]
+        .map(function (x, i) { return { email: 'nv' + p2(i + 1) + '@nv.mirafilm.vn', ma: 'NV' + p2(i + 1), ten: x[0], cn: x[1].split(','), cho: false }; });
+      var qc = S.qlCN.length ? S.qlCN : ['CN1', 'CN2', 'CN3'];
+      if (lenh === 'nvCN') return { qlCN: qc, ds: S.nvcn };
+      var ng = S.nvcn.filter(function (x) { return x.email === a.email; })[0]; if (!ng) loi('Không thấy nhân viên này');
+      if (qc.indexOf(a.chiNhanh) < 0) loi('Bạn chỉ chỉnh được chi nhánh mình quản lý (' + qc.join(', ') + ')');
+      var moi = a.bat ? ng.cn.concat(ng.cn.indexOf(a.chiNhanh) < 0 ? [a.chiNhanh] : []) : ng.cn.filter(function (c) { return c !== a.chiNhanh; });
+      if (!moi.length) loi(ng.ten + ' phải còn ít nhất 1 chi nhánh');
+      moi.sort(); var doi = moi.join() !== ng.cn.join(); ng.cn = moi; if (doi) ng.cho = true;
+      return { ok: true, cn: moi, doi: doi };
+    }
     if (lenh === 'tbDS') return { ds: S.tbnv, moi: S.tbnv.filter(function (x) { return !x.doc; }).length };
     if (lenh === 'tbDoc') { S.tbnv.forEach(function (x) { if (x.id === a.id) x.doc = luc(); }); return { ok: true }; }
     if (lenh === 'pushKhoa' || lenh === 'pushDK') loi('Bản thử không gửi thông báo');
