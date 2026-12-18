@@ -1,9 +1,10 @@
-/* global $, esc, goi, bao, dangTai, ngay, khoang, thuNgay, chipKy, cauHinh, soDo, ttPhong */
+/* global $, esc, goi, bao, dangTai, ngay, khoang, thuNgay, chipKy, cauHinh, soDo, ttPhong, AT_KY:writable, AT_CN:writable, AT_PHONG:writable, AT_THU:writable */
 // ================= HÀNH VI KHÁCH TRÊN MÀN CẢM ỨNG (12/12/2026, Hào "làm") =================
 // Số thật từ bảng hanh_vi (app MirafilmBooth ghi từ 07/12: mỗi lượt khách 1 dòng, kể cả bỏ ngang; không ảnh, không thông tin khách).
 // Máy chủ gom sẵn (lenh 'hanhVi', chỉ admin): phễu theo màn, bỏ ngang, thời gian mỗi màn, lưới chạm, chạm chết, chạm dồn, theo phòng.
 // Ảnh nền bản đồ chạm (hv/*.jpg) là giao diện ngang chung – phòng có giao diện riêng (CN1) nút có thể lệch chút.
-var HV_KY = '7', HV_CN = '', HV_PHONG = '', HV_THU = false, HV_MAN = '', HV_CHE = 'nhiet', HV_HUONG = 0, HV_KQ = null;
+// 18/12: dùng chung bộ lọc AT_KY/AT_CN/AT_PHONG/AT_THU với Analytics (tab gộp)
+var HV_MAN = '', HV_CHE = 'nhiet', HV_HUONG = 0, HV_KQ = null;
 var HV_TEN = [['may', 'Chọn máy ảnh'], ['mau', 'Ảnh mẫu'], ['kho', 'Chọn khổ'], ['sl', 'Số lượng'], ['tt', 'Thanh toán'], ['ck', 'Chuyển khoản'], ['ttok', 'Đã trả tiền'],
   ['khung', 'Chọn khung'], ['cb', 'Chuẩn bị'], ['chup', 'Chụp'], ['chonanh', 'Chọn ảnh'], ['tai', 'Xử lý ảnh'], ['kq', 'Xem ảnh'], ['xong', 'Màn cuối']];
 var HV_ANH = { may: 1, kho: 1, sl: 1, tt: 1, khung: 1, chonanh: 1, xong: 1 };   // có ảnh nền hv/<màn>.jpg (bản ngang)
@@ -30,23 +31,23 @@ function hvSo(n) { return Number(n || 0).toLocaleString('vi-VN'); }
 function hvPt(a, b) { return b ? Math.round(a / b * 100) : 0; }
 function veHv() {
   dangTai('hv'); var d = new Date(), k;
-  if (HV_KY === '7' || HV_KY === '30') { var t = new Date(d); t.setDate(d.getDate() - (HV_KY === '7' ? 6 : 29)); k = { tu: ngay(t), den: ngay(d) }; } else k = khoang(HV_KY);
+  if (AT_KY === '7' || AT_KY === '30') { var t = new Date(d); t.setDate(d.getDate() - (AT_KY === '7' ? 6 : 29)); k = { tu: ngay(t), den: ngay(d) }; } else k = khoang(AT_KY);
   cauHinh().then(function (c) {
     var sd = soDo(c), live = {}; sd.cn.forEach(function (x) { if (x.live) live[x.ma] = x.live; });
-    if (HV_PHONG && HV_CN && sd.phongCn[HV_PHONG] !== HV_CN) HV_PHONG = '';
-    var a = { tu: k.tu, den: k.den }; if (HV_CN) a.cn = HV_CN; if (HV_PHONG) a.phong = HV_PHONG; if (!HV_THU) a.live = live;
+    if (AT_PHONG && AT_CN && sd.phongCn[AT_PHONG] !== AT_CN) AT_PHONG = '';
+    var a = { tu: k.tu, den: k.den }; if (AT_CN) a.cn = AT_CN; if (AT_PHONG) a.phong = AT_PHONG; if (!AT_THU) a.live = live;
     return goi('hanhVi', a).then(function (kq) { HV_KQ = { kq: kq, sd: sd, k: k }; veHvMoi(); });
   }).catch(function (e) { $('hv').innerHTML = ''; bao(e.message) });
 }
 function veHvMoi() {
   var kq = HV_KQ.kq, sd = HV_KQ.sd, n = kq.luot;
   var cnLive = sd.cn.filter(function (c) { return c.live }), cnThu = sd.cn.filter(function (c) { return !c.live });
-  var h = '<h2>Hành vi khách</h2><div class="chip">' + chipKy('HV_KY', 'veHv', [['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']]) +
-    '<select onchange="HV_CN=this.value;HV_PHONG=\'\';veHv()" aria-label="Chi nhánh"><option value="">Mọi CN</option>' + sd.cn.map(function (c) { return '<option value="' + esc(c.ma) + '"' + (c.ma === HV_CN ? ' selected' : '') + '>' + esc(c.ma) + (c.live || HV_THU ? '' : ' (chưa go live)') + '</option>' }).join('') + '</select>' +
-    '<select onchange="HV_PHONG=this.value;veHv()" aria-label="Phòng"><option value="">' + (HV_CN ? 'Mọi phòng ' + esc(HV_CN) : 'Phòng') + '</option>' + sd.cn.filter(function (c) { return !HV_CN || c.ma === HV_CN }).map(function (c) { return '<optgroup label="' + esc(c.ma) + '">' + c.phong.map(function (x) { return '<option' + (x === HV_PHONG ? ' selected' : '') + '>' + esc(x) + '</option>' }).join('') + '</optgroup>' }).join('') + '</select>' +
-    '<button class="' + (HV_THU ? 'on' : '') + '" onclick="HV_THU=!HV_THU;veHv()">Xem cả dữ liệu thử</button>' + '</div>' +
+  var h = '<div class="chip">' + chipKy('AT_KY', 'veHv', [['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']]) +
+    '<select onchange="AT_CN=this.value;AT_PHONG=\'\';veHv()" aria-label="Chi nhánh"><option value="">Mọi CN</option>' + sd.cn.map(function (c) { return '<option value="' + esc(c.ma) + '"' + (c.ma === AT_CN ? ' selected' : '') + '>' + esc(c.ma) + (c.live || AT_THU ? '' : ' (chưa go live)') + '</option>' }).join('') + '</select>' +
+    '<select onchange="AT_PHONG=this.value;veHv()" aria-label="Phòng"><option value="">' + (AT_CN ? 'Mọi phòng ' + esc(AT_CN) : 'Phòng') + '</option>' + sd.cn.filter(function (c) { return !AT_CN || c.ma === AT_CN }).map(function (c) { return '<optgroup label="' + esc(c.ma) + '">' + c.phong.map(function (x) { return '<option' + (x === AT_PHONG ? ' selected' : '') + '>' + esc(x) + '</option>' }).join('') + '</optgroup>' }).join('') + '</select>' +
+    '<button class="' + (AT_THU ? 'on' : '') + '" onclick="AT_THU=!AT_THU;veHv()">Xem cả dữ liệu thử</button>' + '</div>' +
     '<p class="nho ghiChu" style="margin:-6px 0 12px">' + esc(HV_KQ.k.tu) + ' → ' + esc(HV_KQ.k.den) + ' · ' + hvSo(n) + ' lượt khách. Mỗi lượt tính từ lúc khách chạm màn chờ tới khi về lại màn chờ, kể cả bỏ ngang. Không tính lượt test của nhân viên và lượt <b>chạm thử rồi đi</b> (chỉ ở màn Chọn máy ảnh ≤ 20 giây, chưa chọn máy' + (kq.thu ? ': ' + hvSo(kq.thu) + ' lượt' : '') + '). ' +
-    (HV_THU ? '<b style="color:var(--cam,#E39A3B)">Đang xem cả dữ liệu thử.</b>' : cnLive.length ? 'Chỉ tính từ lúc go live: ' + cnLive.map(function (c) { return esc(c.ma) + ' từ ' + thuNgay(c.live) }).join(' · ') + '.' : '') +
+    (AT_THU ? '<b style="color:var(--cam,#E39A3B)">Đang xem cả dữ liệu thử.</b>' : cnLive.length ? 'Chỉ tính từ lúc go live: ' + cnLive.map(function (c) { return esc(c.ma) + ' từ ' + thuNgay(c.live) }).join(' · ') + '.' : '') +
     (kq.cat ? ' <b>Quá nhiều lượt, chỉ tính 5.000 lượt gần nhất.</b>' : '') + '</p>';
   if (!n) { $('hv').innerHTML = h + '<div class="the"><p class="nho">Chưa có lượt khách nào trong khoảng này. App ghi hành vi từ 07/12 (CN3) và 09/12 (CN1).</p></div>'; return; }
   var ids = Object.keys(kq.man).sort(function (a, b) { return hvThuTu(a) - hvThuTu(b) });
