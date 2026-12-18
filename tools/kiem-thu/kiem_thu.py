@@ -21,6 +21,15 @@ XEM = {'ma': 'MF1-1201-01', 'tt': 'da_xn', 'ttNhan': 'Đã xác nhận', 'tenCN'
 
 
 PHIEN_GIA = {'tok': ''}
+def khoGyMau(ds=False):   # 18/12 góp ý kho dùng chung /booth (khoGy) và app NV (viecQL › gyKho)
+    g = PHIEN_GIA.setdefault('khoGyDs', [{'id': '1', 'k': 'TK|Film DNP 4x6', 'cn': 'CN3', 'ai': 'Anh Hào', 'luc': '16/12 21:10', 'nd': 'CN3 in nhiều cuối tuần, đặt sớm 2 thùng trước thứ Sáu nhé', 'xem': True, 'nguoiXem': 'Ngọc Anh', 'lucXem': '16/12 22:30', 'tl': 'Dạ em đặt rồi, thứ Năm giao'},
+                                         {'id': '2', 'k': 'PK|Mắt kính', 'cn': 'CN2', 'ai': 'Anh Hào', 'luc': '18/12 09:40', 'nd': 'Mắt kính CN2 hỏng 3 cái trong tháng, nhắc NV cất vào hộp sau mỗi lượt', 'xem': False}])
+    if ds:
+        return g
+    o = {}
+    for x in g:
+        o.setdefault(x['k'], []).append(x)
+    return o
 ST_GIA = {'st': {'toi_da': 3}}   # 10/12 ảnh story: trạng thái album giả lập
 ST_DS = [{'id': 'abcdefgh2345', 'phong': 'The Marquee', 'gio': '14:05', 'mo': 2, 'anh': 'anh1.jpg', 'chon': 'dong_y', 'tag': '@minhthu.ng', 'dep': '', 'tt': 'cho', 'kf': 0},
          {'id': 'bbbbbbbbbbbb', 'phong': 'The Spotlight', 'gio': '14:20', 'mo': 1, 'anh': 'anh1.jpg', 'chon': 'chinh_sau', 'tag': '', 'dep': '', 'tt': 'cho', 'kf': 0},
@@ -169,7 +178,13 @@ def gia_lap(fn, a):
                              {'key': 'ST|CN1', 'han': '2026-12-06', 'ten': 'Đăng story ảnh khách CN1', 'mo': 'Tuần này đã đăng 1/3 | 4 ảnh chờ', 'tu': True, 'xong': False, 'nut': ['Mở', 'story']}],
                     'kho': [{'key': 'PK|CN3', 'loai': 'PK', 'cn': 'CN3', 'ten': 'Phụ kiện', 'nhanMin': 'chuẩn', 'kiemKy': False, 'kiem': '', 'han': '2026-12-31', 'dKey': 'K|DP|CN3', 'dat': '',
                              'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai', 'link': ['https://vn.shp.ee/a', 'https://vn.shp.ee/b'], 'ncc': ''}, {'dong': 8, 'ten': 'Film DNP 4x6', 'dvt': 'Thùng', 'nhom': 'GIẤY IN', 'ton': 1, 'min': 2, 'dat': 1, 'anh': '', 'hv': 'xap'}, {'dong': 9, 'ten': 'Pin', 'dvt': 'Cục', 'nhom': 'GIẤY IN', 'ton': 4, 'min': '–', 'dat': 0, 'anh': '', 'hv': 'hop'}]}],
-                    'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}]}
+                    'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}],
+                    'gyKho': [dict(x, loai=x['k'][:2], mon=x['k'][3:], cn=x.get('cn', '')) for x in reversed(khoGyMau(True))]}
+        if lenh == 'vqlGyKho':   # 18/12 quản lý bấm Đã xem (+ trả lời) góp ý kho
+            for x in PHIEN_GIA['khoGyDs']:
+                if x['id'] == a[2]['id']:
+                    x.update(xem=True, nguoiXem='Ngọc Anh', lucXem='18/12 11:20', tl=a[2].get('tl', ''))
+            return {'ok': True}
         if lenh == 'chiKet':   # 10/12: Chi từ két (quản lý app NV + admin /booth)
             return {'hom': '2026-12-04', 'cn': {c: {'hienTai': {'ngay': '2026-12-04', 'ca': 'Ca 3'}, 'khoan': ['Rác', 'Sửa chữa & Bảo trì', 'Khác']} for c in ('CN1', 'CN3')},
                     'gui': ['CN1|2026-12-04|Ca 3', 'CN1|2026-12-04|Ca 2'], 'ds': [{'id': 5, 'cn': 'CN1', 'ngay': '2026-12-05', 'ca': 'Trước Ca 1', 'so': 300000, 'khoan': 'Khác', 'nd': 'Mua bóng đèn', 'nguoi': 'Ngọc Anh', 'anh': '', 'luc': '12-04 22:40'},
@@ -324,7 +339,7 @@ def gia_lap(fn, a):
                     mon.append(m)
                 for g, t, mi, hv, so in PK:
                     mon.append({'loai': 'PK', 'cn': cn, 'nhom': g, 'ten': t, 'dvt': 'Cái', 'min': mi, 'ton': so[j], 'truoc': so[j] + so[3 + j], 'hong': so[3 + j], 'hv': hv})
-            gy = PHIEN_GIA.setdefault('khoGy', {'TK|Film DNP 4x6': [{'ai': 'Anh Hào', 'luc': '16/12 21:10', 'nd': 'CN3 in nhiều cuối tuần, đặt sớm 2 thùng trước thứ Sáu nhé', 'xem': True}]})
+            gy = khoGyMau()
             return {'cap': '2026-12-17 22:05', 'mon': mon, 'gy': gy, 'cn': [
                 {'cn': 'CN1', 'tk': {'kiem': '2026-12-14 21:40', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '15/12', 'tuan': ['dung', 'dung', 'tre', 'dung', 'dung', 'khong', 'dung', 'dung']},
                  'pk': {'kiem': '2026-11-30 22:10', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung', 'cho']}},
@@ -333,9 +348,9 @@ def gia_lap(fn, a):
                 {'cn': 'CN3', 'tk': {'kiem': '2026-12-15 10:05', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung']},
                  'pk': {'kiem': '2026-11-30 22:40', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['tre', 'dung', 'dung', 'dung', 'dung', 'dung', 'dung', 'cho']}}]}
         if lenh == 'khoGy':   # 18/12 góp ý của chủ cho quản lý về 1 món kho (bản thử)
-            gy = PHIEN_GIA.setdefault('khoGy', {})
-            gy.setdefault(a[2]['k'], []).append({'ai': 'Anh Hào', 'luc': '18/12 10:05', 'nd': a[2]['nd'], 'xem': False})
-            return {'gy': gy}
+            gy = khoGyMau(); ds = PHIEN_GIA['khoGyDs']
+            ds.append({'id': str(len(ds) + 1), 'k': a[2]['k'], 'ai': 'Anh Hào', 'luc': '18/12 10:05', 'nd': a[2]['nd'], 'xem': False})
+            return {'gy': khoGyMau()}
         if lenh in ('dp', 'dpDung', 'dpMdp'):   # 16/12 /booth › Dự phòng (du-phong.js) – dữ liệu mẫu
             DP = PHIEN_GIA.setdefault('dp', {'dung': {'CN1': None, 'CN3': None}, 'mdp': {'CN1': ['48213907', '90514372', '17349026', '66021485', '30958814', '72146603'], 'CN3': []}})
             if lenh == 'dpDung':
@@ -902,6 +917,10 @@ async def main():
         await pg.click('#nDuyet'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#vqlNoi')   # 09/12: mặc định Việc quản lý (thay Bảng điều hành sheet)
         kt('Việc hằng ngày' in t and 'Kho | Phụ kiện | Đặt hàng' in t and 'Mở tiệm' in t, 'quản lý: Việc quản lý – việc ngày, kho có món cần đặt')
+        kt('Góp ý kho: Mắt kính' in t and '1 góp ý mới' in t and 'Dạ em đặt rồi' in t, 'quản lý: góp ý kho của chủ hiện trong việc cần làm + mục Kho (18/12)')
+        await pg.fill('#vqGyT2', 'Dạ em nhắc ca tối nay'); await pg.click('#vqlNoi [data-gyd="2"]'); await pg.wait_for_timeout(600)
+        t = await pg.evaluate("document.getElementById('vqlNoi').textContent")
+        kt('Góp ý kho: Mắt kính' not in t and 'Ngọc Anh đã xem 18/12 11:20: Dạ em nhắc ca tối nay' in t, 'quản lý: bấm Đã xem + trả lời → hết việc cần làm')
         kt('Đăng story ảnh khách CN1' in t and 'Tổng hợp ảnh khách' not in t, 'quản lý: việc tuần Đăng story ảnh khách thay Tổng hợp ảnh khách (15/12)')
         cl = await pg.inner_text('#vqlNoi .vq-cl')   # 14/12 (Hào): danh sách Cần làm theo độ gấp ở đầu, mục chi tiết thu gọn
         kt(cl.strip().startswith('TRỄ HẠN') and 'Giải trình lệch' in cl and 'Hoá đơn CN3' in cl and await pg.locator('#vqlNoi details[open]').count() == 0, 'quản lý: Cần làm – trễ hạn trước hôm nay, chi tiết thu gọn')

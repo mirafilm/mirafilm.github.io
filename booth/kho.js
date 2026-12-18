@@ -73,7 +73,7 @@ function khoChiTiet(g, cot) {
     h += '<p>' + dong + '</p>';
   });
   var gy = (KHO_D.gy || {})[k] || [];
-  h += '<div class="bl" onclick="event.stopPropagation()">' + gy.map(function (x) { return '<p><b>' + esc(x.ai) + '</b> <small>' + esc(x.luc) + (x.xem ? ' | QL đã xem' : '') + '</small><br>' + esc(x.nd) + '</p>'; }).join('') +
+  h += '<div class="bl" onclick="event.stopPropagation()">' + gy.map(function (x) { return '<p><b>' + esc(x.ai) + '</b> <small>' + esc(x.luc) + (x.cn ? ' | ' + esc(x.cn) : '') + '</small><br>' + esc(x.nd) + '<br><small style="color:' + (x.xem ? 'var(--la)">✓ ' + esc(x.nguoiXem) + ' đã xem ' + esc(x.lucXem) + (x.tl ? ': ' + esc(x.tl) : '') : 'var(--vang)">Quản lý chưa xem') + '</small></p>'; }).join('') +
     '<textarea id="khoGyNd" placeholder="Góp ý cho quản lý về món này (hiện ở app NV › Việc quản lý)"></textarea>' +
     '<button class="n chinh" onclick="khoGui(\'' + khoK(k) + '\')">Gửi góp ý</button></div>';
   return h + '</div>';
