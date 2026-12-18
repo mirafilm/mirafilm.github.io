@@ -8,7 +8,7 @@ Mở các trang chính bằng Chromium (Playwright) trên một máy chủ tĩnh
 Chạy tay:  pip install playwright && python -m playwright install chromium
            python3 tools/kiem-thu/kiem_thu.py            (thêm --anh để lưu ảnh chụp vào /tmp/kiem-thu)
 """
-import asyncio, functools, time, http.server, json, os, re, socketserver, sys, threading
+import asyncio, datetime, functools, time, http.server, json, os, re, socketserver, sys, threading
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CONG = 8765
@@ -342,10 +342,11 @@ def gia_lap(fn, a):
                 for g, t, mi, hv, so in PK:
                     mon.append({'loai': 'PK', 'cn': cn, 'nhom': g, 'ten': t, 'dvt': 'Cái', 'min': mi, 'ton': so[j], 'truoc': so[j] + so[3 + j], 'hong': so[3 + j], 'hv': hv})
             gy = khoGyMau()
+            HAN_TRE3 = (datetime.datetime.utcnow() + datetime.timedelta(hours=7) - datetime.timedelta(days=3)).strftime('%Y-%m-%d')   # 19/12: trễ 3 ngày tính theo ngày VN (kho.js khoHom), không cố định 15/12
             return {'cap': '2026-12-17 22:05', 'mon': mon, 'gy': gy, 'cn': [
                 {'cn': 'CN1', 'tk': {'kiem': '2026-12-14 21:40', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '15/12', 'tuan': ['dung', 'dung', 'tre', 'dung', 'dung', 'khong', 'dung', 'dung']},
                  'pk': {'kiem': '2026-11-30 22:10', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung', 'cho']}},
-                {'cn': 'CN2', 'tk': {'kiem': '2026-12-07 22:30', 'ai': 'Hoa Trúc', 'han': '2026-12-15', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'tre', 'khong', 'dung', 'tre', 'dung', 'dung', 'khong']},
+                {'cn': 'CN2', 'tk': {'kiem': '2026-12-07 22:30', 'ai': 'Hoa Trúc', 'han': HAN_TRE3, 'kyNay': False, 'dat': '', 'tuan': ['dung', 'tre', 'khong', 'dung', 'tre', 'dung', 'dung', 'khong']},
                  'pk': {'kiem': '2026-11-02 21:55', 'ai': 'Hoa Trúc', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'khong', 'dung', 'tre', 'dung', 'khong', 'cho']}},
                 {'cn': 'CN3', 'tk': {'kiem': '2026-12-15 10:05', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung']},
                  'pk': {'kiem': '2026-11-30 22:40', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['tre', 'dung', 'dung', 'dung', 'dung', 'dung', 'dung', 'cho']}}]}
