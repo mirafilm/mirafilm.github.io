@@ -256,9 +256,11 @@ def gia_lap(fn, a):
         if lenh == 'baoSuCo':
             PHIEN_GIA['suco'] = a[2]; return {'id': 1, 'anh': ''}
         if lenh == 'doiChieu':   # 10/12: đối chiếu công Lịch ↔ Chốt ca ↔ Vào ca
-            return [] if PHIEN_GIA.get('dcDuyet') else [{'id': 'CN2|2026-12-09|Ca 3|Trúc Anh|quen_vao', 'loai': 'quen_vao', 'ten': 'Trúc Anh', 'cn': 'CN2', 'ngay': '2026-12-09', 'ca': 'Ca 3', 'gio': '17:30–22:30', 'lich': 'XẾP', 'chot': True, 'vao': '', 'phut': 0, 'chiTiet': 'Giờ vào/ra hôm đó ở CN2: 13:21–17:29.', 'nvBao': 'Em làm liền Ca 2 sang Ca 3', 'tt': 'cho'}]
+            xong = [x['id'] for x in PHIEN_GIA.get('dcDs', [])]
+            return [x for x in [{'id': 'CN2|2026-12-09|Ca 3|Trúc Anh|quen_vao', 'loai': 'quen_vao', 'ten': 'Trúc Anh', 'cn': 'CN2', 'ngay': '2026-12-09', 'ca': 'Ca 3', 'gio': '17:30–22:30', 'lich': 'XẾP', 'chot': True, 'vao': '', 'phut': 0, 'chiTiet': 'Giờ vào/ra hôm đó ở CN2: 13:21–17:29.', 'nvBao': 'Em làm liền Ca 2 sang Ca 3', 'tt': 'cho'},
+                                {'id': 'CN2|2026-12-17|Ca 3|Ngọc Bích|vao_muon', 'loai': 'vao_muon', 'ten': 'Ngọc Bích', 'cn': 'CN2', 'ngay': '2026-12-17', 'ca': 'Ca 3', 'gio': '17:30–22:30', 'lich': 'XẾP', 'chot': True, 'vao': '18:09', 'phut': 39, 'chiTiet': 'Vào 18:09, ca bắt đầu 17:30.', 'nvBao': '', 'tt': 'cho'}] if x['id'] not in xong]
         if lenh == 'dcDuyet':
-            PHIEN_GIA['dcDuyet'] = a[2]; return {'ok': True}
+            PHIEN_GIA['dcDuyet'] = a[2]; PHIEN_GIA.setdefault('dcDs', []).append(a[2]); return {'ok': True}
         if lenh == 'baoQuenVao':
             PHIEN_GIA['baoQuen'] = a[2]; return {'ok': True}
         if lenh == 'lichSu':
@@ -952,9 +954,19 @@ async def main():
         t = await pg.inner_text('#tabDuyet')
         kt('Cần duyệt' in t and 'xoay gấp' in t, 'quản lý: thấy yêu cầu xoay gấp chờ duyệt')
         kt('làm thêm 40 phút' in t and 'vào ca không xác minh vị trí' in t, 'quản lý: làm thêm chờ duyệt + vào ca không xác minh vị trí')
-        kt('đối chiếu công 7 ngày (1)' in t and 'Quên vào ca' in t and 'Em làm liền Ca 2 sang Ca 3' in t, 'quản lý: đối chiếu công – quên vào ca + lời báo nhân viên')
+        kt('đối chiếu công 7 ngày (2)' in t and 'Quên vào ca' in t and 'Em làm liền Ca 2 sang Ca 3' in t, 'quản lý: đối chiếu công – quên vào ca + lời báo nhân viên')
+        # 18/12: vào muộn – QL soi cam, sửa giờ vào thật 17:45 → app tự tính muộn 15′ (app bấm 18:09 = 39′)
+        k = 'CN2|2026-12-17|Ca 3|Ngọc Bích|vao_muon'
+        kt(await pg.input_value('[id="dcP%s"]' % k) == '39' and await pg.input_value('[id="dcG%s"]' % k) == '18:09', 'vào muộn: mặc định 39′ theo giờ bấm app 18:09')
+        await pg.fill('[id="dcG%s"]' % k, '17:45'); await pg.wait_for_timeout(100)
+        kt(await pg.input_value('[id="dcP%s"]' % k) == '15' and await pg.inner_text('[id="dcT%s"]' % k) == 'Trừ 15 phút', 'vào muộn: sửa giờ vào thật 17:45 → muộn 15 phút')
+        await pg.fill('[id="dcP%s"]' % k, '20'); await pg.wait_for_timeout(100)
+        kt(await pg.input_value('[id="dcG%s"]' % k) == '17:50', 'vào muộn: gõ 20 phút → giờ vào thật 17:50')
+        await chup(pg, 'nv-vao-muon-sua', False)
+        await pg.click('[id="dcT%s"]' % k); await pg.wait_for_timeout(500)
+        kt(PHIEN_GIA.get('dcDuyet') == {'id': k, 'kq': 'tru', 'phut': 20, 'vaoThat': '17:50'}, 'vào muộn: gửi trừ 20 phút + giờ vào thật (%s)' % PHIEN_GIA.get('dcDuyet'))
         await pg.click('#tabDuyet [data-kq="du"]'); await pg.wait_for_timeout(500)
-        kt(PHIEN_GIA.get('dcDuyet') == {'id': 'CN2|2026-12-09|Ca 3|Trúc Anh|quen_vao', 'kq': 'du', 'phut': 0} and 'đối chiếu công' not in await pg.inner_text('#dyNoi'), 'quản lý: bấm Đã làm đủ ca → gửi máy chủ, mục biến mất')
+        kt(PHIEN_GIA.get('dcDuyet') == {'id': 'CN2|2026-12-09|Ca 3|Trúc Anh|quen_vao', 'kq': 'du', 'phut': 0, 'vaoThat': ''} and 'đối chiếu công' not in await pg.inner_text('#dyNoi'), 'quản lý: bấm Đã làm đủ ca → gửi máy chủ, mục biến mất')
         await pg.fill('#dgP7', '30'); await pg.click('#tabDuyet [data-gd="7"]'); await pg.wait_for_timeout(500)
         kt(PHIEN_GIA.get('duyetGio') == {'id': 7, 'dong': True, 'phut': 30}, 'quản lý: duyệt làm thêm 30 phút')
         await pg.click('#tabDuyet [data-dd="1"]'); await pg.wait_for_timeout(500)

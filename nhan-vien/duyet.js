@@ -22,7 +22,10 @@
       var nut = x.loai === 'thieu_chot' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="them_chot">Thêm vào chốt ca</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="khong">Không làm</button>'
         : x.loai === 'quen_vao' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="du">Đã làm đủ ca</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="khong">Không làm ca này</button>'
         : x.loai === 'ngoai_lich' ? '<button class="kn" data-dc="' + e(x.id) + '" data-kq="lam_thay">Đúng, làm thay</button><button class="kn2" data-dc="' + e(x.id) + '" data-kq="sai">Sai tên</button>'
-        : '<button class="kn" data-dc="' + e(x.id) + '" data-kq="bo_qua">Đủ ca</button><input id="dcP' + e(x.id) + '" type="number" inputmode="numeric" value="' + (x.phut || 0) + '" style="width:64px;padding:6px;font-size:14px"><button class="kn2" data-dc="' + e(x.id) + '" data-kq="tru">Trừ phút</button>';
+        // 18/12 (Hào): NV đến muộn rồi bấm Vào ca còn muộn hơn → QL soi cam, sửa giờ vào thật (hoặc gõ thẳng số phút), app trừ theo đó
+        : '<div class="dc-sua"><label>Giờ vào thật <input id="dcG' + e(x.id) + '" data-bd="' + e(String(x.gio || '').slice(0, 5)) + '" type="time" value="' + e(x.vao) + '"></label>' +
+          '<label>muộn <input id="dcP' + e(x.id) + '" type="number" inputmode="numeric" min="0" value="' + (x.phut || 0) + '"> phút</label></div>' +
+          '<button class="kn" data-dc="' + e(x.id) + '" data-kq="bo_qua">Đủ ca</button><button class="kn2" id="dcT' + e(x.id) + '" data-dc="' + e(x.id) + '" data-kq="tru">Trừ ' + (x.phut || 0) + ' phút</button>';
       return '<div class="dc-mn"><div class="hang2"><b style="font-weight:600">' + e(x.ten) + '</b><span class="dc-nhan" style="color:' + n[1] + ';border-color:' + n[1] + '">' + n[0] + (x.loai === 'vao_muon' ? ' ' + x.phut + '′' : '') + '</span></div>' +
         '<p class="cai" style="margin:2px 0 6px">' + e(x.cn) + ' · ' + thu(x.ngay) + ' · ' + e(x.ca) + ' ' + e(x.gio || '') + '</p>' +
         '<div class="dc-3">' + dau(!!x.lich, 'Lịch' + (x.lich && x.lich !== 'XẾP' ? ' (' + e(x.lich.toLowerCase()) + ')' : '')) + (x.chot === null ? '<span class="dc-o xam">– Chốt ca</span>' : dau(!!x.chot, 'Chốt ca')) + dau(!!x.vao, x.vao ? 'Vào ' + e(x.vao) : 'Vào ca') + '</div>' +
@@ -85,10 +88,23 @@
     }).join('') + d.suCo.map(function (s) {
       return '<div class="kd"><span class="km" style="color:var(--cam)">' + e(s.cn) + '</span><div class="kt"><span>🚨 ' + e(s.phong) + ' – ' + e(s.mo) + '</span><span class="cai">' + e(s.ten) + ' · ' + e(s.luc.slice(11, 16)) + (s.anh ? ' · <a href="https://api.mirafilm.vn/su-co/' + e(s.anh) + '.jpg" target="_blank" style="color:var(--vang)">ảnh</a>' : '') + '</span></div><span></span></div>';
     }).join('') : '<p class="cai">Không có cảnh báo.</p>') + '</div>';
+    // 18/12: giữ số quản lý đang gõ khi danh sách tự làm mới (bản lưu trong máy → số mới từ máy chủ)
+    var go = {}; [].forEach.call(document.querySelectorAll('#dyNoi input[id]'), function (i) { if (i.value !== i.defaultValue) go[i.id] = i.value; });
     $('dyNoi').innerHTML = h;
+    Object.keys(go).forEach(function (k) { var i = $(k); if (i) i.value = go[k]; });
+    // Giờ vào thật ↔ số phút muộn: sửa ô nào ô kia tự tính theo giờ bắt đầu ca
+    function phutTu(bd, g) { var a = /^(\d\d):(\d\d)/.exec(bd), b = /^(\d\d):(\d\d)/.exec(g); if (!a || !b) return null; var p = (+b[1] * 60 + +b[2]) - (+a[1] * 60 + +a[2]); if (p < -720) p += 1440; return p; }
+    function gioTu(bd, p) { var a = /^(\d\d):(\d\d)/.exec(bd); if (!a) return ''; var m = ((+a[1] * 60 + +a[2] + p) % 1440 + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
+    function nhanTru(id) { var p = Math.max(0, Math.round(+(($('dcP' + id) || {}).value || 0))), t = $('dcT' + id); if (t) { t.textContent = p > 0 ? 'Trừ ' + p + ' phút' : 'Trừ phút'; t.disabled = !(p > 0); } }
+    [].forEach.call(document.querySelectorAll('#dyNoi input[id^="dcG"]'), function (g) {
+      var id = g.id.slice(3), p = $('dcP' + id), bd = g.getAttribute('data-bd');
+      g.oninput = function () { var x = phutTu(bd, g.value); if (x != null && p) { p.value = Math.max(0, x); nhanTru(id); } };
+      if (p) p.oninput = function () { var x = Math.round(+p.value); if (p.value !== '' && x >= 0) g.value = gioTu(bd, x); nhanTru(id); };
+      nhanTru(id);
+    });
     [].forEach.call(document.querySelectorAll('#dyNoi [data-dc]'), function (b) {
-      b.onclick = function () { var id = b.getAttribute('data-dc'), kq = b.getAttribute('data-kq'); b.disabled = true;
-        A.nv('dcDuyet', { id: id, kq: kq, phut: kq === 'tru' ? Math.abs(+(($('dcP' + id) || {}).value || 0)) : 0 }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
+      b.onclick = function () { var id = b.getAttribute('data-dc'), kq = b.getAttribute('data-kq'), g = $('dcG' + id); b.disabled = true;
+        A.nv('dcDuyet', { id: id, kq: kq, phut: kq === 'tru' ? Math.abs(Math.round(+(($('dcP' + id) || {}).value || 0))) : 0, vaoThat: kq === 'tru' && g ? g.value : '' }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
     });
     [].forEach.call(document.querySelectorAll('#dyNoi [data-xm]'), function (b) {
       b.onclick = function () { var id = +b.getAttribute('data-xm'), co = b.getAttribute('data-co') === '1';
