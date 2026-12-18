@@ -503,5 +503,15 @@
       { "mon": "Dấu sáp", "moi_dv": 1, "theo": "combo_sb" },
       { "mon": "Bao thư trắng", "moi_dv": 1, "theo": "ngay" }
     ]
+  },
+  "luong": {
+    "_ghi_chu": "18/12 Lương theo CN + dự phóng (app NV › Quản lý › Lương, /booth › Lương). Bảo vệ: CN trong co_dinh_thang = số hoá đơn tháng trước (tab Lương cố định); CN khác = giờ lịch bảo vệ × gia_gio × vat (có hoá đơn tháng đó thì dùng hoá đơn). quan_ly_chia: lương quản lý (Sổ thu chi › Lương MB) chia vào CN – chỉ admin thấy.",
+    "bao_ve": {
+      "vat": 1.08,
+      "gia_gio": { "CN2": 27000, "CN3": 30000 },
+      "co_dinh_thang": ["CN1"],
+      "gio": { "T2-T5": ["12:00", "22:00"], "T6": ["12:00", "23:00"], "T7-CN": ["10:00", "23:00"] }
+    },
+    "quan_ly_chia": { "NV06": { "CN1": 0.6667, "CN3": 0.3333 }, "NV08": { "CN2": 1 } }
   }
 }

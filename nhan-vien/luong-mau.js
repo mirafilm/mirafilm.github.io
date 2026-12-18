@@ -69,20 +69,21 @@
     // tuần (phần trong tháng)
     var tuan = [], tu = th + '-01';
     while (tu <= cuoi) { var cn7 = cong(thuMon(tu), 6), den = cn7 > cuoi ? cuoi : cn7;
-      tuan.push({ tu: thuMon(tu), bd: tu, den: den, nhan: tu.slice(8) + '–' + den.slice(8) + '/' + den.slice(5, 7), tt: dangChay && cn7 >= hom ? (tu <= hom ? 'chay' : 'sau') : 'xong' });
+      tuan.push({ tu: tu, mon: thuMon(tu), den: den, nhan: tu.slice(8) + '–' + den.slice(8) + '/' + den.slice(5, 7), tt: dangChay && cn7 >= hom ? (tu <= hom ? 'chay' : 'sau') : 'xong' });
       tu = cong(den, 1); }
+    var tuanCua = function (d) { return tuan.filter(function (z) { return d >= z.tu && d <= z.den; })[0].tu; };
     var nguoi = [], cnOut = {};
     cns.forEach(function (cn) {
       var x = tinhCN(cn, th, hom), m = {};
       NV[cn].forEach(function (p) { m[p[0]] = { ma: p[0], ten: p[1], cn: cn, tong: 0, ca: 0, gio: 0, luong: 0, thuong: 0, dc: 0, tuan: {}, dsCa: [], dsDc: [], canh: '' }; });
-      x.ca.forEach(function (c) { var p = m[c.ma], w = thuMon(c.d); p.ca++; p.gio += c.gio; p.luong += c.luong; p.thuong += c.thuong; p.dsCa.push(c);
+      x.ca.forEach(function (c) { var p = m[c.ma], w = tuanCua(c.d); p.ca++; p.gio += c.gio; p.luong += c.luong; p.thuong += c.thuong; p.dsCa.push(c);
         var t = p.tuan[w] || (p.tuan[w] = { ca: 0, gio: 0, tong: 0, duyet: null }); t.ca++; t.gio += c.gio; t.tong += c.luong + c.thuong; });
-      x.dc.forEach(function (c) { var p = m[c.ma], w = thuMon(c.d); p.dc += c.tien; p.dsDc.push(c); var t = p.tuan[w] || (p.tuan[w] = { ca: 0, gio: 0, tong: 0, duyet: null }); t.tong += c.tien; });
+      x.dc.forEach(function (c) { var p = m[c.ma], w = tuanCua(c.d); p.dc += c.tien; p.dsDc.push(c); var t = p.tuan[w] || (p.tuan[w] = { ca: 0, gio: 0, tong: 0, duyet: null }); t.tong += c.tien; });
       Object.keys(m).forEach(function (k) { var p = m[k]; p.tong = p.luong + p.thuong + p.dc;
-        Object.keys(p.tuan).forEach(function (w) { var t = p.tuan[w], key = w + '|' + p.ma + '|' + cn;
+        Object.keys(p.tuan).forEach(function (w) { var t = p.tuan[w], key = w + '|' + p.ten + '|' + cn;
           if (!(key in DUYET)) {   // trạng thái ban đầu của bản thử
             var tw = tuan.filter(function (z) { return z.tu === w; })[0];
-            if (!dangChay || (tw && tw.den < cong(hom, -6))) DUYET[key] = { so: t.tong - (cn === 'CN1' && p.ma === 'NV05' && w === '2026-11-30' ? 25000 : 0), boi: cn === 'CN2' ? 'Hoa Trúc' : 'Ngọc Anh', luc: cong(tw ? tw.den : cuoi, 1) + ' 10:1' + (p.ma.charCodeAt(3) % 10) };
+            if (!dangChay || (tw && tw.den < cong(hom, -6))) DUYET[key] = { so: t.tong - (cn === 'CN1' && p.ma === 'NV05' && w === '2026-12-01' ? 25000 : 0), boi: cn === 'CN2' ? 'Hoa Trúc' : 'Ngọc Anh', luc: cong(tw ? tw.den : cuoi, 1) + ' 10:1' + (p.ma.charCodeAt(3) % 10) };
             else DUYET[key] = null;
           }
           t.duyet = DUYET[key];
@@ -116,10 +117,10 @@
     nguoi.sort(function (a, b) { return a.cn < b.cn ? -1 : a.cn > b.cn ? 1 : b.tong - a.tong; });
     return { th: th, hom: hom, dangChay: dangChay, cuoi: cuoi, den: dangChay ? cong(hom, -1) : cuoi, cap: hom + ' 06:00', tuan: tuan, nguoi: nguoi, cn: cnOut };
   };
-  // Duyệt: ds = [{tu, ma, cn, so}] – lưu số đã duyệt (lương đổi sau đó → báo lại)
+  // Duyệt: ds = [{tu, ten, cn, so}] (khoá tu|tên|CN như máy chủ) – lưu số đã duyệt (lương đổi sau đó → báo lại)
   window.LuongMau.duyet = function (ds, boi) {
     var luc = new Date(Date.now() + 7 * 3600e3).toISOString().replace('T', ' ').slice(0, 16);
-    ds.forEach(function (x) { DUYET[x.tu + '|' + x.ma + '|' + x.cn] = { so: x.so, boi: boi || 'Ngọc Anh', luc: luc }; });
+    ds.forEach(function (x) { DUYET[x.tu + '|' + x.ten + '|' + x.cn] = { so: x.so, boi: boi || 'Ngọc Anh', luc: luc }; });
     return { ok: true, so: ds.length };
   };
 })();

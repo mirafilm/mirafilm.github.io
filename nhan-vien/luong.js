@@ -2,7 +2,7 @@
 // Quản lý xem lương ca theo chi nhánh mình phụ trách + tổng, dự phóng cả tháng, và DUYỆT THEO TUẦN (T2→CN):
 //   tuần đã hết → mỗi người 1 dòng, nút Duyệt; "Duyệt N người khớp" duyệt cả tuần (trừ người còn mục đối chiếu công).
 //   Số đã duyệt lưu theo tuần|mã NV|CN; lương đổi sau khi duyệt (thêm điều chỉnh, sửa chốt ca) → lên đầu, ghi số cũ → số mới.
-// Máy chủ (chưa làm, bản thử dùng luong-mau.js): btNV 'luong' {th, cn} → xem luong-mau.js; 'luongDuyet' {ds:[{tu, ma, cn, so}]}.
+// Máy chủ: btNV 'luong' {th, cn} (may-chu cloudflare/src/luong.js; bản thử demo-mock dùng luong-mau.js, cùng dạng); 'luongDuyet' {ds:[{tu (ngày đầu phần tuần trong tháng), ten, cn, so}]}.
 (function () {
   var A = null, D = null, TH = '', CN = '', MO = {}, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -64,14 +64,14 @@
       h += '<h2>Cần duyệt (' + vs.length + ')</h2><div class="the">' +
         (khop.length ? '<button class="lg-tat" id="lgTat" style="margin:0 0 4px">Duyệt ' + khop.length + ' người khớp · ' + tien(tongKhop) + '</button><p class="cai" style="margin:0 0 6px">Dòng cam (lương đổi, còn mục đối chiếu công) duyệt riêng từng người.</p>' : '') +
         vs.map(function (v, i) {
-        var p = v.p, id = 'v' + i, mo = MO[p.ma + v.w.tu], n = v.k === 'doi' ? 'Lương đổi sau khi duyệt' : p.cn + ' · tuần ' + v.w.nhan, dau = '';
+        var p = v.p, id = 'v' + i, mo = MO[p.ten + p.cn + v.w.tu], n = v.k === 'doi' ? 'Lương đổi sau khi duyệt' : p.cn + ' · tuần ' + v.w.nhan, dau = '';
         if (n !== nhom) { nhom = n; var cung = vs.filter(function (z) { return (z.k === 'doi' ? 'Lương đổi sau khi duyệt' : z.p.cn + ' · tuần ' + z.w.nhan) === n; });
           dau = '<div class="lg-nh"><span>' + e(n) + '</span><span>' + cung.length + ' người · ' + tien(cung.reduce(function (s2, z) { return s2 + z.t.tong; }, 0)) + '</span></div>'; }
-        return dau + '<div class="lg-ng"><div class="t"><b>' + e(p.ten) + '</b><small>' + (v.k === 'doi' ? e(p.cn) + ' · tuần ' + e(v.w.nhan) + ' · ' : '') + v.t.ca + ' ca · ' + v.t.gio + ' giờ · <button class="lg-xem" data-mo="' + e(p.ma + v.w.tu) + '">' + (mo ? 'ẩn ca' : 'xem ca') + '</button></small></div>' +
+        return dau + '<div class="lg-ng"><div class="t"><b>' + e(p.ten) + '</b><small>' + (v.k === 'doi' ? e(p.cn) + ' · tuần ' + e(v.w.nhan) + ' · ' : '') + v.t.ca + ' ca · ' + v.t.gio + ' giờ · <button class="lg-xem" data-mo="' + e(p.ten + p.cn + v.w.tu) + '">' + (mo ? 'ẩn ca' : 'xem ca') + '</button></small></div>' +
           '<div class="lg-nut"><div class="s">' + tien(v.t.tong) + '</div><button class="kn" id="' + id + '" data-d="' + i + '">' + (v.k === 'doi' ? 'Duyệt lại' : 'Duyệt') + '</button></div>' +
           (v.k === 'doi' ? '<p class="doi">' + e(v.t.duyet.boi) + ' đã duyệt ' + tien(v.t.duyet.so) + ' → nay ' + tien(v.t.tong) + ' (' + (v.t.tong > v.t.duyet.so ? '+' : '') + tien(v.t.tong - v.t.duyet.so) + '). Kiểm với nhân viên rồi duyệt lại.</p>' : '') +
           (p.canh ? '<p class="canh">' + e(p.canh) + '. <a href="#" data-dc="1" style="color:var(--vang)">Mở Cần duyệt</a></p>' : '') +
-          (mo ? chiTiet(p, v.w.bd, v.w.den) : '') + '</div>';
+          (mo ? chiTiet(p, v.w.tu, v.w.den) : '') + '</div>';
       }).join('') + '</div>';
     } else h += '<div class="the"><p class="cai" style="margin:0">Đã duyệt hết các tuần đã xong của ' + thNhan(d.th) + '.</p></div>';
     // 3. tuần đang chạy
@@ -80,9 +80,9 @@
       h += '<div class="the" style="padding:10px 14px"><div class="hang2"><span>Tuần ' + e(chay.nhan) + ' đang chạy</span><b style="font-weight:600;font-variant-numeric:tabular-nums">' + tien(tc) + '</b></div><p class="cai" style="margin:2px 0 0">' + nc + ' ca đã chốt. Duyệt từ T2 sau khi hết tuần.</p></div>'; }
     // 4. theo người cả tháng
     h += '<details class="the" id="lgTheo"' + (MO.theo ? ' open' : '') + '><summary style="cursor:pointer;color:var(--vang);font-size:14px">Theo người · ' + thNhan(d.th) + ' (' + d.nguoi.length + ')</summary>' + d.nguoi.map(function (p) {
-      var o = d.tuan.filter(function (w) { return w.tt !== 'sau'; }).map(function (w) { var k = tt(p.tuan[w.tu], w); return '<i class="' + (k === 'chay' ? '' : k) + '" title="' + e(w.nhan) + '"></i>'; }).join(''), mo = MO[p.ma + 'th'];
+      var o = d.tuan.filter(function (w) { return w.tt !== 'sau'; }).map(function (w) { var k = tt(p.tuan[w.tu], w); return '<i class="' + (k === 'chay' ? '' : k) + '" title="' + e(w.nhan) + '"></i>'; }).join(''), mo = MO[p.ten + p.cn + 'th'];
       return '<div class="lg-ng"><div class="t"><b>' + e(p.ten) + '</b><small>' + e(p.cn) + ' · ' + p.ca + ' ca · ' + p.gio + ' giờ' + (p.thuong ? ' · thưởng ' + tien(p.thuong) : '') + (p.dc ? ' · điều chỉnh ' + (p.dc > 0 ? '+' : '') + tien(p.dc) : '') + ' · ' +
-        '<button class="lg-xem" data-mo="' + e(p.ma + 'th') + '">' + (mo ? 'ẩn ca' : 'xem ca') + '</button></small></div>' +
+        '<button class="lg-xem" data-mo="' + e(p.ten + p.cn + 'th') + '">' + (mo ? 'ẩn ca' : 'xem ca') + '</button></small></div>' +
         '<div class="s">' + tien(p.tong) + '<small><span class="lg-o">' + o + '</span></small></div>' + (mo ? chiTiet(p) : '') + '</div>';
     }).join('') + '<p class="cai" style="margin:8px 0 0"><span class="lg-o"><i class="ok"></i></span> đã duyệt · <span class="lg-o"><i class="cho"></i></span> chờ duyệt · <span class="lg-o"><i class="doi"></i></span> lương đổi · <span class="lg-o"><i></i></span> tuần đang chạy. Lương = tên trong chốt ca × đủ giờ ca + thưởng + điều chỉnh công.</p></details>';
     $('lgNoi').innerHTML = h;
@@ -97,7 +97,7 @@
   }
   function gui(ds, b) {
     b.disabled = true;
-    A.nv('luongDuyet', { ds: ds.map(function (v) { return { tu: v.w.tu, ma: v.p.ma, cn: v.p.cn, so: v.t.tong }; }) }).then(function () {
+    A.nv('luongDuyet', { ds: ds.map(function (v) { return { tu: v.w.tu, ma: v.p.ma, ten: v.p.ten, cn: v.p.cn, so: v.t.tong }; }) }).then(function () {
       if (window.MF_NUT && window.MF_NUT.toast) window.MF_NUT.toast('Đã duyệt ' + ds.length + ' người'); tai();
     }, function (er) { $('lgBao').textContent = er.message; b.disabled = false; });
   }
