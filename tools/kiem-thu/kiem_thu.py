@@ -48,6 +48,14 @@ ST_QL = [{'album': 'abcdefgh2345', 'cn': 'CN3', 'phong': 'The Marquee', 'gio': '
 UD_LY = [{'id': 1, 'ten': 'Máy lỗi, bù lượt', 'toiDa': 0, 'ghi': 0, 'bat': 1}, {'id': 2, 'ten': 'Khách đặt lịch', 'toiDa': 0, 'ghi': 0, 'bat': 1}, {'id': 5, 'ten': 'Khác', 'toiDa': 0, 'ghi': 1, 'bat': 1}]
 
 
+GN_QL = [{'id': 12, 'cn': 'CN3', 'phong': 'The Cabin', 'luc': '2026-12-18 21:10:00', 'chup': '2026-12-18 20:40:00', 'nen': 'Tường hoa cẩm tú cầu tím, ánh đèn vàng ấm', 'pk': 'Mũ cao bồi, kính tim',
+          'tep': ['nen0.jpg', 'nen1.jpg', 'nen2.jpg', 'pk0.jpg'], 'thieu': 0, 'tt': 'moi', 'ghi': '', 'tt_boi': '', 'tt_luc': '', 'xoa': False},
+         {'id': 11, 'cn': 'CN1', 'phong': 'The Velvet Noir', 'luc': '2026-12-18 19:02:00', 'chup': '2026-12-18 18:30:00', 'nen': '', 'pk': 'Bóng bay số 2 và 0 cho sinh nhật',
+          'tep': [], 'thieu': 0, 'tt': 'moi', 'ghi': '', 'tt_boi': '', 'tt_luc': '', 'xoa': False},
+         {'id': 9, 'cn': 'CN3', 'phong': 'The Marquee', 'luc': '2026-12-17 15:20:00', 'chup': '2026-12-17 15:00:00', 'nen': 'Rèm kim tuyến bạc như ảnh', 'pk': '',
+          'tep': ['nen0.jpg'], 'thieu': 1, 'tt': 'se_lam', 'ghi': 'Đặt rèm tháng 1', 'tt_boi': 'Ngọc Anh', 'tt_luc': '2026-12-18 09:00:00', 'xoa': False}]
+
+
 def gia_lap(fn, a):
     """Trả lời giả của máy chủ "Boc so cho" (đúng dạng {ok, d})."""
     pb = [[10, 80000, '2 ảnh nhỏ (15x5cm)'], [10, 110000, '2 ảnh lớn (15x10cm)']]
@@ -394,6 +402,12 @@ def gia_lap(fn, a):
                     {'cn': 'CN2', 'loai': 'sb', 'ma': 'in_them_sb', 'moc': 3, 'mk': False, 'n': 4, 'giam': 200000}, {'cn': 'CN2', 'loai': 'sb', 'ma': 'giam', 'moc': 5, 'mk': False, 'n': 1, 'giam': 100000}] if x['cn'] in cn]
             return {'tu': a[2]['tu'], 'den': a[2]['den'], 'cn': cn, 'tong': round(212 * f), 'ky': ky, 'tuan': tuan, 'bac': [round(118 * f), round(46 * f), round(31 * f), round(14 * f), round(3 * f)],
                     'qua': {'phat': phat, 'tao': round(44 * f), 'cho': [x for x in [{'loai': 'pb', 'ma': 'in_them', 'moc': 3, 'n': 7}, {'loai': 'pb', 'ma': 'giam', 'moc': 5, 'n': 3}, {'loai': 'sb', 'ma': 'in_them_sb', 'moc': 3, 'n': 2}] if len(cn) > 1 or (x['loai'] == 'sb') == (cn[0] == 'CN2')], 'het': 2 if len(cn) > 1 else 0}}
+        if lenh == 'goiY':   # 19/12 Gợi ý nền & phụ kiện của khách
+            PHIEN_GIA['goiY'] = a[2]; return {'dem': {}, 'cn': [], 'ky': a[2].get('ky', 90), 'ds': GN_QL}
+        if lenh == 'goiYTT':
+            for x in GN_QL:
+                if x['id'] == a[2]['id']: x.update({'tt': a[2]['tt'], 'ghi': a[2].get('ghi', ''), 'tt_boi': 'Ngọc Anh', 'tt_luc': '2026-12-19 10:00:00'})
+            PHIEN_GIA['goiYTT'] = a[2]; return {'id': a[2]['id'], 'tt': a[2]['tt']}
         if lenh == 'story':
             return {'dem': {}, 'ds': ST_QL, 'tl': {'cn': [{'cn': 'CN1', 'n': 40, 'dy': 18, 'kh': 6}, {'cn': 'CN3', 'n': 25, 'dy': 7, 'kh': 3}],
                     'nv': [{'ten': 'Vy', 'n': 22, 'dy': 13, 'kh': 2}, {'ten': 'Kim Thoa', 'n': 18, 'dy': 4, 'kh': 3}]}}
@@ -588,7 +602,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
         elif '/story-len/' in req.url and req.method == 'PUT':   # 10/12 khách gửi ảnh đã chỉnh
             ST_GIA['st']['kf'] = ST_GIA['st'].get('kf', 0) + 1; ST_GIA.setdefault('len', []).append(req.url.split('/')[-1])
             body = {'ok': True, 'so': ST_GIA['st']['kf'], 'ten': 'k%d.jpg' % ST_GIA['st']['kf']}
-        elif '/f/' in req.url or '/story/' in req.url:
+        elif '/f/' in req.url or '/story/' in req.url or '/goi-y/' in req.url:
             if PHIEN_GIA.get('tre_ghep') and req.url.split('?')[0].endswith('/ghep.jpg'):   # 13/12 giả lập ảnh ghép tải chậm
                 await asyncio.sleep(PHIEN_GIA['tre_ghep'])
             anh = sorted(f for f in os.listdir(os.path.join(GOC, 'anh')) if f.endswith('.jpg'))[0]
@@ -1036,6 +1050,14 @@ async def main():
         await pg.select_option('#kq select >> nth=1', 'CN3'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#kq')
         kt(PHIEN_GIA['kq'].get('cn') == 'CN3' and 'Theo chi nhánh' not in t and '31' in t, 'Khách thân thiết: lọc CN3 gửi máy chủ, bỏ bảng theo chi nhánh')
+        await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Gợi ý nền")'); await pg.wait_for_timeout(600)   # 19/12 Gợi ý nền & phụ kiện
+        t = await pg.inner_text('#gn')
+        kt('3 gợi ý | 2 mới | 1 sẽ làm' in t and 'Tường hoa cẩm tú cầu' in t and 'Rèm kim tuyến' not in t and await pg.locator('#gn .gnThe >> nth=0 >> .gnDai a').count() == 4, 'Gợi ý nền: đếm, lọc Mới mặc định, ảnh nền + phụ kiện')
+        await pg.click('#gn .gnThe >> nth=0 >> button:text-is("Sẽ làm")'); await pg.wait_for_timeout(300)
+        kt(PHIEN_GIA.get('goiYTT', {}).get('tt') == 'se_lam' and await pg.locator('#gn .gnThe').count() == 1, 'Gợi ý nền: bấm Sẽ làm gửi máy chủ, rời mục Mới')
+        await pg.select_option('#gn select >> nth=0', 'se_lam'); await pg.wait_for_timeout(200); t = await pg.inner_text('#gn')
+        kt('Ghi chú: Đặt rèm tháng 1' in t and '1 ảnh khách gửi lỗi' in t, 'Gợi ý nền: mục Sẽ làm có ghi chú + báo ảnh thiếu')
+        await pg.select_option('#gn select >> nth=0', 'moi')
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Ảnh story")'); await pg.wait_for_timeout(600)   # 10/12 Ảnh story
         t = await pg.inner_text('#st')
         kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')

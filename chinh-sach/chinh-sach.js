@@ -6,7 +6,7 @@
     var d = c.doanh_nghiep || {}, la = c.luu_anh || {}, dl = c.dat_lich || {}, coc = dl.coc || {};
     var ten = E(d.ten || 'Mirafilm Photobooth'), mail = E(d.email_du_lieu || (c.thuong_hieu || {}).email || 'contact@mirafilm.vn');
     var mailA = '<a href="mailto:' + mail + '">' + mail + '</a>', ng = d.chinh_sach_cap_nhat ? d.chinh_sach_cap_nhat.split('-').reverse().join('/') : '';
-    var stN = so(la.story_ngay, 30), aN = so(la.album_booth_ngay, 7), sbN = so(la.self_booth_ngay, 7), cvN = so(la.canva_ngay, 30), blN = so(la.bella_ngay, 30), dkT = so(la.don_khach_thang, 12);
+    var stN = so(la.story_ngay, 30), aN = so(la.album_booth_ngay, 7), sbN = so(la.self_booth_ngay, 7), cvN = so(la.canva_ngay, 30), blN = so(la.bella_ngay, 30), dkT = so(la.don_khach_thang, 12), gyN = so(la.goi_y_ngay, 180);
     var giu = so(dl.giu_cho_phut, 30), doi = so(dl.doi_lich_toi_da, 3), truoc = Math.round(so(dl.doi_lich_truoc_phut, 120) / 60);
     var m = function (n) { return MF.money(+n || 0); }, cocPb = m(coc.pb), cocSb = m(coc.sb);
     var ig = ((c.thuong_hieu || {}).mang_xa_hoi || {}).instagram, igA = ig ? '<a target="_blank" rel="noopener" href="' + E(ig) + '">Instagram</a>' : '';
@@ -33,6 +33,7 @@
       '<h3>How long we keep it</h3><ul>' +
       '<li>QR album photos and videos: permanently deleted after ' + aN + ' days.</li>' +
       '<li>Photos you agreed to let us post (and files you uploaded): our copy is permanently deleted after ' + stN + ' days.</li>' +
+      '<li>Reference photos you send with a backdrop or prop idea: permanently deleted after ' + gyN + ' days (your written idea is kept).</li>' +
       '<li>Self-booth photos and other designs: ' + sbN + ' to ' + Math.max(cvN, blN) + ' days, depending on the room.</li>' +
       '<li>Name and phone number on bookings and queue tickets: masked after ' + dkT + ' months (we keep only the amount and status for bookkeeping).</li>' +
       (coKq ? '<li>Loyalty Program: deleted automatically when a number has no visit for ' + kqT + ' months, or right away when you delete it yourself.</li>' : '') +
@@ -84,6 +85,7 @@
       '<h3>Thời gian lưu</h3><ul>' +
       '<li>Ảnh, video album QR: xoá hẳn sau ' + aN + ' ngày.</li>' +
       '<li>Ảnh bạn đồng ý cho đăng (và tệp bạn tự gửi): bản Mirafilm lưu xoá hẳn sau ' + stN + ' ngày.</li>' +
+      '<li>Ảnh tham khảo bạn gửi kèm gợi ý nền, phụ kiện: xoá hẳn sau ' + gyN + ' ngày (giữ lại phần mô tả).</li>' +
       '<li>Ảnh self-booth và các bản thiết kế khác: từ ' + sbN + ' đến ' + Math.max(cvN, blN) + ' ngày tuỳ phòng.</li>' +
       '<li>Tên, số điện thoại trên đơn đặt lịch và vé chờ: che sau ' + dkT + ' tháng (chỉ giữ số tiền, trạng thái để làm sổ sách).</li>' +
       (coKq ? '<li>Khách hàng thân thiết: tự xoá khi số không có lượt mới trong ' + kqT + ' tháng, hoặc xoá ngay khi bạn tự xoá.</li>' : '') +
