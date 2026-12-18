@@ -523,5 +523,25 @@
       "gio": { "T2-T5": ["12:00", "22:00"], "T6": ["12:00", "23:00"], "T7-CN": ["10:00", "23:00"] }
     },
     "quan_ly_chia": { "NV06": { "CN1": 0.6667, "CN3": 0.3333 }, "NV08": { "CN2": 1 } }
+  },
+  "van_phong": {
+    "ghi_chu": "Văn phòng ảo /van-phong/: thư ký đọc chứng từ (model_re rẻ, model_kho khi tin_cay thấp), ngân sách USD/tháng, nhắc hạn trước nhac_truoc ngày, lịch cố định (MM-DD, DD hoặc cuoi). Hồ sơ nhân sự không gửi model khi gui_model_nhan_su=false. Người gửi tin cậy + địa chỉ riêng lưu trong máy chủ (không ở file này).",
+    "bat": true,
+    "model_re": "claude-haiku-5-5",
+    "model_kho": "claude-sonnet-5-5",
+    "tin_cay": 0.75,
+    "ngan_sach_usd": 10,
+    "canh_bao_pt": 80,
+    "nhac_truoc": [30, 7, 1],
+    "gui_model_nhan_su": false,
+    "lich": [
+      { "ten": "Tờ khai thuế GTGT quý 4 + TNCN", "ngay": "01-31", "mang": "kt" },
+      { "ten": "Tờ khai thuế GTGT quý 1 + TNCN", "ngay": "04-30", "mang": "kt" },
+      { "ten": "Tờ khai thuế GTGT quý 2 + TNCN", "ngay": "07-31", "mang": "kt" },
+      { "ten": "Tờ khai thuế GTGT quý 3 + TNCN", "ngay": "10-31", "mang": "kt" },
+      { "ten": "Nộp lệ phí môn bài", "ngay": "01-30", "mang": "kt" },
+      { "ten": "Nộp BCTC + quyết toán TNDN, TNCN năm", "ngay": "03-31", "mang": "kt" },
+      { "ten": "Đóng BHXH tháng", "ngay": "cuoi", "mang": "ns" }
+    ]
   }
 }
