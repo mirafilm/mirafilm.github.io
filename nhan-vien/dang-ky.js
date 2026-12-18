@@ -155,14 +155,14 @@
     };
   }
   // ---- Ca của tôi: ca + lương ước tính (Apps Script) + xin đổi ca / xoay gấp
-  var CT = null, CT_TH = 0, DOI = [], DK_DAU = true;
+  var CT = null, CT_TH = 0, DOI = [], CHEO = [], DK_DAU = true;
   var TT_DOI = { cho: ['Chờ quản lý duyệt', 'var(--vang)'], dong: ['Đã duyệt', 'var(--xanh)'], tuchoi: ['Không duyệt', 'var(--cam)'] };
   function veToi() {
     var h = '';
     h += '<div class="the"><div class="hang2"><h2>Đổi ca / xoay gấp</h2><button class="kn2" id="xdMo" type="button">+ Gửi yêu cầu</button></div>' +
       '<form id="xdF" class="an" style="margin-top:8px"></form>' +
       (DOI.length ? DOI.map(function (x) { var t = TT_DOI[x.tt] || [x.tt, 'var(--phu)']; return '<div class="kd"><span class="km">' + e(x.ca) + '</span><div class="kt"><span>' + (x.loai === 'doi' ? 'Đổi ca, làm thay ' + e(x.thay) : 'Xoay gấp') + ' · ' + e(x.cn) + ' ' + thu(x.ngay) + '</span><span class="cai">' + e(x.ly_do || '') + (x.ql_gc ? ' · QL: ' + e(x.ql_gc) : '') + '</span></div><span class="cai" style="color:' + t[1] + '">' + t[0] + '</span></div>'; }).join('')
-        : '<p class="cai" style="margin:6px 0 0">Gửi <b>trước giờ ca</b>, quản lý duyệt xong mới chốt ca được.</p>') + '</div>';
+        : (CHEO.length ? '' : '<p class="cai" style="margin:6px 0 0">Gửi <b>trước giờ ca</b>, quản lý duyệt xong mới chốt ca được.</p>')) + '<div id="xdCheoDS">' + veCheo() + '</div></div>';
     if (!CT) h += '<p class="cai">Đang tải ca + lương…</p>';
     else if (CT.loi) h += '<div class="the"><p class="bao">' + e(CT.loi) + '</p></div>';
     else {
@@ -174,7 +174,30 @@
     }
     khung(h);
     $('xdMo').onclick = xinDoiForm;
+    ganCheo();
     [].forEach.call(document.querySelectorAll('#dkNoi [data-th]'), function (b) { b.onclick = function () { CT_TH = +b.getAttribute('data-th'); veToi(); }; });
+  }
+  // 18/12 Đổi chéo 2 chi nhánh: người kia đồng ý → quản lý 2 chi nhánh mỗi người duyệt nửa mình → đủ 2 duyệt mới đổi lịch (may-chu doi-cheo.js)
+  var TT_CHEO = { cho_b: 'Chờ bạn ấy đồng ý', cho_ql: 'Chờ quản lý duyệt', dong: 'Đã đổi lịch', tuchoi: 'Không đổi', huy: 'Đã rút lại' };
+  function nua(x, s) { return '<div style="font-size:13.5px;margin-top:3px"><b style="font-weight:600">' + e(s.cn) + ' · ' + e(s.ca) + '</b> ' + thu(s.ngay) + ' <span class="cai">' + e(s === x.a ? x.a.ten : x.b.ten) + ' nghỉ, ' + e(s === x.a ? x.b.ten : x.a.ten) + ' làm</span></div>'; }
+  function veCheo() {
+    return CHEO.map(function (x) {
+      var mau = x.tt === 'dong' ? 'var(--xanh)' : x.tt === 'tuchoi' || x.tt === 'huy' ? 'var(--cam)' : 'var(--vang)';
+      var ql = x.tt === 'cho_ql' ? ' · ' + x.a.cn + ' ' + (x.a.duyet ? '✓' : 'chưa') + ', ' + x.b.cn + ' ' + (x.b.duyet ? '✓' : 'chưa') : x.tt === 'tuchoi' && x.tuchoi ? ' · ' + e(x.tuchoi) : '';
+      var dau = x.toiTraLoi ? e(x.a.ten) + ' muốn đổi ca với bạn' : x.toiXin ? 'Bạn xin đổi chéo với ' + e(x.b.ten) : 'Đổi chéo ' + e(x.a.ten) + ' ⇄ ' + e(x.b.ten);
+      return '<div style="padding:10px 0;border-top:1px solid var(--vien)"><b style="font-weight:600">⇄ ' + dau + '</b>' + nua(x, x.a) + nua(x, x.b) +
+        (x.ly_do ? '<div class="cai" style="font-size:12.5px;margin-top:3px">' + e(x.ly_do) + '</div>' : '') +
+        '<div class="cai" style="font-size:12.5px;margin-top:3px;color:' + mau + '">' + TT_CHEO[x.tt] + ql + '</div>' +
+        (x.toiTraLoi ? '<div style="display:flex;gap:8px;margin-top:8px"><button class="kn" type="button" data-chd="' + x.id + '">Đồng ý đổi</button><button class="kn2" type="button" data-chk="' + x.id + '">Không</button></div>' : '') +
+        (x.toiXin && (x.tt === 'cho_b' || x.tt === 'cho_ql') ? '<button class="kn2" type="button" data-chh="' + x.id + '" style="margin-top:8px">Rút lại</button>' : '') + '</div>';
+    }).join('');
+  }
+  function ganCheo() {
+    [].forEach.call(document.querySelectorAll('#dkNoi [data-chd], #dkNoi [data-chk]'), function (b) { b.onclick = function () {
+      var id = +(b.getAttribute('data-chd') || b.getAttribute('data-chk')), dong = b.hasAttribute('data-chd'); b.disabled = true;
+      A.nv('cheoTraLoi', { id: id, dong: dong ? 1 : 0 }).then(function () { bao(dong ? 'Đã đồng ý. Chờ quản lý 2 chi nhánh duyệt.' : 'Đã từ chối.', true); taiToi(); }, function (er) { bao(er.message); b.disabled = false; }); }; });
+    [].forEach.call(document.querySelectorAll('#dkNoi [data-chh]'), function (b) { b.onclick = function () { window.hai(b, 'Rút lại?', function () {
+      A.nv('cheoHuy', { id: +b.getAttribute('data-chh') }).then(function () { bao('Đã rút lại.', true); taiToi(); }, function (er) { bao(er.message); }); }); }; });
   }
   function xinDoiForm() {
     var f = $('xdF'); f.classList.remove('an');
@@ -183,8 +206,11 @@
     f.innerHTML = '<label>Chi nhánh</label><select id="xdCN">' + cnCua().map(function (c) { return '<option value="' + c + '">' + e(INFO.ten[c] || c) + '</option>'; }).join('') + '</select>' +
       '<label>Ngày</label><select id="xdNgay">' + ngay.map(function (d, i) { return '<option value="' + d + '">' + (i ? thu(d) : 'Hôm nay ' + thu(d)) + '</option>'; }).join('') + '</select>' +
       '<label>Ca</label><select id="xdCa"><option>Ca 1</option><option>Ca 2</option><option>Ca 3</option></select>' +
-      '<div class="seg" id="xdLoai" style="margin-top:12px"><button type="button" data-l="xoay" class="on">Xoay gấp (thêm mình)</button><button type="button" data-l="doi">Đổi ca (làm thay)</button></div>' +
+      '<div class="seg" id="xdLoai" style="margin-top:12px;grid-template-columns:1fr 1fr 1fr"><button type="button" data-l="xoay" class="on">Xoay gấp</button><button type="button" data-l="doi">Làm thay</button><button type="button" data-l="cheo">Đổi chéo CN</button></div>' +
+      '<p class="cai" id="xdGiai" style="margin:6px 0 0">Thêm mình vào ca này.</p>' +
       '<div id="xdThayK" class="an"><label>Làm thay ai</label><select id="xdThay"></select></div>' +
+      '<div id="xdCheoK" class="an"><label>Đổi lấy ca ở chi nhánh</label><select id="xdCN2"></select><label>Ngày</label><select id="xdNgay2">' + ngay.map(function (d, i) { return '<option value="' + d + '">' + (i ? thu(d) : 'Hôm nay ' + thu(d)) + '</option>'; }).join('') + '</select>' +
+        '<label>Ca</label><select id="xdCa2"><option>Ca 1</option><option>Ca 2</option><option>Ca 3</option></select><label>Đổi với ai</label><select id="xdTen2"></select><p class="cai" id="xdGio2" style="margin:6px 0 0"></p></div>' +
       '<label>Lý do</label><input id="xdLy" maxlength="200" placeholder="VD: chị Thoa bận việc gia đình">' +
       '<p class="cai" id="xdGio" style="margin:8px 0 0"></p><button class="chinh" id="xdGui">Gửi quản lý duyệt</button>';
     var loai = 'xoay', lich = null;
@@ -192,24 +218,46 @@
       var cn = $('xdCN').value, ng = $('xdNgay').value, ca = $('xdCa').value;
       $('xdGio').textContent = 'Đang xem lịch…';
       dk('dkTuan3', [ng], false).then(function (d) {
+        if (!$('xdThay')) return;
         lich = d; var n = ((d.cns[cn] || {}).ngay || []).filter(function (x) { return x.d === ng; })[0], c = n && n.ca.filter(function (x) { return x.ca === ca; })[0];
         var ds = c ? c.ds.filter(function (x) { return x.ten !== A.NV.ten && x.tt !== 'ĐỔI/NGHỈ'; }) : [];
         $('xdThay').innerHTML = ds.length ? ds.map(function (x) { return '<option>' + e(x.ten) + '</option>'; }).join('') : '<option value="">(ca này chưa có ai)</option>';
         $('xdGio').textContent = c ? c.ca + ' ' + c.gio + ' · đang có: ' + (c.ds.map(function (x) { return x.ten + (x.tt === 'ĐK' ? ' (ĐK)' : ''); }).join(', ') || 'chưa ai') : '';
       }, function (er) { $('xdGio').textContent = er.message; });
     };
-    ['xdCN', 'xdNgay', 'xdCa'].forEach(function (id) { $(id).onchange = napNguoi; }); napNguoi();
-    [].forEach.call(f.querySelectorAll('#xdLoai button'), function (b) { b.onclick = function () { loai = b.getAttribute('data-l'); [].forEach.call(f.querySelectorAll('#xdLoai button'), function (x) { x.classList.toggle('on', x === b); }); $('xdThayK').classList.toggle('an', loai !== 'doi'); }; });
+    var napCN2 = function () { var cu = $('xdCN2').value; $('xdCN2').innerHTML = ['CN1', 'CN2', 'CN3'].filter(function (c) { return c !== $('xdCN').value; }).map(function (c) { return '<option value="' + c + '"' + (c === cu ? ' selected' : '') + '>' + c + (INFO.ten[c] && INFO.ten[c] !== c ? ' · ' + e(INFO.ten[c]) : '') + '</option>'; }).join(''); };
+    var napNguoi2 = function () {
+      var cn = $('xdCN2').value, ng = $('xdNgay2').value, ca = $('xdCa2').value; $('xdGio2').textContent = 'Đang xem lịch…';
+      dk('dkTuan3', [ng], false).then(function (d) {
+        if (!$('xdTen2')) return;
+        var n = ((d.cns[cn] || {}).ngay || []).filter(function (x) { return x.d === ng; })[0], c = n && n.ca.filter(function (x) { return x.ca === ca; })[0];
+        var ds = c ? c.ds.filter(function (x) { return x.ten !== A.NV.ten && (x.tt === 'XẾP' || x.tt === 'XOAY GẤP'); }) : [];
+        $('xdTen2').innerHTML = ds.length ? ds.map(function (x) { return '<option>' + e(x.ten) + '</option>'; }).join('') : '<option value="">(ca này chưa xếp ai)</option>';
+        $('xdGio2').textContent = c ? c.ca + ' ' + c.gio : '';
+      }, function (er) { if ($('xdGio2')) $('xdGio2').textContent = er.message; });
+    };
+    ['xdCN', 'xdNgay', 'xdCa'].forEach(function (id) { $(id).onchange = function () { napNguoi(); if (loai === 'cheo') { napCN2(); napNguoi2(); } }; }); napNguoi();
+    ['xdCN2', 'xdNgay2', 'xdCa2'].forEach(function (id) { $(id).onchange = napNguoi2; });
+    var GIAI = { xoay: 'Thêm mình vào ca này.', doi: 'Bạn làm thay một người trong ca này.', cheo: 'Bạn đổi ca này lấy ca của một bạn ở chi nhánh khác. Bạn đó đồng ý rồi quản lý 2 chi nhánh cùng duyệt mới đổi lịch.' };
+    [].forEach.call(f.querySelectorAll('#xdLoai button'), function (b) { b.onclick = function () { loai = b.getAttribute('data-l'); [].forEach.call(f.querySelectorAll('#xdLoai button'), function (x) { x.classList.toggle('on', x === b); }); $('xdThayK').classList.toggle('an', loai !== 'doi'); $('xdCheoK').classList.toggle('an', loai !== 'cheo'); $('xdGiai').textContent = GIAI[loai]; $('xdGui').textContent = loai === 'cheo' ? 'Gửi bạn ấy đồng ý' : 'Gửi quản lý duyệt'; if (loai === 'cheo') { napCN2(); napNguoi2(); } }; });
     f.onsubmit = function (ev) {
       ev.preventDefault(); $('xdGui').disabled = true;
+      if (loai === 'cheo') {
+        if (!$('xdTen2').value) { bao('Chọn người đổi với bạn'); $('xdGui').disabled = false; return; }
+        A.nv('xinCheo', { cn: $('xdCN').value, ngay: $('xdNgay').value, ca: $('xdCa').value, cn2: $('xdCN2').value, ngay2: $('xdNgay2').value, ca2: $('xdCa2').value, ten2: $('xdTen2').value, lyDo: $('xdLy').value })
+          .then(function () { bao('Đã gửi ' + $('xdTen2').value + '. Bạn ấy đồng ý xong thì quản lý 2 chi nhánh duyệt.', true); taiToi(true); }, function (er) { bao(er.message); $('xdGui').disabled = false; });
+        return;
+      }
       A.nv('xinDoi', { cn: $('xdCN').value, ngay: $('xdNgay').value, ca: $('xdCa').value, loai: loai, thay: $('xdThay').value, lyDo: $('xdLy').value })
-        .then(function (r) { bao(r.sauBD ? 'Đã gửi, ca đã bắt đầu nên quản lý cần ghi chú cho phép khi duyệt.' : 'Đã gửi quản lý duyệt.', true); taiToi(); }, function (er) { bao(er.message); $('xdGui').disabled = false; });
+        .then(function (r) { bao(r.sauBD ? 'Đã gửi, ca đã bắt đầu nên quản lý cần ghi chú cho phép khi duyệt.' : 'Đã gửi quản lý duyệt.', true); taiToi(true); }, function (er) { bao(er.message); $('xdGui').disabled = false; });
     };
   }
-  function taiToi() {
-    A.nho('dsDoi', {}, function (d) { DOI = d; if (CHE === 'toi') veToi(); }).catch(function () { });
+  function taiToi(xong) {
+    var dangMoForm = function () { var f = $('xdF'); return !xong && f && !f.classList.contains('an'); };   // xong = vừa gửi xong → vẽ lại   // 18/12: đang gõ yêu cầu thì không vẽ lại (mất form)
+    A.nho('dsDoi', {}, function (d) { DOI = d; if (CHE === 'toi' && !dangMoForm()) veToi(); }).catch(function () { });
+    A.nho('cheoDS', {}, function (d) { CHEO = Array.isArray(d) ? d : []; if (CHE !== 'toi') return; if (!dangMoForm()) veToi(); else if ($('xdCheoDS')) { $('xdCheoDS').innerHTML = veCheo(); ganCheo(); } }).catch(function () { });
     var coCT = false;
-    A.nho('caToi', {}, function (d) { coCT = true; CT = d; if (CHE === 'toi') veToi(); }).catch(function (er) { if (coCT) return; CT = { loi: er.message }; if (CHE === 'toi') veToi(); });
+    A.nho('caToi', {}, function (d) { coCT = true; CT = d; if (CHE === 'toi' && !dangMoForm()) veToi(); }).catch(function (er) { if (coCT) return; CT = { loi: er.message }; if (CHE === 'toi') veToi(); });
   }
   function ve() { if (CHE !== 'toi') CHE = 'chung'; if (CHE === 'toi') veToi(); else veChung(); }
   function tai() {

@@ -15,6 +15,22 @@
         '<input id="dyGc' + e(x.id) + '" placeholder="' + (x.sau_bd ? 'Ghi chú cho phép (bắt buộc)' : 'Ghi chú (không bắt buộc)') + '" maxlength="150" style="padding:9px;font-size:15px">' +
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="kn" data-dd="' + e(x.id) + '">Duyệt</button><button class="kn2" data-dt="' + e(x.id) + '">Không duyệt</button></div></div>';
     }).join('') + '</div>';
+    // 18/12 Đổi chéo 2 chi nhánh: mỗi quản lý duyệt nửa chi nhánh mình; đủ 2 duyệt mới đổi lịch
+    var cheo = (d.cheo || []).filter(function (x) { return x.tt === 'cho_ql' || x.tt === 'cho_b'; }), cheoDem = cheo.filter(function (x) { return x.duyetA || x.duyetB; }).length;
+    var nuaCheo = function (x, s, coNut, id) {
+      return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0"><div><b style="font-weight:600">' + e(s.cn) + '</b> · ' + thu(s.ngay) + ' · ' + e(s.ca) + ' <span class="cai">' + e(s.gio) + '</span>' +
+        '<div class="cai" style="font-size:12.5px">' + e(s.ten) + ' nghỉ, ' + e(s === x.a ? x.b.ten : x.a.ten) + ' vào làm</div></div>' +
+        (s.duyet ? '<span class="cai" style="color:var(--xanh)">✓ ' + e(s.duyet) + '</span>' : coNut ? '<span class="cai" style="color:var(--vang)">Bạn duyệt</span>' : '<span class="cai">Chờ QL ' + e(s.cn) + '</span>') + '</div>';
+    };
+    if (cheo.length) h += '<h2>Cần duyệt: đổi chéo chi nhánh (' + cheo.length + ')</h2><div class="the" style="border-color:var(--vang)">' + cheo.map(function (x) {
+      var minh = x.duyetA || x.duyetB;
+      return '<div style="padding:8px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(x.a.ten) + ' ⇄ ' + e(x.b.ten) + '</b><span class="cai">' + e(x.luc.slice(11, 16)) + '</span></div>' +
+        (x.ly_do ? '<p class="cai" style="margin:2px 0 0">' + e(x.ly_do) + '</p>' : '') + nuaCheo(x, x.a, x.duyetA) + nuaCheo(x, x.b, x.duyetB) +
+        (x.tt === 'cho_b' ? '<p class="cai" style="margin:4px 0 0">Chờ ' + e(x.b.ten) + ' đồng ý trước.</p>'
+          : minh ? '<input id="chGc' + x.id + '" placeholder="Ghi chú (không bắt buộc)" maxlength="150" style="padding:9px;font-size:15px;margin-top:4px">' +
+            '<div style="display:flex;gap:8px;margin-top:8px"><button class="kn" data-cd="' + x.id + '">Duyệt phần ' + e([x.duyetA && x.a.cn, x.duyetB && x.b.cn].filter(Boolean).join(' + ')) + '</button><button class="kn2" data-ct="' + x.id + '">Không duyệt</button></div>'
+            : '<p class="cai" style="margin:4px 0 0">Bạn đã duyệt. Chờ quản lý chi nhánh kia, đủ 2 bên mới đổi lịch.</p>') + '</div>';
+    }).join('') + '</div>';
     // 10/12: Đối chiếu công 7 ngày – Lịch (Bảng chung) ↔ Chốt ca ↔ Vào ca. Lương vẫn theo Chốt ca; mục đỏ = sẽ thiếu lương nếu bỏ qua.
     var dc = (Array.isArray(d.dc) ? d.dc : []).filter(function (x) { return x.tt === 'cho'; }), NHAN = { thieu_chot: ['Thiếu trong chốt ca', 'var(--cam)'], quen_vao: ['Quên vào ca', 'var(--vang)'], ngoai_lich: ['Không có trong lịch', 'var(--vang)'], vao_muon: ['Vào muộn', 'var(--phu)'] };
     if (dc.length) h += '<h2>Cần duyệt: đối chiếu công 7 ngày (' + dc.length + ')</h2><div class="the" style="border-color:var(--vang)">' + dc.map(function (x) {
@@ -111,7 +127,7 @@
         window.hai(b, 'Bấm lần nữa để xác nhận', function () { b.disabled = true;
           A.nv('duyetVT', { id: id, coMat: co ? 1 : 0 }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); }); };
     });
-    $('dyDem').textContent = choX.length + dc.length + cho.length + choG.length + d.ghiQL.length + d.tb.length + d.suCo.length || '';
+    $('dyDem').textContent = cheoDem + choX.length + dc.length + cho.length + choG.length + d.ghiQL.length + d.tb.length + d.suCo.length || '';
     [].forEach.call(document.querySelectorAll('#dyNoi [data-gd], #dyNoi [data-gt]'), function (b) {
       b.onclick = function () { var id = +(b.getAttribute('data-gd') || b.getAttribute('data-gt')), dong = b.hasAttribute('data-gd'), ph = Math.abs(+(($('dgP' + id) || {}).value || 0)); b.disabled = true;
         A.nv('duyetGio', { id: id, dong: dong, phut: b.getAttribute('data-am') === '1' ? -ph : ph }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
@@ -120,6 +136,10 @@
       b.onclick = function () { var id = +(b.getAttribute('data-dd') || b.getAttribute('data-dt')), dong = b.hasAttribute('data-dd'); b.disabled = true;
         A.nv('duyetDoi', { id: id, dong: dong, gc: ($('dyGc' + id) || {}).value || '' }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
     });
+    [].forEach.call(document.querySelectorAll('#dyNoi [data-cd], #dyNoi [data-ct]'), function (b) {
+      b.onclick = function () { var id = +(b.getAttribute('data-cd') || b.getAttribute('data-ct')), dong = b.hasAttribute('data-cd'); b.disabled = true;
+        A.nv('cheoDuyet', { id: id, dong: dong ? 1 : 0, gc: ($('chGc' + id) || {}).value || '' }).then(function (r) { if (r && r.tt === 'dong') window.MF_NUT.toast('Đủ 2 bên duyệt. Lịch đã đổi.', { loai: 'ok' }); else if (r && r.tt === 'cho_ql') window.MF_NUT.toast('Đã duyệt phần của bạn. Chờ quản lý ' + r.con + '.', { loai: 'ok' }); mo(); }, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); };
+    });
     [].forEach.call(document.querySelectorAll('#dyNoi [data-g]'), function (b) { b.onclick = function () { b.disabled = true; A.nv('xongGhiChu', { id: +b.getAttribute('data-g') }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); }; });
     [].forEach.call(document.querySelectorAll('#dyNoi [data-tb]'), function (b) { b.onclick = function () { b.disabled = true; A.nv('xongTB', { id: +b.getAttribute('data-tb') }).then(mo, function (er) { $('dyBao').textContent = er.message; b.disabled = false; }); }; });
   }
@@ -127,8 +147,8 @@
     if (!A || !A.NV || !A.NV.ql) return;
     if (!$('dyNoi').innerHTML) $('dyNoi').innerHTML = '<p class="cai">Đang tải…</p>';
     var cu = A.nhoDoc && A.nhoDoc('duyet'), sCu = '';   // 05/12: hiện ngay danh sách lần trước, rồi thay bằng số mới
-    if (cu) { cu.doi = A.nhoDoc('dsDoi') || []; cu.gio = A.nhoDoc('dsGio') || []; cu.dc = A.nhoDoc('doiChieu') || []; sCu = JSON.stringify(cu); ve(cu); }
-    Promise.all([A.nho('duyet'), A.nho('dsDoi').catch(function () { return []; }), A.nho('dsGio').catch(function () { return []; }), A.nho('doiChieu').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; r[0].dc = r[3]; if (JSON.stringify(r[0]) !== sCu) ve(r[0]); }, function (er) { if (!cu) $('dyNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    if (cu) { cu.doi = A.nhoDoc('dsDoi') || []; cu.gio = A.nhoDoc('dsGio') || []; cu.dc = A.nhoDoc('doiChieu') || []; cu.cheo = A.nhoDoc('cheoDS'); if (!Array.isArray(cu.cheo)) cu.cheo = []; sCu = JSON.stringify(cu); ve(cu); }
+    Promise.all([A.nho('duyet'), A.nho('dsDoi').catch(function () { return []; }), A.nho('dsGio').catch(function () { return []; }), A.nho('doiChieu').catch(function () { return []; }), A.nho('cheoDS').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; r[0].dc = r[3]; r[0].cheo = Array.isArray(r[4]) ? r[4] : []; if (JSON.stringify(r[0]) !== sCu) ve(r[0]); }, function (er) { if (!cu) $('dyNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
   window.Duyet = { gan: function (ctx) { A = ctx; }, mo: mo };
 })();

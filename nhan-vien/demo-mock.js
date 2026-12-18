@@ -325,6 +325,25 @@
     // 15/12 bảng thông báo (mẫu: thông báo Khách hàng thân thiết + 1 thông báo cũ đã đọc)
     if (!S.tbnv) S.tbnv = [{ id: 2, luc: hom() + ' 02:10:00', tieu: 'Khách hàng thân thiết', nd: "Từ hôm nay Mirafilm chạy chương trình Khách hàng thân thiết. Khách để lại SĐT là được tích lượt, đủ mốc có quà. Các em không phải nhớ quy tắc gì, máy tự làm:\n\n1. Photobooth: ở màn thanh toán có thêm tab \"Khách hàng thân thiết\". Khách tự bấm số, tự bấm \"Dùng quà\", máy tự trừ tiền. Khách quên nhập thì nhắc khách quét QR nhận ảnh, album sẽ cho tích lượt.\n\n2. Quà có móc khoá: app NV sẽ báo \"đưa khách 1 móc khoá\". Nhận báo thì đưa khách chọn 1 móc khoá ở quầy.\n\n3. Selfbooth CN2 (app quầy): có ô \"SĐT khách\" dưới Thanh toán. Hỏi khách \"Bạn có muốn tích lượt khách hàng thân thiết không?\". Có thì gõ số:\n   - Khách cũ: app hiện tên, số lượt, quà. Khách muốn dùng quà thì bấm \"Dùng quà\", tổng tiền tự trừ.\n   - Số mới: hỏi khách đồng ý lưu tên + SĐT rồi tick ô.\n   Bấm Thu tiền như bình thường, app tự tích lượt. Khách không muốn thì để trống ô.\n\nKhách hỏi số lượt: vào mirafilm.vn/loyalty/ tra bằng SĐT.", cn: '', boi: 'Anh Hào', doc: '' },
       { id: 1, luc: cong(hom(), -2) + ' 21:05:00', tieu: 'Chụp test cho mọi nhân viên', nd: 'Từ hôm nay nhân viên chi nhánh nào cũng chụp test được ở máy booth: vào Nội bộ, chọn tên mình, nhập PIN.', cn: '', boi: 'Anh Hào', doc: cong(hom(), -1) + ' 09:40:00' }];
+    // 18/12 Đổi chéo 2 chi nhánh (may-chu doi-cheo.js)
+    if (/^(xinCheo|cheoDS|cheoTraLoi|cheoHuy|cheoDuyet)$/.test(lenh)) {
+      var qc2 = S.ql ? (S.qlCN.length ? S.qlCN : ['CN1', 'CN2', 'CN3']) : [];
+      S.cheo = S.cheo || [
+        { id: 2, luc: hom() + ' 20:05:00', ly_do: 'Tối T7 em có lịch học bù', tt: 'cho_b', a: { ten: 'Minh Thư', cn: 'CN2', ngay: cong(hom(), 2), ca: 'Ca 3', gio: '17:30 - 22:30', duyet: '' }, b: { ten: 'Vân Uyên', cn: 'CN1', ngay: cong(hom(), 3), ca: 'Ca 2', gio: '13:30 - 17:30', duyet: '' } },
+        { id: 1, luc: hom() + ' 19:40:00', ly_do: 'Em đổi để đi khám răng', tt: 'cho_ql', a: { ten: 'Bảo Hân', cn: 'CN1', ngay: cong(hom(), 1), ca: 'Ca 2', gio: '13:30 - 17:30', duyet: '' }, b: { ten: 'Thế Hùng', cn: 'CN2', ngay: cong(hom(), 2), ca: 'Ca 3', gio: '17:30 - 22:30', duyet: '' } }];
+      var ra = function (x) { return Object.assign({}, x, { toiXin: x.a.ten === S.ten, toiTraLoi: x.b.ten === S.ten && x.tt === 'cho_b', duyetA: x.tt === 'cho_ql' && !x.a.duyet && qc2.indexOf(x.a.cn) >= 0, duyetB: x.tt === 'cho_ql' && !x.b.duyet && qc2.indexOf(x.b.cn) >= 0 }); };
+      if (lenh === 'cheoDS') return S.cheo.filter(function (x) { return S.ql ? (qc2.indexOf(x.a.cn) >= 0 || qc2.indexOf(x.b.cn) >= 0) : (x.a.ten === S.ten || x.b.ten === S.ten); }).map(ra);
+      if (lenh === 'xinCheo') { if (a.cn === a.cn2) loi('Cùng chi nhánh thì dùng Đổi ca (làm thay)'); var id = S.cheo.length + 1;
+        S.cheo.unshift({ id: id, luc: luc(), ly_do: a.lyDo || '', tt: 'cho_b', a: { ten: S.ten, cn: a.cn, ngay: a.ngay, ca: a.ca, gio: '', duyet: '' }, b: { ten: a.ten2, cn: a.cn2, ngay: a.ngay2, ca: a.ca2, gio: '', duyet: '' } }); return { id: id }; }
+      var y = S.cheo.filter(function (x) { return x.id === a.id; })[0]; if (!y) loi('Không thấy yêu cầu');
+      if (lenh === 'cheoTraLoi') { y.tt = a.dong ? 'cho_ql' : 'tuchoi'; if (!a.dong) y.tuchoi = S.ten; return { ok: true, tt: y.tt }; }
+      if (lenh === 'cheoHuy') { y.tt = 'huy'; return { ok: true }; }
+      var yy = ra(y); if (!yy.duyetA && !yy.duyetB) loi('Phần chi nhánh của bạn đã duyệt');
+      if (!a.dong) { y.tt = 'tuchoi'; y.tuchoi = S.ten; return { ok: true, tt: 'tuchoi' }; }
+      if (yy.duyetA) y.a.duyet = S.ten; if (yy.duyetB) y.b.duyet = S.ten;
+      if (y.a.duyet && y.b.duyet) { y.tt = 'dong'; return { ok: true, tt: 'dong' }; }
+      return { ok: true, tt: 'cho_ql', con: y.a.duyet ? y.b.cn : y.a.cn };
+    }
     // 18/12 Thêm › Nhân viên theo chi nhánh (quản lý)
     if (lenh === 'nvCN' || lenh === 'nvCNDoi') {
       if (!S.ql) loi('Chỉ quản lý chỉnh được chi nhánh của nhân viên');
