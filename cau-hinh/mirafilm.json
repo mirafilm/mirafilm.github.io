@@ -444,26 +444,13 @@
     "xu_ly_ngay": 3
   },
   "goi_y_khach": {
-    "_ghi_chu": "Khách gợi ý nền chụp + phụ kiện cho lần sau (18/12, bản xem thử /a/#demo). Thẻ dưới album /a/, sau khung góp ý. bat=false = chỉ bản xem thử. toi_da = số ý mỗi khách chọn. ma cố định để cộng dồn – đổi chữ thoải mái, KHÔNG đổi ma; bỏ món thì xoá dòng. Máy chủ (chưa làm) gắn CN + phòng theo album, /booth xếp theo số lượt chọn.",
+    "_ghi_chu": "\"Gợi ý nền cho Mirafilm nhé?\" (18/12, bản xem thử /a/#demo): thẻ dưới album /a/ sau khung góp ý, 2 ô Nền chụp + Phụ kiện, mỗi ô = mô tả + tối đa anh_toi_da ảnh inspo. bat=false = chỉ bản xem thử. Ảnh thu nhỏ trên máy khách: cạnh dài anh_canh_dai px, JPEG chat_luong → ~200–400 KB/ảnh (10 ảnh ≈ 3–4 MB mỗi lượt); ảnh gốc > anh_mb_goc MB thì không nhận. ky_tu_toi_da = độ dài mô tả mỗi ô. Máy chủ (chưa làm) gắn CN + phòng theo album, giữ ảnh luu_anh.goi_y_ngay ngày.",
     "bat": false,
-    "toi_da": 3,
-    "nen": [
-      { "ma": "ram", "vi": "Rèm nhung", "en": "Velvet curtain" },
-      { "ma": "hoa", "vi": "Tường hoa", "en": "Flower wall" },
-      { "ma": "kim_tuyen", "vi": "Rèm kim tuyến", "en": "Tinsel curtain" },
-      { "ma": "mua", "vi": "Nền theo mùa (Noel, Tết)", "en": "Seasonal (Christmas, Tết)" },
-      { "ma": "pastel", "vi": "Màu pastel", "en": "Pastel colour" },
-      { "ma": "ve_tay", "vi": "Nền vẽ tay", "en": "Painted canvas" }
-    ],
-    "phu_kien": [
-      { "ma": "kinh", "vi": "Kính ngộ nghĩnh", "en": "Funny glasses" },
-      { "ma": "mu", "vi": "Mũ, băng đô", "en": "Hats, headbands" },
-      { "ma": "hoa_cam", "vi": "Hoa cầm tay", "en": "Bouquet" },
-      { "ma": "bang_chu", "vi": "Bảng chữ cầm tay", "en": "Message signs" },
-      { "ma": "bong_bay", "vi": "Bóng bay", "en": "Balloons" },
-      { "ma": "thu_bong", "vi": "Thú bông", "en": "Plush toys" },
-      { "ma": "dao_cu_mua", "vi": "Đạo cụ theo mùa", "en": "Seasonal props" }
-    ]
+    "anh_toi_da": 5,
+    "anh_mb_goc": 15,
+    "anh_canh_dai": 1600,
+    "chat_luong": 0.82,
+    "ky_tu_toi_da": 500
   },
   "loyalty": {
     "_ghi_chu": "Khách hàng thân thiết | Loyalty Program (15/12/2026, Hào chốt). Chỉ lưu tên + số điện thoại, không ngày sinh, không gửi quảng cáo. Tích lượt ở màn Thanh toán máy chụp (tab Khách hàng thân thiết), album /a/ và app quầy CN2 (selfbooth). Mỗi lượt chụp tích cho 1 số, chỉ lượt có trả tiền (không Test, In lại, In thêm). moc_pb / moc_sb: luot = lượt thứ mấy; ma = loại quà (in_them: in thêm 1 tấm lớn hoặc 2 tấm nhỏ | giam: trừ tien | luot_nho / luot_lon / luot: 1 lượt 2 tấm khổ nhỏ / lớn / khổ khách chọn | in_them_sb: 1 combo in thêm | nang_goi: trả 5′ chụp 10′ | goi_5: 1 gói 5′); mk = kèm 1 móc khoá (app NV báo nhân viên trong ca). vong_pb / vong_sb: mốc lặp lại sau số lượt này (0 = không lặp). han_qua_ngay: hạn dùng quà. toi_da_ngay: số lượt tối đa mỗi số mỗi ngày (tính chung). tich_album_ngay: album tích được trong số ngày này. xoa_sau_thang: số không quay lại sau số tháng này thì máy chủ tự xoá. bat=false = tắt cả chương trình. Đọc bởi Worker api.mirafilm.vn, trang /a/, /loyalty/, app máy booth, app quầy CN2.",

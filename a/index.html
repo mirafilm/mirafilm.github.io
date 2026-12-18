@@ -155,21 +155,36 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 .kq .quaO{border:1px solid rgba(212,169,94,.7);background:#2A0B07;border-radius:12px;padding:12px;margin-top:4px;text-align:center;font-size:12px;color:var(--muted);line-height:18px}
 .kq .quaO b{display:block;font:600 19px/1.3 var(--serif);color:var(--gold);margin-bottom:2px}
 .kq .lk{display:block;width:100%;text-align:center;margin-top:12px;font:12.5px var(--mono);color:var(--muted);background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-/* 18/12 (Hào): khách gợi ý nền chụp + phụ kiện cho lần sau – chip chọn tối đa N ý, "Ý khác" gõ tự do. Bật bằng mirafilm.json › goi_y_khach.bat */
-.gn{border:1px solid var(--line);border-radius:14px;background:#1E0806;padding:18px 16px 16px;margin-top:6px}
-.gn h2{font:italic 500 21px/1.3 var(--serif);margin:0 0 6px;color:var(--cream);letter-spacing:0;text-wrap:pretty}
-.gn .phu{margin:0 0 4px;color:var(--muted);font-size:12px;line-height:18px;text-wrap:pretty}
-.gn h3{font-size:13px;font-weight:500;color:#e7bd78;margin:16px 0 8px}
-.gn .ly button{position:relative}
-.gn .ly button .hot{display:inline-block;margin-left:6px;font-size:12px;color:#e7bd78}
-.gn .ly button[aria-pressed=true] .hot{color:inherit}
-.gn .ly button:disabled{opacity:.35;cursor:not-allowed}
-.gn input.o{width:100%;height:46px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#140202;color:var(--cream);font:14px var(--mono);padding:0 12px}
-.gn input.o::placeholder{color:rgba(233,230,215,.42)}
-.gn .dem{margin:12px 0 0;font:12px var(--mono);color:var(--muted);text-align:center}
-.gn .nut{margin-top:10px}.gn .nut:disabled{opacity:.4;cursor:default}
-.gn.xong{text-align:center;padding:22px 16px}.gn.xong svg{color:var(--gold);margin:0 auto 8px;display:block}
-.gn.xong .chon{margin:10px 0 0;color:rgba(233,230,215,.78);font-size:12.5px;line-height:19px}
+/* 18/12 (Hào): "Gợi ý nền cho Mirafilm nhé?" – 2 ô giống nhau (Nền chụp, Phụ kiện): mô tả + tối đa 5 ảnh inspo. Bật bằng mirafilm.json › goi_y_khach.bat.
+   Cùng bộ chữ/viền với thẻ story (.st .up) để khách thấy quen; ảnh thu nhỏ ngay trên máy khách trước khi gửi */
+.gn{border:1px solid var(--line);border-radius:14px;background:#1E0806;padding:20px 16px 16px;margin-top:6px}
+.gn h2{font:italic 500 21px/1.3 var(--serif);margin:0 0 6px;color:var(--cream);letter-spacing:0;text-wrap:balance}
+.gn .phu{margin:0;color:rgba(233,230,215,.72);font-size:12.5px;line-height:19px;text-wrap:pretty}
+.gn fieldset{border:0;margin:22px 0 0;padding:0;min-width:0}
+.gn legend{padding:0;margin:0 0 8px;font-size:13px;font-weight:600;color:#e7bd78;display:flex;align-items:baseline;gap:8px;width:100%}
+.gn legend small{margin-left:auto;font:400 11.5px var(--mono);color:rgba(233,230,215,.6);font-variant-numeric:tabular-nums}
+.gn textarea{display:block;width:100%;min-height:76px;border:1px solid var(--line);border-radius:10px;background:#140202;color:var(--cream);font:14px/21px var(--mono);padding:10px 12px;resize:vertical;caret-color:var(--gold);transition:border-color .15s}
+.gn textarea:focus{border-color:rgba(212,169,94,.7);outline:0}
+.gn textarea::placeholder{color:rgba(233,230,215,.45)}
+.gn .anhs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.gn .o5{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#140202;border:1px solid var(--line)}
+.gn .o5 img{width:100%;height:100%;object-fit:cover;display:block}
+.gn .o5.dang img{opacity:.35}
+.gn .o5.dang::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:2px solid rgba(212,169,94,.3);border-top-color:var(--gold);animation:gnXoay .8s linear infinite}
+@keyframes gnXoay{to{transform:rotate(360deg)}}
+.gn .o5 .xoa{position:absolute;top:2px;right:2px;width:22px;height:22px;border:0;border-radius:999px;background:rgba(20,2,2,.72);display:grid;place-items:center;cursor:pointer;padding:0}
+.gn .o5 .xoa::before{content:"";position:absolute;inset:-10px -2px -10px -10px}
+.gn .them{aspect-ratio:1;border:1.5px dashed rgba(212,169,94,.55);border-radius:8px;background:transparent;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0}
+.gn .them span{display:block;font:11px var(--mono);margin-top:2px;letter-spacing:.02em}
+.gn .them[disabled]{opacity:.35}
+.gn .gioi{margin:8px 0 0;font-size:11.5px;line-height:17px;color:rgba(233,230,215,.55)}
+.gn .nut{margin-top:22px}.gn .nut:disabled{opacity:.4;cursor:default}
+.gn .loi{margin:8px 0 0;font-size:12px;color:#E9897A;text-align:center}
+.gn.xong{text-align:center;padding:24px 16px 18px}.gn.xong>svg{color:var(--gold);margin:0 auto 10px;display:block}
+.gn .tom{display:flex;justify-content:center;gap:6px;margin:14px 0 0}
+.gn .tom img{width:44px;height:44px;border-radius:6px;object-fit:cover;border:1px solid var(--line)}
+.gn .lk{display:inline-block;margin-top:14px;font:12.5px var(--mono);color:rgba(233,230,215,.7);background:none;border:0;padding:10px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.gn .o5.dang::after{animation-duration:3s}}
 /* 17/12 phản hồi nút chuẩn: nhấn co .97 (nút lớn .98), khoá có con trỏ cấm, rê chuột chỉ khi có chuột, vòng focus bàn phím */
 button,.nut,.actions .save{-webkit-tap-highlight-color:transparent;transition:scale .12s cubic-bezier(.23,1,.32,1),background-color .15s,border-color .15s,color .15s,opacity .15s,filter .15s}
 .actions button:not(:disabled):active,.mat button:active,.ly button:active,.lang button:active,.st .nut.nhat:not(:disabled):active{scale:.97}
@@ -642,56 +657,102 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   });
 
 
-  // ===== 18/12 (Hào): khách gợi ý nền chụp + phụ kiện cho lần sau. Danh sách + bật/tắt ở mirafilm.json › goi_y_khach (máy chủ trả A.bat_gn).
-  // Mỗi album gửi 1 lần. Chip ghi bằng mã cố định (ma) để cộng dồn theo CN/phòng; "Ý khác" gõ tự do. A.gn_top = mã đang được chọn nhiều (gắn nhãn nhỏ).
-  // Gửi: POST {fn:'btGoiY', args:[{album, chon:[ma…], khac}]} – CHƯA có ở máy chủ (bản xem thử /a/#demo).
-  var GNC = null, GN = { chon: {}, khac: '', moKhac: false }, GN_XONG = false;
+  // ===== 18/12 (Hào): "Gợi ý nền cho Mirafilm nhé?" dưới album /a/, sau khung góp ý. Bật/giới hạn ở mirafilm.json › goi_y_khach (máy chủ trả A.bat_gn).
+  // 2 ô giống nhau: nen (nền chụp) + pk (phụ kiện), mỗi ô = mô tả + tối đa anh_toi_da ảnh inspo. Ảnh thu nhỏ trên máy khách (cạnh dài anh_canh_dai, JPEG) trước khi gửi
+  // → mỗi ảnh ~200–400 KB dù ảnh gốc 5–10 MB / HEIC. Ảnh gốc quá anh_mb_goc MB thì báo, không gửi. Mỗi album gửi 1 lần (Gửi thêm = gợi ý mới).
+  // Gửi (CHƯA có ở máy chủ, bản xem thử /a/#demo): PUT /goi-y-len/<album>/<o>/<i> từng ảnh → POST {fn:'btGoiY', args:[{album, nen, pk, anh:{nen:n, pk:n}}]}.
+  var GNC = null, GN = { nen: { mo: '', anh: [] }, pk: { mo: '', anh: [] }, gui: false, loi: '' }, GN_XONG = false;
   try { GN_XONG = !DEMO && localStorage.getItem('mf_gn_' + ID) === '1'; } catch (e) { }
   var GNT = {
-    vi: { t: 'Lần sau bạn muốn chụp cùng gì?', p: function (n) { return '<span class="nw">Chọn tối đa ' + n + ' ý.</span> <span class="nw">Món được chọn nhiều</span> <span class="nw">tiệm sẽ ưu tiên thêm vào phòng.</span> <span class="nw">★ = nhiều người chọn</span>'; },
-      nen: 'Nền chụp', pk: 'Phụ kiện', hot: 'nhiều người chọn', khac: '+ Ý khác', khacPh: 'Ví dụ: nền hoa cẩm tú cầu, mũ cao bồi…', gui: 'GỬI GỢI Ý', dem: function (a, n) { return 'Đã chọn ' + a + '/' + n; },
-      cam: 'Cảm ơn bạn đã gợi ý!', cam2: '<span class="nw">Theo dõi <span style="color:var(--gold)">@mirafilm.vn</span></span> <span class="nw">để biết khi món mới về tiệm.</span>', da: 'Bạn đã chọn: ' },
-    en: { t: 'What would you love to shoot with next time?', p: function (n) { return '<span class="nw">Pick up to ' + n + '.</span> <span class="nw">The most requested ones</span> <span class="nw">go into our rooms first.</span> <span class="nw">★ = popular</span>'; },
-      nen: 'Backdrops', pk: 'Props', hot: 'popular', khac: '+ Something else', khacPh: 'e.g. hydrangea wall, cowboy hat…', gui: 'SEND', dem: function (a, n) { return a + '/' + n + ' picked'; },
-      cam: 'Thanks for the idea!', cam2: '<span class="nw">Follow <span style="color:var(--gold)">@mirafilm.vn</span></span> <span class="nw">to see what\'s new.</span>', da: 'You picked: ' }
+    vi: { t: 'Gợi ý nền cho Mirafilm nhé?', p: 'Lần sau bạn muốn chụp với nền hay phụ kiện nào? Kể tiệm nghe, kèm ảnh tham khảo nếu có.',
+      o: { nen: ['Nền chụp', 'Ví dụ: tường hoa cẩm tú cầu tím, rèm nhung xanh rêu…'], pk: ['Phụ kiện', 'Ví dụ: mũ cao bồi, kính tim, bóng bay số…'] },
+      them: 'Thêm', themA: 'Thêm ảnh', soAnh: function (n, m) { return n + '/' + m + ' ảnh'; }, gioi: function (mb) { return 'Ảnh JPG, PNG, HEIC, tối đa ' + mb + ' MB mỗi ảnh.'; },
+      gui: 'GỬI GỢI Ý', dangGui: function (i, n) { return 'Đang gửi ảnh ' + i + '/' + n + '…'; }, xoa: 'Xoá ảnh', to: function (mb) { return 'Ảnh lớn hơn ' + mb + ' MB, chọn ảnh khác giúp tiệm nhé'; }, khongDoc: 'Không mở được ảnh này, thử ảnh khác nhé',
+      cam: 'Tiệm nhận được rồi, cảm ơn bạn!', cam2: 'Mirafilm đọc từng gợi ý. Món nào về tiệm sẽ đăng trên <span style="color:var(--gold)">@mirafilm.vn</span>.', lai: 'Gửi thêm gợi ý khác' },
+    en: { t: 'Got a backdrop idea for us?', p: 'Which backdrop or props would you love next time? Tell us, and add reference photos if you have them.',
+      o: { nen: ['Backdrop', 'e.g. purple hydrangea wall, moss-green velvet curtain…'], pk: ['Props', 'e.g. cowboy hat, heart glasses, number balloons…'] },
+      them: 'Add', themA: 'Add photo', soAnh: function (n, m) { return n + '/' + m + ' photos'; }, gioi: function (mb) { return 'JPG, PNG or HEIC, up to ' + mb + ' MB each.'; },
+      gui: 'SEND IDEA', dangGui: function (i, n) { return 'Sending photo ' + i + '/' + n + '…'; }, xoa: 'Remove photo', to: function (mb) { return 'That photo is over ' + mb + ' MB – please pick another'; }, khongDoc: 'Couldn\'t open that photo – try another',
+      cam: 'Got it, thank you!', cam2: 'We read every idea. New arrivals get posted on <span style="color:var(--gold)">@mirafilm.vn</span>.', lai: 'Send another idea' }
   };
-  function gnDs() { var c = GNC || {}; return { nen: c.nen || [], pk: c.phu_kien || [], toi: +c.toi_da || 3 }; }
+  function gnC() { var c = GNC || {}; return { toi: +c.anh_toi_da || 5, mb: +c.anh_mb_goc || 15, canh: +c.anh_canh_dai || 1600, cl: +c.chat_luong || .82, kt: +c.ky_tu_toi_da || 500 }; }
+  var iconAnh = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/><path d="M19 2v5M16.5 4.5h5"/></svg>';
+  var iconX = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E9E6D7" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function gnO(o, t, c) {
+    var x = GN[o], es = function (v) { return String(v).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); };
+    var o5 = x.anh.map(function (a, i) { return '<div class="o5' + (a.blob ? '' : ' dang') + '"><img src="' + a.url + '" alt="">' + (a.blob && !GN.gui ? '<button type="button" class="xoa" data-xoa="' + o + '|' + i + '" aria-label="' + t.xoa + ' ' + (i + 1) + '">' + iconX + '</button>' : '') + '</div>'; }).join('');
+    var con = x.anh.length < c.toi ? '<button type="button" class="them" data-them="' + o + '"' + (GN.gui ? ' disabled' : '') + ' aria-label="' + t.themA + ' (' + t.o[o][0] + ')">' + '<span>' + iconAnh + '<span>' + t.them + '</span></span></button>' : '';
+    return '<fieldset><legend id="gnL' + o + '">' + t.o[o][0] + '<small>' + t.soAnh(x.anh.length, c.toi) + '</small></legend>' +
+      '<textarea data-mo="' + o + '" maxlength="' + c.kt + '" rows="3" aria-labelledby="gnL' + o + '" placeholder="' + t.o[o][1] + '"' + (GN.gui ? ' disabled' : '') + '>' + es(x.mo) + '</textarea>' +
+      '<div class="anhs">' + o5 + con + '</div><input type="file" id="gnTep' + o + '" accept="image/*" multiple hidden></fieldset>';
+  }
+  function gnCo() { return ['nen', 'pk'].some(function (o) { return GN[o].mo.trim() || GN[o].anh.length; }); }
   function veGN() {
     var k = $('gn'); if (!k || !daXong || !A || !GNC || (DEMO ? ID !== 'demo' : !A.bat_gn)) return;
-    var t = GNT[L] || GNT.vi, d = gnDs(), top = (DEMO ? ['ram', 'kinh', 'hoa_cam'] : A.gn_top) || [], es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var ten = function (m) { var x = d.nen.concat(d.pk).filter(function (i) { return i.ma === m; })[0]; return x ? (x[L] || x.vi) : m; };
-    if (A.gn) GN_XONG = true;
-    k.hidden = false;
+    var t = GNT[L] || GNT.vi, c = gnC();
+    if (A.gn && !GN.lai) GN_XONG = true;
+    if (!k.hidden && k.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA' && !GN_XONG && !GN.ve) return;   // đang gõ: không vẽ lại
+    GN.ve = false; k.hidden = false;
     if (GN_XONG) {
-      var ds = Object.keys(GN.chon).filter(function (m) { return GN.chon[m]; }).map(ten).concat(GN.khac.trim() ? [GN.khac.trim()] : []);
-      k.className = 'gn xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><h2 id="gnT">' + t.cam + '</h2><p class="phu" style="margin:0">' + t.cam2 + '</p>' + (ds.length ? '<p class="chon">' + t.da + es(ds.join(', ')) + '</p>' : ''); return;
+      var tom = GN.nen.anh.concat(GN.pk.anh).slice(0, 6).map(function (a) { return '<img src="' + a.url + '" alt="">'; }).join('');
+      k.className = 'gn xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>' +
+        '<h2 id="gnT">' + t.cam + '</h2><p class="phu">' + t.cam2 + '</p>' + (tom ? '<div class="tom">' + tom + '</div>' : '') + '<button type="button" class="lk" data-lai="1">' + t.lai + '</button>';
+      return;
     }
-    var so = Object.keys(GN.chon).filter(function (m) { return GN.chon[m]; }).length + (GN.moKhac && GN.khac.trim() ? 1 : 0), du = so >= d.toi;
-    var nut = function (i) { var on = !!GN.chon[i.ma]; return '<button type="button" data-gn="' + i.ma + '" aria-pressed="' + on + '"' + (du && !on ? ' disabled' : '') + '>' + es(i[L] || i.vi) + (top.indexOf(i.ma) >= 0 ? '<span class="hot" title="' + t.hot + '" aria-label="' + t.hot + '">★</span>' : '') + '</button>'; };
     k.className = 'gn';
-    k.innerHTML = '<h2 id="gnT">' + t.t + '</h2><p class="phu">' + t.p(d.toi) + '</p>' +
-      '<h3>' + t.nen + '</h3><div class="ly">' + d.nen.map(nut).join('') + '</div>' +
-      '<h3>' + t.pk + '</h3><div class="ly">' + d.pk.map(nut).join('') + '</div><div class="ly" style="margin-top:12px"><button type="button" data-gn="_khac" aria-pressed="' + GN.moKhac + '"' + (du && !GN.moKhac ? ' disabled' : '') + '>' + t.khac + '</button></div>' +
-      (GN.moKhac ? '<input class="o" id="gnKhac" maxlength="120" placeholder="' + t.khacPh + '" value="' + es(GN.khac) + '">' : '') +
-      '<p class="dem">' + t.dem(so, d.toi) + '</p><button type="button" class="nut" id="gnGui"' + (so ? '' : ' disabled') + '>' + t.gui + '</button>';
+    k.innerHTML = '<h2 id="gnT">' + t.t + '</h2><p class="phu">' + t.p + '</p>' + gnO('nen', t, c) + gnO('pk', t, c) +
+      '<p class="gioi">' + t.gioi(c.mb) + '</p><button type="button" class="nut" id="gnGui"' + (gnCo() && !GN.gui && !gnDang() ? '' : ' disabled') + '>' + (GN.gui || t.gui) + '</button>' + (GN.loi ? '<p class="loi" role="alert">' + GN.loi + '</p>' : '');
+  }
+  function gnDang() { return GN.nen.anh.concat(GN.pk.anh).some(function (a) { return !a.blob; }); }
+  function gnNho(file, c) {   // thu nhỏ trên máy khách: cạnh dài ≤ c.canh, JPEG chất lượng c.cl; trả Blob
+    return (window.createImageBitmap ? createImageBitmap(file, { imageOrientation: 'from-image' }) : Promise.reject()).catch(function () {
+      return new Promise(function (ok, hong) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = hong; im.src = URL.createObjectURL(file); });
+    }).then(function (bm) {
+      var w = bm.width, h = bm.height, r = Math.min(1, c.canh / Math.max(w, h)), cv = document.createElement('canvas');
+      cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height);
+      return new Promise(function (ok, hong) { cv.toBlob(function (b) { b ? ok(b) : hong(); }, 'image/jpeg', c.cl); });
+    });
+  }
+  function gnThem(o, files) {
+    var c = gnC(), t = GNT[L] || GNT.vi, x = GN[o]; GN.loi = '';
+    files.slice(0, c.toi - x.anh.length).forEach(function (f) {
+      if (f.size > c.mb * 1048576) { GN.loi = t.to(c.mb); return; }
+      var a = { url: URL.createObjectURL(f), blob: null }; x.anh.push(a);
+      gnNho(f, c).then(function (b) { URL.revokeObjectURL(a.url); a.blob = b; a.url = URL.createObjectURL(b); }, function () { x.anh.splice(x.anh.indexOf(a), 1); GN.loi = t.khongDoc; })
+        .then(function () { GN.ve = true; veGN(); });
+    });
+    GN.ve = true; veGN();
   }
   $('gn').addEventListener('input', function (e) {
-    if (e.target.id !== 'gnKhac') return; var co = !!GN.khac.trim(); GN.khac = e.target.value;
-    if (co !== !!GN.khac.trim()) { veGN(); var i = $('gnKhac'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    var o = e.target.getAttribute('data-mo'); if (!o) return; var co = gnCo(); GN[o].mo = e.target.value;
+    if (co !== gnCo()) { var b = $('gnGui'); if (b) b.disabled = !gnCo() || gnDang(); }
   });
+  $('gn').addEventListener('change', function (e) { var m = /^gnTep(nen|pk)$/.exec(e.target.id); if (m && e.target.files.length) gnThem(m[1], [].slice.call(e.target.files)); });
   $('gn').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
-    var m = b.getAttribute('data-gn');
-    if (m === '_khac') { GN.moKhac = !GN.moKhac; if (!GN.moKhac) GN.khac = ''; veGN(); if (GN.moKhac) $('gnKhac').focus(); return; }
-    if (m) { GN.chon[m] = !GN.chon[m]; veGN(); return; }
-    if (b.id === 'gnGui') {
-      var xong = function () { GN_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gn_' + ID, '1'); } catch (x) { } veGN(); $('gn').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
-      if (DEMO) { xong(); return; }
-      b.disabled = true;
-      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btGoiY', args: [{ album: ID, chon: Object.keys(GN.chon).filter(function (k) { return GN.chon[k]; }), khac: GN.moKhac ? GN.khac.trim() : '' }] }) })
-        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.err); xong(); }).catch(function () { b.disabled = false; bao(T[L].loiMang); });
-    }
+    if (b.hasAttribute('data-them')) { $('gnTep' + b.getAttribute('data-them')).click(); return; }
+    if (b.hasAttribute('data-xoa')) { var p = b.getAttribute('data-xoa').split('|'), a = GN[p[0]].anh.splice(+p[1], 1)[0]; if (a) URL.revokeObjectURL(a.url); GN.ve = true; veGN(); var n = $('gn').querySelector('[data-them="' + p[0] + '"]'); if (n) n.focus(); return; }
+    if (b.hasAttribute('data-lai')) { GN = { nen: { mo: '', anh: [] }, pk: { mo: '', anh: [] }, gui: false, loi: '', lai: true }; GN_XONG = false; GN.ve = true; veGN(); return; }
+    if (b.id === 'gnGui') gnGui();
   });
+  async function gnGui() {
+    var t = GNT[L] || GNT.vi, ds = [];
+    ['nen', 'pk'].forEach(function (o) { GN[o].anh.forEach(function (a, i) { ds.push([o, i, a.blob]); }); });
+    var xong = function () { GN.gui = false; GN_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gn_' + ID, '1'); } catch (x) { } GN.ve = true; veGN(); $('gn').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    try {
+      for (var i = 0; i < ds.length; i++) {
+        GN.gui = t.dangGui(i + 1, ds.length); GN.ve = true; veGN();
+        if (DEMO) { await new Promise(function (ok) { setTimeout(ok, 350); }); continue; }
+        var j = await (await fetch(API + '/goi-y-len/' + ID + '/' + ds[i][0] + '/' + ds[i][1], { method: 'PUT', body: ds[i][2] })).json();
+        if (!j.ok) throw new Error(j.err);
+      }
+      if (!DEMO) {
+        var r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btGoiY', args: [{ album: ID, nen: GN.nen.mo.trim(), pk: GN.pk.mo.trim(), anh: { nen: GN.nen.anh.length, pk: GN.pk.anh.length } }] }) })).json();
+        if (!r.ok) throw new Error(r.err);
+      }
+      xong();
+    } catch (er) { GN.gui = false; GN.loi = er && er.message && !/fetch/i.test(er.message) ? er.message : T[L].loiMang; GN.ve = true; veGN(); }
+  }
 
   // ===== anh story (10/12, Hao duyet): khach dong y cho tiem dang anh len mang xa hoi. Bat bang mirafilm.json › story.bat (may chu tra A.bat_st).
   // 3 lua chon: dong_y | chinh_sau (khach chinh anh roi gui len day: PUT /story-len/<album>/<duoi>) | khong. Doi lua chon duoc (khong = may chu xoa ban chep).
