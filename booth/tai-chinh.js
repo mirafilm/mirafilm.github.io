@@ -57,35 +57,48 @@ function hcTinh(d) {   // tính sẵn cho mỗi ca: biến đổi, phân bổ c�
   function gioThang(ym, cn) { if (d.gioThang && d.gioThang[ym]) return d.gioThang[ym][cn]; if (gioTh[ym]) return gioTh[ym]; var g = 0, x = ym + '-01'; while (x.slice(0, 7) === ym) { g += d.gioCa[tcLoai(x)].reduce(function (s, h) { return s + h; }, 0); x = tcCong(x, 1); } return (gioTh[ym] = g); }
   d.tiLeBd = bd; d.cdTh = cdTh; d.gioHT = function (cn) { return gioThang(d.hom.slice(0, 7), cn); };
   d.gioTh = gioThang; d.cdDs = function (ym, cn) { var t = d.coDinhTh && d.coDinhTh[ym]; return t && t[cn] ? t[cn] : d.coDinh[cn]; };
-  d.ca.forEach(function (c) {
+  function mot(c) {
     var ym = c.d.slice(0, 7); c.bd = Math.round(c.dt * bd); c.pb = Math.round(c.gio * cdCua(ym, c.cn) / gioThang(ym, c.cn));
     c.c1 = c.dt - c.bd - c.luong - c.thuong - c.bv; c.c2 = c.c1 - c.pb; c.tt = c.c2 >= 0 ? 'xanh' : c.c1 >= 0 ? 'vang' : 'do';
-  });
+  }
+  d.ca.forEach(mot);
+  // 19/12 Dự phóng tháng: ngày còn lại của tháng = trung bình 8 tuần cùng CN · loại ngày · ca (doanh thu, lương, thưởng, bảo vệ)
+  var tu8 = tcCong(d.hom, -56), mau = {}; d.duBao = [];
+  d.ca.forEach(function (c) { if (c.d >= tu8 && !c.le) { var k = c.cn + '|' + c.loai + '|' + c.ca; (mau[k] = mau[k] || []).push(c); } });
+  for (var x = d.hom; x.slice(0, 7) === d.hom.slice(0, 7); x = tcCong(x, 1)) {
+    Object.keys(d.coDinh).forEach(function (cn) { ['Ca 1', 'Ca 2', 'Ca 3'].forEach(function (ca) {
+      var a = mau[cn + '|' + tcLoai(x) + '|' + ca]; if (!a) return;
+      var tb = function (k) { return Math.round(a.reduce(function (s, c) { return s + c[k]; }, 0) / a.length); };
+      var c = { d: x, cn: cn, ca: ca, loai: tcLoai(x), gio: a[a.length - 1].gio, nv: [], nvDm: a[a.length - 1].nvDm, dt: tb('dt'), luong: tb('luong'), thuong: tb('thuong'), bv: tb('bv'), du: true };
+      mot(c); d.duBao.push(c);
+    }); });
+  }
 }
 function hcDsKy() {   // [[tu, nhãn]] – 8 tuần gần nhất hoặc 2 tháng
   var h = HC_D.hom, r = [];
-  if (HC_KY === 'tuan') { var t2 = tcCong(h, -((tcThu(h) + 6) % 7)); for (var i = 0; i < 8; i++) { var tu = tcCong(t2, -7 * i), den = tcCong(tu, 6); r.push([tu, (i ? '' : 'Tuần này · ') + tcDm(tu) + ' – ' + tcDm(den)]); } }
+  if (HC_KY === 'dp') r.push([h.slice(0, 8) + '01', 'T' + +h.slice(5, 7) + '/' + h.slice(0, 4) + ' cả tháng']);
+  else if (HC_KY === 'tuan') { var t2 = tcCong(h, -((tcThu(h) + 6) % 7)); for (var i = 0; i < 8; i++) { var tu = tcCong(t2, -7 * i), den = tcCong(tu, 6); r.push([tu, (i ? '' : 'Tuần này · ') + tcDm(tu) + ' – ' + tcDm(den)]); } }
   else { var y = +h.slice(0, 4), m = +h.slice(5, 7); for (var j = 0; j < 2; j++) { var mm = m - j, yy = y; if (mm < 1) { mm += 12; yy--; } r.push([yy + '-' + ('0' + mm).slice(-2) + '-01', 'T' + mm + '/' + yy + (j ? '' : ' (tới hôm nay)')]); } }
   return r;
 }
 function hcDen() { if (HC_KY === 'tuan') return tcCong(HC_TU, 6); var x = HC_TU; while (tcCong(x, 1).slice(0, 7) === HC_TU.slice(0, 7)) x = tcCong(x, 1); return x; }
-function hcLoc(tu, den) { return HC_D.ca.filter(function (c) { return c.d >= tu && c.d <= den && (!HC_CN || c.cn === HC_CN); }); }
+function hcLoc(tu, den) { return (HC_KY === 'dp' ? HC_D.ca.concat(HC_D.duBao) : HC_D.ca).filter(function (c) { return c.d >= tu && c.d <= den && (!HC_CN || c.cn === HC_CN); }); }
 function hcCong(ds) { var S = { dt: 0, bd: 0, luong: 0, bv: 0, pb: 0, c1: 0, c2: 0, xanh: 0, vang: 0, do: 0, n: ds.length }; ds.forEach(function (c) { S.dt += c.dt; S.bd += c.bd; S.luong += c.luong + c.thuong; S.bv += c.bv; S.pb += c.pb; S.c1 += c.c1; S.c2 += c.c2; S[c.tt]++; }); return S; }
 function hcKy(k) { HC_KY = k; HC_TU = hcDsKy()[0][0]; HC_MO = ''; hcVe(); }
 function hcVe() {
   var d = HC_D, den = hcDen(), ds = hcLoc(HC_TU, den), S = hcCong(ds), cns = HC_CN ? [HC_CN] : Object.keys(d.coDinh);
-  var h = '<h2>Hoà vốn ca</h2>' + (d.cap ? '<p class="nho" style="margin:-6px 0 10px">Cập nhật ' + esc(d.cap) + ' · ca chốt tới hôm qua</p>' : '') + '<div class="tcLoc"><div class="tcSeg"><button class="' + (HC_KY === 'tuan' ? 'on' : '') + '" onclick="hcKy(\'tuan\')">Tuần</button><button class="' + (HC_KY === 'thang' ? 'on' : '') + '" onclick="hcKy(\'thang\')">Tháng</button></div>' +
-    '<select onchange="HC_TU=this.value;HC_MO=\'\';hcVe()">' + hcDsKy().map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === HC_TU ? ' selected' : '') + '>' + esc(k[1].replace('Tuần này · ', '').replace(' (tới hôm nay)', '')) + '</option>'; }).join('') + '</select>' +
+  var h = '<h2>Hoà vốn ca</h2>' + (d.cap ? '<p class="nho" style="margin:-6px 0 10px">Cập nhật ' + esc(d.cap) + ' · ca chốt tới hôm qua</p>' : '') + '<div class="tcLoc"><div class="tcSeg"><button class="' + (HC_KY === 'tuan' ? 'on' : '') + '" onclick="hcKy(\'tuan\')">Tuần</button><button class="' + (HC_KY === 'thang' ? 'on' : '') + '" onclick="hcKy(\'thang\')">Tháng</button><button class="' + (HC_KY === 'dp' ? 'on' : '') + '" onclick="hcKy(\'dp\')">Dự phóng</button></div>' +
+    (HC_KY === 'dp' ? '' : '<select onchange="HC_TU=this.value;HC_MO=\'\';hcVe()">' + hcDsKy().map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === HC_TU ? ' selected' : '') + '>' + esc(k[1].replace('Tuần này · ', '').replace(' (tới hôm nay)', '')) + '</option>'; }).join('') + '</select>') +
     '<select onchange="HC_CN=this.value;HC_MO=\'\';hcVe()"><option value="">3 CN</option>' + Object.keys(d.coDinh).map(function (c) { return '<option' + (c === HC_CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>';
   // 1. ba số chính (một hàng)
   var hv = (S.luong + S.bv + S.pb) / (1 - d.tiLeBd);
-  h += '<div class="the tcSo"><div><span>Lãi kỳ này</span><b class="' + (S.c2 < 0 ? 'tcAm' : 'tcDuong') + '">' + tcKy(S.c2) + '</b><small>trước cố định ' + tcKy(S.c1) + '</small></div>' +
+  h += '<div class="the tcSo"><div><span>' + (HC_KY === 'dp' ? 'Lãi dự phóng' : 'Lãi kỳ này') + '</span><b class="' + (S.c2 < 0 ? 'tcAm' : 'tcDuong') + '">' + tcKy(S.c2) + '</b><small>trước cố định ' + tcKy(S.c1) + '</small></div>' +
     '<div><span>Doanh thu</span><b>' + trieu(S.dt) + '</b><small>cần ' + trieu(hv) + ' · ' + (hv ? Math.round(S.dt / hv * 100) : 0) + '%</small></div>' +
     '<div><span>Ca bù đủ</span><b>' + S.xanh + '<em>/' + S.n + '</em></b><div class="tcBa">' + (S.n ? '<i class="tcXanh" style="width:' + S.xanh / S.n * 100 + '%"></i><i class="tcVang" style="width:' + S.vang / S.n * 100 + '%"></i><i class="tcDo" style="width:' + S.do / S.n * 100 + '%"></i>' : '') + '</div></div></div>';
   // 2. lãi lỗ kiểu BCTC
   h += hcLaiLo(ds, cns, den);
   // 3. ca nào bù được chi phí
-  h += '<div class="the"><div class="tcTieu">Ca nào bù được chi phí <span>' + (HC_KY === 'tuan' ? 'số = lãi của ca sau mọi chi phí, nghìn đ' : 'số = lãi TB mỗi ca, nhỏ = số ca từng màu') + ' · bấm ô xem chi tiết</span></div>' + (HC_KY === 'tuan' ? hcNhietTuan(ds) : hcNhietThang(ds)) +
+  h += '<div class="the"><div class="tcTieu">Ca nào bù được chi phí <span>' + (HC_KY === 'tuan' ? 'số = lãi của ca sau mọi chi phí, nghìn đ' : 'số = lãi TB mỗi ca, nhỏ = số ca từng màu') + ' · bấm ô xem chi tiết</span></div>' + (HC_KY === 'tuan' ? hcNhietTuan(ds) : hcNhietThang(HC_KY === 'dp' ? ds.filter(function (c) { return !c.du; }) : ds)) +
     '<div class="tcChu"><span><i class="tcXanh"></i>Bù đủ</span><span><i class="tcVang"></i>Chỉ bù lương + BV</span><span><i class="tcDo"></i>Lỗ cả lương</span></div><div id="hcCt"></div></div>';
   // 4. gợi ý nhân sự
   h += hcGoiY();
@@ -108,7 +121,7 @@ function hcLaiLo(ds, cns, den) {
     them('cd', 'Lương NV', cn, xs.reduce(function (s, c) { return s + c.luong + c.thuong; }, 0));
     them('cd', 'Bảo vệ', cn, xs.reduce(function (s, c) { return s + c.bv; }, 0));
     xs.forEach(function (c) { var ym = c.d.slice(0, 7); gioTh[ym] = (gioTh[ym] || 0) + c.gio; });
-    Object.keys(gioTh).forEach(function (ym) { var f = gioTh[ym] / d.gioTh(ym, cn); d.cdDs(ym, cn).forEach(function (x) { them(x[2] || (x[1] < 0 ? 'dc' : 'cd'), x[0], cn, Math.round(x[1] * f)); }); });
+    Object.keys(gioTh).forEach(function (ym) { var f = HC_KY === 'dp' ? 1 : gioTh[ym] / d.gioTh(ym, cn); d.cdDs(ym, cn).forEach(function (x) { them(x[2] || (x[1] < 0 ? 'dc' : 'cd'), x[0], cn, Math.round(x[1] * f)); }); });
   });
   var tong = function (r) { return cns.reduce(function (s, c) { return s + (r.v[c] || 0); }, 0); };
   var nhom = function (n) { return Object.keys(M).map(function (k) { return M[k]; }).filter(function (r) { return r.nhom === n && tong(r); }).sort(function (a, b) { return Math.abs(tong(b)) - Math.abs(tong(a)); }); };
@@ -116,8 +129,8 @@ function hcLaiLo(ds, cns, den) {
   var BD = nhom('bd'), CD = nhom('cd'), DC = nhom('dc'), dtC = function (cn) { return cn === 'Cộng' ? cns.reduce(function (s, c) { return s + dt[c]; }, 0) : dt[cn]; };
   var chi = function (cn) { return cong(BD, cn) + cong(CD, cn) + cong(DC, cn); };
   var dong = function (cls, ten, f) { return '<tr class="' + cls + '"><td>' + ten + '</td>' + cot.map(function (cn) { return '<td>' + f(cn) + '</td>'; }).join('') + '</tr>'; };
-  var ky = HC_KY === 'tuan' ? 'tuần ' + tcDm(HC_TU) + '–' + tcDm(den) : 'T' + +HC_TU.slice(5, 7) + (den >= d.hom ? ' tới ' + tcDm(tcCong(d.hom, -1)) : '');
-  var h = '<div class="the tcLl"><div class="tcTieu">Lãi lỗ ' + ky + ' <span>mẫu BCTC · cố định tính theo giờ đã mở</span></div><div class="tcCuon"><table class="tcBang tcLlB"><tr><th></th>' + cot.map(function (c) { return '<th>' + (c === 'Cộng' ? c : '<span class="tcCham" style="background:' + TC_MAU[c] + '"></span>' + c) + '</th>'; }).join('') + '</tr>' +
+  var ky = HC_KY === 'dp' ? 'dự phóng cả T' + +HC_TU.slice(5, 7) : HC_KY === 'tuan' ? 'tuần ' + tcDm(HC_TU) + '–' + tcDm(den) : 'T' + +HC_TU.slice(5, 7) + (den >= d.hom ? ' tới ' + tcDm(tcCong(d.hom, -1)) : '');
+  var h = '<div class="the tcLl"><div class="tcTieu">Lãi lỗ ' + ky + ' <span>' + (HC_KY === 'dp' ? 'thực tới ' + tcDm(tcCong(d.hom, -1)) + ', sau đó TB 8 tuần' : 'mẫu BCTC · cố định tính theo giờ đã mở') + '</span></div><div class="tcCuon"><table class="tcBang tcLlB"><tr><th></th>' + cot.map(function (c) { return '<th>' + (c === 'Cộng' ? c : '<span class="tcCham" style="background:' + TC_MAU[c] + '"></span>' + c) + '</th>'; }).join('') + '</tr>' +
     dong('dt', 'Doanh thu', function (cn) { return trieu(dtC(cn)); });
   [['Biến đổi', BD], ['Cố định', CD], ['Được trả lại', DC]].forEach(function (g) {
     if (!g[1].length) return;
