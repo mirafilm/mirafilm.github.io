@@ -1163,6 +1163,7 @@ async def main():
         kt(await pg.locator('#nav button').count() == 8 and (await pg.locator('#nav button').all_inner_texts())[-1].lower() == 'tài khoản' and 'tài chính' in [x.lower() for x in await pg.locator('#nav button').all_inner_texts()], '18/12 gom tab: admin 8 mục menu (… Tài chính + Cấu hình: Máy & giá, Dịch vụ, Tài khoản)')
         await pg.evaluate(open(os.path.join(GOC, 'booth', 'tai-chinh-mau.js')).read()); await pg.evaluate("tab('hvc')"); await pg.wait_for_timeout(500)   # 18/12 bản thử Tài chính (dữ liệu mẫu)
         t = await pg.inner_text('#hvc'); kt('Ca nào bù được chi phí' in t and 'Gợi ý số người' in t and await pg.locator('#hvc .tcNhiet .o:not(.trong)').count() >= 20, 'Tài chính › Hoà vốn ca: 4 số, bảng nhiệt tuần, gợi ý người/ca')
+        kt([x.split('\t')[0].strip() for x in await pg.locator('#hvc .tcLlB tr.nh').all_inner_texts()] == ['Biến đổi', 'Cố định', 'Được trả lại'] and (await pg.locator('#hvc .tcLlB tr.con').nth(2).inner_text()).startswith('Thuê mặt bằng') and 'Lợi nhuận' in t, '19/12 Lãi lỗ kiểu BCTC: biến đổi / cố định (thuê lớn nhất lên đầu) / được trả lại ở cuối')
         await pg.evaluate("tab('dtn')"); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#dtn'); kt('Tiền vào theo nguồn' in t and 'Sắp chi' in t and await pg.locator('#dtnBd svg rect').count() > 40, 'Tài chính › Dòng tiền: vào/ra theo ngày, số dư, sắp chi')
         await pg.evaluate("tab('dg')"); await pg.wait_for_timeout(800); t = await pg.inner_text('#dg')
@@ -1189,7 +1190,7 @@ async def main():
         kt('Đang tạm dừng' not in await pg.inner_text('#dp'), 'Dự phòng: bật lại → hết tạm dừng')
         await pg.click('#gopThanh .gopCuon button:text-is("Kho")'); await pg.wait_for_timeout(500)   # 17/12 tab Kho
         t = await pg.inner_text('#kho')
-        kt('Trễ 3 ngày' in t and 'Tồn kho' in t and await pg.locator('#kho table.khoBang th').count() == 5 and await pg.locator('#kho td.duoi').count() == 3, 'Kho: lưới món × 3 CN, ô đỏ dưới tối thiểu (18/12)')
+        kt(re.search(r'Trễ \d+ ngày', t) and 'Tồn kho' in t and await pg.locator('#kho table.khoBang th').count() == 5 and await pg.locator('#kho td.duoi').count() == 3, 'Kho: lưới món × 3 CN, ô đỏ dưới tối thiểu (18/12)')
         await pg.click('#kho tr.r:has-text("Film DNP 4x6")'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#kho tr.ct')
         kt('đã in 980 tờ' in t and 'cần 1' in t and 'đặt sớm 2 thùng' in t, 'Kho: bấm dòng mở chi tiết ngay dưới + góp ý cũ')

@@ -21,10 +21,10 @@
   var LUONG_GIO = { CN1: 25000, CN2: 27000, CN3: 25000 }, BV_GIO = { CN2: 27000, CN3: 30000 };
   var NV = { CN1: ['Kim Thoa', 'Bảo Hân', 'Huỳnh Như', 'Vân Uyên', 'Thu Tâm', 'Minh Thư', 'Gia Hân'], CN2: ['Hoa Trúc', 'Trúc Anh', 'Phương Vy', 'Thanh Ngân', 'Khánh Linh', 'Mai Anh'], CN3: ['Ngọc Ngà', 'Khiết Miêu', 'Ngọc Giàu', 'Bích Ngọc', 'Tường Vi', 'Thảo My'] };
   // Chi phí cố định THÁNG theo chi nhánh (không gồm lương ca và bảo vệ theo giờ – hai khoản này tính thẳng vào từng ca).
-  var CO_DINH = {
-    CN1: [['Thuê mặt bằng', 28000000], ['Điện nước', 4770000], ['Bảo vệ (cố định tháng)', 4500000], ['Lương quản lý', 6000000], ['Bảo hiểm quản lý', 860000], ['Kế toán', 667000], ['Wifi, phần mềm, máy chủ', 1100000], ['Vận hành khác (Shopee, marketing, sửa chữa, rác)', 8000000]],
-    CN2: [['Thuê mặt bằng (đã trừ Wings trả)', 28800000], ['Điện nước (đã trừ Wings)', 7100000], ['Lương quản lý', 9000000], ['Bảo hiểm quản lý', 860000], ['Kế toán', 667000], ['Wifi, phần mềm, máy chủ', 1100000], ['Vận hành khác (Shopee, marketing, sửa chữa, rác)', 10000000]],
-    CN3: [['Thuê + điện nước (GS25)', 20263000], ['Lương quản lý', 6000000], ['Bảo hiểm quản lý', 860000], ['Kế toán', 666000], ['Wifi, phần mềm, máy chủ', 1100000], ['Vận hành khác (Shopee, marketing, sửa chữa, rác)', 8000000]]
+  var CO_DINH = {   // 19/12: số thật Sổ thu chi T12 (Dòng tiền + BCTC CN3 tách thuê 14,3tr khỏi hoá đơn GS25); [tên, số, nhóm] cd cố định · dc điều chỉnh
+    CN1: [['Thuê mặt bằng', 28000000, 'cd'], ['Điện nước', 5535190, 'cd'], ['Bảo hiểm quản lý', 860000, 'cd'], ['Vận hành', 5700000, 'cd'], ['Bảo vệ', 8769600, 'cd'], ['Kế toán', 667000, 'cd'], ['Lương quản lý', 7000000, 'cd'], ['Chị Hằng trả điện', -765072, 'dc']],
+    CN2: [['Điện nước', 10421529, 'cd'], ['Thuê mặt bằng', 45000000, 'cd'], ['Bảo hiểm quản lý', 1290000, 'cd'], ['Vận hành', 8900000, 'cd'], ['Kế toán', 667000, 'cd'], ['Lương quản lý', 7000000, 'cd'], ['Wings trả lại', -19484125, 'dc']],
+    CN3: [['Thuê mặt bằng', 14300000, 'cd'], ['Điện nước', 5963338, 'cd'], ['Bảo hiểm quản lý', 430000, 'cd'], ['Vận hành', 13500000, 'cd'], ['Kế toán', 666000, 'cd'], ['Lương quản lý', 3500000, 'cd']]
   };
   function hoaVon() {
     seed = 7; var ds = [], tu = '2026-10-19';
@@ -40,7 +40,7 @@
         });
       });
     }
-    return { hom: HOM, cap: HOM + ' 09:20:00', tu: tu, ca: ds, coDinh: CO_DINH, bienDoi: [['Giấy in', 0.048], ['Bọc ảnh nilong', 0.006], ['Bọc ảnh giấy, phong bì', 0.005]],
+    return { hom: HOM, cap: HOM + ' 09:20:00', tu: tu, ca: ds, coDinh: CO_DINH, bienDoi: [['Giấy in', 0.048], ['Bọc ảnh, phong bì, seal', 0.011]],
       gioCa: { 'T2-T5': [4, 4, 5], T6: [4, 4, 6], 'T7-CN': [5, 4, 6] }, luongGio: LUONG_GIO, nguong: { them: 250000 } };
   }
   // Dòng tiền công ty = TK MB công ty + tiền mặt két + phong bì chưa nhận. Thực tới hôm nay, dự báo tới 15 tháng sau.
