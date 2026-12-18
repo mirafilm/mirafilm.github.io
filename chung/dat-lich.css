@@ -114,3 +114,13 @@ input[aria-invalid="true"]{border-color:#F08A7E!important}
 .cum>span{position:relative;padding-left:1.4em;white-space:nowrap}
 .cum>span::before{content:"|";position:absolute;left:0;width:1.4em;text-align:center}
 .room .k .cum,.giaP .cum{white-space:normal}
+
+/* 17/12 demo: khối Cọc giữ chỗ (bước 1 → 2), loại phòng đang chọn sáng vàng */
+.cocB{border:1px solid rgba(212,169,94,.55);border-radius:12px;padding:12px 14px;background:rgba(212,169,94,.07);display:flex;flex-direction:column;gap:8px}
+.cocH{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--marquee);font-weight:600}
+.cocR{display:flex;flex-wrap:wrap;gap:8px}
+.cocI{flex:1 1 110px;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;background:rgba(20,2,2,.45);border:1px solid rgba(233,230,215,.16)}
+.cocI span{font-size:13px;color:rgba(233,230,215,.72)}
+.cocI b{font:600 24px/1.15 "Playfair VI",Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--cream)}
+.cocI.on{border-color:#F0D49A;box-shadow:0 0 14px rgba(212,169,94,.35)}.cocI.on b{color:#F0D49A}
+.cocB p{margin:0;font-size:13px;line-height:19px;color:rgba(233,230,215,.72)}

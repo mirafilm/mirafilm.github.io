@@ -302,6 +302,9 @@
     "phut_moi_luot_uoc_tinh": 10
   },
   "chon_anh_sb": {
+    "_nhom": "17/12: chọn ảnh cùng nhóm – nhiều điện thoại cùng mở link, thả tim, gợi ý ảnh, chỉ 1 máy giữ nút Gửi in (chon-anh/nhom.js + Worker /chon-chung). nhom=true bật cho mọi khách; false thì chỉ link có ?nhom=1 (thử). nhom_toi_da = số máy tối đa trong 1 nhóm.",
+    "nhom": true,
+    "nhom_toi_da": 6,
     "khung": [
       {
         "id": "tapchi",
@@ -370,8 +373,8 @@
     "_ghi_chu": "App nhân viên – Chốt ca (04/12): két giữ lại cuối Ca 3, phần trên số này bỏ phong bì (Chủ lấy đi).",
     "ket_giu_lai": 8000000,
     "_ck_tu_dong": "07/12 (Hào): chi nhánh đã chạy MirafilmBooth hết – bỏ ô Khách CK đổi tiền; app tự điền Đổi tiền (CK vào TK cá nhân) từ Lark, CK máy tự cộng",
-    "ck_tu_dong_cn": ["CN1", "CN3"],
-    "doi_soat_cn": ["CN1", "CN3"]
+    "ck_tu_dong_cn": ["CN1", "CN2", "CN3"],
+    "doi_soat_cn": ["CN1", "CN2", "CN3"]
   },
   "khung_anh": {
     "_ghi_chu": "Ảnh xem trước ở /khung/pb/<kho>-<số 2 chữ số>.jpg và /khung/sb/<anh>. Self-booth: ảnh bộ khung (B&W = Tạp chí, Icon = Báo, Valentine). Thêm khung mới: thả ảnh vào thư mục rồi cập nhật danh sách.",
@@ -478,10 +481,27 @@
     "gian_hang": { "CN1": "mirafilmphotobooth", "CN2": "mirafilm", "CN3": "mirafilmnt" },
     "tu_tao_cn": ["CN1", "CN2", "CN3"],
     "tai_khoan_ck": { "CN1": 19377, "CN2": 19377, "CN3": 19377 },
-    "tu_luc": "2026-12-10T04:00:00+07:00"
+    "tu_luc": "2026-12-10T04:00:00+07:00",
+    "thue_vat": [
+      { "tu": "2025-07-01T00:00:00+07:00", "suat": 0.08, "ghi_chu": "Giảm 2% theo Nghị quyết 204/2025/QH15 (01/07/2025–31/12/2026)" },
+      { "tu": "2027-01-01T00:00:00+07:00", "suat": 0.10, "ghi_chu": "Hết giảm, về 10% (17/12, Hào). Máy chủ chọn suất theo giờ CK (giờ VN). Đổi luật thì thêm mốc mới, không sửa mốc cũ" }
+    ]
   },
   "gioi_han_dv": {
     "_ghi_chu": "16/12: giới hạn gói của các dịch vụ cho tab /booth › Dịch vụ (đổi gói thì sửa số ở đây). gh_phut phút GitHub Actions/tháng (gói Free), cf_* phần có sẵn trong Workers Paid 5 USD/tháng, cf_r2 GB R2 miễn phí, gas_tg phút trigger Apps Script/ngày (Gmail thường).",
     "gh_phut": 2000, "cf_req": 10000000, "cf_cpu": 30000000, "cf_do": 1000000, "cf_d1r": 25000000000, "cf_d1w": 50000000, "cf_r2": 10, "cf_r2a": 1000000, "gas_tg": 90
+  },
+  "kho": {
+    "_ghi_chu": "17/12: /booth › Vận hành › Kho ước tính tồn kho tới bây giờ = số quản lý kiểm − phần đã dùng từ lần kiểm. mon = đầu tên món ở tab Tồn kho, dvt = đơn vị phải trùng (khác thì /booth nhắc đổi), moi_dv = số dùng được trong 1 đơn vị. theo: to_pb = tờ 4x6 máy photobooth đã in (kể cả test), tam_nho / tam_lon = số tấm in khổ nhỏ / lớn (1 bọc/tấm, lượt 2 tấm = 2 bọc, in thêm cộng thêm), cap_nho / cap_lon = 1 bọc in riêng cho 2 tấm (Hào 17/12), combo_sb = combo self-booth (gói 5′ 1, 10′ 2, 15′ 3, + combo thêm), ngay = 1 mỗi ngày. Thùng DNP 4x6 = 2 cuộn × 700 tờ (Hào 17/12). Bọc ảnh thường mua theo kg, ~1.200 bọc/kg ước từ 2 lần đặt CN3 (28/09, 09/12: 3kg nhỏ + 3kg lớn sau ~3.600 lượt × 2 tấm) – sửa khi có số cân thật. Bọc in riêng (đỏ/hồng, đặt theo cái, CN3) tính riêng. Bao thư self-booth + dấu sáp: 1 mỗi combo (Hào 17/12); bao thư trắng: 1/ngày khi chủ lấy két. Bán lẻ phong bì (10k) chưa trừ.",
+    "uoc_tinh": [
+      { "mon": "Film DNP 4x6", "dvt": "Thùng", "moi_dv": 1400, "theo": "to_pb" },
+      { "mon": "Bọc ảnh nhỏ", "dvt": "kg", "moi_dv": 1200, "theo": "tam_nho" },
+      { "mon": "Bọc ảnh lớn", "dvt": "kg", "moi_dv": 1200, "theo": "tam_lon" },
+      { "mon": "Bọc in riêng nhỏ", "moi_dv": 1, "theo": "cap_nho" },
+      { "mon": "Bọc in riêng lớn", "moi_dv": 1, "theo": "cap_lon" },
+      { "mon": "Bao thư self-booth", "moi_dv": 1, "theo": "combo_sb" },
+      { "mon": "Dấu sáp", "moi_dv": 1, "theo": "combo_sb" },
+      { "mon": "Bao thư trắng", "moi_dv": 1, "theo": "ngay" }
+    ]
   }
 }

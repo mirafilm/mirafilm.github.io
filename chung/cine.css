@@ -134,3 +134,7 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webki
 /* 06/12 màn hẹp 320px: giờ mở cửa không bị bóp tràn */
 .hrow b{white-space:nowrap;flex:0 0 auto}
 @media (max-width:359px){.credrow .cr b{letter-spacing:0;font-size:12px}}
+/* 17/12 phản hồi nút chuẩn: rê chuột chỉ trên máy có chuột (sáng nhẹ), nút khoá có con trỏ cấm; đang gửi = vòng xoay tại nút (chung/nut.js) */
+@media (hover:hover) and (pointer:fine){.cine .btn:not([disabled]):hover,.cine .pill:not([disabled]):hover{filter:brightness(1.08)}.cine .choice:not([disabled]):not(.on):hover{box-shadow:inset 0 0 0 100vmax rgba(255,255,255,.04)}}
+.cine .btn[disabled],.cine .pill[disabled],.cine .choice[disabled],.cine button:disabled{cursor:not-allowed}
+.cine .btn,.cine .pill{transition-property:scale,background-color,border-color,color,opacity,box-shadow,filter}
