@@ -59,6 +59,10 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 .luoi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vid{position:relative;border-radius:12px;overflow:hidden;background:#2A1512;border:1px solid var(--line);aspect-ratio:9/16}
 .vid video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+/* 19/12 (Ngọc Anh báo): mỗi video có nút LƯU riêng ngay dưới, khách không phải bấm Lưu tất cả */
+.vidO{display:flex;flex-direction:column;gap:8px;min-width:0}
+.luuV{height:44px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font:600 12.5px var(--mono);letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 8px;white-space:nowrap}
+.luuV:disabled{opacity:.55;cursor:default}
 .anh{position:relative;border-radius:8px;overflow:hidden;background:#2A1512;aspect-ratio:2/3;cursor:zoom-in}
 .anh img{width:100%;height:100%;object-fit:cover;display:block}
 .anh.vien img{object-fit:contain}
@@ -232,7 +236,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   var ID = ((location.search.match(/^\?([a-z0-9]{12})(?:[&#]|$)/i) || [])[1] || (location.hash || '').replace('#', '')).trim().toLowerCase();
   var T = {
     vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video. Chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video. Thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên, chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
-      het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album. Kiểm tra lại mã QR', dangLen: 'Ảnh đang được tải lên, chờ chút nhé…', loiMang: 'Mất kết nối, đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', bamLai: 'Ảnh đã sẵn sàng. Bấm LƯU lần nữa để lưu vào Ảnh', daLuu: 'Đã lưu', dong: 'Đóng',
+      het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album. Kiểm tra lại mã QR', dangLen: 'Ảnh đang được tải lên, chờ chút nhé…', loiMang: 'Mất kết nối, đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', bamLai: 'Ảnh đã sẵn sàng. Bấm LƯU lần nữa để lưu vào Ảnh', luuV: 'LƯU VIDEO', dangTaiV: 'Đang tải video…', vidSan: 'Video đã tải xong. Bấm LƯU VIDEO lần nữa để lưu vào Ảnh', daLuu: 'Đã lưu', dong: 'Đóng',
       stT: 'Lên story của Mirafilm nhé?', stP: '<span class="nw">Mirafilm xin phép đăng ảnh, video</span> <span class="nw">của bạn lên mạng xã hội của tiệm.</span>', stNhom: 'Mọi người trong ảnh đều đồng ý',
       stCo: 'ĐỒNG Ý', stSau: ['Đồng ý, nhưng mình chỉnh ảnh', 'rồi gửi lên sau'], stKhong: 'Không đồng ý', stCanNhom: 'Tick ô "Mọi người trong ảnh đều đồng ý" trước nhé',
       stOk: 'Cảm ơn bạn! Đã đồng ý', stTheo: 'Theo dõi <span class="nw" style="color:var(--gold)">@mirafilm.vn</span> để xem nhé.',
@@ -244,7 +248,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
         gyOnD: { cho: 'Được gọi vào phòng sớm hơn', hd: 'Được hướng dẫn chụp kỹ hơn', td: 'Nhân viên niềm nở hơn', may: 'Màn hình, remote, đồng hồ dễ dùng hơn', phong: 'Phụ kiện, phòng chụp sạch đẹp hơn', mau: 'Màu ảnh, phông nền đẹp hơn' },
         gyTotD: { cho: 'Được gọi vào phòng sớm', hd: 'Hướng dẫn chụp tận tình', td: 'Nhân viên nhiệt tình, vui vẻ', may: 'Màn hình, remote, đồng hồ dễ dùng', phong: 'Phụ kiện đẹp, phòng chụp sạch sẽ', mau: 'Màu ảnh, phông nền đẹp' } } },
     en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
-      het: function (n) { return 'This album has expired (photos are kept for ' + n + ' days)'; }, khong: 'Album not found – please rescan the QR code', dangLen: 'Your photos are uploading, one moment…', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', bamLai: 'Photos ready – tap SAVE again to save to Photos', daLuu: 'Saved', dong: 'Close',
+      het: function (n) { return 'This album has expired (photos are kept for ' + n + ' days)'; }, khong: 'Album not found – please rescan the QR code', dangLen: 'Your photos are uploading, one moment…', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', bamLai: 'Photos ready – tap SAVE again to save to Photos', luuV: 'SAVE VIDEO', dangTaiV: 'Downloading video…', vidSan: 'Video downloaded – tap SAVE VIDEO again to save to Photos', daLuu: 'Saved', dong: 'Close',
       stT: 'Be on Mirafilm\'s story?', stP: '<span class="nw">May Mirafilm post your photos</span> <span class="nw">and video on our social media?</span>', stNhom: 'Everyone in the photos agrees',
       stCo: 'YES', stSau: ['Yes, but I\'ll edit my photos', 'and upload them later'], stKhong: 'No, thanks', stCanNhom: 'Please tick "Everyone in the photos agrees" first',
       stOk: 'Thank you! You said yes', stTheo: 'Follow <span class="nw" style="color:var(--gold)">@mirafilm.vn</span> to see it.',
@@ -392,6 +396,8 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     blobVien(t).then(function (b) { var u = URL.createObjectURL(b); xuong(u, 'mirafilm-' + ID + '-' + t); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }, function () { xuong(f(t) + '?tai=1', ''); });
   }, i * 600); }); bao(T[L].daLuu); }
   function chiaSe(files) { return navigator.share({ files: files }); }
+  function laVid(ds) { return ds.length === 1 && /\.mp4$/.test(ds[0]); }
+  function bamLai(ds) { return laVid(ds) ? T[L].vidSan : T[L].bamLai; }
   async function luu(ds) {
     if (!ds.length) return;
     if (!DT || !navigator.canShare || !window.File) return taiVe(ds);
@@ -399,24 +405,42 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (san) {   // goi share ngay trong lan bam – khong await gi truoc
       var fs = ds.map(function (t) { return XONG[t]; });
       if (!navigator.canShare({ files: fs })) return taiVe(ds);
-      try { await chiaSe(fs); } catch (e) { if (e && e.name !== 'AbortError') taiVe(ds); }
+      try { await chiaSe(fs); }
+      catch (e) {   // 19/12: bảng chia sẻ bị chặn thì báo bấm lại – không tự tải về thêm 1 lần nữa (khách bị lưu x2)
+        if (!e || e.name === 'AbortError') return;
+        if (e.name === 'NotAllowedError') return bao(bamLai(ds), 5000);
+        taiVe(ds);
+      }
       return;
     }
     var files;
-    try { bao(T[L].dangLuu, 0); files = await Promise.all(ds.map(layFile)); $('bao').style.display = 'none'; }
+    try { bao(laVid(ds) ? T[L].dangTaiV : T[L].dangLuu, 0); files = await Promise.all(ds.map(layFile)); $('bao').style.display = 'none'; }
     catch (e) { $('bao').style.display = 'none'; return taiVe(ds); }
     if (!navigator.canShare({ files: files })) return taiVe(ds);
     try { await chiaSe(files); }
     catch (e) {
       if (e && e.name === 'AbortError') return;
-      if (e && e.name === "NotAllowedError") return bao(T[L].bamLai, 5000);   // het "luot bam" vi cho tai – file da san, bam lai la mo bang Luu anh
+      if (e && e.name === "NotAllowedError") return bao(bamLai(ds), 5000);   // het "luot bam" vi cho tai – file da san, bam lai la mo bang Luu anh
       taiVe(ds);
     }
   }
   $('luuGhep').addEventListener('click', function (e) { e.preventDefault(); if (sanSang) luu(daiIn()); });
   function daiIn() { return A && A.file.some(function (x) { return x.t === 'ghep-2.jpg'; }) ? ['ghep.jpg', 'ghep-2.jpg'] : ['ghep.jpg']; }   // khổ nhỏ 2 dải khác nhau: lưu cả 2 dải (05/12)
-  $('luuNhieu').addEventListener('click', function (e) { e.preventDefault(); var t = Object.keys(TIM).filter(function (k) { return TIM[k]; }); luu(t.length ? t : tatCa()); });
-  function tatCa() { return A.file.map(function (x) { return x.t; }).filter(function (t) { return t !== 'nho.jpg'; }); }
+  $('luuNhieu').addEventListener('click', function (e) { e.preventDefault(); var t = Object.keys(TIM).filter(function (k) { return TIM[k]; }).map(function (k) { return tGoc(k); }); luu(t.length ? t : tatCa()); });
+  // 19/12: nút LƯU VIDEO dưới từng video – chỉ lưu đúng video đó
+  $('vids').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-luu]'); if (!b || b.disabled) return; var t = b.getAttribute('data-luu');
+    if (XONG[t] || !DT || !navigator.canShare || !window.File) return luu([t]);
+    b.disabled = true; b.lastChild.textContent = T[L].dangTaiV;
+    luu([t]).then(function () { }, function () { }).then(function () { b.disabled = false; b.lastChild.textContent = T[L].luuV; });
+  });
+  // 19/12 (Ngọc Anh báo "lưu x2"): album có cả bản nhỏ t-anhN.jpg (cho lưới) lẫn ảnh gốc anhN.jpg – trước lấy hết file nên mỗi ảnh lưu 2 lần.
+  // Giờ mỗi ảnh chỉ lấy 1 bản (gốc; chưa có gốc mới lấy bản nhỏ), thứ tự: tấm in → ảnh lẻ → video.
+  function tatCa() {
+    var co = {}, so = {}; A.file.forEach(function (x) { co[x.t] = 1; var m = /^(?:t-)?anh(\d+)\.jpg$/.exec(x.t); if (m) so[+m[1]] = 1; });
+    var anh = Object.keys(so).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return co['anh' + n + '.jpg'] ? 'anh' + n + '.jpg' : 't-anh' + n + '.jpg'; });
+    return ['ghep.jpg', 'ghep-2.jpg'].filter(function (t) { return co[t]; }).concat(anh, ['hau-truong.mp4', 'video-anh.mp4', 'hieu-ung.mp4'].filter(function (t) { return co[t]; }));
+  }
   function demTim() { var n = Object.keys(TIM).filter(function (k) { return TIM[k]; }).length; $('luuNhieu').innerHTML = iconLuu + (n ? T[L].luuN(n) : T[L].luuTat); }
 
   // anh in that cua khach (ban ghep khung) – nha ra tu khe
@@ -447,8 +471,10 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     var mt = (p.length >= 5 ? p[2] + '.' + p[1] + '.' + p[0] + ' · ' + p[3] + ':' + p[4] + ' · ' : '') + (d.phong || '');
     if (!$('meta0')) { var x = document.createElement('span'); x.id = 'meta0'; x.hidden = true; document.body.appendChild(x); } $('meta0').textContent = mt; if (daXong && sanSang) $('status').textContent = mt;
     if (co['ghep.jpg']) inRa(!!co['ghep-2.jpg']); else { ve0(4.2); $('cho').textContent = T[L].dangIn; }
-    $('vids').innerHTML = ['hau-truong.mp4', 'video-anh.mp4'].filter(function (t) { return co[t]; }).map(function (t) {
-      return '<div class="vid"><video src="' + f(t) + '#t=0.5" controls playsinline preload="metadata"></video></div>'; }).join('');
+    var dsV = ['hau-truong.mp4', 'video-anh.mp4'].filter(function (t) { return co[t]; }), khoaV = dsV.join();
+    if ($('vids').dataset.k !== khoaV) { $('vids').dataset.k = khoaV;   // chỉ vẽ lại khi có video mới – không ngắt video khách đang xem
+      $('vids').innerHTML = dsV.map(function (t) {
+        return '<div class="vidO"><div class="vid"><video src="' + f(t) + '#t=0.5" controls playsinline preload="metadata"></video></div><button type="button" class="luuV" data-luu="' + t + '">' + iconLuu + '<span data-t="luuV">' + T[L].luuV + '</span></button></div>'; }).join(''); }
     // ảnh hiện ngay khi có bản nhỏ t-anhN hoặc bản to anhN (máy gửi từng ảnh một, 3 file song song – 03/12)
     var so = {}; d.file.forEach(function (x) { var m = /^(?:t-)?anh(\d+)\.jpg$/.exec(x.t); if (m) so[m[1]] = 1; });
     var anh = Object.keys(so).sort(function (a, b) { return a - b; }).map(function (n) { return { t: 'anh' + n + '.jpg' }; });
