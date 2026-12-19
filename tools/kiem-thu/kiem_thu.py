@@ -44,7 +44,9 @@ ST_QL = [{'album': 'abcdefgh2345', 'cn': 'CN3', 'phong': 'The Marquee', 'gio': '
          {'album': 'cccccccccccc', 'cn': 'CN3', 'phong': 'The Cabin', 'gio': '16:02', 'ngay': '2026-12-10', 'chon': 'chinh_sau', 'tag': '@an.ng', 'luc': '2026-12-10 16:10:00', 'nv': ['Vy'], 'dep': '', 'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': '', 'chep': True,
           'tep': [{'t': 'anh1.jpg', 'kb': 1}], 'kf': [], 'het': '2027-01-09'},
          {'album': 'gggggggggggg', 'cn': 'CN3', 'phong': 'The Cabin', 'gio': '11:10', 'ngay': '2026-12-10', 'chon': 'dong_y', 'tag': '', 'luc': '2026-12-10 11:20:00', 'nv': ['Vy'], 'dep': '', 'tt': 'da_dang', 'kenh': ['ig', 'tiktok'], 'tt_boi': 'Ngọc Anh', 'tt_luc': '2026-12-10 12:40:00', 'chep': True,
-          'tep': [{'t': 'anh1.jpg', 'kb': 1}], 'kf': [], 'het': '2027-01-09'}]
+          'tep': [{'t': 'anh1.jpg', 'kb': 1}], 'kf': [], 'het': '2027-01-09', 'dang': {'ig': {'b': 'Ngọc Anh', 'l': '2026-12-10 12:40:00'}, 'tiktok': {'b': 'Hào', 'l': '2026-12-10 20:05:00'}}},
+         {'album': 'hhhhhhhhhhhh', 'cn': 'CN3', 'phong': 'The Marquee', 'gio': '10:15', 'ngay': '2026-12-09', 'chon': 'dong_y', 'tag': '', 'luc': '2026-12-09 10:30:00', 'nv': ['Vy'], 'dep': 'Vy', 'tt': 'da_dang', 'kenh': ['ig'], 'tt_boi': 'Ngọc Anh', 'tt_luc': '2026-12-09 18:00:00', 'chep': True,
+          'tep': [{'t': 'anh1.jpg', 'kb': 1}, {'t': 'anh2.jpg', 'kb': 1}, {'t': 'anh3.jpg', 'kb': 1}, {'t': 'anh4.jpg', 'kb': 1}], 'kf': [], 'het': '2027-03-09', 'dang': {'ig': {'b': 'Ngọc Anh', 'l': '2026-12-09 18:00:00'}}, 'de_danh': 'Hào', 'de_danh_luc': '2026-12-09 17:50:00'}]
 UD_LY = [{'id': 1, 'ten': 'Máy lỗi, bù lượt', 'toiDa': 0, 'ghi': 0, 'bat': 1}, {'id': 2, 'ten': 'Khách đặt lịch', 'toiDa': 0, 'ghi': 0, 'bat': 1}, {'id': 5, 'ten': 'Khác', 'toiDa': 0, 'ghi': 1, 'bat': 1}]
 
 
@@ -427,8 +429,20 @@ def gia_lap(fn, a):
                 if x['id'] == a[2]['id']: x.update({'tt': a[2]['tt'], 'ghi': a[2].get('ghi', ''), 'tt_boi': 'Ngọc Anh', 'tt_luc': '2026-12-19 10:00:00'})
             PHIEN_GIA['goiYTT'] = a[2]; return {'id': a[2]['id'], 'tt': a[2]['tt']}
         if lenh == 'story':
-            return {'dem': {}, 'ds': ST_QL, 'tl': {'cn': [{'cn': 'CN1', 'n': 40, 'dy': 18, 'kh': 6}, {'cn': 'CN3', 'n': 25, 'dy': 7, 'kh': 3}],
+            return {'dem': {}, 'ds': ST_QL, 'cfg': {'de_danh_toi_da': 15, 'de_danh_ngay': 90, 'tu_bo_qua_ngay': 7}, 'tl': {'cn': [{'cn': 'CN1', 'n': 40, 'dy': 18, 'kh': 6}, {'cn': 'CN3', 'n': 25, 'dy': 7, 'kh': 3}],
                     'nv': [{'ten': 'Vy', 'n': 22, 'dy': 13, 'kh': 2}, {'ten': 'Kim Thoa', 'n': 18, 'dy': 4, 'kh': 3}]}}
+        if lenh == 'storyKenh':   # 19/12 đăng từng nền tảng
+            for x in ST_QL:
+                if x['album'] == a[2]['album']:
+                    d = x.setdefault('dang', {})
+                    if a[2]['bat']: d[a[2]['kenh']] = {'b': 'Ngọc Anh', 'l': '2026-12-10 18:40:00'}
+                    else: d.pop(a[2]['kenh'], None)
+                    x['tt'] = 'da_dang' if d else ('cho' if x['tt'] == 'da_dang' else x['tt'])
+            PHIEN_GIA.setdefault('storyKenh', []).append(a[2]); return {'album': a[2]['album']}
+        if lenh == 'storyDeDanh':
+            for x in ST_QL:
+                if x['album'] == a[2]['album']: x.update({'de_danh': 'Ngọc Anh' if a[2]['bat'] else '', 'het': '2027-03-10' if a[2]['bat'] else '2027-01-09'})
+            PHIEN_GIA['storyDeDanh'] = a[2]; return {'album': a[2]['album'], 'de_danh': 'Ngọc Anh' if a[2]['bat'] else '', 'het': '2027-03-10' if a[2]['bat'] else '2027-01-09'}
         if lenh == 'storyTT':
             for x in ST_QL:
                 if x['album'] == a[2]['album']: x.update({'tt': a[2]['tt'], 'kenh': a[2].get('kenh', []), 'tt_boi': 'Hoa Trúc', 'tt_luc': '2026-12-10 18:40:00'})
@@ -638,6 +652,32 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     await pg.wait_for_timeout(1200)
     return pg
 
+
+async def anhNenTang(pg, thu):   # 19/12 ảnh demo Ảnh story đăng từng nền tảng (điện thoại + máy tính), xong trả lại trạng thái
+    import copy
+    goc = copy.deepcopy(ST_QL); os.makedirs(thu, exist_ok=True); vp = pg.viewport_size
+    an = await pg.add_style_tag(content='#mfToast{display:none!important}')
+    await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(400)
+    async def the(i, ten):
+        await pg.locator('#st .stThe').nth(i).scroll_into_view_if_needed(); await pg.wait_for_timeout(150)
+        await pg.locator('#st .stThe').nth(i).screenshot(path=os.path.join(thu, ten))
+    await pg.evaluate("document.querySelector('#st').scrollIntoView()"); await pg.wait_for_timeout(200)
+    await pg.screenshot(path=os.path.join(thu, '1-cho-dang-dien-thoai.png'))
+    await the(0, '2a-the-chua-dang.png')
+    await pg.click('#st .stThe >> nth=0 >> .stNen button >> nth=0'); await pg.wait_for_timeout(300)
+    await pg.click('#st .stThe >> nth=0 >> .stNen button >> nth=2'); await pg.wait_for_timeout(2500)
+    await the(0, '2b-the-da-dang-ig-fb.png')
+    await pg.click('#st .stThe >> nth=0 >> text=☆ Để dành'); await pg.wait_for_timeout(2500)
+    await the(0, '2c-the-de-danh.png')
+    await pg.select_option('#st .locTq select >> nth=0', 'de_danh'); await pg.wait_for_timeout(300)
+    await pg.evaluate("document.querySelector('#st').scrollIntoView()"); await pg.screenshot(path=os.path.join(thu, '3-muc-de-danh-dien-thoai.png'))
+    await pg.select_option('#st .locTq select >> nth=0', 'da_dang'); await pg.wait_for_timeout(300)
+    await pg.evaluate("document.querySelector('#st').scrollIntoView()"); await pg.screenshot(path=os.path.join(thu, '4-muc-da-dang-dien-thoai.png'))
+    await pg.select_option('#st .locTq select >> nth=0', 'bo_qua'); await pg.wait_for_timeout(300)
+    await pg.set_viewport_size({'width': 1440, 'height': 900}); await pg.select_option('#st .locTq select >> nth=0', 'tat_ca'); await pg.wait_for_timeout(500)
+    await pg.evaluate("window.scrollTo(0,0)"); await pg.screenshot(path=os.path.join(thu, '5-tat-ca-may-tinh.png'))
+    await an.evaluate('e => e.remove()'); ST_QL[:] = goc; PHIEN_GIA.pop('storyKenh', None); PHIEN_GIA.pop('storyDeDanh', None)
+    await pg.set_viewport_size(vp); await pg.select_option('#st .locTq select >> nth=0', 'cho'); await pg.evaluate("veSt()"); await pg.wait_for_timeout(600)
 
 async def chup(pg, ten, ca_trang=True):
     if LUU_ANH:
@@ -1104,13 +1144,24 @@ async def main():
             vp = pg.viewport_size; await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
             await pg.locator('#st .stThe >> nth=0').screenshot(path=os.environ['ANH_ST']); await pg.set_viewport_size(vp)
         await pg.click('#st .stThe >> nth=0 >> text=Huỷ'); await pg.wait_for_timeout(150)
-        await pg.click('#st .stThe >> nth=0 >> text=Đã đăng'); await pg.wait_for_timeout(200)
-        await pg.click('#st .stKenh >> text=Instagram'); await pg.click('#st >> text=Lưu đã đăng'); await pg.wait_for_timeout(600)
-        kt(PHIEN_GIA.get('storyTT') == {'album': 'abcdefgh2345', 'tt': 'da_dang', 'kenh': ['ig']}, 'Ảnh story: tick Đã đăng + chọn kênh (%s)' % PHIEN_GIA.get('storyTT'))
+        if os.environ.get('ANH_NT'): await anhNenTang(pg, os.environ['ANH_NT'])   # 19/12 ảnh demo đăng từng nền tảng
+        await pg.click('#st .stThe >> nth=0 >> .stNen button >> nth=0'); await pg.wait_for_timeout(600)
+        kt(PHIEN_GIA.get('storyKenh') == [{'album': 'abcdefgh2345', 'kenh': 'ig', 'bat': True}], 'Ảnh story: chạm Instagram = đánh dấu ngay (%s)' % PHIEN_GIA.get('storyKenh'))
+        t = await pg.inner_text('#st .stThe >> nth=0')
+        kt('The Marquee | 14:05' in t and '✓ Instagram' in t and 'chưa đăng' in t, 'Ảnh story: thẻ ở yên chỗ sau khi đánh dấu 1 nền tảng, bấm tiếp nền tảng khác được (19/12)')
+        await pg.click('#st .stThe >> nth=0 >> .stNen button >> nth=1'); await pg.wait_for_timeout(400)
+        kt(PHIEN_GIA['storyKenh'][-1] == {'album': 'abcdefgh2345', 'kenh': 'tiktok', 'bat': True} and '✓ TikTok' in await pg.inner_text('#st .stThe >> nth=0'), 'Ảnh story: đăng thêm TikTok')
+        await pg.click('#st .stThe >> nth=0 >> text=☆ Để dành'); await pg.wait_for_timeout(400)
+        kt(PHIEN_GIA.get('storyDeDanh') == {'album': 'abcdefgh2345', 'bat': True} and '★ Để dành' in await pg.inner_text('#st .stThe >> nth=0'), 'Ảnh story: Để dành ảnh đẹp')
+        await pg.select_option('#st .locTq select >> nth=0', 'de_danh'); await pg.wait_for_timeout(200); t = await pg.inner_text('#st')
+        kt('The Marquee | 14:05' in t and 'The Marquee | 10:15' in t and 'tối đa 15 album' in t and 'The Cabin | 11:10' not in t, 'Ảnh story: mục Để dành gồm album để dành chưa đủ 4 nơi')
+        await pg.select_option('#st .locTq select >> nth=0', 'da_dang'); await pg.wait_for_timeout(200); t = await pg.inner_text('#st')
+        kt('The Cabin | 11:10' in t and '✓ TikTok' in t and 'Hào 10/12' in t and 'Ngọc Anh 10/12' in t, 'Ảnh story: Đã đăng hiện ai đăng nền tảng nào, lúc nào')
+        for x in ST_QL: x.update({'de_danh': ''}) if x['album'] == 'abcdefgh2345' else None
         await pg.select_option('#st .locTq select >> nth=0', 'cho_khach'); await pg.wait_for_timeout(200)
         kt('The Cabin | 16:02' in await pg.inner_text('#st'), 'Ảnh story: lọc Chờ khách gửi ảnh')
         await pg.select_option('#st .locTq select >> nth=0', 'cho'); await pg.wait_for_timeout(200)
-        for x in ST_QL: x.update({'tt': 'cho', 'kenh': [], 'tt_boi': '', 'tt_luc': ''}) if x['album'] == 'abcdefgh2345' else None
+        for x in ST_QL: x.update({'tt': 'cho', 'kenh': [], 'dang': {}, 'tt_boi': '', 'tt_luc': ''}) if x['album'] == 'abcdefgh2345' else None
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Tổng quan")'); await pg.wait_for_timeout(600)
         await pg.evaluate("document.querySelectorAll('#tq details.cnDong').forEach(d => d.open = true)")   # 17/12: phòng nằm trong dòng chi nhánh, bấm mở
         t = await pg.inner_text('#tq'); kt('The Spotlight' in t and 'còn 22 tờ' in t and 'mất kết nối 8 giờ' in t, 'Tổng quan › Theo máy: từng phòng + trạng thái máy')
