@@ -6,7 +6,7 @@
 //   Định mức ước tính: mirafilm.json › kho.uoc_tinh.
 /* global $, esc, goi, TOI */
 /* exported veKho */
-var KHO_LO = 'TK', KHO_CHI = false, KHO_MO = '', KHO_D = null, KHO_THEO = { to_pb: ['đã in', 'tờ'], tam_nho: ['', 'tấm nhỏ'], tam_lon: ['', 'tấm lớn'], cap_nho: ['', 'cặp ảnh nhỏ'], cap_lon: ['', 'cặp ảnh lớn'], combo_sb: ['', 'combo'], ngay: ['', 'ngày'] };
+var KHO_LO = 'TK', KHO_CHI = false, KHO_MO = '', KHO_D = null, KHO_THEO = { to_pb: ['đã in', 'tờ'], tam_nho: ['', 'tấm nhỏ'], tam_lon: ['', 'tấm lớn'], cap_nho: ['', 'cặp ảnh nhỏ'], cap_lon: ['', 'cặp ảnh lớn'], combo_sb: ['', 'combo'], ngay: ['', 'ngày'], dt_pb: ['ước theo doanh thu booth', 'tờ'] };
 // 18/12 (Hào): điện thoại khó xem → dạng lưới như tab Tồn kho của Tổng hợp tuần: mỗi món 1 dòng, cột chi nhánh, cột Đặt; bấm dòng mở chi tiết ngay dưới + góp ý cho quản lý.
 (function () {
   var s = document.createElement('style');
@@ -26,7 +26,12 @@ var KHO_LO = 'TK', KHO_CHI = false, KHO_MO = '', KHO_D = null, KHO_THEO = { to_p
     '.khoBang tr.ct td{background:var(--lom);text-align:left;padding:2px 10px 12px;font-size:13px;line-height:1.5}.khoCt p{margin:0 0 4px}.khoCt .ln{color:var(--phu)}.khoCt .bl{border-top:1px solid var(--vien);margin-top:8px;padding-top:8px}' +
     '.khoCt .bl p{margin:0 0 6px}.khoCt .bl small{color:var(--phu)}.khoCt textarea{width:100%;min-height:54px;border-radius:10px;padding:8px;font:inherit;font-size:14px;box-sizing:border-box}' +
     '.khoCt .n{margin-top:6px;display:block}.khoTrong{color:var(--phu);font-size:14px;margin:8px 0}' +
-    '@media (min-width:821px){.khoBang,.khoCn,.khoTab,.khoLs{max-width:760px}}';
+    '.khoGiay{border:1px solid var(--vien);border-radius:14px;padding:12px 12px 8px;margin:0 0 14px}.khoGiay h3{margin:0 0 2px;font-size:15px}.khoGiay>small{display:block;color:var(--phu);font-size:12px;margin-bottom:8px}' +
+    '.kgLoai{border-top:1px solid var(--vien);padding:8px 0}.kgDau{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.kgDau b{font-size:14px}.kgDau .so{font-size:20px;font-weight:700;color:var(--vang);white-space:nowrap}.kgDau .so.ok{color:var(--la);font-size:14px}' +
+    '.kgCn{font-size:12.5px;line-height:1.55;color:var(--phu);margin-top:2px}.kgCn b{color:inherit;color:var(--chu,inherit)}.kgCn .do{color:var(--do)}' +
+    '.kgTuan{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;margin-top:4px}.kgTuan th{font-size:11px;color:var(--phu);font-weight:500;text-align:right;padding:4px 2px;border-bottom:1px solid var(--vien)}.kgTuan th:first-child,.kgTuan td:first-child{text-align:left}' +
+    '.kgTuan td{text-align:right;padding:5px 2px;border-bottom:1px solid var(--vien)}.kgTuan tr.tet td{color:var(--vang);font-weight:600}.kgTuan td small{color:var(--phu);font-weight:400;font-size:11px}.khoGiay details summary{cursor:pointer;font-size:13px;color:var(--phu);padding:6px 0}' +
+    '@media (min-width:821px){.khoBang,.khoCn,.khoTab,.khoLs,.khoGiay{max-width:760px}}';
   document.head.appendChild(s);
 })();
 function khoSl(n) { return n == null ? '–' : String(Math.round(n * 100) / 100).replace('.', ','); }
@@ -78,6 +83,32 @@ function khoChiTiet(g, cot) {
     '<button class="n chinh" onclick="khoGui(\'' + khoK(k) + '\')">Gửi góp ý</button></div>';
   return h + '</div>';
 }
+// 19/12 (Hào): dự báo giấy 4x6 / 6x8 các tuần tới + Tết (máy chủ src/giay.js, quy tắc mirafilm.json › kho.du_bao_giay)
+function kgN(s) { return s.slice(8, 10) + '/' + s.slice(5, 7); }
+function khoGiay(G) {
+  if (!G || G.loi || !(G.loai || []).some(function (L) { return L.cn.length; })) return '';
+  var hom = khoHom(), h = '<div class="khoGiay"><h3>Dự báo giấy in tới hết Tết</h3><small>Tết ' + kgN(G.tet) + ', tính tới ' + kgN(G.den) + ' + ' + G.duPhong + ' tuần dự phòng. Đơn cuối trước Tết đặt trước <b>' + kgN(G.datTruoc) + '</b> (nhà cung cấp nghỉ Tết).</small>';
+  G.loai.forEach(function (L) {
+    if (!L.cn.length) return;
+    var tuan = L.cn.reduce(function (s, x) { return s + x.toTuan; }, 0);
+    h += '<div class="kgLoai"><div class="kgDau"><b>Giấy ' + esc(L.ma) + ' <small style="color:var(--phu);font-weight:400">≈ ' + tuan.toLocaleString('vi-VN') + ' tờ/tuần thường (' + khoSl(Math.round(tuan / L.toThung * 10) / 10) + ' thùng)</small></b>' +
+      (L.can ? '<span class="so">Đặt ' + L.can + ' thùng</span>' : '<span class="so ok">Đủ tới sau Tết</span>') + '</div>';
+    h += '<div class="kgCn">' + L.cn.map(function (x) {
+      var t = '<b>' + esc(x.cn) + '</b>: còn ' + (x.ton == null ? '?' : '≈ ' + khoSl(x.ton)) + ' thùng, tới ' + kgN(G.den) + ' dùng ≈ ' + khoSl(Math.round(x.toDenTet / L.toThung * 10) / 10);
+      if (x.het) t += ', <span class="do">hết khoảng ' + kgN(x.het) + '</span> → ' + (x.datTruocNgay <= hom ? '<span class="do">đặt ngay ' + x.can + ' thùng</span>' : 'đặt ' + x.can + ' thùng trước ' + kgN(x.datTruocNgay));
+      else if (x.can) t += ' → đặt thêm ' + x.can + ' thùng dự phòng trước ' + kgN(G.datTruoc);
+      else t += ', đủ';
+      return t + ' <span title="Số tờ trên 1 triệu doanh thu">(' + khoSl(x.toMoiTrieu) + ' tờ/tr' + (x.nguonTile === 'may' ? ', đo ' + x.doNgay + ' ngày' : x.nguonTile === 'chung' ? ', theo CN khác' : ', mặc định') + ')</span>';
+    }).join('<br>') + '</div></div>';
+  });
+  var co = G.loai.filter(function (L) { return L.cn.length; });
+  h += '<details><summary>Theo tuần (tờ, cộng các chi nhánh)</summary><table class="kgTuan"><tr><th>Tuần từ</th><th>Mùa vụ</th>' + co.map(function (L) { return '<th>' + esc(L.ma) + '</th>'; }).join('') + '</tr>' +
+    G.tuan.map(function (w, i) {
+      var nhan = w.tet === 0 ? ' Tết' : w.tet != null ? ' <small>Tết' + (w.tet > 0 ? '+' : '') + w.tet + '</small>' : '';
+      return '<tr' + (w.tet === 0 ? ' class="tet"' : '') + '><td>' + (i ? kgN(w.t2) : 'Tuần này') + nhan + '</td><td>×' + khoSl(w.hs) + '</td>' + co.map(function (L) { return '<td>' + L.tuan[i].toLocaleString('vi-VN') + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</table></details>';
+  return h + '<p class="nho" style="margin:6px 0 0">Doanh thu 4 tuần gần nhất × mùa vụ (cùng tuần các năm trước, tuần quanh Tết theo khoảng cách tới mùng 1) × số tờ trên 1 triệu đo từ máy. 4x6 theo DT booth, 6x8 theo DT self-booth (1 combo = 1 tờ).</p></div>';
+}
 function khoVe(d) {
   KHO_D = d;
   var cot = khoCot(), n = cot.length;
@@ -92,6 +123,7 @@ function khoVe(d) {
   h += '<div class="khoTab"><button class="' + (KHO_LO === 'TK' ? 'on' : '') + '" onclick="KHO_LO=\'TK\';KHO_MO=\'\';khoVe(KHO_D)">Tồn kho' + dem(tk) + '</button>' +
     '<button class="' + (KHO_LO === 'PK' ? 'on' : '') + '" onclick="KHO_LO=\'PK\';KHO_MO=\'\';khoVe(KHO_D)">Phụ kiện' + dem(pk) + '</button>' +
     '<button class="chi' + (KHO_CHI ? ' on' : '') + '" onclick="KHO_CHI=!KHO_CHI;khoVe(KHO_D)">Chỉ món cần đặt</button></div>';
+  if (KHO_LO === 'TK' && !KHO_CHI) h += khoGiay(d.giay);
   var ds = (KHO_LO === 'TK' ? tk : pk).filter(function (g) { return !KHO_CHI || g.dat > 0; }), nhom = null, rows = '';
   ds.forEach(function (g) {
     if (g.nhom !== nhom) { nhom = g.nhom; rows += '<tr class="g"><td colspan="' + (n + 2) + '">' + esc(nhom) + '</td></tr>'; }

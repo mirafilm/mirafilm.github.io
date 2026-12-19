@@ -502,9 +502,10 @@
     "gh_phut": 2000, "cf_req": 10000000, "cf_cpu": 30000000, "cf_do": 1000000, "cf_d1r": 25000000000, "cf_d1w": 50000000, "cf_r2": 10, "cf_r2a": 1000000, "gas_tg": 90
   },
   "kho": {
-    "_ghi_chu": "17/12: /booth › Vận hành › Kho ước tính tồn kho tới bây giờ = số quản lý kiểm − phần đã dùng từ lần kiểm. mon = đầu tên món ở tab Tồn kho, dvt = đơn vị phải trùng (khác thì /booth nhắc đổi), moi_dv = số dùng được trong 1 đơn vị. theo: to_pb = tờ 4x6 máy photobooth đã in (kể cả test), tam_nho / tam_lon = số tấm in khổ nhỏ / lớn (1 bọc/tấm, lượt 2 tấm = 2 bọc, in thêm cộng thêm), cap_nho / cap_lon = 1 bọc in riêng cho 2 tấm (Hào 17/12), combo_sb = combo self-booth (gói 5′ 1, 10′ 2, 15′ 3, + combo thêm), ngay = 1 mỗi ngày. Thùng DNP 4x6 = 2 cuộn × 700 tờ (Hào 17/12). Bọc ảnh thường mua theo kg, ~1.200 bọc/kg ước từ 2 lần đặt CN3 (28/09, 09/12: 3kg nhỏ + 3kg lớn sau ~3.600 lượt × 2 tấm) – sửa khi có số cân thật. Bọc in riêng (đỏ/hồng, đặt theo cái, CN3) tính riêng. Bao thư self-booth + dấu sáp: 1 mỗi combo (Hào 17/12); bao thư trắng: 1/ngày khi chủ lấy két. Bán lẻ phong bì (10k) chưa trừ.",
+    "_ghi_chu": "17/12: /booth › Vận hành › Kho ước tính tồn kho tới bây giờ = số quản lý kiểm − phần đã dùng từ lần kiểm. mon = đầu tên món ở tab Tồn kho, dvt = đơn vị phải trùng (khác thì /booth nhắc đổi), moi_dv = số dùng được trong 1 đơn vị. theo: to_pb = tờ 4x6 máy photobooth đã in (kể cả test), tam_nho / tam_lon = số tấm in khổ nhỏ / lớn (1 bọc/tấm, lượt 2 tấm = 2 bọc, in thêm cộng thêm), cap_nho / cap_lon = 1 bọc in riêng cho 2 tấm (Hào 17/12), combo_sb = combo self-booth (gói 5′ 1, 10′ 2, 15′ 3, + combo thêm), ngay = 1 mỗi ngày. Thùng DNP 4x6 = 2 cuộn × 700 tờ (Hào 17/12). Bọc ảnh thường mua theo kg, ~1.200 bọc/kg ước từ 2 lần đặt CN3 (28/09, 09/12: 3kg nhỏ + 3kg lớn sau ~3.600 lượt × 2 tấm) – sửa khi có số cân thật. Bọc in riêng (đỏ/hồng, đặt theo cái, CN3) tính riêng. Bao thư self-booth + dấu sáp: 1 mỗi combo (Hào 17/12); bao thư trắng: 1/ngày khi chủ lấy két. Bán lẻ phong bì (10k) chưa trừ. 19/12: Film DNP 6x8 (self-booth) thùng = 700 tờ, 1 combo = 1 tờ 6x8 (combo in thêm cộng thêm).",
     "uoc_tinh": [
       { "mon": "Film DNP 4x6", "dvt": "Thùng", "moi_dv": 1400, "theo": "to_pb" },
+      { "mon": "Film DNP 6x8", "dvt": "Thùng", "moi_dv": 700, "theo": "combo_sb" },
       { "mon": "Bọc ảnh nhỏ", "dvt": "kg", "moi_dv": 1200, "theo": "tam_nho" },
       { "mon": "Bọc ảnh lớn", "dvt": "kg", "moi_dv": 1200, "theo": "tam_lon" },
       { "mon": "Bọc in riêng nhỏ", "moi_dv": 1, "theo": "cap_nho" },
@@ -512,7 +513,19 @@
       { "mon": "Bao thư self-booth", "moi_dv": 1, "theo": "combo_sb" },
       { "mon": "Dấu sáp", "moi_dv": 1, "theo": "combo_sb" },
       { "mon": "Bao thư trắng", "moi_dv": 1, "theo": "ngay" }
-    ]
+    ],
+    "du_bao_giay": {
+      "_ghi_chu": "19/12 (Hào): /booth › Vận hành › Kho › Dự báo giấy in (admin + quản lý CN mình). Máy chủ cloudflare/src/giay.js: doanh thu chốt ca từ 08/2025 → hệ số mùa vụ từng tuần (riêng ±3 tuần quanh Tết), mức nền 4 tuần gần nhất của DT booth (giấy 4x6) / DT self-booth (giấy 6x8), nhân số tờ trên 1 triệu DT đo thật từ máy MirafilmBooth. theo_dt_cn = CN còn máy Bella (không có số tờ) → dùng tỉ lệ chung và ô ≈ trừ theo doanh thu. to_moi_trieu = số mặc định khi chưa đủ ngay_do_toi_thieu ngày đo. Cần đặt = dự báo tới Tết + toi_sau_tet_ngay ngày + du_phong_tuan tuần dự phòng − tồn ≈, làm tròn lên thùng. dat_truoc_tet_ngay: nhà cung cấp nghỉ Tết nên đơn cuối phải đặt trước mùng 1 bấy nhiêu ngày. giao_hang_ngay: từ lúc đặt tới khi giấy về.",
+      "giay": [
+        { "ma": "4x6", "mon": "Film DNP 4x6", "to_thung": 1400, "nguon": "booth", "theo_dt_cn": ["CN2"], "to_moi_trieu": 15 },
+        { "ma": "6x8", "mon": "Film DNP 6x8", "to_thung": 700, "nguon": "sb", "to_moi_trieu": 8 }
+      ],
+      "ngay_do_toi_thieu": 5,
+      "giao_hang_ngay": 3,
+      "du_phong_tuan": 1,
+      "toi_sau_tet_ngay": 14,
+      "dat_truoc_tet_ngay": 12
+    }
   },
   "luong": {
     "_ghi_chu": "18/12 Lương theo CN + dự phóng (app NV › Quản lý › Lương, /booth › Lương). Bảo vệ: CN trong co_dinh_thang = số hoá đơn tháng trước (tab Lương cố định); CN khác = giờ lịch bảo vệ × gia_gio × vat (có hoá đơn tháng đó thì dùng hoá đơn). quan_ly_chia: lương quản lý (Sổ thu chi › Lương MB) chia vào CN – chỉ admin thấy.",
