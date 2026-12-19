@@ -32,7 +32,7 @@ function veVg() {
   goi('viecGap', {}).then(vgVe, function (e) { el.innerHTML = '<div class="vgOn vgLoi"><i></i>Không kiểm được việc gấp: ' + esc(e.message) + '</div>'; });
 }
 function vgVang() { VG_VANG = !VG_VANG; vgVe(VG); }
-function vgMo(t) { tab(t); }
+function vgMo(t) { if (t === 'vp') { location.href = '/van-phong/'; return; } tab(t); }   // 19/12 việc văn phòng mở trang riêng /van-phong/
 function vgAn(id, muc) { bao('Đang lưu…'); goi('viecGapAn', { id: id, muc: muc }).then(function (d) { bao(''); vgVe(d); }, function (e) { bao(e.message) }); }
 
 // ---------- Dịch vụ › 4. Việc nền ----------
