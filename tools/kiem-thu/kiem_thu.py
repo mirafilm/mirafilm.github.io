@@ -616,7 +616,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
             except ConnectionError:   # giả lập mất mạng
                 return await route.abort()
         elif '/album/' in req.url:   # trang tai anh /anh/: album gia lap
-            body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4')], 'bat_st': True, 'st': dict(ST_GIA['st']), **({'vien': ST_GIA['vien']} if ST_GIA.get('vien') else {})}}
+            body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4') + (('t-anh1.jpg', 't-anh2.jpg', 't-anh3.jpg', 'nho.jpg', 'hieu-ung.mp4') if PHIEN_GIA.get('tnho') else ())], 'bat_st': True, 'st': dict(ST_GIA['st']), **({'vien': ST_GIA['vien']} if ST_GIA.get('vien') else {})}}
         elif '/story-len/' in req.url and req.method == 'PUT':   # 10/12 khách gửi ảnh đã chỉnh
             ST_GIA['st']['kf'] = ST_GIA['st'].get('kf', 0) + 1; ST_GIA.setdefault('len', []).append(req.url.split('/')[-1])
             body = {'ok': True, 'so': ST_GIA['st']['kf'], 'ten': 'k%d.jpg' % ST_GIA['st']['kf']}
@@ -1441,6 +1441,29 @@ async def main():
         sh = await pg.evaluate('window.__share')
         kt(len(sh) == 2 and len(sh[1]) == 1 and sh[1][0].endswith('anh1.jpg|image/jpeg'), 'tải ảnh iPhone: lưu ảnh đã thả tim qua bảng chia sẻ (%s)' % sh)
         kt(not pg._loi, 'tải ảnh iPhone không lỗi JS %s' % pg._loi); await pg.close()
+
+        print('Trang tải ảnh – iPhone Lưu tất cả + lưu từng video (19/12)')
+        PHIEN_GIA['tnho'] = True   # album thật có cả bản nhỏ t-anhN (lưới) + nho.jpg + hieu-ung.mp4; anh3 chỉ mới có bản nhỏ
+        pg = await trang(b, '/a/#abcdefgh2345', ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', init=GIA_SHARE)
+        await pg.wait_for_timeout(12500)
+        kt(await pg.locator('.luuV').count() == 2 and 'LƯU VIDEO' in await pg.inner_text('.luuV >> nth=0'), 'album: mỗi video có nút LƯU VIDEO riêng')
+        await pg.click('#luuNhieu'); await pg.wait_for_timeout(1500)
+        sh = await pg.evaluate('window.__share')
+        if not sh: await pg.click('#luuNhieu'); await pg.wait_for_timeout(800); sh = await pg.evaluate('window.__share')   # tải chưa xong → bấm lại
+        ten = [x.split('|')[0].replace('mirafilm-abcdefgh2345-', '') for x in (sh[-1] if sh else [])]
+        kt(len(sh) == 1 and ten == ['ghep.jpg', 'anh1.jpg', 'anh2.jpg', 't-anh3.jpg', 'hau-truong.mp4', 'video-anh.mp4', 'hieu-ung.mp4'], 'Lưu tất cả: mỗi ảnh/video đúng 1 lần, không kèm bản nhỏ trùng (%s)' % ten)
+        await pg.click('.luuV[data-luu="video-anh.mp4"]'); await pg.wait_for_timeout(1500)
+        sh = await pg.evaluate('window.__share')
+        if len(sh) < 2: await pg.click('.luuV[data-luu="video-anh.mp4"]'); await pg.wait_for_timeout(800); sh = await pg.evaluate('window.__share')
+        kt(len(sh) == 2 and len(sh[1]) == 1 and sh[1][0].startswith('mirafilm-abcdefgh2345-video-anh.mp4'), 'LƯU VIDEO: chỉ lưu đúng video đó (%s)' % sh[1:])
+        await pg.click('#lang button[data-l="en"]'); await pg.wait_for_timeout(200)
+        kt('SAVE VIDEO' in await pg.inner_text('.luuV >> nth=0'), 'LƯU VIDEO: đổi tiếng Anh theo')
+        kt(not pg._loi, 'iPhone lưu tất cả/video không lỗi JS %s' % pg._loi); await chup(pg, 'anh-luu-video'); await pg.close()
+        pg = await trang(b, '/a/#abcdefgh2345')
+        await pg.wait_for_timeout(12500)
+        async with pg.expect_download() as tai: await pg.click('.luuV[data-luu="hau-truong.mp4"]')
+        kt('hau-truong.mp4' in (await tai.value).suggested_filename, 'LƯU VIDEO máy tính: tải thẳng đúng video')
+        await pg.close(); PHIEN_GIA.pop('tnho', None)
 
         print('Trang tải ảnh – viền ảnh lẻ (12/12)')
         ST_GIA.clear(); ST_GIA['st'] = {'toi_da': 3}; ST_GIA['vien'] = {'mau': '#0b0b0b', 'le': 0.025}
