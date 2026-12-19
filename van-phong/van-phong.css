@@ -139,3 +139,12 @@ html.vp{background:var(--nen);color-scheme:light}
   #vo>header button.ra{height:34px;padding:0 12px;font-size:12px}
 }
 @media (max-width:820px) and (display-mode:standalone){#vo>header{padding-top:calc(26px + env(safe-area-inset-top))}}
+/* 20/12 Hỏi Sổ tay: câu hỏi nhân viên chờ anh duyệt (phòng Vận hành) */
+.hdThe{border-top:1px solid var(--vien);padding:14px 0 4px}.hdThe:first-of-type{border-top:0}
+.hdHoi{background:var(--lom);border-radius:8px;padding:10px 12px;margin:6px 0 10px;font-style:italic;line-height:1.45}
+.hdThe h4{margin:8px 0 4px;font-size:15px}
+.hdPa{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--vien);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.hdPa.on{border-color:var(--nhan);background:#F6EDE6}.hdPa input{margin-top:3px;accent-color:var(--nhan)}
+.hdPa>span{display:flex;flex-direction:column;gap:3px;min-width:0}.hdPa code{font-family:inherit;font-size:12px;background:var(--lom);border-radius:6px;padding:3px 6px;align-self:flex-start;overflow-wrap:anywhere}
+.hdLb{display:block;font-size:13px;color:var(--phu);margin:10px 0 0}.hdLb textarea,.hdLb input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:16px;padding:10px;border-radius:8px}
+.hdChk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0}.hdChk input{width:18px;height:18px;accent-color:var(--nhan)}

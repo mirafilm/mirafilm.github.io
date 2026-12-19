@@ -412,7 +412,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 <script src="dang-ky.js?v=795bf58e"></script>
 <script src="duyet.js?v=f76218e0"></script>
 <script src="viec-ql.js?v=35b15dfc"></script><script src="luong.js?v=8de5d9ea"></script><script src="chi-ket.js?v=f1cc2158"></script>
-<script src="so-tay.js?v=eb6086e6"></script>
+<script src="so-tay.js?v=c7eb9afa"></script>
 <script src="uu-dai.js?v=0a5d6185"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
@@ -705,7 +705,8 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     if (window.Notification && Notification.permission === 'granted') batDay(false);   // giữ đăng ký luôn mới (đổi máy / hết hạn)
     if (/#duyet/.test(location.hash) && d.ql) chonTab('tabDuyet');
     if (/#tb/.test(location.hash)) chonTab('tabTB');
-    if (/#lich/.test(location.hash)) chonTab('tabLich');   // 18/12 thông báo được thêm chi nhánh → mở Lịch
+    if (/#lich/.test(location.hash)) chonTab('tabLich');
+    if (/#sotay/.test(location.hash)) chonTab('tabSoTay');   // 20/12 chuông "Anh Hào đã trả lời câu em hỏi" → Sổ tay   // 18/12 thông báo được thêm chi nhánh → mở Lịch
     var mk0 = /#khach-(CN\d)/.exec(location.hash); if (mk0 && d.ql) moKhachCN(mk0[1]);   // 08/12: thông báo cọc chưa tự khớp → Lượt khách đúng chi nhánh
     clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
     try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
