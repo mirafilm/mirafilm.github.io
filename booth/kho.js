@@ -6,7 +6,7 @@
 //   Định mức ước tính: mirafilm.json › kho.uoc_tinh.
 /* global $, esc, goi, TOI */
 /* exported veKho */
-var KHO_LO = 'TK', KHO_CHI = false, KHO_MO = '', KHO_D = null, KHO_THEO = { to_pb: ['đã in', 'tờ'], tam_nho: ['', 'tấm nhỏ'], tam_lon: ['', 'tấm lớn'], cap_nho: ['', 'cặp ảnh nhỏ'], cap_lon: ['', 'cặp ảnh lớn'], combo_sb: ['', 'combo'], ngay: ['', 'ngày'] };
+var KHO_LO = 'TK', KHO_CHI = false, KHO_MO = '', KHO_D = null, KHO_THEO = { to_pb: ['đã in', 'tờ'], tam_nho: ['', 'tấm nhỏ'], tam_lon: ['', 'tấm lớn'], cap_nho: ['', 'cặp ảnh nhỏ'], cap_lon: ['', 'cặp ảnh lớn'], combo_sb: ['', 'combo'], ngay: ['', 'ngày'], dt_to_pb: ['ước theo doanh thu booth', 'tờ'], dt_tam_nho: ['ước theo doanh thu booth', 'tấm nhỏ'], dt_tam_lon: ['ước theo doanh thu booth', 'tấm lớn'] };
 // 18/12 (Hào): điện thoại khó xem → dạng lưới như tab Tồn kho của Tổng hợp tuần: mỗi món 1 dòng, cột chi nhánh, cột Đặt; bấm dòng mở chi tiết ngay dưới + góp ý cho quản lý.
 (function () {
   var s = document.createElement('style');
@@ -26,7 +26,10 @@ var KHO_LO = 'TK', KHO_CHI = false, KHO_MO = '', KHO_D = null, KHO_THEO = { to_p
     '.khoBang tr.ct td{background:var(--lom);text-align:left;padding:2px 10px 12px;font-size:13px;line-height:1.5}.khoCt p{margin:0 0 4px}.khoCt .ln{color:var(--phu)}.khoCt .bl{border-top:1px solid var(--vien);margin-top:8px;padding-top:8px}' +
     '.khoCt .bl p{margin:0 0 6px}.khoCt .bl small{color:var(--phu)}.khoCt textarea{width:100%;min-height:54px;border-radius:10px;padding:8px;font:inherit;font-size:14px;box-sizing:border-box}' +
     '.khoCt .n{margin-top:6px;display:block}.khoTrong{color:var(--phu);font-size:14px;margin:8px 0}' +
-    '@media (min-width:821px){.khoBang,.khoCn,.khoTab,.khoLs{max-width:760px}}';
+    '.kgTom{font-size:13px;color:var(--phu);margin:4px 0 6px;line-height:1.5}.kgTom b{color:inherit}' +
+    '.kgTuan{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;margin-top:4px}.kgTuan th{font-size:11px;color:var(--phu);font-weight:500;text-align:right;padding:4px 2px;border-bottom:1px solid var(--vien)}.kgTuan th:first-child,.kgTuan td:first-child{text-align:left}' +
+    '.kgTuan td{text-align:right;padding:5px 2px;border-bottom:1px solid var(--vien)}.kgTuan tr.tet td{color:var(--vang);font-weight:600}.kgTuan td small{color:var(--phu);font-weight:400;font-size:11px}' +
+    '@media (min-width:821px){.khoBang,.khoCn,.khoTab,.khoLs,.kgTom{max-width:760px}}';
   document.head.appendChild(s);
 })();
 function khoSl(n) { return n == null ? '–' : String(Math.round(n * 100) / 100).replace('.', ','); }
@@ -78,6 +81,57 @@ function khoChiTiet(g, cot) {
     '<button class="n chinh" onclick="khoGui(\'' + khoK(k) + '\')">Gửi góp ý</button></div>';
   return h + '</div>';
 }
+// 19/12 (Hào): Dự phóng = mỗi món tự trừ (mirafilm.json › kho.uoc_tinh) dùng bao nhiêu/tuần, hết khi nào, cần đặt bao nhiêu tới hết Tết.
+// Máy chủ src/giay.js (lệnh kho → dp): doanh thu 4 tuần gần nhất × mùa vụ (±3 tuần quanh Tết) × số dùng / 1 triệu đo từ máy.
+function kgN(s) { return s.slice(8, 10) + '/' + s.slice(5, 7); }
+function kgDv(L, n) { return khoSl(Math.round(n / L.moiDv * 10) / 10) + ' ' + esc(String(L.dvt || '').toLowerCase()); }
+function khoDpHet(ten) {   // ngày hết sớm nhất (trước mốc dự phóng) của 1 món – dùng cho lưới Tồn kho
+  var G = KHO_D && KHO_D.dp; if (!G || !G.mon) return null;
+  var L = G.mon.filter(function (x) { return x.ten === ten; })[0]; if (!L) return null;
+  return L.cn.map(function (x) { return x.het; }).filter(Boolean).sort()[0] || null;
+}
+function khoDpCt(L) {
+  var G = KHO_D.dp, hom = khoHom(), h = '<div class="khoCt">';
+  L.cn.forEach(function (x) {
+    var t = '<b>' + esc(x.cn) + '</b>: ';
+    if (x.ton == null) t += '<span style="color:var(--do)">' + esc(x.loi) + '</span>, dùng ≈ ' + kgDv(L, x.tuan) + '/tuần';
+    else {
+      t += 'còn ≈ ' + khoSl(x.ton) + ', dùng ≈ ' + kgDv(L, x.tuan) + '/tuần, tới ' + kgN(G.den) + ' ≈ ' + kgDv(L, x.denTet);
+      if (x.het) t += ', <span style="color:var(--do)">hết khoảng ' + kgN(x.het) + '</span> → ' + (x.datTruocNgay <= hom ? '<span style="color:var(--do)">đặt ngay ' + khoSl(x.can) + '</span>' : 'đặt ' + khoSl(x.can) + ' trước ' + kgN(x.datTruocNgay));
+      else if (x.can) t += ' → thêm ' + khoSl(x.can) + ' dự phòng trước ' + kgN(G.datTruoc);
+      else t += ', đủ';
+    }
+    if (x.moiTrieu != null) t += ' <span class="ln">(' + khoSl(x.moiTrieu) + ' ' + esc((KHO_THEO[L.theo] || ['', ''])[1]) + '/1tr DT' + (x.nguon === 'may' ? ', đo ' + x.doNgay + ' ngày' : x.nguon === 'chung' ? ', theo CN khác' : ', số mặc định') + ')</span>';
+    h += '<p>' + t + '</p>';
+  });
+  h += '<table class="kgTuan"><tr><th>Tuần từ</th><th>Mùa vụ</th><th>Dùng (' + esc(String(L.dvt || '').toLowerCase()) + ')</th></tr>' + G.tuan.map(function (w, i) {
+    var nhan = w.tet === 0 ? ' Tết' : w.tet != null ? ' <small>Tết' + (w.tet > 0 ? '+' : '') + w.tet + '</small>' : '';
+    return '<tr' + (w.tet === 0 ? ' class="tet"' : '') + '><td>' + (i ? kgN(w.t2) : 'Tuần này') + nhan + '</td><td>' + (L.theo === 'ngay' ? '' : '×' + khoSl(w.hs)) + '</td><td>' + khoSl(Math.round(L.tuan[i] / L.moiDv * 10) / 10) + '</td></tr>';
+  }).join('') + '</table>';
+  return h + '</div>';
+}
+function khoDp(cot) {
+  var G = KHO_D.dp, n = cot.length;
+  if (!G || G.loi || !(G.mon || []).length) return '<p class="khoTrong">' + (G && G.loi ? esc(G.loi) : 'Chưa có dữ liệu dự phóng.') + '</p>';
+  var hetTruoc = G.mon.filter(function (L) { return L.cn.some(function (x) { return x.het; }); }).length;
+  var h = '<p class="kgTom">Tết ' + kgN(G.tet) + '. Tính tới ' + kgN(G.den) + ' + ' + G.duPhong + ' tuần dự phòng. Đơn cuối trước Tết đặt trước <b>' + kgN(G.datTruoc) + '</b> (nhà cung cấp nghỉ Tết).' +
+    (hetTruoc ? ' <span style="color:var(--do)">' + hetTruoc + ' món sẽ hết trước ' + kgN(G.den) + '.</span>' : '') + '</p>';
+  var nhom = null, rows = '';
+  G.mon.forEach(function (L) {
+    if (L.nhom !== nhom) { nhom = L.nhom; rows += '<tr class="g"><td colspan="' + (n + 2) + '">' + esc(nhom) + '</td></tr>'; }
+    var k = 'DP|' + L.ten, mo = KHO_MO === k, tuan = L.cn.reduce(function (s, x) { return s + x.tuan; }, 0), coLoi = L.cn.some(function (x) { return x.ton == null; });
+    rows += '<tr class="r' + (mo ? ' mo' : '') + '" onclick="khoMoDong(\'' + khoK(k) + '\')"><td class="t">' + esc(L.ten) + '<small>≈ ' + kgDv(L, tuan) + '/tuần</small></td>' +
+      cot.map(function (c) {
+        var x = L.cn.filter(function (y) { return y.cn === c; })[0];
+        if (!x) return '<td class="n trong">·</td>';
+        if (x.ton == null) return '<td class="n trong" title="' + esc(x.loi) + '">?</td>';
+        return x.het ? '<td class="n duoi">' + kgN(x.het) + '<small>hết</small></td>' : '<td class="n">✓<small>đủ</small></td>';
+      }).join('') + '<td class="d' + (L.can ? ' co' : '') + '">' + (L.can ? khoSl(L.can) : coLoi ? '?' : '–') + '</td></tr>';
+    if (mo) rows += '<tr class="ct"><td colspan="' + (n + 2) + '">' + khoDpCt(L) + '</td></tr>';
+  });
+  h += '<table class="khoBang"><colgroup><col><col span="' + n + '" style="width:' + (n > 1 ? 54 : 72) + 'px"><col style="width:44px"></colgroup><thead><tr><th>Món</th>' + cot.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '<th>Đặt</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  return h + '<p class="nho" style="margin-top:10px">Ô đỏ: ngày dự kiến hết. ?: chưa có số kiểm đúng đơn vị. Đặt: cần thêm để đủ tới ' + kgN(G.den) + ' và 1 tuần dự phòng (đơn vị như cột ĐVT ở Tồn kho). Cách tính: doanh thu 4 tuần gần nhất × mùa vụ (cùng tuần các năm trước, tuần quanh Tết theo khoảng cách tới mùng 1) × số dùng trên 1 triệu đo từ máy. Bấm 1 dòng xem từng chi nhánh và từng tuần.</p>';
+}
 function khoVe(d) {
   KHO_D = d;
   var cot = khoCot(), n = cot.length;
@@ -88,16 +142,18 @@ function khoVe(d) {
     d.cn.map(function (x) { return '<div><b>' + esc(x.cn) + '</b></div>' + ['tk', 'pk'].map(function (l) { var k = x[l]; return '<div>' + esc(k.ai || '–') + (k.kiem ? ' ' + esc(khoNgay(k.kiem)) : '') + (k.dat ? ', đặt ' + esc(k.dat) : '') + khoO(k.tuan) + '</div>'; }).join(''); }).join('') +
     '</div></details>';
   // 2. lưới món × chi nhánh
-  var tk = khoGom('TK'), pk = khoGom('PK'), dem = function (ds) { var c = ds.filter(function (g) { return g.dat > 0; }).length; return c ? '<i>' + c + '</i>' : ''; };
+  var tk = khoGom('TK'), pk = khoGom('PK'), dem = function (ds) { var c = ds.filter(function (g) { return (g.dat || g.can) > 0; }).length; return c ? '<i>' + c + '</i>' : ''; };
   h += '<div class="khoTab"><button class="' + (KHO_LO === 'TK' ? 'on' : '') + '" onclick="KHO_LO=\'TK\';KHO_MO=\'\';khoVe(KHO_D)">Tồn kho' + dem(tk) + '</button>' +
     '<button class="' + (KHO_LO === 'PK' ? 'on' : '') + '" onclick="KHO_LO=\'PK\';KHO_MO=\'\';khoVe(KHO_D)">Phụ kiện' + dem(pk) + '</button>' +
-    '<button class="chi' + (KHO_CHI ? ' on' : '') + '" onclick="KHO_CHI=!KHO_CHI;khoVe(KHO_D)">Chỉ món cần đặt</button></div>';
+    '<button class="' + (KHO_LO === 'DP' ? 'on' : '') + '" onclick="KHO_LO=\'DP\';KHO_MO=\'\';khoVe(KHO_D)">Dự phóng' + (d.dp && d.dp.mon ? dem(d.dp.mon) : '') + '</button>' +
+    (KHO_LO === 'DP' ? '' : '<button class="chi' + (KHO_CHI ? ' on' : '') + '" onclick="KHO_CHI=!KHO_CHI;khoVe(KHO_D)">Chỉ món cần đặt</button>') + '</div>';
+  if (KHO_LO === 'DP') { $('kho').innerHTML = h + khoDp(cot); return; }
   var ds = (KHO_LO === 'TK' ? tk : pk).filter(function (g) { return !KHO_CHI || g.dat > 0; }), nhom = null, rows = '';
   ds.forEach(function (g) {
     if (g.nhom !== nhom) { nhom = g.nhom; rows += '<tr class="g"><td colspan="' + (n + 2) + '">' + esc(nhom) + '</td></tr>'; }
     var k = KHO_LO + '|' + g.ten, mo = KHO_MO === k, coGy = ((d.gy || {})[k] || []).length;
     rows += '<tr class="r' + (mo ? ' mo' : '') + '" onclick="khoMoDong(\'' + khoK(k) + '\')"><td class="t">' + esc(g.ten) + (coGy ? '<span class="gy" title="Có góp ý"></span>' : '') +
-      '<small>' + (KHO_LO === 'TK' ? 'min ' + khoSl(g.min) + ' ' + esc(g.dvt).toLowerCase() : 'chuẩn ' + khoSl(g.min)) + '</small></td>' +
+      '<small>' + (KHO_LO === 'TK' ? 'min ' + khoSl(g.min) + ' ' + esc(g.dvt).toLowerCase() + (khoDpHet(g.ten) ? ' · <span style="color:var(--do)">hết ~' + kgN(khoDpHet(g.ten)) + '</span>' : '') : 'chuẩn ' + khoSl(g.min)) + '</small></td>' +
       cot.map(function (c) {
         var m = g.o[c]; if (!m) return '<td class="n trong">·</td>';
         var v = m.uoc != null ? m.uoc : m.ton;
