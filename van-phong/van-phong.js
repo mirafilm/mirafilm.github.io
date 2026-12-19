@@ -1,4 +1,4 @@
-/* global veBan, NV_TEN */
+/* global veBan, veCanh, NV_TEN */
 // 19/12 (Hào: "giao diện văn phòng tách bạch khỏi /booth, vì còn HCNS, Minh Phú, pháp lý, hợp đồng") – trang mirafilm.vn/van-phong/.
 // Chỉ admin. Cùng phiên đăng nhập với /booth (cookie httpOnly của api.mirafilm.vn), cùng máy chủ: btQL vpDS / vpSua / vpBo / vpDocLai / vpGui / vpCai.
 // Sổ chứng từ do thư ký (Claude Haiku → Sonnet) điền từ mail chungtu@mirafilm.vn và Drive "00. Hộp nhận"; anh chỉ xác nhận dòng không chắc.
@@ -136,13 +136,13 @@ function veHn() {
     mo.forEach(function (x) { tong[x.muc]++; });
     var sap = !p[3] && !p[4].length && !p[5] && p[0] !== 'gd' && p[0] !== 'lt', chiLink = !p[3] && !p[4].length && p[5];
     var tom = sap ? 'Sắp có' : chiLink && !v.length ? esc(p[2]) : mo.length ? '<b>' + esc(mo[0].tieu) + '</b>' + (mo.length > 1 ? ' và ' + (mo.length - 1) + ' việc nữa' : '') : (v.length ? esc(v[0].tieu) : 'Ổn, không có việc chờ');
-    var cho = '<span class="vpCho' + (sap ? ' vpTrong' : '') + '">' + veBan(p[0]) + (mo.length ? '<b class="vpBong">' + mo.length + '</b>' : '') + (sap ? '<span class="vpBien">Sắp có</span>' : '') + '</span>';
+    var cho = '<span class="vpCho k-' + kieuHinh() + (sap ? ' vpTrong' : '') + '">' + hinhPhong(p[0]) + (mo.length ? '<b class="vpBong">' + mo.length + '</b>' : '') + (sap ? '<span class="vpBien">Sắp có</span>' : '') + '</span>';
     var ten = '<span class="vpTen">' + esc(p[1]) + '</span>';
     return '<button class="vpPhong p-' + p[0] + ' m-' + (sap ? 'sap' : mau) + (mo.length ? ' dangLam' : '') + '" data-p="' + p[0] + '" onclick="tab(\'phong:' + p[0] + '\')" aria-label="' + esc(p[1] + (mo.length ? ', ' + mo.length + ' việc' : '')) + '">' +
       (p[0] === 'lt' ? cho + '<span class="vpCo">' + ten + '<span class="vpTom">' + tom + '</span></span><i class="vpCua" aria-hidden="true"></i>' : ten + cho + '<span class="vpTom">' + tom + '</span>') + '</button>';
   });
   h += '<div class="vpTong">' + (tong.do ? '<span class="nhan do">' + tong.do + ' đang vướng</span>' : '') + (tong.cam ? '<span class="nhan cam">' + tong.cam + ' trong tuần</span>' : '') + (tong.vang ? '<span class="nhan vang">' + tong.vang + ' cần xem</span>' : '') + (!tong.do && !tong.cam && !tong.vang ? '<span class="nhan la">Mọi phòng đều ổn</span>' : '') + '</div>';
-  h += '<div class="vpMatBang" id="matBang">' + o.join('') + '</div>';
+  h += '<div class="vpMatBang k-' + kieuHinh() + '" id="matBang">' + o.join('') + '</div>';
   var xm = theoVP(D.ds).filter(function (r) { return r.tt === 'xac_minh' });
   xm.forEach(function (r) { var m = /(\d{6,12})/.exec(r.ghi_chu || ''); h += '<div class="the"><h3>Gmail xác minh chuyển tiếp</h3>' + (m ? '<div class="vpMa">' + esc(m[1]) + '</div><p class="nho">Dán mã này vào Gmail › Cài đặt › Chuyển tiếp, rồi bấm Đã xong.</p>' : '<div class="vpGhi">' + esc(r.ghi_chu) + '</div>') + '<div class="vpNut"><button class="n" onclick="boCT(' + r.id + ')">Đã xong</button></div></div>'; });
   h += '<div class="the"><h3>Agent làm gì gần đây</h3><table class="vpNk"><tbody>' + ((D.nk || []).slice(0, 8).map(function (x) {
@@ -151,6 +151,10 @@ function veHn() {
   giayBay();
 }
 // Lễ tân đưa giấy: chứng từ mới xếp xong (24 giờ qua, chưa xem) bay từ bàn Lễ tân tới bàn phòng nhận. Chỉ chạy 1 lần mỗi tệp.
+// 19/12: 2 kiểu hình phòng – 'phang' (mặc định: nội thất, đồ vật riêng, dễ phân biệt từ xa) hoặc 'pixel'. Lưu trên máy (Cài đặt).
+function kieuHinh() { return localStorage.getItem('vpKieu') === 'pixel' ? 'pixel' : 'phang'; }
+function hinhPhong(ma) { return kieuHinh() === 'pixel' ? veBan(ma) : veCanh(ma); }
+function doiKieu(k) { localStorage.setItem('vpKieu', k); ve(); }
 var GIAY_TOI = { pl: 'hc', vb: 'hc', hd: 'hd', ns: 'ns', kt: 'kt', cn: 'vh' };
 function giayBay() {
   var mb = $('matBang'), da = +localStorage.getItem('vpGiay') || 0, nay = Date.now();
@@ -169,7 +173,7 @@ function giayBay() {
 }
 function vePhong() {
   var p = PHONG.filter(function (x) { return x[0] === TAB.split(':')[1] })[0] || PHONG[0], v = viecPhong(p);
-  var h = '<button class="link vpLui" onclick="tab(\'hn\')">‹ Sơ đồ văn phòng</button><div class="vpDau' + (v.some(function (x) { return x.muc !== 'xanh' }) ? ' dangLam' : '') + '"><span class="vpCho">' + veBan(p[0]) + '</span><div><h2>' + esc(p[1]) + '</h2><div class="vpVai">' + esc(NV_TEN[p[0]].ten) + ' · ' + esc(NV_TEN[p[0]].viec) + '</div></div></div>';
+  var h = '<button class="link vpLui" onclick="tab(\'hn\')">‹ Sơ đồ văn phòng</button><div class="vpDau' + (v.some(function (x) { return x.muc !== 'xanh' }) ? ' dangLam' : '') + '"><span class="vpCho k-' + kieuHinh() + '">' + hinhPhong(p[0]) + '</span><div><h2>' + esc(p[1]) + '</h2><div class="vpVai">' + esc(NV_TEN[p[0]].ten) + ' · ' + esc(NV_TEN[p[0]].viec) + '</div></div></div>';
   h += '<div class="the"><h3>Việc đang mở</h3>' + (v.length ? '<div class="vpDs">' + v.map(function (x) {
     var mo = /^sua:/.test(x.mo) ? 'moSua(' + x.mo.slice(4) + ')' : /^\//.test(x.mo) ? 'location.href=\'' + x.mo + '\'' : x.mo ? 'tab(\'' + x.mo + '\')' : '';
     return '<button class="vpDong"' + (mo ? ' onclick="' + mo + '"' : ' style="cursor:default"') + '><div><div class="t">' + esc(x.tieu) + '</div><div class="p">' + esc(x.nd) + '</div></div><div class="r"><span class="nhan ' + ({ do: 'do', cam: 'cam', vang: 'vang', xanh: 'la' })[x.muc] + '">' + ({ do: 'Vướng', cam: 'Trong tuần', vang: 'Cần xem', xanh: 'Ổn' })[x.muc] + '</span></div></button>' }).join('') + '</div>' : '<p class="nho">Không có việc nào đang mở.</p>') + '</div>';
@@ -213,6 +217,7 @@ function veHan() {
 }
 function veCai() {
   var c = D.cai, h = '<h2>Cài đặt</h2>';
+  h += '<div class="the"><h3>Kiểu hình phòng ban</h3><div class="chip">' + [['phang', 'Minh hoạ phẳng'], ['pixel', 'Pixel']].map(function (k) { return '<button class="' + (kieuHinh() === k[0] ? 'on' : '') + '" onclick="doiKieu(\'' + k[0] + '\')">' + k[1] + '</button>' }).join('') + '</div><p class="nho">Chỉ đổi trên máy này.</p></div>';
   h += '<div class="the"><h3>Thư ký chứng từ</h3><p>Khoá Claude API: ' + (D.co_khoa ? '<span class="nhan la">Đã có</span>' : '<span class="nhan do">Chưa có</span> <span class="nho">anh tự nhập bí mật ANTHROPIC_API_KEY trong Cloudflare › mirafilm-api</span>') + '</p>' +
     '<p>Đọc lần đầu: <b>' + esc(D.model.re) + '</b>, không chắc (dưới ' + Math.round(D.model.tin_cay * 100) + '%) thì <b>' + esc(D.model.kho) + '</b>.</p><p>Tháng này đã dùng <b>$' + (D.usd || 0).toFixed(2) + '</b> / hạn mức $' + D.ngan_sach + '. Tới hạn mức thì thư ký tự dừng tới đầu tháng sau.</p></div>';
   h += '<div class="the"><h3>Người gửi được tin</h3>' + (c.nguoi_gui.length ? '<table><tbody>' + c.nguoi_gui.map(function (x) { return '<tr><td>' + esc(x.email) + '</td><td>' + esc(vpTen(x.vp)) + '</td><td class="r"><button class="n do" onclick="boGui(\'' + esc(x.email) + '\')">Bỏ</button></td></tr>' }).join('') + '</tbody></table>' : '<p class="nho">Chưa có. Thư từ người lạ được giữ lại chờ anh duyệt ở Hộp nhận.</p>') +
