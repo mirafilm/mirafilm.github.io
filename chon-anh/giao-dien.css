@@ -310,3 +310,11 @@ button:disabled,.btn[disabled]{cursor:not-allowed}
 .nten input{width:min(300px,100%);min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--cream);font-size:16px;padding:0 14px}
 .nten .hai{width:min(300px,100%)}
 .nhom .na.toi{box-shadow:0 0 0 2px #F1EDE2;z-index:1}
+/* 19/12: đường vào album /a/ cho khách selfbooth */
+.aldai{display:flex;align-items:center;gap:10px;flex:none;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid rgba(212,169,94,.45);color:var(--cream);font-size:12.5px;line-height:1.45;text-decoration:none}
+.aldai span{flex:1}
+.aldai svg{flex:none;color:var(--gold)}
+.althe{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.althe b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--cream)}
+.althe p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.althe .btn{display:flex;align-items:center;justify-content:center;text-decoration:none}

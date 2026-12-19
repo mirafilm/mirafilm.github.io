@@ -425,7 +425,9 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     }
   }
   $('luuGhep').addEventListener('click', function (e) { e.preventDefault(); if (sanSang) luu(daiIn()); });
-  function daiIn() { return A && A.file.some(function (x) { return x.t === 'ghep-2.jpg'; }) ? ['ghep.jpg', 'ghep-2.jpg'] : ['ghep.jpg']; }   // khổ nhỏ 2 dải khác nhau: lưu cả 2 dải (05/12)
+  // khổ nhỏ 2 dải khác nhau: lưu cả 2 dải (05/12). 19/12: selfbooth nhiều combo -> ghep.jpg, ghep-2.jpg … ghep-9.jpg (máy in chỉ nhả 2 tấm đầu)
+  function cacGhep() { var co = {}; (A ? A.file : []).forEach(function (x) { co[x.t] = 1; }); var ds = ['ghep.jpg']; for (var i = 2; i <= 9; i++) if (co['ghep-' + i + '.jpg']) ds.push('ghep-' + i + '.jpg'); return ds; }
+  function daiIn() { return cacGhep(); }
   $('luuNhieu').addEventListener('click', function (e) { e.preventDefault(); var t = Object.keys(TIM).filter(function (k) { return TIM[k]; }).map(function (k) { return tGoc(k); }); luu(t.length ? t : tatCa()); });
   // 19/12: nút LƯU VIDEO dưới từng video – chỉ lưu đúng video đó
   $('vids').addEventListener('click', function (e) {
@@ -439,7 +441,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function tatCa() {
     var co = {}, so = {}; A.file.forEach(function (x) { co[x.t] = 1; var m = /^(?:t-)?anh(\d+)\.jpg$/.exec(x.t); if (m) so[+m[1]] = 1; });
     var anh = Object.keys(so).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return co['anh' + n + '.jpg'] ? 'anh' + n + '.jpg' : 't-anh' + n + '.jpg'; });
-    return ['ghep.jpg', 'ghep-2.jpg'].filter(function (t) { return co[t]; }).concat(anh, ['hau-truong.mp4', 'video-anh.mp4', 'hieu-ung.mp4'].filter(function (t) { return co[t]; }));
+    return cacGhep().filter(function (t) { return co[t]; }).concat(anh, ['hau-truong.mp4', 'video-anh.mp4', 'hieu-ung.mp4'].filter(function (t) { return co[t]; }));
   }
   function demTim() { var n = Object.keys(TIM).filter(function (k) { return TIM[k]; }).length; $('luuNhieu').innerHTML = iconLuu + (n ? T[L].luuN(n) : T[L].luuTat); }
 
