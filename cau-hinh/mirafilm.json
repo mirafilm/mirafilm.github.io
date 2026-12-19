@@ -339,6 +339,7 @@
     "hoa_don_thang": 13,
     "don_khach_thang": 12,
     "story_ngay": 30,
+    "story_de_danh_ngay": 90,
     "goi_y_ngay": 180
   },
   "dien_nuoc": {
@@ -437,12 +438,14 @@
     ]
   },
   "story": {
-    "_ghi_chu": "Ảnh story (10/12/2026, Hào duyệt): thẻ trên album /a/ hỏi khách cho tiệm đăng ảnh/video lên mạng xã hội – Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi lên sau | Không đồng ý. bat=false = ẩn thẻ. tep_khach_toi_da / tep_khach_mb: số tệp và dung lượng mỗi tệp khách tự gửi. Ảnh đã đồng ý giữ luu_anh.story_ngay ngày rồi xoá hẳn.  15/12 (Hào duyệt luồng mới): nhân viên không gửi ảnh khách vào nhóm Zalo nữa; Chốt ca tự điền ô Ảnh khách. muc_tuan = số story mỗi chi nhánh cần đăng mỗi tuần, xu_ly_ngay = ảnh đồng ý chờ quá số ngày này thì việc Đăng story ảnh khách của quản lý chưa xong. Đọc bởi Worker api.mirafilm.vn.",
+    "_ghi_chu": "Ảnh story (10/12/2026, Hào duyệt): thẻ trên album /a/ hỏi khách cho tiệm đăng ảnh/video lên mạng xã hội – Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi lên sau | Không đồng ý. bat=false = ẩn thẻ. tep_khach_toi_da / tep_khach_mb: số tệp và dung lượng mỗi tệp khách tự gửi. Ảnh đã đồng ý giữ luu_anh.story_ngay ngày rồi xoá hẳn.  15/12 (Hào duyệt luồng mới): nhân viên không gửi ảnh khách vào nhóm Zalo nữa; Chốt ca tự điền ô Ảnh khách. muc_tuan = số story mỗi chi nhánh cần đăng mỗi tuần, xu_ly_ngay = ảnh đồng ý chờ quá số ngày này thì việc Đăng story ảnh khách của quản lý chưa xong. 19/12 (đăng từng nền tảng): /booth đánh dấu đã đăng riêng Instagram/TikTok/Facebook/Threads (ai, lúc nào). Ảnh đẹp bấm Để dành: nằm mục Để dành tới khi đủ 4 nơi hoặc Đăng xong, giữ ảnh luu_anh.story_de_danh_ngay ngày, tối đa de_danh_toi_da album mỗi chi nhánh. Chờ đăng quá tu_bo_qua_ngay ngày tự Bỏ qua (0 = tắt). Đọc bởi Worker api.mirafilm.vn.",
     "bat": true,
     "tep_khach_toi_da": 10,
     "tep_khach_mb": 100,
     "muc_tuan": 3,
-    "xu_ly_ngay": 3
+    "xu_ly_ngay": 3,
+    "de_danh_toi_da": 15,
+    "tu_bo_qua_ngay": 7
   },
   "goi_y_khach": {
     "_ghi_chu": "\"Gợi ý nền cho Mirafilm nhé?\" (18/12, bản xem thử /a/#demo): thẻ dưới album /a/ sau khung góp ý, 2 ô Nền chụp + Phụ kiện, mỗi ô = mô tả + tối đa anh_toi_da ảnh inspo. bat=false = chỉ bản xem thử /a/#demo (bật 19/12, Hào duyệt triển khai). Ảnh thu nhỏ trên máy khách: cạnh dài anh_canh_dai px, JPEG chat_luong → ~200–400 KB/ảnh (10 ảnh ≈ 3–4 MB mỗi lượt); ảnh gốc > anh_mb_goc MB thì không nhận. ky_tu_toi_da = độ dài mô tả mỗi ô. Máy chủ (may-chu src/goi-y.js) gắn CN + phòng theo album, /booth › Ảnh & khách › Gợi ý nền, giữ ảnh luu_anh.goi_y_ngay ngày.",
