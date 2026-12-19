@@ -189,6 +189,7 @@ function toast(html) {
   clearTimeout(S.tTimer); S.tTimer = setTimeout(function () { var x = $('toast'); if (x) x.remove(); }, 7000);
 }
 function nutLuu() {
+  if (linkAlbum()) return '';   // 19/12 (Hào): có album thì thẻ album thay 2 nút Tải ảnh gốc / Lưu link
   return '<div class="hai"><a class="btn ghost" href="https://drive.google.com/drive/folders/' + encodeURIComponent(S.f) + '" target="_blank" rel="noopener">' + T('taiGoc') + '</a>' +
     '<button class="btn ghost" data-k="luu">' + T('luuLink') + '</button></div>';
 }
