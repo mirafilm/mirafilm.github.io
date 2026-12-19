@@ -351,18 +351,25 @@ def gia_lap(fn, a):
                     mon.append({'loai': 'PK', 'cn': cn, 'nhom': g, 'ten': t, 'dvt': 'Cái', 'min': mi, 'ton': so[j], 'truoc': so[j] + so[3 + j], 'hong': so[3 + j], 'hv': hv})
             gy = khoGyMau()
             HAN_TRE3 = (datetime.datetime.utcnow() + datetime.timedelta(hours=7) - datetime.timedelta(days=3)).strftime('%Y-%m-%d')   # 19/12: trễ 3 ngày tính theo ngày VN (kho.js khoHom), không cố định 15/12
-            # 19/12 dự báo giấy 4x6/6x8 + Tết (máy chủ cloudflare/src/giay.js)
+            # 19/12 Dự phóng kho tới hết Tết (máy chủ cloudflare/src/giay.js)
             T2 = ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15']
-            HS = [1, 1.08, 1.15, 0.95, 0.9, 1.0, 1.2, 1.45, 1.25, 0.95]
-            giay = {'tet': '2027-02-06', 'den': '2027-02-20', 'datTruoc': '2027-01-25', 'giao': 3, 'duPhong': 1,
-                    'tuan': [{'t2': t, 'hs': h, 'tet': (i - 7 if 4 <= i <= 9 else None)} for i, (t, h) in enumerate(zip(T2, HS))],
-                    'loai': [{'ma': '4x6', 'mon': 'Film DNP 4x6', 'toThung': 1400, 'can': 8, 'tuan': [round(1020 * h * (0.4 if i == 0 else 1)) for i, h in enumerate(HS)], 'cn': [
-                        {'cn': 'CN1', 'ton': 1.7, 'toMoiTrieu': 16.2, 'nguonTile': 'may', 'doNgay': 9, 'toTuan': 250, 'toDenTet': 2380, 'het': '2027-01-18', 'datTruocNgay': '2027-01-08', 'can': 1},
-                        {'cn': 'CN2', 'ton': 1.6, 'toMoiTrieu': 17.1, 'nguonTile': 'chung', 'doNgay': 0, 'toTuan': 210, 'toDenTet': 2010, 'het': '2027-01-22', 'datTruocNgay': '2027-01-12', 'can': 1},
-                        {'cn': 'CN3', 'ton': 0.4, 'toMoiTrieu': 17.6, 'nguonTile': 'may', 'doNgay': 11, 'toTuan': 560, 'toDenTet': 5380, 'het': '2026-12-20', 'datTruocNgay': '2026-12-10', 'can': 4}]},
-                              {'ma': '6x8', 'mon': 'Film DNP 6x8', 'toThung': 700, 'can': 0, 'tuan': [round(55 * h) for h in HS], 'cn': [
-                        {'cn': 'CN2', 'ton': 1.5, 'toMoiTrieu': 8.3, 'nguonTile': 'may', 'doNgay': 4, 'toTuan': 55, 'toDenTet': 540, 'het': None, 'datTruocNgay': None, 'can': 0}]}]}
-            return {'cap': '2026-12-17 22:05', 'mon': mon, 'gy': gy, 'giay': giay, 'cn': [
+            HS = [1, 1.18, 1.0, 1.28, 0.91, 1.12, 1.05, 1.08, 0.98, 1.0]
+            def dpc(cn, ton, tuan, den, het, dat, can, nguon='may', mt=16.2, loi=''):
+                return {'cn': cn, 'ton': ton, 'loi': loi, 'moiTrieu': mt, 'nguon': nguon, 'doNgay': 9, 'tuan': tuan, 'denTet': den, 'het': het, 'datTruocNgay': dat, 'can': can}
+            def dpm(ten, nhom, theo, dvt, moi, cns):
+                tong = sum(x['tuan'] for x in cns)
+                return {'ten': ten, 'mon': ten, 'nhom': nhom, 'theo': theo, 'dvt': dvt, 'moiDv': moi, 'cn': cns, 'can': sum(x['can'] or 0 for x in cns),
+                        'tuan': [round(tong * h * (0.4 if i == 0 else 1)) for i, h in enumerate(HS)]}
+            G = 'Giấy in & bọc ảnh'
+            dp = {'tet': '2027-02-06', 'den': '2027-02-20', 'datTruoc': '2027-01-25', 'giao': 3, 'duPhong': 1,
+                  'tuan': [{'t2': t, 'hs': h, 'tet': (i - 7 if 4 <= i <= 9 else None)} for i, (t, h) in enumerate(zip(T2, HS))],
+                  'mon': [dpm('Film DNP 4x6', G, 'to_pb', 'Thùng', 1400, [dpc('CN1', 1.9, 250, 2620, '2027-01-25', '2027-01-15', 1), dpc('CN2', 1.8, 225, 2360, '2027-01-28', '2027-01-18', 1, 'chung', 17.1),
+                                                                    dpc('CN3', 1.7, 570, 5980, '2027-01-08', '2026-12-29', 4, mt=17.6)]),
+                          dpm('Film DNP 6x8', G, 'combo_sb', 'Thùng', 700, [dpc('CN2', 1.5, 56, 590, None, None, 0, mt=8.3)]),
+                          dpm('Bọc ảnh nhỏ', G, 'tam_nho', 'kg', 1200, [dpc('CN1', 3, 190, 2000, None, None, 0, mt=12.3), dpc('CN2', 2, 170, 1790, None, None, 0, 'chung', 12.1), dpc('CN3', 4, 430, 4500, None, None, 0, mt=12.0)]),
+                          dpm('Bao thư self-booth', G, 'combo_sb', 'Bọc', 1, [dpc('CN2', 0, 56, 590, '2026-12-19', '2026-12-09', 646, mt=8.3)]),
+                          dpm('Bao thư trắng', G, 'ngay', 'Bọc', 1, [dpc('CN1', 37, 7, 64, '2027-01-25', '2027-01-15', 34, 'ngay', None), dpc('CN2', 22, 7, 64, '2027-01-10', '2026-12-31', 49, 'ngay', None), dpc('CN3', 27, 7, 64, '2027-01-15', '2027-01-05', 44, 'ngay', None)])]}
+            return {'cap': '2026-12-17 22:05', 'mon': mon, 'gy': gy, 'dp': dp, 'cn': [
                 {'cn': 'CN1', 'tk': {'kiem': '2026-12-14 21:40', 'ai': 'Ngọc Anh', 'han': '2026-12-15', 'kyNay': True, 'dat': '15/12', 'tuan': ['dung', 'dung', 'tre', 'dung', 'dung', 'khong', 'dung', 'dung']},
                  'pk': {'kiem': '2026-11-30 22:10', 'ai': 'Ngọc Anh', 'han': '2026-12-31', 'kyNay': False, 'dat': '', 'tuan': ['dung', 'dung', 'dung', 'tre', 'dung', 'dung', 'dung', 'cho']}},
                 {'cn': 'CN2', 'tk': {'kiem': '2026-12-07 22:30', 'ai': 'Hoa Trúc', 'han': HAN_TRE3, 'kyNay': False, 'dat': '', 'tuan': ['dung', 'tre', 'khong', 'dung', 'tre', 'dung', 'dung', 'khong']},
@@ -1205,12 +1212,6 @@ async def main():
         await pg.click('#gopThanh .gopCuon button:text-is("Kho")'); await pg.wait_for_timeout(500)   # 17/12 tab Kho
         t = await pg.inner_text('#kho')
         kt(re.search(r'Trễ \d+ ngày', t) and 'Tồn kho' in t and await pg.locator('#kho table.khoBang th').count() == 5 and await pg.locator('#kho td.duoi').count() == 3, 'Kho: lưới món × 3 CN, ô đỏ dưới tối thiểu (18/12)')
-        t = await pg.inner_text('#kho .khoGiay')
-        kt('Dự báo giấy in tới hết Tết' in t and 'Đặt 8 thùng' in t and 'đặt ngay 4 thùng' in t and 'Đủ tới sau Tết' in t and '25/01' in t, 'Kho: dự báo giấy 4x6/6x8 tới hết Tết, CN sắp hết → đặt ngay (19/12)')
-        await pg.click('#kho .khoGiay summary'); await pg.wait_for_timeout(150)
-        kt(await pg.locator('#kho .kgTuan tr.tet').count() == 1 and await pg.locator('#kho .kgTuan tr').count() == 11, 'Kho: bảng dự báo theo tuần, tô tuần Tết')
-        await pg.locator('#kho .khoGiay').screenshot(path='/tmp/kiem-thu/booth-kho-giay.png') if LUU_ANH else None
-        await pg.click('#kho .khoGiay summary')
         await pg.click('#kho tr.r:has-text("Film DNP 4x6")'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#kho tr.ct')
         kt('đã in 980 tờ' in t and 'cần 1' in t and 'đặt sớm 2 thùng' in t, 'Kho: bấm dòng mở chi tiết ngay dưới + góp ý cũ')
@@ -1218,6 +1219,16 @@ async def main():
         kt('Đặt thêm 1 thùng cho CN3' in await pg.inner_text('#kho tr.ct'), 'Kho: gửi góp ý cho quản lý')
         await pg.click('#kho .khoTab button:has-text("Chỉ món cần đặt")'); await pg.wait_for_timeout(200)
         kt(await pg.locator('#kho tr.r').count() == 3, 'Kho: lọc chỉ món cần đặt')
+        await pg.click('#kho .khoTab button:has-text("Chỉ món cần đặt")'); await pg.wait_for_timeout(200)
+        kt('hết ~08/01' in await pg.inner_text('#kho tr.r:has-text("Film DNP 4x6")'), 'Kho: Tồn kho nhắc món sẽ hết trước Tết (19/12)')
+        await pg.click('#kho .khoTab button:has-text("Dự phóng")'); await pg.wait_for_timeout(200)   # 19/12 Dự phóng tới hết Tết
+        t = await pg.inner_text('#kho')
+        kt('Đơn cuối trước Tết đặt trước 25/01' in t and '3 món sẽ hết trước 20/02' in t and await pg.locator('#kho tr.r').count() == 5 and await pg.locator('#kho td.duoi').count() == 7 and 'Chỉ món cần đặt' not in t, 'Dự phóng: lưới món × CN, ô đỏ = ngày hết, tóm tắt mốc Tết')
+        await pg.screenshot(path='/tmp/kiem-thu/booth-kho-du-phong.png', full_page=True) if LUU_ANH else None
+        await pg.click('#kho tr.r:has-text("Bao thư self-booth")'); await pg.wait_for_timeout(200)
+        t = await pg.inner_text('#kho tr.ct')
+        kt('đặt ngay 646' in t and 'Tết' in t and await pg.locator('#kho tr.ct .kgTuan tr.tet').count() == 1, 'Dự phóng: bấm dòng → từng CN (đặt ngay) + bảng từng tuần có tuần Tết')
+        await pg.locator('#kho').screenshot(path='/tmp/kiem-thu/booth-kho-du-phong-mo.png') if LUU_ANH else None
         await pg.click('#kho .khoTab button:has-text("Phụ kiện")'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#kho table')
         kt('Cài Mickey' in t and 'hỏng 1' in t, 'Kho: tab Phụ kiện có số hỏng')

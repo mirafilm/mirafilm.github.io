@@ -514,12 +514,10 @@
       { "mon": "Dấu sáp", "moi_dv": 1, "theo": "combo_sb" },
       { "mon": "Bao thư trắng", "moi_dv": 1, "theo": "ngay" }
     ],
-    "du_bao_giay": {
-      "_ghi_chu": "19/12 (Hào): /booth › Vận hành › Kho › Dự báo giấy in (admin + quản lý CN mình). Máy chủ cloudflare/src/giay.js: doanh thu chốt ca từ 08/2025 → hệ số mùa vụ từng tuần (riêng ±3 tuần quanh Tết), mức nền 4 tuần gần nhất của DT booth (giấy 4x6) / DT self-booth (giấy 6x8), nhân số tờ trên 1 triệu DT đo thật từ máy MirafilmBooth. theo_dt_cn = CN còn máy Bella (không có số tờ) → dùng tỉ lệ chung và ô ≈ trừ theo doanh thu. to_moi_trieu = số mặc định khi chưa đủ ngay_do_toi_thieu ngày đo. Cần đặt = dự báo tới Tết + toi_sau_tet_ngay ngày + du_phong_tuan tuần dự phòng − tồn ≈, làm tròn lên thùng. dat_truoc_tet_ngay: nhà cung cấp nghỉ Tết nên đơn cuối phải đặt trước mùng 1 bấy nhiêu ngày. giao_hang_ngay: từ lúc đặt tới khi giấy về.",
-      "giay": [
-        { "ma": "4x6", "mon": "Film DNP 4x6", "to_thung": 1400, "nguon": "booth", "theo_dt_cn": ["CN2"], "to_moi_trieu": 15 },
-        { "ma": "6x8", "mon": "Film DNP 6x8", "to_thung": 700, "nguon": "sb", "to_moi_trieu": 8 }
-      ],
+    "du_phong": {
+      "_ghi_chu": "19/12 (Hào): /booth › Vận hành › Kho › Dự phóng (admin + quản lý CN mình): mọi món có trong uoc_tinh. Máy chủ cloudflare/src/giay.js: doanh thu chốt ca từ 08/2025 → hệ số mùa vụ từng tuần (riêng ±3 tuần quanh Tết), mức nền 4 tuần gần nhất của DT booth (to_pb, tam_*, cap_*) / DT self-booth (combo_sb), nhân số dùng trên 1 triệu DT đo thật từ máy MirafilmBooth (cùng cách trừ với ô ≈). theo_dt_cn = CN còn máy Bella (không có số máy) → dùng tỉ lệ chung, ô ≈ trừ theo doanh thu. mac_dinh = số dùng / 1 triệu khi chưa đủ ngay_do_toi_thieu ngày đo. 'ngay' = 1 mỗi ngày. Cần đặt = dự báo tới Tết + toi_sau_tet_ngay ngày + du_phong_tuan tuần dự phòng − tồn ≈, làm tròn lên 1 đơn vị. dat_truoc_tet_ngay: nhà cung cấp nghỉ Tết nên đơn cuối phải đặt trước mùng 1 bấy nhiêu ngày. giao_hang_ngay: từ lúc đặt tới khi hàng về.",
+      "theo_dt_cn": ["CN2"],
+      "mac_dinh": { "to_pb": 15, "tam_nho": 12, "tam_lon": 8, "cap_nho": 6, "cap_lon": 4, "combo_sb": 8 },
       "ngay_do_toi_thieu": 5,
       "giao_hang_ngay": 3,
       "du_phong_tuan": 1,
