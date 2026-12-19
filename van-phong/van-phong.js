@@ -43,14 +43,17 @@ function moVo(d) {
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b>';
   $('nav').innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" onclick="tab(\'' + t[0] + '\')">' + t[1] + '</button>' }).join('');
   $('navDuoi').innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" data-nut="tu-do" onclick="tab(\'' + t[0] + '\')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + t[2] + '</svg></span>' + t[1] + '</button>' }).join('');
-  var mo = location.hash.slice(1); TAB = TABS.some(function (t) { return t[0] === mo }) || /^phong:[a-z]+$/.test(mo) ? mo : 'hn';
+  var mo = location.hash.slice(1); if (mo === 'hd') mo = 'phong:vh';   // chuông "Câu hỏi NV chờ anh duyệt"
+  TAB = TABS.some(function (t) { return t[0] === mo }) || /^phong:[a-z]+$/.test(mo) ? mo : 'hn';
   taiLai();
 }
+var HDQ = null;   // 20/12 Hỏi Sổ tay: câu hỏi NV chờ anh (btQL hdCho)
 var VG = null;   // Việc gấp toàn hệ thống (btQL viecGap) – chia về phòng ban
 function taiLai() {
   bao('Đang tải…');
   var vg = window.VP_MAU ? Promise.resolve(window.VP_VG || { ds: [] }) : api('btQL', ['', 'viecGap', {}]).catch(function () { return { ds: [] } });
-  return Promise.all([goi('vpDS', {}), vg]).then(function (k) { VG = k[1]; bao(''); ve(); }, function (e) { bao(e.message); });
+  var hd = window.VP_MAU ? Promise.resolve(window.VP_HD || null) : api('btQL', ['', 'hdCho', {}]).catch(function () { return null });
+  return Promise.all([goi('vpDS', {}), vg, hd]).then(function (k) { VG = k[1]; HDQ = k[2]; bao(''); ve(); }, function (e) { bao(e.message); });
 }
 function tab(t) { TAB = t; history.replaceState(null, '', '#' + t); ve(); window.scrollTo(0, 0); }
 function doiVP(v) { VP = v; try { localStorage.setItem('mfvp_vp', v) } catch (e) { } ve(); }
@@ -113,6 +116,7 @@ function viecPhong(p) {   // → [{muc, tieu, nd, mo}] của 1 phòng
   if (p[0] === 'gd') {
     ds.filter(function (r) { return r.tt === 'can_xem' || r.tt === 'loi' }).forEach(function (r) { them(r.tt === 'loi' ? 'cam' : 'vang', (r.tt === 'loi' ? 'Đọc lỗi: ' : 'Xác nhận: ') + (r.tieu_de || r.ten_goc), r.loai, 'sua:' + r.id); });
     if (D.usd >= D.ngan_sach * .8) them(D.usd >= D.ngan_sach ? 'do' : 'cam', 'Hạn mức API agent ' + Math.round(D.usd / D.ngan_sach * 100) + '%', '$' + D.usd.toFixed(2) + ' / $' + D.ngan_sach, 'cai');
+    ((HDQ && HDQ.cho) || []).forEach(function (r) { them('vang', 'Câu hỏi NV: ' + r.hoi, (r.ten || '') + ' · ' + (r.cn || '') + (r.giong ? ' · ' + (r.giong + 1) + ' người hỏi' : ''), 'phong:vh'); });
   } else if (p[0] === 'lt') {
     ds.filter(function (r) { return r.tt === 'xac_minh' }).forEach(function () { them('cam', 'Gmail chờ mã xác minh chuyển tiếp', '', 'hop'); });
     var la = ds.filter(function (r) { return r.tt === 'cho_gui' }).length, cho = ds.filter(function (r) { return r.tt === 'cho' }).length;
@@ -123,6 +127,7 @@ function viecPhong(p) {   // → [{muc, tieu, nd, mo}] của 1 phòng
     han.filter(function (x) { var r = x.id.indexOf('ct') === 0 && D.ds.filter(function (y) { return 'ct' + y.id === x.id })[0]; return r && mangCua(r) === p[3]; }).forEach(function (x) {
       them(x.con <= 0 ? 'do' : x.con <= 7 ? 'cam' : 'vang', (x.con < 0 ? 'Quá hạn ' + -x.con + ' ngày: ' : x.con === 0 ? 'Hôm nay: ' : 'Còn ' + x.con + ' ngày: ') + x.ten, x.nghia_vu, 'sua:' + x.id.slice(2)); });
   }
+  if (p[0] === 'vh') ((HDQ && HDQ.cho) || []).forEach(function (r) { them('vang', 'Câu hỏi NV: ' + r.hoi, (r.ten || '') + ' · ' + (r.cn || ''), ''); });
   if (p[0] === 'kt') han.filter(function (x) { return x.co_dinh }).forEach(function (x) { them(x.con <= 1 ? 'do' : x.con <= 7 ? 'cam' : 'vang', x.ten + ' (' + (x.con === 0 ? 'hôm nay' : 'còn ' + x.con + ' ngày') + ')', 'Lịch cố định', 'han'); });
   ((VG && VG.ds) || []).forEach(function (x) { if (p[4].indexOf(x.nhom) >= 0) them(x.muc, x.tieu, x.lam, p[5] || ''); });
   return v.sort(function (a, b) { return MUC[a.muc] - MUC[b.muc] });
@@ -146,7 +151,7 @@ function veHn() {
   var xm = theoVP(D.ds).filter(function (r) { return r.tt === 'xac_minh' });
   xm.forEach(function (r) { var m = /(\d{6,12})/.exec(r.ghi_chu || ''); h += '<div class="the"><h3>Gmail xác minh chuyển tiếp</h3>' + (m ? '<div class="vpMa">' + esc(m[1]) + '</div><p class="nho">Dán mã này vào Gmail › Cài đặt › Chuyển tiếp, rồi bấm Đã xong.</p>' : '<div class="vpGhi">' + esc(r.ghi_chu) + '</div>') + '<div class="vpNut"><button class="n" onclick="boCT(' + r.id + ')">Đã xong</button></div></div>'; });
   h += '<div class="the"><h3>Agent làm gì gần đây</h3><table class="vpNk"><tbody>' + ((D.nk || []).slice(0, 8).map(function (x) {
-    var t = new Date(x.luc * 1000 + 7 * 3600e3).toISOString(); return '<tr><td>' + t.slice(11, 16) + ' ' + t.slice(8, 10) + '/' + t.slice(5, 7) + '</td><td>' + esc(x.agent === 'thu_ky' ? 'Thư ký' : 'Lễ tân') + '</td><td>' + esc(x.viec) + ' · ' + esc(x.kq) + '</td></tr>' }).join('') || '<tr><td class="nho">Chưa có</td></tr>') + '</tbody></table></div>';
+    var t = new Date(x.luc * 1000 + 7 * 3600e3).toISOString(); return '<tr><td>' + t.slice(11, 16) + ' ' + t.slice(8, 10) + '/' + t.slice(5, 7) + '</td><td>' + esc(x.agent === 'thu_ky' ? 'Thư ký' : x.agent === 'so_tay' ? 'Sổ tay' : 'Lễ tân') + '</td><td>' + esc(x.viec) + ' · ' + esc(x.kq) + '</td></tr>' }).join('') || '<tr><td class="nho">Chưa có</td></tr>') + '</tbody></table></div>';
   $('hn').innerHTML = h;
   giayBay();
 }
@@ -177,11 +182,64 @@ function vePhong() {
   h += '<div class="the"><h3>Việc đang mở</h3>' + (v.length ? '<div class="vpDs">' + v.map(function (x) {
     var mo = /^sua:/.test(x.mo) ? 'moSua(' + x.mo.slice(4) + ')' : /^\//.test(x.mo) ? 'location.href=\'' + x.mo + '\'' : x.mo ? 'tab(\'' + x.mo + '\')' : '';
     return '<button class="vpDong"' + (mo ? ' onclick="' + mo + '"' : ' style="cursor:default"') + '><div><div class="t">' + esc(x.tieu) + '</div><div class="p">' + esc(x.nd) + '</div></div><div class="r"><span class="nhan ' + ({ do: 'do', cam: 'cam', vang: 'vang', xanh: 'la' })[x.muc] + '">' + ({ do: 'Vướng', cam: 'Trong tuần', vang: 'Cần xem', xanh: 'Ổn' })[x.muc] + '</span></div></button>' }).join('') + '</div>' : '<p class="nho">Không có việc nào đang mở.</p>') + '</div>';
+  if (p[0] === 'vh') h += veHDQ();
   if (p[3]) { var ds = theoVP(D.ds).filter(function (r) { return mangCua(r) === p[3] && r.tt !== 'bo' }); h += '<div class="the"><h3>Chứng từ (' + ds.length + ')</h3>' + (ds.length ? '<div class="vpDs">' + ds.slice(0, 30).map(dong).join('') + '</div>' : '<p class="nho">Chưa có. Gửi về chungtu@mirafilm.vn hoặc Drive 00. Hộp nhận.</p>') + '</div>'; }
   if (p[0] === 'kt') h += '<div class="the"><h3>EasyBooks</h3><p class="nho">Sắp nối: đối chiếu báo cáo tài chính trên EasyBooks với số nội bộ (doanh thu Chốt ca, Sổ thu chi). Chờ anh gửi hướng dẫn tích hợp.</p></div>';
   if (p[5]) h += '<p><a href="' + p[5] + '">Mở phần chi tiết trên /booth ›</a></p>';
   if (!p[3] && !p[4].length && !p[5] && p[0] !== 'gd' && p[0] !== 'lt') h += '<p class="nho">Phòng này chưa nối dữ liệu. Sẽ thêm ở các giai đoạn sau.</p>';
   $('phong').innerHTML = h;
+}
+// ---------- 20/12 Hỏi Sổ tay: câu hỏi nhân viên chờ anh (chỉ anh trả lời câu mới) ----------
+var HD_CHON = {};
+function gio(luc) { var t = new Date(luc * 1000 + 7 * 3600e3).toISOString(); return t.slice(11, 16) + ' ' + t.slice(8, 10) + '/' + t.slice(5, 7); }
+function veHDQ() {
+  if (!HDQ) return '<div class="the"><h3>Câu hỏi nhân viên</h3><p class="nho">Chưa tải được.</p></div>';
+  var t = HDQ.tuan || {}, h = '<div class="the" id="hd"><h3>Câu hỏi nhân viên' + (HDQ.cho.length ? ' <span class="nhan vang">' + HDQ.cho.length + ' chờ anh</span>' : '') + '</h3>' +
+    '<p class="nho">7 ngày qua: trợ lý tự trả lời ' + ((t.co || 0) + (t.ngoai || 0)) + ' câu, ' + (t.gap || 0) + ' câu gấp, ' + (t.chua || 0) + ' câu gửi anh.</p>';
+  if (!HDQ.cho.length) h += '<p class="nho">Không có câu nào chờ anh.</p>';
+  HDQ.cho.forEach(function (r) {
+    var dx = r.de_xuat || {}, pa = dx.phuong_an || [], chon = HD_CHON[r.id] != null ? HD_CHON[r.id] : pa.length ? (dx.goi_y || 0) : -1;
+    h += '<div class="hdThe"><div class="nho">' + esc([r.ten, r.cn, gio(r.luc)].filter(Boolean).join(' · ')) + (r.giong ? ' · <b>' + (r.giong + 1) + ' người hỏi giống</b>' : '') + '</div>' +
+      '<div class="hdHoi">"' + esc(r.hoi) + '"</div>';
+    if (r.danh_gia === 'sai') h += '<div class="vpGhi">Trợ lý đã trả lời, nhân viên bấm Chưa đúng: ' + esc(r.tra_loi) + '</div>';
+    if (pa.length) {
+      h += '<h4>Đề xuất của trợ lý</h4>' + (dx.tom_tat ? '<p class="nho">' + esc(dx.tom_tat) + (dx.dang_co ? ' Đang có: ' + esc(dx.dang_co) : '') + '</p>' : '');
+      h += pa.map(function (x, i) {
+        return '<label class="hdPa' + (i === chon ? ' on' : '') + '"><input type="radio" name="hdp' + r.id + '"' + (i === chon ? ' checked' : '') + ' onchange="chonPA(' + r.id + ',' + i + ')"><span><b>' + esc(x.ten) + (i === dx.goi_y ? ' <span class="nhan vang">gợi ý</span>' : '') + '</b>' +
+          '<span class="nho">' + esc(x.tra_loi) + '</span>' + (x.thay_doi ? '<code>' + esc(x.thay_doi) + '</code>' : '') + (x.ly_do ? '<span class="nho">' + esc(x.ly_do) + '</span>' : '') + '</span></label>';
+      }).join('') + '<label class="hdPa' + (chon === -1 ? ' on' : '') + '"><input type="radio" name="hdp' + r.id + '"' + (chon === -1 ? ' checked' : '') + ' onchange="chonPA(' + r.id + ',-1)"><span><b>Anh tự trả lời</b><span class="nho">Gõ câu trả lời bên dưới.</span></span></label>';
+    } else h += '<p class="nho">Trợ lý đang soạn đề xuất (tối đa 5 phút). Anh có thể trả lời luôn.</p>';
+    var tl = chon >= 0 && pa[chon] ? pa[chon].tra_loi : '';
+    h += '<label class="hdLb">Câu gửi nhân viên<textarea id="hdTl' + r.id + '" rows="3">' + esc(tl) + '</textarea></label>' +
+      '<label class="hdLb">Câu hỏi trong mục Hỏi đáp<input id="hdCg' + r.id + '" value="' + esc(dx.cau_gon || r.hoi) + '"></label>' +
+      '<label class="hdChk"><input type="checkbox" id="hdFq' + r.id + '" checked> Thêm vào Hỏi đáp để trợ lý trả lời lần sau</label>' +
+      (chon >= 0 && pa[chon] && pa[chon].thay_doi && /mirafilm\.json/.test(pa[chon].thay_doi) ? '<p class="nho">Phương án này đổi quy tắc trong mirafilm.json: sau khi duyệt, nhắn Claude "OK triển khai" để sửa cấu hình.</p>' : '') +
+      '<div class="vpNut"><button class="n chinh" onclick="duyetHD(' + r.id + ', this)">Duyệt và gửi</button><button class="n do" onclick="boHD(' + r.id + ', this)">Đóng câu</button></div></div>';
+  });
+  h += '</div>';
+  if (HDQ.faq.length) h += '<div class="the"><h3>Hỏi đáp đã duyệt (' + HDQ.faq.length + ')</h3><div class="vpDs">' + HDQ.faq.map(function (f) {
+    return '<div class="vpDong" style="cursor:default"><div><div class="t">' + esc(f.hoi) + '</div><div class="p">' + esc(f.tra) + '</div></div><div class="r"><button class="n" onclick="boFaq(' + f.id + ', this)">Bỏ</button></div></div>' }).join('') + '</div></div>';
+  return h;
+}
+function chonPA(id, i) {
+  HD_CHON[id] = i; var r = HDQ.cho.filter(function (x) { return x.id === id })[0], pa = (r && r.de_xuat && r.de_xuat.phuong_an) || [];
+  var t = $('hdTl' + id), cg = $('hdCg' + id), giu = t ? t.value : '';
+  vePhong(); t = $('hdTl' + id); if (t) t.value = i >= 0 && pa[i] ? pa[i].tra_loi : giu; if (cg) $('hdCg' + id).value = cg.value; if (i < 0 && t) t.focus();
+}
+function goiHD(lenh, a) { return api('btQL', ['', lenh, a]).then(function (d) { HDQ = d; ve(); return d; }); }
+function duyetHD(id, nut) {
+  var tl = $('hdTl' + id).value.trim(); if (tl.length < 2) { bao('Gõ câu trả lời trước khi duyệt'); $('hdTl' + id).focus(); return; }
+  nut.disabled = true;
+  return goiHD('hdDuyet', { id: id, tra_loi: tl, cau_gon: $('hdCg' + id).value.trim(), faq: $('hdFq' + id).checked }).then(function () { bao('Đã gửi câu trả lời cho nhân viên', true); }, function (e) { nut.disabled = false; bao(e.message); });
+}
+var HAI_HD = {};
+function boHD(id, nut) {
+  if (!HAI_HD[id]) { HAI_HD[id] = 1; nut.textContent = 'Bấm lần nữa để đóng'; setTimeout(function () { HAI_HD[id] = 0; if (nut.isConnected) nut.textContent = 'Đóng câu'; }, 3000); return; }
+  HAI_HD[id] = 0; return goiHD('hdBo', { id: id, ly_do: 'Câu này không cần trả lời thêm.' }).then(function () { bao('Đã đóng câu hỏi', true); }, function (e) { bao(e.message); });
+}
+function boFaq(id, nut) {
+  if (!HAI_HD['f' + id]) { HAI_HD['f' + id] = 1; nut.textContent = 'Bấm lần nữa'; setTimeout(function () { HAI_HD['f' + id] = 0; if (nut.isConnected) nut.textContent = 'Bỏ'; }, 3000); return; }
+  return goiHD('hdFaq', { id: id, faq: false }).then(function () { bao('Đã bỏ khỏi Hỏi đáp', true); }, function (e) { bao(e.message); });
 }
 function dongHan(x) {
   var r = x.id.indexOf('ct') === 0 ? +x.id.slice(2) : 0;
