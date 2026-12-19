@@ -555,7 +555,8 @@
       { "ten": "Tờ khai thuế GTGT quý 3 + TNCN", "ngay": "10-31", "mang": "kt" },
       { "ten": "Nộp lệ phí môn bài", "ngay": "01-30", "mang": "kt" },
       { "ten": "Nộp BCTC + quyết toán TNDN, TNCN năm", "ngay": "03-31", "mang": "kt" },
-      { "ten": "Đóng BHXH tháng", "ngay": "cuoi", "mang": "ns" }
+      { "ten": "Đóng BHXH tháng", "ngay": "cuoi", "mang": "ns" },
+      { "ten": "Gia hạn khoá Claude API (tạo khoá mới trên platform.claude.com, dán vào Worker)", "ngay": "12-19", "mang": "it" }
     ]
   }
 }
