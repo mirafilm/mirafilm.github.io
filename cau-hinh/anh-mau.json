@@ -1,6 +1,6 @@
 {
  "_ghi_chu": "Ảnh mẫu từng phòng (id Drive). TỰ ĐỘNG: GitHub Action tools/dong-bo-anh.py đọc bsAnh của máy chủ 'Boc so cho' mỗi 2 tiếng, tải ảnh mới vào anh/ và ghi file này. Không sửa tay.",
- "cap_nhat": "2026-12-15 09:59 UTC",
+ "cap_nhat": "2026-12-19 05:16 UTC",
  "phong": {
   "The Prologue": [
    "1Izlc7V925KSNHRbnknQanarpodtOsJHi",
@@ -42,16 +42,12 @@
    "1kyXb-Azc4Ruomr7EEuk3EpEjkqDO96dh"
   ],
   "The Velvet Noir": [
-   "1mOlZQPOW_RBQrUak5R1xAuZzCjH5VPhX",
-   "1Vd8RZ6xgyD4JDr9hWJZRgfn7PC5pxhQu",
-   "1pM5DOGrKwi8K9E0rpTK-TVTsm5_2bJPM",
-   "1G2GryYNc0ZMAbKuD1e2ciMWPBi_rubNM",
-   "1XFD5vCNDLVe-LUzkCr1CUAUXO0HaWh1k",
-   "1bB_ycmCgMFpMZhwsSuF2VSClSVaLlasU",
-   "1x9WgtIuRGZIFn_vTXPENDQs4XG54qlXq",
    "1rUpkPZuhKAneHMgRD8m94rRuPTywP6q2",
    "1xpjMIfFmwnbPSz0lFYz6ARMBWmybtk-0",
-   "1fT7N5gu0Sma7k3Xda6ShXTPTwyaIO8Ow"
+   "1x9WgtIuRGZIFn_vTXPENDQs4XG54qlXq",
+   "1fT7N5gu0Sma7k3Xda6ShXTPTwyaIO8Ow",
+   "1mOlZQPOW_RBQrUak5R1xAuZzCjH5VPhX",
+   "1pM5DOGrKwi8K9E0rpTK-TVTsm5_2bJPM"
   ],
   "The Spotlight": [
    "1FhD-mqxhBu7gL99CnVGSxoUgk6PWQvrn",
@@ -116,16 +112,12 @@
   "1dH3uZESYWRyxdWa6ygokNIsMdoLYNP4R": 1.5,
   "1FK3p6fvkfAOeP3q0yUtDAAGBzWjIU8VF": 1.5,
   "1kyXb-Azc4Ruomr7EEuk3EpEjkqDO96dh": 1.5,
-  "1mOlZQPOW_RBQrUak5R1xAuZzCjH5VPhX": 1.5,
-  "1Vd8RZ6xgyD4JDr9hWJZRgfn7PC5pxhQu": 1.564,
-  "1pM5DOGrKwi8K9E0rpTK-TVTsm5_2bJPM": 1.5,
-  "1G2GryYNc0ZMAbKuD1e2ciMWPBi_rubNM": 1.5,
-  "1XFD5vCNDLVe-LUzkCr1CUAUXO0HaWh1k": 0.988,
-  "1bB_ycmCgMFpMZhwsSuF2VSClSVaLlasU": 1.553,
-  "1x9WgtIuRGZIFn_vTXPENDQs4XG54qlXq": 1.5,
   "1rUpkPZuhKAneHMgRD8m94rRuPTywP6q2": 1.5,
   "1xpjMIfFmwnbPSz0lFYz6ARMBWmybtk-0": 1.114,
+  "1x9WgtIuRGZIFn_vTXPENDQs4XG54qlXq": 1.5,
   "1fT7N5gu0Sma7k3Xda6ShXTPTwyaIO8Ow": 1.086,
+  "1mOlZQPOW_RBQrUak5R1xAuZzCjH5VPhX": 1.5,
+  "1pM5DOGrKwi8K9E0rpTK-TVTsm5_2bJPM": 1.5,
   "1FhD-mqxhBu7gL99CnVGSxoUgk6PWQvrn": 0.667,
   "1uuJrN44wnLzM_IFMffrUjbsVOeYV8_xp": 0.667,
   "15xjKaW_Z_ILXBiCCsNSD2vpPqupdoTuS": 0.667,
