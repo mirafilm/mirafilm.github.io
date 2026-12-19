@@ -11,3 +11,6 @@ node_modules/
 # 16/12: tệp Python biên dịch (sinh khi chạy kiểm thử) – không đưa lên kho công khai
 __pycache__/
 *.pyc
+
+# Impeccable: đồng ý hook riêng từng máy
+.impeccable/config.local.json

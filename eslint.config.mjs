@@ -4,7 +4,7 @@
 import globals from "globals";
 
 export default [
-  { ignores: ["**/*.min.js", "kbm/jsQR.js", "node_modules/**", "tools/**/*-src/**"] },
+  { ignores: ["**/*.min.js", "kbm/jsQR.js", "node_modules/**", "tools/**/*-src/**", ".claude/**", ".impeccable/**"] },
   {
     files: ["**/*.js"],
     languageOptions: {
