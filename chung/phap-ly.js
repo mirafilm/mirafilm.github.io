@@ -1,5 +1,5 @@
 /* Chân trang gộp (09/12/2026) – thay foot2 của trang chủ + chân trang pháp lý: logo, thông tin doanh nghiệp (Luật TMĐT 2025, NĐ 248/2026 Điều 4),
-   1 hàng liên hệ (email · điện thoại · Instagram · TikTok), 1 hàng chính sách (Bảo mật · Thanh toán & hoàn tiền · Cookie).
+   cột liên hệ (Hotline · email · Instagram|TikTok) cân với cột chính sách 3 hàng; hàng cuối = logo Đã thông báo BCT (khi có) + ©, 1 hàng chính sách (Bảo mật · Thanh toán & hoàn tiền · Cookie).
    Gắn ở mọi trang khách: /, /phong/, /dat-lich/, /lay-so/, /a/, /chinh-sach/. Dữ liệu: cau-hinh/mirafilm.json › doanh_nghiep (ô trống = không hiện) + thuong_hieu.
    Đặt SAU #app (không bị trang vẽ lại xoá). "Cookie" dẫn tới mục Cookie của /chinh-sach/ (18/12 bỏ thanh hỏi cookie). */
 (function () {
@@ -17,7 +17,6 @@
     function k(x) { return '<span class="k">' + x + '</span>'; }
     if (d.dia_chi) phu.push(t.ts + ': ' + String(d.dia_chi).split(/,\s*/).map(function (x, i, a) { return k(es(x) + (i < a.length - 1 ? ',' : '')); }).join(' '));
     if (d.dai_dien) phu.push(t.dd + ': ' + es(d.dai_dien));
-    if (d.dien_thoai) phu.push(t.dt + ' <a class="tel" href="tel:' + es(String(d.dien_thoai).replace(/[^\d+]/g, '')) + '">' + es(d.dien_thoai) + '</a>');
     var mail = d.email_du_lieu || th.email || 'contact@mirafilm.vn', lh = [];
     if (mxh.zalo) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.zalo) + '">Zalo</a>');   // 10/12: Hào điền link Zalo trong mirafilm.json thì hiện
     if (mxh.instagram) lh.push('<a target="_blank" rel="noopener" href="' + es(mxh.instagram) + '">Instagram</a>');
@@ -33,8 +32,8 @@
     var cs = [bm, dk, gb];
     var logo = window.MF && MF.LOGO ? MF.LOGO.replace('class="mf"', 'class="mf" aria-hidden="true"') : '<img class="mf" src="/chung/logo-mf.svg" alt="" aria-hidden="true">';   // /a/ không nạp mf.js
     el.innerHTML = '<div class="dau">' + logo + '<div><p class="ten"><b>' + es(d.ten || th.ten || 'Mirafilm Photobooth') + '</b>' + (d.ma_so_thue ? '<i>|</i>' + k(t.mstc + ' ' + es(d.ma_so_thue)) : '') + '</p>' + (phu.length ? '<p>' + phu.join('<br>') + '</p>' : '') + '</div></div>' +
-      '<div class="lk"><div class="lh"><a href="mailto:' + es(mail) + '">' + es(mail) + '</a>' + (lh.length ? '<p class="hang">' + lh.join('<i>|</i>') + '</p>' : '') + '</div><div class="cs">' + cs.join('') + '</div></div>' +
-      (/^https:\/\/online\.gov\.vn\//.test(d.xac_nhan_tmdt || '') ? '<a class="xn" target="_blank" rel="noopener" title="' + t.xn + '" href="' + es(d.xac_nhan_tmdt) + '"><img src="https://fileserver.online.gov.vn/uploads/Resources/iconxacnhan/DaThongBao.png" alt="' + t.xn + '" height="44"></a>' : '');
+      '<div class="lk"><div class="lh">' + (d.dien_thoai ? '<a class="tel" href="tel:' + es(String(d.dien_thoai).replace(/[^\d+]/g, '')) + '">' + t.dt + ' ' + es(d.dien_thoai) + '</a>' : '') + '<a href="mailto:' + es(mail) + '">' + es(mail) + '</a>' + (lh.length ? '<p class="hang">' + lh.join('<i>|</i>') + '</p>' : '') + '</div><div class="cs">' + cs.join('') + '</div></div>' +
+      '<div class="cuoi">' + (/^https:\/\/online\.gov\.vn\//.test(d.xac_nhan_tmdt || '') ? '<a class="xn" target="_blank" rel="noopener" title="' + t.xn + '" href="' + es(d.xac_nhan_tmdt) + '"><img src="https://fileserver.online.gov.vn/uploads/Resources/iconxacnhan/DaThongBao.png" alt="' + t.xn + '" height="44"></a>' : '') + '<span class="mfcr">© ' + new Date().getFullYear() + ' Mirafilm</span></div>';
   }
   function gan() {
     if (el) return;
@@ -49,7 +48,7 @@
       '.mfpl a,.mfpl button{display:inline-flex;align-items:center;min-height:28px;color:rgba(233,230,215,.75);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;transition:color .15s}' +
       '.mfpl a:hover,.mfpl button:hover{color:#E9E6D7}.mfpl .cs a,.mfpl .cs button{color:#D4A95E}.mfpl .cs a:hover,.mfpl .cs button:hover{color:#E8C98A}' +
       '.mfpl a:focus-visible,.mfpl button:focus-visible{outline:1px solid #D4A95E;outline-offset:2px;border-radius:4px}' +
-      '.mfpl .xn{display:flex;width:max-content;margin-top:12px;grid-column:1/-1}.mfpl .xn img{height:44px;width:auto;display:block}' +
+      '.mfpl .cuoi{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(233,230,215,.08)}.mfpl .mfcr{margin-left:auto;color:rgba(233,230,215,.4)}.mfpl .xn{display:flex;min-height:0}.mfpl .xn img{height:40px;width:auto;display:block}' +
       // máy tính: chân trang thẳng mép với nội dung phía trên (cột 480px kiểu điện thoại, cột 600px trang đặt lịch, lưới rộng trang chủ/phòng)
       '@media (min-width:520px){html:not(.pc) .mfpl{padding-left:max(16px,calc(50% - 224px));padding-right:max(16px,calc(50% - 224px))}}' +
       '@media (min-width:1024px){html.pc .mfpl{padding-left:max(16px,calc(50% - 284px));padding-right:max(16px,calc(50% - 284px))}' +
