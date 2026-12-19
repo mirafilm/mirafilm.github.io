@@ -30,7 +30,7 @@ var TX = {
     inNgay: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', chonC: 'Chọn ảnh cho combo ', chonThem: 'Chọn thêm combo khác',
     chuaGui: 'Chưa gửi được: {0}. Bạn bấm Gửi lại nhé.', xemKhung: 'Xem khung lớn', oTruoc: 'Ô trước', oSau: 'Ô sau', dong: 'Đóng',
     tTruoc: 'Tấm trước', tSau: 'Tấm sau', xemTam: 'Xem tấm ',
-    dangLen: 'Đang tải thêm ảnh…', dangLenP: 'Ảnh của bạn đang được tải lên, trang sẽ tự hiện ảnh trong giây lát…', taiGoc: 'Tải ảnh gốc', luuLink: 'Lưu link',
+    dangLen: 'Đang tải thêm ảnh…', dangLenP: 'Ảnh của bạn đang được tải lên, trang sẽ tự hiện ảnh trong giây lát…', taiGoc: 'Tải ảnh gốc', luuLink: 'Lưu link', alDai: 'Album của bạn: lưu ảnh, góp ý, tích lượt Khách quen', alH: 'Album của bạn', alP: 'Lưu ảnh, xem video hiệu ứng, góp ý cho tiệm và tích lượt Khách quen.', alNut: 'Mở album',
     luuGoiY: 'Lưu link để mở lại trang này sau', daCopy: 'Đã copy link. Dán vào Ghi chú hoặc gửi cho chính bạn, hoặc chụp màn hình trang này.',
     khongCopy: 'Chụp màn hình để giữ link này:', ghepTai: 'Bấm vào ảnh để mở và tải về máy.',
     chinh: 'Chỉnh vị trí', ceGoiY: 'Kéo để dời ảnh · Chụm 2 ngón để phóng to', ceGiua: 'Căn giữa', chamCo: 'Chạm vào ô có ảnh để chỉnh vị trí · ', xemH: 'Kiểm tra trước khi in', xemP: 'Chạm vào ô để chỉnh vị trí ảnh', quayLai: 'Quay lại', daDat: 'Đã đặt tấm #{0} vào {1}', gChu: 'Ảnh sẽ đè lên chữ MIRAFILM và nằm dưới các dòng chữ nhỏ. Tránh để chữ nhỏ đè lên mặt.', xoay: 'Xoay dọc điện thoại để chọn ảnh', inNgang: ' · ô in nằm ngang', upNut: 'Tải ảnh đã chỉnh lên', upDem: '{0}/{1}', upDay: 'Đã đủ {0} ảnh tải lên', dc: 'Đã chỉnh', dcNho: 'Ảnh nhỏ', dangUp: 'Đang tải lên…', upThem: 'Đã tải lên {0} ảnh đã chỉnh.', upNho: ' {0} ảnh có kích thước nhỏ, in ra có thể không nét.', upQua: 'Mỗi combo tải lên tối đa {0} ảnh.', upLoi: 'Không tải lên được {0} ảnh', upLoiDoc: 'Không đọc được {0} tệp (chỉ nhận ảnh JPG, PNG, HEIC).', dangUpCho: 'Ảnh đang tải lên, chờ chút rồi gửi nhé.', taiVe: 'Tải về máy', taiTim: 'Tải {0} ảnh', tim: 'Thả tim tấm ', xoaUp: 'Xoá ảnh này', daXoa: 'Đã xoá ảnh #{0}.', xoaHoi: 'Xoá ảnh #{0} bạn đã tải lên?', luuY1: 'Ảnh có viền cam là ảnh nhỏ, in ra có thể không nét.', timTrong: 'Thả tim (♡) các ảnh muốn tải về máy trước nhé.', upHd: 'Bạn muốn tự chỉnh ảnh bằng app bên ngoài (Xingtu/Meitu/...)? Bấm vào ảnh, tải về máy, chỉnh xong thì upload lên lại nhé', timH: 'Tải ảnh đã thả tim', timP: 'Bấm Tải ở từng ảnh để lưu bản gốc về máy.', taiHet: 'Tải tất cả', tai: 'Tải', nhoCanh: 'Ảnh này kích thước nhỏ, in ra có thể không nét.' },
@@ -46,7 +46,7 @@ var TX = {
     inNgay: 'Our staff are adjusting and printing your photos – please collect them at the counter.', chonC: 'Choose photos for combo ', chonThem: 'Choose another combo',
     chuaGui: 'Not sent: {0}. Please tap Send again.', xemKhung: 'View large frame', oTruoc: 'Previous slot', oSau: 'Next slot', dong: 'Close',
     tTruoc: 'Previous photo', tSau: 'Next photo', xemTam: 'View photo ',
-    dangLen: 'More photos uploading…', dangLenP: 'Your photos are uploading – they will appear here in a moment…', taiGoc: 'Download originals', luuLink: 'Save link',
+    dangLen: 'More photos uploading…', dangLenP: 'Your photos are uploading – they will appear here in a moment…', taiGoc: 'Download originals', luuLink: 'Save link', alDai: 'Your album: save photos, give feedback, collect loyalty visits', alH: 'Your album', alP: 'Save photos, watch the effect video, tell us how it went and collect loyalty visits.', alNut: 'Open album',
     luuGoiY: 'Save this link to reopen the page later', daCopy: 'Link copied. Paste it into Notes or send it to yourself – or take a screenshot of this page.',
     khongCopy: 'Take a screenshot to keep this link:', ghepTai: 'Tap the image to open and download it.',
     chinh: 'Adjust', ceGoiY: 'Drag to move · Pinch to zoom', ceGiua: 'Re-center', chamCo: 'Tap a filled slot to adjust it · ', xemH: 'Check before printing', xemP: 'Tap a slot to adjust its photo', quayLai: 'Back', daDat: 'Photo #{0} placed in {1}', gChu: 'Your photo covers the MIRAFILM title and sits under the small text. Keep the small text off faces.', xoay: 'Please rotate your phone to portrait', inNgang: ' · printed sideways', upNut: 'Upload edited photos', upDem: '{0}/{1}', upDay: 'All {0} uploads used', dc: 'Edited', dcNho: 'Low res', dangUp: 'Uploading…', upThem: '{0} edited photo(s) uploaded.', upNho: ' {0} photo(s) are low resolution and may print soft.', upQua: 'Up to {0} uploads per combo.', upLoi: 'Could not upload {0} photo(s)', upLoiDoc: 'Could not read {0} file(s) (JPG, PNG or HEIC only).', dangUpCho: 'Photos are still uploading – please wait a moment.', taiVe: 'Save to phone', taiTim: 'Download {0}', tim: 'Heart photo ', xoaUp: 'Delete this photo', daXoa: 'Photo #{0} deleted.', xoaHoi: 'Delete your uploaded photo #{0}?', luuY1: 'Photos with an orange border are low resolution and may print soft.', timTrong: 'Heart (♡) the photos you want to download first.', upHd: 'Want to edit in another app (Xingtu/Meitu/...)? Tap a photo, save it to your phone, edit it, then upload it back', timH: 'Download hearted photos', timP: 'Tap Download on each photo to save the original.', taiHet: 'Download all', tai: 'Download', nhoCanh: 'This photo is small and may print blurry.' }
@@ -191,6 +191,23 @@ function toast(html) {
 function nutLuu() {
   return '<div class="hai"><a class="btn ghost" href="https://drive.google.com/drive/folders/' + encodeURIComponent(S.f) + '" target="_blank" rel="noopener">' + T('taiGoc') + '</a>' +
     '<button class="btn ghost" data-k="luu">' + T('luuLink') + '</button></div>';
+}
+// 19/12 (Hào): khách selfbooth chưa bao giờ thấy album /a/ -> QR phòng mang thêm ?a=<mã album>; nhớ theo thư mục để mở lại link cũ vẫn có
+function maAlbum() {
+  if (S.al !== undefined) return S.al;
+  var m = /[?&]a=([a-z0-9]{12})(?:&|$)/i.exec(location.search), k = 'mf_al_' + S.f;
+  S.al = m ? m[1].toLowerCase() : S.demo ? 'demo' : '';
+  try { if (S.al && !S.demo) localStorage.setItem(k, S.al); else if (!S.al) S.al = localStorage.getItem(k) || ''; } catch (e) {}
+  return S.al;
+}
+function linkAlbum() { var a = maAlbum(); return a ? '/a/?' + a : ''; }
+function daiAlbum() {   // dải mảnh trên lưới ảnh khi đang chọn
+  var u = linkAlbum(); if (!u) return '';
+  return '<a class="aldai" href="' + u + '" target="_blank" rel="noopener"><span>' + T('alDai') + '</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>';
+}
+function theAlbum(chinh) {   // thẻ album sau khi gửi in; chinh = nút chính (đã gửi hết combo)
+  var u = linkAlbum(); if (!u) return '';
+  return '<div class="althe"><div><b>' + T('alH') + '</b><p>' + T('alP') + '</p></div><a class="btn' + (chinh ? '' : ' ghost') + '" href="' + u + '" target="_blank" rel="noopener">' + T('alNut') + '</a></div>';
 }
 function ghepHtml() {
   if (!S.ghep || !S.ghep.length) return '';  // chưa có (hoặc máy chủ chưa hỗ trợ) thì ẩn hẳn
@@ -598,7 +615,7 @@ function ve() {
   var h = '';
   if (S.het && !S.xong) {
     var xg = S.ghep && S.ghep.length;
-    h += '<div class="msg"><h2>' + (xg ? T('xongH') : T(S.tong === 1 ? 'duCombo1' : 'duCombo', S.tong)) + '</h2><p>' + (xg ? T('xongP') : T('duComboP', S.tong)) + '</p>' + ghepHtml() + nutLuu() + '<div class="box">';
+    h += '<div class="msg"><h2>' + (xg ? T('xongH') : T(S.tong === 1 ? 'duCombo1' : 'duCombo', S.tong)) + '</h2><p>' + (xg ? T('xongP') : T('duComboP', S.tong)) + '</p>' + theAlbum(true) + ghepHtml() + nutLuu() + '<div class="box">';
     S.lan.forEach(function (l) { h += '<div><span>Combo ' + l.combo + '</span><span style="color:var(--mo)">' + (KHUNG[l.khung] ? tenKhung(l.khung) : l.khung) + ' · ' + (l.bw ? T('td_t') : T('mau_t')) + '</span></div>'; });
     h += '</div></div>';
   } else if (S.xong) {
@@ -607,6 +624,7 @@ function ve() {
     h += '<div class="msg"><h2>' + (con > 0 ? T('daGuiC', c, t) : xg2 ? T('xongH') : t ? T(t === 1 ? 'duCombo1' : 'duCombo', t) : T('daGuiL')) + '</h2><p>' + (xg2 ? T('xongP') : T('khung') + tenKhung(S.khung) + ', ' + (S.bw ? T('td_t') : T('mau_t')) + '. ' +
       (con > 0 ? T('conC', con) : T('inNgay'))) + '</p>' +
       (con > 0 ? '<button class="btn" data-k="combo">' + T('chonC') + (c + 1) + '</button>' : '') +
+      theAlbum(con <= 0) +
       (con > 0 ? '' : ghepHtml()) + nutLuu();
     if (!xg2) {  // đã có ảnh ghép thật thì không cần bản xem trước và danh sách ô
       h += frameHtml(240, true) + '<div class="box">';
@@ -627,7 +645,7 @@ function ve() {
       '<button data-k="sau" aria-label="' + T('oSau') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
       '<div class="seg" style="grid-template-columns:1fr 1fr"><button data-k="mau" class="' + (!S.bw ? 'on' : '') + '">' + T('mau') + '</button><button data-k="td" class="' + (S.bw ? 'on' : '') + '">' + T('td') + '</button></div></div></div></div>';
     var lhd = '<div class="lh"><b>' + esc(S.ten) + ' · ' + S.anh.length + T('soTam') + '</b>' + (S.dangLen ? '<span class="dl">' + T('dangLen') + '</span>' : '<span class="lb">' + T('bamXem') + '</span>') + '</div>';
-    lh = '<div class="list" id="list" data-sig="' + sig + '">' + lhd + '<div class="uphd" id="uphd">' + T('upHd') + '</div><div class="grid">' + themHtml();
+    lh = '<div class="list" id="list" data-sig="' + sig + '">' + daiAlbum() + lhd + '<div class="uphd" id="uphd">' + T('upHd') + '</div><div class="grid">' + themHtml();
     var dung_ = {}; Object.keys(S.gan).forEach(function (o) { if (+o < tong) dung_[S.gan[o]] = +o; });
     var thuTu = S.anh.map(function (_, i) { return i; }).sort(function (x, y) { return (S.anh[y].up ? 1 : 0) - (S.anh[x].up ? 1 : 0) || x - y; });
     thuTu.forEach(function (i) {
