@@ -5,6 +5,7 @@
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 function mayChu() { return MC || (MC = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json() }).then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' }, function () { return EXEC_GS + '?api=1' })); }
 function $(i) { return document.getElementById(i) }
+try { if (localStorage.getItem('vpNen') === 'sang') document.documentElement.classList.add('sang'); } catch (e) { }   // 20/12 nền tối mặc định, Cài đặt › Nền đổi về sáng
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
 function tien(n) { return (Number(n) || 0).toLocaleString('vi-VN') + 'đ' }
 function ngayVN(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '' }
@@ -162,6 +163,7 @@ function veHn() {
 // 19/12: 2 kiểu hình phòng – 'phang' (mặc định: nội thất, đồ vật riêng, dễ phân biệt từ xa) hoặc 'pixel'. Lưu trên máy (Cài đặt).
 function kieuHinh() { return localStorage.getItem('vpKieu') === 'pixel' ? 'pixel' : 'phang'; }
 function hinhPhong(ma) { return kieuHinh() === 'pixel' ? veBan(ma) : veCanh(ma); }
+function doiNen(k) { try { localStorage.setItem('vpNen', k); } catch (e) { } document.documentElement.classList.toggle('sang', k === 'sang'); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = k === 'sang' ? '#FFFCF5' : '#11181C'; ve(); }
 function doiKieu(k) { localStorage.setItem('vpKieu', k); ve(); }
 var GIAY_TOI = { pl: 'hc', vb: 'hc', hd: 'hd', ns: 'ns', kt: 'kt', cn: 'vh' };
 function giayBay() {
@@ -278,6 +280,7 @@ function veHan() {
 }
 function veCai() {
   var c = D.cai, h = '<h2>Cài đặt</h2>' + veDay();
+  h += '<div class="the"><h3>Nền</h3><div class="chip">' + [['toi', 'Tối'], ['sang', 'Sáng']].map(function (k) { return '<button class="' + ((document.documentElement.classList.contains('sang') ? 'sang' : 'toi') === k[0] ? 'on' : '') + '" onclick="doiNen(\'' + k[0] + '\')">' + k[1] + '</button>' }).join('') + '</div><p class="nho">Chỉ đổi trên máy này.</p></div>';
   h += '<div class="the"><h3>Kiểu hình phòng ban</h3><div class="chip">' + [['phang', 'Minh hoạ phẳng'], ['pixel', 'Pixel']].map(function (k) { return '<button class="' + (kieuHinh() === k[0] ? 'on' : '') + '" onclick="doiKieu(\'' + k[0] + '\')">' + k[1] + '</button>' }).join('') + '</div><p class="nho">Chỉ đổi trên máy này.</p></div>';
   h += '<div class="the"><h3>Thư ký chứng từ</h3><p>Khoá Claude API: ' + (D.co_khoa ? '<span class="nhan la">Đã có</span>' : '<span class="nhan do">Chưa có</span> <span class="nho">anh tự nhập bí mật ANTHROPIC_API_KEY trong Cloudflare › mirafilm-api</span>') + '</p>' +
     '<p>Đọc lần đầu: <b>' + esc(D.model.re) + '</b>, không chắc (dưới ' + Math.round(D.model.tin_cay * 100) + '%) thì <b>' + esc(D.model.kho) + '</b>.</p><p>Tháng này đã dùng <b>$' + (D.usd || 0).toFixed(2) + '</b> / hạn mức $' + D.ngan_sach + '. Tới hạn mức thì thư ký tự dừng tới đầu tháng sau.</p></div>';
