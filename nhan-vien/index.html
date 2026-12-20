@@ -375,13 +375,15 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     <div id="tabLich" class="an"><h1 style="margin:4px 0 10px">Lịch ca</h1><div id="dkNoi"></div></div>
     <div id="tabDuyet" class="an"><div class="seg" id="segQL" style="margin-bottom:10px"><button type="button" data-q="vqlNoi" class="on">Việc quản lý <b id="vqlDem" class="vq-dem"></b></button><button type="button" data-q="dyNoi">Cần duyệt <b id="dyDem" class="vq-dem"></b></button><button type="button" data-q="lgNoi">Lương <b id="lgDem" class="vq-dem"></b></button></div><div id="vqlNoi"></div><div id="dyNoi" class="an"></div><div id="lgNoi" class="an"></div></div>
     <div id="tabSoTay" class="an"></div>
+    <div id="tabHoiDap" class="an"></div>
     <div id="tabUuDai" class="an"></div>
     <div id="tabTB" class="an"></div>
     <div id="tabThem" class="an">
     <div class="the an" id="theViTri"><h2>Vị trí chi nhánh (cho Vào ca)</h2><p class="cai" id="vtTT" style="margin:0 0 8px"></p><div class="luoi" id="vtNut"></div><div class="bao" id="vtBao"></div></div>
     <div class="the an" id="theNvCN"><div class="hang2"><h2>Nhân viên theo chi nhánh</h2><button class="kn2" type="button" id="nNvCN" style="margin-left:auto">Mở</button></div><div id="ncNoi" class="an"></div></div>
+    <div class="the" id="theLichThem"><div class="hang2"><h2>Lịch ca · Đăng ký ca</h2><button class="kn2" type="button" id="nLichThem" style="margin-left:auto">Mở</button></div></div>
     <div class="the" id="theTBThem"><div class="hang2"><h2>Bảng thông báo</h2><span class="cai" id="tbThem" style="margin-left:auto"></span><button class="kn2" type="button" id="nTBThem">Mở</button></div></div>
-    <div class="the an" id="theSoTayQL"><div class="hang2"><h2>Sổ tay chi nhánh</h2><button class="kn2" type="button" id="nSoTayQL">Mở</button></div></div>
+    <div class="the an" id="theSoTayQL"><div class="hang2"><h2>Sổ tay</h2><button class="kn2" type="button" id="nSoTayQL" style="margin-left:auto">Mở</button></div></div>
     <div class="the" id="theDay">
       <h2>Thông báo trên điện thoại</h2>
       <p class="cai" id="dayMo"></p>
@@ -402,7 +404,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 <nav class="thanh an" id="thanh">
   <button data-t="tabCa" class="on" data-dong="ve"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Ca</button>
   <button data-t="tabChot" data-dong="tick"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 15l2 2 4-4"/></svg>Chốt ca</button>
-  <button data-t="tabLich" data-dong="tick"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/><path d="M9 14h2M13 14h2M9 17h2"/></svg>Lịch</button>
+  <button data-t="tabHoiDap" data-dong="lac"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H10l-5 4z"/><path d="M9 9h6M9 12h3"/></svg>Hỏi đáp</button>
   <button data-t="tabDuyet" class="an" id="nDuyet" data-dong="tick"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Quản lý</button>
   <button data-t="tabUuDai" id="nUuDai" data-dong="lac"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
@@ -413,8 +415,9 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 <script src="dang-ky.js?v=795bf58e"></script>
 <script src="duyet.js?v=f76218e0"></script>
 <script src="viec-ql.js?v=35b15dfc"></script><script src="luong.js?v=8de5d9ea"></script><script src="chi-ket.js?v=f1cc2158"></script>
-<script src="so-tay.js?v=c7eb9afa"></script>
-<script src="uu-dai.js?v=0a5d6185"></script>
+<script src="so-tay.js?v=ae5ae86a"></script>
+<script src="hoi-dap.js?v=7f106fcf"></script>
+<script src="uu-dai.js?v=6d2438e0"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
 <script src="thong-bao.js?v=dbb86a6b"></script>
@@ -456,12 +459,13 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     b._t = setTimeout(function () { b.removeAttribute('data-chac'); b.classList.remove('chac'); b.innerHTML = cu; }, 4000);
   };
   function chonTab(t) {
-    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabUuDai', 'tabThem', 'tabTB'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
-    [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabHoiDap', 'tabUuDai', 'tabThem', 'tabTB'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
+    [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t || (t === 'tabSoTay' && b.getAttribute('data-t') === 'tabHoiDap') || ((t === 'tabLich' || t === 'tabTB') && b.getAttribute('data-t') === 'tabThem')); });   // 21/12: Sổ tay mở từ Hỏi đáp; Lịch, Bảng thông báo nằm trong Thêm
     if (t === 'tabChot') window.ChotCa.mo();
     if (t === 'tabLich') window.DangKy.mo();
     if (t === 'tabDuyet') { window.ViecQL.mo(); window.Duyet.mo(); window.LuongQL.mo(); }
     if (t === 'tabSoTay') window.SoTay.mo();
+    if (t === 'tabHoiDap') window.HoiDap.mo(); else window.HoiDap.dung();
     if (t === 'tabUuDai') window.UuDai.mo();
     if (t === 'tabTB') window.ThongBao.tai();
     if (t === 'tabCa' && !$('segKhach').classList.contains('an')) window.Khach.mo(); else window.Khach.dung();
@@ -471,6 +475,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   window.chonTabNV = chonTab;
   [].forEach.call(document.querySelectorAll('#segQL button'), function (b) { b.onclick = function () { [].forEach.call(document.querySelectorAll('#segQL button'), function (x) { x.classList.toggle('on', x === b); $(x.getAttribute('data-q')).classList.toggle('an', x !== b); }); }; });   // 09/12: Quản lý = Việc quản lý | Cần duyệt
   $('nSoTayQL').onclick = function () { chonTab('tabSoTay'); };
+  $('nLichThem').onclick = function () { chonTab('tabLich'); };   // 21/12 (Hào): Lịch vào Thêm, chỗ ở thanh đáy cho Hỏi đáp
   window.MoTB = function () { chonTab('tabTB'); };   // 15/12 Bảng thông báo: chuông đầu app, Thêm › Bảng thông báo
   $('nChuong').onclick = $('nTBThem').onclick = window.MoTB;
   function chonSeg(sg) {
@@ -692,7 +697,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
     window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.LuongQL.gan({ nv: nv, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
-    $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
+    $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.HoiDap.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
       $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
@@ -708,7 +713,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     if (/#duyet/.test(location.hash) && d.ql) chonTab('tabDuyet');
     if (/#tb/.test(location.hash)) chonTab('tabTB');
     if (/#lich/.test(location.hash)) chonTab('tabLich');
-    if (/#sotay/.test(location.hash)) chonTab('tabSoTay');   // 20/12 chuông "Anh Hào đã trả lời câu em hỏi" → Sổ tay   // 18/12 thông báo được thêm chi nhánh → mở Lịch
+    if (/#hd|#sotay/.test(location.hash)) chonTab('tabHoiDap');   // 21/12 chuông Hỏi đáp (#hd; chuông cũ #sotay)   // 20/12 chuông "Anh Hào đã trả lời câu em hỏi" → Sổ tay   // 18/12 thông báo được thêm chi nhánh → mở Lịch
     var mk0 = /#khach-(CN\d)/.exec(location.hash); if (mk0 && d.ql) moKhachCN(mk0[1]);   // 08/12: thông báo cọc chưa tự khớp → Lượt khách đúng chi nhánh
     clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
     try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
@@ -774,6 +779,8 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     if (ev.data && ev.data.banMoi) { if (!DA_BAM && Date.now() - BAT_DAU < 10000) location.reload(); else CO_BAN_MOI = true; return; }
     if (ev.data && /#duyet/.test(ev.data.mo || '') && NV && NV.ql) chonTab('tabDuyet');
     if (ev.data && /#tb/.test(ev.data.mo || '') && NV) { window.ThongBao.tai(); chonTab('tabTB'); }
+    if (ev.data && /#hd|#sotay/.test(ev.data.mo || '') && NV) chonTab('tabHoiDap');
+    if (ev.data && /#lich/.test(ev.data.mo || '') && NV) chonTab('tabLich');
     var mk = /#khach-(CN\d)/.exec((ev.data && ev.data.mo) || ''); if (mk && NV && NV.ql) moKhachCN(mk[1]);
   });
   // hướng dẫn "thêm vào màn hình chính" (ẩn khi đã mở như app)

@@ -137,5 +137,5 @@
     if (SEG === 'ma') { if (D) veMa(); else veMa(); taiMa(); }
     else { veKm(); timKm(); }
   }
-  window.UuDai = { gan: function (ctx) { A = ctx; }, mo: mo };
+  window.UuDai = { gan: function (ctx) { A = ctx; }, mo: mo, chon: function (s) { SEG = s === 'km' ? 'km' : 'ma'; KQ = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
 })();
