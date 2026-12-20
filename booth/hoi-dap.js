@@ -6,7 +6,9 @@
 /* global $, esc, goi, bao */
 // 21/12 Hỏi đáp nhóm chat: anh gõ tự nhiên → Gọt (AI viết gọn, đúng câu hỏi, gắn nút làm ngay) → Duyệt; câu đang chờ quản lý (quá 30′ tự chuyển anh);
 // Bổ sung Sổ tay sáng thứ Hai (hdBSDuyet ghi thẳng vào Sổ tay D1, app NV đổi ngay; hdBSBo; hdSoTayLai đưa về bản trong code).
-/* exported veHdn, chonHdPa, duyetHdn, boHdn, boHdFaq, gotHdn, bsHdn, bsSuaHdn, stLaiHdn */
+// 21/12 03:14 hỏi riêng: câu hỏi chỉ người hỏi thấy; anh tick "Đưa vào Cả tiệm hay hỏi" (cong) thì hôm sau câu viết lại hiện ở mục chung, không tên;
+// góp ý ẩn danh (hdGYDoc / hdGYTL): chỉ anh thấy, máy chủ không lưu ai gửi; quản lý xem ở đây không thấy câu hỏi riêng của từng người.
+/* exported veHdn, chonHdPa, duyetHdn, boHdn, boHdFaq, gotHdn, bsHdn, bsSuaHdn, stLaiHdn, congHdFaq, gyDocHdn, gyMoHdn, gyTLHdn */
 var HDN = null, HDN_CHON = {}, HDN_HAI = {}, HDN_TIM = '', HDN_GOT = {};
 (function () {
   var s = document.createElement('style');
@@ -19,6 +21,9 @@ var HDN = null, HDN_CHON = {}, HDN_HAI = {}, HDN_TIM = '', HDN_GOT = {};
     '.hdnPa code{font-family:inherit;font-size:12px;background:var(--lom);border-radius:6px;padding:3px 6px;align-self:flex-start;overflow-wrap:anywhere}' +
     '.hdnLb{display:block;font-size:13px;color:var(--phu);margin:10px 0 0}.hdnLb textarea,.hdnLb input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:16px;padding:10px;border-radius:8px}' +
     '.hdnChk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0}.hdnChk input{width:18px;height:18px;accent-color:var(--vang)}' +
+    '.hdnCong{display:flex;gap:10px;align-items:flex-start;margin:10px 0;padding:10px 11px;border-radius:10px;border:1px solid rgba(232,176,74,.4);background:rgba(232,176,74,.06);cursor:pointer;font-size:14px}' +
+    '.hdnCong input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--vang)}.hdnCong small{display:block;color:var(--phu);font-size:12.5px;margin-top:3px;line-height:1.45}' +
+    '.hdnFaqNut{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;gap:6px}.hdnFaqNut button{height:36px}' +
     '.hdnNut{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.hdnNut button{height:44px;padding:0 16px}' +
     '.hdnHay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--vien);font-size:14px;font-variant-numeric:tabular-nums}' +
     '.hdnHay .r{text-align:right;white-space:nowrap}.hdnHay small{display:block;color:var(--phu);font-size:12px;margin-top:2px}' +
@@ -47,7 +52,7 @@ function hdnVe() {
   if (!d.cho.length) h += '<p class="nho">Không có câu nào đang chờ.</p>';
   d.cho.forEach(function (r) {
     var dx = r.de_xuat || {}, pa = dx.phuong_an || [], chon = HDN_CHON[r.id] != null ? HDN_CHON[r.id] : pa.length ? (dx.goi_y || 0) : -1;
-    h += '<div class="hdnThe"><div class="nho">' + esc([r.ten, r.cn, hdnGio(r.luc)].filter(Boolean).join(' · ')) + (r.kenh === 'rieng' ? '<span class="hdnTag">Câu riêng, chỉ anh thấy</span>' : '') + (r.giong ? ' · <b>' + (r.giong + 1) + ' người hỏi giống</b>' : '') + '</div><div class="hdnHoi">"' + esc(r.hoi) + '"</div>';
+    h += '<div class="hdnThe"><div class="nho">' + esc([r.ten, r.cn, hdnGio(r.luc)].filter(Boolean).join(' · ')) + (r.kenh === 'rieng' ? '<span class="hdnTag">Chuyện riêng</span>' : '<span class="hdnTag">Hỏi riêng</span>') + (r.giong ? ' · <b>' + (r.giong + 1) + ' người hỏi giống</b>' : '') + '</div><div class="hdnHoi">"' + esc(r.hoi) + '"</div>';
     if (r.danh_gia === 'sai') h += '<p class="nho">Trợ lý đã trả lời, nhân viên bấm Chưa đúng: ' + esc(r.tra_loi) + '</p>';
     if (d.chi_xem) { h += '</div>'; return; }
     if (pa.length) {
@@ -62,27 +67,30 @@ function hdnVe() {
     h += '<label class="hdnLb">Câu gửi nhân viên' + (g.ban_gon != null && !g.khong_got ? ' (AI đã gọt, sửa được)' : '') + '<textarea id="hdnTl' + r.id + '" rows="4">' + esc(tl) + '</textarea></label>' +
       (g.lech ? '<p class="hdnCanh">AI thấy câu trả lời chưa đúng câu hỏi: ' + esc(g.lech_ly_do || 'thiếu ý chính') + '</p>' : '') +
       '<label class="hdnLb">Nút làm ngay dưới câu trả lời<select id="hdnNut' + r.id + '"><option value="">Không có nút</option>' + Object.keys(d.nut || {}).map(function (k) { return '<option value="' + k + '"' + (g.nut === k ? ' selected' : '') + '>' + esc(d.nut[k]) + '</option>' }).join('') + '</select></label>' +
-      '<label class="hdnLb">Câu hỏi trong mục Hỏi đáp<input id="hdnCg' + r.id + '" value="' + esc(g.cau_gon || dx.cau_gon || r.hoi) + '"></label>' +
-      '<label class="hdnChk"><input type="checkbox" id="hdnFq' + r.id + '" checked> Thêm vào Hỏi đáp để trợ lý trả lời lần sau</label>' +
+      '<label class="hdnLb">Câu hỏi viết lại (không tên, không chi nhánh)<input id="hdnCg' + r.id + '" value="' + esc(g.cau_gon || dx.cau_gon || r.cau_gon || '') + '" placeholder="Vd: Khách xin mang phụ kiện về được không?"></label>' +
+      '<label class="hdnCong"><input type="checkbox" id="hdnFq' + r.id + '"' + (r.kenh === 'rieng' ? '' : ' checked') + '><span>Đưa vào Cả tiệm hay hỏi<small>' + (r.kenh === 'rieng' ? 'Chuyện riêng (lương, sức khoẻ, các bạn khác) mặc định chỉ người hỏi thấy.' : 'Từ ngày mai câu viết lại ở trên hiện ở mục chung, không tên, không chi nhánh. Trợ lý cũng dùng câu này trả lời người hỏi sau.') + '</small></span></label>' +
       (chon >= 0 && pa[chon] && pa[chon].thay_doi && /mirafilm\.json/.test(pa[chon].thay_doi) ? '<p class="nho">Phương án này đổi quy tắc trong mirafilm.json: sau khi duyệt, nhắn Claude "OK triển khai" để sửa cấu hình.</p>' : '') +
       '<div class="hdnNut"><button class="n" onclick="gotHdn(' + r.id + ', this)">' + (g.ban_gon != null ? 'Gọt lại' : 'Gọt bằng AI') + '</button><button class="n chinh" onclick="duyetHdn(' + r.id + ', this)">Duyệt và gửi</button><button class="n" onclick="boHdn(' + r.id + ', this)">Đóng câu</button></div>' +
-      '<p class="nho">Anh gõ tự nhiên rồi bấm Gọt: AI giữ đúng ý, viết gọn, gắn nút và bước Sổ tay. ' + (r.kenh === 'rieng' ? 'Câu riêng: chỉ người hỏi thấy câu trả lời.' : 'Câu trả lời hiện trong kênh chung, cả nhóm thấy.') + '</p></div>';
+      '<p class="nho">Anh gõ tự nhiên rồi bấm Gọt: AI giữ đúng ý, viết gọn, gắn nút và bước Sổ tay. ' + 'Câu trả lời chỉ gửi người hỏi.' + '</p></div>';
   });
   h += '</div>';
   var cq = d.cho_ql || [];
   if (cq.length) h += '<div class="the"><h3>Đang chờ quản lý trả lời <span class="nhan">' + cq.length + '</span></h3><p class="nho">Quá 30 phút quản lý chưa trả lời thì câu tự chuyển lên mục trên cho anh.</p>' + cq.map(function (r) {
-    return '<div class="hdnHay"><div>' + esc(r.hoi) + '<small>' + esc([r.ten, r.cn, hdnGio(r.luc)].filter(Boolean).join(' · ')) + (r.kenh === 'rieng' ? ' · câu riêng' : '') + '</small></div><div class="r">QL ' + esc(r.cn || '') + '</div></div>' }).join('') + '</div>';
-  if (!d.chi_xem) h += hdnBsHtml(d.bo_sung || []);
+    return '<div class="hdnHay"><div>' + esc(r.hoi) + '<small>' + esc([r.ten, r.cn, hdnGio(r.luc)].filter(Boolean).join(' · ')) + (r.kenh === 'rieng' ? ' · chuyện riêng' : '') + '</small></div><div class="r">QL ' + esc(r.cn || '') + '</div></div>' }).join('') + '</div>';
+  if (!d.chi_xem) h += hdnGyHtml(d.gop_y || [], d.chu_de_gy || {}) + hdnBsHtml(d.bo_sung || []);
   // câu hay hỏi 4 tuần: chủ đề nào hỏi nhiều → sửa Sổ tay / nhắc khi giao ca
   if ((d.hay || []).length) h += '<div class="the"><h3>Hay hỏi 4 tuần qua</h3><p class="nho">Chủ đề hỏi nhiều nên viết rõ hơn trong Sổ tay hoặc nhắc khi giao ca.</p>' + d.hay.map(function (x) {
     var cn = Object.keys(x.cn || {}).sort().map(function (k) { return k + ' ' + x.cn[k] }).join(' | ');
-    return '<div class="hdnHay"><div>' + esc(hdnChuDe(x.k)) + '<small>Ví dụ: "' + esc(x.vd) + '"</small></div><div class="r">' + x.n + ' câu<small>' + esc(cn) + '</small></div></div>' }).join('') + '</div>';
+    return '<div class="hdnHay"><div>' + esc(hdnChuDe(x.k)) + '' + (x.vd ? '<small>Ví dụ: "' + esc(x.vd) + '"</small>' : '') + '</div><div class="r">' + x.n + ' câu<small>' + esc(cn) + '</small></div></div>' }).join('') + '</div>';
   var faq = (d.faq || []).filter(function (f) { return !HDN_TIM || (f.hoi + ' ' + f.tra).toLowerCase().indexOf(HDN_TIM) >= 0 });
   h += '<div class="the"><h3>Hỏi đáp đã duyệt (' + (d.faq || []).length + ')</h3><input class="hdnTim" type="search" placeholder="Tìm câu hỏi" value="' + esc(HDN_TIM) + '" oninput="HDN_TIM=this.value.toLowerCase();hdnVeFaq()"><div id="hdnFaq">' + hdnFaqHtml(faq) + '</div></div>';
   $('hdn').innerHTML = h;
 }
 function hdnFaqHtml(ds) {
-  return ds.length ? ds.map(function (f) { return '<div class="hdnFaq"><b>' + esc(f.hoi) + '</b><p>' + esc(f.tra) + '</p>' + (HDN.chi_xem ? '' : '<button class="n" onclick="boHdFaq(' + f.id + ', this)">Bỏ</button>') + '</div>' }).join('') : '<p class="nho">Chưa có câu nào.</p>';
+  return ds.length ? ds.map(function (f) {
+    return '<div class="hdnFaq"><b>' + esc(f.hoi) + (f.cong ? '<span class="hdnTag">Cả tiệm hay hỏi</span>' : '') + '</b><p>' + esc(f.tra) + '</p>' +
+      (HDN.chi_xem ? '' : '<div class="hdnFaqNut"><button class="n" onclick="congHdFaq(' + f.id + ', ' + (f.cong ? 0 : 1) + ', this)">' + (f.cong ? 'Gỡ khỏi mục chung' : 'Đưa lên mục chung') + '</button><button class="n" onclick="boHdFaq(' + f.id + ', this)">Bỏ</button></div>') + '</div>';
+  }).join('') : '<p class="nho">Chưa có câu nào.</p>';
 }
 function hdnVeFaq() { var ds = (HDN.faq || []).filter(function (f) { return !HDN_TIM || (f.hoi + ' ' + f.tra).toLowerCase().indexOf(HDN_TIM) >= 0 }); $('hdnFaq').innerHTML = hdnFaqHtml(ds); }
 window.hdnVeFaq = hdnVeFaq;
@@ -96,11 +104,39 @@ function duyetHdn(id, nut) {
   var tl = $('hdnTl' + id).value.trim(); if (tl.length < 2) { bao('Gõ câu trả lời trước khi duyệt'); $('hdnTl' + id).focus(); return; }
   nut.disabled = true;
   var g = HDN_GOT[id] || {};
-  return hdnGoi('hdDuyet', { id: id, tra_loi: tl, cau_gon: $('hdnCg' + id).value.trim(), faq: $('hdnFq' + id).checked, nut: $('hdnNut' + id) ? $('hdnNut' + id).value : '', muc: g.muc || '' }).then(function () { delete HDN_GOT[id]; bao('Đã đăng câu trả lời, người hỏi nhận chuông', true); }, function (e) { nut.disabled = false; bao(e.message); });
+  return hdnGoi('hdDuyet', { id: id, tra_loi: tl, cau_gon: $('hdnCg' + id).value.trim(), cong: $('hdnFq' + id).checked, nut: $('hdnNut' + id) ? $('hdnNut' + id).value : '', muc: g.muc || '' }).then(function () { delete HDN_GOT[id]; bao('Đã gửi câu trả lời, người hỏi nhận chuông', true); }, function (e) { nut.disabled = false; bao(e.message); });
 }
 function boHdn(id, nut) {   // bấm 2 lần (không dùng confirm)
   if (!HDN_HAI[id]) { HDN_HAI[id] = 1; nut.textContent = 'Bấm lần nữa để đóng'; setTimeout(function () { HDN_HAI[id] = 0; if (nut.isConnected) nut.textContent = 'Đóng câu'; }, 3000); return; }
   HDN_HAI[id] = 0; return hdnGoi('hdBo', { id: id, ly_do: 'Câu này không cần trả lời thêm.' }).then(function () { bao('Đã đóng câu hỏi', true); }, function (e) { bao(e.message); });
+}
+function congHdFaq(id, cong, nut) {
+  nut.disabled = true;
+  return hdnGoi('hdFaq', { id: id, faq: true, cong: !!cong }).then(function () { bao(cong ? 'Từ ngày mai câu này hiện ở Cả tiệm hay hỏi, không tên' : 'Đã gỡ khỏi Cả tiệm hay hỏi', true); }, function (e) { nut.disabled = false; bao(e.message); });
+}
+// ---------- góp ý ẩn danh: chỉ anh thấy, không biết ai gửi ----------
+var HDN_GY = {};
+function hdnGyHtml(ds, cd) {
+  var moi = ds.filter(function (x) { return x.tt === 'moi' }).length;
+  var h = '<div class="the"><h3>Góp ý ẩn danh' + (moi ? ' <span class="nhan vang">' + moi + ' mới</span>' : '') + '</h3><p class="nho">Máy chủ không lưu tên, email, chi nhánh hay giờ gửi, chỉ có ngày. Anh trả lời chung thì câu trả lời hiện ở Cả tiệm hay hỏi từ hôm sau, không hiện nguyên văn góp ý.</p>';
+  if (!ds.length) h += '<p class="nho">Chưa có góp ý nào.</p>';
+  ds.forEach(function (x) {
+    var ngay = x.ngay ? x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7) : '';
+    h += '<div class="hdnThe"><div class="nho">' + esc([cd[x.chu_de] || 'Khác', ngay].filter(Boolean).join(' · ')) + (x.tt === 'moi' ? '<span class="hdnTag" style="color:var(--vang)">Mới</span>' : x.tt === 'tl' ? '<span class="hdnTag">Đã trả lời</span>' : '') + '</div><div class="hdnHoi" style="font-style:normal">' + esc(x.nd) + '</div>';
+    if (x.tt === 'tl') h += '<p class="nho"><b>' + esc(x.tieu_de) + ':</b> ' + esc(x.tra_loi) + (x.cong ? '' : ' (không đưa lên mục chung)') + '</p>';
+    else if (HDN_GY[x.id]) h += '<label class="hdnLb">Tiêu đề ở mục chung<input id="hdnGyT' + x.id + '" value="' + esc(cd[x.chu_de] || '') + '" placeholder="Vd: Giờ dọn ca tối"></label><label class="hdnLb">Anh trả lời<textarea id="hdnGyL' + x.id + '" rows="3"></textarea></label>' +
+      '<label class="hdnChk"><input type="checkbox" id="hdnGyC' + x.id + '" checked> Đưa lên Cả tiệm hay hỏi</label><div class="hdnNut"><button class="n chinh" onclick="gyTLHdn(' + x.id + ', this)">Gửi trả lời</button></div>';
+    else h += '<div class="hdnNut">' + (x.tt === 'moi' ? '<button class="n" onclick="gyDocHdn(' + x.id + ', this)">Đã đọc</button>' : '') + '<button class="n chinh" onclick="gyMoHdn(' + x.id + ')">Trả lời chung</button></div>';
+    h += '</div>';
+  });
+  return h + '</div>';
+}
+function gyDocHdn(id, nut) { nut.disabled = true; return hdnGoi('hdGYDoc', { id: id }).then(null, function (e) { nut.disabled = false; bao(e.message); }); }
+function gyMoHdn(id) { HDN_GY[id] = 1; hdnVe(); var t = $('hdnGyL' + id); if (t) t.focus(); }
+function gyTLHdn(id, nut) {
+  var tl = $('hdnGyL' + id).value.trim(); if (tl.length < 2) { bao('Gõ câu trả lời trước'); $('hdnGyL' + id).focus(); return; }
+  nut.disabled = true;
+  return hdnGoi('hdGYTL', { id: id, tieu_de: $('hdnGyT' + id).value.trim(), tra_loi: tl, cong: $('hdnGyC' + id).checked }).then(function () { delete HDN_GY[id]; bao('Đã trả lời góp ý', true); }, function (e) { nut.disabled = false; bao(e.message); });
 }
 function boHdFaq(id, nut) {
   if (!HDN_HAI['f' + id]) { HDN_HAI['f' + id] = 1; nut.textContent = 'Bấm lần nữa'; setTimeout(function () { HDN_HAI['f' + id] = 0; if (nut.isConnected) nut.textContent = 'Bỏ'; }, 3000); return; }

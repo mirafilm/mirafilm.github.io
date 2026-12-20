@@ -261,9 +261,11 @@ def gia_lap(fn, a):
             return {'ban': 3 if a[2].get('chung') else 2, 'cn': a[2].get('cn', ''), 'nhom': [{'id': 'ca', 'ten': 'Theo ca làm'}, {'id': 'khach', 'ten': 'Với khách'}],
                     'muc': [{'id': 'chot-ca', 'nhom': 'ca', 'ten': 'Chốt ca', 'tom': 'Đếm két', 'tu': 'két tiền', 'khoi': [{'k': 'buoc', 'ds': [{'o': 'Đầu ca', 't': 'Đếm két', 'd': 'Gõ Nhận két'}, {'t': 'Bàn giao két', 'nhan': 1, 'bien': [{'cn': 'CN3', 't': 'CK máy app tự điền'}]}]}, {'k': 're', 'hoi': 'App báo LỆCH?', 'nhanh': [{'neu': 'Lần 1', 'thi': 'Đếm lại'}]}, {'k': 'ghep', 'dau': ['Khoản', 'Ô'], 'ds': [['Tiền máy', 'Tiền mặt máy booth']]}, {'k': 'canh', 't': 'Không lấy tiền phong bì'}]},
                             {'id': 'khieu-nai', 'nhom': 'khach', 'ten': 'Xử lý khiếu nại', 'tom': 'Nghe, kiểm chứng', 'khoi': [{'k': 'chuoi', 'ds': [{'t': 'A'}, {'t': 'B', 'ai': 'QL'}]}, {'k': 'loi', 't': 'Xin chào'}, {'k': 'ghi', 't': 'Ghi chú'}]}]}
-        if lenh in ('hdKenh', 'hdHoi', 'hdTrung', 'hdDG', 'hdTim'):   # 21/12 tab Hỏi đáp
+        if lenh in ('hdKenh', 'hdHoi', 'hdTrung', 'hdDG', 'hdTim', 'hdChung', 'hdGopY'):   # 21/12 tab Hỏi đáp (hỏi riêng)
             hd = PHIEN_GIA.setdefault('hd', [])
             if lenh == 'hdTrung': return {'trung': None}
+            if lenh == 'hdChung': return {'hay': [], 'moi': [{'id': 50, 'luc': 1765000000, 'luc_tl': 1765000000, 'ten': '', 'cn': '', 'hoi': 'Khách mất QR có tặng voucher không?', 'tt': 'xong', 'vai_tl': 'hao', 'nguoi_tl': 'Anh Hào', 'anh': 'Có, tặng voucher 20k.', 'cua_toi': False, 'ro': 0}], 'gop': [], 'gop_con': 3, 'gop_toi_da': 3}
+            if lenh == 'hdGopY': PHIEN_GIA.setdefault('gopY', []).append(a[2]); return {'ok': True, 'con': 2}
             if lenh == 'hdTim': return {'ds': [x for x in hd if a[2].get('q', '') in x['hoi'].lower()], 'tu': [a[2].get('q', '')]}
             if lenh == 'hdHoi':
                 PHIEN_GIA.setdefault('hdHoi', []).append(a[2])
@@ -271,7 +273,7 @@ def gia_lap(fn, a):
                      'tra_loi': 'Gửi được, ghi giải trình.', 'buoc': ['Đếm lại két.', 'Báo quản lý.'], 'nut': 'chot_ca', 'muc': 'chot-ca:2', 'luc_tl': 1765000000, 'cua_toi': True, 'ro': 0, 'toi_ro': False}
                 hd.append(x); return x
             if lenh == 'hdDG':
-                x = [y for y in hd if y['id'] == a[2]['id']][0]; x.update({'toi_ro': True, 'ro': 1, 'tt': 'xong', 'faq': True}); return x
+                x = [y for y in hd if y['id'] == a[2]['id']][0]; x.update({'toi_ro': True, 'ro': 1, 'tt': 'xong', 'faq': True, 'cong': True}); return x
             return {'ds': hd, 'het': True, 'toi_da': 15, 'con': 15 - len(hd), 'cho_toi': 0, 'chua': 0, 'goi_y': []}
         if lenh == 'ccMo':
             if PHIEN_GIA.get('khongCa'):
@@ -977,7 +979,7 @@ async def main():
         t = await pg.inner_text('#tabSoTay'); kt('Chốt ca' in t and 'Xử lý khiếu nại' in t and await pg.locator('#stTim').count() == 1 and await pg.locator('#tabSoTay [data-st]').count() == 0, 'sổ tay: chung 3 chi nhánh, ô tìm + chủ đề (không còn chọn CN)')
         # 21/12 tab Hỏi đáp: hỏi → trợ lý trả lời ngay dưới câu hỏi, nút làm ngay + chip Sổ tay mở đúng bước
         await pg.click('#thanh >> text=Hỏi đáp'); await pg.wait_for_timeout(500)
-        kt('Chưa chắc làm sao' in await pg.inner_text('#tabHoiDap') and 'thêm 15 câu' in await pg.inner_text('#hdHan'), 'hỏi đáp: màn trống + còn 15 câu hôm nay')
+        t = await pg.inner_text('#tabHoiDap'); kt('Chưa chắc làm sao' in t and 'các bạn khác không thấy' in t and 'Chỉ bạn thấy câu mình hỏi' in t and 'còn trả lời bạn 15 câu' in await pg.inner_text('#hdHan'), 'hỏi đáp: hỏi riêng, màn trống + còn 15 câu hôm nay')
         await pg.fill('#hdNhap', 'Két lệch 20k thì gửi chốt ca được không'); await pg.click('#hdGui'); await pg.wait_for_selector('#tabHoiDap .hd-lam', timeout=5000)
         t = await pg.inner_text('#hdLuong'); kt('Trợ lý' in t and 'Đếm lại két' in t and 'Mở Chốt ca' in t and 'Sổ tay: Chốt ca' in t and PHIEN_GIA['hdHoi'][-1].get('cn') == 'CN1', 'hỏi đáp: trợ lý trả lời ngay dưới câu hỏi, có nút Mở Chốt ca + chip Sổ tay')
         await pg.click('#tabHoiDap .hd-chip'); await pg.wait_for_timeout(500)
@@ -985,7 +987,12 @@ async def main():
         await pg.click('#tabSoTay [data-quay] >> nth=0'); await pg.wait_for_timeout(400)
         kt(await pg.locator('#tabHoiDap:visible').count() == 1, 'Sổ tay → Quay lại câu hỏi về tab Hỏi đáp')
         await pg.click('#tabHoiDap [data-ro]'); await pg.wait_for_timeout(300)
-        kt('Rõ rồi · 1' in await pg.inner_text('#hdLuong'), 'hỏi đáp: bấm Rõ rồi đếm người thấy rõ')
+        kt(await pg.locator('#hdLuong [data-ro].ok').count() == 1 and 'không kèm tên bạn' in await pg.inner_text('#hdLuong'), 'hỏi đáp: bấm Rõ rồi → câu vào mục chung, không kèm tên')
+        await pg.click('#tabHoiDap [data-xem="chung"]'); await pg.wait_for_timeout(400)
+        t = await pg.inner_text('#hdLuong'); kt('Mới trả lời' in t and 'Khách mất QR' in t and 'Góp ý ẩn danh' in t and await pg.locator('#hdGoi.an').count() == 1, 'hỏi đáp: mục Cả tiệm hay hỏi + lối vào góp ý ẩn danh')
+        await pg.click('#tabHoiDap [data-gopy]'); await pg.click('#tabHoiDap [data-cd="ql"]'); await pg.fill('#hdGyND', 'Ca tối dọn muộn không tính giờ'); await pg.click('#hdGyGui'); await pg.wait_for_timeout(400)
+        kt(PHIEN_GIA.get('gopY', [{}])[-1].get('chu_de') == 'ql' and 'Mới trả lời' in await pg.inner_text('#hdLuong'), 'góp ý ẩn danh: gửi chủ đề + nội dung, quay về mục chung')
+        await pg.click('#tabHoiDap [data-xem="hoi"]'); await pg.wait_for_timeout(400)
         await pg.click('#tabHoiDap .hd-lam'); await pg.wait_for_timeout(400)
         kt(await pg.locator('#tabChot:visible').count() == 1, 'hỏi đáp: nút Mở Chốt ca mở đúng tab')
         # Ưu đãi (04/12): mã giảm giá + KM chờ
