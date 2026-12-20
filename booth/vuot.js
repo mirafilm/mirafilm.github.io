@@ -125,4 +125,7 @@
     var b = e.target.closest('.stAnh,a[onclick^="phXem"]');
     if (b) { e.preventDefault(); b.click(); }
   }, { passive: false });
+
+  // ===================== 3. giữ thanh nút đáy dính đáy màn hình: /chung/giu-day.js (dùng chung với app NV) =====================
+  if (window.giuThanhDay) window.giuThanhDay($('navDuoi'));
 })();

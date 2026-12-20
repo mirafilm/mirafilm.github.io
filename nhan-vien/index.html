@@ -70,6 +70,7 @@ select { font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid 
 .suco { width: 100%; padding: 13px; font-size: 16px; background: transparent; color: var(--cam); border: 1px solid var(--cam); }
 .thanh { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #141110; border-top: 1px solid var(--vien); padding: 6px 8px max(8px, calc(env(safe-area-inset-bottom) - 16px)); z-index: 10; }
 .thanh button.an { display: none; }
+body.dangGo .thanh { display: none; }   /* 20/12: đang gõ/chọn thì ẩn thanh nút đáy (iOS để thanh lơ lửng giữa trang sau khi bàn phím đóng) – /chung/giu-day.js */
 .thanh button { background: none; color: var(--phu); font-size: 12px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .thanh button.on { color: var(--vang); }
 .thanh svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -417,6 +418,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
 <script src="thong-bao.js?v=dbb86a6b"></script>
+<script src="/chung/giu-day.js?v=fbbeab59"></script><script>giuThanhDay(document.getElementById('thanh'));</script>
 <script src="nv-cn.js?v=957aa43e"></script>
 <script>
 (function () {
