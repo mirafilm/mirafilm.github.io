@@ -107,7 +107,7 @@ var PHONG = [
   ['hc', 'Hành chính – Pháp lý', 'Giấy phép, PCCC, văn bản ban hành', 'pl', [], ''],
   ['hd', 'Hợp đồng & Đối tác', 'Thuê mặt bằng, nhà cung cấp', 'hd', [], ''],
   ['ns', 'Nhân sự', 'Hồ sơ, hợp đồng lao động, lương', 'ns', [], '/booth/#lg'],
-  ['kt', 'Kế toán – Thuế', 'Hoá đơn, VAT, quyết toán', 'kt', ['Hoá đơn'], ''],
+  ['kt', 'Kế toán – Thuế', 'Hoá đơn, VAT, chép Chốt ca', 'kt', ['Hoá đơn', 'Chốt ca'], ''],
   ['tc', 'Tài chính', 'Dòng tiền, hoà vốn ca', '', [], '/booth/#hvc'],
   ['vh', 'Vận hành 3 chi nhánh', 'Máy booth, ca, kho', 'cn', ['Máy booth', 'Hạn gói'], '/booth/'],
   ['it', 'Hệ thống', 'Máy chủ, dịch vụ, kết nối', '', ['Máy chủ', 'Giới hạn dịch vụ', 'Kết nối', 'Hệ thống', 'Bản app'], '/booth/#dv'],
@@ -133,7 +133,7 @@ function viecPhong(p) {   // → [{muc, tieu, nd, mo}] của 1 phòng
       them(x.con <= 0 ? 'do' : x.con <= 7 ? 'cam' : 'vang', (x.con < 0 ? 'Quá hạn ' + -x.con + ' ngày: ' : x.con === 0 ? 'Hôm nay: ' : 'Còn ' + x.con + ' ngày: ') + x.ten, x.nghia_vu, 'sua:' + x.id.slice(2)); });
   }
   if (p[0] === 'kt') han.filter(function (x) { return x.co_dinh }).forEach(function (x) { them(x.con <= 1 ? 'do' : x.con <= 7 ? 'cam' : 'vang', x.ten + ' (' + (x.con === 0 ? 'hôm nay' : 'còn ' + x.con + ' ngày') + ')', 'Lịch cố định', 'han'); });
-  ((VG && VG.ds) || []).forEach(function (x) { if (p[4].indexOf(x.nhom) >= 0) them(x.muc, x.tieu, x.lam, p[5] || ''); });
+  ((VG && VG.ds) || []).forEach(function (x) { if (p[4].indexOf(x.nhom) >= 0) them(x.muc, x.tieu, [x.nd, x.lam].filter(Boolean).join(' · '), x.nhom === 'Chốt ca' ? '/booth/#cc' : p[5] || ''); });
   if (DH) v = v.concat(viecDH(p[0]));   // 20/12 GĐ3: việc phòng chủ trì
   return v.sort(function (a, b) { return MUC[a.muc] - MUC[b.muc] });
 }
