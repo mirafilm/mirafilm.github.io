@@ -30,8 +30,14 @@ var NHOM = (function () {
   };
   function TN(k) { var s = (TXN[NN] && TXN[NN][k] !== undefined ? TXN[NN][k] : TXN.vi[k]), a = arguments; return String(s).replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1]; }); }
 
-  // mã máy theo từng tab (sessionStorage): tải lại trang vẫn là mình, mở thêm tab = thêm 1 người (hết 30 giây không thấy thì tự rời nhóm)
-  var me = (function () { var v; try { v = sessionStorage.getItem('ca_may'); if (!v) { v = Math.random().toString(36).slice(2, 8); sessionStorage.setItem('ca_may', v); } } catch (e) { v = Math.random().toString(36).slice(2, 8); } return v; })();
+  // mã máy theo trình duyệt (localStorage, 20/12): quét lại QR, mở thêm tab, tải lại trang vẫn là 1 người.
+  // Trước đây theo từng tab (sessionStorage): khách quét QR 2–3 lần thành 2–3 "người", tab cũ chạy ngầm giữ nút Gửi in làm máy đang cầm kẹt.
+  // Bản demo (#demo...) vẫn theo từng tab để mở nhiều tab giả nhiều người.
+  var me = (function () {
+    var kho, v; try { kho = /demo/.test(location.hash) ? sessionStorage : localStorage; v = kho.getItem('ca_may'); } catch (e) { kho = null; }
+    if (!v || !/^[a-z0-9]{4,12}$/.test(v)) { v = Math.random().toString(36).slice(2, 8); try { if (kho) kho.setItem('ca_may', v); } catch (e) {} }
+    return v;
+  })();
   var daHoiTen = false, D = null, bat = false, that = false, DU = false, khoiTao = false, TOI_DA = 6, tp = null, banCu = '', banHen = null, timCu = '', gyBo = {}, xinCho = false, timerChao = null;
 
   // ---------- luật chung (máy chủ thật chạy đúng hàm này) ----------
@@ -280,7 +286,9 @@ var NHOM = (function () {
     bat = true; that = !!t; if (+toiDa > 1) TOI_DA = +toiDa;
     tp = that ? tpThat() : tpDemo();
     gui({ t: 'chao', ten: tenLuu() });
-    timerChao = setInterval(function () { gui({ t: 'chao' }); }, that ? 12000 : 5000);
+    // 20/12: trang ẩn (khoá màn hình, chuyển app/tab) thì thôi báo "còn đây" → quá 30 giây máy khác tự nhận nút Gửi in; mở lại thì báo ngay
+    timerChao = setInterval(function () { if (!document.hidden) gui({ t: 'chao' }); }, that ? 12000 : 5000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) gui({ t: 'chao' }); });
     if (!that && /nhom/.test(location.hash)) gia();
   }
   // 2 bạn giả lập cho bản demo: Linh vào, thả tim; Minh vào, thả tim, gợi ý ảnh cho ô
