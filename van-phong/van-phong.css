@@ -139,12 +139,114 @@ html.vp{background:var(--nen);color-scheme:light}
   #vo>header button.ra{height:34px;padding:0 12px;font-size:12px}
 }
 @media (max-width:820px) and (display-mode:standalone){#vo>header{padding-top:calc(26px + env(safe-area-inset-top))}}
-/* 20/12 Hỏi Sổ tay: câu hỏi nhân viên chờ anh duyệt (phòng Vận hành) */
-.hdThe{border-top:1px solid var(--vien);padding:14px 0 4px}.hdThe:first-of-type{border-top:0}
-.hdHoi{background:var(--lom);border-radius:8px;padding:10px 12px;margin:6px 0 10px;font-style:italic;line-height:1.45}
-.hdThe h4{margin:8px 0 4px;font-size:15px}
-.hdPa{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--vien);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}
-.hdPa.on{border-color:var(--nhan);background:#F6EDE6}.hdPa input{margin-top:3px;accent-color:var(--nhan)}
-.hdPa>span{display:flex;flex-direction:column;gap:3px;min-width:0}.hdPa code{font-family:inherit;font-size:12px;background:var(--lom);border-radius:6px;padding:3px 6px;align-self:flex-start;overflow-wrap:anywhere}
-.hdLb{display:block;font-size:13px;color:var(--phu);margin:10px 0 0}.hdLb textarea,.hdLb input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:16px;padding:10px;border-radius:8px}
-.hdChk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0}.hdChk input{width:18px;height:18px;accent-color:var(--nhan)}
+/* 20/12 GĐ2: Bản tin sáng */
+.vpTin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin:0 0 12px;cursor:pointer;font:inherit;color:var(--chu);border-left:4px solid var(--la)}
+.vpTin.m-do{border-left-color:var(--do)}.vpTin.m-cam{border-left-color:var(--cam)}
+.vpTin:active{transform:scale(.98)}
+.vpTinDau{font-weight:600;font-size:14px}
+.vpTin>span:nth-child(2){grid-column:1;font-size:13px;color:var(--phu)}
+.vpTinMo{grid-column:2;grid-row:1/3;font-size:22px;color:var(--phu)}
+#bt .vpDau{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+#bt .vpDau select{height:36px;font-size:16px}
+#bt>p.nho{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vpSoLon{font:600 26px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 10px}
+.vpSoLon small{font-size:13px;font-weight:400;color:var(--phu)}
+.vpBang{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.vpBang th,.vpBang td{padding:6px 4px;border-bottom:1px solid var(--vien);text-align:left;font-weight:400}
+.vpBang th{font-size:12px}
+.vpBang .r{text-align:right}
+#bt .la{color:var(--la)}#bt .cam{color:var(--cam)}#bt .do{color:var(--do)}
+.vpViec{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--vien);border-left:4px solid var(--vang);border-radius:10px;background:var(--the)}
+.vpViec.m-do{border-left-color:var(--do)}.vpViec.m-cam{border-left-color:var(--cam)}
+.vpViec b{font-weight:500;overflow-wrap:anywhere}.vpViec .nho{font-size:13px;overflow-wrap:anywhere}
+
+/* ===== 20/12 (Hào: "văn phòng cũng nền tối nhưng khác app Booth") – VĂN PHÒNG BAN ĐÊM, mặc định =====
+   Booth = rạp: nhung đỏ #140202 + vàng rạp. Văn phòng = phòng làm việc buổi tối: mực xanh than, chữ kem, đèn bàn ấm rọi từng phòng.
+   Không dùng đỏ nhung làm nền, không dùng vàng làm màu chọn (chọn = kem). Cài đặt › Nền: "Sáng" quay về kiểu ban ngày (html.vp.sang). */
+html.vp:not(.sang){--nen:#0E1316;--the:#161E23;--lom:#1F2A30;--vien:rgba(233,230,215,.11);--chu:#E9E6D7;--phu:rgba(233,230,215,.64);--mo:rgba(233,230,215,.45);
+  --nhan:#E9E6D7;--nhan2:#E9E6D7;--vang:#D8C08A;--do:#F08A7E;--cam:#EFA46A;--la:#6FBF7E;--xam:rgba(233,230,215,.45);
+  --go:#2B231D;--tuong:#070A0C;--den:rgba(255,196,120,.16);color-scheme:dark}
+html.vp:not(.sang) .mf{filter:none;opacity:1}
+html.vp:not(.sang) header{background:#11181C}
+html.vp:not(.sang) input,html.vp:not(.sang) select,html.vp:not(.sang) textarea,html.vp:not(.sang) button.n{background:#1B252B;border-color:rgba(233,230,215,.16);color:var(--chu)}
+html.vp:not(.sang) #dangNhap input{background:#1B252B}
+html.vp:not(.sang) button.n.chinh{background:#E9E6D7;border-color:#E9E6D7;color:#0E1316}
+html.vp:not(.sang) button.n.do{background:rgba(240,138,126,.12);border-color:rgba(240,138,126,.4);color:var(--do)}
+html.vp:not(.sang) .nhan.do{background:rgba(240,138,126,.14)}html.vp:not(.sang) .nhan.cam{background:rgba(239,164,106,.14)}
+html.vp:not(.sang) .nhan.vang{background:rgba(216,192,138,.13)}html.vp:not(.sang) .nhan.la{background:rgba(111,191,126,.14)}
+html.vp:not(.sang) .the{box-shadow:none}
+html.vp:not(.sang) .chip button.on{background:#E9E6D7;border-color:#E9E6D7;color:#0E1316}
+html.vp:not(.sang) .vpDong:hover{background:#1B252B}
+html.vp:not(.sang) .vpNhac{border-color:rgba(240,138,126,.4);background:rgba(240,138,126,.08)}
+@media (max-width:820px){html.vp:not(.sang) #navDuoi{background:rgba(17,24,28,.96);box-shadow:0 4px 16px rgba(0,0,0,.4)}}
+/* mặt bằng: sàn gỗ tối, mỗi phòng có quầng đèn bàn ấm; phòng có việc sáng hơn */
+html.vp:not(.sang) .vpMatBang{box-shadow:inset 0 0 0 1px rgba(233,230,215,.06)}
+html.vp:not(.sang) .vpPhong{color:var(--chu);background:radial-gradient(60% 55% at 50% 52%,var(--den),transparent 72%),repeating-linear-gradient(0deg,transparent 0 23px,rgba(0,0,0,.22) 23px 24px),linear-gradient(#2E261F,#251F1A)}
+html.vp:not(.sang) .vpPhong.m-xanh,html.vp:not(.sang) .vpPhong.m-sap{--den:rgba(255,196,120,.08)}
+html.vp:not(.sang) .vpPhong .vpTen{background:rgba(14,19,22,.78);color:var(--chu)}
+html.vp:not(.sang) .vpTom{color:var(--phu)}html.vp:not(.sang) .vpTom b{color:var(--chu)}
+html.vp:not(.sang) .vpBong,html.vp:not(.sang) .vpBong:after{background:#0E1316;border-color:#E9E6D7}
+html.vp:not(.sang) .vpBong{color:#E9E6D7}
+html.vp:not(.sang) .m-do .vpBong,html.vp:not(.sang) .m-do .vpBong:after{border-color:var(--do)}html.vp:not(.sang) .m-do .vpBong{color:var(--do)}
+html.vp:not(.sang) .m-cam .vpBong,html.vp:not(.sang) .m-cam .vpBong:after{border-color:var(--cam)}html.vp:not(.sang) .m-cam .vpBong{color:var(--cam)}
+html.vp:not(.sang) .vpBien{background:#0E1316;border-color:rgba(233,230,215,.5);color:var(--phu)}
+html.vp:not(.sang) .vpTrong{opacity:.42}
+html.vp:not(.sang) .vpCua{background:#2B231D}
+html.vp:not(.sang) .vpGiay{background:#E9E6D7;border-color:#0E1316}
+html.vp:not(.sang) .vpTin{border-left-color:var(--la)}
+
+/* ===== 20/12 GĐ3 Việc & dự án: chỉ đạo 1 lần → việc nhiều phòng, dự án chạy ngang phòng ban ===== */
+.vpPhan{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--lom);border-radius:10px;margin:10px 0 14px}
+.vpPhan button{height:36px;border:0;border-radius:8px;background:none;color:var(--phu);font:500 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.vpPhan button.on{background:var(--the);color:var(--chu);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.vpPhan b{font-weight:600;font-size:12px;color:var(--cam)}
+.vpMuc{margin:18px 0 8px}.vpMuc h3{margin:0}.vpMuc .n{margin-left:auto;height:36px;padding:0 14px}
+.vpCd textarea{width:100%;font-size:16px;resize:vertical;margin:4px 0 8px;border-radius:8px;padding:10px}
+.vpCd .vpNut select{flex:1;min-width:0;font-size:16px;height:44px}
+.vpCd>p.nho{margin:8px 0 0;font-size:13px}
+.vpVc{display:flex;gap:10px;align-items:flex-start;background:var(--the);border:1px solid var(--vien);border-radius:10px;padding:10px 12px}
+.vpVc.tre{border-left:4px solid var(--do)}
+.vpTick{flex:none;width:26px;height:26px;margin-top:1px;border-radius:50%;border:1.5px solid var(--mo);background:none;color:var(--nen);display:grid;place-items:center;cursor:pointer;padding:0;position:relative}
+.vpTick:after{content:'';position:absolute;inset:-9px}
+.vpTick svg{width:16px;height:16px}
+.vpVc.xong .vpTick{background:var(--la);border-color:var(--la)}
+.vpVc.xong .t{text-decoration:line-through;color:var(--phu)}
+.vpVcThan{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;background:none;border:0;padding:0;text-align:left;color:var(--chu);font:inherit;cursor:pointer}
+.vpVcThan .t{font-weight:500;overflow-wrap:anywhere}
+.vpVcThan .p{font-size:13px;color:var(--phu);overflow-wrap:anywhere}
+.vpVcThan .p .do{color:var(--do)}.vpVcThan .p .cam{color:var(--cam)}
+.vpPh{font-weight:600;color:var(--chu)}
+.vpDa{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.vpDaThe{display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--chu);font:inherit;cursor:pointer;padding:12px 14px;margin:0}
+.vpDaThe .t{font-weight:600}.vpDaThe .p{font-size:13px;color:var(--phu)}.vpDaThe .p .do{color:var(--do)}
+.vpDaThe.on{outline:2px solid var(--chu);outline-offset:-1px}
+.vpDaThe.xong{opacity:.7}
+.vpTien{height:6px;border-radius:99px;background:var(--lom);overflow:hidden}.vpTien i{display:block;height:100%;background:var(--la);border-radius:99px}
+.vpPhs{display:flex;flex-wrap:wrap;gap:4px}
+.vpPhs i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--lom);color:var(--phu)}
+.vpPhs.chon{margin-top:8px}
+.vpPhs.chon button{height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--vien);background:none;color:var(--phu);font:500 13px system-ui,sans-serif;cursor:pointer}
+.vpPhs.chon button.on{background:var(--chu);border-color:var(--chu);color:var(--nen)}
+.vpDx{border-color:var(--vang)}
+.vpDxDau{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.vpDxCd{font-weight:500;margin:0 0 4px}
+.vpHoi{font-size:14px;color:var(--cam);margin:6px 0}
+.vpDx .vpDs{margin:12px 0}
+.vpDxV{border:1px solid var(--vien);border-radius:10px;padding:10px;background:var(--nen)}
+.vpDxV.bo{opacity:.45}.vpDxV.bo input{text-decoration:line-through}
+.vpDxH{display:flex;gap:6px}.vpDxH input{flex:1;min-width:0;font-size:16px;font-weight:500;height:40px}
+.vpX{flex:none;width:40px;height:40px;border-radius:8px;border:1px solid var(--vien);background:none;color:var(--phu);font-size:20px;cursor:pointer}
+.vpDxV>.nho{font-size:13px;margin:6px 2px 0}
+.vpDxO{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:6px;margin-top:8px}
+.vpDxO label,.vpDxDa{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--phu);min-width:0}
+.vpDxO select,.vpDxO input,.vpDxDa select{font-size:16px;height:40px;min-width:0;width:100%}
+.vpDxDa{margin-bottom:12px}
+.vpForm .nhanO{font-size:13px;color:var(--phu)}
+.vpHop h3{margin-bottom:8px}.vpHop .la{color:var(--la);margin:0}
+.vpXong{margin-top:14px}.vpXong summary{cursor:pointer;color:var(--phu);font-size:14px;padding:8px 0}
+.vpTuan .do{color:var(--do)}.vpTuan .cam{color:var(--cam)}.vpTuan p{margin:4px 0 0}
+@media (max-width:420px){.vpDxO{grid-template-columns:1fr 1fr}.vpDxO label:last-child{grid-column:1/-1}}
+html.vp:not(.sang) .vpDxV{background:#121A1E}
+html.vp:not(.sang) .vpPhan button.on{background:#26323A}
+.vpPhs.chon{align-items:center}.vpPhs.chon>.nho{font-size:12px;margin-right:2px}
+.vpThemPh{height:32px;font-size:16px;border-radius:99px;padding:0 10px;width:auto}
