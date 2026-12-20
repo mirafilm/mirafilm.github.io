@@ -555,7 +555,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     var ls = KG.manh[x];
     m.innerHTML = '<div class="kgh"><b>' + t.nho + ' · ' + t.c + (KG.i + 1) + '</b><button type="button" class="luuV" data-kgca="' + x + '">' + iconLuu + t.ca + '</button></div>' +
       (!ms.length ? '' : !ls ? '<p class="cho2">' + t.dang + '</p>' : '<div class="kgg">' + ls.map(function (q, j) {
-        return '<div class="kgp"><div class="h"><img src="' + q.u + '" alt=""></div><span>' + es(L === 'en' ? q.en : q.vi) + '</span><button type="button" class="luuV" data-kgm="' + j + '">' + iconLuu + t.luu + '</button></div>'; }).join('') + '</div>');
+        return '<div class="kgp"><div class="h"><img src="' + q.u + '" alt="' + es(L === 'en' ? q.en : q.vi) + '"></div><button type="button" class="luuV" data-kgm="' + j + '">' + iconLuu + t.luu + '</button></div>'; }).join('') + '</div>');   // 21/12 (Hào): không ghi tên từng khung nhỏ
   }
   $('kg').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
