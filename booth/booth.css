@@ -869,3 +869,5 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 .gnThe .gnGhi{margin:0 0 8px;font-size:13px;color:rgba(233,230,215,.75)}
 .gnThe .gnGhiO{width:100%;margin:0 0 8px;border:1px solid rgba(212,169,94,.35);border-radius:8px;background:transparent;color:var(--chu);font:14px/1.45 system-ui,-apple-system,sans-serif;padding:8px 10px;resize:vertical}
 .gnThe .gnLk{display:block;margin:6px auto 0;background:none;border:0;color:var(--phu);font:13px system-ui,-apple-system,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer}
+/* 20/12 (Hào): đang gõ/chọn trong ô (bàn phím, bánh xe iOS) thì ẩn thanh nút đáy – tránh iOS để thanh lơ lửng giữa trang sau khi bàn phím đóng (xem booth/vuot.js mục 3) */
+@media (max-width:820px){body.dangGo #navDuoi{display:none}}
