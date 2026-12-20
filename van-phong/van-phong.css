@@ -148,3 +148,23 @@ html.vp{background:var(--nen);color-scheme:light}
 .hdPa>span{display:flex;flex-direction:column;gap:3px;min-width:0}.hdPa code{font-family:inherit;font-size:12px;background:var(--lom);border-radius:6px;padding:3px 6px;align-self:flex-start;overflow-wrap:anywhere}
 .hdLb{display:block;font-size:13px;color:var(--phu);margin:10px 0 0}.hdLb textarea,.hdLb input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:16px;padding:10px;border-radius:8px}
 .hdChk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0}.hdChk input{width:18px;height:18px;accent-color:var(--nhan)}
+/* 20/12 GĐ2: Bản tin sáng */
+.vpTin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin:0 0 12px;cursor:pointer;font:inherit;color:var(--chu);border-left:4px solid var(--la)}
+.vpTin.m-do{border-left-color:var(--do)}.vpTin.m-cam{border-left-color:var(--cam)}
+.vpTin:active{transform:scale(.98)}
+.vpTinDau{font-weight:600;font-size:14px}
+.vpTin>span:nth-child(2){grid-column:1;font-size:13px;color:var(--phu)}
+.vpTinMo{grid-column:2;grid-row:1/3;font-size:22px;color:var(--phu)}
+#bt .vpDau{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+#bt .vpDau select{height:36px;font-size:16px}
+#bt>p.nho{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vpSoLon{font:600 26px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 10px}
+.vpSoLon small{font-size:13px;font-weight:400;color:var(--phu)}
+.vpBang{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.vpBang th,.vpBang td{padding:6px 4px;border-bottom:1px solid var(--vien);text-align:left;font-weight:400}
+.vpBang th{font-size:12px}
+.vpBang .r{text-align:right}
+#bt .la{color:var(--la)}#bt .cam{color:var(--cam)}#bt .do{color:var(--do)}
+.vpViec{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--vien);border-left:4px solid var(--vang);border-radius:10px;background:var(--the)}
+.vpViec.m-do{border-left-color:var(--do)}.vpViec.m-cam{border-left-color:var(--cam)}
+.vpViec b{font-weight:500;overflow-wrap:anywhere}.vpViec .nho{font-size:13px;overflow-wrap:anywhere}

@@ -34,7 +34,7 @@ function ra(chuDong) {
   try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   D = null; document.body.classList.add('khoa'); $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('nav').innerHTML = $('navDuoi').innerHTML = '';
 }
-var TABS = [['hn', 'Văn phòng', '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>'], ['so', 'Sổ', '<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/>'],
+var TABS = [['hn', 'Văn phòng', '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>'], ['bt', 'Bản tin', '<path d="M5 4h12v16H6a1 1 0 0 1-1-1z"/><path d="M17 8h2v11a1 1 0 0 1-2 0M8 8h6M8 12h6M8 16h4"/>'], ['so', 'Sổ', '<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/>'],
   ['hop', 'Hộp nhận', '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'], ['han', 'Hạn & lịch', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
   ['cai', 'Cài đặt', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>']];
 function moVo(d) {
@@ -47,13 +47,15 @@ function moVo(d) {
   TAB = TABS.some(function (t) { return t[0] === mo }) || /^phong:[a-z]+$/.test(mo) ? mo : 'hn';
   taiLai();
 }
+var BT = null, BT_NGAY = '';   // 20/12 GĐ2 bản tin sáng (btQL vpBanTin)
 var HDQ = null;   // 20/12 Hỏi Sổ tay: câu hỏi NV chờ anh (btQL hdCho)
 var VG = null;   // Việc gấp toàn hệ thống (btQL viecGap) – chia về phòng ban
 function taiLai() {
   bao('Đang tải…');
   var vg = window.VP_MAU ? Promise.resolve(window.VP_VG || { ds: [] }) : api('btQL', ['', 'viecGap', {}]).catch(function () { return { ds: [] } });
   var hd = window.VP_MAU ? Promise.resolve(window.VP_HD || null) : api('btQL', ['', 'hdCho', {}]).catch(function () { return null });
-  return Promise.all([goi('vpDS', {}), vg, hd]).then(function (k) { VG = k[1]; HDQ = k[2]; bao(''); ve(); }, function (e) { bao(e.message); });
+  var bt = window.VP_MAU ? Promise.resolve(window.VP_BT || null) : api('btQL', ['', 'vpBanTin', BT_NGAY ? { ngay: BT_NGAY } : {}]).catch(function () { return null });
+  return Promise.all([goi('vpDS', {}), vg, hd, bt]).then(function (k) { VG = k[1]; HDQ = k[2]; BT = k[3]; bao(''); ve(); }, function (e) { bao(e.message); });
 }
 function tab(t) { TAB = t; history.replaceState(null, '', '#' + t); ve(); window.scrollTo(0, 0); }
 function doiVP(v) { VP = v; try { localStorage.setItem('mfvp_vp', v) } catch (e) { } ve(); }
@@ -91,7 +93,7 @@ function ve() {
   var tb = TAB.split(':')[0];
   TABS.concat([['phong']]).forEach(function (t) { $(t[0]).hidden = t[0] !== tb });
   [].forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === (tb === 'phong' ? 'hn' : tb)) });
-  ({ hn: veHn, so: veSo, hop: veHop, han: veHan, cai: veCai, phong: vePhong })[tb]();
+  ({ hn: veHn, bt: veBt, so: veSo, hop: veHop, han: veHan, cai: veCai, phong: vePhong })[tb]();
 }
 // ---------- Sơ đồ văn phòng (19/12, Hào: "các phòng ban có icon riêng, trải trên nền để hiểu dữ liệu đang vướng ở đâu, cần duyệt gì") ----------
 // Mỗi phòng = 1 ô trên mặt bằng: màu theo việc nặng nhất (đỏ vướng · cam trong tuần · vàng cần xem · xanh ổn), số việc, 2 dòng việc đầu.
@@ -147,6 +149,7 @@ function veHn() {
       (p[0] === 'lt' ? cho + '<span class="vpCo">' + ten + '<span class="vpTom">' + tom + '</span></span><i class="vpCua" aria-hidden="true"></i>' : ten + cho + '<span class="vpTom">' + tom + '</span>') + '</button>';
   });
   h += '<div class="vpTong">' + (tong.do ? '<span class="nhan do">' + tong.do + ' đang vướng</span>' : '') + (tong.cam ? '<span class="nhan cam">' + tong.cam + ' trong tuần</span>' : '') + (tong.vang ? '<span class="nhan vang">' + tong.vang + ' cần xem</span>' : '') + (!tong.do && !tong.cam && !tong.vang ? '<span class="nhan la">Mọi phòng đều ổn</span>' : '') + '</div>';
+  if (BT && BT.bt) h += '<button class="the vpTin m-' + BT.bt.muc + '" onclick="tab(\'bt\')"><span class="vpTinDau">Bản tin sáng ' + esc(dmy(BT.bt.ngay)) + '</span><span>' + esc(BT.bt.tom) + '</span><span class="vpTinMo" aria-hidden="true">›</span></button>';
   h += '<div class="vpMatBang k-' + kieuHinh() + '" id="matBang">' + o.join('') + '</div>';
   var xm = theoVP(D.ds).filter(function (r) { return r.tt === 'xac_minh' });
   xm.forEach(function (r) { var m = /(\d{6,12})/.exec(r.ghi_chu || ''); h += '<div class="the"><h3>Gmail xác minh chuyển tiếp</h3>' + (m ? '<div class="vpMa">' + esc(m[1]) + '</div><p class="nho">Dán mã này vào Gmail › Cài đặt › Chuyển tiếp, rồi bấm Đã xong.</p>' : '<div class="vpGhi">' + esc(r.ghi_chu) + '</div>') + '<div class="vpNut"><button class="n" onclick="boCT(' + r.id + ')">Đã xong</button></div></div>'; });
@@ -274,7 +277,7 @@ function veHan() {
   $('han').innerHTML = '<h2>Hạn & lịch</h2><p class="nho">Email + chuông lúc 7:10 khi còn 30, 7, 1 ngày và ngày hết hạn; quá hạn nhắc mỗi tuần.</p>' + (han.length ? '<div class="vpDs">' + han.map(dongHan).join('') + '</div>' : '<p class="nho">Không có hạn nào trong 30 ngày tới.</p>');
 }
 function veCai() {
-  var c = D.cai, h = '<h2>Cài đặt</h2>';
+  var c = D.cai, h = '<h2>Cài đặt</h2>' + veDay();
   h += '<div class="the"><h3>Kiểu hình phòng ban</h3><div class="chip">' + [['phang', 'Minh hoạ phẳng'], ['pixel', 'Pixel']].map(function (k) { return '<button class="' + (kieuHinh() === k[0] ? 'on' : '') + '" onclick="doiKieu(\'' + k[0] + '\')">' + k[1] + '</button>' }).join('') + '</div><p class="nho">Chỉ đổi trên máy này.</p></div>';
   h += '<div class="the"><h3>Thư ký chứng từ</h3><p>Khoá Claude API: ' + (D.co_khoa ? '<span class="nhan la">Đã có</span>' : '<span class="nhan do">Chưa có</span> <span class="nho">anh tự nhập bí mật ANTHROPIC_API_KEY trong Cloudflare › mirafilm-api</span>') + '</p>' +
     '<p>Đọc lần đầu: <b>' + esc(D.model.re) + '</b>, không chắc (dưới ' + Math.round(D.model.tin_cay * 100) + '%) thì <b>' + esc(D.model.kho) + '</b>.</p><p>Tháng này đã dùng <b>$' + (D.usd || 0).toFixed(2) + '</b> / hạn mức $' + D.ngan_sach + '. Tới hạn mức thì thư ký tự dừng tới đầu tháng sau.</p></div>';
@@ -285,6 +288,68 @@ function veCai() {
     '<div class="hang" style="margin-top:12px"><input id="dcMoi" type="email" placeholder="vd minhphu@mirafilm.vn" style="flex:1;min-width:0;font-size:16px"><select id="dcVp">' + c.vp.map(function (v) { return '<option value="' + esc(v.k) + '">' + esc(v.ten) + '</option>' }).join('') + '</select><button class="n chinh" onclick="themDC()">Thêm</button></div></div>';
   $('cai').innerHTML = h;
 }
+// ---------- 20/12 GĐ2: Bản tin sáng (08:15, Chánh văn phòng gom số liệu, 0 token) ----------
+function dmy(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
+function trieu(n) { return (Math.round((Number(n) || 0) / 1e5) / 10).toLocaleString('vi-VN') + 'tr'; }
+function soPT(p) { return p == null ? '<span class="nho">–</span>' : '<span class="' + (p < 0 ? 'cam' : 'la') + '">' + (p > 0 ? '+' : '') + p + '%</span>'; }
+var MUC_TEN = { do: ['Có việc đang vướng', 'do'], cam: ['Có việc cần xem', 'cam'], xanh: ['Mọi thứ ổn', 'la'] };
+function veBt() {
+  var h = '<div class="vpDau"><h2>Bản tin sáng</h2>';
+  if (BT && BT.ngay && BT.ngay.length > 1) h += '<select aria-label="Ngày" onchange="chonBT(this.value)">' + BT.ngay.map(function (d) { return '<option value="' + d + '"' + (BT.bt && BT.bt.ngay === d ? ' selected' : '') + '>' + dmy(d) + '/' + d.slice(0, 4) + '</option>' }).join('') + '</select>';
+  h += '</div>';
+  var b = BT && BT.bt;
+  if (!b) { $('bt').innerHTML = h + '<div class="the"><p>Chưa có bản tin. Mỗi sáng 08:15 Chánh văn phòng gom doanh thu hôm qua, lỗi tiền, việc gấp và hạn sắp tới vào đây.</p><div class="vpNut"><button class="n chinh" onclick="lapBT(this)">Lập bản tin bây giờ</button></div></div>'; return; }
+  var m = MUC_TEN[b.muc] || MUC_TEN.xanh, lap = new Date(b.luc * 1000 + 7 * 3600e3).toISOString();
+  h += '<p class="nho">Số liệu ngày ' + dmy(b.hq) + ' · lập lúc ' + lap.slice(11, 16) + ' ' + dmy(lap.slice(0, 10)) + ' <span class="nhan ' + m[1] + '">' + m[0] + '</span></p>';
+  // doanh thu
+  h += '<div class="the"><h3>Doanh thu hôm qua</h3><div class="vpSoLon">' + trieu(b.dt.hq) + ' <small>' + soPT(b.dt.pt) + ' so ' + dmy(b.dt.ngay_tt) + '</small></div>' +
+    '<table class="vpBang"><thead><tr><th>Chi nhánh</th><th class="r">' + dmy(b.hq) + '</th><th class="r">' + dmy(b.dt.ngay_tt) + '</th><th class="r">±</th><th class="r">Ca chốt</th></tr></thead><tbody>' +
+    b.dt.cn.map(function (x) { return '<tr><td>' + x.cn + '</td><td class="r">' + trieu(x.hq) + '</td><td class="r nho">' + trieu(x.tt) + '</td><td class="r">' + soPT(x.pt) + '</td><td class="r' + (x.ca < 3 && (x.hq || x.tt) ? ' cam' : '') + '">' + x.ca + '/3</td></tr>' }).join('') + '</tbody></table>' +
+    '<p class="nho">Theo Chốt ca: tiền mặt + chuyển khoản, gồm phụ kiện, in thêm, self-booth.</p></div>';
+  h += '<div class="the"><h3>Luỹ kế tháng ' + b.thang.tu.slice(5, 7) + '</h3><div class="vpSoLon">' + trieu(b.thang.nay) + ' <small>' + soPT(b.thang.pt) + ' so ' + dmy(b.thang.tu_tt) + '–' + dmy(b.thang.den_tt) + ' (' + trieu(b.thang.truoc) + ')</small></div></div>';
+  // lỗi tiền + việc gấp
+  var viec = (b.loi || []).concat((b.viec || []).map(function (x) { return { muc: x.muc, tieu: x.tieu, nd: x.nhom } }));
+  h += '<div class="the"><h3>Cần xử lý</h3>' + (viec.length ? '<div class="vpDs">' + viec.map(function (x) { return '<div class="vpViec m-' + x.muc + '"><b>' + esc(x.tieu) + '</b>' + (x.nd ? '<span class="nho">' + esc(x.nd) + '</span>' : '') + '</div>' }).join('') + '</div>' : '<p class="la">Không có lỗi tiền, không có việc gấp.</p>') + '</div>';
+  h += '<div class="the"><h3>Hạn trong 7 ngày</h3>' + ((b.han || []).length ? '<div class="vpDs">' + b.han.map(function (x) { return '<div class="vpViec m-' + (x.con <= 1 ? 'do' : x.con <= 3 ? 'cam' : 'vang') + '"><b>' + esc(x.ten) + '</b><span class="nho">' + (x.con < 0 ? 'Quá hạn ' + -x.con + ' ngày' : x.con === 0 ? 'Hôm nay' : 'Còn ' + x.con + ' ngày') + ' · ' + dmy(x.ngay) + '</span></div>' }).join('') + '</div>' : '<p class="nho">Không có hạn nào.</p>') + '</div>';
+  var v = b.vp || {};
+  h += '<div class="the"><h3>Văn phòng</h3><p>' + (v.moi || 0) + ' chứng từ mới hôm qua · ' + (v.can_xem || 0) + ' chờ anh xác nhận' + (v.cho_gui ? ' · ' + v.cho_gui + ' người gửi lạ' : '') + (v.loi ? ' · ' + v.loi + ' đọc lỗi' : '') + '</p><p class="nho">Tiền API agent tháng này: $' + (Number(v.usd) || 0).toFixed(2) + ' / $' + (v.ngan_sach || 10) + '</p></div>';
+  h += '<div class="vpNut"><button class="n" onclick="lapBT(this)">Lập lại với số mới nhất</button></div>';
+  $('bt').innerHTML = h;
+}
+function chonBT(d) { BT_NGAY = d; api('btQL', ['', 'vpBanTin', { ngay: d }]).then(function (x) { BT = x; ve(); }, function (e) { bao(e.message); }); }
+function lapBT(nut) {
+  nut.disabled = true; nut.textContent = 'Đang lập…';
+  api('btQL', ['', 'vpBanTin', { lam: true }]).then(function (x) { BT = x; BT_NGAY = ''; ve(); bao('Đã lập bản tin', true); }, function (e) { nut.disabled = false; nut.textContent = 'Lập lại'; bao(e.message); });
+}
+// ---------- 20/12 thông báo đẩy riêng cho PWA Văn phòng (đăng ký dạng 'vp|email' – tin văn phòng không còn hiện ở app NV) ----------
+function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+function laApp() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function dayTT() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
+    return /iPhone|iPad/.test(navigator.userAgent) && !laApp() ? ['cai', 'Chưa cài lên màn hình chính'] : ['khong', 'Trình duyệt này không nhận được thông báo'];
+  var q = Notification.permission;
+  return q === 'granted' ? ['bat', 'Đang bật'] : q === 'denied' ? ['chan', 'Đã chặn'] : ['tat', 'Chưa bật'];
+}
+function batDay(nut) {
+  if (nut) { nut.disabled = true; nut.textContent = 'Đang bật…'; }
+  return navigator.serviceWorker.register('sw.js', { scope: '/van-phong/' }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+    return Notification.requestPermission().then(function (q) {
+      if (q !== 'granted') throw new Error('Anh chưa cho phép thông báo');
+      return api('btQL', ['', 'vpDayKhoa', {}]).then(function (k) {
+        return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.k) }); });
+      }).then(function (s) { var j = s.toJSON(); return api('btQL', ['', 'vpDayDK', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }]); });
+    });
+  }).then(function () { bao('Đã bật thông báo trên máy này', true); ve(); }, function (e) { bao('Chưa bật được: ' + (e.message || e)); ve(); });
+}
+function veDay() {
+  var t = dayTT(), h = '<div class="the"><h3>Thông báo trên điện thoại</h3><p>Trạng thái: <span class="nhan ' + (t[0] === 'bat' ? 'la' : t[0] === 'tat' ? 'vang' : 'cam') + '">' + t[1] + '</span></p>' +
+    '<p class="nho">Nhận: bản tin sáng 08:15, nhắc hạn 07:10, chứng từ cần anh xác nhận, hạn mức API. Đã bật ở đây thì tin văn phòng không gửi về app NV nữa.</p>';
+  if (t[0] === 'cai') h += '<p>iPhone: mở trang này bằng Safari, bấm nút Chia sẻ › <b>Thêm vào MH chính</b>, rồi mở từ biểu tượng <b>MRF Văn phòng</b> và bật ở đây.</p>';
+  else if (t[0] === 'chan') h += '<p>Anh mở Cài đặt iPhone › Thông báo › MRF Văn phòng để cho phép lại.</p>';
+  else if (t[0] !== 'khong') h += '<div class="vpNut"><button class="n' + (t[0] === 'bat' ? '' : ' chinh') + '" onclick="batDay(this)">' + (t[0] === 'bat' ? 'Gửi lại đăng ký' : 'Bật thông báo') + '</button></div>';
+  return h + '</div>';
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) { var u = ev.data && ev.data.mo; if (u && D) { var t = (u.split('#')[1] || 'hn'); if (t === 'bt') { BT_NGAY = ''; taiLai().then(function () { tab('bt'); }); } else tab(t); } });
 // ---------- sửa chứng từ ----------
 var CN_DS = ['', 'CN1', 'CN2', 'CN3', 'Công ty'];
 function moSua(id) {
@@ -334,3 +399,4 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') dong
   $('dnMo').hidden = false; $('dnForm').hidden = true;
   api('btQL', ['', 'vao', {}]).then(moVo, function () { $('dnMo').hidden = true; $('dnForm').hidden = false; });
 })();
+if ('serviceWorker' in navigator && location.hostname === 'mirafilm.vn') navigator.serviceWorker.register('sw.js', { scope: '/van-phong/' }).catch(function () { });   // 20/12: giữ đăng ký thông báo
