@@ -57,6 +57,28 @@ a.nut,.nut{width:100%;height:50px;border-radius:12px;border:1px solid var(--gold
 /* duoi */
 main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direction:column;gap:14px}
 .luoi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+/* 21/12: ảnh ghép khung self-booth – vuốt qua từng combo + tải từng khung nhỏ */
+.kg{margin:0 0 18px}
+.kg h2{font:italic 500 21px/1.3 var(--serif);margin:0 0 4px;color:var(--cream);letter-spacing:0}
+.kg .phu{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--muted)}
+.kgr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 14%}
+.kgr::-webkit-scrollbar{display:none}
+.kgo{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.kgo img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;background:#2A1512;box-shadow:0 4px 18px rgba(0,0,0,.5);display:block}
+.kgo figcaption{font-size:12.5px;color:var(--muted)}
+.kgch{display:flex;justify-content:center;align-items:center;gap:10px;margin:10px 0 2px}
+.kgch button{width:36px;height:36px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--cream);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.kgch i{width:6px;height:6px;border-radius:3px;background:rgba(233,230,215,.25)}
+.kgch i.on{width:18px;background:var(--gold)}
+.kgh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 10px}
+.kgh b{font-size:14px;font-weight:600;color:var(--cream)}
+.kgg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kgp{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#1E0806;min-width:0}
+.kgp .h{height:130px;display:flex;align-items:center;justify-content:center}
+.kgp img{max-width:100%;max-height:100%;border-radius:3px;display:block}
+.kgp span{font-size:12px;line-height:1.3;color:var(--cream)}
+.kgp .luuV{height:38px;font-size:11.5px}
+.kg .cho2{font-size:12.5px;color:var(--muted);margin:8px 0}
 .vid{position:relative;border-radius:12px;overflow:hidden;background:#2A1512;border:1px solid var(--line);aspect-ratio:9/16}
 .vid video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
 /* 19/12 (Ngọc Anh báo): mỗi video có nút LƯU riêng ngay dưới, khách không phải bấm Lưu tất cả */
@@ -217,6 +239,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
 <p id="status" role="status"></p>
 <div class="actions"><a id="luuGhep" class="save" href="#" aria-disabled="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span data-t="luuAnh"></span></a><button id="luuVideo" class="vidBtn" type="button" aria-disabled="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span data-t="luuVid"></span></button><button id="skip" type="button" data-t="boQua"></button><button id="replay" type="button" data-t="xemLai" disabled></button></div>
 <main id="duoi">
+ <section class="kg" id="kg" hidden aria-labelledby="kgT"></section>
  <div class="luoi" id="vids"></div>
  <div class="luoi" id="anhs"></div>
  <div class="day" id="day"><a class="nut vien" id="luuNhieu" href="#"></a></div>
@@ -268,8 +291,9 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { nutTrenThay = e[0].isIntersecting; capDay(); }).observe(document.getElementById('luuGhep'));
   try { TIM = JSON.parse(localStorage.getItem('mf_tim_' + ID) || '{}'); } catch (e) { }
   // mirafilm.vn/a/ (khong ma) hoac #demo: ban xem thu hieu ung voi anh khung mau cong khai cua trang chu
-  var DEMO = ID === '' || ID === 'demo' || ID === 'demo2';
-  var f = function (t) { return DEMO ? (t === 'ghep-2.jpg' ? '/khung/pb/2x6-02.jpg' : '/khung/pb/2x6-01.jpg') : API + '/f/' + ID + '/' + t; };
+  var DEMO = ID === '' || ID === 'demo' || ID === 'demo2' || ID === 'demosb';
+  var f = function (t) { if (ID === 'demosb') return t === 'ghep-2.jpg' ? '/a/demo-sb-2.jpg' : '/a/demo-sb-1.jpg';   // 21/12 demo self-booth 2 combo (ảnh mẫu ghép từ trang chọn ảnh)
+    return DEMO ? (t === 'ghep-2.jpg' ? '/khung/pb/2x6-02.jpg' : '/khung/pb/2x6-01.jpg') : API + '/f/' + ID + '/' + t; };
   var iconT = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + (d ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>'; };
   var iconLuu = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
   function bao(s, ms) { var b = $('bao'); b.textContent = s; b.style.display = 'block'; clearTimeout(bao.t); if (ms !== 0) bao.t = setTimeout(function () { b.style.display = 'none'; }, ms || 2200); }
@@ -484,8 +508,65 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       // lưới dùng ảnh nhỏ t-anhN.jpg (~640px) nếu máy đã gửi – ảnh 2400×3600 chỉ mở khi bấm xem (03/12: lưới ảnh to làm phóng to trang bị giật)
       return '<div class="anh' + (VIEN ? ' vien' : '') + '" data-f="' + x.t + '"' + (VIEN ? ' style="background:' + VIEN.mau + '"' : '') + '><img loading="lazy" decoding="async" src="' + f(co['t-' + x.t] || !co[x.t] ? 't-' + x.t : x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
     if (VIEN) [].forEach.call(document.querySelectorAll('#anhs .anh img'), function (im) { var t = im.getAttribute('src').split('/').pop(); hienVien(im, t); });
-    chu();
+    chu(); veKG();
   }
+  // ===== 21/12 (Hào): ảnh ghép khung self-booth trong album – vuốt ngang qua từng combo; dưới là các khung nhỏ của combo đang xem
+  // (cắt ngay trên điện thoại từ đúng tấm in ghep*.jpg theo cau-hinh/khung-sb.json › manh), lưu cả khung hoặc từng khung nhỏ.
+  // A.khung = { 'ghep.jpg': 'valentine', 'ghep-2.jpg': 'tapchi' } – app quầy CN2 gửi kèm khi đưa ảnh ghép vào album (chưa có thì ẩn mục này).
+  var KG = { i: 0, manh: {}, cfg: null, dang: false };
+  function es(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var KGT = { vi: { t: 'Ảnh ghép khung', p: 'Vuốt ngang để xem combo khác. Lưu cả khung hoặc từng khung nhỏ để đăng story, bài viết.', c: 'Combo ', nho: 'Khung nhỏ', ca: 'LƯU CẢ KHUNG', luu: 'LƯU', dang: 'Đang cắt khung nhỏ…', k: { valentine: 'Valentine', tapchi: 'Tạp chí', bao: 'Báo' } },
+    en: { t: 'Framed photos', p: 'Swipe to see your other combos. Save the whole frame or each mini frame for stories and posts.', c: 'Combo ', nho: 'Mini frames', ca: 'SAVE FRAME', luu: 'SAVE', dang: 'Cutting mini frames…', k: { valentine: 'Valentine', tapchi: 'Magazine', bao: 'Newspaper' } } };
+  function kgDs() { if (!A || !A.khung) return []; var co = {}; A.file.forEach(function (x) { co[x.t] = 1; }); return cacGhep().filter(function (t) { return co[t] && A.khung[t]; }); }
+  function veKG() {
+    var k = $('kg'), ds = kgDs(), t = KGT[L] || KGT.vi;
+    if (!ds.length) { k.hidden = true; return; }
+    if (!KG.cfg) { if (!KG.dang) { KG.dang = true; fetch('/cau-hinh/khung-sb.json').then(function (r) { return r.json(); }).then(function (j) { KG.cfg = j.khung || {}; veKG(); }, function () { KG.dang = false; }); } return; }
+    k.hidden = false;
+    var khoa = ds.join() + L;
+    if (k.dataset.k !== khoa) {
+      k.dataset.k = khoa; KG.i = Math.min(KG.i, ds.length - 1);
+      k.innerHTML = '<h2 id="kgT">' + t.t + '</h2><p class="phu">' + (ds.length > 1 ? t.p : t.p.replace(/^[^.]*\. /, '')) + '</p><div class="kgr" id="kgR">' + ds.map(function (x, i) {
+        return '<figure class="kgo"><img src="' + f(x) + '" alt="" draggable="false"><figcaption>' + t.c + (i + 1) + '/' + ds.length + ' · ' + es(t.k[A.khung[x]] || A.khung[x]) + '</figcaption></figure>'; }).join('') + '</div>' +
+        (ds.length > 1 ? '<div class="kgch"><button type="button" data-kgd="-1" aria-label="‹"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>' + ds.map(function (_, i) { return '<i' + (i === KG.i ? ' class="on"' : '') + '></i>'; }).join('') + '<button type="button" data-kgd="1" aria-label="›"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button></div>' : '') +
+        '<div id="kgM"></div>';
+      var r = $('kgR'); r.scrollLeft = KG.i * r.clientWidth;
+      r.addEventListener('scroll', function () { var i = Math.round(r.scrollLeft / (r.children[0].offsetWidth + 12)); if (i !== KG.i && ds[i]) { KG.i = i; [].forEach.call(k.querySelectorAll('.kgch i'), function (d, j) { d.className = j === i ? 'on' : ''; }); veManh(); } }, { passive: true });
+    }
+    veManh();
+  }
+  function veManh() {
+    var ds = kgDs(), x = ds[KG.i], t = KGT[L] || KGT.vi, m = $('kgM'); if (!x || !m) return;
+    var cfg = KG.cfg[A.khung[x]] || {}, ms = cfg.manh || [];
+    if (KG.manh[x] === undefined && ms.length) {
+      KG.manh[x] = null;
+      taiAnh(f(x), !DEMO).then(function (im) {
+        var k = im.naturalWidth / 576;
+        return Promise.all(ms.map(function (q, j) {
+          var c = document.createElement('canvas'); c.width = Math.round(q[2] * k); c.height = Math.round(q[3] * k);
+          c.getContext('2d').drawImage(im, q[0] * k, q[1] * k, q[2] * k, q[3] * k, 0, 0, c.width, c.height);
+          return new Promise(function (ok) { c.toBlob(function (b) {
+            var ten = 'mirafilm-' + (DEMO ? 'demo' : ID) + '-' + x.replace('.jpg', '') + '-' + (j + 1) + '.jpg';
+            ok({ vi: q[4], en: q[5], u: URL.createObjectURL(b), ten: ten, file: window.File ? new File([b], ten, { type: 'image/jpeg' }) : null });
+          }, 'image/jpeg', 0.93); });
+        }));
+      }).then(function (ls) { KG.manh[x] = ls; veManh(); }, function () { delete KG.manh[x]; });
+    }
+    var ls = KG.manh[x];
+    m.innerHTML = '<div class="kgh"><b>' + t.nho + ' · ' + t.c + (KG.i + 1) + '</b><button type="button" class="luuV" data-kgca="' + x + '">' + iconLuu + t.ca + '</button></div>' +
+      (!ms.length ? '' : !ls ? '<p class="cho2">' + t.dang + '</p>' : '<div class="kgg">' + ls.map(function (q, j) {
+        return '<div class="kgp"><div class="h"><img src="' + q.u + '" alt=""></div><span>' + es(L === 'en' ? q.en : q.vi) + '</span><button type="button" class="luuV" data-kgm="' + j + '">' + iconLuu + t.luu + '</button></div>'; }).join('') + '</div>');
+  }
+  $('kg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.kgd) { var r = $('kgR'), n = kgDs().length, i = Math.max(0, Math.min(n - 1, KG.i + +b.dataset.kgd)); r.scrollTo({ left: i * (r.children[0].offsetWidth + 12), behavior: 'smooth' }); return; }
+    if (b.dataset.kgca) return luu([b.dataset.kgca]);
+    if (b.dataset.kgm) {
+      var q = (KG.manh[kgDs()[KG.i]] || [])[+b.dataset.kgm]; if (!q) return;
+      if (DT && q.file && navigator.canShare && navigator.canShare({ files: [q.file] })) chiaSe([q.file]).catch(function (x) { if (x && x.name !== 'AbortError') xuong(q.u, q.ten); });
+      else { xuong(q.u, q.ten); bao(T[L].daLuu); }
+    }
+  });
   $('anhs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tim]');
     if (b) { var t = b.getAttribute('data-tim'); TIM[t] = !TIM[t]; b.innerHTML = iconT(TIM[t]); try { localStorage.setItem('mf_tim_' + ID, JSON.stringify(TIM)); } catch (x) { } demTim(); return; }
@@ -943,7 +1024,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
 
   var soLan = 0, soKhong = 0;
   async function tai() {
-    if (DEMO) { A = { st: { toi_da: 10 }, luc: '', phong: L === 'vi' ? 'Bản xem thử' : 'Preview', het: '', file: [{ t: 'ghep.jpg', kb: 0 }].concat(ID === 'demo2' ? [{ t: 'ghep-2.jpg', kb: 0 }] : []) }; ve(); $('han').textContent = ''; return; }
+    if (DEMO) { A = { st: { toi_da: 10 }, luc: '', phong: L === 'vi' ? 'Bản xem thử' : 'Preview', het: '', file: [{ t: 'ghep.jpg', kb: 0 }].concat(ID === 'demo2' || ID === 'demosb' ? [{ t: 'ghep-2.jpg', kb: 0 }] : []) }; if (ID === 'demosb') A.khung = { 'ghep.jpg': 'valentine', 'ghep-2.jpg': 'tapchi' }; ve(); $('han').textContent = ''; return; }
     if (!/^[a-z0-9]{12}$/.test(ID)) { cancelAnimationFrame(raf); raf = 0; $('cho').textContent = T[L].khong; ve0(DAI); return; }
     try {
       var r = await fetch(API + '/album/' + ID + (soLan ? '?lan=' + (soLan + 1) : ''), { cache: 'no-store' }), j = await r.json();   // 08/12: lần hỏi lại gửi ?lan=N – máy chủ không đếm lượt mở / không liệt kê R2 mỗi lần

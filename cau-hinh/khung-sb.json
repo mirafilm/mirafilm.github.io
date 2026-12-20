@@ -23,7 +23,7 @@
     [52.25, 623.11, 138.8, 112.61, "r"],
     [235.74, 623.11, 138.8, 112.61, "r"]
    ],
-   "manh": [[0, 0, 432, 307, "Bưu thiếp", "Postcard"], [432, 0, 144, 573, "Dải 4 ảnh", "4-photo strip"], [0, 307, 432, 266, "Hai trái tim", "Two hearts"], [0, 573, 576, 195, "Vé máy bay", "Boarding pass"]],
+   "manh": [[0, 0, 432, 307, "Bưu thiếp", "Postcard"], [0, 307, 216, 266, "Trái tim trái", "Left heart"], [216, 307, 216, 266, "Trái tim phải", "Right heart"], [432, 0, 144, 573, "Dải 4 ảnh", "4-photo strip"], [0, 573, 576, 195, "Vé máy bay", "Boarding pass"]],
    "canva_mau": "DAHbkCWMfVU",
    "canva_o": ["thu", "dai1", "dai2", "dai3", "dai4", "tim1", "tim2", "ve1", "ve2"]
   },
@@ -45,7 +45,7 @@
     [288.0, 471.0, 283.8, 147.0, "#ede9e3", "#000", [4, 5]],
     [288.0, 618.5, 283.8, 147.0, "#000", "#fff", [6, 7]]
    ],
-   "manh": [[0, 0, 324, 471, "Bìa tạp chí", "Cover"], [324, 0, 180, 471, "Vé", "Ticket"], [0, 471, 288, 297, "Ảnh lớn", "Portrait"], [288, 471, 288, 297, "Dải film", "Film strip"]],
+   "manh": [[0, 0, 324, 471, "Bìa Mirafilm", "Mirafilm cover"], [0, 471, 288, 297, "Ảnh focus", "Focus photo"], [324, 0, 180, 471, "Dải ticket", "Ticket strip"], [288, 471, 288, 148, "Dải ảnh trắng", "White film strip"], [288, 618, 288, 150, "Dải ảnh đen", "Black film strip"]],
    "canva_mau": "DAHbkKANg-I",
    "canva_o": ["bia", "ve1", "ve2", "ngam", "film_tren_trai", "film_tren", "film_duoi_trai", "film_duoi"]
   },
@@ -63,7 +63,7 @@
     [270.83, 551.01, 122.76, 149.78, "r", 1],
     [400.59, 551.01, 122.76, 149.78, "r", 1]
    ],
-   "manh": [[0, 0, 358, 540, "Trang báo", "Front page"], [358, 0, 218, 326, "Lá bài", "Playing card"], [358, 326, 218, 214, "Ảnh dọc", "Snapshot"], [0, 540, 576, 174, "Dải 4 ảnh", "4-photo strip"]],
+   "manh": [[0, 0, 358, 540, "Tờ báo chính", "Front page"], [358, 0, 218, 326, "Lá bài", "Playing card"], [358, 326, 218, 214, "Snap", "Snap"], [0, 540, 576, 174, "Dải 4 ảnh", "4-photo strip"]],
    "canva_mau": "DAHbkPc8T2Q",
    "canva_o": ["bao", "bao_nho1", "bao_nho2", "bai", "caro", "dai1", "dai2", "dai3", "dai4"]
   }

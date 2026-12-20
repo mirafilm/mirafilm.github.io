@@ -34,7 +34,7 @@ var TX = {
     luuGoiY: 'Lưu link để mở lại trang này sau', daCopy: 'Đã copy link. Dán vào Ghi chú hoặc gửi cho chính bạn, hoặc chụp màn hình trang này.',
     khongCopy: 'Chụp màn hình để giữ link này:', ghepTai: 'Bấm vào ảnh để mở và tải về máy.',
     chinh: 'Chỉnh vị trí', ceGoiY: 'Kéo để dời ảnh · Chụm 2 ngón để phóng to', ceGiua: 'Căn giữa', chamCo: 'Chạm vào ô có ảnh để chỉnh vị trí · ', xemH: 'Kiểm tra trước khi in', xemP: 'Chạm vào ô để chỉnh vị trí ảnh', quayLai: 'Quay lại', daDat: 'Đã đặt tấm #{0} vào {1}', gChu: 'Ảnh sẽ đè lên chữ MIRAFILM và nằm dưới các dòng chữ nhỏ. Tránh để chữ nhỏ đè lên mặt.', xoay: 'Xoay dọc điện thoại để chọn ảnh', inNgang: ' · ô in nằm ngang', upNut: 'Tải ảnh đã chỉnh lên', upDem: '{0}/{1}', upDay: 'Đã đủ {0} ảnh tải lên', dc: 'Đã chỉnh', dcNho: 'Ảnh nhỏ', dangUp: 'Đang tải lên…', upThem: 'Đã tải lên {0} ảnh đã chỉnh.', upNho: ' {0} ảnh có kích thước nhỏ, in ra có thể không nét.', upQua: 'Mỗi combo tải lên tối đa {0} ảnh.', upLoi: 'Không tải lên được {0} ảnh', upLoiDoc: 'Không đọc được {0} tệp (chỉ nhận ảnh JPG, PNG, HEIC).', dangUpCho: 'Ảnh đang tải lên, chờ chút rồi gửi nhé.', taiVe: 'Tải về máy', taiTim: 'Tải {0} ảnh', tim: 'Thả tim tấm ', xoaUp: 'Xoá ảnh này', daXoa: 'Đã xoá ảnh #{0}.', xoaHoi: 'Xoá ảnh #{0} bạn đã tải lên?', luuY1: 'Ảnh có viền cam là ảnh nhỏ, in ra có thể không nét.', timTrong: 'Thả tim (♡) các ảnh muốn tải về máy trước nhé.', upHd: 'Bạn muốn tự chỉnh ảnh bằng app bên ngoài (Xingtu/Meitu/...)? Bấm vào ảnh, tải về máy, chỉnh xong thì upload lên lại nhé', timH: 'Tải ảnh đã thả tim', timP: 'Bấm Tải ở từng ảnh để lưu bản gốc về máy.', taiHet: 'Tải tất cả', tai: 'Tải', nhoCanh: 'Ảnh này kích thước nhỏ, in ra có thể không nét.',
-    b1H: 'Bước 1/2 · Thả tim ảnh bạn thích', b1P: 'Bấm ảnh để xem lớn, chạm ♡ để giữ lại. Sang bước 2 bạn ghép các ảnh đã thả tim vào khung.', daThich: 'Đã thích {0} tấm', canO: 'Khung có {0} ô, nên thả tim từ {0} tấm', ghepKhung: 'Ghép khung', b2H: 'Bước 2/2 · Ghép khung', veB1: 'Chọn ảnh', khayTim: 'Thích · {0}', khayHet: 'Tất cả · {0}', khayTrong: 'Bạn chưa thả tim ảnh nào. Xem Tất cả hoặc quay lại bước 1.', datVao: 'Chạm ảnh bên dưới để đặt vào {0}', xoayN: 'Xoay', latN: 'Lật', boN: 'Bỏ', chinhN: 'Chỉnh', timZ: 'Thả tim', boTimZ: 'Đã thả tim', timGoiY: 'Ảnh thả tim sẽ hiện ở bước ghép khung', daGhep: 'Đã ghép {0}/{1}', manhH: 'Tải từng khung nhỏ', manhP: 'Mỗi phần của khung là 1 ảnh riêng, vừa khung đăng story, bài đăng.', manhCa: 'Cả khung', manhTao: 'Đang tạo ảnh…', manhDemo: 'Bản demo: ảnh tạo ngay trên điện thoại từ bản xem trước. Bản thật lấy từ ảnh in (PC admin cắt sẵn).' },
+    b1H: 'Bước 1/2 · Thả tim ảnh bạn thích', b1P: 'Bấm ảnh để xem lớn, chạm ♡ để giữ lại. Sang bước 2 bạn ghép các ảnh đã thả tim vào khung.', daThich: 'Đã thích {0} tấm', canO: 'Khung có {0} ô, nên thả tim từ {0} tấm', ghepKhung: 'Ghép khung', b2H: 'Bước 2/2 · Ghép khung', veB1: 'Chọn ảnh', khayTim: 'Thích · {0}', khayHet: 'Tất cả · {0}', khayTrong: 'Bạn chưa thả tim ảnh nào. Xem Tất cả hoặc quay lại bước 1.', datVao: 'Chạm ảnh bên dưới để đặt vào {0}', cham2: 'Chạm 2 lần vào ô để phóng to, căn vị trí', phongN: 'Phóng to', xoayN: 'Xoay', latN: 'Lật', boN: 'Bỏ', chinhN: 'Chỉnh', timZ: 'Thả tim', boTimZ: 'Đã thả tim', timGoiY: 'Ảnh thả tim sẽ hiện ở bước ghép khung', daGhep: 'Đã ghép {0}/{1}' },
   en: { tieude: 'Choose Photos & Frame', tapchi: 'Magazine', bao: 'Newspaper', o: 'Slot ', tam: 'photo #', chuaco: 'empty', ngang: ' · landscape',
     mau: 'Color', td: 'B&W', mau_t: 'color', td_t: 'black & white', soTam: ' photos', bamXem: 'Tap a photo to zoom in',
     daChon: 'Selected ', kiemTra: 'Check, then tap Send', con: '', oTrong: ' slots left', dangGui: 'Sending…', gui: 'Send to print',
@@ -51,7 +51,7 @@ var TX = {
     luuGoiY: 'Save this link to reopen the page later', daCopy: 'Link copied. Paste it into Notes or send it to yourself – or take a screenshot of this page.',
     khongCopy: 'Take a screenshot to keep this link:', ghepTai: 'Tap the image to open and download it.',
     chinh: 'Adjust', ceGoiY: 'Drag to move · Pinch to zoom', ceGiua: 'Re-center', chamCo: 'Tap a filled slot to adjust it · ', xemH: 'Check before printing', xemP: 'Tap a slot to adjust its photo', quayLai: 'Back', daDat: 'Photo #{0} placed in {1}', gChu: 'Your photo covers the MIRAFILM title and sits under the small text. Keep the small text off faces.', xoay: 'Please rotate your phone to portrait', inNgang: ' · printed sideways', upNut: 'Upload edited photos', upDem: '{0}/{1}', upDay: 'All {0} uploads used', dc: 'Edited', dcNho: 'Low res', dangUp: 'Uploading…', upThem: '{0} edited photo(s) uploaded.', upNho: ' {0} photo(s) are low resolution and may print soft.', upQua: 'Up to {0} uploads per combo.', upLoi: 'Could not upload {0} photo(s)', upLoiDoc: 'Could not read {0} file(s) (JPG, PNG or HEIC only).', dangUpCho: 'Photos are still uploading – please wait a moment.', taiVe: 'Save to phone', taiTim: 'Download {0}', tim: 'Heart photo ', xoaUp: 'Delete this photo', daXoa: 'Photo #{0} deleted.', xoaHoi: 'Delete your uploaded photo #{0}?', luuY1: 'Photos with an orange border are low resolution and may print soft.', timTrong: 'Heart (♡) the photos you want to download first.', upHd: 'Want to edit in another app (Xingtu/Meitu/...)? Tap a photo, save it to your phone, edit it, then upload it back', timH: 'Download hearted photos', timP: 'Tap Download on each photo to save the original.', taiHet: 'Download all', tai: 'Download', nhoCanh: 'This photo is small and may print blurry.',
-    b1H: 'Step 1/2 · Heart your favourites', b1P: 'Tap a photo to view it, tap ♡ to keep it. In step 2 you put your hearted photos into the frame.', daThich: '{0} hearted', canO: 'The frame has {0} slots – heart at least {0}', ghepKhung: 'Make frame', b2H: 'Step 2/2 · Frame', veB1: 'Photos', khayTim: 'Hearted · {0}', khayHet: 'All · {0}', khayTrong: 'No hearted photos yet. Show All or go back to step 1.', datVao: 'Tap a photo below to put it in {0}', xoayN: 'Rotate', latN: 'Flip', boN: 'Remove', chinhN: 'Adjust', timZ: 'Heart', boTimZ: 'Hearted', timGoiY: 'Hearted photos show up in the frame step', daGhep: '{0}/{1} placed', manhH: 'Download each mini frame', manhP: 'Each part of the frame is its own image, sized for stories and posts.', manhCa: 'Whole frame', manhTao: 'Making images…', manhDemo: 'Demo: images are made on your phone from the preview. The real version uses the printed file (cut by the PC admin).' }
+    b1H: 'Step 1/2 · Heart your favourites', b1P: 'Tap a photo to view it, tap ♡ to keep it. In step 2 you put your hearted photos into the frame.', daThich: '{0} hearted', canO: 'The frame has {0} slots – heart at least {0}', ghepKhung: 'Make frame', b2H: 'Step 2/2 · Frame', veB1: 'Photos', khayTim: 'Hearted · {0}', khayHet: 'All · {0}', khayTrong: 'No hearted photos yet. Show All or go back to step 1.', datVao: 'Tap a photo below to put it in {0}', cham2: 'Double-tap a slot to zoom in and adjust', phongN: 'Zoom', xoayN: 'Rotate', latN: 'Flip', boN: 'Remove', chinhN: 'Adjust', timZ: 'Heart', boTimZ: 'Hearted', timGoiY: 'Hearted photos show up in the frame step', daGhep: '{0}/{1} placed' }
 };
 // loi tu may chu (tieng Viet) -> tieng Anh
 var LOI_EN = [[/Quầy chưa ghi nhận/, 'The counter has not registered this session yet. Please let our staff know – your selection is kept'],
@@ -203,7 +203,7 @@ function maAlbum() {
   try { if (S.al && !S.demo) localStorage.setItem(k, S.al); else if (!S.al) S.al = localStorage.getItem(k) || ''; } catch (e) {}
   return S.al;
 }
-function linkAlbum() { var a = maAlbum(); return a ? '/a/?' + a : ''; }
+function linkAlbum() { var a = maAlbum(); return a === 'demo' && S.b2 ? '/a/#demosb' : a ? '/a/?' + a : ''; }
 function daiAlbum() {   // dải mảnh trên lưới ảnh khi đang chọn
   var u = linkAlbum(); if (!u) return '';
   return '<a class="aldai" href="' + u + '" target="_blank" rel="noopener"><span>' + T('alDai') + '</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>';
@@ -533,7 +533,7 @@ function ceHtml() {
       return g ? '<div class="gl" style="z-index:2">' + g + '</div>' : '';
     })() +
     (sh ? '' : '<div class="cvien"><i style="left:33.3%;top:0;bottom:0;width:1px"></i><i style="left:66.6%;top:0;bottom:0;width:1px"></i><i style="top:33.3%;left:0;right:0;height:1px"></i><i style="top:66.6%;left:0;right:0;height:1px"></i></div>') +
-    '</div></div><div class="f"><span>' + T('ceGoiY') + (KHUNG[S.khung].chu && o === 0 ? '<br><b class="gp">' + T('gChu') + '</b>' : '') + '</span><div class="hai"><button class="btn ghost" data-k="cegiua">' + T('ceGiua') + '</button>' +
+    '</div></div>' + (S.b2 ? '<div class="cexl"><button data-k="cexoay">' + ic('xoay') + T('xoayN') + '</button><button data-k="celat">' + ic('lat') + T('latN') + '</button></div>' : '') + '<div class="f"><span>' + T('ceGoiY') + (KHUNG[S.khung].chu && o === 0 ? '<br><b class="gp">' + T('gChu') + '</b>' : '') + '</span><div class="hai"><button class="btn ghost" data-k="cegiua">' + T('ceGiua') + '</button>' +
     '<button class="btn" data-k="cexong">' + T('xong') + '</button></div></div></div>';
 }
 function ceApply() {
@@ -649,7 +649,7 @@ function ve() {
       theAlbum(con <= 0) +
       (con > 0 ? '' : ghepHtml()) + nutLuu();
     if (!xg2) {  // đã có ảnh ghép thật thì không cần bản xem trước và danh sách ô
-      h += frameHtml(240, true) + manhHtml() + '<div class="box">';
+      h += frameHtml(240, true) + '<div class="box">';
       K.o.forEach(function (_, i) { h += '<div><span>' + oTen(i) + '</span><span style="color:var(--mo)">' + T('tam') + S.anh[S.gan[i]].so + '</span></div>'; });
       h += '</div>';
     }
@@ -745,11 +745,8 @@ function b2Html(d, tong) {
   var W = Math.round(Math.min(innerWidth - 32, 460, Math.max(240, (innerHeight - 372) * 0.75)));
   var h = '<div class="b2w"><div class="b2top"><button class="lui" data-k="b1" aria-label="' + T('veB1') + '">' + ic('lui') + T('veB1') + '</button><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">';
   Object.keys(KHUNG).forEach(function (k) { h += '<button data-khung="' + k + '" class="' + (k === S.khung ? 'on' : '') + '">' + tenKhung(k) + '</button>'; });
-  h += '</div></div><div class="b2m">' + frameHtml(W) + '</div>';
-  h += '<div class="b2o"><div class="c"><b>' + oTen(S.act) + '</b><small>' + (cur !== undefined ? T('tam') + esc(S.anh[cur].so) : T('chuaco') + (K.o[S.act][5] ? T('ngang') : '')) + '</small></div>';
-  if (cur !== undefined) h += ['xoay', 'lat', 'chinh', 'bo'].map(function (k) { return '<button data-k="o' + k + '">' + ic(k) + '<span>' + T(k + 'N') + '</span></button>'; }).join('');
-  else h += '<span class="gy">' + T('datVao', oTen(S.act)) + '</span>';
-  h += '</div><div class="b2k"><div class="kh"><div class="seg ks"><button data-k="khaytim" class="' + (S.khay === 'tim' ? 'on' : '') + '">' + T('khayTim', dsTim().length) + '</button><button data-k="khayhet" class="' + (S.khay !== 'tim' ? 'on' : '') + '">' + T('khayHet', S.anh.length) + '</button></div>' +
+  h += '</div></div><div class="b2m"><div class="b2f" style="width:' + W + 'px">' + frameHtml(W) + otoolHtml(W) + '</div></div>';
+  h += '<div class="b2o"><b>' + oTen(S.act) + '</b><span>' + (cur !== undefined ? T('tam') + esc(S.anh[cur].so) + ' · ' + T('cham2') : T('datVao', oTen(S.act))) + '</span></div><div class="b2k"><div class="kh"><div class="seg ks"><button data-k="khaytim" class="' + (S.khay === 'tim' ? 'on' : '') + '">' + T('khayTim', dsTim().length) + '</button><button data-k="khayhet" class="' + (S.khay !== 'tim' ? 'on' : '') + '">' + T('khayHet', S.anh.length) + '</button></div>' +
     '<div class="seg km"><button data-k="mau" class="' + (!S.bw ? 'on' : '') + '">' + T('mau') + '</button><button data-k="td" class="' + (S.bw ? 'on' : '') + '">' + T('td') + '</button></div></div><div class="khay">';
   var dg = {}; Object.keys(S.gan).forEach(function (o) { if (+o < tong) dg[S.gan[o]] = +o; });
   if (!ds.length) h += '<p class="trong">' + T('khayTrong') + '</p>';
@@ -766,6 +763,22 @@ function b2Html(d, tong) {
   if (S.ce) h += ceHtml();
   return h;
 }
+// 21/12 (Hào): nút Xoay / Lật / Phóng to / Bỏ hiện ngay cạnh ô vừa chạm (dưới ô, ô sát đáy khung thì nằm trên ô)
+function otoolHtml(W) {
+  var cur = S.gan[S.act]; if (cur === undefined || !S.oMo) return '';
+  var r = KHUNG[S.khung].o[S.act], k = W / 576, H = W * 4 / 3, bw = 4 * 50 + 3 * 4 + 8;
+  var x = Math.min(Math.max(4, (r[0] + r[2] / 2) * k - bw / 2), W - bw - 4), duoi = (r[1] + r[3]) * k + 6, tren = r[1] * k - 62;
+  var y = duoi + 56 <= H ? duoi : tren >= 0 ? tren : Math.max(4, (r[1] + r[3] / 2) * k - 28);
+  return '<div class="otool" style="left:' + x + 'px;top:' + y + 'px">' + [['xoay', 'xoay'], ['lat', 'lat'], ['chinh', 'phong'], ['bo', 'bo']].map(function (b) {
+    return '<button data-k="o' + b[0] + '">' + ic(b[0]) + '<span>' + T(b[1] + 'N') + '</span></button>'; }).join('') + '</div>';
+}
+function ceXoay(lat) {   // xoay / lật ngay trong màn phóng to
+  var o = S.ce.o, id = S.ce.id, k = S.khung + '|' + o, x = xlO(o, id);
+  x = { id: id, r: lat ? x.r : (x.r + 90) % 360, l: lat ? (x.l ? 0 : 1) : x.l };
+  if (!x.r && !x.l) delete S.xl[k]; else S.xl[k] = x;
+  delete S.cat[k];
+  var c = catTuDong(o, id); S.ce.cx = c.cx; S.ce.cy = c.cy; S.ce.z = 1; S.ce.tay = false; ceVe();
+}
 function oXoay(o, lat) {
   var a = S.anh[S.gan[o]]; if (!a) return;
   var k = S.khung + '|' + o, x = xlO(o, a.id);
@@ -773,62 +786,6 @@ function oXoay(o, lat) {
   if (!x.r && !x.l) delete S.xl[k]; else S.xl[k] = x;
   delete S.cat[k];   // vị trí cũ tính trên ảnh trước khi xoay -> căn lại giữa
   ve();
-}
-// ---------- 20/12: tải từng khung nhỏ (bản demo: ghép lại trên điện thoại từ bản xem trước) ----------
-function taiAnhCv(u) { return new Promise(function (ok, loi) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = loi; im.src = u; }); }
-function ghepCanvas(F) {
-  var K = KHUNG[S.khung], ds = K.o.map(function (_, i) { var a = S.anh[S.gan[i]]; return a ? taiAnhCv(S.lon[a.id] || S.img[a.id]) : Promise.resolve(null); });
-  return Promise.all([taiAnhCv(K.bg), K.chu ? taiAnhCv('chu_mirafilm.png') : Promise.resolve(null)].concat(ds)).then(function (L) {
-    var cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = 576 * F; cv.height = 768 * F;
-    g.drawImage(L[0], 0, 0, cv.width, cv.height);
-    K.o.forEach(function (r, i) {
-      var im = L[i + 2]; if (!im) return;
-      var a = S.anh[S.gan[i]], x = xlO(i, a.id), c = catCua(i), w = cuaSo(i, a.id, c.z);
-      var t = document.createElement('canvas'), tg = t.getContext('2d'), d = x.r % 180;   // ảnh đã xoay/lật
-      t.width = d ? im.naturalHeight : im.naturalWidth; t.height = d ? im.naturalWidth : im.naturalHeight;
-      tg.translate(t.width / 2, t.height / 2); if (x.l) tg.scale(-1, 1); tg.rotate(x.r * Math.PI / 180); tg.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2);
-      var sx = (c.cx - w[0] / 2) * t.width, sy = (c.cy - w[1] / 2) * t.height, sw = w[0] * t.width, sh = w[1] * t.height;
-      g.save(); g.beginPath();
-      if (r[4] !== 'r' && SVG[r[4]]) { var vb = SVG[r[4]][0].split(/[\s,]+/).map(Number); g.translate(r[0] * F, r[1] * F); g.scale(r[2] * F / vb[2], r[3] * F / vb[3]); g.translate(-vb[0], -vb[1]); g.clip(new Path2D(SVG[r[4]][1])); g.setTransform(1, 0, 0, 1, 0, 0); }
-      else { g.rect(r[0] * F, r[1] * F, r[2] * F, r[3] * F); g.clip(); }
-      if (S.bw) g.filter = 'grayscale(1)';
-      if (r[5]) { g.translate((r[0] + r[2] / 2) * F, (r[1] + r[3] / 2) * F); g.rotate(-Math.PI / 2); g.drawImage(t, sx, sy, sw, sh, -r[3] * F / 2, -r[2] * F / 2, r[3] * F, r[2] * F); }
-      else g.drawImage(t, sx, sy, sw, sh, r[0] * F, r[1] * F, r[2] * F, r[3] * F);
-      g.restore();
-    });
-    (K.phim || []).forEach(function (p) {
-      var q = new Path2D(); q.rect(p[0] * F, p[1] * F, p[2] * F, p[3] * F);
-      p[6].forEach(function (o) { var r = K.o[o]; q.rect(r[0] * F, r[1] * F, r[2] * F, r[3] * F); });
-      g.fillStyle = p[4]; g.fill(q, 'evenodd');
-    });
-    if (L[1]) g.drawImage(L[1], K.chu[0] * F, K.chu[1] * F, K.chu[2] * F, K.chu[3] * F);
-    return cv;
-  });
-}
-function taoManh() {
-  var key = S.khung + JSON.stringify(S.gan) + JSON.stringify(S.xl) + JSON.stringify(S.cat) + S.bw;
-  if (S.manh && S.manh.key === key) return;
-  S.manh = { key: key, ds: null };
-  ghepCanvas(3).then(function (cv) {
-    var K = KHUNG[S.khung], ds = [{ ten: T('manhCa'), u: cv.toDataURL('image/jpeg', 0.9), w: 576, h: 768 }];
-    (K.manh || []).forEach(function (m) {
-      var c = document.createElement('canvas'); c.width = m[2] * 3; c.height = m[3] * 3;
-      c.getContext('2d').drawImage(cv, m[0] * 3, m[1] * 3, c.width, c.height, 0, 0, c.width, c.height);
-      ds.push({ ten: NN === 'en' ? m[5] : m[4], u: c.toDataURL('image/jpeg', 0.92), w: m[2], h: m[3] });
-    });
-    if (S.manh.key === key) { S.manh.ds = ds; ve(); }
-  }).catch(function (e) { console.log('[manh]', e); S.manh = null; });
-}
-function manhHtml() {
-  if (!S.b2 || !S.demo) return '';   // bản thật: PC admin cắt từ ảnh in rồi đưa vào album (chưa làm)
-  taoManh();
-  var ds = S.manh && S.manh.ds, h = '<div class="manh"><h3>' + T('manhH') + '</h3><p>' + T('manhP') + '</p>';
-  if (!ds) return h + '<p class="lb">' + T('manhTao') + '</p></div>';
-  h += '<div class="mg">' + ds.map(function (m, k) {
-    var ten = 'Mirafilm-' + (k ? k + '-' : '') + m.ten.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/gi, '-') + '.jpg';
-    return '<div class="mi' + (k ? '' : ' ca') + '"><div class="mh"><img alt="" src="' + m.u + '" style="aspect-ratio:' + m.w + '/' + m.h + '"></div><div class="mt"><span>' + esc(m.ten) + '</span><a class="btn ghost" href="' + m.u + '" download="' + ten + '">' + T('tai') + '</a></div></div>';
-  }).join('') + '</div><p class="lb">' + T('manhDemo') + '</p></div>';
-  return h;
 }
 function zoomHtml() {
   var i = S.zoom, a = S.anh[i], act = oTen(S.act), at;
@@ -968,10 +925,15 @@ document.addEventListener('click', function (e) {
     S.ganK[S.khung] = { gan: S.gan, act: S.act };
     var k = S.ganK[b.dataset.khung]; S.khung = b.dataset.khung; S.gan = k ? k.gan : {}; S.act = k ? k.act : 0; S.snk = null; return ve();
   }
-  if (b.dataset.o && S.b2 && S.buoc === 2 && !S.xem) { var o2 = +b.dataset.o; if (S.act === o2 && S.gan[o2] !== undefined) { if (window.NHOM && NHOM.chan('sua')) return; return ceMo(o2); } S.act = o2; return ve(); }   // bước 2: chạm ô = chọn ô, chạm lần nữa = phóng to chỉnh
+  if (b.dataset.o && S.b2 && S.buoc === 2 && !S.xem) {   // bước 2: chạm 1 lần = chọn ô + hiện nút cạnh ô; chạm 2 lần nhanh = phóng to căn vị trí
+    var o2 = +b.dataset.o, nhanh = S.cham && S.cham.o === o2 && Date.now() - S.cham.t < 450;
+    S.cham = { o: o2, t: Date.now() };
+    if (nhanh && S.gan[o2] !== undefined) { S.cham = null; if (window.NHOM && NHOM.chan('sua')) return; return ceMo(o2); }
+    S.oMo = S.act === o2 ? !S.oMo : true; S.act = o2; return ve();
+  }
   if (b.dataset.o) { S.act = +b.dataset.o; if ((S.khungLon || S.xem) && S.gan[S.act] !== undefined) { if (window.NHOM && NHOM.chan('sua')) return; return ceMo(S.act); } if (S.xem) return ve(); S.khungLon = false; return ve(); }
   if (b.dataset.anh) { moZoom(+b.dataset.anh); return; }
-  if (b.dataset.dat) { dat(+b.dataset.dat); return; }
+  if (b.dataset.dat) { S.oMo = false; dat(+b.dataset.dat); return; }
   switch (b.dataset.k) {
     case 'truoc': S.act = (S.act + tong - 1) % tong; return ve();
     case 'sau': S.act = (S.act + 1) % tong; return ve();
@@ -1007,7 +969,9 @@ document.addEventListener('click', function (e) {
     case 'oxoay': if (window.NHOM && NHOM.chan('sua')) return; return oXoay(S.act);
     case 'olat': if (window.NHOM && NHOM.chan('sua')) return; return oXoay(S.act, true);
     case 'ochinh': if (window.NHOM && NHOM.chan('sua')) return; return ceMo(S.act);
-    case 'obo': if (S.gan[S.act] !== undefined) return dat(S.gan[S.act], true); return;
+    case 'obo': S.oMo = false; if (S.gan[S.act] !== undefined) return dat(S.gan[S.act], true); return;
+    case 'cexoay': return ceXoay();
+    case 'celat': return ceXoay(true);
     case 'ztim': var za = S.anh[S.zoom]; if (!za) return; S.tim[za.id] = !S.tim[za.id]; if (!S.tim[za.id]) delete S.tim[za.id]; luuTim(); if (window.NHOM) NHOM.tim(za.id, S.tim[za.id]); return ve();
     case 'anbar': S.anBar = true; return ve();
     case 'combo': if (window.NHOM && NHOM.chan('sua')) return; S.xong = null; S.gan = {}; S.ganK = {}; S.act = 0; return ve();
