@@ -307,6 +307,8 @@
     "nhom_toi_da": 6,
     "_hai_buoc": "21/12 (Hào): trang chọn ảnh 2 bước (lưới thả tim → khung lớn có Xoay/Lật). true = mọi khách; false thì chỉ link có ?b2=1.",
     "hai_buoc": true,
+    "_combo_giong": "21/12 (Hào): gói nhiều combo (trên 5 phút) được in 2 hoặc 3 combo giống hệt nhau (chọn ở màn Kiểm tra trước khi in, hoặc nút In giống combo vừa gửi). Cần Apps Script Chon anh + app quầy bản mới. true = mọi khách; false thì chỉ link có ?giong=1.",
+    "combo_giong": false,
     "khung": [
       {
         "id": "tapchi",

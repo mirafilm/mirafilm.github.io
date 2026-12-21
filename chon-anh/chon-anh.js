@@ -15,7 +15,7 @@ function chuKhungHtml(o, ox, oy, k) {  // ox, oy = góc trên trái của vùng 
     return '<span class="gt" style="' + p + 'width:' + d.w * k + 'px;font-size:' + d.f * k + 'px;text-align:' + (d.a || 'left') + ';' + (d.st || '') + '">' + d.t + '</span>';
   }).join('');
 }
-var S = { b2: false, buoc: 1, khay: 'tim', xl: {}, tach: {}, tachCho: {}, tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
+var S = { b2: false, buoc: 1, khay: 'tim', xl: {}, tach: {}, tachCho: {}, tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false, giong: false, soBan: 1, guiCuoi: null };
 var NN = (function () { try { var v = localStorage.getItem('mf_lang'); if (v) return v; } catch (e) {} var q = /[?&]lang=(vi|en)/.exec(location.search); if (q) return q[1]; return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; })();
 var TX = {
   vi: { tieude: 'Chọn ảnh ghép khung', tapchi: 'Tạp chí', bao: 'Báo', o: 'Ô ', tam: 'tấm #', chuaco: 'chưa có ảnh', ngang: ' | nằm ngang',
@@ -28,6 +28,8 @@ var TX = {
     duComboP: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', xongH: 'Ghép ảnh hoàn tất', xongP: 'Tải ảnh ghép khung và ảnh gốc bên dưới. Cảm ơn bạn đã chụp cùng Mirafilm.',
     daGuiC: 'Đã nhận combo {0}/{1}', daGuiL: 'Đã gửi lựa chọn', khung: 'Khung ', conC: 'Bạn còn {0} combo nữa, bấm nút bên dưới để chọn tiếp nhé.',
     inNgay: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', chonC: 'Chọn ảnh cho combo ', chonThem: 'Chọn thêm combo khác',
+    sbH: 'In bao nhiêu combo giống khung này?', sbP: 'Bạn còn {0} combo. Chọn 2 hoặc 3 thì các combo in giống hệt nhau, không cần chọn lại.', sb1: '1 combo', sbN: '{0} combo', guiN: 'Gửi in {0} combo',
+    lapC: 'Combo {0} in giống combo {1}', daGuiCN: 'Đã nhận {0} combo giống nhau', daGuiCG: 'Đã nhận combo {0}/{1} giống combo {2}',
     chuaGui: 'Chưa gửi được: {0}. Bạn bấm Gửi lại nhé.', xemKhung: 'Xem khung lớn', oTruoc: 'Ô trước', oSau: 'Ô sau', dong: 'Đóng',
     tTruoc: 'Tấm trước', tSau: 'Tấm sau', xemTam: 'Xem tấm ',
     dangLen: 'Đang tải thêm ảnh…', dangLenP: 'Ảnh của bạn đang được tải lên, trang sẽ tự hiện ảnh trong giây lát…', taiGoc: 'Tải ảnh gốc', luuLink: 'Lưu link', alDai: 'Album của bạn: lưu ảnh, góp ý, tích lượt Khách quen', alH: 'Album của bạn', alP: 'Lưu ảnh, xem video hiệu ứng, góp ý cho tiệm và tích lượt Khách quen.', alNut: 'Mở album', alXongP: 'Ảnh ghép khung và ảnh gốc đã có trong album. Cảm ơn bạn đã chụp cùng Mirafilm.',
@@ -45,6 +47,8 @@ var TX = {
     duComboP: 'Our staff are adjusting and printing your photos – please collect them at the counter.', xongH: 'Your photos are ready', xongP: 'Download your framed photo and the originals below. Thank you for shooting with Mirafilm.',
     daGuiC: 'Combo {0} of {1} received', daGuiL: 'Selection sent', khung: 'Frame: ', conC: '{0} more combo(s) to go – tap below to continue.',
     inNgay: 'Our staff are adjusting and printing your photos – please collect them at the counter.', chonC: 'Choose photos for combo ', chonThem: 'Choose another combo',
+    sbH: 'How many combos of this layout?', sbP: 'You have {0} combos left. Pick 2 or 3 to print identical copies without choosing again.', sb1: '1 combo', sbN: '{0} combos', guiN: 'Print {0} combos',
+    lapC: 'Make combo {0} the same as combo {1}', daGuiCN: '{0} identical combos received', daGuiCG: 'Combo {0} of {1} received, same as combo {2}',
     chuaGui: 'Not sent: {0}. Please tap Send again.', xemKhung: 'View large frame', oTruoc: 'Previous slot', oSau: 'Next slot', dong: 'Close',
     tTruoc: 'Previous photo', tSau: 'Next photo', xemTam: 'View photo ',
     dangLen: 'More photos uploading…', dangLenP: 'Your photos are uploading – they will appear here in a moment…', taiGoc: 'Download originals', luuLink: 'Save link', alDai: 'Your album: save photos, give feedback, collect loyalty visits', alH: 'Your album', alP: 'Save photos, watch the effect video, tell us how it went and collect loyalty visits.', alNut: 'Open album', alXongP: 'Your framed photo and originals are in your album. Thank you for shooting with Mirafilm.',
@@ -233,7 +237,8 @@ function demo() {
     S.img['d' + i] = 'data:image/svg+xml,' + encodeURIComponent(s);
   }
   if (/tapchi|bao|valentine/.test(location.hash)) S.khung = RegExp.lastMatch;
-  if (/2buoc/.test(location.hash)) S.b2 = true;   // 20/12 demo trang chọn ảnh 2 bước: #demo2buoc
+  if (/2buoc/.test(location.hash)) S.b2 = true;
+  if (/giong/.test(location.hash)) S.giong = true;   // 21/12 demo in nhiều combo giống nhau: #demo3-2buoc-giong   // 20/12 demo trang chọn ảnh 2 bước: #demo2buoc
   if (/nhom/.test(location.hash) && window.NHOM) NHOM.batDau(false);   // demo chọn cùng nhóm: #demo2nhom (mở thêm tab = thêm 1 người)
   ve();
   // Bản giả lập: thay ảnh vẽ sẵn bằng ảnh mẫu thật của các phòng self-booth (để thấy tách nền, khuôn mặt… như khách thật)
@@ -259,6 +264,8 @@ fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { re
   if ((c.nhom || /[?&]nhom=1/.test(location.search)) && window.NHOM && S.f && !S.demo) NHOM.batDau(true, c.nhom_toi_da);
   // 20/12 (Hào): tách bước chọn ảnh (lưới lớn, thả tim) và bước ghép khung (khung lớn, xoay/lật). Bật bằng chon_anh_sb.hai_buoc = true; ?b2=1 để thử
   if ((c.hai_buoc || /[?&]b2=1/.test(location.search)) && !S.b2) { S.b2 = true; if (S.anh.length) ve(); }
+  // 21/12 (Hào): gói nhiều combo được in 2–3 combo giống nhau. Bật bằng chon_anh_sb.combo_giong = true; ?giong=1 để thử
+  if (c.combo_giong || /[?&]giong=1/.test(location.search)) { S.giong = true; if (S.anh.length) ve(); }
 }).catch(function () {});
 function chuanUp(ds) { return (ds || []).map(function (u) { return { id: u.id, ten: u.ten, so: u.so, up: 1, w: u.w, h: u.h, nho: u.w && u.h && Math.min(u.w, u.h) < UP_NHO ? 1 : 0 }; }); }
 function upToiDa() { return UP_MOI_COMBO * Math.max(1, S.tong || 1); }
@@ -643,9 +650,12 @@ function ve() {
   } else if (S.xong) {
     var c = S.xong.combo, t = S.tong, con = t ? t - c : 0;
     var xg2 = con <= 0 && S.ghep && S.ghep.length;
-    h += '<div class="msg"><h2>' + (con > 0 ? T('daGuiC', c, t) : xg2 ? T('xongH') : t ? T(t === 1 ? 'duCombo1' : 'duCombo', t) : T('daGuiL')) + '</h2><p>' + (xg2 ? T(linkAlbum() ? 'alXongP' : 'xongP') : T('khung') + tenKhung(S.khung) + ', ' + (S.bw ? T('td_t') : T('mau_t')) + '. ' +
+    var tu = S.xong.tu || c, goc = S.xong.goc;
+    h += '<div class="msg"><h2>' + (goc && t ? T('daGuiCG', c, t, goc) : con > 0 ? (tu < c ? T('daGuiCN', c - tu + 1) : T('daGuiC', c, t)) : xg2 ? T('xongH') : t ? T(t === 1 ? 'duCombo1' : 'duCombo', t) : T('daGuiL')) + '</h2><p>' + (xg2 ? T(linkAlbum() ? 'alXongP' : 'xongP') : T('khung') + tenKhung(S.khung) + ', ' + (S.bw ? T('td_t') : T('mau_t')) + '. ' +
       (con > 0 ? T('conC', con) : T('inNgay'))) + '</p>' +
       (con > 0 ? '<button class="btn" data-k="combo">' + T('chonC') + (c + 1) + '</button>' : '') +
+      // 21/12: vừa gửi xong còn combo -> in combo kế tiếp giống hệt combo vừa gửi, khỏi chọn lại
+      (con > 0 && S.giong && S.guiCuoi ? '<button class="btn ghost lap" data-k="lap"' + (S.dangGui ? ' disabled' : '') + '>' + (S.dangGui ? T('dangGui') : T('lapC', c + 1, goc || tu)) + '</button>' : '') +
       theAlbum(con <= 0) +
       (con > 0 ? '' : ghepHtml()) + nutLuu();
     if (!xg2) {  // đã có ảnh ghép thật thì không cần bản xem trước và danh sách ô
@@ -726,10 +736,20 @@ function ve() {
   var m = $('main'); if (m) m.remove();
   if (window.NHOM) NHOM.sauVe();
 }
+// 21/12: số combo còn được in giống khung đang chọn (0 = không hiện lựa chọn)
+function conGiong() { var con = S.tong ? S.tong - S.daGui : 0; return S.giong && con >= 2 ? Math.min(3, con) : 0; }
+function soBanHtml() {
+  var n = conGiong(); if (!n) return '';
+  var h = '<div class="soban"><b>' + T('sbH') + '</b><div class="seg" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">';
+  for (var k = 1; k <= n; k++) h += '<button data-soban="' + k + '" class="' + (S.soBan === k ? 'on' : '') + '" aria-pressed="' + (S.soBan === k) + '">' + (k === 1 ? T('sb1') : T('sbN', k)) + '</button>';
+  return h + '</div><span>' + T('sbP', S.tong - S.daGui) + '</span></div>';
+}
 function xemHtml(coNho) {
-  return '<div class="klon"><h3>' + T('xemH') + '</h3><div class="lb">' + T('xemP') + '</div>' + frameHtml(Math.min(320, innerWidth - 48)) +
-    (coNho ? '<div class="luuy">' + T('luuY1') + '</div>' : '') +
-    '<div class="hai"><button class="btn ghost" data-k="xemdong">' + T('quayLai') + '</button><button class="btn" data-k="guithat" style="background:var(--the);color:var(--nau)">' + T('gui') + '</button></div></div>';
+  if (S.soBan > conGiong()) S.soBan = 1;
+  var w = Math.min(conGiong() ? 240 : 320, innerWidth - 48);
+  return '<div class="klon"><h3>' + T('xemH') + '</h3><div class="lb">' + T('xemP') + '</div>' + frameHtml(w) +
+    (coNho ? '<div class="luuy">' + T('luuY1') + '</div>' : '') + soBanHtml() +
+    '<div class="hai"><button class="btn ghost" data-k="xemdong">' + T('quayLai') + '</button><button class="btn" data-k="guithat" style="background:var(--the);color:var(--nau)">' + (S.soBan > 1 ? T('guiN', S.soBan) : T('gui')) + '</button></div></div>';
 }
 // ---------- 20/12: bước 2 – ghép khung (khung lớn, khay ảnh đã thả tim, xoay / lật / chỉnh từng ô) ----------
 var IC = {
@@ -818,8 +838,9 @@ function dat(i, bo) {
   }
   S.zoom = null; S.phong = false; ve();
 }
-function gui() {
+function gui(lap) {
   var K = KHUNG[S.khung];
+  if (lap) return guiBody(Object.assign({}, S.guiCuoi.body, { so_ban: 1, lap: 1, giong: S.guiCuoi.goc }), S.guiCuoi.goc);
   // cat = khung cắt [trái, trên, phải, dưới] theo tỉ lệ 0..1 của ảnh gốc: PC admin cắt đúng vậy rồi mới đưa lên Canva
   var chon = K.o.map(function (_, i) {
     var a = S.anh[S.gan[i]], c = catCua(i), w = cuaSo(i, c.id, c.z), r4 = function (v) { return Math.round(Math.min(1, Math.max(0, v)) * 10000) / 10000; };
@@ -827,13 +848,27 @@ function gui() {
     if (x.r) d.xoay = x.r; if (x.l) d.lat = 1;   // 20/12: cat tính trên ảnh đã xoay (chiều kim đồng hồ) rồi lật ngang – PC admin làm đúng thứ tự đó trước khi cắt
     return d;
   });
-  if (S.demo) { S.daGui++; S.xong = { combo: S.daGui, tong: S.tong }; if (window.NHOM) NHOM.daGui(S.xong); ve(); return; }
-  S.dangGui = true; ve();
+  var soBan = conGiong() ? Math.max(1, Math.min(conGiong(), S.soBan)) : 1;
   var body = { a: 'gui', f: S.f, khung: S.khung, bw: S.bw, chon: chon };
+  if (soBan > 1) body.so_ban = soBan;
+  guiBody(body, 0);
+}
+function guiBody(body, goc) {
+  var soBan = body.so_ban || 1;
+  if (S.dangGui) return;
+  if (S.demo) { var tu0 = S.daGui + 1; S.daGui += soBan; S.xong = { combo: S.daGui, tu: tu0, tong: S.tong, goc: goc }; S.guiCuoi = { body: body, goc: goc || tu0 }; S.soBan = 1; if (window.NHOM) NHOM.daGui(S.xong); ve(); return; }
+  S.dangGui = true; ve();
   function thang() { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   // 17/12 chọn cùng nhóm: gửi qua máy chủ nhóm (chỉ máy giữ nút gửi được); máy chủ nhóm không trả lời thì gửi thẳng như cũ
   (window.NHOM && NHOM.coThat() ? NHOM.guiIn(body).then(function (r) { return r.as || { ok: false, loi: r.err }; }, thang) : thang())
-    .then(function (r) { S.dangGui = false; if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
+    .then(function (r) {
+      S.dangGui = false; if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo);
+      r.tu = r.tu || r.combo; if (goc && !r.trung) r.goc = goc;
+      S.xong = r; S.guiCuoi = { body: body, goc: goc || r.tu }; S.soBan = 1;
+      if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep();
+      // máy chủ chọn ảnh bản cũ chưa biết so_ban -> chỉ nhận 1 combo: báo khách
+      if (soBan > 1 && !r.so_ban && !r.trung) toast(T('daGuiC', r.combo, S.tong));
+    })
     .catch(function (e) { S.dangGui = false; ve(); alert(T('chuaGui', loiDich(e.message || e))); });
 }
 // xem lớn: tải bản nét hơn (1600px) cho tấm đang xem
@@ -918,6 +953,7 @@ document.addEventListener('click', function (e) {
   if (tm) { e.preventDefault(); e.stopPropagation(); var id = tm.dataset.tim; S.tim[id] = !S.tim[id]; if (!S.tim[id]) delete S.tim[id]; luuTim(); if (window.NHOM) NHOM.tim(id, S.tim[id]); tm.classList.toggle('on', !!S.tim[id]); return ve(); }
   var b = e.target.closest('button,[data-k="phong"]'); if (!b) return;
   if (b.dataset.nn) return doiNN(b.dataset.nn, true);
+  if (b.dataset.soban) { S.soBan = +b.dataset.soban; return ve(); }   // 21/12: số combo in giống nhau
   var tong = KHUNG[S.khung].o.length;
   if (b.dataset.khung) {  // đổi khung: giữ lại ảnh đã chọn của từng khung, bấm nhầm quay lại vẫn còn
     if (b.dataset.khung === S.khung) return;
@@ -953,6 +989,7 @@ document.addEventListener('click', function (e) {
     case 'taihet': return taiHet();
     case 'xoaup': return xoaUp(S.zoom);
     case 'guithat': S.xem = false; return gui();
+    case 'lap': if (window.NHOM && NHOM.chan('sua')) return; if (!S.guiCuoi || S.dangGui) return; return gui(true);
     case 'xemdong': S.xem = false; return ve();
     case 'snkchinh': if (window.NHOM && NHOM.chan('sua')) return; var so = S.snk.o; S.snk = null; return ceMo(so);
     case 'chinh': if (window.NHOM && NHOM.chan('sua')) return; return ceMo(S.act);

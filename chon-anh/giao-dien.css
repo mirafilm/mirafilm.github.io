@@ -380,3 +380,9 @@ button:disabled,.btn[disabled]{cursor:not-allowed}
 .list.b1 .tim.on svg{fill:currentColor}
 .foot.b1f .s,.b2w~.foot .s{min-width:0;white-space:nowrap}
 .foot.b1f .s .lb,.b2w~.foot .s .lb{overflow:hidden;text-overflow:ellipsis}
+/* 21/12 (Hào): gói nhiều combo in 2–3 combo giống nhau – chọn số combo ở màn Kiểm tra trước khi in */
+.soban{width:min(320px,100%);display:flex;flex-direction:column;gap:8px;text-align:center}
+.soban b{font-size:14px;font-weight:600;color:var(--cream)}
+.soban .seg button{min-height:40px;font-size:14px}
+.soban span{font-size:12px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.msg .btn.lap{margin-top:-6px}
