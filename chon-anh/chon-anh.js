@@ -26,7 +26,7 @@ var TX = {
     tamH: 'Tấm #', bo: 'Bỏ khỏi ', dat: 'Đặt vào ', dangTai: 'Ảnh của bạn đang được tải lên. Bạn thử mở lại link sau 1–2 phút nhé.',
     khongMo: 'Không mở được link ({0}). Bạn ra quầy để nhân viên hỗ trợ nhé.', duCombo: 'Bạn đã gửi đủ {0} combo', duCombo1: 'Bạn đã gửi đủ 1 combo',
     duComboP: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', xongH: 'Ghép ảnh hoàn tất', xongP: 'Tải ảnh ghép khung và ảnh gốc bên dưới. Cảm ơn bạn đã chụp cùng Mirafilm.',
-    daGuiC: 'Đã nhận combo {0}/{1}', daGuiL: 'Đã gửi lựa chọn', khung: 'Khung ', conC: 'Bạn còn {0} combo nữa, bấm nút bên dưới để chọn tiếp nhé.',
+    daGuiC: 'Đã nhận combo {0}/{1}', daGuiL: 'Đã gửi lựa chọn', khung: 'Khung ', conC: 'Bạn còn {0} combo nữa, bấm nút bên dưới để chọn tiếp nhé.', conK: 'Combo sau có thể dùng lại khung {0} với ảnh khác, hoặc đổi khung tuỳ bạn.',
     inNgay: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', chonC: 'Chọn ảnh cho combo ', chonThem: 'Chọn thêm combo khác',
     chuaGui: 'Chưa gửi được: {0}. Bạn bấm Gửi lại nhé.', xemKhung: 'Xem khung lớn', oTruoc: 'Ô trước', oSau: 'Ô sau', dong: 'Đóng',
     tTruoc: 'Tấm trước', tSau: 'Tấm sau', xemTam: 'Xem tấm ',
@@ -43,7 +43,7 @@ var TX = {
     tamH: 'Photo #', bo: 'Remove from ', dat: 'Put in ', dangTai: 'Your photos are still uploading. Please reopen the link in 1–2 minutes.',
     khongMo: 'Could not open this link ({0}). Please ask our staff at the counter.', duCombo: 'All {0} combos sent', duCombo1: 'Your combo has been sent',
     duComboP: 'Our staff are adjusting and printing your photos – please collect them at the counter.', xongH: 'Your photos are ready', xongP: 'Download your framed photo and the originals below. Thank you for shooting with Mirafilm.',
-    daGuiC: 'Combo {0} of {1} received', daGuiL: 'Selection sent', khung: 'Frame: ', conC: '{0} more combo(s) to go – tap below to continue.',
+    daGuiC: 'Combo {0} of {1} received', daGuiL: 'Selection sent', khung: 'Frame: ', conC: '{0} more combo(s) to go – tap below to continue.', conK: 'You can use the {0} frame again with different photos, or pick another frame.',
     inNgay: 'Our staff are adjusting and printing your photos – please collect them at the counter.', chonC: 'Choose photos for combo ', chonThem: 'Choose another combo',
     chuaGui: 'Not sent: {0}. Please tap Send again.', xemKhung: 'View large frame', oTruoc: 'Previous slot', oSau: 'Next slot', dong: 'Close',
     tTruoc: 'Previous photo', tSau: 'Next photo', xemTam: 'View photo ',
@@ -645,6 +645,7 @@ function ve() {
     var xg2 = con <= 0 && S.ghep && S.ghep.length;
     h += '<div class="msg"><h2>' + (con > 0 ? T('daGuiC', c, t) : xg2 ? T('xongH') : t ? T(t === 1 ? 'duCombo1' : 'duCombo', t) : T('daGuiL')) + '</h2><p>' + (xg2 ? T(linkAlbum() ? 'alXongP' : 'xongP') : T('khung') + tenKhung(S.khung) + ', ' + (S.bw ? T('td_t') : T('mau_t')) + '. ' +
       (con > 0 ? T('conC', con) : T('inNgay'))) + '</p>' +
+      (con > 0 && !xg2 ? '<p>' + T('conK', tenKhung(S.khung)) + '</p>' : '') +   // 21/12 (Hào): gói nhiều combo được chọn lại cùng khung (vd. 2 Tạp chí, ảnh khác nhau)
       (con > 0 ? '<button class="btn" data-k="combo">' + T('chonC') + (c + 1) + '</button>' : '') +
       theAlbum(con <= 0) +
       (con > 0 ? '' : ghepHtml()) + nutLuu();
