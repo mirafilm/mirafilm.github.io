@@ -514,7 +514,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // (cắt ngay trên điện thoại từ đúng tấm in ghep*.jpg theo cau-hinh/khung-sb.json › manh), lưu cả khung hoặc từng khung nhỏ.
   // Khung của từng combo: app quầy CN2 ghi "mf-khung=<id>" vào phần chú thích (COM) của ghep*.jpg; trang đọc 1 KB đầu file (Range) để biết.
   // Demo dùng A.khung. Chưa biết khung thì ẩn mục này.
-  var KG = { i: 0, manh: {}, cfg: null, dang: false, k: {}, hoi: {} };
+  var KG = { i: 0, manh: {}, cfg: null, dang: false, k: {}, hoi: {}, v: {} };   // v[t]: ảnh ghép đã bỏ viền ngoài (PC admin, 21/12)
   function khungCua(t) { return (A && A.khung && A.khung[t]) || KG.k[t] || ''; }
   function docKhung(t) {   // đọc chú thích JPEG (FFFE) trong 1 KB đầu ghep*.jpg
     if (KG.hoi[t] || DEMO) return; KG.hoi[t] = 1;
@@ -524,7 +524,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       while (i + 4 <= b.length && b[i] === 0xFF) {
         var mk = b[i + 1], n = (b[i + 2] << 8) | b[i + 3];
         if (mk === 0xDA) break;
-        if (mk === 0xFE) { var s = ''; for (var j = i + 4; j < Math.min(i + 2 + n, b.length); j++) s += String.fromCharCode(b[j]); var m = /mf-khung=([a-z0-9_]+)/.exec(s); if (m) { KG.k[t] = m[1]; veKG(); } return; }
+        if (mk === 0xFE) { var s = ''; for (var j = i + 4; j < Math.min(i + 2 + n, b.length); j++) s += String.fromCharCode(b[j]); var m = /mf-khung=([a-z0-9_]+)/.exec(s); if (m) { KG.k[t] = m[1]; if (/;vien=1/.test(s)) KG.v[t] = 1; veKG(); } return; }
         i += 2 + n;
       }
     }).catch(function () { });
@@ -556,10 +556,11 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (KG.manh[x] === undefined && ms.length) {
       KG.manh[x] = null;
       taiAnh(f(x), !DEMO).then(function (im) {
-        var k = im.naturalWidth / 576;
+        // 21/12: ảnh ghép mới đã bỏ viền ngoài (vien) -> toạ độ khung nhỏ dời theo góc vien; ảnh cũ còn đủ 576x768
+        var v = KG.v[x] && cfg.vien ? cfg.vien : [0, 0, 576, 768], k = im.naturalWidth / v[2];
         return Promise.all(ms.map(function (q, j) {
           var c = document.createElement('canvas'); c.width = Math.round(q[2] * k); c.height = Math.round(q[3] * k);
-          c.getContext('2d').drawImage(im, q[0] * k, q[1] * k, q[2] * k, q[3] * k, 0, 0, c.width, c.height);
+          c.getContext('2d').drawImage(im, (q[0] - v[0]) * k, (q[1] - v[1]) * k, q[2] * k, q[3] * k, 0, 0, c.width, c.height);
           return new Promise(function (ok) { c.toBlob(function (b) {
             var ten = 'mirafilm-' + (DEMO ? 'demo' : ID) + '-' + x.replace('.jpg', '') + '-' + (j + 1) + '.jpg';
             ok({ vi: q[4], en: q[5], u: URL.createObjectURL(b), ten: ten, file: window.File ? new File([b], ten, { type: 'image/jpeg' }) : null });
