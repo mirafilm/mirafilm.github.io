@@ -250,3 +250,8 @@ html.vp:not(.sang) .vpDxV{background:#121A1E}
 html.vp:not(.sang) .vpPhan button.on{background:#26323A}
 .vpPhs.chon{align-items:center}.vpPhs.chon>.nho{font-size:12px;margin-right:2px}
 .vpThemPh{height:32px;font-size:16px;border-radius:99px;padding:0 10px;width:auto}
+
+/* 21/12 Tải lên */
+.vpTai .vpNut{margin-top:10px}.vpTai .vpNut input,.vpTai .vpNut select{flex:1;min-width:0;font-size:16px;height:44px}
+.vpTaiNS{display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px;font-size:15px}.vpTaiNS input{width:20px;height:20px;flex:none}
+#vpTaiKq{margin-top:8px;line-height:1.6}

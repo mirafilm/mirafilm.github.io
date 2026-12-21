@@ -209,14 +209,44 @@ function soCon(k) {   // Sổ = Chứng từ · Hộp nhận · Hạn & lịch
 function veSo() {
   var ds = theoVP(D.ds).filter(function (r) { return r.tt !== 'xac_minh' && r.tt !== 'cho_gui' && (MANG === 'tat_ca' || mangCua(r) === MANG) && (LOC_TT === 'tat_ca' || r.tt === LOC_TT) &&
     (!TIM || [r.tieu_de, r.ben, r.so_hieu, r.ten_goc, r.loai].join(' ').toLowerCase().indexOf(TIM.toLowerCase()) >= 0) });
-  $('so').innerHTML = soCon('so') + '<div class="chip">' + MANG_DS.map(function (m) { return '<button class="' + (MANG === m[0] ? 'on' : '') + '" onclick="MANG=\'' + m[0] + '\';veSo()">' + m[1] + '</button>' }).join('') + '</div>' +
+  $('so').innerHTML = soCon('so') + '<div class="vpNut" style="margin-bottom:12px"><button class="n chinh" onclick="tab(\'hop\')">Tải lên chứng từ</button></div><div class="chip">' + MANG_DS.map(function (m) { return '<button class="' + (MANG === m[0] ? 'on' : '') + '" onclick="MANG=\'' + m[0] + '\';veSo()">' + m[1] + '</button>' }).join('') + '</div>' +
     '<div class="vpLoc"><input id="vpTim" type="search" placeholder="Tìm tên, bên kia, số hiệu" value="' + esc(TIM) + '" oninput="TIM=this.value;clearTimeout(window.T_T);window.T_T=setTimeout(veSoGiu,250)"><select onchange="LOC_TT=this.value;veSo()">' +
     [['tat_ca', 'Mọi trạng thái'], ['can_xem', 'Cần anh xem'], ['xong', 'Đã xếp'], ['cho', 'Đang chờ đọc'], ['loi', 'Đọc lỗi'], ['bo', 'Đã bỏ']].map(function (o) { return '<option value="' + o[0] + '"' + (LOC_TT === o[0] ? ' selected' : '') + '>' + o[1] + '</option>' }).join('') + '</select></div>' +
     (ds.length ? '<div class="vpDs">' + ds.map(dong).join('') + '</div>' : '<p class="nho">Chưa có chứng từ nào ở mục này.</p>');
 }
 function veSoGiu() { var c = $('vpTim'), p = c ? c.selectionStart : 0; veSo(); c = $('vpTim'); if (c) { c.focus(); c.setSelectionRange(p, p); } }
+// 21/12 Hào: tải tệp lên thẳng từ trang (điện thoại chọn tệp / chụp ảnh) → btQL vpTai, vào sổ như mail/Drive
+function theTai() {
+  var vps = D.cai && D.cai.vp || [];
+  return '<div class="the vpTai"><h3>Tải lên</h3><p class="nho">PDF hoặc ảnh, tối đa ' + (D.toi_da_mb || 20) + ' MB mỗi tệp. Chọn nhiều tệp cùng lúc được.</p>' +
+    '<input id="vpTep" type="file" accept="application/pdf,image/*" multiple hidden onchange="taiLen(this.files)">' +
+    '<div class="vpNut">' + (vps.length > 1 ? '<select id="vpTaiVP" aria-label="Văn phòng">' + vps.map(function (v) { return '<option value="' + esc(v.k) + '"' + (VP === v.k ? ' selected' : '') + '>' + esc(v.ten) + '</option>' }).join('') + '</select>' : '') +
+    '<input id="vpTaiGc" type="text" placeholder="Ghi chú (không bắt buộc)" maxlength="300"></div>' +
+    '<label class="vpTaiNS"><input id="vpTaiNS" type="checkbox"> Giấy tờ nhân sự (không gửi Claude đọc, anh tự điền)</label>' +
+    '<div class="vpNut"><button class="n chinh" id="vpTaiNut" onclick="$(\'vpTep\').click()">Chọn tệp hoặc chụp ảnh</button></div><div id="vpTaiKq" class="nho"></div></div>';
+}
+function docB64(f) { return new Promise(function (ok, loi) { var r = new FileReader(); r.onload = function () { ok(r.result) }; r.onerror = function () { loi(new Error('Không đọc được tệp')) }; r.readAsDataURL(f) }) }
+function taiLen(fs) {
+  fs = Array.prototype.slice.call(fs || []); if (!fs.length) return;
+  var max = (D.toi_da_mb || 20) * 1048576, nut = $('vpTaiNut'), kq = $('vpTaiKq'), vp = $('vpTaiVP') ? $('vpTaiVP').value : (VP !== 'tat_ca' ? VP : 'mirafilm'),
+    gc = $('vpTaiGc').value, ns = $('vpTaiNS').checked, xong = [], i = 0;
+  nut.disabled = true;
+  function tiep() {
+    if (i >= fs.length) {
+      nut.disabled = false; $('vpTep').value = '';
+      var moi = xong.filter(function (x) { return x.id && !x.trung }).length;
+      bao(moi ? 'Đã nhận ' + moi + ' tệp vào sổ' : 'Không có tệp mới', !!moi);
+      return goi('vpDS').then(function () { ve(); var k = $('vpTaiKq'); if (k) k.innerHTML = xong.map(function (x) { return esc(x.ten) + ': ' + (x.loi ? esc(x.loi) : x.trung ? 'đã có trong sổ (#' + x.id + ')' : 'đã vào sổ #' + x.id) }).join('<br>'); });
+    }
+    var f = fs[i++]; kq.textContent = 'Đang gửi ' + i + '/' + fs.length + ': ' + f.name;
+    if (f.size > max) { xong.push({ ten: f.name, loi: 'quá ' + (D.toi_da_mb || 20) + ' MB' }); return tiep(); }
+    return docB64(f).then(function (b64) { return api('btQL', ['', 'vpTai', { b64: b64, ten: f.name, mime: f.type, vp: vp, ghi_chu: gc, nhan_su: ns }]) })
+      .then(function (d) { xong.push({ ten: f.name, id: d.tai.id, trung: d.tai.trung }); }, function (e) { xong.push({ ten: f.name, loi: e.message }); }).then(tiep);
+  }
+  tiep();
+}
 function veHop() {
-  var ds = theoVP(D.ds), la = {}, h = soCon('hop');
+  var ds = theoVP(D.ds), la = {}, h = soCon('hop') + theTai();
   ds.filter(function (r) { return r.tt === 'cho_gui' }).forEach(function (r) { var e = /^([^ ]+@[^ ]+)/.exec(r.nguon_ct || ''); e = e ? e[1] : '?'; (la[e] = la[e] || []).push(r); });
   var ks = Object.keys(la);
   h += '<div class="the"><h3>Người gửi lạ</h3>' + (ks.length ? ks.map(function (e) {
@@ -227,7 +257,7 @@ function veHop() {
       '<button class="n do" onclick="boHet(\'' + esc(e) + '\')">Bỏ</button></div></div>' }).join('') : '<p class="nho">Không có thư nào đang giữ.</p>') + '</div>';
   var cho = ds.filter(function (r) { return r.tt === 'cho' });
   h += '<div class="the"><h3>Đang chờ thư ký đọc (' + cho.length + ')</h3>' + (cho.length ? '<div class="vpDs">' + cho.map(dong).join('') + '</div>' : '<p class="nho">Thư ký đọc mỗi 5 phút.</p>') + '</div>';
-  h += '<div class="the"><h3>Gửi chứng từ vào đâu</h3><p>1. Gửi hoặc chuyển tiếp mail kèm PDF/ảnh tới <b>chungtu@mirafilm.vn</b>' + (Object.keys(D.cai.dia_chi || {}).length ? ' (hoặc ' + Object.keys(D.cai.dia_chi).map(esc).join(', ') + ')' : '') + '.</p><p>2. Thả tệp vào Drive "Chứng từ Mirafilm › 00. Hộp nhận" (Minh Phú: thư mục con "Minh Phú"). Apps Script lấy 15 phút/lần.</p><p class="nho">Mỗi tệp chỉ nhận 1 lần (so mã băm). Giấy tờ nhân sự không gửi cho model, anh tự điền.</p></div>';
+  h += '<div class="the"><h3>Cách khác để gửi chứng từ</h3><p>1. Gửi hoặc chuyển tiếp mail kèm PDF/ảnh tới <b>chungtu@mirafilm.vn</b>' + (Object.keys(D.cai.dia_chi || {}).length ? ' (hoặc ' + Object.keys(D.cai.dia_chi).map(esc).join(', ') + ')' : '') + '.</p><p>2. Thả tệp vào Drive "Chứng từ Mirafilm › 00. Hộp nhận" (Minh Phú: thư mục con "Minh Phú"). Apps Script lấy 15 phút/lần.</p><p class="nho">Mỗi tệp chỉ nhận 1 lần (so mã băm). Giấy tờ nhân sự không gửi cho model, anh tự điền.</p></div>';
   $('hop').innerHTML = h;
 }
 function veHan() {
