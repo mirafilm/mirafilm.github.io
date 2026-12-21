@@ -305,6 +305,8 @@
     "_nhom": "17/12: chọn ảnh cùng nhóm – nhiều điện thoại cùng mở link, thả tim, gợi ý ảnh, chỉ 1 máy giữ nút Gửi in (chon-anh/nhom.js + Worker /chon-chung). nhom=true bật cho mọi khách; false thì chỉ link có ?nhom=1 (thử). nhom_toi_da = số máy tối đa trong 1 nhóm.",
     "nhom": true,
     "nhom_toi_da": 6,
+    "_hai_buoc": "21/12 (Hào): trang chọn ảnh 2 bước (lưới thả tim → khung lớn có Xoay/Lật). true = mọi khách; false thì chỉ link có ?b2=1.",
+    "hai_buoc": true,
     "khung": [
       {
         "id": "tapchi",
