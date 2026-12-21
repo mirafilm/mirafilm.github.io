@@ -293,7 +293,10 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // mirafilm.vn/a/ (khong ma) hoac #demo: ban xem thu hieu ung voi anh khung mau cong khai cua trang chu
   var DEMO = ID === '' || ID === 'demo' || ID === 'demo2' || ID === 'demosb';
   var f = function (t) { if (ID === 'demosb') return t === 'ghep-2.jpg' ? '/a/demo-sb-2.jpg' : '/a/demo-sb-1.jpg';   // 21/12 demo self-booth 2 combo (ảnh mẫu ghép từ trang chọn ảnh)
-    return DEMO ? (t === 'ghep-2.jpg' ? '/khung/pb/2x6-02.jpg' : '/khung/pb/2x6-01.jpg') : API + '/f/' + ID + '/' + t; };
+    return DEMO ? (t === 'ghep-2.jpg' ? '/khung/pb/2x6-02.jpg' : '/khung/pb/2x6-01.jpg') : API + '/f/' + ID + '/' + t + phienBan(t); };
+  // 21/12 (Hào): ảnh ghép được gửi lại (vd. Tạp chí sau khi tách nền) cùng tên ghep*.jpg -> thêm ?v=<kb> để trình duyệt / bộ nhớ đệm Cloudflare lấy bản mới
+  function phienBan(t) { if (!/^ghep/.test(t) || !A || !A.file) return ''; var x = A.file.filter(function (y) { return y.t === t; })[0]; return x && x.kb ? '?v=' + x.kb : ''; }
+  function themQ(u, q) { return u + (u.indexOf('?') < 0 ? '?' : '&') + q; }
   var iconT = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + (d ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>'; };
   var iconLuu = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
   function bao(s, ms) { var b = $('bao'); b.textContent = s; b.style.display = 'block'; clearTimeout(bao.t); if (ms !== 0) bao.t = setTimeout(function () { b.style.display = 'none'; }, ms || 2200); }
@@ -321,12 +324,13 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     for (var i = 0; i < ds.length; i++) if (MediaRecorder.isTypeSupported(ds[i])) return ds[i]; return ''; }
   function coVideo() { if (coHU()) return true; var c = document.createElement('canvas'); return !!(kieuVid() && c.captureStream); }
   // video hieu ung dung san tren may booth (tu 03/12) – co thi tai thang, khong phai quay tren dien thoai
+  function kyHieu(a) { return a ? a.file.length + '|' + a.file.filter(function (x) { return /^ghep/.test(x.t); }).map(function (x) { return x.t + ':' + x.kb; }).join(',') : -1; }   // 21/12: ảnh ghép đổi bản (kb khác) cũng vẽ lại
   function coHU() { return !!(A && A.file && A.file.some(function (x) { return x.t === 'hieu-ung.mp4'; })); }
   var VID = null, dangVid = false;
   function taiAnh(src, cors) { return new Promise(function (ok, loi) { var i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = function () { ok(i) }; i.onerror = loi; i.src = src; }); }
   async function taoVideo() {
     var W = 720, H = 1280, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
-    var may = await taiAnh('machine.webp'), rem = await taiAnh('curtain.webp'), anh = await taiAnh(IN_SRC || (f('ghep.jpg') + (DEMO ? '' : '?v=1')), !DEMO && !IN_SRC);
+    var may = await taiAnh('machine.webp'), rem = await taiAnh('curtain.webp'), anh = await taiAnh(IN_SRC || (DEMO ? f('ghep.jpg') : themQ(f('ghep.jpg'), 'cors=1')), !DEMO && !IN_SRC);
     try { await document.fonts.load('48px "Playfair VI"'); } catch (e) { }
     var hc = document.createElement('canvas'), hx = hc.getContext('2d'); hc.width = 240; hc.height = 426;
     var veHat = function () { var im = hx.createImageData(240, 426), d = im.data; for (var i = 0; i < d.length; i += 4) { var v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() * 65; } hx.putImageData(im, 0, 0); };
@@ -416,8 +420,8 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function xuong(u, ten) { var a = document.createElement('a'); a.href = u; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); }
   function taiTruoc(ds) { if (!DT || !navigator.canShare || !window.File) return; ds.filter(function (t) { return /\.jpg$/.test(t) && !/^(t-|nho)/.test(t); }).reduce(function (p, t) { return p.then(function () { return layFile(t).catch(function () { }); }); }, Promise.resolve()); }
   function taiVe(ds) { ds.forEach(function (t, i) { setTimeout(function () {
-    if (!coVien(t)) return xuong(f(t) + '?tai=1', '');
-    blobVien(t).then(function (b) { var u = URL.createObjectURL(b); xuong(u, 'mirafilm-' + ID + '-' + t); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }, function () { xuong(f(t) + '?tai=1', ''); });
+    if (!coVien(t)) return xuong(themQ(f(t), 'tai=1'), '');
+    blobVien(t).then(function (b) { var u = URL.createObjectURL(b); xuong(u, 'mirafilm-' + ID + '-' + t); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }, function () { xuong(themQ(f(t), 'tai=1'), ''); });
   }, i * 600); }); bao(T[L].daLuu); }
   function chiaSe(files) { return navigator.share({ files: files }); }
   function laVid(ds) { return ds.length === 1 && /\.mp4$/.test(ds[0]); }
@@ -1046,10 +1050,10 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       // 09/12 (Hào): quét QR trên tờ in ngay lúc máy booth chưa gửi xong ảnh ghép → album chưa có; tự hỏi lại 3 giây/lần (~2 phút) thay vì bắt khách tải lại trang
       if (!j.ok && !j.het && !A && ++soKhong <= 40) { $('cho').textContent = T[L].dangLen; soLan++; setTimeout(tai, 3000); return; }
       if (!j.ok) { cancelAnimationFrame(raf); raf = 0; $('cho').textContent = j.het ? T[L].het(+j.ngay || 7) : T[L].khong; ve0(DAI); return; }
-      var dem = (A ? A.file.length : -1), vc = JSON.stringify(VIEN); A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
+      var dem = kyHieu(A), vc = JSON.stringify(VIEN); A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       if (daXong) veKQ();
-      if (A.file.length !== dem) { ve(); taiTruoc(['ghep.jpg'].concat(A.file.map(function (x) { return x.t; }).filter(function (t) { return t !== 'ghep.jpg'; }))); }
+      if (kyHieu(A) !== dem) { ve(); taiTruoc(['ghep.jpg'].concat(A.file.map(function (x) { return x.t; }).filter(function (t) { return t !== 'ghep.jpg'; }))); }
       var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };
       var thieu = !co('hau-truong.mp4') || !co('ghep.jpg') || !co('hieu-ung.mp4');   // hieu-ung.mp4: may booth dung xong ~30 giay sau khi in
       if (daXong) $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true');
