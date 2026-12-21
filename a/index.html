@@ -512,12 +512,27 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   }
   // ===== 21/12 (Hào): ảnh ghép khung self-booth trong album – vuốt ngang qua từng combo; dưới là các khung nhỏ của combo đang xem
   // (cắt ngay trên điện thoại từ đúng tấm in ghep*.jpg theo cau-hinh/khung-sb.json › manh), lưu cả khung hoặc từng khung nhỏ.
-  // A.khung = { 'ghep.jpg': 'valentine', 'ghep-2.jpg': 'tapchi' } – app quầy CN2 gửi kèm khi đưa ảnh ghép vào album (chưa có thì ẩn mục này).
-  var KG = { i: 0, manh: {}, cfg: null, dang: false };
+  // Khung của từng combo: app quầy CN2 ghi "mf-khung=<id>" vào phần chú thích (COM) của ghep*.jpg; trang đọc 1 KB đầu file (Range) để biết.
+  // Demo dùng A.khung. Chưa biết khung thì ẩn mục này.
+  var KG = { i: 0, manh: {}, cfg: null, dang: false, k: {}, hoi: {} };
+  function khungCua(t) { return (A && A.khung && A.khung[t]) || KG.k[t] || ''; }
+  function docKhung(t) {   // đọc chú thích JPEG (FFFE) trong 1 KB đầu ghep*.jpg
+    if (KG.hoi[t] || DEMO) return; KG.hoi[t] = 1;
+    fetch(f(t), { headers: { Range: 'bytes=0-1023' } }).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (ab) {
+      if (!ab) return; var b = new Uint8Array(ab), i = 2;
+      if (b[0] !== 0xFF || b[1] !== 0xD8) return;
+      while (i + 4 <= b.length && b[i] === 0xFF) {
+        var mk = b[i + 1], n = (b[i + 2] << 8) | b[i + 3];
+        if (mk === 0xDA) break;
+        if (mk === 0xFE) { var s = ''; for (var j = i + 4; j < Math.min(i + 2 + n, b.length); j++) s += String.fromCharCode(b[j]); var m = /mf-khung=([a-z0-9_]+)/.exec(s); if (m) { KG.k[t] = m[1]; veKG(); } return; }
+        i += 2 + n;
+      }
+    }).catch(function () { });
+  }
   function es(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var KGT = { vi: { t: 'Ảnh ghép khung', p: 'Vuốt ngang để xem combo khác. Lưu cả khung hoặc từng khung nhỏ để đăng story, bài viết.', c: 'Combo ', nho: 'Khung nhỏ', ca: 'LƯU CẢ KHUNG', luu: 'LƯU', dang: 'Đang cắt khung nhỏ…', k: { valentine: 'Valentine', tapchi: 'Tạp chí', bao: 'Báo' } },
     en: { t: 'Framed photos', p: 'Swipe to see your other combos. Save the whole frame or each mini frame for stories and posts.', c: 'Combo ', nho: 'Mini frames', ca: 'SAVE FRAME', luu: 'SAVE', dang: 'Cutting mini frames…', k: { valentine: 'Valentine', tapchi: 'Magazine', bao: 'Newspaper' } } };
-  function kgDs() { if (!A || !A.khung) return []; var co = {}; A.file.forEach(function (x) { co[x.t] = 1; }); return cacGhep().filter(function (t) { return co[t] && A.khung[t]; }); }
+  function kgDs() { if (!A || !A.file) return []; var co = {}; A.file.forEach(function (x) { co[x.t] = 1; }); return cacGhep().filter(function (t) { if (!co[t]) return false; if (!khungCua(t)) docKhung(t); return !!khungCua(t); }); }
   function veKG() {
     var k = $('kg'), ds = kgDs(), t = KGT[L] || KGT.vi;
     if (!ds.length) { k.hidden = true; return; }
@@ -527,7 +542,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (k.dataset.k !== khoa) {
       k.dataset.k = khoa; KG.i = Math.min(KG.i, ds.length - 1);
       k.innerHTML = '<h2 id="kgT">' + t.t + '</h2><p class="phu">' + (ds.length > 1 ? t.p : t.p.replace(/^[^.]*\. /, '')) + '</p><div class="kgr" id="kgR">' + ds.map(function (x, i) {
-        return '<figure class="kgo"><img src="' + f(x) + '" alt="" draggable="false"><figcaption>' + t.c + (i + 1) + '/' + ds.length + ' · ' + es(t.k[A.khung[x]] || A.khung[x]) + '</figcaption></figure>'; }).join('') + '</div>' +
+        return '<figure class="kgo"><img src="' + f(x) + '" alt="" draggable="false"><figcaption>' + t.c + (i + 1) + '/' + ds.length + ' | ' + es(t.k[khungCua(x)] || khungCua(x)) + '</figcaption></figure>'; }).join('') + '</div>' +
         (ds.length > 1 ? '<div class="kgch"><button type="button" data-kgd="-1" aria-label="‹"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>' + ds.map(function (_, i) { return '<i' + (i === KG.i ? ' class="on"' : '') + '></i>'; }).join('') + '<button type="button" data-kgd="1" aria-label="›"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button></div>' : '') +
         '<div id="kgM"></div>';
       var r = $('kgR'); r.scrollLeft = KG.i * r.clientWidth;
@@ -537,7 +552,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   }
   function veManh() {
     var ds = kgDs(), x = ds[KG.i], t = KGT[L] || KGT.vi, m = $('kgM'); if (!x || !m) return;
-    var cfg = KG.cfg[A.khung[x]] || {}, ms = cfg.manh || [];
+    var cfg = KG.cfg[khungCua(x)] || {}, ms = cfg.manh || [];
     if (KG.manh[x] === undefined && ms.length) {
       KG.manh[x] = null;
       taiAnh(f(x), !DEMO).then(function (im) {
@@ -553,7 +568,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       }).then(function (ls) { KG.manh[x] = ls; veManh(); }, function () { delete KG.manh[x]; });
     }
     var ls = KG.manh[x];
-    m.innerHTML = '<div class="kgh"><b>' + t.nho + ' · ' + t.c + (KG.i + 1) + '</b><button type="button" class="luuV" data-kgca="' + x + '">' + iconLuu + t.ca + '</button></div>' +
+    m.innerHTML = '<div class="kgh"><b>' + t.nho + ' | ' + t.c + (KG.i + 1) + '</b><button type="button" class="luuV" data-kgca="' + x + '">' + iconLuu + t.ca + '</button></div>' +
       (!ms.length ? '' : !ls ? '<p class="cho2">' + t.dang + '</p>' : '<div class="kgg">' + ls.map(function (q, j) {
         return '<div class="kgp"><div class="h"><img src="' + q.u + '" alt="' + es(L === 'en' ? q.en : q.vi) + '"></div><button type="button" class="luuV" data-kgm="' + j + '">' + iconLuu + t.luu + '</button></div>'; }).join('') + '</div>');   // 21/12 (Hào): không ghi tên từng khung nhỏ
   }

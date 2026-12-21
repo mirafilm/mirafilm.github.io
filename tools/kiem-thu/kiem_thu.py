@@ -824,8 +824,11 @@ async def main():
         for lang in ('vi', 'en'):
             pg = await trang(b, '/chon-anh/#demo3', lang=lang)
             await pg.wait_for_timeout(800)
+            if await pg.locator('[data-k="b2"]').count():   # 21/12 bật 2 bước: bước 1 là lưới thả tim, sang bước 2 mới có khung
+                kt(await pg.locator('.tile [data-tim]').count() >= 8, 'chọn ảnh 2 bước: bước 1 có lưới ảnh thả tim (%s)' % lang)
+                await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(600)
             kt(await pg.evaluate("document.querySelectorAll('[data-slot],[data-o]').length") >= 8, 'chọn ảnh vẽ đủ ô khung (%s)' % lang)
-            kt(await pg.evaluate("document.querySelectorAll('[data-anh]').length") >= 9, 'chọn ảnh hiện lưới ảnh (%s)' % lang)
+            kt(await pg.evaluate("document.querySelectorAll('[data-anh],.kt[data-dat]').length") >= 9, 'chọn ảnh hiện lưới ảnh / khay ảnh (%s)' % lang)
             kt(not pg._loi, 'chọn ảnh không lỗi JS (%s) %s' % (lang, pg._loi))
             await chup(pg, 'chon-anh-' + lang); await pg.close()
 
