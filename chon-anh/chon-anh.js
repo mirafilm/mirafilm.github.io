@@ -630,7 +630,7 @@ function ve() {
   // giữ nguyên lưới ảnh nếu danh sách ảnh không đổi: chỉ cập nhật nhãn, không tạo lại ảnh (tránh nhấp nháy trên iPhone)
   var sig = S.anh.map(function (a) { return a.id + (a.cho ? '*' : ''); }).join() + '|' + NN + (S.b2 ? '|b2' + S.buoc : ''), oldL = $('list');
   var giu = oldL && oldL.dataset.sig === sig && !(S.het && !S.xong) && !S.xong;
-  var old = app.querySelectorAll('.luu,.panel,' + (giu ? '' : '.list,') + '.foot,.msg,.zoom,.klon,.ce,.thu,.snk,.b2w');
+  var old = app.querySelectorAll('.luu,.panel,' + (giu ? '' : '.list,') + '.foot,.msg,.zoom,.klon:not(.nten):not(.nqr),.ce,.thu,.snk,.b2w');
   var top = $('list') ? $('list').scrollTop : 0;
   [].forEach.call(old, function (e) { e.remove(); });
   var lh = '';
