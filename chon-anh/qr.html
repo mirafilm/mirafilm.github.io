@@ -18,8 +18,14 @@ h1 small{display:block;font-weight:400;font-size:5vmin;letter-spacing:0;opacity:
 .qr svg{display:block;width:100%;height:100%}
 .cap{font-size:4.6vmin;font-weight:500;line-height:1.35}
 .cap small{display:block;font-weight:400;font-size:3.8vmin;opacity:.7}
+/* 21/12: man cuoi hien ngay khi het gio; anh chua xu ly xong thi vong xoay "Dang tao ma QR" thay cho QR */
+.qr.cho{display:flex;align-items:center;justify-content:center;background:transparent;border:.5vmin solid rgba(233,230,215,.22)}
+.xoay{width:34%;aspect-ratio:1;border-radius:50%;border:1.6vmin solid rgba(233,230,215,.18);border-top-color:var(--the);animation:xoay 1s linear infinite}
+@keyframes xoay{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.xoay{animation-duration:3s}}
+.an{display:none}
 @media (orientation:landscape){.w{gap:2.6vh;padding:4vh}.logo{height:6vh;margin-bottom:2vh}h1{font-size:8.5vh;margin-bottom:2vh}h1 small{font-size:3.8vh;margin-top:2.2vh}.logo{margin-bottom:3vh}
-.qr{width:40vh;padding:2.6vh;border-radius:2vh}.cap{font-size:3.4vh}.cap small{font-size:2.8vh}}
+.qr{width:40vh;padding:2.6vh;border-radius:2vh}.cap{font-size:3.4vh}.cap small{font-size:2.8vh}.xoay{border-width:1.2vh}}
 </style>
 </head>
 <body>
@@ -27,13 +33,27 @@ h1 small{display:block;font-weight:400;font-size:5vmin;letter-spacing:0;opacity:
   <img class="logo" src="logo.png" alt="Mirafilm">
   <h1>Hết giờ<small>Time’s up</small></h1>
   <div class="qr" id="qr"></div>
-  <div class="cap">Quét để chọn ảnh in &amp; tải ảnh gốc<small>Scan to choose your prints &amp; download originals</small></div>
+  <div class="cap" id="cap">Quét để chọn ảnh in &amp; tải ảnh gốc<small>Scan to choose your prints &amp; download originals</small></div>
 </div>
 <script src="qrcode.min.js"></script>
 <script>
 (function () {
+  var qr = document.getElementById('qr'), cap = document.getElementById('cap');
+  var co = function (k) { return new RegExp('[?&]' + k + '=1(?:&|$)').test(location.search); };
+  // 21/12: app phòng gửi ?cho=1 (ảnh đang xử lý), ?test=1 (lượt test máy), ?loi=1 (không có thư mục Drive)
+  if (co('cho')) {
+    qr.className = 'qr cho'; qr.innerHTML = '<div class="xoay" role="status" aria-label="Đang tạo mã QR"></div>';
+    cap.innerHTML = 'Đang tạo mã QR, chờ chút nhé<small>Making your QR code, one moment</small>';
+    return;
+  }
+  if (co('test') || co('loi')) {
+    qr.className = 'qr an';
+    cap.innerHTML = co('test') ? 'Lượt test máy: không có mã QR<small>Test session: no QR code</small>'
+      : 'Nhân viên sẽ gửi bạn link chọn ảnh<small>Our staff will send you the photo link</small>';
+    return;
+  }
   var fid = decodeURIComponent(location.hash.replace(/^#/, ''));
-  if (!/^[A-Za-z0-9_-]{10,}$/.test(fid)) { document.getElementById('qr').style.visibility = 'hidden'; return; }
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(fid)) { qr.style.visibility = 'hidden'; return; }
   var al = (/[?&]a=([a-z0-9]{12})(?:&|$)/i.exec(location.search) || [])[1];   // 19/12: mã album /a/ của lượt
   var url = 'https://mirafilm.vn/chon-anh/?qr=1' + (al ? '&a=' + al.toLowerCase() : '') + '#' + fid;
   var q = qrcode(0, 'M'); q.addData(url); q.make();
