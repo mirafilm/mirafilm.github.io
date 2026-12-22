@@ -334,11 +334,10 @@ def gia_lap(fn, a):
             ds = [x for x in VG if x['id'] not in AN]
             return {'luc': 1797410700000, 'ds': ds, 'an': len(VG) - len(ds), 'dem': {m: sum(1 for x in ds if x['muc'] == m) for m in ('do', 'cam', 'vang')}}
         if lenh in ('loiDS', 'loiXem', 'loiTT', 'loiBC'):   # 23/12 /booth › Máy & giá › Sổ lỗi – dữ liệu mẫu, giống cloudflare/src/loi-app.js
-            import time
             ms = int(time.time() * 1000); g = lambda gio: ms - int(gio * 3600e3); TTL = PHIEN_GIA.setdefault('loi', {})
             NK = 'Còn sống lần cuối 2026-12-22 19:41:12, mở lại 2026-12-22 19:41:58, bản 1.2 | 20261221-9c21684\nCard màn hình bị treo lúc 19:41\n19:41:14 Application Error 1000 AppName=MirafilmBooth.exe ModuleName=coreclr.dll ExceptionCode=c0000005\n\nNhật ký trước lúc tắt:\n2026-12-22 19:40:51.204  Luot 20261222-193822: chup anh 5\n2026-12-22 19:41:07.880  Droplet: chay color2.exe\n2026-12-22 19:41:11.031     bat live view: OK'
-            LD = [('l1', 'booth', 'Máy booth', 'vang', 'do', 'App tự văng giữa lượt khách (màn chup)', 'coreclr.dll c0000005', 3, 1.4, {'The Velvet Noir (CN1)': 2, 'The Reverie (CN2)': 1}, 'moi'),
-                  ('l2', 'nv', 'App nhân viên', 'js', 'cam', "TypeError: Cannot read properties of null (reading 'value')", '/nhan-vien/ /nhan-vien/chot-ca.js:412', 6, 5.2, {'/nhan-vien/': 6}, 'dang'),
+            LD = [('l1', 'booth', 'Máy booth', 'vang', 'do', 'App tự văng giữa lượt khách (màn chụp)', 'coreclr.dll c0000005', 3, 1.4, {'The Velvet Noir (CN1)': 2, 'The Reverie (CN2)': 1}, 'moi'),
+                  ('l2', 'nv', 'App nhân viên', 'js', 'vang', "TypeError: Cannot read properties of null (reading 'value')", '/nhan-vien/ /nhan-vien/chot-ca.js:412', 6, 5.2, {'/nhan-vien/': 6}, 'dang'),
                   ('l3', 'maychu', 'Máy chủ', 'may_chu', 'cam', 'btGuiChotCa: D1_ERROR: Network connection lost', 'at btGuiChotCa', 1, 26, {'btGuiChotCa': 1}, 'moi'),
                   ('l4', 'booth', 'Máy booth', 'app', 'vang', 'Kieu 2: Olympus -> color2.exe KHONG THAY', '', 4, 30, {'The Marquee (CN3)': 4}, 'moi')]
             dg = lambda x: {'k': x[0], 'nguon': x[1], 'ten_nguon': x[2], 'loai': x[3], 'muc': x[4], 'tieu': x[5], 'cho': x[6], 'n': x[7], 'dau': g(x[8] + 40), 'cuoi': g(x[8]), 'may': x[9], 'ban': '1.2 | 20261221-9c21684', 'tt': TTL.get(x[0], [x[10]])[0], 'ghi': TTL.get(x[0], ['', ''])[1]}
@@ -1303,13 +1302,14 @@ async def main():
             await pg.evaluate("tab('%s')" % {'Phiên chụp': 'ph', 'Mã ưu đãi': 'ma'}[t]); await pg.wait_for_timeout(500)
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh .gopCuon button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
         kt(await pg.locator('#nav button.on').inner_text() == 'Máy & giá' and await pg.locator('#gopThanh .gopCuon button').all_inner_texts() == ['Máy chụp', 'Giá & khung', 'Sổ lỗi'] and not await pg.is_visible('#may'), '12/12 gom tab: Máy & giá có hàng nút Máy chụp | Giá & khung')
-        L0 = await pg.evaluate("MF_LOI.ds.length"); await pg.evaluate("setTimeout(function () { window.khongCoHam1(); }, 0); Promise.reject(new TypeError('thu o https://mirafilm.vn/a/?v=1#maAlbum9')); Promise.reject(new Error('Sai mật khẩu')); Promise.reject(new TypeError('Failed to fetch'))"); await pg.wait_for_timeout(300)
-        L1 = await pg.evaluate("MF_LOI.ds"); kt(len(L1) == L0 + 2 and any('khongCoHam1' in x for x in L1) and not any('maAlbum9' in x or 'mật khẩu' in x or 'fetch' in x for x in L1), '23/12 bao-loi.js: bắt lỗi mã, bỏ lỗi mạng + câu báo người dùng, không kèm mã album: ' + str(L1))
+        loiTruoc = list(pg._loi); L0 = await pg.evaluate("MF_LOI.ds.length"); await pg.evaluate("setTimeout(function () { window.khongCoHam1(); }, 0); Promise.reject(new TypeError('thu o https://mirafilm.vn/a/?v=1#maAlbum9')); Promise.reject(new Error('Sai mật khẩu')); Promise.reject(new TypeError('Failed to fetch')); 0"); await pg.wait_for_timeout(300)
+        L1 = await pg.evaluate("MF_LOI.ds"); kt(len(L1) == L0 + 2 and any('khongCoHam1' in x for x in L1) and not any('maAlbum9' in x or 'mật khẩu' in x or 'fetch' in x for x in L1), '23/12 bao-loi.js: bắt lỗi mã, bỏ lỗi mạng + câu báo người dùng, không kèm mã album: ' + str(L1)); pg._loi[:] = loiTruoc   # lỗi cố ý ở trên không tính
         await pg.evaluate("tab('loi')"); await pg.wait_for_timeout(600); t = await pg.inner_text('#loi')   # 23/12 Sổ lỗi
         kt('Khách bị ngắt' in t and 'The Velvet Noir (CN1) ×2' in t and 'Chưa xong (4)' in t and 'chưa gửi báo cáo' in t, 'Sổ lỗi: danh sách gộp, mức, máy chưa gửi báo cáo')
         await pg.click('#loi .loiDong .loiNut'); await pg.wait_for_timeout(400); t = await pg.inner_text('#loi')
         kt('coreclr.dll' in t and 'Nhật ký trước lúc tắt' in t, 'Sổ lỗi: mở 1 dòng xem nhật ký kèm theo')
-        await pg.fill('#loiGhi', 'Sửa ở bản 23/12'); await pg.click('#loi button:text-is("Đã sửa")'); await pg.wait_for_timeout(700)
+        await pg.fill('#loiGhi', 'Sửa ở bản 23/12'); await pg.evaluate("loiBcMo('SB-ADMIN'); loiBcNgay(1)"); await pg.wait_for_timeout(600)
+        kt(await pg.input_value('#loiGhi') == 'Sửa ở bản 23/12', 'Sổ lỗi: ghi chú đang gõ không mất khi vẽ lại'); await pg.click('#loi button:text-is("Đã sửa")'); await pg.wait_for_timeout(700)
         kt('App tự văng giữa lượt' not in await pg.inner_text('#loi') and 'Đã sửa (1)' in await pg.inner_text('#loi'), 'Sổ lỗi: đánh dấu Đã sửa → ra khỏi danh sách')
         await pg.click('#loi .loiBang .loiNut:has-text("Velvet")'); await pg.wait_for_timeout(200); t = await pg.inner_text('#loi .loiBcCt')
         kt('Card màn hình bị treo' in t and 'Chạy 10 giờ 12 phút' in t and 'Lỗi mạng 4' in t, 'Sổ lỗi: báo cáo ngày của từng máy')

@@ -4,14 +4,14 @@
 // Máy chủ (cloudflare/src/loi-app.js): btQL loiDS {tt,nguon} · loiXem {k} · loiTT {k,tt,ghi} · loiBC {ngay}
 /* global $, esc, goi, bao, dangTai */
 /* exported veLoi, loiMo, loiTT, loiLoc, loiBcNgay, loiBcMo */
-var LOI = null, LOI_BC = null, LOI_LOC = { tt: 'mo', nguon: '' }, LOI_CT = null, LOI_NGAY = 0, LOI_BCM = '';
+var LOI = null, LOI_BC = null, LOI_LOC = { tt: 'mo', nguon: '' }, LOI_CT = null, LOI_NGAY = 0, LOI_BCM = '', LOI_NHAP = {};   // LOI_NHAP: ghi chú đang gõ dở, giữ khi vẽ lại
 var LOI_TT = { moi: 'Mới', dang: 'Đang xử lý', xong: 'Đã sửa', bo: 'Bỏ qua' }, LOI_MUC = { do: ['Khách bị ngắt', 'do'], cam: ['Cần sửa', 'cam'], vang: ['Theo dõi', 'vang'] };
 var LOI_NGUON = [['', 'Tất cả nơi'], ['booth', 'Máy booth'], ['sb', 'PC phòng selfbooth'], ['quay', 'PC quầy CN2'], ['nv', 'App nhân viên'], ['quantri', 'Trang /booth'], ['vanphong', 'Văn phòng ảo'], ['web', 'Web khách'], ['maychu', 'Máy chủ']];
 function loiGio(ms, day) { var t = new Date(ms + 7 * 3600e3).toISOString(), h = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); return t.slice(11, day ? 19 : 16) + (t.slice(0, 10) === h ? '' : ' ' + t.slice(8, 10) + '/' + t.slice(5, 7)); }
 function loiKhoaNgay(lui) { return new Date(Date.now() + 7 * 3600e3 - lui * 864e5).toISOString().slice(0, 10); }
 function veLoi() {
   dangTai('loi');
-  Promise.all([goi('loiDS', LOI_LOC), goi('loiBC', { ngay: loiKhoaNgay(LOI_NGAY) })]).then(function (r) { LOI = r[0]; LOI_BC = r[1]; loiVe(); }, function (e) { $('loi').innerHTML = ''; bao(e.message); });
+  Promise.all([goi('loiDS', LOI_LOC), goi('loiBC', { ngay: loiKhoaNgay(LOI_NGAY) }), LOI_CT ? goi('loiXem', { k: LOI_CT.k }).catch(function () { return null }) : null]).then(function (r) { LOI = r[0]; LOI_BC = r[1]; LOI_CT = r[2]; loiVe(); }, function (e) { $('loi').innerHTML = ''; bao(e.message); });
 }
 function loiOp(ds, v) { return ds.map(function (x) { return '<option value="' + x[0] + '"' + (String(x[0]) === String(v) ? ' selected' : '') + '>' + esc(x[1]) + '</option>' }).join(''); }
 function loiVe() {
@@ -31,7 +31,7 @@ function loiDong(x) {
 function loiCt(x) {
   var nut = function (tt, ten, lop) { return x.tt === tt ? '' : '<button class="n ' + lop + '" onclick="loiTT(\'' + x.k + '\',\'' + tt + '\')">' + ten + '</button>' };
   return '<div class="loiCt">' + (x.cho ? '<p class="nho">Chỗ lỗi: ' + esc(x.cho) + '</p>' : '') +
-    '<label class="nho">Ghi chú (nguyên nhân, bản đã sửa)<input id="loiGhi" value="' + esc(x.ghi || '').replace(/"/g, '&quot;') + '" maxlength="300"></label>' +
+    '<label class="nho">Ghi chú (nguyên nhân, bản đã sửa)<input id="loiGhi" oninput="LOI_NHAP[\'' + x.k + '\']=this.value" value="' + esc(x.k in LOI_NHAP ? LOI_NHAP[x.k] : x.ghi || '').replace(/"/g, '&quot;') + '" maxlength="300"></label>' +
     '<div class="hang">' + nut('dang', 'Đang xử lý', 'nhat') + nut('xong', 'Đã sửa', 'chinh') + nut('bo', 'Bỏ qua', 'nhat') + (x.tt === 'xong' || x.tt === 'bo' ? nut('moi', 'Mở lại', 'nhat') : '') + '</div>' +
     (x.lan || []).map(function (l, i) { return '<details' + (i ? '' : ' open') + '><summary>' + loiGio(l.luc, 1) + ' | ' + esc(l.may || '') + (l.ban ? ' | bản ' + esc(l.ban) : '') + '</summary><pre class="loiNk" tabindex="0">' + esc(l.nd || 'Không có nhật ký kèm theo') + '</pre></details>' }).join('') + '</div>';
 }
@@ -40,7 +40,7 @@ function loiMo(k) {
   goi('loiXem', { k: k }).then(function (d) { LOI_CT = d; loiVe(); }, function (e) { bao(e.message) });
 }
 function loiTT(k, tt) {
-  goi('loiTT', { k: k, tt: tt, ghi: $('loiGhi').value.trim() }).then(function () { LOI_CT = null; bao(''); veLoi(); }, function (e) { bao(e.message) });
+  goi('loiTT', { k: k, tt: tt, ghi: $('loiGhi').value.trim() }).then(function () { LOI_CT = null; delete LOI_NHAP[k]; bao(''); veLoi(); }, function (e) { bao(e.message) });
 }
 function loiLoc(o, v) { LOI_LOC[o] = v; LOI_CT = null; veLoi(); }
 

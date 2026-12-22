@@ -13,7 +13,7 @@
     var k = tieu + cho; if (DA[k] || SO >= 8) return; DA[k] = 1; SO++;
     window.MF_LOI.ds.push(tieu);
     if (location.hostname !== 'mirafilm.vn') return;   // bản thử trên máy / kiểm thử: chỉ ghi vào MF_LOI.ds
-    var s = document.querySelector('script[src*="?v="]');
+    var s = document.querySelector('script[src*="?v="]:not([src*="bao-loi"])');
     try {
       fetch(DICH, { method: 'POST', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ trang: location.pathname, tieu: tieu, cho: cho, nd: nd, nut: NUT, may: navigator.userAgent.slice(0, 200), ban: s ? s.getAttribute('src').split('?v=')[1] : '' }) }).catch(function () { });
     } catch (e) { }
