@@ -6,7 +6,7 @@
   "manh = khung nhỏ cắt trong album /a/, vien = phần trong viền ngoài (PC admin bỏ viền trước khi gửi album, album_r2.py VIEN_KHUNG phải khớp); đo lại từ bản xuất Canva khi đổi khung (21/12).", "Đổi khung trong Canva -> sửa file này, đẩy lên; tools/phien-ban.py tự tạo chung/khung-sb.js cho trang chọn ảnh + trang demo.",
   "chu = chữ in sẵn trên khung (để khách tránh chữ đè mặt); svg = hình ô tim / đặc biệt.",
   "phim = dải film vẽ đè lên khung (Tạp chí, 30/11, lấy từ mẫu Canva): [x, y, w, h, màu nền, màu chữ, [các ô nằm trong dải]]. Ô bìa Tạp chí: trang chọn ảnh tách nền người trên điện thoại khách để người đè lên chữ MIRAFILM (chỉ là bản xem trước).",
-  "manh = các khung nhỏ trong khung lớn (20/12, trang chọn ảnh 2 bước: khách tải từng khung nhỏ để đăng mạng xã hội): [x, y, w, h, tên VI, tên EN] theo toạ độ 576×768."
+  "manh = các khung nhỏ trong khung lớn (20/12, trang chọn ảnh 2 bước: khách tải từng khung nhỏ để đăng mạng xã hội): [x, y, w, h, tên VI, tên EN, xoay] theo toạ độ 576×768; xoay = 90 thì album xoay khung nhỏ 90° theo chiều kim đồng hồ để người trong ảnh đứng thẳng khi khách tải về (22/12)."
  ],
  "khung": {
   "valentine": {
@@ -46,7 +46,7 @@
     [288.0, 471.0, 283.8, 147.0, "#ede9e3", "#000", [4, 5]],
     [288.0, 618.5, 283.8, 147.0, "#000", "#fff", [6, 7]]
    ],
-   "manh": [[4, 3.5, 315.8, 467.3, "Bìa Mirafilm", "Mirafilm cover"], [4, 471.5, 282.3, 292.5, "Ảnh focus", "Focus photo"], [321.5, 3.5, 179.7, 467.3, "Dải ticket", "Ticket strip"], [288.5, 471.5, 282.9, 146.3, "Dải ảnh trắng", "White film strip"], [288.5, 618.5, 282.9, 145.5, "Dải ảnh đen", "Black film strip"]],
+   "manh": [[4, 3.5, 315.8, 467.3, "Bìa Mirafilm", "Mirafilm cover"], [4, 471.5, 282.3, 292.5, "Ảnh focus", "Focus photo"], [321.5, 3.5, 179.7, 467.3, "Dải ticket", "Ticket strip", 90], [288.5, 471.5, 282.9, 146.3, "Dải ảnh trắng", "White film strip", 90], [288.5, 618.5, 282.9, 145.5, "Dải ảnh đen", "Black film strip", 90]],
    "vien": [4, 3.5, 567.5, 760.5],
    "canva_mau": "DAHbkKANg-I",
    "canva_o": ["bia", "ve1", "ve2", "ngam", "film_tren_trai", "film_tren", "film_duoi_trai", "film_duoi"]
@@ -65,7 +65,7 @@
     [270.83, 551.01, 122.76, 149.78, "r", 1],
     [400.59, 551.01, 122.76, 149.78, "r", 1]
    ],
-   "manh": [[4.5, 4, 354.3, 535.8, "Tờ báo chính", "Front page"], [359.5, 4, 212.3, 320.8, "Lá bài", "Playing card"], [359.5, 325.8, 212.3, 213.9, "Snap", "Snap"], [4.5, 540.5, 567.3, 169.8, "Dải 4 ảnh", "4-photo strip"]],
+   "manh": [[4.5, 4, 354.3, 535.8, "Tờ báo chính", "Front page"], [359.5, 4, 212.3, 320.8, "Lá bài", "Playing card"], [359.5, 325.8, 212.3, 213.9, "Snap", "Snap", 90], [4.5, 540.5, 567.3, 169.8, "Dải 4 ảnh", "4-photo strip", 90]],
    "vien": [4.5, 4, 567.3, 760.5],
    "canva_mau": "DAHbkPc8T2Q",
    "canva_o": ["bao", "bao_nho1", "bao_nho2", "bai", "caro", "dai1", "dai2", "dai3", "dai4"]
