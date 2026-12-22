@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MRF Văn phòng">
 <link rel="stylesheet" href="/booth/booth.css?v=b4070ba5">
-<link rel="stylesheet" href="van-phong.css?v=9894e986">
+<link rel="stylesheet" href="van-phong.css?v=2f747a73">
 </head><body class="khoa">
 <!-- 19/12 (Hào): văn phòng tách khỏi /booth (booth = vận hành tiệm). Cùng tài khoản admin, cùng máy chủ mirafilm-api (btQL vp*). Sổ chứng từ do agent điền. -->
 <div id="dangNhap">
@@ -39,13 +39,14 @@
     <img class="mf" src="/nhan-vien/icon-mf.svg" alt="Mirafilm">
     <div class="ten">Mirafilm Văn phòng<small id="toiVai">Quản trị</small></div>
     <nav id="nav"></nav>
-    <div class="toi"><select id="vpChon" aria-label="Văn phòng" onchange="doiVP(this.value)"></select><span id="toiEmail"></span><button class="ra" onclick="ra(true)">Đăng xuất</button></div>
+    <div class="toi"><select id="vpChon" aria-label="Văn phòng" onchange="doiVP(this.value)"></select><span id="toiEmail"></span><button class="vpBr" aria-label="Cài đặt" onclick="tab('cai')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button class="ra" onclick="ra(true)">Đăng xuất</button></div>
   </header>
   <main>
     <section id="hn"></section>
     <section id="phong" hidden></section>
     <section id="bt" hidden></section>
     <section id="viec" hidden></section>
+    <section id="tc" hidden></section>
     <section id="so" hidden></section>
     <section id="hop" hidden></section>
     <section id="han" hidden></section>
@@ -55,5 +56,5 @@
 </div>
 <nav id="navDuoi"></nav>
 <div id="sua" class="vpSheet" onclick="if(event.target===this)dongSua()"><div class="vpTam" id="suaTam" role="dialog" aria-modal="true" aria-label="Sửa chứng từ"></div></div>
-<script src="/chung/nut.js?v=15f27394"></script><script src="canh-phong.js?v=0998bfa9"></script><script src="nhan-vat.js?v=45281df6"></script><script src="viec.js?v=be3f904b"></script><script src="van-phong.js?v=dc855f0c"></script>
+<script src="/chung/nut.js?v=15f27394"></script><script src="canh-phong.js?v=0998bfa9"></script><script src="nhan-vat.js?v=45281df6"></script><script src="viec.js?v=be3f904b"></script><script src="tai-chinh.js"></script><script src="van-phong.js?v=040fee91"></script>
 </body></html>
