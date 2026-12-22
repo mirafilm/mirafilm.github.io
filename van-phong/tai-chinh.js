@@ -1,12 +1,12 @@
 /* global $, esc, api, bao, trieu, soPT, dmy */
-/* exported veTc, taiTC, tcMo, tcTip, tcTat, tcThem */
+/* exported veTc, taiTC, tcMo, tcTip, tcTat, tcThem, tcSuaMo, tcGui */
 // 22/12 Văn phòng › Tài chính (Hào: "báo cáo chi tiết về tài chính, nhất là dashboard sổ thu chi, báo cáo tài chính các chi nhánh, báo cáo chung. Tổng hợp vận hành thì có trong booth rồi").
 // 5 phần: Chung (3 CN cộng lại) · Chi nhánh (BCTC theo tháng) · Sổ (từng khoản chi, ai trả, vốn chủ nộp/lấy) · Dự báo (tháng sau, theo nhóm giờ khách + lịch học) · Kế toán (hoá đơn còn thiếu, BHXH, hợp đồng).
 // Nguồn duy nhất: Google Sheets "Sổ thu chi MIRAFILM" (BCTC CN1–3, VAT, Sổ giao dịch, _gd_ngoai, Phong bì). Trang chỉ đọc, không tính lại quy tắc nào.
-// Máy chủ (chưa làm): btQL 'vpTaiChinh' chỉ admin. Dòng "Cá nhân" / "Loại trừ" trong sổ KHÔNG được gửi lên (chỉ Loại = Mirafilm + tổng vốn chủ nộp).
+// Máy chủ (may-chu src/tai-chinh-vp.js): btQL 'vpTaiChinh' (đọc) + 'vpTcSua' (ghi nộp bảo hiểm, hợp đồng, đánh dấu hoá đơn), chỉ admin. Dòng "Cá nhân" / "Loại trừ" trong sổ KHÔNG được gửi lên (chỉ Loại = Mirafilm + tổng vốn chủ nộp).
 // Dạng dữ liệu TC: { luc, homNay, ky:['2025-07',…], dong:'yyyy-mm' (tháng gần nhất đã đủ chi phí), cn:{CN1:{'Doanh thu':[…theo ky], …}}, vat:{ky:[ra,vao,phainop,du]},
 //   gd:[[ngày, kỳ, nguồn mb|rieng|ket, khoản mục, CN, nội dung, số chi, cần xác nhận 0|1]], chu:{ky:[nộp MB, phong bì đã nhận]}, duBao:{dt,cp,ln}, tyGiay }
-var TC = null, TC_PHAN = 'chung', TC_KY = '', TC_CN = 'CN1', TC_PT = false, TC_MO = {}, TC_LOC = { cn: '', km: '', ng: '', tim: '', het: false };
+var TC = null, TC_LAY = 0, TC_PHAN = 'chung', TC_KY = '', TC_CN = 'CN1', TC_PT = false, TC_MO = {}, TC_LOC = { cn: '', km: '', ng: '', tim: '', het: false };
 var TC_CNS = ['CN1', 'CN2', 'CN3'], TC_MAU = { CN1: '#C08A2E', CN2: '#1E9C8A', CN3: '#8A6FE0' };
 var TC_NG = { mb: 'TK công ty', rieng: 'TK riêng của anh', ket: 'Tiền mặt két' };
 var TC_NHOM = [['Mặt bằng', ['Thuê mặt bằng', 'Điện', 'Nước', 'Rác', 'Sửa chữa & Bảo trì']], ['Nhân sự', ['Lương nhân viên & quản lý', 'Thưởng lợi nhuận', 'Lương bảo vệ']],
@@ -14,7 +14,7 @@ var TC_NHOM = [['Mặt bằng', ['Thuê mặt bằng', 'Điện', 'Nước', 'R�
 var TC_TEN = { 'Bọc ảnh/phong bì/seal wax': 'Bọc ảnh, phong bì', 'Lương nhân viên & quản lý': 'Lương NV, quản lý', 'Lãi vay & phí ngân hàng': 'Lãi vay' };
 function taiTC() {
   if (window.VP_TC) { TC = window.VP_TC; return Promise.resolve(TC); }
-  return api('btQL', ['', 'vpTaiChinh', {}]).then(function (d) { TC = d; return d; });
+  return api('btQL', ['', 'vpTaiChinh', {}]).then(function (d) { TC = d; TC_LAY = Date.now(); return d; });
 }
 function tcT(k) { return !/^\d{4}-\d\d$/.test(k) ? k : 'T' + (+k.slice(5)) + '/' + k.slice(2, 4); }
 function tcSo(n) { n = Math.round((Number(n) || 0) / 1e5) / 10; return n ? n.toLocaleString('vi-VN', { minimumFractionDigits: 1 }).replace('-', '−') : '–'; }
@@ -46,6 +46,7 @@ function tcMo(n) { TC_MO[n] = !TC_MO[n]; veTc(); }
 function veTc() {
   var el = $('tc');
   if (!TC) { el.innerHTML = '<h2>Tài chính</h2><p class="nho">Đang tải…</p>'; taiTC().then(veTc, function (e) { el.innerHTML = '<h2>Tài chính</h2><p>' + esc(e.message) + '</p>'; }); return; }
+  if (TC_LAY && !TC_SUA && Date.now() - TC_LAY > 6e5) { TC_LAY = Date.now(); taiTC().then(function () { if (!el.hidden && !TC_SUA) veTc(); }, function () { }); }   // app mở sẵn lâu: lấy số mới ngầm
   if (!TC_KY) TC_KY = TC.dong;
   var rieng = TC_PHAN === 'db' || TC_PHAN === 'kt';   // 2 phần này không theo kỳ đang chọn
   var gdKy = tcGdKy(), so = TC_PHAN === 'so'; if (so && gdKy.indexOf(TC_KY) < 0) TC_KY = gdKy.indexOf(TC.dong) >= 0 ? TC.dong : gdKy[0];
@@ -172,19 +173,37 @@ function tcDuBao() {
     '<div class="the"><h3>Lịch ảnh hưởng tới khách</h3><div class="tcLich">' + b.lich.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><div>' + esc(x[1]) + '<small>' + esc(x[2]) + '</small></div></div>' }).join('') + '</div></div></div>';
   h += '<div class="the"><h3>Lãi lỗ dự kiến</h3><table class="tcLl"><thead><tr><th></th>' + TC_CNS.map(function (c) { return '<th scope="col"><i style="background:' + TC_MAU[c] + '"></i>' + c + '</th>' }).join('') + '<th scope="col">Cộng</th></tr></thead><tbody>' + hang('Doanh thu', function (c) { return b.dt[c] }, 'tg') + b.cp.map(function (r) { return hang(esc(r[0]), function (c) { return r[1][c] }, 'nh') }).join('') + hang('Lãi hoạt động', function (c) { return b.dt[c] - cn[c] }, 'kq') + '</tbody></table><p class="nho">' + b.cpGhi.map(esc).join('<br>') + '</p></div>';
   h += '<div class="tcHai"><div class="the"><h3>Khách đến thay đổi theo lịch học</h3><table class="tcLl tcHs"><thead><tr><th></th><th scope="col">Ngày thường, sáng và chiều</th><th scope="col">Ngày thường, tối</th><th scope="col">Cuối tuần</th></tr></thead><tbody>' + b.heSo.map(function (r) { return '<tr' + (r[4] ? ' class="kq"' : '') + '><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1, 4).map(function (v) { var p = Math.round((v - 1) * 100); return '<td class="' + (p <= -5 ? 'do' : p >= 5 ? 'la' : '') + '">' + (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + '%</td>' }).join('') + '</tr>' }).join('') + '</tbody></table><p class="nho">' + esc(b.heSoGhi) + '</p></div>' +
-    '<div class="the"><h3>Doanh thu đến từ giờ nào</h3>' + TC_CNS.map(function (c) { var g = b.gio[c]; return '<div class="tcGio"><span>' + c + '</span><div class="tcPb">' + ['#5B86C9', '#C9607F', '#9A8468'].map(function (m, i) { return '<i style="width:' + g[i] + '%;background:' + m + '">' + g[i] + '%</i>' }).join('') + '</div></div>' }).join('') + '<div class="tcChu"><span><i style="background:#5B86C9"></i>Ngày thường, sáng và chiều</span><span><i style="background:#C9607F"></i>Ngày thường, tối</span><span><i style="background:#9A8468"></i>Cuối tuần</span></div><p class="nho">Từ 01/11 đến nay.</p>' +
+    '<div class="the"><h3>Doanh thu đến từ giờ nào</h3>' + TC_CNS.map(function (c) { var g = b.gio[c]; return '<div class="tcGio"><span>' + c + '</span><div class="tcPb">' + ['#5B86C9', '#C9607F', '#9A8468'].map(function (m, i) { return '<i style="width:' + g[i] + '%;background:' + m + '">' + g[i] + '%</i>' }).join('') + '</div></div>' }).join('') + '<div class="tcChu"><span><i style="background:#5B86C9"></i>Ngày thường, sáng và chiều</span><span><i style="background:#C9607F"></i>Ngày thường, tối</span><span><i style="background:#9A8468"></i>Cuối tuần</span></div><p class="nho">Từ ' + esc(b.gioTu) + ' đến nay.</p>' +
     '<h3 class="tcCach">Đã thử trên số cũ</h3><table class="tcDong"><tr><td></td><td>Cách mới</td><td>Cách ở booth</td></tr>' + b.thu.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>' }).join('') + '</table></div></div>';
   return h;
 }
 // ---------- 5. Kế toán cần gì ----------
-var TC_HD = { co: ['Có', 'la'], mail: ['Trong mail', 'cam'], thieu: ['Thiếu', 'do'], cho: ['Chưa tới', 'mo'] };
+var TC_HD = { co: ['Có', 'la'], mail: ['Trong mail', 'cam'], thieu: ['Thiếu', 'do'], cho: ['Chưa tới', 'mo'], khong: ['Không có', 'mo'] }, TC_SUA = '';
+function tcSuaMo(k) { TC_SUA = TC_SUA === k ? '' : k; veTc(); var f = $('tcForm'); if (f) f.scrollIntoView({ block: 'nearest' }); }
+function tcGui(nut, a) {
+  if (window.VP_TC) return;
+  nut.disabled = true;
+  api('btQL', ['', 'vpTcSua', a]).then(function (d) { TC = d; TC_LAY = Date.now(); TC_SUA = ''; veTc(); bao('Đã lưu', true); }, function (e) { nut.disabled = false; bao(e.message); });
+}
+function tcO(id, ten, kieu, v) { return '<label for="' + id + '">' + ten + '<input id="' + id + '" type="' + kieu + '"' + (kieu === 'text' ? ' maxlength="40"' : '') + (id === 'tcLg' ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '"></label>'; }
+function tcFormHD(k, ds) {
+  var q = k.split('|'), loai = q[1] + '|' + q[2], th = q[3], ten = ds.filter(function (r) { return r[2] === loai })[0][0], g = function (key, tt) { return "tcGui(this,{viec:'hoa',k:'" + key + "',tt:'" + tt + "'})" };
+  return '<div class="tcForm" id="tcForm"><b>Hoá đơn ' + esc(ten.charAt(0).toLowerCase() + ten.slice(1)) + ' ' + tcT(th).split('/')[0] + '</b><div class="vpNut"><button class="n chinh" onclick="' + g(loai + '|' + th, 'co') + '">Đã có</button><button class="n" onclick="' + g(loai + '|' + th, 'khong') + '">Tháng này không có</button><button class="n" onclick="' + g(loai, 'khong') + '">Không bao giờ có</button><button class="n" onclick="' + g(loai + '|' + th, '') + '">Bỏ đánh dấu</button></div></div>';
+}
 function tcKeToan() {
   var k = TC.keToan; if (!k) return '<div class="the"><p>Chưa có dữ liệu.</p></div>';
-  var dem = function (t) { return k.hd.reduce(function (s, r) { return s + r[1].filter(function (x) { return x === t }).length }, 0) };
-  return '<div class="the"><h3>Cần làm</h3><div class="vpDs">' + k.viec.map(function (v) { return '<div class="vpViec m-' + v[0] + '"><b>' + esc(v[1]) + '</b><span class="nho">' + esc(v[2]) + '</span></div>' }).join('') + '</div></div>' +
-    '<div class="the"><h3>Hoá đơn cho kế toán</h3><p class="nho">Thiếu ' + dem('thieu') + ' | đã về mail, chưa vào hồ sơ ' + dem('mail') + '</p><table class="tcLl tcMt"><thead><tr><th></th>' + k.hdKy.map(function (x) { return '<th scope="col">' + tcT(x).split('/')[0] + '</th>' }).join('') + '</tr></thead><tbody>' + k.hd.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r[1].map(function (x) { return '<td class="' + TC_HD[x][1] + '">' + TC_HD[x][0] + '</td>' }).join('') + '</tr>' }).join('') + '</tbody></table><p class="nho">' + esc(k.hdGhi) + '</p></div>' +
-    '<div class="tcHai"><div class="the"><h3>Bảo hiểm 2 quản lý</h3><table class="tcDong">' + k.bh.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + tcSo(r[1]) + '</td><td class="' + r[3] + '">' + esc(r[2]) + '</td></tr>' }).join('') + '</table><p class="nho">' + esc(k.bhGhi) + '</p></div>' +
-    '<div class="the"><h3>Hợp đồng quản lý</h3><table class="tcDong">' + k.hdld.map(function (r) { return '<tr><td>' + esc(r[0]) + '<small>' + esc(r[1]) + '</small></td><td class="' + r[3] + '">' + esc(r[2]) + '</td></tr>' }).join('') + '</table><p class="nho">' + esc(k.hdldGhi) + '</p></div></div>';
+  var dem = function (t) { return k.hd.reduce(function (s, r) { return s + r[1].filter(function (x) { return x === t }).length }, 0) }, mail = dem('mail');
+  var h = '<div class="the"><h3>Cần làm</h3>' + (k.viec.length ? '<div class="vpDs">' + k.viec.map(function (v) { return '<div class="vpViec m-' + v[0] + '"><b>' + esc(v[1]) + '</b><span class="nho">' + esc(v[2]) + '</span></div>' }).join('') + '</div>' : '<p class="nho">Không còn việc nào.</p>') + '</div>';
+  h += '<div class="the"><h3>Hoá đơn cho kế toán</h3><p class="nho">Thiếu ' + dem('thieu') + (mail ? ' | còn trong mail ' + mail : '') + '. Bấm vào ô để đánh dấu.</p><table class="tcLl tcMt"><thead><tr><th></th>' + k.hdKy.map(function (x) { return '<th scope="col">' + tcT(x).split('/')[0] + '</th>' }).join('') + '</tr></thead><tbody>' +
+    k.hd.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r[1].map(function (x, i) { var id = 'hoa|' + r[2] + '|' + k.hdKy[i]; return '<td><button class="' + TC_HD[x][1] + (TC_SUA === id ? ' on' : '') + '" aria-label="' + esc(r[0]) + ' ' + tcT(k.hdKy[i]) + ': ' + TC_HD[x][0] + '" onclick="tcSuaMo(\'' + id + '\')">' + TC_HD[x][0] + '</button></td>' }).join('') + '</tr>' }).join('') + '</tbody></table>' + (/^hoa/.test(TC_SUA) ? tcFormHD(TC_SUA, k.hd) : '') +
+    '<p class="nho">"Có" lấy từ tệp hoá đơn trong Drive. Thuê CN1, CN2 là nhà của cá nhân, không có hoá đơn.</p></div>';
+  h += '<div class="tcHai"><div class="the"><h3>Bảo hiểm 2 quản lý</h3><table class="tcDong">' + k.bh.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + tcSo(r[1]) + '</td><td class="' + r[3] + '">' + esc(r[2]) + (r[4] ? '<button class="link tcGhi" onclick="tcSuaMo(\'bh|' + r[4] + '\')">Ghi đã nộp</button>' : '') + '</td></tr>' }).join('') + '</table>' +
+    (/^bh/.test(TC_SUA) ? '<div class="tcForm" id="tcForm"><b>Bảo hiểm ' + tcT(TC_SUA.slice(3)) + '</b><div class="tcOs">' + tcO('tcNgay', 'Ngày nộp', 'date', TC.homNay) + '</div><div class="vpNut"><button class="n chinh" onclick="tcGui(this,{viec:\'bh\',ky:\'' + TC_SUA.slice(3) + '\',ngay:$(\'tcNgay\').value})">Lưu</button><button class="n" onclick="tcSuaMo(TC_SUA)">Đóng</button></div></div>' : '') +
+    '<p class="nho">Hạn nộp là ngày cuối tháng sau. Trang này chỉ ghi lại, không chuyển tiền.</p></div>';
+  h += '<div class="the"><h3>Hợp đồng quản lý</h3><table class="tcDong">' + k.hdld.map(function (r) { return '<tr><td>' + esc(r[0]) + '<small>' + esc(r[1]) + '</small></td><td class="' + r[3] + '">' + esc(r[2]) + '<button class="link tcGhi" onclick="tcSuaMo(\'hd|' + r[4].id + '\')">Sửa</button></td></tr>' }).join('') + '</table>';
+  if (/^hd/.test(TC_SUA)) { var x = k.hdld.filter(function (r) { return r[4].id === TC_SUA.slice(3) })[0][4];
+    h += '<div class="tcForm" id="tcForm"><b>Hợp đồng ' + esc(x.ten) + '</b><div class="tcOs">' + tcO('tcSh', 'Số hợp đồng', 'text', x.so) + tcO('tcLg', 'Lương ghi trong hợp đồng', 'text', (x.luong || 0).toLocaleString('vi-VN')) + tcO('tcTu', 'Từ ngày', 'date', x.tu) + tcO('tcDen', 'Đến ngày', 'date', x.den) + '</div><label class="tcCk"><input type="checkbox" id="tcKy"' + (x.ky ? ' checked' : '') + '> Đã ký hai bên</label><div class="vpNut"><button class="n chinh" onclick="tcGui(this,{viec:\'hd\',id:\'' + x.id + '\',so:$(\'tcSh\').value,luong:+$(\'tcLg\').value.replace(/\\D/g,\'\'),tu:$(\'tcTu\').value,den:$(\'tcDen\').value,ky:$(\'tcKy\').checked?1:0})">Lưu</button><button class="n" onclick="tcSuaMo(TC_SUA)">Đóng</button></div></div>'; }
+  return h + '<p class="nho">Nhắc trước 30, 7 và 1 ngày qua thông báo và email.</p></div></div>';
 }
 // ---------- biểu đồ (SVG, 1 trục, chạm/di chuột để xem số) ----------
 function tcTruc(vs) {
