@@ -1,6 +1,6 @@
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 // máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare mirafilm-api)
-function mayChu() { return MC || (MC = fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json() }).then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' }, function () { return EXEC_GS + '?api=1' })); }
+function mayChu() { return MC || (MC = cauHinh().then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' })); }
 // phiên đăng nhập 12 giờ nằm trong cookie httpOnly của api.mirafilm.vn – mã trên trang không đọc được (03/12). Trình duyệt chỉ nhớ cờ "đã đăng nhập" để tự vào lại.
 var TOK = '', TOI = null, DAT_T = '';
 try { TOK = localStorage.getItem('mfbooth_vao') ? 'cookie' : ''; localStorage.removeItem('mfbooth_tok'); sessionStorage.removeItem('mfbooth_pin'); } catch (e) { }
@@ -426,7 +426,7 @@ function veDs() {
 // ================= TỔNG QUAN "MÁY MRF" (05/12, Hào chốt) =================
 // Chỉ số từ máy: tiền mặt đầu nhận tiền + chuyển khoản trên máy (bảng phien). Không trộn chốt ca, không tính dòng In thêm/In lại tại quầy.
 // So sánh: hôm qua TỚI CÙNG GIỜ (không phải cả ngày hôm qua).
-var TQ_SD = { cn: [], phongCn: {}, tt: {} }, TQK = 'nay', TQC = 'tat', TQD = null, TQ_LUC = 0, GIO_TQ = 0, TQ_LIVE = {};
+var TQ_SD = { cn: [], phongCn: {}, tt: {} }, TQK = 'nay', TQC = 'tat', TQD = null, TQ_TU = '', TQ_LUC = 0, TQ_LUOT = 0, GIO_TQ = 0, TQ_LIVE = {};
 var KY_TQ = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang', 'Tháng này']];
 function laMay(p) { return !/^(In (thêm|lại)|Test)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
 function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0, them: 0, ca: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; if (p.them) { r.them += (p.tm || 0) + (p.ck || 0); r.ca += p.ca ? 1 : 0; return; } r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
@@ -454,11 +454,15 @@ function kyTq() {
 }
 function veTq() {
   if (typeof veVg === 'function') veVg();   // 16/12 Việc gấp (admin) – tải riêng, không chờ số liệu
-  var d = nd(ngay(new Date())), tu = ngay(new Date(d.getFullYear(), d.getMonth() - 1, 1));
-  if (TQD && Date.now() - TQ_LUC < 60000) { veTqMoi(); return; }
-  if (!TQD) dangTai('tq');
-  Promise.all([goi('phien', { tu: tu < cong(ngay(d), -13) ? tu : cong(ngay(d), -13), den: ngay(d) }), goc(), goi('maySong').catch(function () { return [] }), cauHinh(), goi('caChot', { tu: tu < cong(ngay(d), -13) ? tu : cong(ngay(d), -13), den: ngay(d) }).catch(function () { return [] })]).then(function (r) {
-    var sd = TQ_SD = soDo(r[3] || {}); TQ_LIVE = {}; sd.cn.forEach(function (c) { if (c.live) TQ_LIVE[c.ma] = c.live; });
+  var d = nd(ngay(new Date())), dau14 = cong(ngay(d), -13), tu = dau14;
+  // 22/12: trước đây lần nào mở (và mỗi 2 phút) cũng tải mọi phiên từ đầu tháng trước (~1 MB, càng về cuối tháng càng nặng). Các kỳ thường chỉ cần 14 ngày; chỉ "Tháng này" mới tải từ đầu tháng trước.
+  if (TQK === 'thang') { tu = ngay(new Date(d.getFullYear(), d.getMonth() - 1, 1)); if (tu > dau14) tu = dau14; }
+  if (TQD && TQ_TU <= tu && Date.now() - TQ_LUC < 60000) { veTqMoi(); return; }
+  if (!TQD || TQ_TU > tu) dangTai('tq');
+  var luot = ++TQ_LUOT;
+  Promise.all([goi('phien', { tu: tu, den: ngay(d), gon: 1 }), goc(), goi('maySong').catch(function () { return [] }), cauHinh(), goi('caChot', { tu: tu, den: ngay(d) }).catch(function () { return [] })]).then(function (r) {
+    if (luot !== TQ_LUOT) return;   // đã đổi kỳ trong lúc chờ → bỏ kết quả cũ
+    TQ_TU = tu; var sd = TQ_SD = soDo(r[3] || {}); TQ_LIVE = {}; sd.cn.forEach(function (c) { if (c.live) TQ_LIVE[c.ma] = c.live; });
     // 07/12 (Hào): chỉ tính doanh thu từ lúc chi nhánh go live app MRF (chi_nhanh[].go_live_booth); trước đó / CN chưa go live = máy chạy thử
     TQD = r[0].filter(function (p) { var cn = p.cn = p.cn || sd.phongCn[p.phong] || '', l = TQ_LIVE[cn]; return laMay(p) && l && p.luc >= l; }); TQD = TQD.concat(caChotTq(r[4])).sort(function (x, y) { return x.luc < y.luc ? -1 : 1 }); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
   clearInterval(GIO_TQ); GIO_TQ = setInterval(function () { if (!$('tq').hidden && TQK === 'nay') { TQ_LUC = 0; veTq(); } }, 120000);
@@ -466,7 +470,7 @@ function veTq() {
 function veTqMoi() {
   var k = kyTq(), nay = locTq(k.tu, k.den), so = locTq(k.stu, k.sden, k.sgio), a = gom(nay), b = gom(so);
   // 07/12 (Hào): kỳ + chi nhánh gom thành 2 dropdown (mặc định Hôm nay · Tất cả)
-  var h = '<h2>Tổng quan</h2><div class="chip locTq"><select aria-label="Thời gian" onchange="TQK=this.value;veTqMoi()">' + KY_TQ.map(function (x) { return '<option value="' + x[0] + '"' + (TQK === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select>' +
+  var h = '<h2>Tổng quan</h2><div class="chip locTq"><select aria-label="Thời gian" onchange="TQK=this.value;TQK===\'thang\'?veTq():veTqMoi()">' + KY_TQ.map(function (x) { return '<option value="' + x[0] + '"' + (TQK === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select>' +
     '<select aria-label="Chi nhánh" onchange="TQC=this.value;veTqMoi()">' + [['tat', 'Tất cả chi nhánh']].concat(CN.map(function (c) { return [c, c + (TQ_LIVE[c] ? '' : ' · chưa go live')] })).map(function (x) { return '<option value="' + x[0] + '"' + (TQC === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select></div>';
   var tb = a.n ? Math.round((a.dt - a.them) / a.n / 1000) * 1000 : 0, tbS = b.n ? Math.round((b.dt - b.them) / b.n / 1000) * 1000 : 0, ptTM = a.dt ? Math.round(a.tm / a.dt * 100) : 0;
   // 17/12 (Hào): cả 3 chi nhánh đã chạy MirafilmBooth → nhãn "Doanh thu" (bỏ "Máy MRF"); số phiên, TB/phiên, mã ưu đãi gom vào 1 hàng trong thẻ lớn;
