@@ -797,6 +797,7 @@ async def main():
         await pg.fill('#tim', '0911111111'); await pg.click('#look'); await pg.wait_for_timeout(300)
         kt(await pg.locator('#mdoi').count() == 0 and 'Không thấy lịch' in await pg.inner_text('#tra-cuu'), 'SĐT không có lịch → không hiện ô mã')
         await pg.fill('#tim', '0900000000'); await pg.click('#look'); await pg.wait_for_selector('#mdoi', timeout=5000)
+        kt(await pg.evaluate("[...document.querySelectorAll('.moL .lienhe a')].map(x=>x.textContent).join('|')") == 'TikTok|Instagram' and await pg.locator('#app a[href^="tel:"]').count() == 0, 'mất mã → mời nhắn TikTok, Instagram, không mời nhắn hotline (23/12)')
         await chup(pg, 'tim-lich')
         await pg.fill('#mdoi', 'MF1-1202-01'); await pg.click('#mo'); await pg.wait_for_timeout(300)
         kt('mã đặt lịch' in await pg.inner_text('#e-mdoi'), 'nhập nhầm mã đặt lịch → chỉ rõ cần mã dời 6 ký tự')
