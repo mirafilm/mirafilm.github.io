@@ -314,11 +314,24 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     $('remT').style.transform = 'translateX(' + (-101 * mo) + '%)'; $('remP').style.transform = 'translateX(' + (101 * mo) + '%)';
     $('tua').style.opacity = tua; $('spot').style.opacity = muot(t / .7) * (1 - mo);
     ph.style.visibility = ra > 0 ? 'visible' : 'hidden'; ph.style.transform = 'translateY(' + ((ra - 1) * 100) + '%)'; hat(); }
-  function xong() { cancelAnimationFrame(raf); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
+  // 22/12 (Hào quay iPhone: rèm khựng hơn 2 giây): lúc máy bận thu nhỏ ảnh ghép, ve0 không chạy được nên mất cả đoạn mở rèm.
+  // Rèm, chữ, đèn giao cho trình duyệt tự chạy (element.animate), vẫn nhảy 10 nấc/giây như cũ để giữ chất retro.
+  // Không dùng delay/steps(): Safari chỉ chạy tách khỏi luồng chính khi hoạt ảnh bắt đầu ngay và là keyframe tuyến tính → mỗi nấc 2 keyframe bằng nhau.
+  var CD = [], HET_REM = 4.2;
+  function dungDong() { CD.forEach(function (a) { a.cancel(); }); CD = []; }
+  function moRem() { dungDong(); var n = HET_REM * 10;
+    var nac = function (id, tt, gt) { var ks = []; for (var k = 0; k < n; k++) [k, k + .98].forEach(function (o) { var x = { offset: o / n }; x[tt] = gt(k / 10); ks.push(x); });
+      var c = { offset: 1 }; c[tt] = gt(HET_REM); ks.push(c); try { CD.push($(id).animate(ks, { duration: HET_REM * 1000, fill: 'both' })); } catch (e) { /* máy cũ: ve0 tự chạy */ } };
+    var mo = function (t) { return muot((t - 2.4) / 1.65); };
+    nac('remT', 'transform', function (t) { return 'translateX(' + (-101 * mo(t)) + '%)'; }); nac('remP', 'transform', function (t) { return 'translateX(' + (101 * mo(t)) + '%)'; });
+    nac('tua', 'opacity', function (t) { return muot((t - .35) / .65) * (1 - muot((t - 1.8) / .65)); }); nac('spot', 'opacity', function (t) { return muot(t / .7) * (1 - mo(t)); }); }
+  // chờ rèm mở xong mới làm việc nặng trên luồng chính (chỉ dùng khi máy không thu ảnh được ở luồng riêng)
+  function choRem() { return new Promise(function (ok) { (function xem() { var c = batDau && !daXong && !giam.matches ? HET_REM * 1000 - (performance.now() - batDau) : 0; if (c > 0) setTimeout(xem, c + 30); else ok(); })(); }); }
+  function xong() { cancelAnimationFrame(raf); dungDong(); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
     if (sanSang) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); if (KG.cfg) veManh(); veKQ(); veST(); veGY(); veGN(); }
   function nhip(now) { var t = (now - batDau) / 1000; if (!sanSang && t > GIU) { t = GIU; batDau = now - GIU * 1000; } if (t >= DAI) { xong(); return; } var k = Math.floor(t * 10); if (k !== khung) { khung = k; ve0(k / 10); } raf = requestAnimationFrame(nhip); }
   function chay(som) { if (!sanSang && !som) return; cancelAnimationFrame(raf); daXong = false; if (giam.matches) { xong(); return; } khung = -1; batDau = performance.now();
-    $('luuGhep').setAttribute('aria-disabled', 'true'); $('luuVideo').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; ve0(0); raf = requestAnimationFrame(nhip); }
+    $('luuGhep').setAttribute('aria-disabled', 'true'); $('luuVideo').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; moRem(); ve0(0); raf = requestAnimationFrame(nhip); }
   $('skip').addEventListener('click', xong); $('replay').addEventListener('click', function () { chay(); });
   // ---- video hieu ung de dang mang xa hoi: ve lai san khau tung khung len canvas 720x1279, ghi bang MediaRecorder (MP4 tren Safari/Chrome moi, WebM noi khac)
   function kieuVid() { if (!window.MediaRecorder) return ''; var ds = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
@@ -424,11 +437,24 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   }
   function thuNho(b) {   // null = ảnh vốn đã nhỏ (≤ 1,5 MB) hoặc máy không thu được → dùng thẳng bản gốc
     if (b.size < 1.5e6) return Promise.resolve(null);
+    return thuRieng(b).catch(function () { return choRem().then(function () { return thuChinh(b); }); }).catch(function () { return null; });
+  }
+  function thuRieng(b) {   // 22/12: giải nén + thu nhỏ trong Worker để không chặn hiệu ứng mở rèm (Safari 16.4+, Chrome)
+    return new Promise(function (ok, loi) {
+      if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return loi(new Error('không có OffscreenCanvas'));
+      var ma = 'onmessage=async function(e){try{var i=await createImageBitmap(e.data,{resizeWidth:1200,resizeQuality:"high"}),w=Math.min(1200,i.width),c=new OffscreenCanvas(w,Math.round(i.height*w/i.width)),g=c.getContext("2d");' +
+        'g.imageSmoothingQuality="high";g.drawImage(i,0,0,c.width,c.height);i.close();postMessage(await c.convertToBlob({type:"image/jpeg",quality:.88}))}catch(x){postMessage(null)}}';
+      var u = URL.createObjectURL(new Blob([ma], { type: 'text/javascript' })), w = new Worker(u), hen = setTimeout(function () { het(null); }, 15000);
+      var het = function (x) { clearTimeout(hen); w.terminate(); URL.revokeObjectURL(u); if (x && x.size) ok(x); else loi(new Error('worker')); };
+      w.onmessage = function (e) { het(e.data); }; w.onerror = function () { het(null); }; w.postMessage(b);
+    });
+  }
+  function thuChinh(b) {
     return moAnh(b, 1200).then(function (i) {
       var w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, c = document.createElement('canvas'); c.width = Math.min(1200, w); c.height = Math.round(h * c.width / w);
       var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); if (i.close) i.close();
       return new Promise(function (ok) { c.toBlob(function (x) { c.width = c.height = 0; ok(x); }, 'image/jpeg', .88); });
-    }).catch(function () { return null; });
+    });
   }
   function taiGoc(t) { return fetch(f(t)).then(function (r) { if (!r.ok) throw new Error('tai ' + r.status); return r.blob(); }); }
   // 12/12 (Hào): viền ảnh lẻ – máy chủ trả A.vien khi phiên khớp mirafilm.json › vien_anh_le (vd CN1 + filter Analog → viền đen).
