@@ -1,0 +1,2 @@
+# Cloudflare tự ghép thêm phần quản lý bot AI phía trên. Trang nội bộ chặn bằng thẻ noindex, không liệt kê ở đây.
+Sitemap: https://mirafilm.vn/sitemap.xml

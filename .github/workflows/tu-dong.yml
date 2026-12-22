@@ -39,9 +39,11 @@ jobs:
         run: python3 tools/anh.py
       - name: Số phiên bản
         run: python3 tools/phien-ban.py
+      - name: Nội dung tĩnh cho máy tìm kiếm, trợ lý AI (trang phòng, chi nhánh, sitemap)
+        run: python3 tools/tinh-noi-dung.py
       - name: Commit nếu có thay đổi
         run: |
-          git add -A anh cau-hinh khung '*.html' '*.js' '*.css'
+          git add -A anh cau-hinh khung sitemap.xml '*.html' '*.js' '*.css'
           if git diff --cached --quiet; then echo "Không có gì đổi"; exit 0; fi
           git -c user.name="mirafilm-bot" -c user.email="mirafilm.vn@gmail.com" commit -m "Tự động: ảnh mẫu / WebP / số phiên bản"
           git pull --rebase -q origin main
