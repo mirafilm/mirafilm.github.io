@@ -356,6 +356,19 @@
     ],
     "khong_ghi": { "CN3": "GS25 gửi qua email, không cần ghi" }
   },
+  "dang_ky_ca": {
+    "_ghi_chu": "22/12/2026 (Hào): đợt đăng ký ca mở sớm, VD Tết. Tuần thường mở 9:00 thứ Hai tuần trước, hạn 22:00 thứ Tư. Mỗi đợt: tu/den = thứ Hai tuần đầu/tuần cuối; mo = ngày mở (9:00), han = hạn (22:00); nghi = ngày tiệm nghỉ (hiện 'Tiệm nghỉ', không bấm đăng ký được). Hết đợt thì xoá mục khỏi dot_som.",
+    "dot_som": [
+      {
+        "ten": "Tết",
+        "tu": "2027-02-01",
+        "den": "2027-02-08",
+        "mo": "2026-12-22",
+        "han": "2027-01-02",
+        "nghi": { "2027-02-04": "Nghỉ Tết (28 Tết)", "2027-02-05": "Nghỉ Tết (29 Tết)", "2027-02-06": "Nghỉ Tết (mùng 1)" }
+      }
+    ]
+  },
   "app_nv": {
     "_ghi_chu": "Trước mo_tu: nhân viên chỉ XEM trong app Mirafilm NV (không vào ca, chốt ca, đăng ký ca, thao tác Lượt khách; Ưu đãi vẫn dùng được). Bỏ trống = mở luôn.",
     "mo_tu": "2026-12-07T00:00:00+07:00",
