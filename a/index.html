@@ -65,6 +65,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 .kgr::-webkit-scrollbar{display:none}
 .kgo{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
 .kgo img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;background:#2A1512;box-shadow:0 4px 18px rgba(0,0,0,.5);display:block}
+.kgo img,#photo.gon{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .kgo figcaption{font-size:12.5px;color:var(--muted)}
 .kgch{display:flex;justify-content:center;align-items:center;gap:10px;margin:10px 0 2px}
 .kgch button{width:36px;height:36px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--cream);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -313,11 +314,24 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     $('remT').style.transform = 'translateX(' + (-101 * mo) + '%)'; $('remP').style.transform = 'translateX(' + (101 * mo) + '%)';
     $('tua').style.opacity = tua; $('spot').style.opacity = muot(t / .7) * (1 - mo);
     ph.style.visibility = ra > 0 ? 'visible' : 'hidden'; ph.style.transform = 'translateY(' + ((ra - 1) * 100) + '%)'; hat(); }
-  function xong() { cancelAnimationFrame(raf); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
-    if (sanSang) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); veKQ(); veST(); veGY(); veGN(); }
+  // 22/12 (Hào quay iPhone: rèm khựng hơn 2 giây): lúc máy bận thu nhỏ ảnh ghép, ve0 không chạy được nên mất cả đoạn mở rèm.
+  // Rèm, chữ, đèn giao cho trình duyệt tự chạy (element.animate), vẫn nhảy 10 nấc/giây như cũ để giữ chất retro.
+  // Không dùng delay/steps(): Safari chỉ chạy tách khỏi luồng chính khi hoạt ảnh bắt đầu ngay và là keyframe tuyến tính → mỗi nấc 2 keyframe bằng nhau.
+  var CD = [], HET_REM = 4.2;
+  function dungDong() { CD.forEach(function (a) { a.cancel(); }); CD = []; }
+  function moRem() { dungDong(); var n = HET_REM * 10;
+    var nac = function (id, tt, gt) { var ks = []; for (var k = 0; k < n; k++) [k, k + .98].forEach(function (o) { var x = { offset: o / n }; x[tt] = gt(k / 10); ks.push(x); });
+      var c = { offset: 1 }; c[tt] = gt(HET_REM); ks.push(c); try { CD.push($(id).animate(ks, { duration: HET_REM * 1000, fill: 'both' })); } catch (e) { /* máy cũ: ve0 tự chạy */ } };
+    var mo = function (t) { return muot((t - 2.4) / 1.65); };
+    nac('remT', 'transform', function (t) { return 'translateX(' + (-101 * mo(t)) + '%)'; }); nac('remP', 'transform', function (t) { return 'translateX(' + (101 * mo(t)) + '%)'; });
+    nac('tua', 'opacity', function (t) { return muot((t - .35) / .65) * (1 - muot((t - 1.8) / .65)); }); nac('spot', 'opacity', function (t) { return muot(t / .7) * (1 - mo(t)); }); }
+  // chờ rèm mở xong mới làm việc nặng trên luồng chính (chỉ dùng khi máy không thu ảnh được ở luồng riêng)
+  function choRem() { return new Promise(function (ok) { (function xem() { var c = batDau && !daXong && !giam.matches ? HET_REM * 1000 - (performance.now() - batDau) : 0; if (c > 0) setTimeout(xem, c + 30); else ok(); })(); }); }
+  function xong() { cancelAnimationFrame(raf); dungDong(); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
+    if (sanSang) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); if (KG.cfg) veManh(); veKQ(); veST(); veGY(); veGN(); }
   function nhip(now) { var t = (now - batDau) / 1000; if (!sanSang && t > GIU) { t = GIU; batDau = now - GIU * 1000; } if (t >= DAI) { xong(); return; } var k = Math.floor(t * 10); if (k !== khung) { khung = k; ve0(k / 10); } raf = requestAnimationFrame(nhip); }
   function chay(som) { if (!sanSang && !som) return; cancelAnimationFrame(raf); daXong = false; if (giam.matches) { xong(); return; } khung = -1; batDau = performance.now();
-    $('luuGhep').setAttribute('aria-disabled', 'true'); $('luuVideo').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; ve0(0); raf = requestAnimationFrame(nhip); }
+    $('luuGhep').setAttribute('aria-disabled', 'true'); $('luuVideo').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; moRem(); ve0(0); raf = requestAnimationFrame(nhip); }
   $('skip').addEventListener('click', xong); $('replay').addEventListener('click', function () { chay(); });
   // ---- video hieu ung de dang mang xa hoi: ve lai san khau tung khung len canvas 720x1279, ghi bang MediaRecorder (MP4 tren Safari/Chrome moi, WebM noi khac)
   function kieuVid() { if (!window.MediaRecorder) return ''; var ds = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
@@ -330,7 +344,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function taiAnh(src, cors) { return new Promise(function (ok, loi) { var i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = function () { ok(i) }; i.onerror = loi; i.src = src; }); }
   async function taoVideo() {
     var W = 720, H = 1280, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
-    var may = await taiAnh('machine.webp'), rem = await taiAnh('curtain.webp'), anh = await taiAnh(IN_SRC || (DEMO ? f('ghep.jpg') : themQ(f('ghep.jpg'), 'cors=1')), !DEMO && !IN_SRC);
+    var may = await taiAnh('machine.webp'), rem = await taiAnh('curtain.webp'), anh = await taiAnh(IN_SRC || (await napGhep('ghep.jpg')).nho);
     try { await document.fonts.load('48px "Playfair VI"'); } catch (e) { }
     var hc = document.createElement('canvas'), hx = hc.getContext('2d'); hc.width = 240; hc.height = 426;
     var veHat = function () { var im = hx.createImageData(240, 426), d = im.data; for (var i = 0; i < d.length; i += 4) { var v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() * 65; } hx.putImageData(im, 0, 0); };
@@ -397,10 +411,50 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   var DT = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   var KHO = {}, XONG = {};
   function layFile(t) {
-    if (!KHO[t]) KHO[t] = (coVien(t) ? blobVien(t).catch(function () { return taiGoc(t); }) : taiGoc(t))
+    if (!KHO[t]) KHO[t] = (coVien(t) ? blobVien(t).catch(function () { return taiGoc(t); }) : /^ghep/.test(t) && !DEMO ? napGhep(t).then(function (g) { return g.blob; }) : taiGoc(t))
       .then(function (b) { var x = new File([b], 'mirafilm-' + ID + '-' + t, { type: b.type || (/\.mp4$/.test(t) ? 'video/mp4' : 'image/jpeg') }); XONG[t] = x; return x; })
       .catch(function (e) { delete KHO[t]; throw e; });
     return KHO[t];
+  }
+  // 22/12 (Hào báo album lag): ảnh ghép trước tải tới 5 lần (hiện, vuốt combo, cắt khung nhỏ, lưu, đọc chú thích). Giờ tải ĐÚNG 1 LẦN rồi dùng chung:
+  // blob = bản gốc (lưu, phóng to, cắt khung nhỏ), nho = bản hiển thị ≤ 1200px (ảnh self-booth 4617×6189 giải nén ~110 MB, trượt/cuộn rất nặng).
+  var GHEP = {};
+  function napGhep(t) {
+    var u0 = f(t); if (DEMO) return Promise.resolve({ u: u0, nho: u0 });
+    if (!GHEP[t] || GHEP[t].u0 !== u0) {   // ảnh ghép gửi lại (đổi ?v=) → tải bản mới, bỏ file cũ đã chuẩn bị để lưu
+      delete KHO[t]; delete XONG[t]; if (GHEP[t]) { delete KG.manh[t]; delete KG.hoi[t]; }
+      var o = GHEP[t] = { u0: u0 };
+      o.p = taiGoc(t).then(function (b) { return thuNho(b).then(function (n) { return { blob: b, u: URL.createObjectURL(b), nho: n && URL.createObjectURL(n) }; }); })
+        .then(function (g) { g.gon = !!g.nho; g.nho = g.nho || g.u; return g; });
+      o.p.catch(function () { if (GHEP[t] === o) delete GHEP[t]; });
+    }
+    return GHEP[t].p;
+  }
+  function moAnh(b, rong) {   // giải nén ngoài luồng chính nếu trình duyệt có (createImageBitmap)
+    var bang = function () { var u = URL.createObjectURL(b); return taiAnh(u).then(function (i) { setTimeout(function () { URL.revokeObjectURL(u); }, 60000); return i; }); };
+    if (!window.createImageBitmap) return bang();
+    return (rong ? createImageBitmap(b, { resizeWidth: rong, resizeQuality: 'high' }) : createImageBitmap(b)).catch(bang);
+  }
+  function thuNho(b) {   // null = ảnh vốn đã nhỏ (≤ 1,5 MB) hoặc máy không thu được → dùng thẳng bản gốc
+    if (b.size < 1.5e6) return Promise.resolve(null);
+    return thuRieng(b).catch(function () { return choRem().then(function () { return thuChinh(b); }); }).catch(function () { return null; });
+  }
+  function thuRieng(b) {   // 22/12: giải nén + thu nhỏ trong Worker để không chặn hiệu ứng mở rèm (Safari 16.4+, Chrome)
+    return new Promise(function (ok, loi) {
+      if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return loi(new Error('không có OffscreenCanvas'));
+      var ma = 'onmessage=async function(e){try{var i=await createImageBitmap(e.data,{resizeWidth:1200,resizeQuality:"high"}),w=Math.min(1200,i.width),c=new OffscreenCanvas(w,Math.round(i.height*w/i.width)),g=c.getContext("2d");' +
+        'g.imageSmoothingQuality="high";g.drawImage(i,0,0,c.width,c.height);i.close();postMessage(await c.convertToBlob({type:"image/jpeg",quality:.88}))}catch(x){postMessage(null)}}';
+      var u = URL.createObjectURL(new Blob([ma], { type: 'text/javascript' })), w = new Worker(u), hen = setTimeout(function () { het(null); }, 15000);
+      var het = function (x) { clearTimeout(hen); w.terminate(); URL.revokeObjectURL(u); if (x && x.size) ok(x); else loi(new Error('worker')); };
+      w.onmessage = function (e) { het(e.data); }; w.onerror = function () { het(null); }; w.postMessage(b);
+    });
+  }
+  function thuChinh(b) {
+    return moAnh(b, 1200).then(function (i) {
+      var w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, c = document.createElement('canvas'); c.width = Math.min(1200, w); c.height = Math.round(h * c.width / w);
+      var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); if (i.close) i.close();
+      return new Promise(function (ok) { c.toBlob(function (x) { c.width = c.height = 0; ok(x); }, 'image/jpeg', .88); });
+    });
   }
   function taiGoc(t) { return fetch(f(t)).then(function (r) { if (!r.ok) throw new Error('tai ' + r.status); return r.blob(); }); }
   // 12/12 (Hào): viền ảnh lẻ – máy chủ trả A.vien khi phiên khớp mirafilm.json › vien_anh_le (vd CN1 + filter Analog → viền đen).
@@ -419,6 +473,20 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function hienVien(img, t) { if (!coVien(t)) return; blobVien(t).then(function (b) { if (img.getAttribute('data-v') === t) img.src = URL.createObjectURL(b); }, function () { }); img.setAttribute('data-v', t); }
   function xuong(u, ten) { var a = document.createElement('a'); a.href = u; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); }
   function taiTruoc(ds) { if (!DT || !navigator.canShare || !window.File) return; ds.filter(function (t) { return /\.jpg$/.test(t) && !/^(t-|nho)/.test(t); }).reduce(function (p, t) { return p.then(function () { return layFile(t).catch(function () { }); }); }, Promise.resolve()); }
+  // 22/12: mở album chỉ tải sẵn khi cả album nhẹ (máy booth ~10 ảnh). Album self-booth ~100 ảnh gốc (≈ 140 MB) thì KHÔNG tự tải: tải khi khách bấm xem, thả tim hoặc bấm LƯU.
+  var TAI_SAN_MB = 20;
+  function taiSan() {
+    var ds = A.file.filter(function (x) { return /^anh\d+\.jpg$/.test(x.t); });
+    taiTruoc(['ghep.jpg']);
+    if (ds.reduce(function (a, x) { return a + (x.kb || 0); }, 0) > TAI_SAN_MB * 1024) return;
+    napGhep('ghep.jpg').catch(function () { }).then(function () { taiTruoc(cacGhep().slice(1).concat(ds.map(function (x) { return x.t; }))); });
+  }
+  function layNhieu(ds) {   // tối đa 4 file một lúc + báo tiến độ (album ~100 ảnh)
+    var i = 0, xong = 0, kq = [];
+    function tiep() { if (i >= ds.length) return Promise.resolve(); var k = i++;
+      return layFile(ds[k]).then(function (x) { kq[k] = x; xong++; if (ds.length > 4) bao(T[L].dangLuu + ' ' + xong + '/' + ds.length, 0); return tiep(); }); }
+    return Promise.all([tiep(), tiep(), tiep(), tiep()]).then(function () { return kq; });
+  }
   function taiVe(ds) { ds.forEach(function (t, i) { setTimeout(function () {
     if (!coVien(t)) return xuong(themQ(f(t), 'tai=1'), '');
     blobVien(t).then(function (b) { var u = URL.createObjectURL(b); xuong(u, 'mirafilm-' + ID + '-' + t); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }, function () { xuong(themQ(f(t), 'tai=1'), ''); });
@@ -442,7 +510,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       return;
     }
     var files;
-    try { bao(laVid(ds) ? T[L].dangTaiV : T[L].dangLuu, 0); files = await Promise.all(ds.map(layFile)); $('bao').style.display = 'none'; }
+    try { bao(laVid(ds) ? T[L].dangTaiV : T[L].dangLuu, 0); files = await layNhieu(ds); $('bao').style.display = 'none'; }
     catch (e) { $('bao').style.display = 'none'; return taiVe(ds); }
     if (!navigator.canShare({ files: files })) return taiVe(ds);
     try { await chiaSe(files); }
@@ -477,7 +545,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // 05/12: khổ nhỏ 2 dải khác nhau (ghep.jpg + ghep-2.jpg) -> ghép 2 dải cạnh nhau như tờ 4x6 cắt đôi rồi nhả ra cùng lúc
   var IN_SRC = '', daiHai = false;
   function ghepHai() {
-    return Promise.all([taiAnh(f('ghep.jpg'), !DEMO), taiAnh(f('ghep-2.jpg'), !DEMO)]).then(function (a) {
+    return Promise.all([napGhep('ghep.jpg').then(function (g) { return taiAnh(g.u); }), napGhep('ghep-2.jpg').then(function (g) { return taiAnh(g.u); })]).then(function (a) {
       // PNG để khe giữa 2 dải trong suốt
       var w = a[0].naturalWidth, h = a[0].naturalHeight, khe = Math.round(w * .06), c = document.createElement('canvas');
       c.width = w * 2 + khe; c.height = h; var g = c.getContext('2d');
@@ -491,8 +559,9 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     var img = $('photo');
     img.onload = function () { $('cho').textContent = ''; if (dangChay) return; (img.decode ? img.decode() : Promise.resolve()).catch(function () { }).then(function () { sanSang = true; if (raf && !daXong) return; if (daXong && dangSom) xong(); else chay(); }); };
     img.onerror = function () { if (!dangChay) daIn = false; };
-    if (!hai) { img.src = f('ghep.jpg'); return; }
-    ghepHai().then(function (u) { IN_SRC = u; VID = null; img.classList.add('hai'); img.src = u; }, function () { if (!dangChay) img.src = f('ghep.jpg'); });
+    var mot = function () { napGhep('ghep.jpg').then(function (g) { img.classList.toggle('gon', !!g.gon); img.src = g.nho; }, function () { img.src = f('ghep.jpg'); }); };   // .gon = bản hiển thị: chặn nhấn giữ lưu nhầm, chạm vào mở bản gốc
+    if (!hai) { mot(); return; }
+    ghepHai().then(function (u) { IN_SRC = u; VID = null; img.classList.add('hai'); img.src = u; }, function () { if (!dangChay) mot(); });
   }
 
   function ve() {
@@ -522,7 +591,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function khungCua(t) { return (A && A.khung && A.khung[t]) || KG.k[t] || ''; }
   function docKhung(t) {   // đọc chú thích JPEG (FFFE) trong 1 KB đầu ghep*.jpg
     if (KG.hoi[t] || DEMO) return; KG.hoi[t] = 1;
-    fetch(f(t), { headers: { Range: 'bytes=0-1023' } }).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (ab) {
+    (t === 'ghep.jpg' ? napGhep(t).then(function (g) { return new Response(g.blob.slice(0, 1024)).arrayBuffer(); }) : fetch(f(t), { headers: { Range: 'bytes=0-1023' } }).then(function (r) { return r.ok ? r.arrayBuffer() : null; })).then(function (ab) {
       if (!ab) return; var b = new Uint8Array(ab), i = 2;
       if (b[0] !== 0xFF || b[1] !== 0xD8) return;
       while (i + 4 <= b.length && b[i] === 0xFF) {
@@ -542,14 +611,15 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (!ds.length) { k.hidden = true; return; }
     if (!KG.cfg) { if (!KG.dang) { KG.dang = true; fetch('/cau-hinh/khung-sb.json').then(function (r) { return r.json(); }).then(function (j) { KG.cfg = j.khung || {}; veKG(); }, function () { KG.dang = false; }); } return; }
     k.hidden = false;
-    var khoa = ds.join() + L;
+    var khoa = ds.map(f).join() + L;
     if (k.dataset.k !== khoa) {
       k.dataset.k = khoa; KG.i = Math.min(KG.i, ds.length - 1);
       k.innerHTML = '<h2 id="kgT">' + t.t + '</h2><p class="phu">' + (ds.length > 1 ? t.p : t.p.replace(/^[^.]*\. /, '')) + '</p><div class="kgr" id="kgR">' + ds.map(function (x, i) {
-        return '<figure class="kgo"><img src="' + f(x) + '" alt="" draggable="false"><figcaption>' + t.c + (i + 1) + '/' + ds.length + ' | ' + es(t.k[khungCua(x)] || khungCua(x)) + '</figcaption></figure>'; }).join('') + '</div>' +
+        return '<figure class="kgo"><img data-g="' + x + '" alt="" draggable="false"><figcaption>' + t.c + (i + 1) + '/' + ds.length + ' | ' + es(t.k[khungCua(x)] || khungCua(x)) + '</figcaption></figure>'; }).join('') + '</div>' +
         (ds.length > 1 ? '<div class="kgch"><button type="button" data-kgd="-1" aria-label="‹"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>' + ds.map(function (_, i) { return '<i' + (i === KG.i ? ' class="on"' : '') + '></i>'; }).join('') + '<button type="button" data-kgd="1" aria-label="›"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button></div>' : '') +
         '<div id="kgM"></div>';
       var r = $('kgR'); r.scrollLeft = KG.i * r.clientWidth;
+      [].reduce.call(r.querySelectorAll('img[data-g]'), function (p, im) { var x = im.getAttribute('data-g'); return p.then(function () { return napGhep(x).then(function (g) { im.src = g.nho; }, function () { im.src = f(x); }); }); }, Promise.resolve());
       r.addEventListener('scroll', function () { var i = Math.round(r.scrollLeft / (r.children[0].offsetWidth + 12)); if (i !== KG.i && ds[i]) { KG.i = i; [].forEach.call(k.querySelectorAll('.kgch i'), function (d, j) { d.className = j === i ? 'on' : ''; }); veManh(); } }, { passive: true });
     }
     veManh();
@@ -557,14 +627,17 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function veManh() {
     var ds = kgDs(), x = ds[KG.i], t = KGT[L] || KGT.vi, m = $('kgM'); if (!x || !m) return;
     var cfg = KG.cfg[khungCua(x)] || {}, ms = cfg.manh || [];
-    if (KG.manh[x] === undefined && ms.length) {
+    if (KG.manh[x] === undefined && ms.length && daXong) {   // 22/12: chờ hiệu ứng nhả ảnh xong mới cắt (cắt ảnh to lúc đang chạy làm khựng)
       KG.manh[x] = null;
-      taiAnh(f(x), !DEMO).then(function (im) {
+      napGhep(x).then(function (g) { return g.blob ? moAnh(g.blob) : taiAnh(g.u); }).then(function (im) {
         // 21/12: ảnh ghép mới đã bỏ viền ngoài (vien) -> toạ độ khung nhỏ dời theo góc vien; ảnh cũ còn đủ 576x768
-        var v = KG.v[x] && cfg.vien ? cfg.vien : [0, 0, 576, 768], k = im.naturalWidth / v[2];
+        var v = KG.v[x] && cfg.vien ? cfg.vien : [0, 0, 576, 768], k = (im.naturalWidth || im.width) / v[2];
         return Promise.all(ms.map(function (q, j) {
-          var c = document.createElement('canvas'); c.width = Math.round(q[2] * k); c.height = Math.round(q[3] * k);
-          c.getContext('2d').drawImage(im, (q[0] - v[0]) * k, (q[1] - v[1]) * k, q[2] * k, q[3] * k, 0, 0, c.width, c.height);
+          // 22/12 (Hào): khung nhỏ nằm ngang (q[6] = 90) xoay theo chiều kim đồng hồ để khách tải về là người đứng thẳng
+          var c = document.createElement('canvas'), w = Math.round(q[2] * k), h = Math.round(q[3] * k), xo = q[6] === 90, g = c.getContext('2d');
+          c.width = xo ? h : w; c.height = xo ? w : h;
+          if (xo) { g.translate(h, 0); g.rotate(Math.PI / 2); }
+          g.drawImage(im, (q[0] - v[0]) * k, (q[1] - v[1]) * k, q[2] * k, q[3] * k, 0, 0, w, h);
           return new Promise(function (ok) { c.toBlob(function (b) {
             var ten = 'mirafilm-' + (DEMO ? 'demo' : ID) + '-' + x.replace('.jpg', '') + '-' + (j + 1) + '.jpg';
             ok({ vi: q[4], en: q[5], u: URL.createObjectURL(b), ten: ten, file: window.File ? new File([b], ten, { type: 'image/jpeg' }) : null });
@@ -589,7 +662,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   });
   $('anhs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tim]');
-    if (b) { var t = b.getAttribute('data-tim'); TIM[t] = !TIM[t]; b.innerHTML = iconT(TIM[t]); try { localStorage.setItem('mf_tim_' + ID, JSON.stringify(TIM)); } catch (x) { } demTim(); return; }
+    if (b) { var t = b.getAttribute('data-tim'); TIM[t] = !TIM[t]; b.innerHTML = iconT(TIM[t]); try { localStorage.setItem('mf_tim_' + ID, JSON.stringify(TIM)); } catch (x) { } demTim(); if (TIM[t]) taiTruoc([tGoc(t)]); return; }
     var a = e.target.closest('.anh'); if (!a) return;
     moXem([].indexOf.call($('anhs').querySelectorAll('.anh'), a));
   });
@@ -655,6 +728,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     var dat = function (u, blob) { if (im.dataset.g !== tx) { if (blob) URL.revokeObjectURL(u); return; } if (blob) im.dataset.u = u;
       var tam = new Image(); tam.onload = function () { if (im.dataset.g !== tx) return; im.src = u; if (tx === d.t) im.classList.add('full'); }; tam.src = u; };
     if (coVien(tx)) blobVien(tx).then(function (b) { dat(URL.createObjectURL(b), true); }, function () { dat(f(tx)); });
+    else if (/^ghep/.test(tx)) napGhep(tx).then(function (g) { dat(g.u); }, function () { dat(f(tx)); });
     else dat(f(tx));
   }
   function traNho(i) {   // rời ảnh i: trả bản nhỏ, giải phóng ảnh gốc
@@ -1054,7 +1128,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       var dem = kyHieu(A), vc = JSON.stringify(VIEN); A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       if (daXong) veKQ();
-      if (kyHieu(A) !== dem) { ve(); taiTruoc(['ghep.jpg'].concat(A.file.map(function (x) { return x.t; }).filter(function (t) { return t !== 'ghep.jpg'; }))); }
+      if (kyHieu(A) !== dem) { ve(); taiSan(); }
       var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };
       var thieu = !co('hau-truong.mp4') || !co('ghep.jpg') || !co('hieu-ung.mp4');   // hieu-ung.mp4: may booth dung xong ~30 giay sau khi in
       if (daXong) $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true');
@@ -1069,7 +1143,6 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   fetch('/cau-hinh/mirafilm.json').then(function (r) { return r.json(); }).then(function (c) { KQC = c.loyalty || null; GNC = c.goi_y_khach || null; var n = +((c.luu_anh || {}).album_booth_ngay); if (n >= 1) NGAY_GIU = n; chu(); }).catch(function () { });
   // 12/12: không chờ máy chủ + ảnh ghép (~1 MB) mới kéo rèm – chạy màn mở đầu ngay, tải ảnh ghép song song, tới lúc nhả ảnh mà ảnh chưa về thì giữ rèm mở chờ
   var dangSom = false;
-  if (!DEMO && /^[a-z0-9]{12}$/.test(ID)) { var som = new Image(); som.src = f('ghep.jpg'); }
   chu(); tai();
   if (!giam.matches && /^[a-z0-9]{12}$/.test(ID) || DEMO) { dangSom = true; chay(true); }
 })();

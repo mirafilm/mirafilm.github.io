@@ -4,10 +4,11 @@
 // hdDG (Rõ rồi / Chưa đúng), hdChung (mục "Cả tiệm hay hỏi": câu đã chốt viết lại, không tên, không chi nhánh, từ hôm sau),
 // hdGopY (góp ý ẩn danh, 3/ngày), hdTim (tìm không dấu: câu của mình + mục chung), hdTrung (câu ở mục chung giống ý trước khi gửi),
 // quản lý: hdGot (AI gọt câu trả lời) → hdTL (gửi), hdChuyen (chuyển anh Hào).
+// 22/12 ảnh kèm câu hỏi: nút ảnh / dán (Ctrl+V), ≤ 2 ảnh, thu nhỏ 1280px trên máy (vẽ lại nên mất GPS); xem lại qua /hdh/<id>/<n> (cần phiên), tự xoá sau 30 ngày.
 // Mỗi câu trả lời có nút "làm ngay" (danh sách cố định NUT) mở đúng màn hình app + chip Sổ tay mở đúng bước.
 (function () {
   var A = null, $ = function (i) { return document.getElementById(i); };
-  var DS = {}, LOC = '', HET = false, META = {}, DOI = 0, T = null, TIM = null, CHO = [], DANG = false, MO = false, ST = null, LAN = 0, XEM = 'hoi', CHUNG = null, GY = null;
+  var DS = {}, LOC = '', HET = false, META = {}, DOI = 0, T = null, TIM = null, CHO = [], DANG = false, MO = false, ST = null, LAN = 0, XEM = 'hoi', CHUNG = null, GY = null, HINH = [], HINH_DOC = 0, HINH_TOI_DA = 2;
   var NHAP_K = 'mfnv_hd_nhap';
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function bo(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
@@ -23,6 +24,8 @@
     xuong: '<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
     mo: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
     tick: '<svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>',
+    anh: '<svg viewBox="0 0 24 24"><path d="M4 8h3.2l1.6-2.4h6.4L16.8 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
+    bo: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',
     khoa: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
   };
   var CSS = '#tabHoiDap{--hd-the2:#252020;--hd-ok:#6FBF7E;--hd-xanh:#8FB6D9}' +
@@ -30,7 +33,7 @@
     '.hd-dau{display:flex;align-items:center;gap:8px;margin:4px 0 10px}.hd-dau h1{flex:1;margin:0;font-size:22px;line-height:1.2}.hd-dau h1 span{display:block;font-size:12px;font-weight:400;color:var(--phu);margin-top:2px;letter-spacing:0}' +
     '.hd-tron{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:10px;background:var(--the);border:1px solid var(--vien);display:grid;place-items:center;color:var(--kem);cursor:pointer}' +
     '.hd-tron:focus-visible,.hd-loc button:focus-visible,.hd-andanh:focus-visible{outline:2px solid var(--vang);outline-offset:2px}' +
-    '.hd-loc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:0 16px 6px}.hd-loc::-webkit-scrollbar{display:none}' +
+    '.hd-loc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 6px;padding:0 12px 6px}.hd-loc::-webkit-scrollbar{display:none}' +
     '.hd-loc button{all:unset;box-sizing:border-box;flex:none;font-size:13px;padding:0 12px;min-height:34px;display:inline-flex;align-items:center;gap:5px;border-radius:99px;background:var(--the);border:1px solid var(--vien);color:var(--phu);cursor:pointer;white-space:nowrap}' +
     '.hd-loc button.on{background:rgba(232,176,74,.14);border-color:rgba(232,176,74,.5);color:var(--vang)}.hd-loc b{color:var(--kem);font-weight:600}' +
     '.hd-luong{display:flex;flex-direction:column;gap:16px;padding:6px 0 12px}' +
@@ -67,11 +70,21 @@
     '.hd-khach{font:italic 15px/22px Georgia,"Times New Roman",serif;border-left:2px solid var(--vien);padding-left:10px;margin:0}' +
     '.hd-nho{font-size:12px;color:var(--phu)}' +
     /* ô gửi dính đáy, trên thanh nút */
-    '.hd-goi{position:sticky;bottom:var(--hd-day,64px);z-index:5;background:var(--nen);border-top:1px solid var(--vien);margin:0 -16px;padding:8px 16px 8px}' +
+    '.hd-goi{position:sticky;bottom:var(--hd-day,64px);z-index:5;background:var(--nen);border-top:1px solid var(--vien);margin:0 -12px;padding:8px 12px}' +
     'body.dangGo .hd-goi{bottom:0}' +
     '.hd-o{display:flex;gap:8px;align-items:flex-end}' +
     '.hd-o textarea{flex:1;min-height:46px;max-height:140px;margin:0;resize:none;font-size:16px;line-height:1.4;padding:11px 12px;border-radius:12px;background:var(--the)}' +
     '.hd-gui{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:46px;border-radius:12px;background:var(--vang);display:grid;place-items:center;color:#1A1408;flex:none}.hd-gui:disabled{opacity:.45;cursor:default}' +
+    '.hd-chup{margin:0!important;position:relative;width:46px;height:46px;border-radius:12px;background:var(--the);border:1px solid var(--vien);display:grid;place-items:center;color:var(--kem);flex:none;cursor:pointer;box-sizing:border-box;overflow:hidden}' +
+    '.hd-chup input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;font-size:0}.hd-chup:focus-within{outline:2px solid var(--vang);outline-offset:2px}.hd-chup.het{opacity:.45}.hd-chup.het input{pointer-events:none}' +
+    '.hd-kem{display:flex;gap:12px;padding:6px 0 10px}.hd-kem>span{position:relative;width:68px;height:68px;border-radius:10px;border:1px solid var(--vien);background:var(--the);display:grid;place-items:center}' +
+    '.hd-kem img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}' +
+    '.hd-kem button{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:-14px;right:-14px;width:40px;height:40px;display:grid;place-items:center}.hd-kem button i{width:24px;height:24px;border-radius:50%;background:var(--kem);color:#1A1408;display:grid;place-items:center}.hd-kem button svg{width:14px!important;height:14px!important;stroke-width:2.4}.hd-kem button:focus-visible i{outline:2px solid var(--vang);outline-offset:2px}' +
+    '.hd-hinh{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.hd-cap:not(.ban) .hd-hinh{justify-content:flex-start}' +
+    '.hd-hinh button{all:unset;box-sizing:border-box;cursor:zoom-in;width:132px;height:132px;border-radius:12px;border:1px solid var(--vien);background:var(--the);overflow:hidden}.hd-hinh button:only-child{width:184px;height:150px}.hd-hinh button:focus-visible{outline:2px solid var(--vang);outline-offset:2px}' +
+    '.hd-hinh img{width:100%;height:100%;object-fit:cover;display:block}.hd-hinh .mat{font-size:12.5px;line-height:1.4;color:var(--phu);border:1px dashed var(--vien);border-radius:10px;padding:8px 10px}' +
+    '.hd-phong{position:fixed;inset:0;z-index:60;background:rgba(10,8,7,.94);display:grid;place-items:center;overflow:auto;cursor:zoom-out;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.hd-phong img{max-width:100vw;max-height:100vh;object-fit:contain;display:block}' +
+    '.hd-phong button{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}.hd-phong button:focus-visible{outline:2px solid var(--vang)}.hd-phong svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}' +
     '.hd-han{font-size:12px;color:var(--phu);margin:5px 2px 0}' +
     /* thẻ câu giống, gọt, bảng riêng */
     '.hd-trung{background:var(--the);border:1px solid #2C4A33;border-radius:14px;padding:12px;margin:0 0 8px;max-height:52vh;overflow:auto}.hd-trung h3{font-size:13.5px;color:var(--hd-ok);font-weight:600;margin:0 0 8px}' +
@@ -177,7 +190,7 @@
   function ten(v, r) { return v === 'bot' ? 'Trợ lý' : e(r.nguoi_tl || (v === 'hao' ? 'Anh Hào' : 'Quản lý')); }
   function dap(r) {   // câu trả lời: bong bóng bên trái, màu theo người trả lời
     var v = vaiCua(r), h = '';
-    if (r.tt === 'dang') return '<div class="hd-bot bot"><div class="hd-dang"><span class="hd-cham"><i></i><i></i><i></i></span>Trợ lý đang đọc Sổ tay…</div></div>';
+    if (r.tt === 'dang') return '<div class="hd-bot bot"><div class="hd-dang"><span class="hd-cham"><i></i><i></i><i></i></span>' + dangDoc(r.hinh && r.hinh.length) + '</div></div>';
     if (r.tt === 'bo') return '<div class="hd-bot"><div class="hd-bong nho">Câu này đã đóng' + (r.dong ? ': ' + e(r.dong) : '.') + '</div></div>';
     if (r.tt === 'ngoai') return '<div class="hd-bot bot"><div class="hd-vai bot">Trợ lý</div><div class="hd-bong bot nho">' + e(r.tra_loi || 'Mục này để hỏi việc ở tiệm.') + '</div></div>';
     if (r.tt === 'xong' || r.tt === 'da_tra') {
@@ -201,16 +214,21 @@
     h += hanh(r);
     return '<div class="hd-bot bot">' + h + '</div>';
   }
+  function hinhHtml(l) {   // ảnh kèm câu (đường dẫn máy chủ hoặc ảnh vừa chọn)
+    if (!l || !l.length) return '';
+    return '<div class="hd-hinh">' + l.map(function (u, i) { return '<button type="button" data-phong aria-label="Xem ảnh ' + (i + 1) + '"><img src="' + e(u.charAt(0) === '/' ? A.API + u : u) + '" alt="Ảnh kèm câu hỏi"></button>'; }).join('') + '</div>';
+  }
+  function dangDoc(c) { return c ? 'Trợ lý đang xem ảnh…' : 'Trợ lý đang đọc Sổ tay…'; }
   function cap(r, rieng) {
     var h = '<div class="hd-mot" id="hdC' + (rieng || '') + r.id + '"><div class="hd-cap' + (r.cua_toi ? ' ban' : '') + '">';
     h += '<div class="hd-ai">' + (r.cua_toi ? 'Bạn · ' + luc(r.luc) : r.ten ? '<b>' + e(r.ten) + '</b>' + (r.cn ? '<span class="hd-cn">' + e(r.cn) + '</span>' : '') + luc(r.luc) : 'Một bạn đã hỏi') + '</div>';
-    h += '<div class="hd-hoi">' + e(r.hoi) + '</div></div>';
+    h += hinhHtml(r.hinh) + '<div class="hd-hoi">' + e(r.hoi) + '</div></div>';
     return h + dap(r) + '</div>';
   }
   function capCho(c) {   // câu đang gửi / gửi lỗi (chưa có trên máy chủ)
-    return '<div class="hd-mot" id="hdT' + c.k + '"><div class="hd-cap ban"><div class="hd-ai">Bạn · ' + gio(c.luc) + '</div><div class="hd-hoi">' + e(c.hoi) + '</div>' +
+    return '<div class="hd-mot" id="hdT' + c.k + '"><div class="hd-cap ban"><div class="hd-ai">Bạn · ' + gio(c.luc) + '</div>' + hinhHtml(c.hinh) + (c.hoi ? '<div class="hd-hoi">' + e(c.hoi) + '</div>' : '') +
       (c.loi ? '<div class="hd-loi">' + e(c.loi) + '<button type="button" data-lai="' + c.k + '">Gửi lại</button><button type="button" data-xoa="' + c.k + '">Bỏ</button></div></div>'
-        : '</div><div class="hd-bot bot"><div class="hd-dang"><span class="hd-cham"><i></i><i></i><i></i></span>Trợ lý đang đọc Sổ tay…</div></div>') + '</div>';
+        : '</div><div class="hd-bot bot"><div class="hd-dang"><span class="hd-cham"><i></i><i></i><i></i></span>' + dangDoc(c.hinh && c.hinh.length) + '</div></div>') + '</div>';
   }
   // 1 dòng ở mục chung (câu viết lại, không tên)
   function hang(r, n) {
@@ -241,7 +259,7 @@
     if (!l.length && !CHO.length) {
       if (LOC === 'cho_toi') { o.innerHTML = '<p class="cai" style="text-align:center;margin:24px 0">Không có câu nào chờ bạn trả lời.</p>'; return; }
       var g = META.goi_y || [];
-      o.innerHTML = KHOA + '<div class="hd-trong"><h2>Chưa chắc làm sao? Cứ hỏi.</h2><p>Câu nào cũng được hỏi, kể cả câu bạn nghĩ ai cũng biết. Trợ lý trả lời theo Sổ tay và chỉ luôn chỗ bấm trong app.</p>' +
+      o.innerHTML = KHOA + '<div class="hd-trong"><h2>Chưa chắc làm sao? Cứ hỏi.</h2><p>Câu nào cũng được hỏi, kể cả câu bạn nghĩ ai cũng biết. Trợ lý trả lời theo Sổ tay và chỉ luôn chỗ bấm trong app. Máy hay app báo lỗi thì bạn chụp gửi kèm.</p>' +
         (g.length ? '<p class="hd-tieu">Nhiều bạn cũng hỏi</p><div class="hd-goiy">' + g.map(function (x) { return '<button type="button" data-goiy="' + x.id + '">' + e(x.hoi) + (x.n > 1 ? '<i>' + x.n + ' bạn</i>' : '') + '</button>'; }).join('') + '</div>' : '') + '</div>';
       return;
     }
@@ -359,11 +377,54 @@
 
   // ---------- gửi ----------
   function nhap() { return $('hdNhap'); }
-  function coGian() { var t = nhap(); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 2) + 'px'; var g = $('hdGui'); if (g) g.disabled = t.value.trim().length < 4; }
+  function coGian() { var t = nhap(); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 2) + 'px'; var g = $('hdGui'); if (g) g.disabled = HINH_DOC > 0 || (!HINH.length && t.value.trim().length < 4); }
+  // ---------- ảnh kèm câu hỏi ----------
+  function veHinh() {
+    var o = $('hdKem'); if (!o) return;
+    var h = HINH.map(function (u, i) { return '<span><img src="' + u + '" alt="Ảnh ' + (i + 1) + '"><button type="button" data-bo-hinh="' + i + '" aria-label="Bỏ ảnh ' + (i + 1) + '"><i>' + IC.bo + '</i></button></span>'; }).join('');
+    for (var k = 0; k < HINH_DOC; k++) h += '<span class="hd-cham" style="display:grid" aria-label="Đang mở ảnh"><i></i></span>';
+    o.innerHTML = h; o.classList.toggle('an', !h);
+    var c = $('hdChup'); if (c) c.classList.toggle('het', HINH.length + HINH_DOC >= HINH_TOI_DA);
+    var n = nhap(); if (n) n.placeholder = HINH.length ? 'Bạn cần hỏi gì về ảnh?' : 'Hỏi trợ lý…';
+    coGian();
+  }
+  function themHinh(fs) {
+    var l = [].filter.call(fs || [], function (f) { return /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name || ''); }), con = HINH_TOI_DA - HINH.length - HINH_DOC;
+    if (!l.length) return;
+    if (l.length > con) bao('Mỗi câu gửi tối đa ' + HINH_TOI_DA + ' ảnh.');
+    l.slice(0, Math.max(0, con)).forEach(function (f) {
+      HINH_DOC++; var u = URL.createObjectURL(f), img = new Image();
+      var xong = function (d) { HINH_DOC--; URL.revokeObjectURL(u); if (d) HINH.push(d); else bao('Không mở được ảnh này. Bạn chọn ảnh khác hoặc chụp màn hình lại.'); veHinh(); };
+      img.onload = function () {
+        try {
+          var k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          var d = c.toDataURL('image/jpeg', 0.82); xong(/^data:image\/jpeg/.test(d) ? d : '');
+        } catch (er) { xong(''); }
+      };
+      img.onerror = function () { xong(''); };
+      img.src = u;
+    });
+    veHinh();
+  }
+  var TRUOC = null;
+  function moPhong(b) {   // xem ảnh to
+    dongPhong(); TRUOC = b; var o = document.createElement('div'); o.className = 'hd-phong'; o.id = 'hdPhong'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Ảnh kèm câu hỏi');
+    o.innerHTML = '<img src="' + e(b.querySelector('img').src) + '" alt="Ảnh kèm câu hỏi"><button type="button" aria-label="Đóng ảnh">' + IC.bo + '</button>';
+    o.onclick = dongPhong; document.body.appendChild(o); o.querySelector('button').focus();
+  }
+  function dongPhong() { var o = $('hdPhong'); if (!o) return; o.remove(); if (TRUOC && TRUOC.isConnected) TRUOC.focus(); TRUOC = null; }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') dongPhong(); });
+  document.addEventListener('error', function (ev) {   // ảnh đã tự xoá
+    var i = ev.target, b = i && i.tagName === 'IMG' && i.closest('#tabHoiDap .hd-hinh button'); if (!b) return;
+    var m = document.createElement('div'); m.className = 'mat'; m.textContent = 'Không mở được ảnh. Ảnh tự xoá sau 30 ngày.'; b.parentNode.replaceChild(m, b);
+  }, true);
+
   function luuNhap() { try { localStorage.setItem(NHAP_K, nhap().value); } catch (x) { } }
   function bat() {   // bấm gửi: tìm câu giống ý ở mục chung trước (không tốn lượt), rồi mới gửi
-    var t = nhap(), q = t.value.trim(); if (q.length < 4 || DANG) return;
-    if (q.length < 10) return gui(q);
+    var t = nhap(), q = t.value.trim(); if (DANG || HINH_DOC || (!HINH.length && q.length < 4)) return;
+    if (HINH.length || q.length < 10) return gui(q);   // có ảnh: hỏi thẳng, câu ở mục chung không xem được ảnh
     DANG = true;
     A.nv('hdTrung', { q: q }).then(function (d) {
       DANG = false;
@@ -375,13 +436,13 @@
     }, function () { DANG = false; gui(q); });
   }
   function gui(q, them) {
-    var c = { k: Date.now(), hoi: q, luc: Math.floor(Date.now() / 1000), them: them || {} };
-    CHO.push(c); nhap().value = ''; luuNhap(); coGian(); $('hdTrung').classList.add('an');
+    var c = { k: Date.now(), hoi: q, hinh: HINH.slice(), luc: Math.floor(Date.now() / 1000), them: them || {} };
+    CHO.push(c); HINH = []; veHinh(); nhap().value = ''; luuNhap(); coGian(); $('hdTrung').classList.add('an');
     veLuong(); xuongDay(); guiMot(c);
   }
   function guiMot(c) {
     c.loi = ''; veLuong();
-    A.nv('hdHoi', Object.assign({ cn: cnToi(), hoi: c.hoi }, c.them)).then(function (r) {
+    A.nv('hdHoi', Object.assign({ cn: cnToi(), hoi: c.hoi }, c.hinh.length ? { anh: c.hinh } : {}, c.them)).then(function (r) {
       CHO = CHO.filter(function (x) { return x !== c; });
       DS[r.id] = r; if (r.sua > DOI) DOI = r.sua; if (META.con) META.con--; veHan(); veLuong(); xuongDay();
       tai(false).catch(function () { });
@@ -485,14 +546,17 @@
     t.innerHTML = '<div class="hd-dau"><h1>Hỏi đáp<span>Hỏi riêng, các bạn khác không thấy</span></h1>' +
       '<button type="button" class="hd-tron" data-tim aria-label="Tìm trong Hỏi đáp">' + IC.tim + '</button><button type="button" class="hd-tron" data-sotay aria-label="Mở Sổ tay">' + IC.so + '</button></div>' +
       '<div class="hd-seg" id="hdLoc" role="tablist" aria-label="Hỏi đáp"></div><div class="hd-luong" id="hdLuong"><p class="cai" style="text-align:center">Đang tải…</p></div>' +
-      '<div class="hd-goi" id="hdGoi"><div id="hdTrung" class="an"></div><div class="hd-o"><textarea id="hdNhap" rows="1" maxlength="400" enterkeyhint="send" placeholder="Hỏi trợ lý…" aria-label="Câu hỏi"></textarea>' +
+      '<div class="hd-goi" id="hdGoi"><div id="hdTrung" class="an"></div><div class="hd-kem an" id="hdKem"></div><div class="hd-o">' +
+      '<label class="hd-chup" id="hdChup">' + IC.anh + '<input type="file" id="hdFile" accept="image/*" multiple aria-label="Thêm ảnh"></label><textarea id="hdNhap" rows="1" maxlength="400" enterkeyhint="send" placeholder="Hỏi trợ lý…" aria-label="Câu hỏi"></textarea>' +
       '<button type="button" class="hd-gui" id="hdGui" aria-label="Gửi câu hỏi" disabled>' + IC.gui + '</button></div><p class="hd-han" id="hdHan"></p></div>' +
       '<button type="button" class="hd-nhay an" id="hdNhay"></button>';
     var n = nhap(); try { n.value = localStorage.getItem(NHAP_K) || ''; } catch (x) { }
     n.oninput = function () { coGian(); luuNhap(); $('hdTrung').classList.add('an'); };
     n.onkeydown = function (ev) { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && window.matchMedia('(hover: hover)').matches) { ev.preventDefault(); bat(); } };
+    n.onpaste = function (ev) { var f = ev.clipboardData && ev.clipboardData.files; if (f && f.length) { ev.preventDefault(); themHinh(f); } };
+    $('hdFile').onchange = function () { themHinh(this.files); this.value = ''; };
     $('hdGui').onclick = bat;
-    coGian(); veLoc(); veHan();
+    veHinh(); veLoc(); veHan();
     var th = $('thanh'); if (th) t.style.setProperty('--hd-day', (th.offsetHeight || 64) + 'px');
   }
   function mo() {
@@ -508,7 +572,7 @@
     tai(true).catch(function (er) { if (!Object.keys(DS).length) $('hdLuong').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; }).then(hen);
     if (LOC === '' && A.nho) A.nho('hdKenh', { loc: '' }).catch(function () { });   // bản lưu để lần sau mở ngay
   }
-  function dung() { MO = false; clearTimeout(T); var o = $('hdNhay'); if (o) o.classList.add('an'); }
+  function dung() { MO = false; clearTimeout(T); dongPhong(); var o = $('hdNhay'); if (o) o.classList.add('an'); }
   function quayVe(id) { window.chonTabNV('tabHoiDap'); setTimeout(function () { den(id); }, 160); }
 
   document.addEventListener('visibilitychange', function () { if (MO && !document.hidden && !TIM && XEM === 'hoi') tai(false).catch(function () { }).then(hen); });
@@ -517,6 +581,8 @@
     if (ev.target.closest('#hdNhay')) { var nh = $('hdNhay'); nh.classList.add('an'); den(nh.getAttribute('data-den')); return; }
     if (!t.contains(ev.target)) return;
     if ((b = ev.target.closest('[data-xem]'))) { moXem(b.getAttribute('data-xem')); return; }
+    if ((b = ev.target.closest('[data-phong]'))) { moPhong(b); return; }
+    if ((b = ev.target.closest('[data-bo-hinh]'))) { HINH.splice(+b.getAttribute('data-bo-hinh'), 1); veHinh(); nhap().focus(); return; }
     if (ev.target.closest('[data-gopy]')) { veGopY(); return; }
     if (ev.target.closest('[data-gy-dong]')) { khung(); moXem('chung'); return; }
     if ((b = ev.target.closest('[data-cd]'))) { GY.cd = b.getAttribute('data-cd'); [].forEach.call(document.querySelectorAll('[data-cd]'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); return; }
