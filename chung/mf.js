@@ -130,7 +130,7 @@
     pre(fn, args).then(function (d) { ok && ok(d); }, function (e) { fail && fail(e); });
   }
   // Bước 2 (04/12): đặt lịch + bốc số chạy trên Cloudflare khi cấu hình có may_chu_dat_lich (Apps Script vẫn tự chuyển lệnh nếu trang dùng bản cũ)
-  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlXem|dlHuy|dlNgayDoi|dlDoi|btKq)$/, CFGP = null;
+  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlMo|dlXem|dlHuy|dlNgayDoi|dlDoi|btKq)$/, CFGP = null;
   function dlMayChu(fn) {
     if (!DL_HAM.test(fn)) return Promise.resolve(EXEC);
     if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });

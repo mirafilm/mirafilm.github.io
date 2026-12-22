@@ -80,7 +80,7 @@
     K[cn].ve[0].gg = phutCong(g, -9) + ':00';
     return K[cn];
   }
-  function mdl(v) { return { ma: v.ma, ten: v.ten, sdt: v.sdt, gio: v.gio, phut: v.phut, tien: v.tien, tt: v.tt, ttNhan: v.tt, gy: v.gy || '', phong: v.phong, ngayNhan: v.ngay === hom() ? 'Hôm nay' : ngayNhan(v.ngay), ra: v.tt === 'goi' || v.tt === 'checkin' ? phutCong(v.gio, 10) : '', xh: false, tq: 0 }; }
+  function mdl(v) { return { ma: v.ma, ten: v.ten, sdt: v.sdt, gio: v.gio, phut: v.phut, tien: v.tien, tt: v.tt, ttNhan: v.tt, gy: v.gy || '', phong: v.phong, ngayNhan: v.ngay === hom() ? 'Hôm nay' : ngayNhan(v.ngay), ra: v.tt === 'goi' || v.tt === 'checkin' ? phutCong(v.gio, 10) : '', xh: false, tq: 0, maDoi: v.tt === 'da_xn' ? 'K7P2XM' : '' }; }
   function bsNV(cn) {
     var k = khoiTaoK(cn);
     return { ten: { CN1: 'CN 169 Đinh Tiên Hoàng, Q1', CN2: 'CN 270F Võ Thị Sáu, Q3', CN3: 'CN Q5' }[cn], ngay: hom(), maQuay: String(4000 + (+hom().slice(8, 10)) * 37 % 999), url: 'https://mirafilm.vn/', site: '', gio: gioNay() + ':00',
