@@ -888,16 +888,22 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 .gnThe .gnLk{display:block;margin:6px auto 0;background:none;border:0;color:var(--phu);font:13px system-ui,-apple-system,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer}
 /* 20/12 (Hào): đang gõ/chọn trong ô (bàn phím, bánh xe iOS) thì ẩn thanh nút đáy – tránh iOS để thanh lơ lửng giữa trang sau khi bàn phím đóng (xem booth/vuot.js mục 3) */
 @media (max-width:820px){body.dangGo #navDuoi{display:none}}
-/* 23/12 Sổ lỗi (loi-app.js) */
-.loiDs{padding:4px 14px}.loiDs>p{margin:12px 0}.loiDong:first-child{border-top:0}.loiDong .vgNd{flex:1;min-width:0}
-.loiNut{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.loiNut:disabled{cursor:default}
+/* 23/12 Sổ lỗi (loi-app.js) – điện thoại trước: câu lỗi 15px, dòng phụ 13px, vùng bấm cả dòng */
+.loiH3{margin:20px 0 8px}.loiH3 span{color:var(--phu);font-weight:400}
+.loiDs{padding:2px 14px}.loiDs>p{margin:12px 0}
+.loiDong{position:relative;border-top:1px solid var(--vien);padding-left:12px}.loiDong:first-child{border-top:0}
+.loiDong:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--vien)}.loiDong.vg-do:before{background:var(--do)}.loiDong.vg-cam:before{background:#E8955A}
+.loiNut{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;padding:12px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .loiNut:focus-visible{outline:2px solid var(--vang);outline-offset:2px;border-radius:6px}
-.loiNut>*{display:block;overflow-wrap:anywhere}.loiNut .vgLam{margin-top:2px}.loiNut b{font-weight:500}
-.loiNhan{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none}.loiNhan .nhan{white-space:nowrap}
-.loiCt{margin-top:10px}.loiCt label{display:flex;flex-direction:column;gap:4px;margin:8px 0 10px}.loiCt p{overflow-wrap:anywhere}.loiCt summary{min-height:36px;display:flex;align-items:center;cursor:pointer;font-size:13px;color:var(--phu)}
-.loiCho{margin:0 0 10px;color:var(--vang)}
-.loiDx{margin:0 0 12px;padding:12px;border:1px solid var(--vien);border-radius:10px;background:var(--lom)}.loiDx>b{font-weight:500;color:var(--vang)}.loiDx dl{margin:8px 0 12px}.loiDx dt{font-size:12px;color:var(--phu);margin-top:8px}.loiDx dd{margin:2px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.loiDx p{margin:8px 0 0}.loiDx a{color:var(--vang);display:inline-flex;align-items:center;min-height:44px}
-.loiNk{max-height:300px;overflow:auto;margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--lom);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.loiH3{margin:22px 0 4px}.loiBang td{vertical-align:middle}.loiMo{opacity:.62}.loiDo{color:var(--do);font-weight:600}
-.loiBcCt td{padding-top:0}.loiUl{margin:4px 0 10px;padding:0;list-style:none;font-size:13px}.loiUl li{padding:6px 0;border-top:1px solid var(--vien);overflow-wrap:anywhere}.loiUl .nho{display:block}
-@media (max-width:600px){.loiDong{flex-wrap:wrap}.loiDong .vgNd{flex:1 1 100%}.loiNhan{flex-direction:row;order:-1}.loiBang th.r,.loiBang td.r{width:58px}}
+.loiTen{flex:1;min-width:0}.loiTen>*{display:block;overflow-wrap:anywhere}.loiTen .vgTieu{font-size:15px;line-height:1.4}.loiTen .nho{font-size:13px;line-height:1.45;margin-top:3px}
+.loiTen .loiNhan{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.loiDo{color:var(--do);font-weight:600}
+.loiMui{flex:none;width:8px;height:8px;margin-right:4px;border-right:1.6px solid var(--phu);border-bottom:1.6px solid var(--phu);transform:translateY(-2px) rotate(45deg);transition:transform .18s}.loiNut[aria-expanded=true] .loiMui{transform:translateY(2px) rotate(-135deg)}
+.loiCt{padding:0 0 14px}.loiCt label{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-size:13px}.loiCt p{overflow-wrap:anywhere}
+.loiDx{margin:0 0 6px}.loiDx dl{margin:0 0 14px}.loiDx dt{font-size:13px;color:var(--vang);margin-top:12px}.loiDx dt:first-child{margin-top:0}.loiDx dd{margin:3px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.loiDx p{margin:10px 0 0}.loiDx a{color:var(--vang);display:inline-flex;align-items:center;min-height:44px}
+.loiNutHai{display:flex;flex-wrap:wrap;gap:8px}.loiNutHai .n{min-height:44px}
+.loiKt{margin-top:8px}.loiKt>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px;color:var(--phu)}.loiKt>summary:before{content:"›";margin-right:8px;font-size:16px;transition:transform .18s}.loiKt[open]>summary:before{transform:rotate(90deg)}.loiKt>p{margin:0 0 6px}.loiDs>.loiKt{margin:0;border-top:1px solid var(--vien)}.loiDs>.loiKt:first-child{border-top:0}
+.loiNk{max-height:300px;overflow:auto;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--lom);font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.loiBcDau{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px}.loiBcDau .loiH3{margin:0}.loiBcDau .chip{margin:0 0 8px}
+.loiBcCt p{margin:0 0 8px}.loiUl{margin:0 0 8px;padding:0;list-style:none;font-size:13px}.loiUl li{padding:8px 0;border-top:1px solid var(--vien);overflow-wrap:anywhere}.loiUl .nho{display:block}
+@media (max-width:600px){.loiCt input{font-size:16px}.loiNutHai .chinh{flex:1 1 100%}.loiNutHai .nhat{flex:1}}
+@media (prefers-reduced-motion:reduce){.loiMui,.loiKt>summary:before{transition:none}}
