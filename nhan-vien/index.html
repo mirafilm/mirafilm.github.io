@@ -416,7 +416,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 <script src="duyet.js?v=f76218e0"></script>
 <script src="viec-ql.js?v=35b15dfc"></script><script src="luong.js?v=8de5d9ea"></script><script src="chi-ket.js?v=f1cc2158"></script>
 <script src="so-tay.js?v=ae5ae86a"></script>
-<script src="hoi-dap.js?v=63c12f10"></script>
+<script src="hoi-dap.js?v=0d7c8e23"></script>
 <script src="uu-dai.js?v=6d2438e0"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
@@ -697,7 +697,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
     window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.LuongQL.gan({ nv: nv, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
-    $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.HoiDap.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
+    $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.HoiDap.gan({ API: API, nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
       $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;
