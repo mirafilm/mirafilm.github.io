@@ -92,6 +92,8 @@
       (TRUNG_MO ? trung.map(function (t) { return '<p class="cai" style="margin:6px 0 0;color:' + (t.muc === 'do' ? 'var(--cam)' : 'var(--vang)') + '">' + e(t.ten) + ' · ' + e(t.ngay) + ' ' + e(t.ca) + ': ' + e(t.o) + '</p>'; }).join('') : '') + '</div>';
     h += '<table class="bc"><tr><th></th>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c, i) { return '<th>' + c + '<br><span>' + gio[i] + '</span></th>'; }).join('') + '</tr>' +
       ngay.map(function (n) {
+        // 22/12/2026: ngày tiệm nghỉ trong đợt đăng ký sớm (VD Tết) → 1 ô gộp, không bấm được
+        if (n.nghi) return '<tr class="nghi' + (n.qua ? ' qua' : '') + '"><td class="ng">' + e(n.nhan).replace(' ', '<br>') + '</td><td colspan="3" style="text-align:center;color:var(--vang);font-weight:600">🏮 ' + e(n.nghi) + '</td></tr>';
         return '<tr class="' + (n.d === hom ? 'hom' : '') + (n.qua ? ' qua' : '') + '"><td class="ng">' + e(n.nhan).replace(' ', '<br>') + (n.le ? '<br><span style="color:var(--vang)">' + e(n.le.loai) + '</span>' : '') + '</td>' +
           n.ca.map(function (c) { var co = c.ds.filter(function (x) { return x.tt !== 'ĐỔI/NGHỈ'; }).length; return '<td data-o="' + c.r + '" class="' + (co < c.dm && !n.qua ? 'thieu' : '') + (sua && !n.qua ? ' bam' : '') + (MO && MO.cn === CN && MO.r === c.r ? ' mo' : '') + '">' + (c.ds.length ? c.ds.map(function (x) { return the(x, me); }).join('') : '<span class="cai">—</span>') + '</td>'; }).join('') + '</tr>';
       }).join('') + '</table>';
