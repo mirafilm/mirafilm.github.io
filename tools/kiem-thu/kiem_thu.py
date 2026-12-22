@@ -289,7 +289,7 @@ def gia_lap(fn, a):
                     'caTruoc': 8000000, 'nguonTruoc': 'sheets', 'ckBooth': 90000, 'ckBoothLuot': 1, 'sb': None, 'sheetsDaGui': False, 'sheetsLuc': '',
                     'viec': [{'c': 'F', 'ten': 'TRONG CA', 'mo': 'Lau gương', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': []}, {'c': 'I', 'ten': 'ẢNH KHÁCH', 'mo': '', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': [], 'tu': 'story', 'st': {'album': 12, 'dongY': 5, 'khong': 2, 'chua': 5}, 'gt': 'Story 5/12 đồng ý'}],
                     'khoan': ['Rác', 'Mua hàng Shopee', 'Khác'], 'chi': PHIEN_GIA.setdefault('chi', []), 'dangCa': ['Vân Uyên', 'Thế Hùng'], 'dsNV': ['Thế Hùng', 'Thu Tâm', 'Vân Uyên'],
-                    'ketGiu': 8000000, 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'gio': '13:30 – 17:30', 'moCa': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'gio': '13:30 – 17:30'}], 'khoa': bool(g) and not PHIEN_GIA.get('ql'), 'ghi': {'v': g, 'ten': 'Vân Uyên', 'luc': '2026-12-04 17:31:00', 'sua_luc': '', 'sua_boi': ''} if g else None}
+                    'ketGiu': 8000000, 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'gio': '13:30 – 17:30', 'moCa': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'gio': '13:30 – 17:30'}], 'khoa': bool(g) and not PHIEN_GIA.get('ql'), 'ghi': {'v': g, 'ten': 'Vân Uyên', 'luc': '2026-12-04 17:31:00', 'sua_luc': '', 'sua_boi': ''} if g else None, **PHIEN_GIA.get('ccThem', {})}
         if lenh == 'ccXem':   # 08/12: bảng xem lại hôm nay / hôm qua
             return {'cn': 'CN1', 'dsCN': ['CN1'], 'ngay': ['2026-12-04', '2026-12-03'], 'ds': [{'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Thu Tâm'], 'nhan': 8000000, 'dtTM': 300000, 'pkTM': 0, 'ckDoi': 0, 'chi': 0, 'phaiCon': 8300000, 'banGiao': 8300000, 'lech': 0, 'chuLay': 0, 'ckBooth': 90000, 'pkCK': 0, 'giaiTrinh': '', 'luc': '13:31', 'boi': 'Thu Tâm'}]}
         if lenh == 'chiThem':
@@ -488,6 +488,17 @@ def gia_lap(fn, a):
             raise ValueError('Tài khoản không có quyền này')
         if lenh == 'vao' and a[0] == 'tok-ql':
             return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'ten': 'Ngọc Anh', 'pv': ['CN1', 'CN3']}
+        if lenh in ('tbQL', 'tbHen', 'tbHenHuy'):   # 23/12 /booth › Nhân viên › Thông báo NV: hẹn giờ đăng – giống cloudflare/src/thong-bao.js
+            TH = PHIEN_GIA.setdefault('tbHen', [{'id': 1, 'gio': '2027-01-04 09:00', 'tieu': 'Đổi giờ ca 1', 'nd': 'Từ thứ Hai ca 1 bắt đầu 9h30.', 'cn': 'CN3', 'day': 1, 'boi': 'Anh Hào', 'nguon': 'claude', 'tt': 'cho', 'lyDo': '', 'cuaToi': True},
+                                                {'id': 2, 'gio': '2026-12-20 20:30', 'tieu': 'Bài lỡ', 'nd': 'Nội dung bài lỡ.', 'cn': '', 'day': 1, 'boi': 'Anh Hào', 'nguon': '', 'tt': 'lo', 'lyDo': 'Máy chủ lỡ giờ hẹn', 'cuaToi': True}])
+            x = a[2]
+            if lenh == 'tbHen':
+                PHIEN_GIA['tbHenGui'] = x; gio = x['gio'].replace('T', ' ')
+                if x.get('id'): [h.update(gio=gio, tieu=x['tieu'], nd=x['nd'], cn=x['cn'], day=int(x['day'])) for h in TH if h['id'] == x['id']]
+                else: TH.append({'id': 9, 'gio': gio, 'tieu': x['tieu'], 'nd': x['nd'], 'cn': x['cn'], 'day': int(x['day']), 'boi': 'Anh Hào', 'nguon': '', 'tt': 'cho', 'lyDo': '', 'cuaToi': True})
+                return {'ok': True, 'id': x.get('id') or 9, 'gio': gio}
+            if lenh == 'tbHenHuy': TH[:] = [h for h in TH if h['id'] != x['id']]; return {'ok': True}
+            return {'ds': [{'id': 5, 'luc': '2026-12-20 10:00:00', 'tieu': 'Khách thân thiết', 'nd': 'Nội dung đã đăng.', 'cn': '', 'boi': 'Anh Hào', 'an': 0, 'cuaToi': True, 'daDoc': [{'ten': 'Vy', 'luc': '2026-12-20 10:05:00'}], 'chuaDoc': ['An']}], 'hen': sorted(TH, key=lambda h: h['gio']), 'pv': ['CN1', 'CN2', 'CN3']}
         if lenh == 'vao':
             return {'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Thử'}
         if lenh == 'maySong':
@@ -981,6 +992,20 @@ async def main():
         await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
         kt('Chưa tới ca của bạn' in await pg.inner_text('#tabChot') and await pg.locator('#ccXinDoi').count() == 1, 'chốt ca: chưa tới ca theo lịch → không mở, gợi ý xin đổi ca')
         PHIEN_GIA['khongCa'] = False
+        # 22/12: CN2 self-booth ghi CK nhiều hơn tiền về → báo rõ, cho sửa tay số đổi tiền (bắt buộc giải trình)
+        PHIEN_GIA['ccThem'] = {'cn2': True, 'ckTD': True, 'sb': {'tm': 0, 'ck': 1390000}, 'doiTien': {'t': 1260000, 'ds': [{'tien': 20000, 'gio': '17:58', 'caNhan': True}, {'tien': 150000, 'gio': '18:08'}, {'tien': 150000, 'gio': '18:09'}, {'tien': 150000, 'gio': '18:39'}, {'tien': 150000, 'gio': '20:27'}, {'tien': 150000, 'gio': '20:34'}, {'tien': 90000, 'gio': '21:00', 'caNhan': True}, {'tien': 150000, 'gio': '21:03'}, {'tien': 250000, 'gio': '21:24'}],
+                                'tong': 3480000, 'n': 26, 'may': 2220000, 'mayN': 17, 'coc': 0, 'cocN': 0, 'hd': 3370000, 'hdN': 24, 'hdMG': [], 'caNhan': 110000}}
+        await pg.click('#thanh >> text=Ca'); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#tabChot'); kt('1.260.000' in t and '1.390.000' in t and 'nhiều hơn tiền về 130.000' in t and 'khoan gửi' in t and await pg.locator('#ccHoi').count() == 1, 'chốt ca CN2: báo self-booth CK ghi dư, không âm thầm về 0')
+        await pg.fill('#ccNhan', '8000000'); await pg.press('#ccNhan', 'Tab'); await pg.wait_for_timeout(200)
+        if LUU_ANH: await pg.locator('#tabChot .the:has(#ccPkCK)').screenshot(path='/tmp/kiem-thu/chot-ca-sb-du.png')
+        await pg.click('#ccTayMo'); await pg.wait_for_timeout(200); await pg.fill('#ccTay', '20000'); await pg.press('#ccTay', 'Tab'); await pg.wait_for_timeout(200)
+        await pg.fill('#ccBG', '7980000'); await pg.press('#ccBG', 'Tab'); await pg.wait_for_timeout(200)
+        t = await pg.inner_text('#tabChot'); kt('7.980.000' in t and 'KHỚP KÉT' in t.upper() and await pg.locator('#ccGT').count() == 1 and await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca CN2: sửa tay đổi tiền 20k → trừ két, bắt giải trình')
+        if LUU_ANH: await pg.locator('#tabChot .cc2').screenshot(path='/tmp/kiem-thu/chot-ca-sua-tay.png')
+        await pg.click('#ccTayBo'); await pg.wait_for_timeout(200)
+        kt(await pg.locator('#ccTay').count() == 0 and '8.000.000' in await pg.inner_text('#tabChot'), 'chốt ca CN2: dùng lại số máy tính')
+        PHIEN_GIA.pop('ccThem'); await pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('mfcc')).forEach(k => localStorage.removeItem(k))")
         await pg.click('#thanh >> text=Ca'); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabChot')
         if os.environ.get('CHUP'): await pg.screenshot(path='/tmp/chot-ca-dau.png'); await pg.evaluate('window.scrollTo(0, document.body.scrollHeight)'); await pg.wait_for_timeout(200); await pg.screenshot(path='/tmp/chot-ca-cuoi.png'); await pg.evaluate('window.scrollTo(0,0)')
@@ -1381,6 +1406,23 @@ async def main():
         await pg.locator('#dvApp').screenshot(path='/tmp/kiem-thu/booth-ban-app.png') if LUU_ANH else None
         await pg.click('#dvApp button:text-is("Mở cho tất cả máy")'); await pg.wait_for_timeout(500)
         kt('Mở cho tất cả máy' not in await pg.inner_text('#dvApp') and PHIEN_GIA['app']['od'] == '20261216-a1b2c3d', 'Bản app: Mở cho tất cả máy')
+        await pg.click('#nav >> text=Nhân viên'); await pg.click('#gopThanh .gopCuon button:text-is("Thông báo NV")'); await pg.wait_for_timeout(600)   # 23/12 hẹn giờ đăng thông báo NV
+        t = await pg.inner_text('#tb')
+        kt('Đang hẹn' in t and '09:00 T2 04/01' in t and 'nhờ Claude' in t and 'Chưa đăng được' in t and 'Máy chủ lỡ giờ hẹn' in t, 'Thông báo NV: danh sách đang hẹn, bài lỡ giờ kèm lý do')
+        kt(not await pg.is_visible('#tbGio') and await pg.inner_text('#tbNut') == 'Đăng', 'Thông báo NV: mặc định đăng ngay')
+        await pg.fill('#tbTieu', 'Tắt máy booth'); await pg.fill('#tbNd', 'Bấm "Tắt máy".\n\nChờ đèn tắt.'); await pg.click('#tbHenN')
+        kt((await pg.input_value('#tbGio')).endswith('T20:30') and re.match(r'Hẹn 20:30 (hôm nay|ngày mai)$', await pg.inner_text('#tbNut')), 'Thông báo NV: Hẹn giờ gợi sẵn 20:30, nút ghi rõ giờ đăng')
+        await pg.fill('#tbGio', '2020-01-01T08:00'); await pg.click('#tbNut'); await pg.wait_for_timeout(200)
+        kt('tbHenGui' not in PHIEN_GIA, 'Thông báo NV: giờ đã qua thì không gửi')
+        mai = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7, days=1)).strftime('%Y-%m-%d')
+        await pg.fill('#tbGio', mai + 'T21:15'); await pg.click('#tbNut'); await pg.wait_for_timeout(500); g = PHIEN_GIA.get('tbHenGui') or {}
+        kt(g.get('gio') == mai + 'T21:15' and g.get('nd') == 'Bấm "Tắt máy".\n\nChờ đèn tắt.' and g.get('day') is True and not g.get('id') and '21:15 ngày mai' in await pg.inner_text('#tb') and await pg.input_value('#tbTieu') == '', 'Thông báo NV: hẹn 1 lần bấm, hiện trong Đang hẹn, xoá ô soạn')
+        await pg.click('#tb .tbThe:has-text("Tắt máy booth") button:text-is("Sửa")'); await pg.fill('#tbTieu', 'Tắt máy booth cuối ca')
+        kt(await pg.is_disabled('#tbNgay') and await pg.inner_text('#tbNut') == 'Lưu, đăng 21:15 ngày mai', 'Thông báo NV: Sửa đưa bài lên ô soạn')
+        await pg.click('#tbNut'); await pg.wait_for_timeout(500)
+        kt(PHIEN_GIA['tbHenGui'].get('id') == 9 and 'Tắt máy booth cuối ca' in await pg.inner_text('#tb'), 'Thông báo NV: lưu bài sửa đúng id')
+        h9 = pg.locator('#tb .tbThe:has-text("cuối ca") button.do'); await h9.click(); kt(await h9.inner_text() == 'Bấm lần nữa để huỷ', 'Thông báo NV: huỷ hẹn phải bấm 2 lần')
+        await h9.click(); await pg.wait_for_timeout(500); kt('cuối ca' not in await pg.inner_text('#tb'), 'Thông báo NV: huỷ hẹn')
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Tổng quan")'); await pg.wait_for_timeout(400)
         kt(await pg.is_visible('#viecGap'), 'Việc gấp hiện lại khi về Tổng quan')
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh .gopCuon button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
