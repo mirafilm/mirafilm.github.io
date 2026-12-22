@@ -736,6 +736,7 @@ async def main():
         await pg.click('[data-hr="toi"]'); await pg.wait_for_timeout(200)
         # 09/12 Luật BVDLCN: ô đồng ý dữ liệu không tích sẵn, chưa tích thì không giữ chỗ; chân trang pháp lý + thanh cookie
         kt(await pg.evaluate("!!document.getElementById('okdl') && !document.getElementById('okdl').checked && !!document.querySelector('.dlok a[href=\"/chinh-sach/#bao-mat\"]')"), 'đặt lịch: ô đồng ý dữ liệu cá nhân, không tích sẵn, có link chính sách')
+        kt(await pg.evaluate("/dưới 16 tuổi.*giám hộ/.test(document.querySelector('.dlok').textContent)"), 'đặt lịch: ô đồng ý có câu khách dưới 16 tuổi')
         await pg.fill('#ten', 'Khách Thử'); await pg.fill('#sdt', '0900000000'); await pg.check('#ok')
         await pg.click('#go'); await pg.wait_for_timeout(300)
         kt('Chính sách bảo mật' in await pg.inner_text('.err'), 'đặt lịch: chưa tích đồng ý dữ liệu → báo, không gửi đơn')
