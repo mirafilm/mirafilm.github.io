@@ -342,7 +342,8 @@
     "don_khach_thang": 12,
     "story_ngay": 30,
     "story_de_danh_ngay": 90,
-    "goi_y_ngay": 180
+    "goi_y_ngay": 180,
+    "hoi_dap_ngay": 30
   },
   "dien_nuoc": {
     "_ghi_chu": "14/12/2026 (Hào duyệt): lịch quản lý ghi số công tơ trong app NV › Quản lý. ngay = ngày trong tháng, gio = giờ bắt đầu. Kỳ = tháng đọc số; số tự vào ô vàng tab 'Điện nước (mới)' (Tổng hợp tháng) ở dòng tháng trước. tu_ky = tháng bắt đầu nhắc. CN3 không ghi: GS25 gửi chỉ số và hoá đơn qua email (Apps Script đọc).",

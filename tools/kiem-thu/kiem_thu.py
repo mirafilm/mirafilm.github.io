@@ -1,4 +1,4 @@
-import os
+import base64, os
 #!/usr/bin/env python3
 """Kiểm thử tự động giao diện mirafilm.vn – chạy trước khi đưa web lên (GitHub Action "Kiểm thử + đưa web lên").
 
@@ -270,7 +270,7 @@ def gia_lap(fn, a):
             if lenh == 'hdHoi':
                 PHIEN_GIA.setdefault('hdHoi', []).append(a[2])
                 x = {'id': len(hd) + 1, 'luc': 1765000000, 'sua': 1765000000, 'ten': 'Vân Uyên', 'cn': a[2].get('cn', ''), 'hoi': a[2]['hoi'], 'loai': 'co', 'tt': 'da_tra', 'kenh': 'chung', 'vai_tl': 'bot', 'nguoi_tl': 'Trợ lý',
-                     'tra_loi': 'Gửi được, ghi giải trình.', 'buoc': ['Đếm lại két.', 'Báo quản lý.'], 'nut': 'chot_ca', 'muc': 'chot-ca:2', 'luc_tl': 1765000000, 'cua_toi': True, 'ro': 0, 'toi_ro': False}
+                     'tra_loi': 'Gửi được, ghi giải trình.', 'buoc': ['Đếm lại két.', 'Báo quản lý.'], 'nut': 'chot_ca', 'muc': 'chot-ca:2', 'luc_tl': 1765000000, 'cua_toi': True, 'ro': 0, 'toi_ro': False, 'hinh': a[2].get('anh', [])}
                 hd.append(x); return x
             if lenh == 'hdDG':
                 x = [y for y in hd if y['id'] == a[2]['id']][0]; x.update({'toi_ro': True, 'ro': 1, 'tt': 'xong', 'faq': True, 'cong': True}); return x
@@ -986,6 +986,19 @@ async def main():
         t = await pg.inner_text('#tabHoiDap'); kt('Chưa chắc làm sao' in t and 'các bạn khác không thấy' in t and 'Chỉ bạn thấy câu mình hỏi' in t and 'còn trả lời bạn 15 câu' in await pg.inner_text('#hdHan'), 'hỏi đáp: hỏi riêng, màn trống + còn 15 câu hôm nay')
         await pg.fill('#hdNhap', 'Két lệch 20k thì gửi chốt ca được không'); await pg.click('#hdGui'); await pg.wait_for_selector('#tabHoiDap .hd-lam', timeout=5000)
         t = await pg.inner_text('#hdLuong'); kt('Trợ lý' in t and 'Đếm lại két' in t and 'Mở Chốt ca' in t and 'Sổ tay: Chốt ca' in t and PHIEN_GIA['hdHoi'][-1].get('cn') == 'CN1', 'hỏi đáp: trợ lý trả lời ngay dưới câu hỏi, có nút Mở Chốt ca + chip Sổ tay')
+        # 22/12 ảnh kèm câu: chọn ảnh → thu nhỏ jpeg, bỏ được, gửi không cần gõ chữ, xem to; dán cũng nhận
+        px = await pg.evaluate("(() => { const c = document.createElement('canvas'); c.width = 2600; c.height = 1300; c.getContext('2d').fillRect(0, 0, 9, 9); return c.toDataURL('image/png').split(',')[1]; })()")
+        tep = {'name': 'loi.png', 'mimeType': 'image/png', 'buffer': base64.b64decode(px)}
+        await pg.set_input_files('#hdFile', [tep, tep, tep]); await pg.wait_for_function("document.querySelectorAll('#hdKem img').length === 2", timeout=5000)
+        kt(await pg.locator('#hdChup.het').count() == 1 and await pg.is_enabled('#hdGui'), 'hỏi đáp ảnh: tối đa 2 ảnh, có ảnh thì gửi được dù chưa gõ')
+        await pg.click('#hdKem [data-bo-hinh="1"]'); await pg.click('#hdGui'); await pg.wait_for_function("document.querySelectorAll('#hdLuong .hd-hinh img').length === 1 && !document.querySelector('#hdLuong .hd-dang')", timeout=5000)
+        g = PHIEN_GIA['hdHoi'][-1]; co = await pg.evaluate("u => new Promise(r => { const i = new Image(); i.onload = () => r([i.width, i.height]); i.src = u; })", g['anh'][0])
+        kt(len(g['anh']) == 1 and g['anh'][0].startswith('data:image/jpeg') and co == [1280, 640] and await pg.locator('#hdKem img').count() == 0, 'hỏi đáp ảnh: thu nhỏ 1280px jpeg trước khi gửi, ô ảnh trống lại')
+        await pg.click('#hdLuong [data-phong]'); kt(await pg.locator('#hdPhong img').count() == 1, 'hỏi đáp ảnh: bấm xem to'); await pg.keyboard.press('Escape'); kt(await pg.locator('#hdPhong').count() == 0, 'hỏi đáp ảnh: Esc đóng')
+        await pg.evaluate("b => { const u = Uint8Array.from(atob(b), c => c.charCodeAt(0)), d = new DataTransfer(); d.items.add(new File([u], 'dan.png', { type: 'image/png' })); document.getElementById('hdNhap').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }", px)
+        await pg.wait_for_function("document.querySelectorAll('#hdKem img').length === 1", timeout=5000); kt(True, 'hỏi đáp ảnh: dán ảnh từ bộ nhớ tạm'); await pg.click('#hdKem [data-bo-hinh="0"]')
+        PHIEN_GIA['hd'].pop(); await pg.click('#tabHoiDap [data-xem="chung"]'); await pg.wait_for_timeout(200)
+        await pg.click('#thanh >> text=Chốt ca'); await pg.click('#thanh >> text=Hỏi đáp'); await pg.click('#tabHoiDap [data-xem="hoi"]'); await pg.wait_for_timeout(500)
         await pg.click('#tabHoiDap .hd-chip'); await pg.wait_for_timeout(500)
         kt(await pg.locator('#tabSoTay .sd-buoc li.chi').count() == 1 and 'Bàn giao két' in await pg.inner_text('#tabSoTay li.chi') and 'CN3: CK máy app tự điền' in await pg.inner_text('#tabSoTay li.chi') and await pg.locator('#tabSoTay [data-quay]').count() == 2, 'hỏi đáp → Sổ tay: sáng đúng bước 2, dòng CN3 riêng, có Quay lại câu hỏi')
         await pg.click('#tabSoTay [data-quay] >> nth=0'); await pg.wait_for_timeout(400)
