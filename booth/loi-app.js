@@ -74,7 +74,7 @@ function loiBcHtml() {   // máy có chuyện lên trước, máy bình thườn
   var dong = function (x) {
     var b = x.bc, mo = LOI_BCM === x.may, n = ngat(b);
     return '<div class="loiDong loiMay' + (n ? ' vg-do' : '') + '"><button class="loiNut" data-nut="tu-do" aria-expanded="' + mo + '" onclick="loiBcMo(\'' + esc(x.may) + '\')"><span class="loiTen"><span class="vgTieu">' + esc(x.phong) + '</span><span class="nho">' + esc(x.cn) + ' | ' + (b.luot || 0) + ' lượt | gửi ' + loiGio(x.luc) + '</span>' +
-      (n || b.loi ? '<span class="nho">' + (n ? '<b class="loiDo">Tắt ngang ' + n + ' lần</b>' : '') + (n && b.loi ? ', ' : '') + (b.loi ? b.loi + ' dòng lỗi' : '') + '</span>' : '') + '</span><i class="loiMui" aria-hidden="true"></i></button>' + (mo ? '<div class="loiCt loiBcCt">' + loiBcCt(b) + '</div>' : '') + '</div>';
+      (n || b.loi ? '<span class="nho">' + (n ? '<b class="loiDo">Bị ngắt ' + n + ' lần</b>' : '') + (n && b.loi ? ', ' : '') + (b.loi ? b.loi + ' dòng lỗi' : '') + '</span>' : '') + '</span><i class="loiMui" aria-hidden="true"></i></button>' + (mo ? '<div class="loiCt loiBcCt">' + loiBcCt(b) + '</div>' : '') + '</div>';
   };
   return '<div class="loiBcDau"><h3 class="loiH3">Báo cáo máy</h3><div class="chip"><select aria-label="Ngày" onchange="loiBcNgay(this.value)">' + loiOp(ngay, LOI_NGAY) + '</select></div></div>' +
     '<div class="the loiDs">' + xau.map(dong).join('') + (tot.length ? '<details class="loiKt"' + (xau.length && !tot.some(function (x) { return x.may === LOI_BCM }) ? '' : ' open') + '><summary>' + tot.length + ' máy chạy bình thường</summary>' + tot.map(dong).join('') + '</details>' : '') +
