@@ -125,6 +125,7 @@
       dong('=', 'Két phải còn', so(phaiCon), 'tong') +
       dong('', 'Đếm thật cuối ca', o('ccBG', v.banGiao)) +
       '<div class="kq ' + (v.banGiao === '' ? '' : lechBG ? 'lech' : 'khop') + '"><span>' + (v.banGiao === '' ? 'Đếm két rồi gõ số thật' : lechBG ? 'LỆCH ' + (n(v.banGiao) > phaiCon ? '+' : '') + tien(n(v.banGiao) - phaiCon) : 'KHỚP KÉT') + '</span><span>' + (v.banGiao === '' ? '' : lechBG ? 'đếm lại / ghi giải trình' : '✓') + '</span></div>' +
+      (sbDu && !suaTay && v.banGiao !== '' && !lechBG ? '<div class="bao">Két khớp nhưng ô Khách CK đổi tiền chưa đúng. Có đổi tiền cho khách thì xem ghi chú bên Chuyển khoản trước khi gửi.</div>' : '') +
       (d.ca === 'Ca 3' ? dong('', 'Chủ lấy (bỏ phong bì)<small>để lại ' + tien(n(v.banGiao) - n(v.chuLay)) + (n(v.banGiao) > d.ketGiu ? ' | <button type="button" class="nho" id="ccChuDien">điền ' + tien(n(v.banGiao) - d.ketGiu) + '</button>' : '') + '</small>', o('ccChu', v.chuLay)) : '') +
       (canGT ? '<label for="ccGT">Giải trình (bắt buộc khi ' + (suaTay && ckDoi !== ckMay ? 'lệch hoặc sửa tay' : 'lệch') + ')</label><textarea id="ccGT" maxlength="400" rows="2" placeholder="VD: thối nhầm khách 50k lúc 16:40">' + e(v.giaiTrinh) + '</textarea>' : '') + '</div>';
     // CHUYỂN KHOẢN – Lark
@@ -133,10 +134,10 @@
         (L.cocN ? dong('', 'Cọc đặt lịch<small>' + L.cocN + ' khoản, tự vào đơn đặt lịch</small>', so(L.coc), 'auto') : '') +
         dong('', 'CK khác cần tách<small>' + (L.ds.length ? L.ds.map(function (x) { return (x.gio ? x.gio + ' ' : '') + tien(x.tien) + (x.caNhan ? ' (TK cá nhân)' : ''); }).join(' | ') : 'không có') + '</small>', so(sbCK && tuDien ? L.t : conLai), 'tong') +
         (sbCK && tuDien ? dong('−', 'Self-booth CK<small>theo tab Self-booth (mới)</small>', so(sbCK), 'auto') : '') +
-        (sbDu ? '<div class="bao">Self-booth ghi CK nhiều hơn tiền về ' + tien(sbDu) + '. Kiểm tab Self-booth: khách đã cọc thì chỉ ghi phần thu thêm, khách trả tiền mặt thì ghi cột tiền mặt. Sửa xong chờ khoảng 10 phút rồi mở lại.</div>' : '') +
+        (sbDu ? '<div class="bao">Self-booth ghi CK nhiều hơn tiền về ' + tien(sbDu) + (suaTay ? '.' : ' nên ô đổi tiền ra 0. Số này chưa đúng, khoan gửi.') + '<span style="display:block;color:var(--phu)">1. Mở tab Self-booth (mới), tìm khách đã cọc mà cột chuyển khoản ghi cả tiền cọc. Chỉ để lại phần thu thêm.<br>2. Khách trả tiền mặt thì chuyển số sang cột tiền mặt.<br>3. Chờ khoảng 10 phút rồi mở lại Chốt ca.' + (suaTay ? '' : '<br>Chưa tìm ra dòng sai thì bấm "sửa" bên dưới, gõ số tiền mặt đã đưa khách và ghi giải trình.') + ' <button type="button" class="nho" id="ccHoi">Hỏi trợ lý</button></span></div>' : '') +
         (tuDien ? dong('↳', 'Phụ kiện CK', o('ccPkCK', v.pkCK), 'con') +
           (suaTay ? dong('↳', 'Khách CK đổi tiền<small>sửa tay, máy tính ' + tien(ckMay) + ' <button type="button" class="nho" id="ccTayBo">dùng số máy</button></small>', o('ccTay', v.ckTay), 'con')
-            : dong('↳', 'Khách CK đổi tiền<small>còn lại, trừ vào két' + (sbCK ? ' <button type="button" class="nho" id="ccTayMo">sửa</button>' : '') + '</small>', '<div class="so' + (quaPK ? ' sai' : '') + '">' + tien(ckDoi) + '</div>', 'con auto')) +
+            : dong('↳', 'Khách CK đổi tiền<small>' + (sbCK ? 'phải bằng tiền mặt đã lấy từ két đưa khách' : 'còn lại, trừ vào két') + (sbCK ? ' <button type="button" class="nho" id="ccTayMo">sửa</button>' : '') + '</small>', '<div class="so' + (quaPK ? ' sai' : '') + '">' + tien(ckDoi) + '</div>', 'con auto')) +
           (quaTay ? '<div class="bao">Số đổi tiền lớn hơn tổng CK khác. App chỉ tính ' + tien(tranDoi) + '.</div>' : '') +
           (quaPK ? '<div class="bao">Phụ kiện CK lớn hơn phần CK khác. Kiểm lại.</div>' : '')
           // 08/12 (Hào): chi nhánh còn máy Bella/Unibooth – CK máy chưa có mã PTB nên nhân viên tự tách đổi tiền + phụ kiện, phần còn lại là CK máy chụp
@@ -180,6 +181,7 @@
       el.onchange = function () { setTimeout(ve, 0); };
     });
     if ($('ccTayMo')) $('ccTayMo').onclick = function () { V.ckTay = 0; luuNhap(); ve(); if ($('ccTay')) { $('ccTay').focus(); $('ccTay').select(); } };
+    if ($('ccHoi')) $('ccHoi').onclick = function () { window.chonTabNV('tabHoiDap'); };
     if ($('ccTayBo')) $('ccTayBo').onclick = function () { V.ckTay = ''; luuNhap(); ve(); };
     if ($('ccGT')) $('ccGT').oninput = function () { V.giaiTrinh = this.value; luuNhap(); var b = $('ccGui'); if (b) b.disabled = this.value.trim().length < 8; };
     [].forEach.call(document.querySelectorAll('[data-viec]'), function (el) { el.onchange = function () { V.viec[el.getAttribute('data-viec')] = el.type === 'checkbox' ? el.checked : el.value; luuNhap(); }; });

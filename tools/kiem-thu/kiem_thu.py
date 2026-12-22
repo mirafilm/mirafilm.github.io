@@ -954,7 +954,7 @@ async def main():
         PHIEN_GIA['ccThem'] = {'cn2': True, 'ckTD': True, 'sb': {'tm': 0, 'ck': 1390000}, 'doiTien': {'t': 1260000, 'ds': [{'tien': 20000, 'gio': '17:58', 'caNhan': True}, {'tien': 150000, 'gio': '18:08'}, {'tien': 150000, 'gio': '18:09'}, {'tien': 150000, 'gio': '18:39'}, {'tien': 150000, 'gio': '20:27'}, {'tien': 150000, 'gio': '20:34'}, {'tien': 90000, 'gio': '21:00', 'caNhan': True}, {'tien': 150000, 'gio': '21:03'}, {'tien': 250000, 'gio': '21:24'}],
                                 'tong': 3480000, 'n': 26, 'may': 2220000, 'mayN': 17, 'coc': 0, 'cocN': 0, 'hd': 3370000, 'hdN': 24, 'hdMG': [], 'caNhan': 110000}}
         await pg.click('#thanh >> text=Ca'); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
-        t = await pg.inner_text('#tabChot'); kt('1.260.000' in t and '1.390.000' in t and 'nhiều hơn tiền về 130.000' in t, 'chốt ca CN2: báo self-booth CK ghi dư, không âm thầm về 0')
+        t = await pg.inner_text('#tabChot'); kt('1.260.000' in t and '1.390.000' in t and 'nhiều hơn tiền về 130.000' in t and 'khoan gửi' in t and await pg.locator('#ccHoi').count() == 1, 'chốt ca CN2: báo self-booth CK ghi dư, không âm thầm về 0')
         await pg.fill('#ccNhan', '8000000'); await pg.press('#ccNhan', 'Tab'); await pg.wait_for_timeout(200)
         if LUU_ANH: await pg.locator('#tabChot .the:has(#ccPkCK)').screenshot(path='/tmp/kiem-thu/chot-ca-sb-du.png')
         await pg.click('#ccTayMo'); await pg.wait_for_timeout(200); await pg.fill('#ccTay', '20000'); await pg.press('#ccTay', 'Tab'); await pg.wait_for_timeout(200)
