@@ -428,6 +428,17 @@ tr.nhomCn td{white-space:normal}
 .tbDay{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--phu)}
 .tbDay input{width:18px;height:18px;accent-color:var(--vang)}
 .tbHang .chinh{min-width:120px;min-height:40px}
+.tbNuts{justify-content:flex-end}.tbNuts .n{min-height:40px}
+/* 23/12 hẹn giờ đăng */
+.tbLuc{display:inline-flex;border:1px solid var(--vien);border-radius:8px;overflow:hidden}
+.tbLuc button{font:inherit;font-size:14px;min-height:40px;padding:0 16px;border:0;background:rgba(12,1,1,.6);color:var(--phu);cursor:pointer}
+.tbLuc button+button{border-left:1px solid var(--vien)}
+.tbLuc button[aria-pressed=true]{background:var(--lom);color:var(--vang);font-weight:600}.tbLuc button:disabled{opacity:.45;cursor:default}
+.tbLuc button:focus-visible{outline:2px solid rgba(212,169,94,.7);outline-offset:-2px}
+#tbGio{flex:1;min-width:210px;min-height:40px;color-scheme:dark;font-variant-numeric:tabular-nums}#tbGio[hidden]{display:none}
+.tbSua{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--vang)}
+.tbGioHen{flex:none;color:var(--vang);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.tbGioHen.lo{color:var(--do)}
+.tbDangSua{border-color:var(--vang)}
 .tbDau{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.tbDau b{font-weight:600;font-size:16px}
 .tbNd{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5}
 .tbNd.gon{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
