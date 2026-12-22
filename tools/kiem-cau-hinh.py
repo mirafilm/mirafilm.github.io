@@ -186,7 +186,7 @@ def kiem(d, goc=None):
     p3 = d.get('pos365') or {}
     for k in ('gian_hang', 'tu_tao_cn', 'tai_khoan_ck'): ds_cn(p3.get(k), f'pos365.{k}')
 
-    for k in ('may_chu_booth', 'may_chu_dat_lich', 'may_chu_dang_ky_ca'):
+    for k in ('may_chu_booth', 'may_chu_dat_lich', 'may_chu_dang_ky_ca', 'may_chu_bot'):
         if k in d and not (isinstance(d[k], str) and d[k].startswith('https://')): loi(k, 'phải là link https://')
 
 

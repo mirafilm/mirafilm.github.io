@@ -1,4 +1,4 @@
-/* global veBan, veCanh, NV_TEN, DH:writable, taiDH, veViec, hopChoDuyet, viecDH, viecTrongPhong */
+/* global veBan, veCanh, NV_TEN, DH:writable, taiDH, veViec, hopChoDuyet, viecDH, viecTrongPhong, veTc */
 // 19/12 (Hào: "giao diện văn phòng tách bạch khỏi /booth, vì còn HCNS, Minh Phú, pháp lý, hợp đồng") – trang mirafilm.vn/van-phong/.
 // Chỉ admin. Cùng phiên đăng nhập với /booth (cookie httpOnly của api.mirafilm.vn), cùng máy chủ: btQL vpDS / vpSua / vpBo / vpDocLai / vpGui / vpCai.
 // Sổ chứng từ do thư ký (Claude Haiku → Sonnet) điền từ mail chungtu@mirafilm.vn và Drive "00. Hộp nhận"; anh chỉ xác nhận dòng không chắc.
@@ -35,7 +35,7 @@ function ra(chuDong) {
   try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   D = null; document.body.classList.add('khoa'); $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('nav').innerHTML = $('navDuoi').innerHTML = '';
 }
-var TABS = [['hn', 'Văn phòng', '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>'], ['bt', 'Bản tin', '<path d="M5 4h12v16H6a1 1 0 0 1-1-1z"/><path d="M17 8h2v11a1 1 0 0 1-2 0M8 8h6M8 12h6M8 16h4"/>'], ['viec', 'Việc', '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>'], ['so', 'Sổ', '<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/>'],
+var TABS = [['hn', 'Văn phòng', '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>'], ['bt', 'Bản tin', '<path d="M5 4h12v16H6a1 1 0 0 1-1-1z"/><path d="M17 8h2v11a1 1 0 0 1-2 0M8 8h6M8 12h6M8 16h4"/>'], ['viec', 'Việc', '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>'], ['tc', 'Tài chính', '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'], ['so', 'Sổ', '<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/>'],
   ['hop', 'Hộp nhận', '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'], ['han', 'Hạn & lịch', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
   ['cai', 'Cài đặt', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>']];
 function moVo(d) {
@@ -96,7 +96,7 @@ function ve() {
   var tb = TAB.split(':')[0];
   TABS.concat([['phong']]).forEach(function (t) { $(t[0]).hidden = t[0] !== tb });
   [].forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === (tb === 'phong' ? 'hn' : SO_CON[tb] ? 'so' : tb)) });
-  ({ hn: veHn, bt: veBt, viec: veViec, so: veSo, hop: veHop, han: veHan, cai: veCai, phong: vePhong })[tb]();
+  ({ hn: veHn, bt: veBt, viec: veViec, so: veSo, hop: veHop, han: veHan, cai: veCai, tc: veTc, phong: vePhong })[tb]();
 }
 // ---------- Sơ đồ văn phòng (19/12, Hào: "các phòng ban có icon riêng, trải trên nền để hiểu dữ liệu đang vướng ở đâu, cần duyệt gì") ----------
 // Mỗi phòng = 1 ô trên mặt bằng: màu theo việc nặng nhất (đỏ vướng · cam trong tuần · vàng cần xem · xanh ổn), số việc, 2 dòng việc đầu.
@@ -108,7 +108,7 @@ var PHONG = [
   ['hd', 'Hợp đồng & Đối tác', 'Thuê mặt bằng, nhà cung cấp', 'hd', [], ''],
   ['ns', 'Nhân sự', 'Hồ sơ, hợp đồng lao động, lương', 'ns', [], '/booth/#lg'],
   ['kt', 'Kế toán – Thuế', 'Hoá đơn, VAT, chép Chốt ca', 'kt', ['Hoá đơn', 'Chốt ca'], ''],
-  ['tc', 'Tài chính', 'Dòng tiền, hoà vốn ca', '', [], '/booth/#hvc'],
+  ['tc', 'Tài chính', 'Sổ thu chi, lãi lỗ, hoàn vốn', '', [], '/booth/#hvc'],
   ['vh', 'Vận hành 3 chi nhánh', 'Máy booth, ca, kho', 'cn', ['Máy booth', 'Hạn gói'], '/booth/'],
   ['it', 'Hệ thống', 'Máy chủ, dịch vụ, kết nối', '', ['Máy chủ', 'Giới hạn dịch vụ', 'Kết nối', 'Hệ thống', 'Bản app'], '/booth/#dv'],
   ['mk', 'Marketing', 'Nội dung, review, khách quen', '', [], ''],
@@ -193,6 +193,7 @@ function vePhong() {
   h += viecTrongPhong(p[0]);
   if (p[3]) { var ds = theoVP(D.ds).filter(function (r) { return mangCua(r) === p[3] && r.tt !== 'bo' }); h += '<div class="the"><h3>Chứng từ (' + ds.length + ')</h3>' + (ds.length ? '<div class="vpDs">' + ds.slice(0, 30).map(dong).join('') + '</div>' : '<p class="nho">Chưa có. Gửi về chungtu@mirafilm.vn hoặc Drive 00. Hộp nhận.</p>') + '</div>'; }
   if (p[0] === 'kt') h += '<div class="the"><h3>EasyBooks</h3><p class="nho">Sắp nối: đối chiếu báo cáo tài chính trên EasyBooks với số nội bộ (doanh thu Chốt ca, Sổ thu chi). Chờ anh gửi hướng dẫn tích hợp.</p></div>';
+  if (p[0] === 'tc') h += '<div class="vpNut"><button class="n chinh" onclick="tab(\'tc\')">Mở báo cáo tài chính</button></div>';
   if (p[5]) h += '<p><a href="' + p[5] + '">Mở phần chi tiết trên /booth ›</a></p>';
   if (!p[3] && !p[4].length && !p[5] && p[0] !== 'gd' && p[0] !== 'lt' && !viecDH(p[0]).length) h += '<p class="nho">Phòng này chưa nối dữ liệu. Sẽ thêm ở các giai đoạn sau.</p>';
   $('phong').innerHTML = h;

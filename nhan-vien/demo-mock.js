@@ -80,7 +80,7 @@
     K[cn].ve[0].gg = phutCong(g, -9) + ':00';
     return K[cn];
   }
-  function mdl(v) { return { ma: v.ma, ten: v.ten, sdt: v.sdt, gio: v.gio, phut: v.phut, tien: v.tien, tt: v.tt, ttNhan: v.tt, gy: v.gy || '', phong: v.phong, ngayNhan: v.ngay === hom() ? 'Hôm nay' : ngayNhan(v.ngay), ra: v.tt === 'goi' || v.tt === 'checkin' ? phutCong(v.gio, 10) : '', xh: false, tq: 0 }; }
+  function mdl(v) { return { ma: v.ma, ten: v.ten, sdt: v.sdt, gio: v.gio, phut: v.phut, tien: v.tien, tt: v.tt, ttNhan: v.tt, gy: v.gy || '', phong: v.phong, ngayNhan: v.ngay === hom() ? 'Hôm nay' : ngayNhan(v.ngay), ra: v.tt === 'goi' || v.tt === 'checkin' ? phutCong(v.gio, 10) : '', xh: false, tq: 0, maDoi: v.tt === 'da_xn' ? 'K7P2XM' : '' }; }
   function bsNV(cn) {
     var k = khoiTaoK(cn);
     return { ten: { CN1: 'CN 169 Đinh Tiên Hoàng, Q1', CN2: 'CN 270F Võ Thị Sáu, Q3', CN3: 'CN Q5' }[cn], ngay: hom(), maQuay: String(4000 + (+hom().slice(8, 10)) * 37 % 999), url: 'https://mirafilm.vn/', site: '', gio: gioNay() + ':00',
@@ -155,17 +155,18 @@
           if (!S.dk[key]) { var ds = []; DS_NV[cn].forEach(function (t, j) { if ((i * 3 + c + j + ci) % 4 === 0 && t !== S.ten) ds.push({ ten: t, tt: tuan > hom() ? 'ĐK' : 'XẾP' }); }); S.dk[key] = ds.slice(0, 2); }
           cas.push({ r: r, ca: 'Ca ' + (c + 1), gio: ['09:30 - 13:30', '13:30 - 17:30', '17:30 - 22:30'][c], dm: c === 2 ? 2 : 1, ds: S.dk[key].map(function (x) { return Object.assign({}, x); }), gc: (S.dk[key + '|gc'] || '') });
         }
-        ngay.push({ d: d, nhan: ngayNhan(d), qua: d < hom(), ca: cas, le: d.slice(5) === '12-25' ? { ten: 'Giáng sinh', loai: 'Lễ' } : null });
+        ngay.push({ d: d, nhan: ngayNhan(d), qua: d < hom(), ca: cas, le: d.slice(5) === '12-25' ? { ten: 'Giáng sinh', loai: 'Lễ' } : null, nghi: NGHI_TET[d] });
       }
       cns[cn] = { ngay: ngay, nv: DS_NV[cn] };
     });
     var trung = [];   // 06/12: trùng giờ ở 2 chi nhánh (như máy chủ: tl = 'do' khi đã xếp cả 2, 'vang' khi còn đăng ký)
     cns.CN1.ngay.forEach(function (n0, i) { [0, 1, 2].forEach(function (c) { var gap = {}; ['CN1', 'CN2', 'CN3'].forEach(function (cn) { cns[cn].ngay[i].ca[c].ds.forEach(function (x) { if (x.tt !== 'ĐỔI/NGHỈ') (gap[x.ten] = gap[x.ten] || []).push([cn, x]); }); });
       Object.keys(gap).forEach(function (t) { var g = gap[t]; if (g.length < 2) return; var muc = g.every(function (y) { return y[1].tt !== 'ĐK'; }) ? 'do' : 'vang'; g.forEach(function (y) { y[1].tl = muc; }); trung.push({ ten: t, ngay: n0.nhan, ca: 'Ca ' + (c + 1), o: g.map(function (y) { return y[0] + ' (' + y[1].tt + ')'; }).join(' + '), muc: muc }); }); }); });
-    return { tuan: tuan, tt: tuan > hom() ? 'ĐANG MỞ, hạn 22:00 thứ Tư' : 'Tuần này', mo: true, conHan: true, cns: cns, trung: trung };
+    return { tuan: tuan, tt: tuan >= '2027-02-01' && tuan <= '2027-02-08' ? 'ĐANG MỞ đăng ký Tết – hạn 22:00 thứ Bảy 02/01' : tuan > hom() ? 'ĐANG MỞ, hạn 22:00 thứ Tư' : 'Tuần này', mo: true, conHan: true, cns: cns, trung: trung };
   }
   function dkTim(r) { for (var k in S.dk) if (/\|\d+$/.test(k) && +k.split('|')[1] === r) return k.split('|')[0]; return ''; }
-  var TUAN = function () { return [{ d: T0, nhan: 'Tuần này' }, { d: cong(T0, 7), nhan: 'Tuần sau' }]; };
+  var NGHI_TET = { '2027-02-04': 'Nghỉ Tết (28 Tết)', '2027-02-05': 'Nghỉ Tết (29 Tết)', '2027-02-06': 'Nghỉ Tết (mùng 1)' };   // 22/12: đợt đăng ký sớm (mirafilm.json › dang_ky_ca)
+  var TUAN = function () { return [{ d: T0, nhan: 'Tuần này · ' + T0.slice(8, 10) + '/' + T0.slice(5, 7) }, { d: cong(T0, 7), nhan: 'Tuần sau · ' + cong(T0, 7).slice(8, 10) + '/' + cong(T0, 7).slice(5, 7) }, { d: '2027-02-01', nhan: 'Tết · 01/02–07/02', dot: 'Tết' }, { d: '2027-02-08', nhan: 'Tết · 08/02–14/02', dot: 'Tết' }]; };
   var TUAN_XEM = T0;
 
   function btNV(lenh, a) {
