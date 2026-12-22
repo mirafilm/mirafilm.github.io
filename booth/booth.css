@@ -877,3 +877,14 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 .gnThe .gnLk{display:block;margin:6px auto 0;background:none;border:0;color:var(--phu);font:13px system-ui,-apple-system,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer}
 /* 20/12 (Hào): đang gõ/chọn trong ô (bàn phím, bánh xe iOS) thì ẩn thanh nút đáy – tránh iOS để thanh lơ lửng giữa trang sau khi bàn phím đóng (xem booth/vuot.js mục 3) */
 @media (max-width:820px){body.dangGo #navDuoi{display:none}}
+/* 23/12 Sổ lỗi (loi-app.js) */
+.loiDs{padding:4px 14px}.loiDs>p{margin:12px 0}.loiDong:first-child{border-top:0}.loiDong .vgNd{flex:1;min-width:0}
+.loiNut{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.loiNut:disabled{cursor:default}
+.loiNut:focus-visible{outline:2px solid var(--vang);outline-offset:2px;border-radius:6px}
+.loiNut>*{display:block;overflow-wrap:anywhere}.loiNut .vgLam{margin-top:2px}.loiNut b{font-weight:500}
+.loiNhan{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none}.loiNhan .nhan{white-space:nowrap}
+.loiCt{margin-top:10px}.loiCt label{display:flex;flex-direction:column;gap:4px;margin:8px 0 10px}.loiCt p{overflow-wrap:anywhere}.loiCt summary{min-height:36px;display:flex;align-items:center;cursor:pointer;font-size:13px;color:var(--phu)}
+.loiNk{max-height:300px;overflow:auto;margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--lom);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.loiH3{margin:22px 0 4px}.loiBang td{vertical-align:middle}.loiMo{opacity:.62}.loiDo{color:var(--do);font-weight:600}
+.loiBcCt td{padding-top:0}.loiUl{margin:4px 0 10px;padding:0;list-style:none;font-size:13px}.loiUl li{padding:6px 0;border-top:1px solid var(--vien);overflow-wrap:anywhere}.loiUl .nho{display:block}
+@media (max-width:600px){.loiDong{flex-wrap:wrap}.loiDong .vgNd{flex:1 1 100%}.loiNhan{flex-direction:row;order:-1}.loiBang th.r,.loiBang td.r{width:58px}}
