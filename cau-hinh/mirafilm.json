@@ -437,6 +437,8 @@
   "may_chu_booth": "https://api.mirafilm.vn",
   "may_chu_dat_lich": "https://api.mirafilm.vn",
   "may_chu_dang_ky_ca": "https://api.mirafilm.vn",
+  "may_chu_bot": "https://api.mirafilm.vn",
+  "_ghi_chu_may_chu_bot": "Máy chủ gửi tin hoá đơn cuối ca, tin đầu ca và nhắc tin nhắn khách chưa trả lời. Xoá dòng may_chu_bot = Apps Script \"Boc so cho\" tự nhận lại trong ≤ 10 phút.",
   "_ghi_chu_may_chu_booth": "Địa chỉ máy chủ của app booth riêng + trang /booth/. Trống = Apps Script \"Boc so cho\". Điền https://api.mirafilm.vn (Cloudflare Workers, 02/12) là mọi máy booth chuyển trong ≤ 6 giờ (mở lại app để chuyển ngay); xoá đi là quay về Apps Script.",
   "turnstile": {
     "_ghi_chu": "Chống spam đặt lịch + bốc số (04/12). site_key công khai; máy chủ chỉ bắt buộc khi Worker có bí mật TURNSTILE_SECRET. Xoá dòng site_key = tắt ô xác minh.",
@@ -555,12 +557,13 @@
     "quan_ly_chia": { "NV06": { "CN1": 0.6667, "CN3": 0.3333 }, "NV08": { "CN2": 1 } }
   },
   "van_phong": {
-    "ghi_chu": "Văn phòng ảo /van-phong/: thư ký đọc chứng từ (model_re rẻ, model_kho khi tin_cay thấp), ngân sách USD/tháng, nhắc hạn trước nhac_truoc ngày, lịch cố định (MM-DD, DD hoặc cuoi). Hồ sơ nhân sự không gửi model khi gui_model_nhan_su=false. Người gửi tin cậy + địa chỉ riêng lưu trong máy chủ (không ở file này).",
+    "ghi_chu": "Văn phòng ảo /van-phong/: thư ký đọc chứng từ (model_re rẻ, model_kho khi tin_cay thấp), ngân sách USD/tháng (phuong_an_usd = phần riêng để soạn phương án Việc gấp + Analytics), nhắc hạn trước nhac_truoc ngày, lịch cố định (MM-DD, DD hoặc cuoi). Hồ sơ nhân sự không gửi model khi gui_model_nhan_su=false. Người gửi tin cậy + địa chỉ riêng lưu trong máy chủ (không ở file này).",
     "bat": true,
     "model_re": "claude-haiku-5-5",
     "model_kho": "claude-sonnet-5-5",
     "tin_cay": 0.75,
     "ngan_sach_usd": 10,
+    "phuong_an_usd": 3,
     "canh_bao_pt": 80,
     "nhac_truoc": [30, 7, 1],
     "gui_model_nhan_su": false,
