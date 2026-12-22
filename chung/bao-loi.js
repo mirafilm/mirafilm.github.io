@@ -9,7 +9,7 @@
   function sach(s) { return String(s || '').replace(/(https?:\/\/[^\s?#)]+)[?#][^\s:)]*/g, '$1').replace(/https?:\/\/mirafilm\.vn/g, ''); }
   function gui(tieu, cho, nd) {
     tieu = sach(tieu).slice(0, 300); cho = sach(cho).slice(0, 200); nd = sach(nd).slice(0, 4000);
-    if (!tieu || BO.test(tieu) || /extension:\/\//.test(cho + nd)) return;
+    if (!tieu || BO.test(tieu) || /extension:\/\/|static\.cloudflareinsights\.com/.test(cho + nd)) return;   // mã đếm lượt xem của Cloudflare hay bị trình chặn quảng cáo chặn, trang vẫn chạy đủ
     var k = tieu + cho; if (DA[k] || SO >= 8) return; DA[k] = 1; SO++;
     window.MF_LOI.ds.push(tieu);
     if (location.hostname !== 'mirafilm.vn') return;   // bản thử trên máy / kiểm thử: chỉ ghi vào MF_LOI.ds
