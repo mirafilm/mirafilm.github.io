@@ -3,7 +3,7 @@
 //    Không có việc → 1 dòng xanh. Nút "Mở" đi tới tab xử lý, "✓ Đã xử lý" ẩn tới hết ngày, hôm sau còn lỗi thì hiện lại (16/12 Hào). Chấm đỏ trên menu Tổng quan khi có việc đỏ.
 //  • Dịch vụ: thêm "4. Việc nền máy chủ" (nhịp tim từng việc cron) + "5. Bản app máy booth" (máy thử, mở cho tất cả, quay về bản trước).
 // Máy chủ: btQL viecGap → { luc, ds[{id,muc,nhom,tieu,nd,lam,tab}], an, dem{do,cam,vang} } · viecGapAn {id,muc} · dv (+ nen[]) · appXem / appMo / appVe / appMayThu {ds}
-/* global $, esc, goi, bao, tab, TOI */
+/* global $, esc, goi, bao, tab, TOI, pxO, pxTai */
 /* exported veVg, vgAn, vgMo, vgVang, dvNenHtml, dvApp, appMo, appVe, appLuuThu */
 var VG = null, VG_VANG = false, APP = null;
 var VG_MUC = { do: ['Làm ngay', 'do'], cam: ['Trong tuần', 'cam'], vang: ['Nên xem', 'vang'] };
@@ -11,7 +11,7 @@ function vgDong(x) {
   return '<div class="vgDong vg-' + x.muc + (x.tab ? ' coMo' : '') + '"><div class="vgNd"' + (x.tab ? ' onclick="if(DT_HEP.matches)vgMo(\'' + x.tab + '\')"' : '') + '><div class="vgTieu">' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + '</span></div>' +
     (x.nd ? '<div class="nho">' + esc(x.nd) + '</div>' : '') + (x.lam ? '<div class="vgLam">' + esc(x.lam) + '</div>' : '') + '</div>' +
     '<div class="vgNut">' + (x.tab ? '<button class="n" onclick="vgMo(\'' + x.tab + '\')">Mở</button>' : '') +
-    '<button class="n nhat" onclick="vgAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\',\'' + x.muc + '\')" title="Đã xử lý hôm nay: không báo lại tới hết ngày, mai còn lỗi thì báo tiếp" aria-label="Đã xử lý">✓<span class="vgChu"> Đã xử lý</span></button></div></div>';
+    '<button class="n nhat" onclick="vgAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\',\'' + x.muc + '\')" title="Đã xử lý hôm nay: không báo lại tới hết ngày, mai còn lỗi thì báo tiếp" aria-label="Đã xử lý">✓<span class="vgChu"> Đã xử lý</span></button></div></div>' + pxO('vg', x);   // 23/12 phương án agent soạn (phuong-an.js)
 }
 function vgVe(d) {
   VG = d = d || { ds: [], dem: {} }; d.dem = d.dem || {};
@@ -24,6 +24,7 @@ function vgVe(d) {
   el.innerHTML = '<div class="the vgHop' + (d.dem.do ? ' coDo' : '') + '"><h3>Việc gấp <span class="vgDem">' + dem + '</span><span class="nho vgLuc">' + (d.an ? d.an + ' đã xử lý | ' : '') + luc + '</span></h3>' +
     gap.map(vgDong).join('') +
     (vang.length ? (gap.length ? '<button class="vgThem" onclick="vgVang()">' + (VG_VANG ? 'Ẩn' : 'Xem') + ' ' + vang.length + ' việc nên xem</button>' : '') + (VG_VANG || !gap.length ? vang.map(vgDong).join('') : '') : '') + '</div>';
+  pxTai('vg', d.ds, function (x) { return x.muc !== 'vang'; });
 }
 function veVg() {
   var el = $('viecGap'); if (!el) return;

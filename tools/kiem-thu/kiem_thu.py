@@ -491,6 +491,22 @@ def gia_lap(fn, a):
             dt = [{'ngay': '2026-11-%02d' % d, 'cn': cn, 'tong': g, 'sb': 0, 'booth': g, 'pk': 0} for d in range(1, 31) for cn, g in (('CN1', 2000000), ('CN2', 3000000), ('CN3', 5000000))]
             return {'hom': '2026-12-02', 'cap': '2026-12-02 10:00:00', 'dt': dt + [{'ngay': '2026-12-01', 'cn': 'CN3', 'tong': 4500000, 'sb': 0, 'booth': 4400000, 'pk': 100000}],
                     'may': [{'ngay': '2026-12-01', 'cn': 'CN3', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'so': 12, 'tm': 900000, 'ck': 360000}]}
+        if lenh in ('pxDS', 'pxSoan', 'pxDuyet', 'pxBo'):   # 23/12 phương án agent soạn cho Việc gấp + Gợi ý tuần
+            P = PHIEN_GIA.setdefault('px', {}); PHIEN_GIA.setdefault('pxGoi', []).append((lenh, a[2]))
+            if lenh == 'pxSoan':
+                for x in a[2]['ds']:
+                    in_ = x['id'].startswith('in|')
+                    P[x['id']] = {'id': len(P) + 1, 'ref': x['id'], 'tt': 'cho', 'luc': 1, 'duyet': 0, 'loi': '', 'vi_sao': 'Ruy băng DNP đã hết nên máy dừng in, khách The Cabin chưa lấy được ảnh.' if in_ else 'Số liệu cho thấy cần thử một thay đổi nhỏ trong tuần này rồi so lại.' if a[2]['nguon'] == 'gy' else 'Chưa rõ nguyên nhân, cần kiểm nhật ký máy chủ trước.',
+                        'buoc': ([{'loai': 'nhac_ca', 'cn': 'CN3', 'tieu': 'Thay ruy băng máy in The Cabin', 'nd': 'Máy in The Cabin hết ruy băng rồi, tụi em thay cuộn mới giúp anh, in thử 1 tờ xem ổn chưa rồi nhắn lại Ngọc Anh nhé.'},
+                                  {'loai': 'nhac_ql', 'cn': 'CN3', 'tieu': 'Kiểm khách chưa nhận ảnh', 'nd': 'Từ lúc máy in The Cabin lỗi có khách nào chưa nhận được ảnh không, em coi lại các lượt đó rồi in bù cho khách giúp anh nha.'}] if in_ else
+                                 [{'loai': 'giao_viec', 'tieu': 'Kiểm nguyên nhân và báo lại cách sửa', 'nd': 'Đọc nhật ký lỗi, nêu nguyên nhân và cách sửa.', 'phong': 'it', 'han_ngay': 1}]) + [{'loai': 'anh_lam', 'tieu': 'Đặt thêm ruy băng nếu kho còn dưới 2 cuộn' if in_ else 'Mở tab liên quan xem số mới nhất', 'nd': 'Xem tồn kho CN3 trước khi đặt.' if in_ else '', 'tab': 'kho' if in_ else 'dv'}]}
+            if lenh in ('pxDuyet', 'pxBo'):
+                p = [x for x in P.values() if x['id'] == a[2]['id']][0]; p['tt'] = 'bo' if lenh == 'pxBo' else 'duyet'
+                for i, b in enumerate(p['buoc']):
+                    if lenh == 'pxDuyet': b['kq'] = 'bo' if not a[2]['buoc'][i]['bat'] else 'anh' if b['loai'] == 'anh_lam' else 'xong'; b['ghi'] = 'Đã gửi tới 2 máy' if b['loai'].startswith('nhac') else ''
+                return p
+            ids = a[2].get('ids') or [x['id'] for x in a[2]['ds']]
+            return {'ds': {i: P[i] for i in ids if i in P}, 'het': ''}
         if lenh == 'gyDaAn':   # 17/12 Gợi ý tuần: tick lưu máy chủ
             return []
         if lenh == 'caChot':   # 17/12: ca đã chốt → Tổng quan dùng số chốt ca (CN1 Ca 3 hôm qua: 500k tiền mặt, máy không có phiên)
@@ -1340,6 +1356,14 @@ async def main():
         kt('Việc gấp' in t and '2 làm ngay' in t and '2 trong tuần' in t and 'Quét cọc' in t and 'Máy in The Cabin' in t and 'Marquee' not in t and 'Xem 2 việc nên xem' in t, 'Việc gấp: đỏ + cam hiện ngay, vàng gói lại')
         kt(await pg.evaluate("document.querySelector('#nav button[data-gop=tq]').classList.contains('coDo')"), 'Việc gấp: chấm đỏ trên menu Tổng quan khi có việc làm ngay')
         await pg.locator('#viecGap').screenshot(path='/tmp/kiem-thu/booth-viec-gap.png') if LUU_ANH else None
+        # 23/12 phương án: đỏ + cam tự soạn, vàng bấm mới soạn; bỏ bước, sửa tin, duyệt 1 lần
+        G = PHIEN_GIA['pxGoi']; kt([x['id'] for l, v in G if l == 'pxSoan' and v['nguon'] == 'vg' for x in v['ds']].count('in|DESKTOP-HL6JP78') == 1 and not any(x['muc'] == 'vang' for l, v in G if l == 'pxSoan' and v['nguon'] == 'vg' for x in v['ds']), 'Phương án: tự soạn việc đỏ + cam 1 lần, không soạn việc nên xem')
+        o = pg.locator('#viecGap .vgDong:has-text("Máy in The Cabin") + .pxO')
+        kt('Phương án 3 bước' in await o.inner_text() and not any(l == 'pxDuyet' for l, v in G), 'Phương án: 1 dòng dưới việc, chưa duyệt thì không làm gì')
+        await o.locator('.pxDau').click(); await o.locator('li').nth(1).locator('input').uncheck(); await o.locator('textarea').first.fill('Các em thay ruy băng nhé.')
+        kt('Duyệt 2 bước' in await o.inner_text(), 'Phương án: bỏ 1 bước → Duyệt 2 bước')
+        await o.locator('button.chinh').click(); await pg.wait_for_timeout(300)
+        D = [v for l, v in G if l == 'pxDuyet']; kt(len(D) == 1 and [b['bat'] for b in D[0]['buoc']] == [1, 0, 1] and D[0]['buoc'][0]['nd'] == 'Các em thay ruy băng nhé.' and 'Đã gửi tới 2 máy' in await o.inner_text(), 'Phương án: duyệt gửi đúng bước đã chọn + chữ đã sửa, hiện kết quả')
         await pg.click('#viecGap .vgThem'); await pg.wait_for_timeout(200)
         kt('Marquee' in await pg.inner_text('#viecGap'), 'Việc gấp: bấm Xem → hiện việc nên xem')
         await pg.click('#viecGap .vgDong:has-text("Marquee") button[aria-label="Đã xử lý"]'); await pg.wait_for_timeout(400)
@@ -1443,6 +1467,7 @@ async def main():
         await pg.evaluate("PH_PHONG='';PH_KY='nay';vePh()"); await pg.wait_for_timeout(400)
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Analytics")'); await pg.wait_for_timeout(600)
         kt(await pg.locator('#at #goiY').count() == 1 and await pg.evaluate("$('goiY').textContent.length > 0"), '17/12 Analytics: ô Gợi ý tuần này ở đầu tab')
+        kt(await pg.evaluate("pxO('gy', {id:'x\"><b>1'}).indexOf('<b>1') < 0") and await pg.locator('#goiY .vgDong').count() == await pg.locator('#goiY .pxO').count(), '23/12 Gợi ý tuần: mỗi gợi ý có chỗ phương án')
         gy = await pg.evaluate("""(()=>{ var h = ngay(new Date()), ds = [], i = 0, ph = function (d, n) { for (var k = 0; k < n; k++) ds.push({ luc: cong(h, -d) + ' 19:0' + (k % 10) + ':00', phong: 'P1', cn: 'CN1', to: 1, kieu: 'Canon R100', tm: 1, ck: 0, tt: 'TM', al: 'a' + (i++), mo: 0 }); };
           for (var d = 7; d < 28; d++) ph(d, 3); for (d = 0; d < 7; d++) ph(d, 1);
           var r = gyTinh(ds, { chi_nhanh: [{ ma_noi_bo: 'CN1', go_live_booth: '2020-01-01 00:00', phong: [{ ten: 'P1', loai: 'pb' }] }] }, null);
