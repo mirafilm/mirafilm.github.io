@@ -85,11 +85,13 @@
     cssGon();
     var d = D, v = V, L = d.doiTien, tongChi = d.chi.reduce(function (t, c) { return t + c.so; }, 0), QL = !!A.NV.ql;
     var sbCK = d.cn2 && d.sb ? d.sb.ck || 0 : 0, tuDien = !!(d.ckTD && L), conLai = L ? (tuDien ? Math.max(0, L.t - sbCK) : L.t) : 0,   /* 17/12: CN2 – CK self-booth ở quầy (tab Self-booth) không phải đổi tiền */
-      pkCK = n(v.pkCK), ckDoi = tuDien ? Math.max(0, conLai - pkCK) : n(v.ckDoi), quaPK = tuDien && pkCK > conLai, sbTM = d.cn2 && d.sb ? d.sb.tm || 0 : 0, quaTach = !tuDien && L && ckDoi + pkCK > conLai;
+      pkCK = n(v.pkCK), ckMay = Math.max(0, conLai - pkCK), suaTay = tuDien && sbCK > 0 && v.ckTay !== '' && v.ckTay != null,   /* 22/12: CN2 – tab Self-booth ghi dư CK thì số tự tính bị trừ về 0 → cho sửa tay, bắt buộc giải trình */
+      sbDu = tuDien ? Math.max(0, sbCK - L.t) : 0, tranDoi = L ? Math.max(0, L.t - pkCK) : 0, quaTay = suaTay && n(v.ckTay) > tranDoi,
+      ckDoi = tuDien ? (suaTay ? Math.min(n(v.ckTay), tranDoi) : ckMay) : n(v.ckDoi), quaPK = tuDien && pkCK > conLai, sbTM = d.cn2 && d.sb ? d.sb.tm || 0 : 0, quaTach = !tuDien && L && ckDoi + pkCK > conLai;
     var tmVao = n(v.dtTM) + (d.inThemTM || 0) + n(v.pkTM) + sbTM, phaiCon = n(v.nhan) + tmVao - ckDoi - tongChi;
     var lechMay = d.doiSoat && v.dtTM !== '' ? n(v.dtTM) - (d.mayTM || 0) : 0, quaMay = Math.abs(lechMay) > (d.lechToiDa || 10000);
     var lechNhan = v.nhan !== '' && d.caTruoc != null && n(v.nhan) !== d.caTruoc, lechBG = v.banGiao !== '' && n(v.banGiao) !== phaiCon;
-    var canGT = lechNhan || lechBG || quaMay, chuaDu = v.nhan === '' || v.banGiao === '' || !v.nv.length, khoa = chuaDu || (canGT && String(v.giaiTrinh || '').trim().length < 8);
+    var canGT = lechNhan || lechBG || quaMay || (suaTay && ckDoi !== ckMay), chuaDu = v.nhan === '' || v.banGiao === '' || !v.nv.length, khoa = chuaDu || (canGT && String(v.giaiTrinh || '').trim().length < 8);
     var o = function (id, val) { return '<input id="' + id + '" inputmode="numeric" value="' + (val === '' ? '' : tien(val)) + '" placeholder="0">'; };
     var dong = function (dau, ten, phai, lop) { return '<div class="d' + (lop ? ' ' + lop : '') + '"><i>' + dau + '</i><div>' + ten + '</div>' + phai + '</div>'; };
     var so = function (x) { return '<div class="so">' + tien(x) + '</div>'; };
@@ -115,7 +117,7 @@
       (d.inThemLuot ? dong('+', 'In thêm tại quầy<small>app máy tự ghi, ' + d.inThemLuot + ' lần</small>', so(d.inThemTM || 0), 'auto') : '') +
       (d.cn2 ? dong('+', 'Self-booth tiền mặt<small>tự cộng từ Sheets</small>', so(sbTM), 'auto') : '') +
       dong('+', 'Phụ kiện tiền mặt', o('ccPkTM', v.pkTM)) +
-      dong('−', 'Khách CK đổi tiền<small>' + (tuDien ? 'tự tính bên Chuyển khoản' : 'gõ bên Chuyển khoản') + '</small>', so(ckDoi), 'auto') +
+      dong('−', 'Khách CK đổi tiền<small>' + (suaTay ? 'sửa tay bên Chuyển khoản' : tuDien ? 'tự tính bên Chuyển khoản' : 'gõ bên Chuyển khoản') + '</small>', so(ckDoi), 'auto') +
       dong('−', 'Chi tiền mặt<small>' + (d.chi.length ? d.chi.map(function (c) { return e(c.khoan) + ' ' + tien(c.so) + (c.cuaToi || QL ? ' <button class="nho" data-xoachi="' + c.id + '">xoá</button>' : ''); }).join(' | ') + ' | ' : '') + '<button type="button" class="nho" id="ccChiMo">+ thêm (chụp HĐ)</button></small>', so(tongChi), 'auto') +
       '<form id="ccChiF" class="an"><label for="ccChiSo">Số tiền</label><input id="ccChiSo" inputmode="numeric" placeholder="0"><label for="ccChiK">Khoản mục</label><select id="ccChiK">' + d.khoan.map(function (k) { return '<option>' + e(k) + '</option>'; }).join('') + '</select>' +
       '<label for="ccChiND">Nội dung</label><input id="ccChiND" maxlength="200" placeholder="VD: 2 bình nước suối"><label for="ccChiAnh">Ảnh hoá đơn</label><input id="ccChiAnh" type="file" accept="image/*"><img id="ccChiXem" class="xem-anh an" alt="">' +
@@ -124,21 +126,25 @@
       dong('', 'Đếm thật cuối ca', o('ccBG', v.banGiao)) +
       '<div class="kq ' + (v.banGiao === '' ? '' : lechBG ? 'lech' : 'khop') + '"><span>' + (v.banGiao === '' ? 'Đếm két rồi gõ số thật' : lechBG ? 'LỆCH ' + (n(v.banGiao) > phaiCon ? '+' : '') + tien(n(v.banGiao) - phaiCon) : 'KHỚP KÉT') + '</span><span>' + (v.banGiao === '' ? '' : lechBG ? 'đếm lại / ghi giải trình' : '✓') + '</span></div>' +
       (d.ca === 'Ca 3' ? dong('', 'Chủ lấy (bỏ phong bì)<small>để lại ' + tien(n(v.banGiao) - n(v.chuLay)) + (n(v.banGiao) > d.ketGiu ? ' | <button type="button" class="nho" id="ccChuDien">điền ' + tien(n(v.banGiao) - d.ketGiu) + '</button>' : '') + '</small>', o('ccChu', v.chuLay)) : '') +
-      (canGT ? '<label for="ccGT">Giải trình (bắt buộc khi lệch)</label><textarea id="ccGT" maxlength="400" rows="2" placeholder="VD: thối nhầm khách 50k lúc 16:40">' + e(v.giaiTrinh) + '</textarea>' : '') + '</div>';
+      (canGT ? '<label for="ccGT">Giải trình (bắt buộc khi ' + (suaTay && ckDoi !== ckMay ? 'lệch hoặc sửa tay' : 'lệch') + ')</label><textarea id="ccGT" maxlength="400" rows="2" placeholder="VD: thối nhầm khách 50k lúc 16:40">' + e(v.giaiTrinh) + '</textarea>' : '') + '</div>';
     // CHUYỂN KHOẢN – Lark
     h += '<div class="the"><h3>Chuyển khoản | Lark<span>' + (L ? tien(L.tong) + ' | ' + L.n + ' khoản' : '') + '</span></h3>' +
       (L ? ((tuDien || L.mayN) ? dong('', 'CK trên máy<small>' + L.mayN + ' khoản mã PTB, app tự cộng</small>', so(L.may), 'auto') : '') +
         (L.cocN ? dong('', 'Cọc đặt lịch<small>' + L.cocN + ' khoản, tự vào đơn đặt lịch</small>', so(L.coc), 'auto') : '') +
-        dong('', 'CK khác cần tách<small>' + (L.ds.length ? L.ds.map(function (x) { return (x.gio ? x.gio + ' ' : '') + tien(x.tien) + (x.caNhan ? ' (TK cá nhân)' : ''); }).join(' | ') : 'không có') + '</small>', so(conLai), 'tong') +
+        dong('', 'CK khác cần tách<small>' + (L.ds.length ? L.ds.map(function (x) { return (x.gio ? x.gio + ' ' : '') + tien(x.tien) + (x.caNhan ? ' (TK cá nhân)' : ''); }).join(' | ') : 'không có') + '</small>', so(sbCK && tuDien ? L.t : conLai), 'tong') +
+        (sbCK && tuDien ? dong('−', 'Self-booth CK<small>theo tab Self-booth (mới)</small>', so(sbCK), 'auto') : '') +
+        (sbDu ? '<div class="bao">Self-booth ghi CK nhiều hơn tiền về ' + tien(sbDu) + '. Kiểm tab Self-booth: khách đã cọc thì chỉ ghi phần thu thêm, khách trả tiền mặt thì ghi cột tiền mặt. Sửa xong chờ khoảng 10 phút rồi mở lại.</div>' : '') +
         (tuDien ? dong('↳', 'Phụ kiện CK', o('ccPkCK', v.pkCK), 'con') +
-          dong('↳', 'Khách CK đổi tiền<small>còn lại, trừ vào két</small>', '<div class="so' + (quaPK ? ' sai' : '') + '">' + tien(ckDoi) + '</div>', 'con auto') +
+          (suaTay ? dong('↳', 'Khách CK đổi tiền<small>sửa tay, máy tính ' + tien(ckMay) + ' <button type="button" class="nho" id="ccTayBo">dùng số máy</button></small>', o('ccTay', v.ckTay), 'con')
+            : dong('↳', 'Khách CK đổi tiền<small>còn lại, trừ vào két' + (sbCK ? ' <button type="button" class="nho" id="ccTayMo">sửa</button>' : '') + '</small>', '<div class="so' + (quaPK ? ' sai' : '') + '">' + tien(ckDoi) + '</div>', 'con auto')) +
+          (quaTay ? '<div class="bao">Số đổi tiền lớn hơn tổng CK khác. App chỉ tính ' + tien(tranDoi) + '.</div>' : '') +
           (quaPK ? '<div class="bao">Phụ kiện CK lớn hơn phần CK khác. Kiểm lại.</div>' : '')
           // 08/12 (Hào): chi nhánh còn máy Bella/Unibooth – CK máy chưa có mã PTB nên nhân viên tự tách đổi tiền + phụ kiện, phần còn lại là CK máy chụp
           : dong('↳', 'Khách CK đổi tiền<small>trừ vào két</small>', o('ccCK', v.ckDoi), 'con') +
           dong('↳', 'Phụ kiện CK', o('ccPkCK', v.pkCK), 'con') +
           dong('↳', 'Còn lại: CK máy chụp<small>tự tính</small>', '<div class="so' + (quaTach ? ' sai' : '') + '">' + tien(Math.max(0, conLai - ckDoi - pkCK)) + '</div>', 'con auto') +
           (quaTach ? '<div class="bao">Đổi tiền + phụ kiện CK lớn hơn phần CK khác. Kiểm lại.</div>' : '')) +
-        (d.cn2 && d.sb && d.sb.ck ? '<p class="cai" style="margin:4px 0 0;font-size:12px">Self-booth CK (Sheets): ' + tien(d.sb.ck) + '</p>' : '') +
+        (!tuDien && d.cn2 && d.sb && d.sb.ck ? '<p class="cai" style="margin:4px 0 0;font-size:12px">Self-booth CK (Sheets): ' + tien(d.sb.ck) + '</p>' : '') +
         '<div class="kq khop"><span>Xuất ' + L.hdN + ' hoá đơn</span><span>' + tien(L.hd) + '</span></div>' +
         (L.hdMG && L.hdMG.length ? '<div class="mg">' + L.hdMG.map(function (x) { return '<div><span>' + tien(x[0]) + '</span><b>× ' + x[1] + '</b></div>'; }).join('') + '</div>' : '') +
         (L.caNhan ? '<p class="cai" style="margin:4px 0 0;font-size:12px">' + tien(L.caNhan) + ' vào TK cá nhân, không xuất hoá đơn.</p>' : '')
@@ -156,7 +162,7 @@
       return x.loai === 'ds' ? '<label class="ds"><b>' + e(x.ten) + '</b>' + mo + '<select data-viec="' + x.c + '"><option value="">– chọn –</option>' + x.ds.map(function (t) { return '<option' + (val === t ? ' selected' : '') + '>' + e(t) + '</option>'; }).join('') + '</select></label>'
         : '<label><input type="checkbox" data-viec="' + x.c + '"' + (val ? ' checked' : '') + '><span><b>' + e(x.ten) + '</b>' + mo + '</span></label>';
     }).join('') + '</div></div>';
-    h += '<div class="gui"><button class="chinh" id="ccGui"' + (khoa ? ' disabled' : '') + '>' + (d.ghi ? 'Gửi lại chốt ca' : 'Gửi chốt ca') + '</button><p class="cai" style="text-align:center;margin:4px 0 0;font-size:12px">' + (chuaDu ? 'Cần người trong ca, nhận két và đếm thật cuối ca.' : canGT && khoa ? 'Còn lệch. Ghi giải trình để gửi.' : 'Gửi xong app ghi vào Sheets chi nhánh.') + '</p></div></div>';
+    h += '<div class="gui"><button class="chinh" id="ccGui"' + (khoa ? ' disabled' : '') + '>' + (d.ghi ? 'Gửi lại chốt ca' : 'Gửi chốt ca') + '</button><p class="cai" style="text-align:center;margin:4px 0 0;font-size:12px">' + (chuaDu ? 'Cần người trong ca, nhận két và đếm thật cuối ca.' : canGT && khoa ? (lechNhan || lechBG || quaMay ? 'Còn lệch. ' : 'Đã sửa tay số đổi tiền. ') + 'Ghi giải trình để gửi.' : 'Gửi xong app ghi vào Sheets chi nhánh.') + '</p></div></div>';
     h += '<div class="the xem2" id="ccXemO"></div>';
     var tab = $('tabChot'), y = window.scrollY, dang = document.activeElement && document.activeElement.id;
     if (d.khoa) h = h.replace(/<div class="gui">[\s\S]*?<\/div><div class="the xem2"/, '<div class="the xem2"');
@@ -167,12 +173,14 @@
   }
   function ve() { return ve2(); }   // 08/12 (Hào): mọi chi nhánh dùng Chốt ca gọn (2 thẻ Tiền mặt / Chuyển khoản)
   function gan() {
-    var so = { ccNhan: 'nhan', ccDT: 'dtTM', ccPkTM: 'pkTM', ccPkCK: 'pkCK', ccCK: 'ckDoi', ccBG: 'banGiao', ccChu: 'chuLay' };
+    var so = { ccNhan: 'nhan', ccDT: 'dtTM', ccPkTM: 'pkTM', ccPkCK: 'pkCK', ccCK: 'ckDoi', ccTay: 'ckTay', ccBG: 'banGiao', ccChu: 'chuLay' };
     Object.keys(so).forEach(function (id) {
       var el = $(id); if (!el) return;
       el.oninput = function () { var x = soCua(el.value); el.value = x === '' ? '' : tien(x); V[so[id]] = x; luuNhap(); };
       el.onchange = function () { setTimeout(ve, 0); };
     });
+    if ($('ccTayMo')) $('ccTayMo').onclick = function () { V.ckTay = 0; luuNhap(); ve(); if ($('ccTay')) { $('ccTay').focus(); $('ccTay').select(); } };
+    if ($('ccTayBo')) $('ccTayBo').onclick = function () { V.ckTay = ''; luuNhap(); ve(); };
     if ($('ccGT')) $('ccGT').oninput = function () { V.giaiTrinh = this.value; luuNhap(); var b = $('ccGui'); if (b) b.disabled = this.value.trim().length < 8; };
     [].forEach.call(document.querySelectorAll('[data-viec]'), function (el) { el.onchange = function () { V.viec[el.getAttribute('data-viec')] = el.type === 'checkbox' ? el.checked : el.value; luuNhap(); }; });
     [].forEach.call(document.querySelectorAll('[data-bo]'), function (b) { b.onclick = function () { V.nv.splice(+b.getAttribute('data-bo'), 1); luuNhap(); ve(); }; });
@@ -197,7 +205,7 @@
     };
     [].forEach.call(document.querySelectorAll('[data-xoachi]'), function (b) { b.onclick = function () { window.hai(b, 'Xoá?', function () { b.disabled = true; A.nv('chiXoa', { cn: D.cn, ngay: D.ngay, ca: D.ca, id: +b.getAttribute('data-xoachi') }).then(mo, function (er) { A.bao(er.message); b.disabled = false; }); }); }; });
     if ($('ccGui')) $('ccGui').onclick = function () {
-      var b = this, x = { cn: D.cn, ngay: D.ngay, ca: D.ca, v: { nv: V.nv, nhan: V.nhan, dtTM: V.dtTM, pkTM: V.pkTM, pkCK: V.pkCK, ckDoi: V.ckDoi, banGiao: V.banGiao, chuLay: V.chuLay, giaiTrinh: V.giaiTrinh, viec: V.viec } };
+      var b = this, x = { cn: D.cn, ngay: D.ngay, ca: D.ca, v: { nv: V.nv, nhan: V.nhan, dtTM: V.dtTM, pkTM: V.pkTM, pkCK: V.pkCK, ckDoi: V.ckDoi, ckTay: D.cn2 && V.ckTay != null ? V.ckTay : '', banGiao: V.banGiao, chuLay: V.chuLay, giaiTrinh: V.giaiTrinh, viec: V.viec } };
       if (b.getAttribute('data-chac') !== '1') { window.hai(b, 'Bấm lần nữa để gửi. Bàn giao ' + tien(n(V.banGiao)), function () { b.click(); }); return; }
       clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…';
       A.nv('ccGui', x).then(function (r) { ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.', true); mo(); window.scrollTo(0, 0); },
@@ -229,7 +237,7 @@
       // 07/12 bản ck2: bản cũ ô CK đã gồm CK máy booth → trừ ra khi mở lại
       var boCK = function (x, ck) { return x === '' || x == null ? '' : Math.max(0, n(x) - (ck || 0)); };
       if (nhap && !nhap.ck2) { nhap.ckDoi = boCK(nhap.ckDoi, d.ckBooth); nhap.ck2 = 1; }
-      V = nhap || (g ? { nv: g.nv.slice(), nhan: g.nhan, dtTM: g.dtTM || '', pkTM: g.pkTM || '', pkCK: g.pkCK || '', ckDoi: g.ck2 ? (g.ckDoi || '') : boCK(g.ckDoi || '', g.ckBooth), ck2: 1, banGiao: g.banGiao, chuLay: g.chuLay || '', giaiTrinh: g.giaiTrinh || '', viec: g.viec || {} }
+      V = nhap || (g ? { nv: g.nv.slice(), nhan: g.nhan, dtTM: g.dtTM || '', pkTM: g.pkTM || '', pkCK: g.pkCK || '', ckDoi: g.ck2 ? (g.ckDoi || '') : boCK(g.ckDoi || '', g.ckBooth), ckTay: g.ckTay ? g.ckDoi : '', ck2: 1, banGiao: g.banGiao, chuLay: g.chuLay || '', giaiTrinh: g.giaiTrinh || '', viec: g.viec || {} }
         : { nv: (A.NV.ql && d.dangCa.indexOf(A.NV.ten) < 0 ? d.dangCa.slice() : [A.NV.ten].concat(d.dangCa.filter(function (t) { return t !== A.NV.ten; }))).slice(0, d.cn2 ? 4 : 2), nhan: '', dtTM: '', pkTM: '', pkCK: '', ckDoi: '', ck2: 1, banGiao: '', chuLay: '', giaiTrinh: '', viec: {} });
       ve();
     };
