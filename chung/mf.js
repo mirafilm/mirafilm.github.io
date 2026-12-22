@@ -30,11 +30,11 @@
     bai: function (n, cls) { var ds = ((CFG.khung_anh || {}).selfbooth || []).map(function (x) { return '/khung/sb/' + String(x.anh).replace(/\.jpg$/, '') + '_s.webp'; }); if (!ds.length || !(n > 0)) return ''; var h = ''; for (var i = 0; i < n; i++) h += '<span class="la" style="--i:' + (i - (n - 1) / 2) + '"><img src="' + ds[i % ds.length] + '" alt="" loading="lazy"></span>'; return '<span class="bai' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + h + '</span>'; },
     moTa: function (k) { var x = (CFG.mo_ta_loai_phong || {})[k]; return x ? tr(x).replace('{phut}', CFG.gia.sb_goi.map(function (g) { return g.phut; }).join('/')) : ''; }
   };
-  // Liên hệ nhanh khi gặp lỗi: Zalo (nếu Hào điền mirafilm.json › thuong_hieu.mang_xa_hoi.zalo) + Instagram + hotline (doanh_nghiep.dien_thoai)
+  // Mời khách nhắn tiệm: TikTok | Instagram (+ Zalo nếu điền). 23/12 Hào: không mời nhắn hotline (hotline chỉ còn ở chân trang pháp lý)
   function lienHe() {
-    var m = (CFG && CFG.thuong_hieu.mang_xa_hoi) || {}, d = (CFG && CFG.doanh_nghiep) || {}, a = [], vi = L === 'vi';
+    var m = (CFG && CFG.thuong_hieu.mang_xa_hoi) || {}, a = [], vi = L === 'vi';
     if (m.zalo) a.push('<a target="_blank" rel="noopener" href="' + esc(m.zalo) + '">Zalo</a>');
-    if (d.dien_thoai) a.push('<a href="tel:' + esc(String(d.dien_thoai).replace(/[^\d+]/g, '')) + '">' + esc(d.dien_thoai) + '</a>');
+    if (m.tiktok) a.push('<a target="_blank" rel="noopener" href="' + esc(m.tiktok) + '">TikTok</a>');
     if (m.instagram) a.push('<a target="_blank" rel="noopener" href="https://ig.me/m/mirafilm.vn">Instagram</a>');
     return a.length ? '<span class="lienhe">' + (vi ? 'Cần hỗ trợ? Nhắn ' : 'Need help? Message us on ') + a.join(' | ') + '</span>' : '';
   }
@@ -130,7 +130,7 @@
     pre(fn, args).then(function (d) { ok && ok(d); }, function (e) { fail && fail(e); });
   }
   // Bước 2 (04/12): đặt lịch + bốc số chạy trên Cloudflare khi cấu hình có may_chu_dat_lich (Apps Script vẫn tự chuyển lệnh nếu trang dùng bản cũ)
-  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlXem|dlHuy|dlNgayDoi|dlDoi|btKq)$/, CFGP = null;
+  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlMo|dlXem|dlHuy|dlNgayDoi|dlDoi|btKq)$/, CFGP = null;
   function dlMayChu(fn) {
     if (!DL_HAM.test(fn)) return Promise.resolve(EXEC);
     if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });

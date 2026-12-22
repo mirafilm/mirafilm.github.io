@@ -15,13 +15,15 @@
     return '<div class="kh' + (mo ? ' mo' : '') + '"><span class="km' + (mau ? ' vang' : '') + '">' + trai + '</span><div class="kt"><span>' + ten + '</span>' + (phu ? '<span class="cai">' + phu + '</span>' : '') + '</div><span class="kc">' + (chinh || '') + '</span>' +
       (nutPhu ? '<div class="kphu">' + nutPhu + '</div>' : '') + '</div>';
   }
+  // 22/12: mã 6 ký tự để khách tự dời lịch trên web (SĐT + mã). Chỉ gửi khi khách đọc đúng SĐT đã đặt
+  function maDoi(x) { return x.maDoi ? ' · ' + e(x.sdt) + ' · mã dời ' + e(x.maDoi) : ''; }
   function dongLich(x, p, ql) {
     var chinh = '', phu = '';
     // khách đặt lịch tới: 1 nút "Mời vào" (= khách đến + mời vào phòng). Quá giờ hẹn 30′ chưa mời → máy chủ tự chuyển Vắng.
     if (x.tt === 'da_xn' || x.tt === 'checkin') chinh = x.xh ? '<span class="cai" style="color:var(--cam)">trễ &gt;15′</span>' : '<button class="kn" data-moi="' + e(x.ma) + '" data-p="' + p + '">Mời vào</button>';
     if (ql && (x.tt === 'da_xn' || x.tt === 'khong_den')) phu += '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>';
     if (ql && (x.tt === 'da_xn' || x.tt === 'checkin' || x.tt === 'khong_den')) phu += nut(x.tt === 'da_xn' ? 'Bỏ xác nhận' : 'Hoàn tác đơn', 'boxn', p, x.ma);
-    return dong(e(x.gio), 1, e(x.ten) + ' · đặt lịch ' + x.phut + '′', e(TT[x.tt] || x.tt) + ' · cọc ' + tien(x.tien) + (x.tq ? ' · thu thêm ' + tien(x.tq) : '') + (x.xh ? ' · đã xếp số cuối hàng' : ''), chinh, phu);
+    return dong(e(x.gio), 1, e(x.ten) + ' · đặt lịch ' + x.phut + '′', e(TT[x.tt] || x.tt) + ' · cọc ' + tien(x.tien) + (x.tq ? ' · thu thêm ' + tien(x.tq) : '') + (x.xh ? ' · đã xếp số cuối hàng' : '') + maDoi(x), chinh, phu);
   }
   function ve() {
     var d = D, ql = !!A.NV.ql && (!A.NV.qlCN || !A.NV.qlCN.length || A.NV.qlCN.indexOf(CN) >= 0), h = '';   // quản lý chỉ ở chi nhánh mình phụ trách (05/12)
@@ -58,10 +60,10 @@
     });
     // 3. ngày tới
     var theoNgay = {}; d.sap.forEach(function (x) { (theoNgay[x.ngayNhan] = theoNgay[x.ngayNhan] || []).push(x); });
-    h += '<h2 style="margin-top:16px">Đặt lịch các ngày tới</h2><div class="the" style="padding:4px 16px">' + (Object.keys(theoNgay).length ? Object.keys(theoNgay).map(function (n) {
+    h += '<h2 style="margin-top:16px">Đặt lịch các ngày tới' + window.hoi('Khách muốn dời lịch mà mất trang lịch: hỏi SĐT đã đặt, đúng thì gửi khách mã dời. Khách vào mirafilm.vn/dat-lich, tìm bằng SĐT rồi nhập mã.') + '</h2><div class="the" style="padding:4px 16px">' + (Object.keys(theoNgay).length ? Object.keys(theoNgay).map(function (n) {
       var ds = theoNgay[n];
       return '<div class="kh" data-ngay="' + e(n) + '" style="cursor:pointer"><span class="km">' + e(n) + '</span><div class="kt"><span>' + ds.length + ' lịch đã cọc</span></div><span class="kc cai">' + (NGAY_MO[n] ? 'Thu gọn ▴' : 'Xem ▾') + '</span></div>' +
-        (NGAY_MO[n] ? ds.map(function (x) { return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + x.phut + '′', e(x.ten), ql ? '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>' : ''); }).join('') : '');
+        (NGAY_MO[n] ? ds.map(function (x) { return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + x.phut + '′', e(x.ten) + maDoi(x), ql ? '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>' : ''); }).join('') : '');
     }).join('') : '<p class="cai">Chưa có lịch đã cọc các ngày tới.</p>') + '</div>';
     h += '<div class="kht an" id="khHT"></div><button type="button" class="qr-noi" id="khQRn" aria-label="QR bốc số"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z"/></svg>QR bốc số</button>';
     $('segKhach').innerHTML = h; gan(); veHT(); $('khQRn').onclick = qr;

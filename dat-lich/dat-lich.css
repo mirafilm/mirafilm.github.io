@@ -48,3 +48,15 @@
 .okt .b .nm{text-wrap:balance}
 .okt .b .xs{white-space:nowrap}
 .cine .can,.cine .room .nm{text-wrap:balance}
+/* 22/12 mã dời lịch: ô nhập dưới kết quả tra SĐT + mã trên trang lịch */
+.moL{display:flex;flex-direction:column;gap:10px;margin-top:4px;padding-top:14px;border-top:1px solid rgba(212,169,94,.25)}
+.moL label{display:flex;flex-direction:column;gap:4px}
+.moR{display:flex;gap:8px}
+.moR input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(212,169,94,.35);background:rgba(30,3,3,.55);padding:0 12px;font:600 16px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cream)}
+.moR input::placeholder{color:rgba(233,230,215,.3)}
+.moR .pill{height:44px;padding:0 16px}
+.maD .copy span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.maD .copy small{font-size:12px;color:rgba(233,230,215,.62)}
+.maD .copy code{font-size:20px;line-height:26px;letter-spacing:.14em}
+.hetD{margin:0 16px}
+.maD .copy{padding:0;border:0}
