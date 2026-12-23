@@ -1508,12 +1508,23 @@ async def main():
         kt('Marquee' not in t and '1 đã xử lý' in t, 'Việc gấp: tick Đã xử lý → ẩn tới hết ngày, đếm việc đã xử lý')
         await pg.click('#viecGap .vgDong:has-text("GitHub") button:text-is("Mở")'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#dv')
-        kt(not await pg.is_visible('#viecGap') and '4. Việc nền máy chủ' in t and 'Hỏng' in t and 'Lark 99991400' in t and '5. Bản app máy booth' in t and 'Mở cho tất cả máy' in t and 'bản cũ' in t, 'Việc gấp → Mở tab Dịch vụ: Việc nền + Bản app')
-        kt('API Apps Script cũ' in t and 'dkCaToi 41' in t and 'btQL 2' in t and 'chưa khoá được' in t, 'Dịch vụ: lượt gọi API Apps Script cũ ngoài máy chủ mới')
-        await pg.locator('#dv .the:has-text("4. Việc nền")').screenshot(path='/tmp/kiem-thu/booth-viec-nen.png') if LUU_ANH else None
+        kt(not await pg.is_visible('#viecGap') and 'GitHub Actions 92,6%, chạm trần 20/12' in t and 'đang hỏng | thêm 1 việc' in t and await pg.is_visible('#dvNut') and not await pg.is_visible('#dvApp'), 'Việc gấp GitHub → Mở tab Hệ thống: 5 dòng tóm tắt, mở sẵn Hạn mức sử dụng')
+        kt('API Apps Script cũ' in t and 'dkCaToi 41' in t and 'btQL 2' in t and 'chưa khoá được' in t, 'Hệ thống: lượt gọi API Apps Script cũ ngoài máy chủ mới')
+        await pg.click('#htD-nen'); await pg.wait_for_timeout(150); t = await pg.inner_text('#htT-nen')
+        kt('Hỏng' in t and 'Lark 99991400' in t and '4 việc đang chạy tốt' in t and 'POS365 tự xuất' not in t and not await pg.is_visible('#dvNut'), 'Hệ thống › Việc nền: việc lỗi hiện đủ, việc ổn gói lại, mục cũ đóng')
+        await pg.click('#htT-nen summary'); await pg.wait_for_timeout(150)
+        kt('POS365 tự xuất' in await pg.inner_text('#htT-nen'), 'Hệ thống › Việc nền: bấm mở danh sách việc ổn')
+        await pg.locator('#htT-nen').screenshot(path='/tmp/kiem-thu/booth-viec-nen.png') if LUU_ANH else None
+        await pg.click('#htD-app'); await pg.wait_for_timeout(150); t = await pg.inner_text('#dvApp')
+        kt('Mở cho tất cả máy' in t and 'bản cũ 14/12' in t and 'bản thử' in t and 'im 6 giờ' in t and await pg.locator('#dvApp input:checked').count() == 1, 'Hệ thống › Bản app: máy bản cũ, máy thử, máy im')
         await pg.locator('#dvApp').screenshot(path='/tmp/kiem-thu/booth-ban-app.png') if LUU_ANH else None
         await pg.click('#dvApp button:text-is("Mở cho tất cả máy")'); await pg.wait_for_timeout(500)
         kt('Mở cho tất cả máy' not in await pg.inner_text('#dvApp') and PHIEN_GIA['app']['od'] == '20261216-a1b2c3d', 'Bản app: Mở cho tất cả máy')
+        kt('Bản 16/12' in await pg.inner_text('#htD-app'), 'Bản app: dòng tóm tắt đổi theo sau khi mở')
+        await pg.check('#appT3'); await pg.click('#dvApp button:text-is("Lưu máy thử")'); await pg.wait_for_timeout(300)
+        kt(PHIEN_GIA['app']['thu'] == ['DESKTOP-MI6I3FM', 'DESKTOP-2DMKH39'] and '2 máy thử' in await pg.inner_text('#htD-app'), 'Bản app: lưu máy thử đúng máy đã tick')
+        pg.once('dialog', lambda d: asyncio.ensure_future(d.accept())); await pg.click('#dvApp button:text-is("Quay về bản trước")'); await pg.wait_for_timeout(500)
+        kt(PHIEN_GIA['app']['od'] == '20261215-9f8e7d6' and 'Bản 15/12' in await pg.inner_text('#htD-app') and not await pg.locator('#dvApp button:text-is("Quay về bản trước")').count(), 'Bản app: Quay về bản trước')
         await pg.click('#nav >> text=Nhân viên'); await pg.click('#gopThanh .gopCuon button:text-is("Thông báo NV")'); await pg.wait_for_timeout(600)   # 23/12 hẹn giờ đăng thông báo NV
         t = await pg.inner_text('#tb')
         kt('Đang hẹn' in t and '09:00 T2 04/01' in t and 'nhờ Claude' in t and 'Chưa đăng được' in t and 'Máy chủ lỡ giờ hẹn' in t, 'Thông báo NV: danh sách đang hẹn, bài lỡ giờ kèm lý do')
