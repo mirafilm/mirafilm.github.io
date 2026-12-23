@@ -182,7 +182,7 @@ def gia_lap(fn, a):
                 return {'nv': [{'ten': 'Vân Uyên', 'cns': ['CN1', 'CN3']}, {'ten': 'Thu Tâm', 'cns': ['CN1']}], 'tuan': [{'d': '2026-11-30', 'nhan': 'Tuần này · 30/11–06/12'}, {'d': '2026-12-07', 'nhan': 'Tuần sau · 07/12–13/12'}], 'ten': {'CN1': 'CN 169 Đinh Tiên Hoàng, Q1', 'CN2': 'CN 270F Võ Thị Sáu, Q3', 'CN3': 'CN 706 Nguyễn Trãi, Q5'}}
             ds = [{'ten': 'Thu Tâm', 'tt': 'ĐK'}] + ([{'ten': 'Vân Uyên', 'tt': 'XẾP' if any(c[0] == 'dkQL' for c in PHIEN_GIA['dk']) else 'ĐK'}] if any(c[0] in ('dkBam', 'dkQL') for c in PHIEN_GIA['dk']) else [])
             ca = lambda r, i: {'r': r, 'ca': 'Ca %d' % i, 'gio': ['09:30 - 13:30', '13:30 - 17:30', '17:30 - 22:30'][i - 1], 'dm': 2, 'ds': ds if r == 5 else [], 'gc': ''}
-            ng = [{'d': '2026-12-0%d' % (7 + k), 'nhan': 'T%d 0%d/12' % (k + 2, 7 + k), 'qua': False, 'ca': [ca(5 + k * 3, 1), ca(6 + k * 3, 2), ca(7 + k * 3, 3)], 'le': None} for k in range(2)]
+            ng = [{'d': '2026-12-0%d' % (7 + k), 'nhan': 'T%d 0%d/12' % (k + 2, 7 + k), 'qua': False, 'ca': [ca(5 + k * 3, 1), ca(6 + k * 3, 2), ca(7 + k * 3, 3)], 'le': {'ten': 'Lễ thử', 'loai': 'Lễ'} if k else None} for k in range(2)]
             cg = lambda r, i, g: dict(ca(r, i), gio=g)   # 07/12: T7–CN Ca 1 từ 08:30, Ca 3 tới 23:30 (Bảng ca)
             ng += [{'d': '2026-12-%d' % (12 + k), 'nhan': ['T7 12/12', 'CN 13/12'][k], 'qua': False, 'ca': [cg(30 + k * 3, 1, '08:30 - 13:30'), cg(31 + k * 3, 2, '13:30 - 17:30'), cg(32 + k * 3, 3, '17:30 - 23:30')], 'le': None} for k in range(2)]
             return {'tuan': '2026-12-07', 'tt': 'ĐANG MỞ – hạn 22:00 thứ Tư', 'mo': True, 'conHan': True, 'trung': [], 'cns': {c: {'ngay': ng, 'nv': ['Vân Uyên', 'Thu Tâm']} for c in ('CN1', 'CN2', 'CN3')}}
@@ -705,6 +705,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
                 body = {'ok': False, 'err': str(x)}
             except ConnectionError:   # giả lập mất mạng
                 return await route.abort()
+        elif '/album/' in req.url and 'sb_ghep' in PHIEN_GIA:   # 23/12 album selfbooth: PHIEN_GIA['sb_ghep'] = có ảnh ghép khung chưa
+            body = {'ok': True, 'd': {'luc': '2026-12-23 14:20:00', 'phong': 'The Drama', 'het': '2026-12-30', 'gy_sb': True, 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 't-anh1.jpg') + (('ghep.jpg',) if PHIEN_GIA['sb_ghep'] else ())]}}
         elif '/album/' in req.url:   # trang tai anh /anh/: album gia lap
             body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4') + (('t-anh1.jpg', 't-anh2.jpg', 't-anh3.jpg', 'nho.jpg', 'hieu-ung.mp4') if PHIEN_GIA.get('tnho') else ())], 'bat_st': True, 'st': dict(ST_GIA['st']), **({'vien': ST_GIA['vien']} if ST_GIA.get('vien') else {})}}
         elif '/story-len/' in req.url and req.method == 'PUT':   # 10/12 khách gửi ảnh đã chỉnh
@@ -893,6 +895,31 @@ async def main():
         import subprocess
         r = subprocess.run([sys.executable, os.path.join(GOC, 'tools/tinh-phap-ly.py'), '--kiem'], capture_output=True, text=True)
         kt(r.returncode == 0, 'bản tĩnh khớp bản JS vẽ (lệch thì chạy tools/tinh-phap-ly.py) ' + r.stdout.strip())
+        # 23/12: nội dung tĩnh cho máy tìm kiếm / trợ lý AI (tools/tinh-noi-dung.py)
+        r = subprocess.run([sys.executable, os.path.join(GOC, 'tools/tinh-noi-dung.py'), '--kiem'], capture_output=True, text=True)
+        kt(r.returncode == 0, 'nội dung tĩnh khớp cấu hình (lệch thì chạy tools/tinh-noi-dung.py) ' + r.stdout.strip() + r.stderr.strip())
+        cf = json.load(open(os.path.join(GOC, 'cau-hinh/mirafilm.json'), encoding='utf-8'))
+        sm = re.findall(r'<loc>https://mirafilm\.vn(/[^<]*)</loc>', open(os.path.join(GOC, 'sitemap.xml'), encoding='utf-8').read())
+        kt(len(sm) == 3 + len(cf['chi_nhanh']) + sum(len(x['phong']) for x in cf['chi_nhanh']) and all(re.match(r'^/$|^/(dat-lich|chinh-sach)/$|^/(phong|chi-nhanh)/[a-z0-9-]+/$', u) for u in sm), 'sitemap chỉ có trang khách (%d trang)' % len(sm))
+        th = {u: open(os.path.join(GOC, u.strip('/'), 'index.html'), encoding='utf-8').read() for u in sm}
+        kt(not [u for u, x in th.items() if 'noindex' in x], 'trang trong sitemap không bị noindex')
+        kt(all('noindex' in open(os.path.join(GOC, f), encoding='utf-8').read() for f in ('nv.html', 'ca.html', 'nhan-vien/index.html', 'booth/index.html', 'van-phong/index.html', 'a/index.html', 'kbm/index.html')), 'trang nội bộ, album đều noindex')
+        may = ' '.join(' '.join(m[1] for m in re.findall(r'<!--may:(\w+)-->(.*?)<!--/may:\1-->', x, re.S)) + (x.split('<!--tinh')[0].split('<footer')[0] if u.startswith('/chi-nhanh/') else '') for u, x in th.items())
+        cam = [cf['doanh_nghiep'][k] for k in ('dai_dien', 'dien_thoai', 'email_du_lieu', 'dia_chi', 'ma_so_thue')] + [cf['thuong_hieu']['email'], cf['turnstile']['site_key'], 'api.mirafilm.vn', 'script.google.com', '/booth', '/nhan-vien', '/van-phong', '_ghi_chu']
+        cam += [str(x[k]) for x in cf['chi_nhanh'] for k in ('phan_mem', 'khai_truong', 'go_live_booth') if x.get(k)]
+        kt(not [x for x in cam if x and x in may], 'nội dung tĩnh không lộ thông tin nội bộ / liên hệ cá nhân %s' % [x for x in cam if x and x in may])
+        kt(all(x['dia_chi']['vi'] in th['/'] and all(p['ten'] in th['/'] for p in x['phong']) for x in cf['chi_nhanh']) and '{:,}đ'.format(cf['gia']['pb']['nho']).replace(',', '.') in th['/'], 'HTML gốc trang chủ có địa chỉ, phòng, giá')
+        for u, x in th.items():
+            for j in re.findall(r'<script type="application/ld\+json">(.*?)</script>', x, re.S): json.loads(j)
+        kt(all('<script' not in re.sub(r'<script type="application/ld\+json">.*?</script>', '', x, flags=re.S) for u, x in th.items() if u.startswith('/chi-nhanh/')), 'trang chi nhánh không chạy JavaScript')
+        for u in [x for x in sm if x.startswith('/phong/')]:
+            pg = await trang(b, u)
+            kt(await pg.locator('.tinh').count() == 0 and await pg.locator('.price .p').count() >= 2 and await pg.evaluate("[...document.querySelectorAll('.gal img')].every(i=>!i.complete||i.naturalWidth>0)") and '/dat-lich/?cn=' in await pg.get_attribute('.acts .gold', 'href') and not pg._loi, 'trang riêng của phòng %s vẽ đủ ảnh, giá, nút đặt %s' % (u, pg._loi))
+            await pg.close()
+        for u in [x for x in sm if x.startswith('/chi-nhanh/')]:
+            pg = await trang(b, u, kich=(320, 700))
+            kt(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth") and await pg.locator('.ph a').count() >= 1 and await pg.locator('footer.mfpl').count() == 1 and not pg._loi, 'trang chi nhánh %s: không tràn 320px, có phòng + chân trang' % u)
+            await chup(pg, u.strip('/').replace('/', '-')); await pg.close()
         pg = await trang(b, '/')
         await pg.wait_for_timeout(800)
         kt(await pg.locator('footer.mfpl').count() == 1, 'chân trang không bị nhân đôi (dùng lại bản tĩnh)')
@@ -1025,6 +1052,7 @@ async def main():
         await pg.click('#dkNoi [data-loc="cn"]'); await pg.wait_for_timeout(300)
         await pg.click('#dkNoi [data-tuan] >> nth=1'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabLich'); kt('Tuần sau' in t and 'T2' in t and '07/12' in t and 'Thu Tâm' in t and 'Xếp ca' not in t, 'lịch: bảng ca tuần sau theo chi nhánh của mình')
+        kt(await pg.locator('#tabLich .lex').count() == 1 and 'Lễ x3' in t and 'Lễ thử: x3 lương giờ' in t, 'lịch: ngày lễ có nhãn Lễ x3 + dòng chú thích')
         await pg.click('#dkNoi td[data-o="5"]'); await pg.wait_for_timeout(300)
         await pg.click('#dkO [data-bam]'); await pg.wait_for_timeout(500)
         kt(['dkBam', 'CN1', 5, False] in PHIEN_GIA['dk'] and await pg.locator('#dkO [data-bam]:has-text("Bỏ")').count() == 1, 'lịch: chạm ô ca → Đăng ký (không gõ PIN) → nút Bỏ')
@@ -1607,15 +1635,21 @@ async def main():
             if await pg.evaluate("document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('main section:not([hidden]) *')].some(e => e.offsetParent && (e.getBoundingClientRect().right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX))))"): rong.append(ma)
         kt(not rong, 'quản trị booth: điện thoại – không tab nào phải vuốt ngang (10/12) %s' % rong)
         await pg.evaluate("tab('gy')"); await pg.wait_for_timeout(600)
-        kt(await pg.locator('#gy .gyAnh button').count() == 1 and 'Album đã hết hạn' in await pg.inner_text('#gy'), 'góp ý khách: góp ý còn album có nút xem ảnh + phiên, album quá hạn ghi rõ (12/12)')
+        kt(await pg.locator('#gy .gyO').count() == 2 and await pg.locator('#gy .gyO.m1').count() == 1 and 'Ảnh bị mờ' in await pg.inner_text('#gy-zzzzzzzzzzz1') and await pg.evaluate("$('gy-zzzzzzzzzzz1').offsetTop < $('gy-cuqua1234567').offsetTop && $('gy-zzzzzzzzzzz1').offsetHeight < 110"), '23/12 góp ý khách: thẻ nhỏ, Ổn + Chưa tốt đứng trước Rất tốt, thấy ngay lời khách ghi')
+        kt(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth') and not await pg.evaluate("$('gyCt').classList.contains('mo')"), '23/12 góp ý khách: điện thoại không vuốt ngang, chi tiết chưa mở')
+        await pg.click('#gy .gyLoc button.m3'); kt(await pg.locator('#gy .gyO').count() == 1 and await pg.locator('#gy .gyO.m1').count() == 0, '23/12 góp ý khách: bấm ô Rất tốt → chỉ còn Rất tốt')
+        await pg.click('#gy .gyO'); await pg.wait_for_timeout(200)
+        kt('Album đã hết hạn' in await pg.inner_text('#gyCt') and await pg.locator('#gyCt .gyAnh').count() == 0 and await pg.evaluate("getComputedStyle($('gyCt')).position") == 'fixed', 'góp ý khách: album quá hạn ghi rõ, điện thoại mở chi tiết toàn màn hình')
+        await pg.click('#gyCt .dongCt'); await pg.click('#gy .gyLoc button.m3'); kt(await pg.locator('#gy .gyO').count() == 2, '23/12 góp ý khách: bấm lại ô đang chọn → bỏ lọc')
+        await pg.click('#gy-zzzzzzzzzzz1'); await pg.wait_for_timeout(200)
+        kt(await pg.locator('#gyCt .gyAnh button').count() == 1 and 'Lý do khác' in await pg.inner_text('#gyCt .gyKhac') and 'Ảnh bị mờ' in await pg.inner_text('#gyCt .gyKhac'), 'góp ý khách: chi tiết có Lý do khác kèm ghi chú, nút xem ảnh + phiên (12/12, 18/12)')
         if os.environ.get('ANH_GY'):
-            await pg.evaluate("$('navDuoi').style.visibility='hidden'"); await pg.locator('#gy .gyThe >> nth=0').screenshot(path=os.environ['ANH_GY']); await pg.evaluate("$('navDuoi').style.visibility=''")
+            await pg.evaluate("$('navDuoi').style.visibility='hidden'"); await pg.locator('#gyCt').screenshot(path=os.environ['ANH_GY']); await pg.evaluate("$('navDuoi').style.visibility=''")
         await pg.click('#gy .gyAnh button'); await pg.wait_for_timeout(800)
         kt(await pg.is_visible('#ph') and await pg.evaluate("PH_TIM === 'zzzzzzzzzzz1' && PH_CHON === 'A|1'"), 'góp ý khách: bấm "Xem ảnh và phiên chụp" mở thẳng phiên của album đó (12/12)')
         await pg.evaluate("(()=>{const el=$('phCt'),T=(t,x)=>{const o=new Touch({identifier:1,target:el,clientX:x,clientY:300});el.dispatchEvent(new TouchEvent(t,{touches:t==='touchend'?[]:[o],changedTouches:[o],bubbles:true}))};T('touchstart',40);T('touchmove',120);T('touchmove',260);T('touchend',260)})()"); await pg.wait_for_timeout(900)
-        kt(await pg.is_visible('#gy') and await pg.evaluate("location.hash") == '#gy' and await pg.evaluate("(r=>r.top>=0&&r.bottom<=innerHeight)($('gy-zzzzzzzzzzz1').getBoundingClientRect())"), '18/12 góp ý khách: vuốt phải ở ảnh → về đúng thẻ góp ý đó')
-        kt('Lý do khác' in await pg.inner_text('#gy-zzzzzzzzzzz1 .gyKhac') and 'Ảnh bị mờ' in await pg.inner_text('#gy-zzzzzzzzzzz1 .gyKhac'), '18/12 góp ý khách: Lý do khác hiện ghi chú của khách trong thẻ')
-        await pg.click('#gy .gyAnh button'); await pg.wait_for_timeout(800); await pg.go_back(); await pg.wait_for_timeout(900)
+        kt(await pg.is_visible('#gy') and await pg.evaluate("location.hash") == '#gy' and await pg.evaluate("(r=>r.top>=0&&r.bottom<=innerHeight)($('gy-zzzzzzzzzzz1').getBoundingClientRect())") and not await pg.evaluate("$('gyCt').classList.contains('mo')"), '18/12 góp ý khách: vuốt phải ở ảnh → về đúng thẻ góp ý đó')
+        await pg.click('#gy-zzzzzzzzzzz1'); await pg.click('#gy .gyAnh button'); await pg.wait_for_timeout(800); await pg.go_back(); await pg.wait_for_timeout(900)
         kt(await pg.is_visible('#gy'), '18/12 góp ý khách: nút Back của máy cũng về Góp ý')
         await pg.evaluate("PH_TIM=''; PH_CHON=''")
         await pg.evaluate("tab('tq')"); await pg.wait_for_timeout(400)
@@ -1642,6 +1676,18 @@ async def main():
         kt(not pg._loi, 'quản trị booth không lỗi JS %s' % pg._loi); await chup(pg, 'booth'); await pg.close()
 
         print('Trang tải ảnh khách')
+        PHIEN_GIA['sb_ghep'] = False   # 23/12 (Hào): album selfbooth chưa có ảnh ghép khung thì báo rõ, vẫn lưu được ảnh lẻ, có ảnh ghép thì tự hiện
+        try:
+            pg = await trang(b, '/a/?abcdefgh2345'); await pg.wait_for_timeout(5500)
+            kt('Ảnh ghép khung chưa có' in await pg.inner_text('#cho') and await pg.locator('#luuNhieu').is_visible() and await pg.get_attribute('#luuGhep', 'aria-disabled') == 'true', 'album selfbooth chưa có ảnh ghép: báo rõ + có nút LƯU TẤT CẢ cho ảnh lẻ')
+            await pg.click('[data-l="en"]')
+            kt('not ready yet' in await pg.inner_text('#cho'), 'album selfbooth chưa có ảnh ghép: đổi EN đổi luôn câu báo')
+            PHIEN_GIA['sb_ghep'] = True; await pg.wait_for_function("document.getElementById('luuGhep').getAttribute('aria-disabled')==='false'", timeout=20000)
+            kt(await pg.inner_text('#cho') == '' and not pg._loi, 'album selfbooth: ảnh ghép tới thì câu báo tự mất, mở nút LƯU ẢNH %s' % pg._loi)
+            await pg.close(); PHIEN_GIA['sb_ghep'] = False
+            pg = await trang(b, '/a/?abcdefgh2345'); await pg.emulate_media(reduced_motion='reduce'); await pg.reload(); await pg.wait_for_timeout(1500)
+            kt(await pg.locator('#luuNhieu').is_visible() and not pg._loi, 'album selfbooth chưa có ảnh ghép, máy bật Giảm chuyển động: vẫn có LƯU TẤT CẢ %s' % pg._loi); await pg.close()
+        finally: PHIEN_GIA.pop('sb_ghep')
         pg = await trang(b, '/a/#abcdefgh2345')
         await pg.wait_for_timeout(2500)
         kt(await pg.evaluate("document.getElementById('photo').naturalWidth") > 0 and await pg.get_attribute('#luuGhep', 'aria-disabled') == 'true', 'tải ảnh: rèm + ảnh in thật đang chạy hiệu ứng')

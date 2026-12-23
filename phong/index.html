@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<script src="/chung/bao-loi.js?v=0c60ba89"></script>
+<script src="/chung/bao-loi.js?v=d87d1e23"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#140202">
 <title>Phòng chụp – Mirafilm Photobooth</title>
@@ -51,10 +51,10 @@
 </head>
 <body class="cine velvet trang-phong">
 <div class="wrap" id="app"></div>
-<script src="/chung/mf.js?v=4c0d26d8" data-nhanh></script>
+<script src="/chung/mf.js?v=b4cae90b" data-nhanh></script>
 <script>
 (function () {
-  var name = MF.q('r') || '', cnQ = MF.q('cn') || '';
+  var P = window.MF_PHONG || {}, name = MF.q('r') || P.r || '', cnQ = MF.q('cn') || P.cn || '';  // MF_PHONG: trang riêng từng phòng /phong/<tên>/ (tools/tinh-noi-dung.py)
   var T = { vi: { small: '2 tấm nhỏ', large: '2 tấm lớn', book: 'Đặt phòng này', dir: 'Chỉ đường', min: ' phút', unlimited: 'Chụp không giới hạn', cb: function (n) { return n + ' combo ảnh'; } },
             en: { small: '2 small strips', large: '2 large prints', book: 'Book this room', dir: 'Directions', min: ' min', unlimited: 'Unlimited shots', cb: function (n) { return n + ' print set' + (n > 1 ? 's' : ''); } } };
   var LB = -1, TL = {}, VE = 0;  // TL: tỉ lệ cao/rộng từng ảnh mẫu

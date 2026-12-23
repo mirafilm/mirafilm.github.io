@@ -5,8 +5,8 @@ var KHUNG = MF_KHUNG_SB.khung;  // nguồn: cau-hinh/khung-sb.json
 
   var PHOTOS = ["1Izlc7V925KSNHRbnknQanarpodtOsJHi", "16Fo3kR9BosDVej7SNtpwy_Oxu8NtPrk8", "1-v7qvMO1EYoc60qObdv3Otiv1En0cA3f", "1fxEzygz28khSU3lDVkkQ8zekCgEucYH5", "1M8pzNcFKH3jAKz61fT9VLfSKfbthH0dL", "1fDLBmwNzbwB6fa9dIQLsBFt-0Sg1cMbk", "19e7PAO21Q_aAssnRdqY7_AlSOXQHLE8p", "1JKe_44OqDYSEIkgQ23axRjAi-ZuC48Pi", "10MAlcrAQrfjeDxpKG7-djVq7AObvonAe", "1uoqYcJ7sEhbME7cgyyCfFdNdM0Jt77fF"];           // ảnh chụp tại tiệm (#01…)
   var UP0 = [{ k: 'c1', id: '1Fr0zzHnZna0fOKL70jcTqFSOwzRfA3Pt', low: false }, { k: 'c2', id: '1rxcRwQe8NbjItuAFlj4PVd-LM_Y_H3fw', low: true }];  // ảnh khách tải lên mẫu
-  var NAME = { tapchi: { vi: 'Tạp chí', en: 'Magazine' }, bao: { vi: 'Báo', en: 'Newspaper' }, valentine: { vi: 'Valentine', en: 'Valentine' } };
-  var ORDER = ['tapchi', 'bao', 'valentine'];
+  var NAME = {}, ORDER = Object.keys(KHUNG).filter(function (k) { return !KHUNG[k].an; });
+  ORDER.forEach(function (k) { NAME[k] = { vi: KHUNG[k].ten, en: KHUNG[k].ten_en || KHUNG[k].ten }; });
   function mask(sh) {
     var s = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + SVG[sh][0] + "' preserveAspectRatio='none'><path d='" + SVG[sh][1] + "'/></svg>";
     var u = 'url(data:image/svg+xml,' + encodeURIComponent(s).replace(/'/g, '%27') + ')';
@@ -22,6 +22,7 @@ var KHUNG = MF_KHUNG_SB.khung;  // nguồn: cau-hinh/khung-sb.json
   function load() {
     var d = null; try { d = JSON.parse(sessionStorage.getItem('mf_demo_sel') || 'null'); } catch (e) {}
     if (!d) d = { k: 'tapchi', by: { tapchi: { gan: { 0: 2, 1: 'c1', 2: 1, 3: 8, 4: 'c2' }, act: 5, bw: false, crop: {} }, bao: { gan: {}, act: 0, bw: false, crop: {} }, valentine: { gan: {}, act: 0, bw: false, crop: {} } }, loved: [2, 5, 8], up: UP0.slice(), sent: false };
+    ORDER.forEach(function (k) { if (!d.by[k]) d.by[k] = { gan: {}, act: 0, bw: false, crop: {} }; });
     return d;
   }
   function save(d) { try { sessionStorage.setItem('mf_demo_sel', JSON.stringify(d)); } catch (e) {} }
@@ -49,6 +50,7 @@ var KHUNG = MF_KHUNG_SB.khung;  // nguồn: cau-hinh/khung-sb.json
       h += '</button>';
     });
     if (K.chu) h += '<img src="../chon-anh/chu_mirafilm.png" alt="" style="position:absolute;pointer-events:none;left:' + K.chu[0] * k + 'px;top:' + K.chu[1] * k + 'px;width:' + K.chu[2] * k + 'px;height:' + K.chu[3] * k + 'px">';
+    if (K.tren) h += '<img src="../chon-anh/' + K.tren + '" alt="" style="position:absolute;pointer-events:none;inset:0;width:100%;height:100%">';
     return h + '</div>';
   }
   // trình chỉnh vị trí: kéo để dời, chụm 2 ngón / lăn chuột để phóng

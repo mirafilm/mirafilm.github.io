@@ -259,9 +259,8 @@ tr.nhomCn td{white-space:normal}
 }
 /* 08/12 (Hào): Góp ý khách gọn trên điện thoại; menu Thêm 2 cột, không lấn dải mờ đầu trang */
 .gyBang{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.gyBang th,.gyBang td{white-space:normal}.gyBang th.r,.gyBang td.r{width:64px}
-.gyThe{padding:12px 14px}.gyThe p{margin:6px 0 0;font-size:14px}.gyDau{display:flex;justify-content:space-between;gap:10px;font-size:14px}.gyDau b{font-weight:500;flex:none}.gyDau b.m1{color:var(--do)}.gyDau b.m3{color:var(--vang)}
+.gyCt p{margin:8px 0 0;font-size:14px}.gyDau{display:flex;justify-content:space-between;gap:10px;font-size:14px}.gyDau b{font-weight:500;flex:none}.gyDau b.m1{color:var(--do)}.gyDau b.m3{color:var(--vang)}
 @media (max-width:820px){
-  .gyKpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gyKpi b{font-size:20px;line-height:26px}
   #themSheet .tm{max-height:calc(100dvh - env(safe-area-inset-top) - 56px);overflow-y:auto;padding-top:10px}
   #themDs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#themDs .nhom,#themDs p,#themDs button.m[style]{grid-column:1/-1}#themDs .nhom{margin:10px 4px 0}
   #themSheet button.m{border:1px solid var(--vien) !important;border-radius:12px;padding:12px;font-size:15px}#themSheet button.m span{display:none}
@@ -353,7 +352,7 @@ tr.nhomCn td{white-space:normal}
 .stChon img{width:100%;height:100%;object-fit:cover;display:block}.stChon i{position:absolute;left:0;right:0;bottom:0;font:11px system-ui;font-style:normal;color:#fff;background:rgba(0,0,0,.55);padding:2px}
 .stChon .vd{display:flex;align-items:center;justify-content:center;height:100%;font:12px/1.3 system-ui;color:var(--chu);text-align:center}
 
-.gyAnh{display:flex;align-items:center;gap:10px;margin-top:8px}.gyAnh img{width:56px;height:56px;object-fit:cover;border-radius:6px;cursor:pointer;background:var(--lom)}
+.gyAnh{display:flex;flex-direction:column;gap:10px;margin-top:12px}.gyAnh img{width:100%;max-height:340px;object-fit:contain;border-radius:6px;cursor:pointer;background:var(--lom)}
 
 /* 12/12 Hành vi khách (số thật) */
 .hvBoc{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
@@ -846,9 +845,29 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 .gyLy li{padding-left:14px;position:relative}.gyLy li:before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--phu)}
 .gyLy li.gyKhac{background:var(--lom);border-radius:8px;padding:8px 10px}.gyLy li.gyKhac:before{display:none}.gyLy li.gyKhac span{display:block;font-size:12px;color:var(--phu);margin-bottom:2px}
 .gyGhi{font-style:italic}
-.gyThe{scroll-margin:80px}.gyThe.gyNhay{animation:gyNhay 1.6s ease-out}
-@keyframes gyNhay{0%,30%{border-color:var(--vang);box-shadow:0 0 0 3px rgba(212,169,94,.25)}100%{border-color:var(--vien);box-shadow:none}}
-@media (prefers-reduced-motion:reduce){.gyThe.gyNhay{animation:none;border-color:var(--vang)}}
+.gyO{scroll-margin:80px}.gyO.gyNhay{animation:gyNhay 1.6s ease-out}
+@keyframes gyNhay{0%,30%{border-color:var(--vang);box-shadow:0 0 0 3px rgba(212,169,94,.25)}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.gyO.gyNhay{animation:none;border-color:var(--vang)}}
+/* 23/12 (Hào): Góp ý khách thành thẻ nhỏ; ô số bấm để lọc; bảng lý do thu gọn */
+.gyLoc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.gyLoc button{text-align:left;background:rgba(31,14,11,.78);border:1px solid var(--vien);border-radius:12px;padding:10px 14px;color:var(--chu);font:inherit;cursor:pointer}
+.gyLoc button.on{border-color:var(--vang)}.gyLoc button.on span:first-child{color:var(--vang)}
+.gyLoc span{display:block;font-size:13px;color:var(--phu)}.gyLoc i{font-style:normal}.gyLoc b{display:block;font:500 26px/1.25 var(--serif);font-variant-numeric:tabular-nums}
+.gyLyDo{padding:0 14px;margin-bottom:12px}.gyLyDo summary{cursor:pointer;padding:12px 0;min-height:44px}.gyLyDo summary b{font-weight:500;margin-right:12px}.gyLyDo summary .cum{display:inline-block;margin-right:14px}
+.gyHai{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 32px;align-items:start;padding-bottom:12px}
+.gyMuc{display:flex;align-items:baseline;gap:8px;margin:16px 2px 8px}.gyMuc:first-child{margin-top:4px}.gyMuc .nho{font-weight:400}.gyTrong{margin:0 2px 8px}
+.gyLuoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+@media (min-width:821px){#gy .phBoc{flex-wrap:nowrap}#gy .phDs{flex:1 1 0}#gy .phCt{flex:0 1 340px;min-width:240px}}
+.gyO{display:flex;gap:10px;align-items:center;min-width:0;text-align:left;background:rgba(31,14,11,.78);border:1px solid var(--vien);border-radius:12px;padding:8px;color:var(--chu);font:inherit;cursor:pointer}
+.gyO.on{border-color:var(--vang);background:var(--lom)}
+.gyTn{flex:none;width:40px;height:58px;border-radius:5px;overflow:hidden;background:var(--lom)}.gyTn img{width:100%;height:100%;object-fit:cover;display:block}
+.gyNd{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.gyNd>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gyD{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--phu);font-variant-numeric:tabular-nums}.gyD b{font-weight:500;color:var(--chu)}.gyO.m1 .gyD b{color:var(--do)}
+.gyC{font-size:14px}.gyP{font-size:13px;color:var(--phu)}
+.gyO.m1 .gyC,.gyO.m2 .gyC{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gyThem{margin-top:12px;width:100%;justify-content:center}
+@media (hover:hover) and (pointer:fine){.gyO:hover,.gyLoc button:hover{background:var(--lom)}}
+@media (max-width:820px){.gyLoc{gap:6px}.gyLoc button{padding:8px 9px;border-radius:10px}.gyLoc b{font-size:20px}.gyLoc span{font-size:12px;white-space:nowrap}.gyLoc i{display:none}.gyLuoi{gap:6px}}
 .phCt .veGy{display:inline-flex !important}
 
 /* 18/12 Điểm tuần: danh sách div, chi tiết mở ngay dưới người bấm */
