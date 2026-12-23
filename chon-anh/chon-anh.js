@@ -81,7 +81,7 @@ function batDau() {
   if (!S.f || /^demo/.test(S.f)) return demo();
   goi('a=mo&f=' + encodeURIComponent(S.f)).then(function (r) {
     if (!r.ok) throw new Error(r.loi);
-    S.ten = r.ten; S.anh = r.anh.concat(chuanUp(r.up)); S.tim = docTim(); S.daGui = r.daGui || 0; S.tong = r.tong || 0; S.lan = r.lan || []; S.ghep = r.ghep || null;
+    S.ten = r.ten; S.ngay = r.ngay; S.anh = r.anh.concat(chuanUp(r.up)); S.tim = docTim(); S.daGui = r.daGui || 0; S.tong = r.tong || 0; S.lan = r.lan || []; S.ghep = r.ghep || null;
     S.het = S.tong > 0 && S.daGui >= S.tong;
     S.dangLen = !S.anh.length || r.tuoi < 150;
     if (S.dangLen) setTimeout(capNhat, 15000);
@@ -203,7 +203,11 @@ function maAlbum() {
   try { if (S.al && !S.demo) localStorage.setItem(k, S.al); else if (!S.al) S.al = localStorage.getItem(k) || ''; } catch (e) {}
   return S.al;
 }
-function linkAlbum() { var a = maAlbum(); return a === 'demo' && S.b2 ? '/a/#demosb' : a ? '/a/?' + a : ''; }
+function albumHet() {   // 23/12: album /a/ chỉ giữ 7 ngày (luu_anh.album_booth_ngay), ảnh Drive của khách chưa chọn giữ tới 30 ngày → hết album thì trả lại nút Tải ảnh gốc
+  var d = String(S.ngay || '').match(/\d+/g); if (!d || d.length < 3) return false;
+  return Date.now() >= Date.UTC(+d[2], d[1] - 1, +d[0]) - 7 * 3600e3 + 7 * 864e5;
+}
+function linkAlbum() { if (albumHet()) return ''; var a = maAlbum(); return a === 'demo' && S.b2 ? '/a/#demosb' : a ? '/a/?' + a : ''; }
 function daiAlbum() {   // dải mảnh trên lưới ảnh khi đang chọn
   var u = linkAlbum(); if (!u) return '';
   return '<a class="aldai" href="' + u + '" target="_blank" rel="noopener"><span>' + T('alDai') + '</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>';

@@ -609,7 +609,7 @@ def gia_lap(fn, a):
             n = _d.datetime.now().replace(hour=20, minute=40, second=0); f = lambda ng, hm: (n - _d.timedelta(days=ng)).strftime('%Y-%m-%d ') + hm + ':00'
             r = lambda ng, hm, ph, kh, goi, sau, sl='': {'id': kh + hm, 'luc': f(ng, hm), 'phong': ph, 'khach': kh, 'goi': goi, 'thu': 250000 if goi == 10 else 150000, 'soAnh': 0 if not sau else 40, 'sau': sau, 'sauLuc': f(ng, sl) if sl else ''}
             P, D = 'The Prologue', 'The Drama'
-            return {'bay': n.strftime('%Y-%m-%d %H:%M:%S'), 'giu': 7, 'phong': [{'ten': P, 'tt': 'chup', 'khach': 'Khách F', 'con': '3:20'}, {'ten': D, 'tt': 'ranh'}],
+            return {'bay': n.strftime('%Y-%m-%d %H:%M:%S'), 'giu': 7, 'giuChon': 30, 'phong': [{'ten': P, 'tt': 'chup', 'khach': 'Khách F', 'con': '3:20'}, {'ten': D, 'tt': 'ranh'}],
                     'ds': [r(0, '20:33', P, 'Khách F', 5, ''), r(0, '20:12', D, 'Khách E', 5, 'Chờ chọn ảnh', '20:20'), r(0, '19:05', P, 'Khách D', 10, 'Khách đã chọn ảnh', '19:32'), r(0, '18:20', D, 'Khách C', 5, 'Chờ lấy ảnh', '20:15'),
                            r(0, '15:10', P, 'Khách B', 5, 'Hoàn thành', '15:50'), r(0, '13:55', D, 'Khách A', 5, 'Hoàn thành', '14:30'),
                            r(4, '22:16', D, 'Khách Y', 5, 'Chờ chọn ảnh', '22:25'), r(5, '16:44', P, 'Khách X', 10, 'Chờ chọn ảnh', '16:58')] +
