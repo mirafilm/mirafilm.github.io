@@ -705,6 +705,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
                 body = {'ok': False, 'err': str(x)}
             except ConnectionError:   # giả lập mất mạng
                 return await route.abort()
+        elif '/album/' in req.url and 'sb_ghep' in PHIEN_GIA:   # 23/12 album selfbooth: PHIEN_GIA['sb_ghep'] = có ảnh ghép khung chưa
+            body = {'ok': True, 'd': {'luc': '2026-12-23 14:20:00', 'phong': 'The Drama', 'het': '2026-12-30', 'gy_sb': True, 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 't-anh1.jpg') + (('ghep.jpg',) if PHIEN_GIA['sb_ghep'] else ())]}}
         elif '/album/' in req.url:   # trang tai anh /anh/: album gia lap
             body = {'ok': True, 'd': {'luc': '2026-12-02 20:02:00', 'phong': 'The Spotlight', 'het': '2026-12-09', 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 'anh2.jpg', 'ghep.jpg', 'hau-truong.mp4', 'video-anh.mp4') + (('t-anh1.jpg', 't-anh2.jpg', 't-anh3.jpg', 'nho.jpg', 'hieu-ung.mp4') if PHIEN_GIA.get('tnho') else ())], 'bat_st': True, 'st': dict(ST_GIA['st']), **({'vien': ST_GIA['vien']} if ST_GIA.get('vien') else {})}}
         elif '/story-len/' in req.url and req.method == 'PUT':   # 10/12 khách gửi ảnh đã chỉnh
@@ -1674,6 +1676,18 @@ async def main():
         kt(not pg._loi, 'quản trị booth không lỗi JS %s' % pg._loi); await chup(pg, 'booth'); await pg.close()
 
         print('Trang tải ảnh khách')
+        PHIEN_GIA['sb_ghep'] = False   # 23/12 (Hào): album selfbooth chưa có ảnh ghép khung thì báo rõ, vẫn lưu được ảnh lẻ, có ảnh ghép thì tự hiện
+        try:
+            pg = await trang(b, '/a/?abcdefgh2345'); await pg.wait_for_timeout(5500)
+            kt('Ảnh ghép khung chưa có' in await pg.inner_text('#cho') and await pg.locator('#luuNhieu').is_visible() and await pg.get_attribute('#luuGhep', 'aria-disabled') == 'true', 'album selfbooth chưa có ảnh ghép: báo rõ + có nút LƯU TẤT CẢ cho ảnh lẻ')
+            await pg.click('[data-l="en"]')
+            kt('not ready yet' in await pg.inner_text('#cho'), 'album selfbooth chưa có ảnh ghép: đổi EN đổi luôn câu báo')
+            PHIEN_GIA['sb_ghep'] = True; await pg.wait_for_function("document.getElementById('luuGhep').getAttribute('aria-disabled')==='false'", timeout=20000)
+            kt(await pg.inner_text('#cho') == '' and not pg._loi, 'album selfbooth: ảnh ghép tới thì câu báo tự mất, mở nút LƯU ẢNH %s' % pg._loi)
+            await pg.close(); PHIEN_GIA['sb_ghep'] = False
+            pg = await trang(b, '/a/?abcdefgh2345'); await pg.emulate_media(reduced_motion='reduce'); await pg.reload(); await pg.wait_for_timeout(1500)
+            kt(await pg.locator('#luuNhieu').is_visible() and not pg._loi, 'album selfbooth chưa có ảnh ghép, máy bật Giảm chuyển động: vẫn có LƯU TẤT CẢ %s' % pg._loi); await pg.close()
+        finally: PHIEN_GIA.pop('sb_ghep')
         pg = await trang(b, '/a/#abcdefgh2345')
         await pg.wait_for_timeout(2500)
         kt(await pg.evaluate("document.getElementById('photo').naturalWidth") > 0 and await pg.get_attribute('#luuGhep', 'aria-disabled') == 'true', 'tải ảnh: rèm + ảnh in thật đang chạy hiệu ứng')

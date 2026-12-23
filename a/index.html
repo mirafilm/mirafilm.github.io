@@ -44,6 +44,8 @@ button{font:inherit;color:inherit}
 .lang button{background:none;border:0;padding:6px 11px;font-size:11.5px;letter-spacing:.06em;color:rgba(244,213,160,.85);cursor:pointer}
 .lang button.on{background:#d6aa65;color:#260b06}
 .cho{position:absolute;z-index:1;left:12%;right:12%;top:58%;text-align:center;color:#f4d5a0;font-size:12.5px;text-shadow:0 1px 4px #000}
+/* 23/12 (Hào): album selfbooth chưa có ảnh ghép khung (chờ nhân viên chỉnh) – chữ nằm dưới hình cuộn phim của máy */
+.cho.nv{top:66%;font-size:13px;line-height:20px;color:rgba(244,213,160,.85)}.cho.nv b{display:block;margin-bottom:6px;font:italic 500 19px/1.3 var(--serif);color:#f4d5a0}.cho.nv .nw{display:inline-block}
 #status{text-align:center;font-size:12px;letter-spacing:.08em;margin:12px 16px 10px;color:#e7bd78;text-transform:uppercase}
 .actions{display:flex;gap:8px;padding:0 16px 18px;flex-wrap:wrap}
 .actions button{border:1px solid #a57942;border-radius:6px;background:#35100c;color:#f4d5a0;padding:12px 16px;cursor:pointer;font:14px var(--mono)}
@@ -260,7 +262,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // 11/12 (Hào): Safari mở QR mới đè lên tab album cũ khi 2 link chỉ khác #mã → QR mới dùng mirafilm.vn/a/?<mã> (link khác hẳn); QR cũ #<mã> vẫn mở được
   var ID = ((location.search.match(/^\?([a-z0-9]{12})(?:[&#]|$)/i) || [])[1] || (location.hash || '').replace('#', '')).trim().toLowerCase();
   var T = {
-    vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video. Chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video. Thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên, chờ chút nhé', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
+    vi: { tit: 'Ảnh của bạn', luu: 'LƯU', luuAnh: 'LƯU ẢNH', luuVid: 'LƯU VIDEO HIỆU ỨNG', taiVid: 'Đang tải video…', taoVid: function (p) { return 'Đang tạo video… ' + p + '%'; }, vidXong: 'Đã tạo video. Chọn Lưu video để đăng', vidLoi: 'Máy này chưa tạo được video. Thử bằng Safari / Chrome', boQua: 'Bỏ qua', xemLai: 'Xem lại hiệu ứng', luuTat: 'LƯU TẤT CẢ', luuN: function (n) { return 'LƯU ' + n + ' ẢNH'; }, dangIn: 'Ảnh đang được gửi lên, chờ chút nhé', choNV: '<b>Ảnh ghép khung chưa có</b><span class="nw">Nhân viên chỉnh xong,</span> <span class="nw">ảnh sẽ tự hiện ở đây.</span>', choLe: ' <span class="nw">Ảnh lẻ của bạn ở bên dưới.</span>', han: function (d) { return 'Lưu tới ' + d + ' · mirafilm.vn'; },
       het: function (n) { return 'Album đã hết hạn (ảnh chỉ lưu ' + n + ' ngày)'; }, khong: 'Không tìm thấy album. Kiểm tra lại mã QR', dangLen: 'Ảnh đang được tải lên, chờ chút nhé…', loiMang: 'Mất kết nối, đang thử lại', dangLuu: 'Đang chuẩn bị ảnh…', bamLai: 'Ảnh đã sẵn sàng. Bấm LƯU lần nữa để lưu vào Ảnh', luuV: 'LƯU VIDEO', dangTaiV: 'Đang tải video…', vidSan: 'Video đã tải xong. Bấm LƯU VIDEO lần nữa để lưu vào Ảnh', daLuu: 'Đã lưu', dong: 'Đóng',
       stT: 'Lên story của Mirafilm nhé?', stP: '<span class="nw">Mirafilm xin phép đăng ảnh, video</span> <span class="nw">của bạn lên mạng xã hội của tiệm.</span>', stNhom: 'Mọi người trong ảnh đều đồng ý',
       stCo: 'ĐỒNG Ý', stSau: ['Đồng ý, nhưng mình chỉnh ảnh', 'rồi gửi lên sau'], stKhong: 'Không đồng ý', stCanNhom: 'Tick ô "Mọi người trong ảnh đều đồng ý" trước nhé',
@@ -272,7 +274,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       sb: { gyNhom: { ht: 'Phòng chụp và ảnh' }, gyLyD: { cho: 'Chờ lâu, nhân viên không gọi vào phòng', hd: 'Không được hướng dẫn chụp tận tình', td: 'Thái độ chưa nhiệt tình', may: 'Màn hình, remote, đồng hồ có vấn đề', phong: 'Phụ kiện, phòng chụp chưa sạch', mau: 'Màu ảnh, phông nền không đẹp' },
         gyOnD: { cho: 'Được gọi vào phòng sớm hơn', hd: 'Được hướng dẫn chụp kỹ hơn', td: 'Nhân viên niềm nở hơn', may: 'Màn hình, remote, đồng hồ dễ dùng hơn', phong: 'Phụ kiện, phòng chụp sạch đẹp hơn', mau: 'Màu ảnh, phông nền đẹp hơn' },
         gyTotD: { cho: 'Được gọi vào phòng sớm', hd: 'Hướng dẫn chụp tận tình', td: 'Nhân viên nhiệt tình, vui vẻ', may: 'Màn hình, remote, đồng hồ dễ dùng', phong: 'Phụ kiện đẹp, phòng chụp sạch sẽ', mau: 'Màu ảnh, phông nền đẹp' } } },
-    en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
+    en: { tit: 'Your photos', luu: 'SAVE', luuAnh: 'SAVE PHOTO', luuVid: 'SAVE REVEAL VIDEO', taiVid: 'Downloading video…', taoVid: function (p) { return 'Making your video… ' + p + '%'; }, vidXong: 'Video ready – choose Save video to post', vidLoi: 'This browser cannot make the video – try Safari / Chrome', boQua: 'Skip', xemLai: 'Replay', luuTat: 'SAVE ALL', luuN: function (n) { return 'SAVE ' + n + ' PHOTO' + (n > 1 ? 'S' : ''); }, dangIn: 'Your photos are on their way – just a moment', choNV: '<b>Framed photo not ready yet</b><span class="nw">It will show up here</span> <span class="nw">once our staff finish it.</span>', choLe: ' <span class="nw">Your single photos are below.</span>', han: function (d) { return 'Available until ' + d + ' · mirafilm.vn'; },
       het: function (n) { return 'This album has expired (photos are kept for ' + n + ' days)'; }, khong: 'Album not found – please rescan the QR code', dangLen: 'Your photos are uploading, one moment…', loiMang: 'Connection lost – retrying', dangLuu: 'Preparing photos…', bamLai: 'Photos ready – tap SAVE again to save to Photos', luuV: 'SAVE VIDEO', dangTaiV: 'Downloading video…', vidSan: 'Video downloaded – tap SAVE VIDEO again to save to Photos', daLuu: 'Saved', dong: 'Close',
       stT: 'Be on Mirafilm\'s story?', stP: '<span class="nw">May Mirafilm post your photos</span> <span class="nw">and video on our social media?</span>', stNhom: 'Everyone in the photos agrees',
       stCo: 'YES', stSau: ['Yes, but I\'ll edit my photos', 'and upload them later'], stKhong: 'No, thanks', stCanNhom: 'Please tick "Everyone in the photos agrees" first',
@@ -329,8 +331,13 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // chờ rèm mở xong mới làm việc nặng trên luồng chính (chỉ dùng khi máy không thu ảnh được ở luồng riêng)
   function choRem() { return new Promise(function (ok) { (function xem() { var c = batDau && !daXong && !giam.matches ? HET_REM * 1000 - (performance.now() - batDau) : 0; if (c > 0) setTimeout(xem, c + 30); else ok(); })(); }); }
   function xong() { cancelAnimationFrame(raf); dungDong(); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
-    if (sanSang) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); if (KG.cfg) veManh(); veKQ(); veST(); veGY(); veGN(); }
-  function nhip(now) { var t = (now - batDau) / 1000; if (!sanSang && t > GIU) { t = GIU; batDau = now - GIU * 1000; } if (t >= DAI) { xong(); return; } var k = Math.floor(t * 10); if (k !== khung) { khung = k; ve0(k / 10); } raf = requestAnimationFrame(nhip); }
+    if (sanSang || choNV()) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); if (KG.cfg) veManh(); veKQ(); veST(); veGY(); veGN(); }
+  // 23/12 (Hào): selfbooth – ảnh ghép khung chỉ vào album khi nhân viên chuyển "Chờ lấy ảnh" / "Hoàn thành" (có khi hàng chục phút).
+  // Chưa có thì báo rõ và kết thúc màn mở đầu ngay, để LƯU TẤT CẢ (ảnh lẻ), góp ý, Khách quen hiện ra thay vì chờ mãi.
+  function choNV() { return !!(A && A.gy_sb && !A.file.some(function (x) { return x.t === 'ghep.jpg'; })); }
+  function veCho() { var c = $('cho'), nv = choNV(); c.classList.toggle('nv', nv);
+    if (nv) c.innerHTML = T[L].choNV + (A.file.some(function (x) { return /^(t-)?anh\d/.test(x.t); }) ? T[L].choLe : ''); else c.textContent = T[L].dangIn; }
+  function nhip(now) { var t = (now - batDau) / 1000; if (!sanSang && t > GIU && choNV()) { xong(); return; } if (!sanSang && t > GIU) { t = GIU; batDau = now - GIU * 1000; } if (t >= DAI) { xong(); return; } var k = Math.floor(t * 10); if (k !== khung) { khung = k; ve0(k / 10); } raf = requestAnimationFrame(nhip); }
   function chay(som) { if (!sanSang && !som) return; cancelAnimationFrame(raf); daXong = false; if (giam.matches) { xong(); return; } khung = -1; batDau = performance.now();
     $('luuGhep').setAttribute('aria-disabled', 'true'); $('luuVideo').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; moRem(); ve0(0); raf = requestAnimationFrame(nhip); }
   $('skip').addEventListener('click', xong); $('replay').addEventListener('click', function () { chay(); });
@@ -397,6 +404,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     [].forEach.call(document.querySelectorAll('#lang button'), function (b) { b.classList.toggle('on', b.getAttribute('data-l') === L); });
     [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = T[L][e.getAttribute('data-t')]; });
     $('luuXem').innerHTML = iconLuu + T[L].luu; $('photo').alt = T[L].tit; $('dongXem').setAttribute('aria-label', T[L].dong);
+    if (A && choNV()) veCho();
     if (A) { $('han').textContent = A.het ? T[L].han(ngay(A.het)) : ''; demTim(); }
     if (typeof veKQ === 'function') veKQ();
     if (typeof veST === 'function') veST();
@@ -558,7 +566,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (daIn && (!hai || daiHai)) return;
     var dangChay = daIn; daIn = true; daiHai = !!hai;
     var img = $('photo');
-    img.onload = function () { $('cho').textContent = ''; if (dangChay) return; (img.decode ? img.decode() : Promise.resolve()).catch(function () { }).then(function () { sanSang = true; if (raf && !daXong) return; if (daXong && dangSom) xong(); else chay(); }); };
+    img.onload = function () { $('cho').textContent = ''; $('cho').classList.remove('nv'); if (dangChay) return; (img.decode ? img.decode() : Promise.resolve()).catch(function () { }).then(function () { sanSang = true; if (raf && !daXong) return; if (daXong && dangSom) xong(); else chay(); }); };
     img.onerror = function () { if (!dangChay) daIn = false; };
     var mot = function () { napGhep('ghep.jpg').then(function (g) { img.classList.toggle('gon', !!g.gon); img.src = g.nho; }, function () { img.src = f('ghep.jpg'); }); };   // .gon = bản hiển thị: chặn nhấn giữ lưu nhầm, chạm vào mở bản gốc
     if (!hai) { mot(); return; }
@@ -570,7 +578,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     var p = String(d.luc || '').split(/[- :]/);
     var mt = (p.length >= 5 ? p[2] + '.' + p[1] + '.' + p[0] + ' · ' + p[3] + ':' + p[4] + ' · ' : '') + (d.phong || '');
     if (!$('meta0')) { var x = document.createElement('span'); x.id = 'meta0'; x.hidden = true; document.body.appendChild(x); } $('meta0').textContent = mt; if (daXong && sanSang) $('status').textContent = mt;
-    if (co['ghep.jpg']) inRa(!!co['ghep-2.jpg']); else { ve0(4.2); $('cho').textContent = T[L].dangIn; }
+    if (co['ghep.jpg']) inRa(!!co['ghep-2.jpg']); else { if (!raf || !choNV()) ve0(4.2); veCho(); }
     var dsV = ['hau-truong.mp4', 'video-anh.mp4'].filter(function (t) { return co[t]; }), khoaV = dsV.join();
     if ($('vids').dataset.k !== khoaV) { $('vids').dataset.k = khoaV;   // chỉ vẽ lại khi có video mới – không ngắt video khách đang xem
       $('vids').innerHTML = dsV.map(function (t) {
@@ -583,6 +591,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       return '<div class="anh' + (VIEN ? ' vien' : '') + '" data-f="' + x.t + '"' + (VIEN ? ' style="background:' + VIEN.mau + '"' : '') + '><img loading="lazy" decoding="async" src="' + f(co['t-' + x.t] || !co[x.t] ? 't-' + x.t : x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
     if (VIEN) [].forEach.call(document.querySelectorAll('#anhs .anh img'), function (im) { var t = im.getAttribute('src').split('/').pop(); hienVien(im, t); });
     chu(); veKG();
+    if (choNV() && !raf && !daXong) xong();   // 23/12: máy bật Giảm chuyển động (không có màn mở đầu) vẫn hiện LƯU TẤT CẢ, góp ý
   }
   // ===== 21/12 (Hào): ảnh ghép khung self-booth trong album – vuốt ngang qua từng combo; dưới là các khung nhỏ của combo đang xem
   // (cắt ngay trên điện thoại từ đúng tấm in ghep*.jpg theo cau-hinh/khung-sb.json › manh), lưu cả khung hoặc từng khung nhỏ.
@@ -1117,7 +1126,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     kqGui(KQ.buoc === 'moi' ? { sdt: s, ten: KQ.ten.trim(), dong_y: 1 } : { sdt: s, tu: 1 }, false);
   });
 
-  var soLan = 0, soKhong = 0;
+  var soLan = 0, soKhong = 0, sauGhep = 0;
   async function tai() {
     if (DEMO) { A = { st: { toi_da: 10 }, luc: '', phong: L === 'vi' ? 'Bản xem thử' : 'Preview', het: '', file: [{ t: 'ghep.jpg', kb: 0 }].concat(ID === 'demo2' || ID === 'demosb' ? [{ t: 'ghep-2.jpg', kb: 0 }] : []) }; if (ID === 'demosb') A.khung = { 'ghep.jpg': 'valentine', 'ghep-2.jpg': 'tapchi' }; ve(); $('han').textContent = ''; return; }
     if (!/^[a-z0-9]{12}$/.test(ID)) { cancelAnimationFrame(raf); raf = 0; $('cho').textContent = T[L].khong; ve0(DAI); return; }
@@ -1133,14 +1142,16 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };
       var thieu = !co('hau-truong.mp4') || !co('ghep.jpg') || !co('hieu-ung.mp4');   // hieu-ung.mp4: may booth dung xong ~30 giay sau khi in
       if (daXong) $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true');
-      if (thieu && ++soLan < 90) setTimeout(tai, soLan < 30 ? 2000 : 5000);   // ảnh/video còn đang gửi lên: hỏi lại 2 giây/lần trong 1 phút đầu, sau đó 5 giây (tối đa ~6 phút)
+      if (thieu && ++soLan < 90) setTimeout(tai, soLan < 30 ? 2000 : 5000);
+      else if (A.gy_sb && soLan < 330 && (choNV() || ++sauGhep < 20)) { clearTimeout(tai.hen); tai.hen = setTimeout(tai, 30000); }   // 23/12: selfbooth chờ nhân viên chỉnh ảnh ghép – hỏi lại 30 giây/lần, thêm tối đa 2 tiếng; có combo 1 rồi hỏi tiếp 10 phút vì combo 2 được gửi riêng
+        // ảnh/video còn đang gửi lên: hỏi lại 2 giây/lần trong 1 phút đầu, sau đó 5 giây (tối đa ~6 phút)
     } catch (e) { bao(T[L].loiMang); setTimeout(tai, 5000); }
   }
   // 10/12 (Hào): Safari – quét QR mới khi tab album cũ đang mở chỉ đổi #mã (không tải lại trang) → vẫn hiện album cũ/trống, phải quét lần 2.
   // Đổi mã → tải lại trang; Safari khôi phục trang từ bộ nhớ (back/forward, mở lại tab) → tải lại để hỏi máy chủ từ đầu.
   window.addEventListener('hashchange', function () { location.reload(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && (!A || !A.file.some(function (x) { return x.t === 'ghep.jpg'; }))) { soKhong = 0; tai(); } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && (!A || A.gy_sb || !A.file.some(function (x) { return x.t === 'ghep.jpg'; }))) { soKhong = 0; tai(); } });
   fetch('/cau-hinh/mirafilm.json').then(function (r) { return r.json(); }).then(function (c) { KQC = c.loyalty || null; GNC = c.goi_y_khach || null; var n = +((c.luu_anh || {}).album_booth_ngay); if (n >= 1) NGAY_GIU = n; chu(); }).catch(function () { });
   // 12/12: không chờ máy chủ + ảnh ghép (~1 MB) mới kéo rèm – chạy màn mở đầu ngay, tải ảnh ghép song song, tới lúc nhả ảnh mà ảnh chưa về thì giữ rèm mở chờ
   var dangSom = false;
