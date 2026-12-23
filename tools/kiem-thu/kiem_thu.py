@@ -565,6 +565,9 @@ def gia_lap(fn, a):
         if lenh == 'taiKhoan':
             return {'pinTest': PHIEN_GIA.get('pinTest', False), 'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
                            {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
+        if lenh == 'demTT':   # 23/12 đếm thao tác ẩn danh theo tuần (may-chu src/dem.js)
+            return {'tuan': ['2026-12-21', '2026-12-14'], 'it_nhat': 5, 'ca': {'2026-12-21': {'mo': 42, 'tim': 30, 'ghep': 40, 'xem': 38, 'gui': 37, 'lai': 9, 'doikhung': 21, 'xoay': 6, 'canh': 18, 'td': 3, 'tailen': 4, 'guiloi': 1, 'ban': 11, 'xemlai': 15, 't1_0': 8, 't1_1': 17, 't1_2': 9, 't1_3': 5, 't1_4': 1, 't2_0': 4, 't2_1': 20, 't2_2': 8, 't2_3': 5}},
+                    'nv': {'2026-12-21': {'mo': 310, 'tab_tabChot': 96, 'tab_tabHoiDap': 22, 'tab_tabUuDai': 61, 'tab_tabThem': 48, 'tab_tabLich': 40, 'tab_tabSoTay': -1, 'ok_vaoCa': 71, 'loi_vaoCa': 9, 'ok_ccGui': 60, 'loi_ccGui': 12, 'ok_layMa': 33, 'loi_layMa': -1, 'tcc_1': 14, 'tcc_2': 21, 'tcc_3': 17, 'tcc_4': 8}}}
         if lenh == 'hanhVi':   # 12/12: tab Hành vi – số gom sẵn từ lượt giả lập (tools/kiem-thu/hanh-vi-mau.json, sinh bằng gomHanhVi của máy chủ)
             PHIEN_GIA['hv_hoi'] = a[2]
             return json.load(open(os.path.join(GOC, 'tools', 'kiem-thu', 'hanh-vi-mau.json'), encoding='utf-8'))
@@ -939,6 +942,29 @@ async def main():
             kt(not pg._loi, 'chọn ảnh không lỗi JS (%s) %s' % (lang, pg._loi))
             await chup(pg, 'chon-anh-' + lang); await pg.close()
 
+        print('Đếm thao tác ẩn danh (chung/dem.js)')   # 23/12
+        pg = await trang(b, '/chon-anh/#thuMucThu123456')
+        async def moGia(route):
+            q = route.request; a = {'ok': True, 'ten': '1. Thùy Dương', 'tong': 1, 'daGui': PHIEN_GIA.get('demGui', 0), 'tuoi': 999, 'lan': [], 'up': [], 'anh': [{'id': 'anh%d' % i, 'ten': 'DSCF%d.JPG' % i, 'so': str(i)} for i in range(1, 13)]}
+            if q.method == 'POST' and json.loads(q.post_data)['a'] == 'gui': a = {'ok': True, 'combo': 1, 'tong': 1}
+            await route.fulfill(status=200, content_type='application/json', body=json.dumps(a), headers={'Access-Control-Allow-Origin': '*'})
+        await pg.route('https://script.google.com/**', moGia)
+        await pg.route('**/chon-chung*', lambda r: r.abort())   # máy chủ nhóm đứng: trang gửi thẳng
+        await pg.reload(); await pg.wait_for_timeout(1500)
+        await pg.click('[data-tim]'); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
+        await pg.click('[data-k="b1"]'); await pg.wait_for_timeout(200); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
+        await pg.evaluate("KHUNG[S.khung].o.forEach(function (_, i) { S.act = i; dat(i); }); oXoay(0); 0")
+        await pg.click('[data-k="gui"]'); await pg.wait_for_timeout(300); await pg.click('[data-k="guithat"]'); await pg.wait_for_timeout(900)
+        await pg.evaluate("DEM.gui()"); ds = await pg.evaluate("DEM.ds"); k = json.loads(ds[0])['k'] if ds else {}
+        kt(len(ds) == 1 and all(k.get(x) == 1 for x in ('mo', 'tim', 'ghep', 'lai', 'xoay', 'xem', 'gui', 't1_0', 't2_0')) and 'ban' not in k, 'đếm trang chọn ảnh: đủ từng bước, mỗi lượt 1 lần → %s' % ds)
+        kt(not any(x in ' '.join(ds) for x in ('thuMuc', 'Dương', 'anh1', 'DSCF')), 'đếm trang chọn ảnh: không gửi link, tên khách, tên ảnh')
+        await pg.evaluate("DEM.gui()"); kt(await pg.evaluate("DEM.ds.length") == 1, 'rời trang lần 2 không gửi lại')
+        kt(await pg.evaluate("!Object.keys(localStorage).some(k => /dem/i.test(k)) && !document.cookie"), 'không ghi gì vào máy khách để đếm')
+        kt(await pg.evaluate("(function(){var c=NHOM.laChinh;NHOM.laChinh=function(){return false};DEM.ds.length=0;demCA('gui');DEM.gui();NHOM.laChinh=c;return DEM.ds[0]})()") == '{"t":"ca","k":{"ban":1}}', 'bạn cùng nhóm đếm riêng, không vào phễu')
+        PHIEN_GIA['demGui'] = 1; await pg.reload(); await pg.wait_for_timeout(1500); await pg.evaluate("DEM.gui()"); PHIEN_GIA['demGui'] = 0
+        kt(await pg.evaluate("DEM.ds[0]") == '{"t":"ca","k":{"xemlai":1}}', 'khách mở lại sau khi gửi đủ: chỉ tính mở lại')
+        await pg.evaluate("DEM.ds.length=0; DEM.bat(false); DEM.dem('lai'); DEM.gui()"); kt(await pg.evaluate("DEM.ds.length") == 0, 'tắt trong mirafilm.json thì không gửi'); kt(not pg._loi, 'đếm: không lỗi JS %s' % pg._loi); await pg.close()
+
         print('Nhân viên + đăng ký ca (chỉ mở trang)')
         for u in ('/nv.html?view=nv&cn=CN1', '/ca.html?view=ca'):
             pg = await trang(b, u, kich=(1280, 800))
@@ -1156,6 +1182,8 @@ async def main():
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 1, 'dấu ? mở giải thích ngắn')
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 0, 'bấm lại dấu ? thì ẩn')
         kt(not pg._loi, 'ưu đãi không lỗi JS %s' % pg._loi)
+        await pg.wait_for_timeout(2500); await pg.evaluate("DEM.gui()"); ds = await pg.evaluate("DEM.ds"); k = json.loads(ds[0])['k'] if ds else {}   # 23/12 đếm thao tác ẩn danh
+        kt(k.get('mo') == 1 and k.get('tab_tabChot', 0) >= 1 and all(x == 'mo' or x.startswith(('tab_', 'ok_', 'loi_', 'tcc_')) for x in k) and not any('@' in x or 'CN' in x for x in ds), 'app NV: đếm tab + việc, không kèm tên, email, chi nhánh → %s' % ds)
         kt(not pg._loi, 'chốt ca không lỗi JS %s' % pg._loi); await chup(pg, 'chot-ca'); await pg.close()
         # 05/12: nhân viên trước ngày mở app → banner chỉ xem; admin → chọn "xem như"
         PHIEN_GIA['moTu'] = True
@@ -1182,6 +1210,7 @@ async def main():
         await pg.fill('#qEm', 'NV06'); await pg.fill('#qPin', '1234'); await pg.fill('#qMoi', 'Moi2026ab'); await pg.click('#nQ'); await pg.wait_for_timeout(700)
         await pg.click('#nDuyet'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#vqlNoi')   # 09/12: mặc định Việc quản lý (thay Bảng điều hành sheet)
+        kt(await pg.evaluate("(function(){DEM.bat(true);DEM.gui();return DEM.ds.length})()") == 0, 'app NV: quản lý không bị đếm')
         kt('Việc hằng ngày' in t and 'Kho | Phụ kiện | Đặt hàng' in t and 'Mở tiệm' in t, 'quản lý: Việc quản lý – việc ngày, kho có món cần đặt')
         kt('Góp ý kho: Mắt kính' in t and '1 góp ý mới' in t and 'Dạ em đặt rồi' in t, 'quản lý: góp ý kho của chủ hiện trong việc cần làm + mục Kho (18/12)')
         await pg.fill('#vqGyT2', 'Dạ em nhắc ca tối nay'); await pg.click('#vqlNoi [data-gyd="2"]'); await pg.wait_for_timeout(600)
@@ -1615,6 +1644,10 @@ async def main():
         await pg.select_option('#at select[aria-label="Chi nhánh"]', 'CN3'); await pg.wait_for_timeout(600)
         kt(await pg.locator('#at select[aria-label="Phòng"] option').all_inner_texts() == ['Mọi phòng CN3', 'The Marquee', 'The Cabin', 'The Spotlight'], 'quản trị booth: analytics lọc chi nhánh → phòng của CN đó theo thứ tự cấu hình')
         kt(await pg.locator('#gopThanh .gopCuon button:text-is("Hành vi")').count() == 0 and await pg.evaluate("GY && GY.hv > 0 && GY.ds.some(x => x.nhom === 'Hành vi')"), '18/12 Hành vi gộp vào Analytics: Gợi ý tuần có cả luật từ hành vi chạm')
+        await pg.click('#atXem button:text-is("Web và app NV")'); await pg.wait_for_timeout(500); t = await pg.inner_text('#demTt')   # 23/12
+        kt('Khách đi tới bước nào' in t and '37 (88%)' in t and await pg.is_hidden('#hv') and await pg.is_hidden('#atSo'), 'Analytics › Web và app NV: phễu trang chọn ảnh'); await chup(pg, 'booth-dem-ca')
+        await pg.click('#demTt button:text-is("App nhân viên")'); await pg.wait_for_timeout(200); t = await pg.inner_text('#demTt')
+        kt('Tab hay mở' in t and 'Gửi chốt ca' in t and 'dưới 5' in t and '-1' not in t, 'Analytics › Web và app NV: app nhân viên, số nhỏ không hiện'); await chup(pg, 'booth-dem-nv')
         await pg.click('#atXem button:text-is("Hành vi khách")'); await pg.wait_for_timeout(700)
         await pg.click('#hv >> text=Xem cả dữ liệu thử'); await pg.wait_for_timeout(700)   # 18/12 bộ lọc dùng chung với Số liệu phiên (đang bật dữ liệu thử) → tắt
         t = await pg.inner_text('#hv'); kt('Khách chạm vào đâu' in t and 'Khách đi tới bước nào' in t and 'Đã trả tiền' in t and 'DỮ LIỆU MẪU' not in t and 'The Cabin' in t, 'Hành vi: số thật từ máy chủ (phễu, bỏ ngang, theo phòng)')
