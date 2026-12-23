@@ -11,6 +11,9 @@
   function bao(t, ok) { var b = $('dkBao'); if (b) { b.textContent = t || ''; b.classList.toggle('ok', !!ok); } }
   function thu(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] + ' ' + p[2] + '/' + p[1]; }
   var KY = { 'ĐK': ['', 'đăng ký'], 'XẾP': ['✓ ', 'đã xếp'], 'XOAY GẤP': ['⚡ ', 'xoay gấp'], 'ĐỔI/NGHỈ': ['', 'đổi / nghỉ'] };
+  // 23/12 (Hào): nhãn "Lễ x3" / "Nghỉ bù x2" cạnh ngày. Chỉ để hiện; lương tính theo Bảng ca trên Sheets (cột L: Lễ ×3, Nghỉ bù ×2)
+  function heSo(le) { return le ? (le.loai === 'Nghỉ bù' ? 'x2' : 'x3') : ''; }
+  function nhanLe(le) { return le ? '<span class="lex">' + e(le.loai) + ' <b>' + heSo(le) + '</b></span>' : ''; }
   function qlO(cn) { return !!A.NV.ql && (!A.NV.qlCN || !A.NV.qlCN.length || A.NV.qlCN.indexOf(cn) >= 0); }   // quản lý được xếp ở CN này (máy chủ cũng chặn)
   function cnCua() {   // 18/12: cột tên ở file Đăng ký ca không bị xoá khi bỏ CN → lọc theo chi nhánh trong hồ sơ app (quản lý chỉnh ở Thêm › Nhân viên theo chi nhánh)
     if (A.NV.ql) return ['CN1', 'CN2', 'CN3'];
@@ -61,7 +64,7 @@
     if (ds.length) h += '<div class="the" style="padding:4px 16px">' + ds.map(function (x, i) {
       var mot = i === 0 || ds[i - 1].d !== x.d, m = KY[x.tt] || ['', x.tt];
       return '<div style="display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:' + (i ? '1px solid var(--vien)' : '0') + ';' + (x.qua ? 'opacity:.5;' : '') + '">' +
-        '<div style="font-size:13.5px;' + (x.d === hom ? 'color:var(--vang);font-weight:600' : 'color:var(--phu)') + '">' + (mot ? e(x.nhan).replace(' ', '<br>') : '') + '</div>' +
+        '<div style="font-size:13.5px;' + (x.d === hom ? 'color:var(--vang);font-weight:600' : 'color:var(--phu)') + '">' + (mot ? e(x.nhan).replace(' ', '<br>') + nhanLe(x.le) : '') + '</div>' +
         '<div><b style="font-weight:600">Ca ' + x.ca + '</b> <span class="cai">' + e(x.gio) + '</span><div style="font-size:13.5px">' + e(x.cn) + '</div></div>' +
         '<span class="tag" style="' + (x.tt === 'ĐK' ? 'border-style:dashed' : x.tt === 'ĐỔI/NGHỈ' ? 'text-decoration:line-through;color:var(--phu)' : 'border-color:var(--vang);color:var(--vang)') + '">' + e(m[0] + m[1]) + '</span></div>';
     }).join('') + '</div>';
@@ -94,10 +97,10 @@
       ngay.map(function (n) {
         // 22/12/2026: ngày tiệm nghỉ trong đợt đăng ký sớm (VD Tết) → 1 ô gộp, không bấm được
         if (n.nghi) return '<tr class="nghi' + (n.qua ? ' qua' : '') + '"><td class="ng">' + e(n.nhan).replace(' ', '<br>') + '</td><td colspan="3" style="text-align:center;color:var(--vang);font-weight:600">🏮 ' + e(n.nghi) + '</td></tr>';
-        return '<tr class="' + (n.d === hom ? 'hom' : '') + (n.qua ? ' qua' : '') + '"><td class="ng">' + e(n.nhan).replace(' ', '<br>') + (n.le ? '<br><span style="color:var(--vang)">' + e(n.le.loai) + '</span>' : '') + '</td>' +
+        return '<tr class="' + (n.d === hom ? 'hom' : '') + (n.qua ? ' qua' : '') + '"><td class="ng">' + e(n.nhan).replace(' ', '<br>') + nhanLe(n.le) + '</td>' +
           n.ca.map(function (c) { var co = c.ds.filter(function (x) { return x.tt !== 'ĐỔI/NGHỈ'; }).length; return '<td data-o="' + c.r + '" class="' + (co < c.dm && !n.qua ? 'thieu' : '') + (sua && !n.qua ? ' bam' : '') + (MO && MO.cn === CN && MO.r === c.r ? ' mo' : '') + '">' + (c.ds.length ? c.ds.map(function (x) { return the(x, me); }).join('') : '<span class="cai">—</span>') + '</td>'; }).join('') + '</tr>';
       }).join('') + '</table>';
-    h += '<p class="cai" style="margin-top:8px">Màu đậm ✓ đã xếp · ⚡ xoay gấp · viền gạch = mới đăng ký · gạch ngang = đổi/nghỉ · ô viền cam = còn thiếu người. viền đỏ = trùng ca 2 CN. ' + (sua ? 'Chạm vào ô ca để ' + (A.NV.ql ? 'xếp người' : 'đăng ký / xin xoay gấp') + '. ' : A.NV.ql ? 'Chi nhánh này bạn chỉ xem. ' : '') + 'Tự cập nhật mỗi 15 giây.</p>';
+    h += ngay.filter(function (n) { return n.le && !n.nghi; }).map(function (n) { return '<p class="cai" style="margin:8px 0 0;color:var(--vang)">' + e(n.nhan) + ' ' + e(n.le.ten || n.le.loai) + ': ' + heSo(n.le) + ' lương giờ</p>'; }).join('') + '<p class="cai" style="margin-top:8px">Màu đậm ✓ đã xếp · ⚡ xoay gấp · viền gạch = mới đăng ký · gạch ngang = đổi/nghỉ · ô viền cam = còn thiếu người. viền đỏ = trùng ca 2 CN. ' + (sua ? 'Chạm vào ô ca để ' + (A.NV.ql ? 'xếp người' : 'đăng ký / xin xoay gấp') + '. ' : A.NV.ql ? 'Chi nhánh này bạn chỉ xem. ' : '') + 'Tự cập nhật mỗi 15 giây.</p>';
     khung(h); ganTuanCN(); ganLoc(); henLamMoi();
     if ($('dkTrung')) $('dkTrung').onclick = function () { TRUNG_MO = !TRUNG_MO; veChung(); };
     [].forEach.call(document.querySelectorAll('#dkNoi td[data-o]'), function (td) { if (td.classList.contains('bam')) td.onclick = function () { MO = { cn: CN, r: +td.getAttribute('data-o') }; veChung(); }; });
@@ -119,7 +122,7 @@
     var me = A.NV.ten, ql = qlO(CN), co = c.ds.filter(function (x) { return x.tt !== 'ĐỔI/NGHỈ'; }).length;
     var oCN = {};   // ai đang có ca trùng giờ ở chi nhánh khác
     ['CN1', 'CN2', 'CN3'].forEach(function (k) { if (k === CN) return; var nn = ((D.cns[k] || {}).ngay || []).filter(function (x) { return x.d === n.d; })[0], cc = nn && nn.ca[ci]; if (cc) cc.ds.forEach(function (x) { if (x.tt !== 'ĐỔI/NGHỈ') oCN[x.ten] = k; }); });
-    var h = '<div class="oca-dau"><div><b>' + e(CN) + ' · ' + e(n.nhan) + ' · ' + e(c.ca) + '</b><div class="cai">' + e(c.gio) + ' · ' + co + '/' + c.dm + ' người' + (co < c.dm ? ' · <b style="color:var(--cam)">còn thiếu</b>' : '') + '</div></div><button type="button" class="kn2" id="dkODong">Đóng</button></div>';
+    var h = '<div class="oca-dau"><div><b>' + e(CN) + ' · ' + e(n.nhan) + ' · ' + e(c.ca) + '</b><div class="cai">' + e(c.gio) + ' · ' + co + '/' + c.dm + ' người' + (co < c.dm ? ' · <b style="color:var(--cam)">còn thiếu</b>' : '') + '</div>' + (n.le ? '<div class="cai" style="color:var(--vang)">' + e(n.le.ten || n.le.loai) + ', ' + heSo(n.le) + ' lương giờ</div>' : '') + '</div><button type="button" class="kn2" id="dkODong">Đóng</button></div>';
     if (ql) {
       h += c.ds.length ? c.ds.map(function (x) {
         return '<div class="oca-ng"><div>' + the(x, '') + (oCN[x.ten] ? ' <span class="cai" style="color:var(--cam)">cũng ở ' + oCN[x.ten] + '</span>' : '') + '</div><div class="oca-nut">' +
