@@ -5,7 +5,7 @@
 (function () {
   if (window.MF_LOI) return;
   var DICH = 'https://api.mirafilm.vn/loi', DA = {}, SO = 0, NUT = '';
-  var BO = /^Script error\.?$|ResizeObserver loop|Failed to fetch|Load failed|NetworkError|network connection was lost|AbortError|The operation was aborted|signal is aborted|Importing a module script failed|play\(\) request was interrupted|request is not allowed by the user agent|WKWebView|webkit\.messageHandlers|instantSearchSDKJSBridge|_AutofillCallbackHandler|Java (object|bridge)|extension:\/\//i;
+  var BO = /^Script error\.?$|ResizeObserver loop|Failed to fetch|Load failed|NetworkError|network connection was lost|AbortError|The operation was aborted|signal is aborted|Importing a module script failed|play\(\) request was interrupted|request is not allowed by the user agent|WKWebView|webkit\.messageHandlers|instantSearchSDKJSBridge|_AutofillCallbackHandler|zaloJSV2|Java (object|bridge)|extension:\/\//i;
   function sach(s) { return String(s || '').replace(/(https?:\/\/[^\s?#)]+)[?#][^\s:)]*/g, '$1').replace(/https?:\/\/mirafilm\.vn/g, ''); }
   function gui(tieu, cho, nd) {
     tieu = sach(tieu).slice(0, 300); cho = sach(cho).slice(0, 200); nd = sach(nd).slice(0, 4000);
