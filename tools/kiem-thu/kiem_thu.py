@@ -550,6 +550,18 @@ def gia_lap(fn, a):
                 return p
             ids = a[2].get('ids') or [x['id'] for x in a[2]['ds']]
             return {'ds': {i: P[i] for i in ids if i in P}, 'het': ''}
+        if lenh.startswith('hd'):   # 23/12 Góp ý ẩn danh: trợ lý soạn sẵn, anh duyệt, hẹn giờ
+            G = PHIEN_GIA.setdefault('hdGY', [
+                {'id': 3, 'ngay': '2026-12-22', 'chu_de': 'ca', 'nd': 'Làm trên 1 năm thì có được tăng lương không anh?', 'tt': 'moi', 'tieu_de': '', 'tra_loi': '', 'cong': False, 'ai': True, 'hen': 0,
+                 'nhap': {'tieu_de': 'Lương khi làm lâu ở tiệm', 'tra_loi': 'Có nha tụi em. Từ 01/01/2027 bạn nào làm đủ 1 năm được cộng thêm 1.000đ/giờ.', 'ly_do': 'Theo thông báo lương thâm niên đã đăng.', 'can_quyet': '', 'nen_dang': True}},
+                {'id': 2, 'ngay': '2026-12-21', 'chu_de': 'ql', 'nd': 'Có bạn hay nói nặng lời với người mới.', 'tt': 'doc', 'tieu_de': '', 'tra_loi': '', 'cong': False, 'ai': True, 'hen': 0,
+                 'nhap': {'tieu_de': 'Cách nói chuyện trong ca', 'tra_loi': 'Anh đọc rồi nha, anh sẽ xem lại chuyện này.', 'ly_do': 'Góp ý nói về một người cụ thể, nên hỏi quản lý trước.', 'can_quyet': 'Anh có muốn hỏi riêng quản lý không?', 'nen_dang': False}},
+                {'id': 1, 'ngay': '2026-12-20', 'chu_de': 'do_dung', 'nd': 'Kéo ở quầy cùn quá.', 'tt': 'doc', 'tieu_de': '', 'tra_loi': '', 'cong': False, 'ai': False, 'hen': 0, 'nhap': None}])
+            x = a[2] if len(a) > 2 and a[2] else {}; PHIEN_GIA.setdefault('hdGoi', []).append((lenh, x)); g = next((y for y in G if y['id'] == x.get('id')), None)
+            if lenh == 'hdGYTL': g.update(tt='hen' if x.get('hen') else 'tl', hen=x.get('hen') or 0, tieu_de=x['tieu_de'], tra_loi=x['tra_loi'], cong=x['cong'])
+            if lenh == 'hdGYHuy': g.update(tt='doc', hen=0)
+            if lenh == 'hdGYSoan': g['nhap'] = dict(g['nhap'], tra_loi='Bản soạn lại nha tụi em.')
+            return {'chi_xem': False, 'cho': [], 'cho_ql': [], 'faq': [], 'gan': [], 'tuan': {}, 'hay': [], 'nut': {}, 'bo_sung': [], 'chu_de_gy': {'ca': 'Ca làm', 'ql': 'Quản lý', 'quy_trinh': 'Quy trình, app', 'do_dung': 'Đồ dùng, máy', 'khac': 'Khác'}, 'gop_y': G}
         if lenh == 'gyDaAn':   # 17/12 Gợi ý tuần: tick lưu máy chủ
             return []
         if lenh == 'caChot':   # 17/12: ca đã chốt → Tổng quan dùng số chốt ca (CN1 Ca 3 hôm qua: 500k tiền mặt, máy không có phiên)
@@ -1501,6 +1513,28 @@ async def main():
         kt('Duyệt 2 bước' in await o.inner_text(), 'Phương án: bỏ 1 bước → Duyệt 2 bước')
         await o.locator('button.chinh').click(); await pg.wait_for_timeout(300)
         D = [v for l, v in G if l == 'pxDuyet']; kt(len(D) == 1 and [b['bat'] for b in D[0]['buoc']] == [1, 0, 1] and D[0]['buoc'][0]['nd'] == 'Các em thay ruy băng nhé.' and 'Đã gửi tới 2 máy' in await o.inner_text(), 'Phương án: duyệt gửi đúng bước đã chọn + chữ đã sửa, hiện kết quả')
+        # 23/12 góp ý ẩn danh: trợ lý soạn sẵn → anh duyệt / hẹn giờ
+        await pg.click('#nav >> text=Vận hành'); await pg.click('#gopThanh .gopCuon button:text-is("Hỏi đáp")'); await pg.wait_for_timeout(600)
+        HG = lambda: [x for x in PHIEN_GIA['hdGoi'] if x[0] != 'hdCho']
+        t = await pg.inner_text('#hdn')
+        kt('Trợ lý soạn sẵn' in t and 'Nên nói riêng' in t and 'Anh cần quyết' in t and (await pg.input_value('#hdnGyL3')).startswith('Có nha tụi em') and not await pg.is_checked('#hdnGyC2') and await pg.locator('#hdnGy1 button').all_inner_texts() == ['Trả lời chung'] and not HG(), 'góp ý: nháp điền sẵn, chuyện riêng bỏ tick đăng, góp ý cũ không có nút AI, chưa đăng gì')
+        if os.environ.get('ANH_GOPY'):
+            for ten, kich in (('pc', (1280, 1500)), ('dt', (390, 1700))):
+                await pg.set_viewport_size({'width': kich[0], 'height': kich[1]}); await pg.wait_for_timeout(300); await pg.locator('.the:has(#hdnGy3)').screenshot(path=os.environ['ANH_GOPY'] + '-nhap-' + ten + '.png')
+                kt(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'góp ý: không tràn ngang ' + ten)
+        await pg.fill('#hdnGyL2', 'Anh đang gõ dở'); await pg.click('#hdnGy3 button:text-is("Soạn lại")'); await pg.wait_for_timeout(300)
+        kt(await pg.input_value('#hdnGyL3') == 'Bản soạn lại nha tụi em.' and await pg.input_value('#hdnGyL2') == 'Anh đang gõ dở', 'góp ý: soạn lại đổi đúng ô, giữ chữ đang gõ ở ô khác')
+        await pg.fill('#hdnGyH3', '2020-01-01T10:00'); await pg.click('#hdnGyN3'); await pg.wait_for_timeout(200)
+        kt(not any(l == 'hdGYTL' for l, v in HG()), 'góp ý: giờ hẹn đã qua thì không gửi')
+        await pg.fill('#hdnGyH3', '2098-12-28T14:00'); kt(await pg.inner_text('#hdnGyN3') == 'Duyệt, hẹn đăng', 'góp ý: có giờ thì nút đổi chữ')
+        await pg.click('#hdnGyN3'); await pg.wait_for_timeout(300); v = HG()[-1][1]; t = await pg.inner_text('#hdnGy3')
+        kt(time.strftime('%Y-%m-%d %H:%M', time.gmtime(v['hen'] + 25200)) == '2098-12-28 14:00', 'góp ý: giờ hẹn tính theo giờ Việt Nam')
+        kt('14:00 28/12' in t and 'Huỷ hẹn để sửa' in t, 'góp ý: hiện giờ tự đăng')
+        if os.environ.get('ANH_GOPY'): await pg.locator('.the:has(#hdnGy3)').screenshot(path=os.environ['ANH_GOPY'] + '-hen-dt.png'); await pg.set_viewport_size({'width': 1280, 'height': 800})
+        await pg.click('#hdnGy3 button:text-is("Huỷ hẹn để sửa")'); await pg.wait_for_timeout(300)
+        kt(await pg.input_value('#hdnGyL3') == 'Bản soạn lại nha tụi em.' and HG()[-1][0] == 'hdGYHuy', 'góp ý: huỷ hẹn mở lại ô sửa')
+        await pg.click('#hdnGyN3'); await pg.wait_for_timeout(300); kt(HG()[-1][1]['hen'] == 0 and 'Đã trả lời' in await pg.inner_text('#hdnGy3'), 'góp ý: duyệt và đăng ngay')
+        await pg.click('#nav >> text=Tổng quan'); await pg.wait_for_timeout(700)
         await pg.click('#viecGap .vgThem'); await pg.wait_for_timeout(200)
         kt('Marquee' in await pg.inner_text('#viecGap'), 'Việc gấp: bấm Xem → hiện việc nên xem')
         await pg.click('#viecGap .vgDong:has-text("Marquee") button[aria-label="Đã xử lý"]'); await pg.wait_for_timeout(400)

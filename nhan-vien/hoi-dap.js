@@ -358,7 +358,7 @@
     var t = $('tabHoiDap'), con = CHUNG && CHUNG.gop_con != null ? CHUNG.gop_con : 3;
     GY = GY || { cd: 'ca', nd: '' };
     t.innerHTML = '<div class="hd-dau"><button type="button" class="hd-tron" data-gy-dong aria-label="Quay lại Cả tiệm hay hỏi">' + IC.lui + '</button><h1>Góp ý ẩn danh</h1></div>' +
-      '<div class="hd-gy"><h2>Điều gì làm việc ở tiệm khó hơn?</h2><p>Anh Hào đọc từng góp ý. Góp ý chung có thể được trả lời ở mục Cả tiệm hay hỏi.</p>' +
+      '<div class="hd-gy"><h2>Điều gì làm việc ở tiệm khó hơn?</h2><p>Anh Hào đọc từng góp ý. Trợ lý AI cũng đọc để soạn sẵn câu trả lời, anh Hào duyệt rồi mới đăng ở mục Cả tiệm hay hỏi.</p>' +
       '<div class="hd-chips" role="radiogroup" aria-label="Chủ đề">' + CD.map(function (x) { return '<button type="button" role="radio" aria-checked="' + (GY.cd === x[0]) + '" data-cd="' + x[0] + '" class="' + (GY.cd === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<label class="hd-an" for="hdGyND">Nội dung góp ý</label><textarea id="hdGyND" maxlength="800" placeholder="Viết điều bạn muốn góp ý…">' + e(GY.nd) + '</textarea>' +
       '<div class="hd-camket"><b>Ẩn danh thật.</b> App không gửi tên, email hay chi nhánh của bạn. Anh Hào chỉ thấy nội dung và ngày gửi, sáng hôm sau mới nhận thông báo. Nếu bạn ghi chi tiết riêng như tên mình hay ca cụ thể, người đọc vẫn có thể đoán ra.</div>' +
@@ -369,7 +369,7 @@
   function guiGopY(b) {
     var nd = ($('hdGyND').value || '').trim(); if (nd.length < 6) { bao('Viết góp ý dài hơn một chút.'); $('hdGyND').focus(); return; }
     b.disabled = true; b.textContent = 'Đang gửi…';
-    A.nv('hdGopY', { chu_de: GY.cd, nd: nd }).then(function (r) {
+    A.nv('hdGopY', { chu_de: GY.cd, nd: nd, ai: 1 }).then(function (r) {
       GY = null; if (CHUNG) CHUNG.gop_con = r.con; bao('Đã gửi. Anh Hào sẽ đọc.', true);
       khung(); moXem('chung');
     }, function (er) { bao(er.message); b.disabled = false; b.textContent = 'Gửi ẩn danh'; });
