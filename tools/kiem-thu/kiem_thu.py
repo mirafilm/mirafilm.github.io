@@ -565,6 +565,8 @@ def gia_lap(fn, a):
         if lenh == 'taiKhoan':
             return {'pinTest': PHIEN_GIA.get('pinTest', False), 'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
                            {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
+        if lenh in ('tkXem', 'tkKeo'):   # 23/12 Google Tìm kiếm
+            PHIEN_GIA[lenh] = True; return tk_mau() if PHIEN_GIA.get('tkNoi') else {'khoa': True, 'noi': False, 'keo': None, 'ngay': [], 'bang': {}}
         if lenh == 'hanhVi':   # 12/12: tab Hành vi – số gom sẵn từ lượt giả lập (tools/kiem-thu/hanh-vi-mau.json, sinh bằng gomHanhVi của máy chủ)
             PHIEN_GIA['hv_hoi'] = a[2]
             return json.load(open(os.path.join(GOC, 'tools', 'kiem-thu', 'hanh-vi-mau.json'), encoding='utf-8'))
@@ -665,6 +667,20 @@ def gia_lap(fn, a):
 class Tinh(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
+
+
+def tk_mau():   # 23/12 số Google Tìm kiếm GIẢ LẬP (không phải số thật), dạng lệnh tkXem
+    import datetime as _d
+    hom = _d.date.today(); den = hom - _d.timedelta(days=3); f = lambda d: d.strftime('%Y-%m-%d'); ngay = []
+    for i in range(59, -1, -1):
+        d = den - _d.timedelta(days=i); h = 70 + (59 - i) * 2 + (45 if d.weekday() >= 4 else 0) + (i * 37) % 23
+        ngay.append([f(d), h // 14, h, round(13 - (59 - i) / 12, 1), (59 - i) // 25, max(0, (59 - i) // 3 - 4)])
+    cum = [['mirafilm', 96, 410, 1.2, 71, 330, 1.3], ['photobooth quận 1', 11, 380, 8.4, 5, 240, 11.2], ['photobooth gần đây', 6, 290, 12.6, 6, 310, 12.1], ['mirafilm photobooth', 41, 170, 1.0, 38, 160, 1.0],
+           ['chụp ảnh photobooth sài gòn', 3, 160, 14.8, 1, 90, 19.5], ['photobooth nguyễn trãi', 7, 120, 5.6, 2, 60, 9.1], ['photobooth võ thị sáu', 5, 90, 4.1, 5, 88, 4.4], ['self photo studio quận 3', 2, 70, 11.3, 0, 0, 0],
+           ['<img src=x onerror="window.HONG=1">', 0, 12, 40, 0, 0, 0]]
+    trang = [['/', 132, 1450, 5.2, 104, 1210, 5.9], ['/dat-lich/', 21, 300, 7.7, 19, 280, 7.9], ['/chi-nhanh/quan-1/', 12, 240, 8.9, 0, 0, 0], ['/phong/the-elevator/', 9, 180, 9.4, 0, 0, 0], ['/chi-nhanh/quan-5/', 7, 130, 6.2, 0, 0, 0], ['/phong/the-pop-art-grunge/', 4, 95, 10.1, 0, 0, 0]]
+    ai = [['/', 9, 210, 0, 4, 96, 0], ['/chi-nhanh/quan-1/', 3, 74, 0, 0, 0, 0], ['/chi-nhanh/quan-5/', 1, 31, 0, 0, 0, 0]]
+    return {'khoa': True, 'noi': True, 'keo': {'luc': f(hom) + ' 07:20:04', 'den': f(den), 'loiAi': ''}, 'ngay': ngay, 'bang': {'7': {'cum': cum[:3], 'trang': trang[:3], 'ai': ai[:1]}, '28': {'cum': cum, 'trang': trang, 'ai': ai}}}
 
 
 def chay_may_chu():
@@ -1623,7 +1639,18 @@ async def main():
         await pg.click('#hv >> text=Chỉ chạm chết'); await pg.wait_for_timeout(300); kt(await pg.locator('#hv .hvVung').count() >= 1, 'Hành vi: khung vùng chạm chết nhiều nhất'); await chup(pg, 'booth-hanh-vi-chet')
         await pg.click('#hv .chip button:text-is("Chọn máy ảnh")'); await pg.wait_for_timeout(300); await pg.click('#hv >> text=Máy màn dọc'); await pg.wait_for_timeout(300)
         kt(await pg.locator('#hv .hvKhung.doc').count() == 1, 'Hành vi: máy màn dọc (The Cabin) vẽ khung dọc')
+        # 23/12 Google Tìm kiếm (Search Console)
+        await pg.click('#atXem button:text-is("Google Tìm kiếm")'); await pg.wait_for_timeout(500)
+        kt(await pg.locator('#tk1 button:text-is("Kết nối Google")').count() == 1 and 'chỉ đọc' in await pg.inner_text('#tk1'), '23/12 Google Tìm kiếm: chưa nối thì hiện cách nối'); await chup(pg, 'booth-tim-kiem-noi')
+        PHIEN_GIA['tkNoi'] = True; await pg.evaluate("TK_KQ='ok';veGsc()"); await pg.wait_for_timeout(800)
+        t = await pg.inner_text('#tk1'); kt(PHIEN_GIA.get('tkKeo') and 'photobooth quận 1' in t and 'The Elevator' in t and 'Chi nhánh Quận 5' in t and await pg.locator('#tk1 .tkCot button').count() == 28, '23/12 Google Tìm kiếm: nối xong tự kéo, đủ cụm tìm, trang, 28 cột')
+        await pg.click('#tk1 .vgThem'); kt('<img src=x' in await pg.inner_text('#tk1') and not await pg.evaluate("!!window.HONG || !!document.querySelector('#tk1 img')"), '23/12 Google Tìm kiếm: cụm tìm lạ chỉ hiện dạng chữ'); await pg.click('#tk1 .vgThem')
+        await pg.locator('#tk1 .tkCot button').last.click(); kt('phần AI' in await pg.inner_text('#tkDoc'), '23/12 Google Tìm kiếm: chạm cột đọc số ngày'); await chup(pg, 'booth-tim-kiem')
+        await pg.select_option('#tk1 select', '7'); kt(await pg.locator('#tk1 .tkCot button').count() == 7, '23/12 Google Tìm kiếm: đổi 7 ngày')
+        gt = await pg.evaluate("(()=>{var d=JSON.parse(JSON.stringify(TK)),n=d.ngay.length;d.ngay.forEach(function(x,i){x[1]=i>=n-7?2:9});return JSON.stringify(gyTk(d))})()")
+        kt('tk|giam' in gt and 'tk|gan' in gt and 'photobooth' not in gt and 'img' not in gt and await pg.evaluate('gyTk(null).length') == 0, '23/12 Gợi ý tuần từ Google: chỉ đưa con số, không đưa cụm tìm')
         await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
+        kt(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('#at *')].every(e => !e.offsetParent || e.getBoundingClientRect().right <= innerWidth + 1)"), '23/12 Google Tìm kiếm: điện thoại không vuốt ngang'); await pg.evaluate("tkDoiKy(28)"); await chup(pg, 'booth-tim-kiem-dt')
         kt(await pg.is_visible('#navDuoi') and not await pg.is_visible('#nav'), 'quản trị booth: điện thoại – thanh dưới thay menu trên')
         kt(not await pg.is_visible('header') and 'Đăng xuất' in await pg.inner_text('#themDs'), 'quản trị booth: điện thoại – bỏ đầu trang (logo, Đăng xuất), Đăng xuất trong Thêm (10/12)')
         rong = []
