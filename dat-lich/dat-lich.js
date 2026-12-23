@@ -70,7 +70,7 @@
     document.getElementById('app').innerHTML = h;
     if (key && !/^#(ten|sdt|ok)$/.test(key)) { try { var n = document.querySelector('#app ' + key); if (n) n.focus({ preventScroll: true }); } catch (e) {} }
   }
-  var VE = (function () { try { var u = new URL(document.referrer); return u.origin === location.origin && u.pathname === '/phong/' ? u.pathname + u.search : '/'; } catch (e) { return '/'; } })();   // 10/12: đến từ trang phòng thì nút quay lại về đúng phòng đó
+  var VE = (function () { try { var u = new URL(document.referrer); return u.origin === location.origin && u.pathname.indexOf('/phong/') === 0 ? u.pathname + u.search : '/'; } catch (e) { return '/'; } })();   // 10/12: đến từ trang phòng thì nút quay lại về đúng phòng đó
   function head(title) { return MF.bar() + MF.header(title, VE); }
 
   // ===== Khởi động: có lịch đã lưu trên máy → xem lịch; không thì vào form =====

@@ -893,6 +893,31 @@ async def main():
         import subprocess
         r = subprocess.run([sys.executable, os.path.join(GOC, 'tools/tinh-phap-ly.py'), '--kiem'], capture_output=True, text=True)
         kt(r.returncode == 0, 'bản tĩnh khớp bản JS vẽ (lệch thì chạy tools/tinh-phap-ly.py) ' + r.stdout.strip())
+        # 23/12: nội dung tĩnh cho máy tìm kiếm / trợ lý AI (tools/tinh-noi-dung.py)
+        r = subprocess.run([sys.executable, os.path.join(GOC, 'tools/tinh-noi-dung.py'), '--kiem'], capture_output=True, text=True)
+        kt(r.returncode == 0, 'nội dung tĩnh khớp cấu hình (lệch thì chạy tools/tinh-noi-dung.py) ' + r.stdout.strip() + r.stderr.strip())
+        cf = json.load(open(os.path.join(GOC, 'cau-hinh/mirafilm.json'), encoding='utf-8'))
+        sm = re.findall(r'<loc>https://mirafilm\.vn(/[^<]*)</loc>', open(os.path.join(GOC, 'sitemap.xml'), encoding='utf-8').read())
+        kt(len(sm) == 3 + len(cf['chi_nhanh']) + sum(len(x['phong']) for x in cf['chi_nhanh']) and all(re.match(r'^/$|^/(dat-lich|chinh-sach)/$|^/(phong|chi-nhanh)/[a-z0-9-]+/$', u) for u in sm), 'sitemap chỉ có trang khách (%d trang)' % len(sm))
+        th = {u: open(os.path.join(GOC, u.strip('/'), 'index.html'), encoding='utf-8').read() for u in sm}
+        kt(not [u for u, x in th.items() if 'noindex' in x], 'trang trong sitemap không bị noindex')
+        kt(all('noindex' in open(os.path.join(GOC, f), encoding='utf-8').read() for f in ('nv.html', 'ca.html', 'nhan-vien/index.html', 'booth/index.html', 'van-phong/index.html', 'a/index.html', 'kbm/index.html')), 'trang nội bộ, album đều noindex')
+        may = ' '.join(' '.join(m[1] for m in re.findall(r'<!--may:(\w+)-->(.*?)<!--/may:\1-->', x, re.S)) + (x.split('<!--tinh')[0].split('<footer')[0] if u.startswith('/chi-nhanh/') else '') for u, x in th.items())
+        cam = [cf['doanh_nghiep'][k] for k in ('dai_dien', 'dien_thoai', 'email_du_lieu', 'dia_chi', 'ma_so_thue')] + [cf['thuong_hieu']['email'], cf['turnstile']['site_key'], 'api.mirafilm.vn', 'script.google.com', '/booth', '/nhan-vien', '/van-phong', '_ghi_chu']
+        cam += [str(x[k]) for x in cf['chi_nhanh'] for k in ('phan_mem', 'khai_truong', 'go_live_booth') if x.get(k)]
+        kt(not [x for x in cam if x and x in may], 'nội dung tĩnh không lộ thông tin nội bộ / liên hệ cá nhân %s' % [x for x in cam if x and x in may])
+        kt(all(x['dia_chi']['vi'] in th['/'] and all(p['ten'] in th['/'] for p in x['phong']) for x in cf['chi_nhanh']) and '{:,}đ'.format(cf['gia']['pb']['nho']).replace(',', '.') in th['/'], 'HTML gốc trang chủ có địa chỉ, phòng, giá')
+        for u, x in th.items():
+            for j in re.findall(r'<script type="application/ld\+json">(.*?)</script>', x, re.S): json.loads(j)
+        kt(all('<script' not in re.sub(r'<script type="application/ld\+json">.*?</script>', '', x, flags=re.S) for u, x in th.items() if u.startswith('/chi-nhanh/')), 'trang chi nhánh không chạy JavaScript')
+        for u in [x for x in sm if x.startswith('/phong/')]:
+            pg = await trang(b, u)
+            kt(await pg.locator('.tinh').count() == 0 and await pg.locator('.price .p').count() >= 2 and await pg.evaluate("[...document.querySelectorAll('.gal img')].every(i=>!i.complete||i.naturalWidth>0)") and '/dat-lich/?cn=' in await pg.get_attribute('.acts .gold', 'href') and not pg._loi, 'trang riêng của phòng %s vẽ đủ ảnh, giá, nút đặt %s' % (u, pg._loi))
+            await pg.close()
+        for u in [x for x in sm if x.startswith('/chi-nhanh/')]:
+            pg = await trang(b, u, kich=(320, 700))
+            kt(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth") and await pg.locator('.ph a').count() >= 1 and await pg.locator('footer.mfpl').count() == 1 and not pg._loi, 'trang chi nhánh %s: không tràn 320px, có phòng + chân trang' % u)
+            await chup(pg, u.strip('/').replace('/', '-')); await pg.close()
         pg = await trang(b, '/')
         await pg.wait_for_timeout(800)
         kt(await pg.locator('footer.mfpl').count() == 1, 'chân trang không bị nhân đôi (dùng lại bản tĩnh)')

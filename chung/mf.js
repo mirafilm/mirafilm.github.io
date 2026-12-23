@@ -66,9 +66,9 @@
     if (/khung\/.+\.webp/.test(u) && !t.dataset.fb) { t.dataset.fb = 1; t.removeAttribute('srcset'); t.src = u.replace(/(_s)?\.webp.*$/, '.jpg'); }
   }, true);
   // Ảnh mẫu: mặc định bản nhỏ 480; big = true bản lớn ≤1600; big = 'm' bản vừa 960
-  function img(id, big) { return '../anh/' + id + (big === true ? '' : big === 'm' ? '_m' : '_s') + '.webp'; }
+  function img(id, big) { return '/anh/' + id + (big === true ? '' : big === 'm' ? '_m' : '_s') + '.webp'; }
   // srcset cho ảnh lớn: trình duyệt tự chọn 960 / 1600 theo màn hình
-  function srcset(id) { return '../anh/' + id + '_m.webp 960w, ../anh/' + id + '.webp 1600w'; }
+  function srcset(id) { return '/anh/' + id + '_m.webp 960w, /anh/' + id + '.webp 1600w'; }
   function money(n) { return L === 'vi' ? n.toLocaleString('vi-VN') + 'đ' : n.toLocaleString('en-US') + 'đ'; }
   // Trang thật (ngoài /demo/): không hiện thanh BẢN DEMO, nút dẫn vào /dat-lich/, /lay-so/
   var LIVE = !/\/demo\//.test(location.pathname);
@@ -202,7 +202,7 @@
   function napDu(x) { Object.keys(PH).forEach(function (k) { delete PH[k]; }); Object.keys(TL).forEach(function (k) { delete TL[k]; }); BR.length = 0; Object.keys(VERT).forEach(function (k) { delete VERT[k]; });
     var p = x[1].phong || {}; Object.keys(p).forEach(function (k) { PH[k] = p[k]; }); var tl = x[1].ty_le || {}; Object.keys(tl).forEach(function (k) { TL[k] = tl[k]; }); nap(x[0]); }
   if (NHANH) try { DA = sessionStorage.getItem('mf_cfg') || ''; if (DA) napDu(JSON.parse(DA)); } catch (e) { DA = ''; }
-  Promise.all([lay('../cau-hinh/mirafilm.json'), lay('../cau-hinh/anh-mau.json').catch(function () { return { phong: {} }; })]).then(function (x) {
+  Promise.all([lay('/cau-hinh/mirafilm.json'), lay('/cau-hinh/anh-mau.json').catch(function () { return { phong: {} }; })]).then(function (x) {
     var moi = JSON.stringify(x); if (NHANH) try { sessionStorage.setItem('mf_cfg', moi); } catch (e) {}
     if (DA === moi) return;
     var cu = !!DA; napDu(x); if (cu && renderFn) renderFn();
