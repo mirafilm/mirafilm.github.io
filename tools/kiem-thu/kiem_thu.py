@@ -1684,7 +1684,9 @@ async def main():
             kt('not ready yet' in await pg.inner_text('#cho'), 'album selfbooth chưa có ảnh ghép: đổi EN đổi luôn câu báo')
             PHIEN_GIA['sb_ghep'] = True; await pg.wait_for_function("document.getElementById('luuGhep').getAttribute('aria-disabled')==='false'", timeout=20000)
             kt(await pg.inner_text('#cho') == '' and not pg._loi, 'album selfbooth: ảnh ghép tới thì câu báo tự mất, mở nút LƯU ẢNH %s' % pg._loi)
-            await pg.close()
+            await pg.close(); PHIEN_GIA['sb_ghep'] = False
+            pg = await trang(b, '/a/?abcdefgh2345'); await pg.emulate_media(reduced_motion='reduce'); await pg.reload(); await pg.wait_for_timeout(1500)
+            kt(await pg.locator('#luuNhieu').is_visible() and not pg._loi, 'album selfbooth chưa có ảnh ghép, máy bật Giảm chuyển động: vẫn có LƯU TẤT CẢ %s' % pg._loi); await pg.close()
         finally: PHIEN_GIA.pop('sb_ghep')
         pg = await trang(b, '/a/#abcdefgh2345')
         await pg.wait_for_timeout(2500)

@@ -591,6 +591,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       return '<div class="anh' + (VIEN ? ' vien' : '') + '" data-f="' + x.t + '"' + (VIEN ? ' style="background:' + VIEN.mau + '"' : '') + '><img loading="lazy" decoding="async" src="' + f(co['t-' + x.t] || !co[x.t] ? 't-' + x.t : x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
     if (VIEN) [].forEach.call(document.querySelectorAll('#anhs .anh img'), function (im) { var t = im.getAttribute('src').split('/').pop(); hienVien(im, t); });
     chu(); veKG();
+    if (choNV() && !raf && !daXong) xong();   // 23/12: máy bật Giảm chuyển động (không có màn mở đầu) vẫn hiện LƯU TẤT CẢ, góp ý
   }
   // ===== 21/12 (Hào): ảnh ghép khung self-booth trong album – vuốt ngang qua từng combo; dưới là các khung nhỏ của combo đang xem
   // (cắt ngay trên điện thoại từ đúng tấm in ghep*.jpg theo cau-hinh/khung-sb.json › manh), lưu cả khung hoặc từng khung nhỏ.
@@ -1125,7 +1126,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     kqGui(KQ.buoc === 'moi' ? { sdt: s, ten: KQ.ten.trim(), dong_y: 1 } : { sdt: s, tu: 1 }, false);
   });
 
-  var soLan = 0, soKhong = 0;
+  var soLan = 0, soKhong = 0, sauGhep = 0;
   async function tai() {
     if (DEMO) { A = { st: { toi_da: 10 }, luc: '', phong: L === 'vi' ? 'Bản xem thử' : 'Preview', het: '', file: [{ t: 'ghep.jpg', kb: 0 }].concat(ID === 'demo2' || ID === 'demosb' ? [{ t: 'ghep-2.jpg', kb: 0 }] : []) }; if (ID === 'demosb') A.khung = { 'ghep.jpg': 'valentine', 'ghep-2.jpg': 'tapchi' }; ve(); $('han').textContent = ''; return; }
     if (!/^[a-z0-9]{12}$/.test(ID)) { cancelAnimationFrame(raf); raf = 0; $('cho').textContent = T[L].khong; ve0(DAI); return; }
@@ -1142,7 +1143,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       var thieu = !co('hau-truong.mp4') || !co('ghep.jpg') || !co('hieu-ung.mp4');   // hieu-ung.mp4: may booth dung xong ~30 giay sau khi in
       if (daXong) $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true');
       if (thieu && ++soLan < 90) setTimeout(tai, soLan < 30 ? 2000 : 5000);
-      else if (choNV() && soLan < 330) { clearTimeout(tai.hen); tai.hen = setTimeout(tai, 30000); }   // 23/12: selfbooth chờ nhân viên chỉnh ảnh ghép – hỏi lại 30 giây/lần, thêm tối đa 2 tiếng
+      else if (A.gy_sb && soLan < 330 && (choNV() || ++sauGhep < 20)) { clearTimeout(tai.hen); tai.hen = setTimeout(tai, 30000); }   // 23/12: selfbooth chờ nhân viên chỉnh ảnh ghép – hỏi lại 30 giây/lần, thêm tối đa 2 tiếng; có combo 1 rồi hỏi tiếp 10 phút vì combo 2 được gửi riêng
         // ảnh/video còn đang gửi lên: hỏi lại 2 giây/lần trong 1 phút đầu, sau đó 5 giây (tối đa ~6 phút)
     } catch (e) { bao(T[L].loiMang); setTimeout(tai, 5000); }
   }
@@ -1150,7 +1151,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // Đổi mã → tải lại trang; Safari khôi phục trang từ bộ nhớ (back/forward, mở lại tab) → tải lại để hỏi máy chủ từ đầu.
   window.addEventListener('hashchange', function () { location.reload(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && (!A || !A.file.some(function (x) { return x.t === 'ghep.jpg'; }))) { soKhong = 0; tai(); } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && (!A || A.gy_sb || !A.file.some(function (x) { return x.t === 'ghep.jpg'; }))) { soKhong = 0; tai(); } });
   fetch('/cau-hinh/mirafilm.json').then(function (r) { return r.json(); }).then(function (c) { KQC = c.loyalty || null; GNC = c.goi_y_khach || null; var n = +((c.luu_anh || {}).album_booth_ngay); if (n >= 1) NGAY_GIU = n; chu(); }).catch(function () { });
   // 12/12: không chờ máy chủ + ảnh ghép (~1 MB) mới kéo rèm – chạy màn mở đầu ngay, tải ảnh ghép song song, tới lúc nhả ảnh mà ảnh chưa về thì giữ rèm mở chờ
   var dangSom = false;
