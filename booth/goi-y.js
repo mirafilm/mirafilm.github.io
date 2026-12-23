@@ -12,7 +12,7 @@
 //  chạm trượt – màn có ≥ 100 lần chạm, ≥ 15% không trúng nút → xem bản đồ chạm, nút cần to/dời
 //  hết giờ chọn ảnh ≥ 10% lượt tới màn Chọn ảnh (≥ 30) → tăng giây chọn ảnh ở Cài đặt máy
 //  phòng bỏ ngang cao hơn TB ≥ 8 điểm (≥ 30 lượt) → nếu phòng đó cũng đang giảm phiên thì GỘP vào 1 gợi ý (2 căn cứ), không thì gợi ý riêng
-/* global $, esc, goi, bao, DT_HEP, cauHinh, soDo, laSb, laTest, tenKieu, ngay, nd, cong, thuNgay, TQ, duBao, dbT2, dbKhoa, tab, pxO, pxTai */
+/* global $, esc, goi, bao, DT_HEP, cauHinh, soDo, laSb, laTest, tenKieu, ngay, nd, cong, thuNgay, TQ, duBao, dbT2, dbKhoa, tab, pxO, pxTai, gyTk */
 /* exported veGoiY, gyAn, gyThem */
 var GY = null, GY_LUC = 0, GY_THEM = false, GY_AN = {};
 function gyTuan() { return dbT2(ngay(new Date())); }
@@ -50,7 +50,7 @@ function gyHv(hv, out) {   // luật từ hành vi chạm (18/12) – trả mả
     r.push({ id: 'hvphong|' + p, muc: 'cam', nhom: 'Hành vi', tieu: p + ': ' + cau.split(' (')[0], nd: cau + ' ' + (x.luot - x.xong) + '/' + x.luot + ' lượt.', lam: 'Thử màn cảm ứng và máy ảnh phòng này, xem bản đồ chạm lọc riêng phòng.', tab: 'hv', w: 50 + Math.round((v - tb) * 100) }); });
   return r;
 }
-function gyTinh(ph, cfg, tq, hv) {
+function gyTinh(ph, cfg, tq, hv, tk) {
   var sd = soDo(cfg || {}), hom = ngay(new Date()), tu28 = cong(hom, -27), live = {}, out = [];
   sd.cn.forEach(function (c) { live[c.ma] = c.live; });
   var ds = ph.filter(function (p) { if (laSb(p) || laTest(p)) return false; p._ph = p.phong || p.may; p._cn = p.cn || sd.phongCn[p._ph] || ''; return live[p._cn] && p.luc >= live[p._cn] && p.luc.slice(0, 10) >= tu28; });
@@ -94,6 +94,7 @@ function gyTinh(ph, cfg, tq, hv) {
   var al = {}; ds.forEach(function (p) { if (!p.al) return; var r = al[p._cn] = al[p._cn] || { n: 0, mo: 0 }; r.n++; if (p.mo > 0) r.mo++; });
   Object.keys(al).forEach(function (c) { var r = al[c]; if (r.n >= 30 && r.mo / r.n < 0.55) out.push({ id: 'album|' + c, muc: 'vang', nhom: c, tieu: 'Chỉ ' + pt(r.mo, r.n) + '% khách ' + c + ' mở album', nd: r.mo + '/' + r.n + ' phiên có album trong 4 tuần.', lam: 'Nhắc nhân viên đưa QR và mời khách quét thử trước khi về.', w: 45 }); });
   out = out.concat(gyHv(hv, out));
+  if (typeof gyTk === 'function') out = out.concat(gyTk(tk));   // 23/12 Google Tìm kiếm (tim-kiem.js)
   out.sort(function (a, b) { return b.w - a.w; });
   return { ds: out, n: ds.length, hv: hv && hv.luot || 0, tu: tu28, den: hom };
 }
@@ -116,8 +117,8 @@ function veGoiY() {
   el.innerHTML = '<div class="vgOn"><i></i><b>Đang đọc số liệu 4 tuần…</b></div>';
   var hom = ngay(new Date());
   var hvP = cauHinh().then(function (c) { var live = {}; soDo(c).cn.forEach(function (x) { if (x.live) live[x.ma] = x.live; }); return goi('hanhVi', { tu: cong(hom, -13), den: hom, live: live }); }).catch(function () { return null; });   // 18/12 hành vi 14 ngày
-  Promise.all([goi('phien', { tu: cong(hom, -27), den: hom }), cauHinh(), TQ ? Promise.resolve(TQ) : goi('tongQuan').catch(function () { return null; }), goi('gyDaAn', { tuan: gyTuan() }).catch(function () { return []; }), hvP]).then(function (r) {
+  Promise.all([goi('phien', { tu: cong(hom, -27), den: hom }), cauHinh(), TQ ? Promise.resolve(TQ) : goi('tongQuan').catch(function () { return null; }), goi('gyDaAn', { tuan: gyTuan() }).catch(function () { return []; }), hvP, goi('tkXem', {}).catch(function () { return null; })]).then(function (r) {
     (r[3] || []).forEach(function (id) { GY_AN[gyTuan() + '|' + id] = 1; });
-    GY = gyTinh(r[0], r[1], r[2], r[4]); GY_LUC = Date.now(); veGoiYVe();
+    GY = gyTinh(r[0], r[1], r[2], r[4], r[5]); GY_LUC = Date.now(); veGoiYVe();
   }, function (e) { el.innerHTML = '<div class="vgOn vgLoi"><i></i><b>Không đọc được số liệu gợi ý: ' + esc(e.message) + '</b></div>'; });
 }
