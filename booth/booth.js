@@ -73,13 +73,13 @@ function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 
 /* global veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
-//   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Dịch vụ (cấu hình, ít đụng) nằm trong Thêm.
+//   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Hệ thống (cấu hình, ít đụng) nằm trong Thêm.
 var TABS = [['tq', 'Tổng quan', 0, '', 'tq'], ['cc', 'Chốt ca', 0, '', 'tq'], ['ds', 'Đối soát ca', 0, '', 'tq'], ['hd', 'Hoá đơn chi', 0, '', 'tq'],
   ['ph', 'Phiên chụp', 0, '', 'ak'], ['st', 'Ảnh story', 0, '', 'ak'], ['gn', 'Gợi ý nền', 0, '', 'ak'], ['kq', 'Khách thân thiết', 0, '', 'ak'], ['at', 'Analytics', 1, '', 'ak'],
   ['vc', 'Ca làm', 0, '', 'vh'], ['ma', 'Mã ưu đãi', 0, '', 'vh'], ['kho', 'Kho', 0, '', 'vh'], ['dp', 'Dự phòng', 0, '', 'vh'], ['hdn', 'Hỏi đáp', 0, '', 'vh'],
   ['lg', 'Lương', 0, '', 'nv'], ['dt', 'Điểm tuần', 1, '', 'nv'], ['gy', 'Góp ý khách', 1, '', 'nv'], ['dg', 'Đánh giá NV', 0, '', 'nv'], ['tb', 'Thông báo NV', 0, '', 'nv'],
   ['hvc', 'Hoà vốn ca', 1, '', 'tc'], ['dtn', 'Dòng tiền', 1, '', 'tc'],   // 18/12 bản thử Tài chính (chỉ admin) ở tai-chinh.js
-  ['may', 'Máy chụp', 1, 'Cấu hình', 'mg'], ['gia', 'Giá & khung', 1, 'Cấu hình', 'mg'], ['loi', 'Sổ lỗi', 1, 'Cấu hình', 'mg'], ['dv', 'Dịch vụ', 1, 'Cấu hình'], ['tk', 'Tài khoản', 1, 'Cấu hình']];
+  ['may', 'Máy chụp', 1, 'Cấu hình', 'mg'], ['gia', 'Giá & khung', 1, 'Cấu hình', 'mg'], ['loi', 'Sổ lỗi', 1, 'Cấu hình', 'mg'], ['dv', 'Hệ thống', 1, 'Cấu hình'], ['tk', 'Tài khoản', 1, 'Cấu hình']];
 // 18/12 (Hào): Tài khoản vào Thêm (ít dùng). Soi camera + Khách bí mật + Review Google gộp 1 tab Đánh giá NV (quản lý chỉ thấy phần Soi camera).
 //   Hành vi gộp vào Analytics (chung bộ lọc + Gợi ý tuần). Link cũ #kbm #soi #rv #hv vẫn mở đúng chỗ (TAB_CU).
 var TAB_CU = { kbm: ['dg', 'kbm'], soi: ['dg', 'soi'], rv: ['dg', 'rv'], hv: ['at', 'hv'] };
