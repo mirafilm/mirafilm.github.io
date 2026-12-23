@@ -604,8 +604,8 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     }).catch(function () { });
   }
   function es(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var KGT = { vi: { t: 'Ảnh ghép khung', p: 'Vuốt ngang để xem combo khác. Lưu cả khung hoặc từng khung nhỏ để đăng story, bài viết.', c: 'Combo ', nho: 'Khung nhỏ', ca: 'LƯU CẢ KHUNG', luu: 'LƯU', dang: 'Đang cắt khung nhỏ…', k: { valentine: 'Valentine', tapchi: 'Tạp chí', bao: 'Báo' } },
-    en: { t: 'Framed photos', p: 'Swipe to see your other combos. Save the whole frame or each mini frame for stories and posts.', c: 'Combo ', nho: 'Mini frames', ca: 'SAVE FRAME', luu: 'SAVE', dang: 'Cutting mini frames…', k: { valentine: 'Valentine', tapchi: 'Magazine', bao: 'Newspaper' } } };
+  var KGT = { vi: { t: 'Ảnh ghép khung', p: 'Vuốt ngang để xem combo khác. Lưu cả khung hoặc từng khung nhỏ để đăng story, bài viết.', c: 'Combo ', nho: 'Khung nhỏ', ca: 'LƯU CẢ KHUNG', luu: 'LƯU', dang: 'Đang cắt khung nhỏ…' },
+    en: { t: 'Framed photos', p: 'Swipe to see your other combos. Save the whole frame or each mini frame for stories and posts.', c: 'Combo ', nho: 'Mini frames', ca: 'SAVE FRAME', luu: 'SAVE', dang: 'Cutting mini frames…' } };
   function kgDs() { if (!A || !A.file) return []; var co = {}; A.file.forEach(function (x) { co[x.t] = 1; }); return cacGhep().filter(function (t) { if (!co[t]) return false; if (!khungCua(t)) docKhung(t); return !!khungCua(t); }); }
   function veKG() {
     var k = $('kg'), ds = kgDs(), t = KGT[L] || KGT.vi;
@@ -616,7 +616,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (k.dataset.k !== khoa) {
       k.dataset.k = khoa; KG.i = Math.min(KG.i, ds.length - 1);
       k.innerHTML = '<h2 id="kgT">' + t.t + '</h2><p class="phu">' + (ds.length > 1 ? t.p : t.p.replace(/^[^.]*\. /, '')) + '</p><div class="kgr" id="kgR">' + ds.map(function (x, i) {
-        return '<figure class="kgo"><img data-g="' + x + '" alt="" draggable="false"><figcaption>' + t.c + (i + 1) + '/' + ds.length + ' | ' + es(t.k[khungCua(x)] || khungCua(x)) + '</figcaption></figure>'; }).join('') + '</div>' +
+        return '<figure class="kgo"><img data-g="' + x + '" alt="" draggable="false"><figcaption>' + t.c + (i + 1) + '/' + ds.length + ' | ' + es(((KG.cfg[khungCua(x)] || {})[L === 'en' ? 'ten_en' : 'ten']) || (KG.cfg[khungCua(x)] || {}).ten || khungCua(x)) + '</figcaption></figure>'; }).join('') + '</div>' +
         (ds.length > 1 ? '<div class="kgch"><button type="button" data-kgd="-1" aria-label="‹"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>' + ds.map(function (_, i) { return '<i' + (i === KG.i ? ' class="on"' : '') + '></i>'; }).join('') + '<button type="button" data-kgd="1" aria-label="›"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button></div>' : '') +
         '<div id="kgM"></div>';
       var r = $('kgR'); r.scrollLeft = KG.i * r.clientWidth;

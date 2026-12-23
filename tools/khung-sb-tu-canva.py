@@ -354,7 +354,7 @@ def lam_anh(muc, svg, anh, lop_tren, ra, id_):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--bo-cuc', required=True); p.add_argument('--anh'); p.add_argument('--lop-tren')
-    p.add_argument('--id', default='moi'); p.add_argument('--ten', default=''); p.add_argument('--ra'); p.add_argument('--so-voi')
+    p.add_argument('--id', default='moi'); p.add_argument('--ten', default=''); p.add_argument('--ten-en', default=''); p.add_argument('--ra'); p.add_argument('--so-voi')
     a = p.parse_args()
     if not re.fullmatch(r'[a-z0-9_]{2,20}', a.id):
         sys.exit('--id chỉ gồm chữ thường không dấu, số, gạch dưới')
@@ -362,6 +362,8 @@ def main():
     cau_hinh = json.load(open(os.path.join(GOC, 'cau-hinh', 'khung-sb.json'), encoding='utf-8'))
     kq = doc(bo_cuc)
     muc, svg = lam_muc(kq, a.id, a.ten or a.id, bo_cuc['design_metadata']['id'], cau_hinh['svg'])
+    muc['ten_en'] = a.ten_en or muc['ten']
+    if a.lop_tren: muc['tren'] = f'khung_{a.id}_tren.png'
     nen = ((bo_cuc['design_content']['pages'][0].get('background') or {}).get('color') or {}).get('color')
     if a.anh and nen: tia_mep(muc, kq['khung'], a.anh, nen)
     for c in kq['canh_bao']: print('! ' + c)
