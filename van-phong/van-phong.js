@@ -300,6 +300,13 @@ function veBt() {
   // lỗi tiền + việc gấp
   var viec = (b.loi || []).concat((b.viec || []).map(function (x) { return { muc: x.muc, tieu: x.tieu, nd: x.nhom } }));
   h += '<div class="the"><h3>Cần xử lý</h3>' + (viec.length ? '<div class="vpDs">' + viec.map(function (x) { return '<div class="vpViec m-' + x.muc + '"><b>' + esc(x.tieu) + '</b>' + (x.nd ? '<span class="nho">' + esc(x.nd) + '</span>' : '') + '</div>' }).join('') + '</div>' : '<p class="la">Không có lỗi tiền, không có việc gấp.</p>') + '</div>';
+  // 23/12 (Hào): góp ý Ổn + Chưa tốt của khách hôm qua, báo mỗi sáng (bản tin cũ hơn chưa có mục này)
+  if (b.gop) h += '<div class="the"><h3>Góp ý khách hôm qua</h3><p>' + (b.gop.n ? b.gop.tot + ' Rất tốt | ' + b.gop.on + ' Ổn | ' + b.gop.chua + ' Chưa tốt' : 'Hôm qua không có góp ý nào.') + '</p>' +
+    (b.gop.ds.length ? '<div class="vpDs">' + b.gop.ds.map(function (g) {
+      return '<div class="vpViec m-' + (g.muc === 1 ? 'do' : 'cam') + '"><b>' + (g.muc === 1 ? 'Chưa tốt' : 'Ổn') + ' | ' + esc(g.cn) + ' | ' + esc(g.phong) + '</b>' +
+        (g.ly.length || g.ghi ? '<span>' + g.ly.map(esc).concat(g.ghi ? ['“' + esc(g.ghi) + '”'] : []).join('<br>') + '</span>' : '') +
+        '<span class="nho">Chụp ' + esc(g.luc.slice(11, 16)) + ' ' + dmy(g.luc) + (g.nv.length ? ' | Trong ca: ' + esc(g.nv.join(', ')) : '') + '</span></div>' }).join('') + '</div>' : b.gop.n ? '<p class="nho">Không có góp ý Ổn hay Chưa tốt.</p>' : '') +
+    (b.gop.n && b.ngay === new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) ? '<div class="vpNut" style="margin-top:12px"><button class="n" onclick="location.href=\'/booth/#gy-qua\'">Xem ở Booth</button></div>' : '') + '</div>';
   h += '<div class="the"><h3>Hạn trong 7 ngày</h3>' + ((b.han || []).length ? '<div class="vpDs">' + b.han.map(function (x) { return '<div class="vpViec m-' + (x.con <= 1 ? 'do' : x.con <= 3 ? 'cam' : 'vang') + '"><b>' + esc(x.ten) + '</b><span class="nho">' + (x.con < 0 ? 'Quá hạn ' + -x.con + ' ngày' : x.con === 0 ? 'Hôm nay' : 'Còn ' + x.con + ' ngày') + ' · ' + dmy(x.ngay) + '</span></div>' }).join('') + '</div>' : '<p class="nho">Không có hạn nào.</p>') + '</div>';
   var v = b.vp || {};
   h += '<div class="the"><h3>Văn phòng</h3><p>' + (v.moi || 0) + ' chứng từ mới hôm qua · ' + (v.can_xem || 0) + ' chờ anh xác nhận' + (v.cho_gui ? ' · ' + v.cho_gui + ' người gửi lạ' : '') + (v.loi ? ' · ' + v.loi + ' đọc lỗi' : '') + '</p><p class="nho">Tiền API agent tháng này: $' + (Number(v.usd) || 0).toFixed(2) + ' / $' + (v.ngan_sach || 10) + '</p></div>';
