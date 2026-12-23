@@ -437,7 +437,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
       .then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
   }
   var XEM = ''; try { XEM = localStorage.getItem('mfnv_xem') || ''; } catch (e) { }   // admin: "xem như" ai (05/12)
-  function nv(lenh, a) { a = a || {}; if (XEM && !a.xemNhu) a.xemNhu = XEM; return api('btNV', ['', lenh, a]).then(function (d) { demViec('ok_', lenh); return d; }, function (e) { if (!/Phiên đăng nhập|dành cho tài khoản|Mất kết nối/.test(e.message)) demViec('loi_', lenh); throw e; }).catch(function (e) { if (/Phiên đăng nhập đã hết|dành cho tài khoản nhân viên/.test(e.message)) { moDN(e.message); } throw e; }); }
+  function nv(lenh, a) { a = a || {}; if (XEM && !a.xemNhu) a.xemNhu = XEM; return api('btNV', ['', lenh, a]).then(function (d) { demViec('ok_', lenh, a); return d; }, function (e) { if (!/Phiên đăng nhập|dành cho tài khoản|Mất kết nối/.test(e.message)) demViec('loi_', lenh, a); throw e; }).catch(function (e) { if (/Phiên đăng nhập đã hết|dành cho tài khoản nhân viên/.test(e.message)) { moDN(e.message); } throw e; }); }
   // 05/12 nhanh hơn: lệnh chỉ đọc → hiện NGAY dữ liệu lần trước (lưu trong máy), rồi tự thay bằng số mới khi máy chủ trả về.
   // ve(d, cu): cu = true khi đang là dữ liệu cũ. Mất mạng mà có dữ liệu cũ → giữ nguyên, không báo lỗi đè lên.
   function nhoK(lenh, a) { return 'mfnv_c|' + XEM + '|' + lenh + '|' + JSON.stringify(a || {}); }
@@ -464,8 +464,8 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   // KHÔNG thêm vào DEM_VIEC: góp ý ẩn danh, chuyện riêng, mật khẩu, việc quản lý.
   var DEM_VIEC = ['vaoCa', 'raCa', 'ccGui', 'chiThem', 'ghiChu', 'baoSuCo', 'dk', 'xinDoi', 'xinCheo', 'cheoTraLoi', 'layMa', 'traMa', 'kmDung', 'hdHoi', 'sbLenh'], ccTu = null, ccTong = 0;
   function demTabChot(t) { if (!window.DEM) return; if (ccTu !== null) { ccTong += DEM.giay() - ccTu; ccTu = null; } if (t === 'tabChot') ccTu = DEM.giay(); }
-  function demViec(kq, lenh) {
-    if (!window.DEM || DEM_VIEC.indexOf(lenh) < 0) return;
+  function demViec(kq, lenh, a) {
+    if (!window.DEM || DEM_VIEC.indexOf(lenh) < 0 || (lenh === 'dk' && a.fn !== 'dkBam')) return;   // 'dk' còn là lệnh đọc lịch, tự hỏi lại mỗi 15 giây: chỉ đếm lúc bấm ô ca
     DEM.dem(kq + lenh);
     if (kq + lenh === 'ok_ccGui' && ccTu !== null) { DEM.khoang('tcc_', ccTong + DEM.giay() - ccTu); ccTong = 0; ccTu = DEM.giay(); }
   }
@@ -502,7 +502,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
   function moKhachCN(cn) { window.Khach.dat(cn); chonTab('tabCa'); chonSeg('segKhach'); }
 
-  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
+  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); if (window.DEM && NV) DEM.gui(); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
 
   // Vào ca: theo lịch (máy chủ kiểm) + GPS trong 150 m quanh tiệm (quản lý ghim vị trí ở Thêm). Ra ca lệch giờ hết ca > 15′ → ghi lý do.
   function layViTri() {
