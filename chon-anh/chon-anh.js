@@ -87,14 +87,24 @@ function src(i) { var a = S.anh[i]; return a ? (S.img[a.id] || '') : ''; }
 
 // ---------- tải dữ liệu ----------
 function goi(q) { return fetch(API + '?' + q).then(function (r) { return r.json(); }); }
+// 23/12 (Hào duyệt): đếm thao tác ẩn danh (chung/dem.js) – chỉ số lượt qua từng bước, không gửi link hay ảnh. Bật: mirafilm.json › dem_thao_tac.chon_anh
+var DEM_T1 = null;   // giây lúc sang bước ghép khung lần đầu
+function demCA(k) {
+  if (!window.DEM || S.demo) return;
+  if (window.NHOM && !NHOM.laChinh()) return DEM.buoc('ban');   // bạn cùng nhóm (máy không giữ nút Gửi in): đếm riêng, không làm lệch phễu
+  DEM.buoc('mo'); if (k === 'guiloi') DEM.dem(k); else if (k) DEM.buoc(k);
+}
+function demGhep() { if (DEM_T1 !== null || !window.DEM) return; demCA('ghep'); DEM_T1 = DEM.giay(); if (!S.demo && !(window.NHOM && !NHOM.laChinh())) DEM.khoang('t1_', DEM_T1); }
+function demGui() { if (!window.DEM || S.demo) return; if (!S.demDaGui) { S.demDaGui = true; if (DEM_T1 !== null) DEM.khoang('t2_', DEM.giay() - DEM_T1); } demCA('gui'); }
 function batDau() {
   doiNN(NN);
+  if (window.DEM) DEM.batDau('ca', function () { if (S.demo || !S.anh.length) return false; if (S.demHet) DEM.buoc('xemlai'); else demCA(); return true; });
   S.f = decodeURIComponent(location.hash.replace(/^#/, ''));
   if (!S.f || /^demo/.test(S.f)) return demo();
   goi('a=mo&f=' + encodeURIComponent(S.f)).then(function (r) {
     if (!r.ok) throw new Error(r.loi);
     S.ten = r.ten; S.anh = r.anh.concat(chuanUp(r.up)); S.tim = docTim(); S.daGui = r.daGui || 0; S.tong = r.tong || 0; S.lan = r.lan || []; S.ghep = r.ghep || null;
-    S.het = S.tong > 0 && S.daGui >= S.tong;
+    S.het = S.tong > 0 && S.daGui >= S.tong; S.demHet = S.het;
     S.dangLen = !S.anh.length || r.tuoi < 150;
     if (S.dangLen) setTimeout(capNhat, 15000);
     if (S.het) theoDoiGhep();
@@ -277,6 +287,7 @@ var UP_MOI_COMBO = 9, UP_NHO = 1200, UP_CANH = 3000;   // cạnh ngắn < 1200px
 // 04/12: ba số trên đọc từ cau-hinh/mirafilm.json › chon_anh_sb (một quy tắc – một chỗ); số trên chỉ là dự phòng khi không tải được
 fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
   var c = j.chon_anh_sb || {};
+  if (window.DEM) DEM.bat(j.dem_thao_tac && j.dem_thao_tac.chon_anh);
   if (+c.tai_len_toi_da_moi_combo > 0) UP_MOI_COMBO = +c.tai_len_toi_da_moi_combo;
   if (+c.anh_nho_canh_px > 0) UP_NHO = +c.anh_nho_canh_px;
   if (+c.anh_lon_canh_px > 0) UP_CANH = +c.anh_lon_canh_px;
@@ -355,7 +366,7 @@ document.addEventListener('change', function (e) {
           S.img[r.id] = x.xem; S.lon[r.id] = x.xem; S.tl[r.id] = x.w / x.h;
           a.id = r.id; a.ten = r.ten; a.so = r.so; delete a.cho;
           Object.keys(S.cat).forEach(function (k) { if (S.cat[k].id === tam) S.cat[k].id = r.id; });
-          them++; nho += a.nho;
+          them++; nho += a.nho; demCA('tailen');
         } else {
           loi++; loiMsg = r && r.loi || loiMsg; var j = S.anh.indexOf(a); if (j >= 0) boKhoiO(j);
         }
@@ -533,6 +544,7 @@ function matCho(id) {
 
 // ---- màn hình chỉnh vị trí ----
 function ceMo(o) {
+  demCA('canh');
   var c = catCua(o), a = S.anh[S.gan[o]];
   S.ce = { o: o, id: a.id, z: c.z, cx: c.cx, cy: c.cy, tay: !!(S.cat[S.khung + '|' + o] && S.cat[S.khung + '|' + o].id === a.id) };
   S.snk = null; ve();
@@ -797,7 +809,8 @@ function otoolHtml(W) {
   return '<div class="otool" style="left:' + x + 'px;top:' + y + 'px">' + [['xoay', 'xoay'], ['lat', 'lat'], ['chinh', 'phong'], ['bo', 'bo']].map(function (b) {
     return '<button data-k="o' + b[0] + '">' + ic(b[0]) + '<span>' + T(b[1] + 'N') + '</span></button>'; }).join('') + '</div>';
 }
-function ceXoay(lat) {   // xoay / lật ngay trong màn phóng to
+function ceXoay(lat) {
+  demCA('xoay');   // xoay / lật ngay trong màn phóng to
   var o = S.ce.o, id = S.ce.id, k = S.khung + '|' + o, x = xlO(o, id);
   x = { id: id, r: lat ? x.r : (x.r + 90) % 360, l: lat ? (x.l ? 0 : 1) : x.l };
   if (!x.r && !x.l) delete S.xl[k]; else S.xl[k] = x;
@@ -805,6 +818,7 @@ function ceXoay(lat) {   // xoay / lật ngay trong màn phóng to
   var c = catTuDong(o, id); S.ce.cx = c.cx; S.ce.cy = c.cy; S.ce.z = 1; S.ce.tay = false; ceVe();
 }
 function oXoay(o, lat) {
+  demCA('xoay');
   var a = S.anh[S.gan[o]]; if (!a) return;
   var k = S.khung + '|' + o, x = xlO(o, a.id);
   x = { id: a.id, r: lat ? x.r : (x.r + 90) % 360, l: lat ? (x.l ? 0 : 1) : x.l };
@@ -858,8 +872,8 @@ function gui() {
   function thang() { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   // 17/12 chọn cùng nhóm: gửi qua máy chủ nhóm (chỉ máy giữ nút gửi được); máy chủ nhóm không trả lời thì gửi thẳng như cũ
   (window.NHOM && NHOM.coThat() ? NHOM.guiIn(body).then(function (r) { return r.as || { ok: false, loi: r.err }; }, thang) : thang())
-    .then(function (r) { S.dangGui = false; if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
-    .catch(function (e) { S.dangGui = false; ve(); alert(T('chuaGui', loiDich(e.message || e))); });
+    .then(function (r) { S.dangGui = false; if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; demGui(); if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
+    .catch(function (e) { S.dangGui = false; demCA('guiloi'); ve(); alert(T('chuaGui', loiDich(e.message || e))); });
 }
 // xem lớn: tải bản nét hơn (1600px) cho tấm đang xem
 function moZoom(i) {
@@ -940,13 +954,14 @@ function phongTo(e) { zTo(Z.s > 1 ? 1 : 2.5, e.clientX, e.clientY); }
 })();
 document.addEventListener('click', function (e) {
   var tm = e.target.closest('[data-tim]');
-  if (tm) { e.preventDefault(); e.stopPropagation(); var id = tm.dataset.tim; S.tim[id] = !S.tim[id]; if (!S.tim[id]) delete S.tim[id]; luuTim(); if (window.NHOM) NHOM.tim(id, S.tim[id]); tm.classList.toggle('on', !!S.tim[id]); return ve(); }
+  if (tm) { e.preventDefault(); e.stopPropagation(); var id = tm.dataset.tim; S.tim[id] = !S.tim[id]; if (!S.tim[id]) delete S.tim[id]; else demCA('tim'); luuTim(); if (window.NHOM) NHOM.tim(id, S.tim[id]); tm.classList.toggle('on', !!S.tim[id]); return ve(); }
   var b = e.target.closest('button,[data-k="phong"]'); if (!b) return;
   if (b.dataset.nn) return doiNN(b.dataset.nn, true);
   var tong = KHUNG[S.khung].o.length;
   if (b.dataset.khung) {  // đổi khung: giữ lại ảnh đã chọn của từng khung, bấm nhầm quay lại vẫn còn
     if (b.dataset.khung === S.khung) return;
     if (window.NHOM && NHOM.chan('sua')) return;
+    demCA('doikhung');
     S.ganK[S.khung] = { gan: S.gan, act: S.act };
     var k = S.ganK[b.dataset.khung]; S.khung = b.dataset.khung; S.gan = k ? k.gan : {}; S.act = k ? k.act : 0; S.snk = null; return ve();
   }
@@ -963,7 +978,7 @@ document.addEventListener('click', function (e) {
     case 'truoc': S.act = (S.act + tong - 1) % tong; return ve();
     case 'sau': S.act = (S.act + 1) % tong; return ve();
     case 'mau': if (window.NHOM && NHOM.chan('sua')) return; S.bw = false; return ve();
-    case 'td': if (window.NHOM && NHOM.chan('sua')) return; S.bw = true; return ve();
+    case 'td': if (window.NHOM && NHOM.chan('sua')) return; S.bw = true; demCA('td'); return ve();
     case 'dong': S.zoom = null; S.phong = false; return ve();
     case 'khunglon': S.khungLon = true; return ve();
     case 'dongkhung': S.khungLon = false; return ve();
@@ -972,7 +987,7 @@ document.addEventListener('click', function (e) {
     case 'zsau': return moZoom((S.zoom + 1) % S.anh.length);
     case 'dat': return dat(S.zoom);
     case 'bo': return dat(S.zoom, true);
-    case 'gui': if (window.NHOM && NHOM.chan('sua')) return; if (S.upCho) return toast(T('dangUpCho')); S.xem = true; S.snk = null; return ve();
+    case 'gui': if (window.NHOM && NHOM.chan('sua')) return; if (S.upCho) return toast(T('dangUpCho')); S.xem = true; S.snk = null; demCA('xem'); return ve();
     case 'taitim': if (!dsTim().length) return toast(T('timTrong')); S.timMo = true; return ve();
     case 'timdong': S.timMo = false; return ve();
     case 'taihet': return taiHet();
@@ -987,8 +1002,8 @@ document.addEventListener('click', function (e) {
       else delete S.cat[S.khung + '|' + S.ce.o];
       S.ce = null; return ve();
     case 'luu': return luuLink();
-    case 'b2': S.buoc = 2; if (!dsTim().length) S.khay = 'het'; S.zoom = null; return ve();
-    case 'b1': S.buoc = 1; return ve();
+    case 'b2': demGhep(); S.buoc = 2; if (!dsTim().length) S.khay = 'het'; S.zoom = null; return ve();
+    case 'b1': demCA('lai'); S.buoc = 1; return ve();
     case 'khaytim': S.khay = 'tim'; return ve();
     case 'khayhet': S.khay = 'het'; return ve();
     case 'oxoay': if (window.NHOM && NHOM.chan('sua')) return; return oXoay(S.act);
@@ -997,7 +1012,7 @@ document.addEventListener('click', function (e) {
     case 'obo': S.oMo = false; if (S.gan[S.act] !== undefined) return dat(S.gan[S.act], true); return;
     case 'cexoay': return ceXoay();
     case 'celat': return ceXoay(true);
-    case 'ztim': var za = S.anh[S.zoom]; if (!za) return; S.tim[za.id] = !S.tim[za.id]; if (!S.tim[za.id]) delete S.tim[za.id]; luuTim(); if (window.NHOM) NHOM.tim(za.id, S.tim[za.id]); return ve();
+    case 'ztim': var za = S.anh[S.zoom]; if (!za) return; S.tim[za.id] = !S.tim[za.id]; if (!S.tim[za.id]) delete S.tim[za.id]; else demCA('tim'); luuTim(); if (window.NHOM) NHOM.tim(za.id, S.tim[za.id]); return ve();
     case 'anbar': S.anBar = true; return ve();
     case 'combo': if (window.NHOM && NHOM.chan('sua')) return; S.xong = null; S.gan = {}; S.ganK = {}; S.act = 0; return ve();
   }

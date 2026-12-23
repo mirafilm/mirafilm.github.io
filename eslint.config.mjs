@@ -14,7 +14,7 @@ export default [
         ...globals.browser,
         ...globals.serviceworker,
         // Biến dùng chung giữa các file của web (khai báo ở file khác, gắn vào window)
-        MF: "readonly", mfSK: "readonly", MF_KHUNG_SB: "writable", ChiKet: "readonly",
+        MF: "readonly", mfSK: "readonly", DEM: "readonly", MF_KHUNG_SB: "writable", ChiKet: "readonly",
         // Thư viện ngoài tải bằng <script>
         turnstile: "readonly", qrcode: "readonly", jsQR: "readonly", define: "readonly",
       },

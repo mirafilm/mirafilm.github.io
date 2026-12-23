@@ -307,5 +307,5 @@ var NHOM = (function () {
     setTimeout(function () { op({ t: 'goiy', khung: S.khung, o: 2, id: 'd3', so: '03' }, linh); }, 11000);
   }
   return { batDau: batDau, sauVe: sauVe, chan: chan, nutDat: nutDat, footHtml: footHtml, timHtml: timHtml, daGui: daGui, tim: function (id, on) { if (bat) gui({ t: 'tim', id: id, on: on ? 1 : 0 }); },
-    co: function () { return bat; }, coThat: function () { return bat && that; }, guiIn: function (b) { return tp.guiIn(b); }, apDung: apDung, _me: function () { return me; } };
+    co: function () { return bat; }, laChinh: laChot, coThat: function () { return bat && that; }, guiIn: function (b) { return tp.guiIn(b); }, apDung: apDung, _me: function () { return me; } };
 })();

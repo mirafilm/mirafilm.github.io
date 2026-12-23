@@ -369,6 +369,11 @@
       }
     ]
   },
+  "dem_thao_tac": {
+    "_ghi_chu": "23/12 (Hào duyệt): đếm thao tác ẩn danh để cải thiện trang chọn ảnh ghép khung và app NV. Chỉ lưu tổng theo tuần, không lưu ai, chi nhánh nào, link ảnh; app NV không đếm quản lý. Không dùng để đánh giá nhân viên. true = bật. Xem ở /booth › Analytics › Web và app NV.",
+    "chon_anh": true,
+    "app_nv": true
+  },
   "app_nv": {
     "_ghi_chu": "Trước mo_tu: nhân viên chỉ XEM trong app Mirafilm NV (không vào ca, chốt ca, đăng ký ca, thao tác Lượt khách; Ưu đãi vẫn dùng được). Bỏ trống = mở luôn.",
     "mo_tu": "2026-12-07T00:00:00+07:00",

@@ -70,7 +70,7 @@ function ra(chuDong) {
 function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
 function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.classList.toggle('on', h); b.setAttribute('aria-label', h ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veGsc, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Hệ thống (cấu hình, ít đụng) nằm trong Thêm.
@@ -1165,11 +1165,11 @@ function tenKieu(k) { var t = String(k || '').trim(); if (/analog|^nikon/i.test(
 // 18/12 (Hào): Hành vi gộp vào Analytics. 1 tab: Gợi ý tuần (cả số phiên lẫn hành vi chạm) → nút đổi Số liệu phiên | Hành vi khách, chung bộ lọc kỳ/CN/phòng.
 var AT_XEM = 'so';
 function veAt() {
-  if (!$('atSo')) $('at').innerHTML = '<h2>Analytics</h2><div id="goiY"></div><div class="atXem" role="tablist" id="atXem"></div><div id="atSo"></div><div id="hv"></div><div id="tk1"></div>';
-  $('atXem').innerHTML = [['so', 'Số liệu phiên'], ['hv', 'Hành vi khách'], ['tk', 'Google Tìm kiếm']].map(function (x) { return '<button role="tab" aria-selected="' + (AT_XEM === x[0]) + '" class="' + (AT_XEM === x[0] ? 'on' : '') + '" onclick="atDoi(\'' + x[0] + '\')">' + x[1] + '</button>' }).join('');
-  $('atSo').hidden = AT_XEM !== 'so'; $('hv').hidden = AT_XEM !== 'hv'; $('tk1').hidden = AT_XEM !== 'tk';
+  if (!$('atSo')) $('at').innerHTML = '<h2>Analytics</h2><div id="goiY"></div><div class="atXem" role="tablist" id="atXem"></div><div id="atSo"></div><div id="hv"></div><div id="tk1"></div><div id="demTt"></div>';
+  $('atXem').innerHTML = [['so', 'Số liệu phiên'], ['hv', 'Hành vi khách'], ['tk', 'Google Tìm kiếm'], ['dem', 'Web và app NV']].map(function (x) { return '<button role="tab" aria-selected="' + (AT_XEM === x[0]) + '" class="' + (AT_XEM === x[0] ? 'on' : '') + '" onclick="atDoi(\'' + x[0] + '\')">' + x[1] + '</button>' }).join('');
+  $('atSo').hidden = AT_XEM !== 'so'; $('hv').hidden = AT_XEM !== 'hv'; $('tk1').hidden = AT_XEM !== 'tk'; $('demTt').hidden = AT_XEM !== 'dem';
   if (typeof veGoiY === 'function') veGoiY();   // 17/12 Gợi ý tuần này (goi-y.js) – giữ 5 phút, đổi qua lại không đọc lại
-  if (AT_XEM === 'hv') veHv(); else if (AT_XEM === 'tk') veGsc(); else veAtSo();
+  if (AT_XEM === 'hv') veHv(); else if (AT_XEM === 'tk') veGsc(); else if (AT_XEM === 'dem') veDem(); else veAtSo();
 }
 function atDoi(x) { AT_XEM = x; veAt(); }
 function veAtSo() {
