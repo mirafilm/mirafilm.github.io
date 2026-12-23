@@ -155,7 +155,7 @@
           if (!S.dk[key]) { var ds = []; DS_NV[cn].forEach(function (t, j) { if ((i * 3 + c + j + ci) % 4 === 0 && t !== S.ten) ds.push({ ten: t, tt: tuan > hom() ? 'ĐK' : 'XẾP' }); }); S.dk[key] = ds.slice(0, 2); }
           cas.push({ r: r, ca: 'Ca ' + (c + 1), gio: ['09:30 - 13:30', '13:30 - 17:30', '17:30 - 22:30'][c], dm: c === 2 ? 2 : 1, ds: S.dk[key].map(function (x) { return Object.assign({}, x); }), gc: (S.dk[key + '|gc'] || '') });
         }
-        ngay.push({ d: d, nhan: ngayNhan(d), qua: d < hom(), ca: cas, le: d.slice(5) === '12-25' ? { ten: 'Giáng sinh', loai: 'Lễ' } : null, nghi: NGHI_TET[d] });
+        ngay.push({ d: d, nhan: ngayNhan(d), qua: d < hom(), ca: cas, le: d.slice(5) === '01-01' ? { ten: 'Tết Dương lịch', loai: 'Lễ' } : null, nghi: NGHI_TET[d] });
       }
       cns[cn] = { ngay: ngay, nv: DS_NV[cn] };
     });
