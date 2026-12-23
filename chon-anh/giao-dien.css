@@ -316,7 +316,7 @@ button:disabled,.btn[disabled]{cursor:not-allowed}
 .aldai svg{flex:none;color:var(--gold)}
 .althe{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 .althe b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--cream)}
-.althe p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.althe p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--muted);text-wrap:pretty}
 .althe .btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 
 /* ===== 20/12: trang chọn ảnh 2 bước (chon_anh_sb.hai_buoc / ?b2=1 / #demo2buoc) ===== */

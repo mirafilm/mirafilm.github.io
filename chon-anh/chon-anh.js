@@ -30,7 +30,7 @@ var TX = {
     inNgay: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', chonC: 'Chọn ảnh cho combo ', chonThem: 'Chọn thêm combo khác',
     chuaGui: 'Chưa gửi được: {0}. Bạn bấm Gửi lại nhé.', xemKhung: 'Xem khung lớn', oTruoc: 'Ô trước', oSau: 'Ô sau', dong: 'Đóng',
     tTruoc: 'Tấm trước', tSau: 'Tấm sau', xemTam: 'Xem tấm ',
-    dangLen: 'Đang tải thêm ảnh…', dangLenP: 'Ảnh của bạn đang được tải lên, trang sẽ tự hiện ảnh trong giây lát…', taiGoc: 'Tải ảnh gốc', luuLink: 'Lưu link', alDai: 'Album của bạn: lưu ảnh, góp ý, tích lượt Khách quen', alH: 'Album của bạn', alP: 'Lưu ảnh, xem video hiệu ứng, góp ý cho tiệm và tích lượt Khách quen.', alNut: 'Mở album', alXongP: 'Ảnh ghép khung và ảnh gốc đã có trong album. Cảm ơn bạn đã chụp cùng Mirafilm.',
+    dangLen: 'Đang tải thêm ảnh…', dangLenP: 'Ảnh của bạn đang được tải lên, trang sẽ tự hiện ảnh trong giây lát…', taiGoc: 'Tải ảnh gốc', luuLink: 'Lưu link', alDai: 'Album của bạn: lưu ảnh, góp ý, tích lượt Khách quen', alH: 'Album của bạn', alP: 'Lưu ảnh, xem video hiệu ứng, góp ý cho tiệm và tích lượt Khách quen.', alCho: 'Ảnh lẻ đã có sẵn. Ảnh ghép khung sẽ vào album khi nhân viên chỉnh xong.', alNut: 'Mở album', alXongP: 'Ảnh ghép khung và ảnh gốc đã có trong album. Cảm ơn bạn đã chụp cùng Mirafilm.',
     luuGoiY: 'Lưu link để mở lại trang này sau', daCopy: 'Đã copy link. Dán vào Ghi chú hoặc gửi cho chính bạn, hoặc chụp màn hình trang này.',
     khongCopy: 'Chụp màn hình để giữ link này:', ghepTai: 'Bấm vào ảnh để mở và tải về máy.',
     chinh: 'Chỉnh vị trí', ceGoiY: 'Kéo để dời ảnh | Chụm 2 ngón để phóng to', ceGiua: 'Căn giữa', chamCo: 'Chạm vào ô có ảnh để chỉnh vị trí | ', xemH: 'Kiểm tra trước khi in', xemP: 'Chạm vào ô để chỉnh vị trí ảnh', quayLai: 'Quay lại', daDat: 'Đã đặt tấm #{0} vào {1}', gChu: 'Ảnh sẽ đè lên chữ MIRAFILM và nằm dưới các dòng chữ nhỏ. Tránh để chữ nhỏ đè lên mặt.', xoay: 'Xoay dọc điện thoại để chọn ảnh', inNgang: ' | ô in nằm ngang', upNut: 'Tải ảnh đã chỉnh lên', upDem: '{0}/{1}', upDay: 'Đã đủ {0} ảnh tải lên', dc: 'Đã chỉnh', dcNho: 'Ảnh nhỏ', dangUp: 'Đang tải lên…', upThem: 'Đã tải lên {0} ảnh đã chỉnh.', upNho: ' {0} ảnh có kích thước nhỏ, in ra có thể không nét.', upQua: 'Mỗi combo tải lên tối đa {0} ảnh.', upLoi: 'Không tải lên được {0} ảnh', upLoiDoc: 'Không đọc được {0} tệp (chỉ nhận ảnh JPG, PNG, HEIC).', dangUpCho: 'Ảnh đang tải lên, chờ chút rồi gửi nhé.', taiVe: 'Tải về máy', taiTim: 'Tải {0} ảnh', tim: 'Thả tim tấm ', xoaUp: 'Xoá ảnh này', daXoa: 'Đã xoá ảnh #{0}.', xoaHoi: 'Xoá ảnh #{0} bạn đã tải lên?', luuY1: 'Ảnh có viền cam là ảnh nhỏ, in ra có thể không nét.', timTrong: 'Thả tim (♡) các ảnh muốn tải về máy trước nhé.', upHd: 'Bạn muốn tự chỉnh ảnh bằng app bên ngoài (Xingtu/Meitu/...)? Bấm vào ảnh, tải về máy, chỉnh xong thì upload lên lại nhé', timH: 'Tải ảnh đã thả tim', timP: 'Bấm Tải ở từng ảnh để lưu bản gốc về máy.', taiHet: 'Tải tất cả', tai: 'Tải', nhoCanh: 'Ảnh này kích thước nhỏ, in ra có thể không nét.',
@@ -47,7 +47,7 @@ var TX = {
     inNgay: 'Our staff are adjusting and printing your photos – please collect them at the counter.', chonC: 'Choose photos for combo ', chonThem: 'Choose another combo',
     chuaGui: 'Not sent: {0}. Please tap Send again.', xemKhung: 'View large frame', oTruoc: 'Previous slot', oSau: 'Next slot', dong: 'Close',
     tTruoc: 'Previous photo', tSau: 'Next photo', xemTam: 'View photo ',
-    dangLen: 'More photos uploading…', dangLenP: 'Your photos are uploading – they will appear here in a moment…', taiGoc: 'Download originals', luuLink: 'Save link', alDai: 'Your album: save photos, give feedback, collect loyalty visits', alH: 'Your album', alP: 'Save photos, watch the effect video, tell us how it went and collect loyalty visits.', alNut: 'Open album', alXongP: 'Your framed photo and originals are in your album. Thank you for shooting with Mirafilm.',
+    dangLen: 'More photos uploading…', dangLenP: 'Your photos are uploading – they will appear here in a moment…', taiGoc: 'Download originals', luuLink: 'Save link', alDai: 'Your album: save photos, give feedback, collect loyalty visits', alH: 'Your album', alP: 'Save photos, watch the effect video, tell us how it went and collect loyalty visits.', alCho: 'Your single photos are in the album. The framed photo will be added once our staff finish it.', alNut: 'Open album', alXongP: 'Your framed photo and originals are in your album. Thank you for shooting with Mirafilm.',
     luuGoiY: 'Save this link to reopen the page later', daCopy: 'Link copied. Paste it into Notes or send it to yourself – or take a screenshot of this page.',
     khongCopy: 'Take a screenshot to keep this link:', ghepTai: 'Tap the image to open and download it.',
     chinh: 'Adjust', ceGoiY: 'Drag to move | Pinch to zoom', ceGiua: 'Re-center', chamCo: 'Tap a filled slot to adjust it | ', xemH: 'Check before printing', xemP: 'Tap a slot to adjust its photo', quayLai: 'Back', daDat: 'Photo #{0} placed in {1}', gChu: 'Your photo covers the MIRAFILM title and sits under the small text. Keep the small text off faces.', xoay: 'Please rotate your phone to portrait', inNgang: ' | printed sideways', upNut: 'Upload edited photos', upDem: '{0}/{1}', upDay: 'All {0} uploads used', dc: 'Edited', dcNho: 'Low res', dangUp: 'Uploading…', upThem: '{0} edited photo(s) uploaded.', upNho: ' {0} photo(s) are low resolution and may print soft.', upQua: 'Up to {0} uploads per combo.', upLoi: 'Could not upload {0} photo(s)', upLoiDoc: 'Could not read {0} file(s) (JPG, PNG or HEIC only).', dangUpCho: 'Photos are still uploading – please wait a moment.', taiVe: 'Save to phone', taiTim: 'Download {0}', tim: 'Heart photo ', xoaUp: 'Delete this photo', daXoa: 'Photo #{0} deleted.', xoaHoi: 'Delete your uploaded photo #{0}?', luuY1: 'Photos with an orange border are low resolution and may print soft.', timTrong: 'Heart (♡) the photos you want to download first.', upHd: 'Want to edit in another app (Xingtu/Meitu/...)? Tap a photo, save it to your phone, edit it, then upload it back', timH: 'Download hearted photos', timP: 'Tap Download on each photo to save the original.', taiHet: 'Download all', tai: 'Download', nhoCanh: 'This photo is small and may print blurry.',
@@ -172,12 +172,13 @@ function theoDoiGhep() {
         if (S.ghep.map(function (x) { return x.id; }).join() !== cu) ve();
         taiIds(S.ghep.filter(function (x) { return !S.img[x.id]; }).map(function (x) { return x.id; }), 640);
       }
-    }).catch(function () {}).then(function () {
-      var du = !S.ghep || S.ghep.length >= Math.max(1, S.daGui);
+    }).catch(function () {}).then(hoiAlbum).then(function () {
+      var du = linkAlbum() ? coDuGhep() : !S.ghep || S.ghep.length >= Math.max(1, S.daGui);
       if (!du && Date.now() - t0 < 2400000) setTimeout(lap, 30000); else S.dangGhep = false;
     });
   })();
 }
+document.addEventListener('visibilitychange', function () { if (!document.hidden && (S.het || S.xong)) theoDoiGhep(); });   // khách quay lại trang sau khi hết 40 phút hỏi
 function linkTrang() { return location.origin + location.pathname + '#' + encodeURIComponent(S.f); }
 function luuLink() {
   var u = linkTrang();
@@ -212,9 +213,21 @@ function daiAlbum() {   // dải mảnh trên lưới ảnh khi đang chọn
   var u = linkAlbum(); if (!u) return '';
   return '<a class="aldai" href="' + u + '" target="_blank" rel="noopener"><span>' + T('alDai') + '</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>';
 }
+// 23/12 (Hào): ảnh ghép khung vào album sau khi nhân viên chỉnh xong -> hỏi đúng album đã có đủ ảnh ghép chưa
+// (S.alSo = số ảnh ghép trong album; chưa hỏi được thì tạm theo thư mục Drive)
+function coDuGhep() { var n = S.alSo !== undefined ? S.alSo : (S.ghep || []).length; return linkAlbum() ? n >= Math.max(1, S.daGui) : n > 0; }
+function hoiAlbum() {   // lan=2: máy chủ không tính là 1 lượt mở album
+  var a = maAlbum(); if (!a || S.demo) return Promise.resolve();
+  return fetch('https://api.mirafilm.vn/album/' + a + '?lan=2', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.ok) return;
+    var cu = coDuGhep(); S.alSo = j.d.file.filter(function (x) { return /^ghep(-\d)?\.jpg$/.test(x.t); }).length;
+    if (coDuGhep() !== cu && (S.het || S.xong)) ve();
+  }).catch(function () {});
+}
 function theAlbum(chinh) {   // thẻ album sau khi gửi in; chinh = nút chính (đã gửi hết combo)
-  var u = linkAlbum(); if (!u) return '';
-  return '<div class="althe"><div><b>' + T('alH') + '</b><p>' + T('alP') + '</p></div><a class="btn' + (chinh ? '' : ' ghost') + '" href="' + u + '" target="_blank" rel="noopener">' + T('alNut') + '</a></div>';
+  var u = linkAlbum(), du = coDuGhep(); if (!u) return '';
+  if (!du) chinh = false;   // chưa có ảnh ghép: nút viền, không mời mở album như đã xong
+  return '<div class="althe"><div><b>' + T('alH') + '</b><p>' + T(du ? 'alP' : 'alCho') + '</p></div><a class="btn' + (chinh ? '' : ' ghost') + '" href="' + u + '" target="_blank" rel="noopener">' + T('alNut') + '</a></div>';
 }
 function ghepHtml() {
   if (linkAlbum()) return '';   // 19/12 (Hào): ảnh ghép đã vào album /a/ (app quầy gửi sau khi Canva xong)
@@ -640,13 +653,13 @@ function ve() {
   var lh = '';
   var h = '';
   if (S.het && !S.xong) {
-    var xg = S.ghep && S.ghep.length;
+    var xg = coDuGhep();
     h += '<div class="msg"><h2>' + (xg ? T('xongH') : T(S.tong === 1 ? 'duCombo1' : 'duCombo', S.tong)) + '</h2><p>' + (xg ? T(linkAlbum() ? 'alXongP' : 'xongP') : T('duComboP', S.tong)) + '</p>' + theAlbum(true) + ghepHtml() + nutLuu() + '<div class="box">';
     S.lan.forEach(function (l) { h += '<div><span>Combo ' + l.combo + '</span><span style="color:var(--mo)">' + (KHUNG[l.khung] ? tenKhung(l.khung) : l.khung) + ' | ' + (l.bw ? T('td_t') : T('mau_t')) + '</span></div>'; });
     h += '</div></div>';
   } else if (S.xong) {
     var c = S.xong.combo, t = S.tong, con = t ? t - c : 0;
-    var xg2 = con <= 0 && S.ghep && S.ghep.length;
+    var xg2 = con <= 0 && coDuGhep();
     h += '<div class="msg"><h2>' + (con > 0 ? T('daGuiC', c, t) : xg2 ? T('xongH') : t ? T(t === 1 ? 'duCombo1' : 'duCombo', t) : T('daGuiL')) + '</h2><p>' + (xg2 ? T(linkAlbum() ? 'alXongP' : 'xongP') : T('khung') + tenKhung(S.khung) + ', ' + (S.bw ? T('td_t') : T('mau_t')) + '. ' +
       (con > 0 ? T('conC', con) : T('inNgay'))) + '</p>' +
       (con > 0 && !xg2 ? '<p>' + T('conK', tenKhung(S.khung)) + '</p>' : '') +   // 21/12 (Hào): gói nhiều combo được chọn lại cùng khung (vd. 2 Tạp chí, ảnh khác nhau)
