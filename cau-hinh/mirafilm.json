@@ -564,6 +564,10 @@
     "tin_cay": 0.75,
     "ngan_sach_usd": 10,
     "phuong_an_usd": 3,
+    "phuong_an_da_biet": [
+      "GitHub: anh Hào đã đặt ngân sách trả thêm cho Actions từ 16/12/2026, nên vượt 2.000 phút thì kiểm thử và phát hành app vẫn chạy. Chỉ cần làm gì khi có lần chạy bị GitHub từ chối.",
+      "Apps Script: 90 phút/ngày là mốc theo dõi, Google chưa cắt lần nào. Rạng sáng 23/12/2026 đã chuyển 3 bot sang Cloudflare và giãn nhịp chép Sheets, số mới xem từ sáng 24/12/2026. Các phần còn lại đang chuyển dần, không cần nâng gói Google."
+    ],
     "canh_bao_pt": 80,
     "nhac_truoc": [30, 7, 1],
     "gui_model_nhan_su": false,
