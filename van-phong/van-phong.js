@@ -200,8 +200,13 @@ function vePhong() {
 }
 // 20/12 (Hào duyệt): câu hỏi NV chuyển sang /booth › Vận hành › Hỏi đáp. Văn phòng chỉ còn 1 dòng ở Phòng giám đốc, bấm mở /booth.
 function dongHan(x) {
+  if (x.thu) return '<div class="vpDong" style="cursor:default"><div><div class="t">' + esc(x.ten) + '</div><div class="p">' + esc(x.nghia_vu) + '</div><button class="n" style="margin-top:8px" onclick="thuNhan(\'' + esc(x.id) + '\')">Đã nhận</button></div><div class="r">' + hanChu(x.ngay) + '</div></div>';
   var r = x.id.indexOf('ct') === 0 ? +x.id.slice(2) : 0;
   return '<button class="vpDong"' + (r ? ' onclick="moSua(' + r + ')"' : ' style="cursor:default"') + '><div><div class="t">' + esc(x.ten) + '</div><div class="p">' + esc(x.nghia_vu || (x.co_dinh ? 'Lịch cố định' : '')) + (x.vp && x.vp !== 'mirafilm' ? ' | ' + esc(vpTen(x.vp)) : '') + '</div></div><div class="r">' + hanChu(x.ngay) + '</div></button>';
+}
+// 23/12: tiền Wings quá hạn. SePay tự dò; trả bằng cách SePay không thấy thì bấm tay, bấm nhầm có Hoàn tác
+function thuNhan(id, bo) {
+  return goi('vpThu', { id: id, bo: !!bo }).then(function () { ve(); if (bo) return bao('Đã hoàn tác', true); if (window.MF_NUT) window.MF_NUT.toast('Đã ghi nhận tiền', { loai: 'ok', hoanTac: function () { thuNhan(id, true) } }); else bao('Đã ghi nhận tiền', true); }, function (e) { bao(e.message); });
 }
 function soCon(k) {   // Sổ = Chứng từ · Hộp nhận · Hạn & lịch
   var cho = theoVP(D.ds).filter(function (r) { return r.tt === 'cho_gui' || r.tt === 'cho' }).length, han = theoVP(D.han).filter(function (x) { return x.con <= 7 }).length;
@@ -263,7 +268,7 @@ function veHop() {
 }
 function veHan() {
   var han = theoVP(D.han);
-  $('han').innerHTML = soCon('han') + '<p class="nho">Email + chuông lúc 7:10 khi còn 30, 7, 1 ngày và ngày hết hạn; quá hạn nhắc mỗi tuần.</p>' + (han.length ? '<div class="vpDs">' + han.map(dongHan).join('') + '</div>' : '<p class="nho">Không có hạn nào trong 30 ngày tới.</p>');
+  $('han').innerHTML = soCon('han') + '<p class="nho">Email + chuông lúc 7:10 khi còn 30, 7, 1 ngày và ngày hết hạn; quá hạn nhắc mỗi tuần. Tiền Wings chưa trả chỉ nhắc khi quá hạn, 3 ngày một lần.</p>' + (han.length ? '<div class="vpDs">' + han.map(dongHan).join('') + '</div>' : '<p class="nho">Không có hạn nào trong 30 ngày tới.</p>');
 }
 function veCai() {
   var c = D.cai, h = '<h2>Cài đặt</h2>' + veDay();

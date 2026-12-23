@@ -444,6 +444,8 @@
   "may_chu_dang_ky_ca": "https://api.mirafilm.vn",
   "may_chu_bot": "https://api.mirafilm.vn",
   "_ghi_chu_may_chu_bot": "Máy chủ gửi tin hoá đơn cuối ca, tin đầu ca và nhắc tin nhắn khách chưa trả lời. Xoá dòng may_chu_bot = Apps Script \"Boc so cho\" tự nhận lại trong ≤ 10 phút.",
+  "sao_luu_dem": true,
+  "_ghi_chu_sao_luu_dem": "Mỗi đêm 02:30 máy chủ sao lưu toàn bộ dữ liệu, Google chép về Drive (giữ 30 bản) và thôi chép lẻ tẻ cả ngày. Xoá dòng sao_luu_dem = chép cả ngày như cũ.",
   "_ghi_chu_may_chu_booth": "Địa chỉ máy chủ của app booth riêng + trang /booth/. Trống = Apps Script \"Boc so cho\". Điền https://api.mirafilm.vn (Cloudflare Workers, 02/12) là mọi máy booth chuyển trong ≤ 6 giờ (mở lại app để chuyển ngay); xoá đi là quay về Apps Script.",
   "turnstile": {
     "_ghi_chu": "Chống spam đặt lịch + bốc số (04/12). site_key công khai; máy chủ chỉ bắt buộc khi Worker có bí mật TURNSTILE_SECRET. Xoá dòng site_key = tắt ô xác minh.",
@@ -569,6 +571,10 @@
     "tin_cay": 0.75,
     "ngan_sach_usd": 10,
     "phuong_an_usd": 3,
+    "phuong_an_da_biet": [
+      "GitHub: anh Hào đã đặt ngân sách trả thêm cho Actions từ 16/12/2026, nên vượt 2.000 phút thì kiểm thử và phát hành app vẫn chạy. Chỉ cần làm gì khi có lần chạy bị GitHub từ chối.",
+      "Apps Script: 90 phút/ngày là mốc theo dõi, Google chưa cắt lần nào. Rạng sáng 23/12/2026 đã chuyển 3 bot sang Cloudflare và giãn nhịp chép Sheets, số mới xem từ sáng 24/12/2026. Các phần còn lại đang chuyển dần, không cần nâng gói Google."
+    ],
     "canh_bao_pt": 80,
     "nhac_truoc": [30, 7, 1],
     "gui_model_nhan_su": false,

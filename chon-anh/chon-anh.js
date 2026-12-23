@@ -18,7 +18,7 @@ function chuKhungHtml(o, ox, oy, k) {  // ox, oy = góc trên trái của vùng 
 var S = { b2: false, buoc: 1, khay: 'tim', xl: {}, tach: {}, tachCho: {}, tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
 var NN = (function () { try { var v = localStorage.getItem('mf_lang'); if (v) return v; } catch (e) {} var q = /[?&]lang=(vi|en)/.exec(location.search); if (q) return q[1]; return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; })();
 var TX = {
-  vi: { tieude: 'Chọn ảnh ghép khung', tapchi: 'Tạp chí', bao: 'Báo', o: 'Ô ', tam: 'tấm #', chuaco: 'chưa có ảnh', ngang: ' | nằm ngang',
+  vi: { tieude: 'Chọn ảnh ghép khung', o: 'Ô ', tam: 'tấm #', chuaco: 'chưa có ảnh', ngang: ' | nằm ngang',
     mau: 'In màu', td: 'Trắng đen', mau_t: 'in màu', td_t: 'in trắng đen', soTam: ' tấm', bamXem: 'Bấm vào ảnh để phóng to',
     daChon: 'Đã chọn ', kiemTra: 'Kiểm tra lại rồi bấm Gửi', con: 'Còn ', oTrong: ' ô trống', dangGui: 'Đang gửi…', gui: 'Gửi để in',
     chamO: 'Chạm vào ô để chọn | ', dangChon: ' đang chọn', xong: 'Xong', dangCo: ' đang có tấm #', seThay: ', sẽ thay bằng tấm này',
@@ -35,7 +35,7 @@ var TX = {
     khongCopy: 'Chụp màn hình để giữ link này:', ghepTai: 'Bấm vào ảnh để mở và tải về máy.',
     chinh: 'Chỉnh vị trí', ceGoiY: 'Kéo để dời ảnh | Chụm 2 ngón để phóng to', ceGiua: 'Căn giữa', chamCo: 'Chạm vào ô có ảnh để chỉnh vị trí | ', xemH: 'Kiểm tra trước khi in', xemP: 'Chạm vào ô để chỉnh vị trí ảnh', quayLai: 'Quay lại', daDat: 'Đã đặt tấm #{0} vào {1}', gChu: 'Ảnh sẽ đè lên chữ MIRAFILM và nằm dưới các dòng chữ nhỏ. Tránh để chữ nhỏ đè lên mặt.', xoay: 'Xoay dọc điện thoại để chọn ảnh', inNgang: ' | ô in nằm ngang', upNut: 'Tải ảnh đã chỉnh lên', upDem: '{0}/{1}', upDay: 'Đã đủ {0} ảnh tải lên', dc: 'Đã chỉnh', dcNho: 'Ảnh nhỏ', dangUp: 'Đang tải lên…', upThem: 'Đã tải lên {0} ảnh đã chỉnh.', upNho: ' {0} ảnh có kích thước nhỏ, in ra có thể không nét.', upQua: 'Mỗi combo tải lên tối đa {0} ảnh.', upLoi: 'Không tải lên được {0} ảnh', upLoiDoc: 'Không đọc được {0} tệp (chỉ nhận ảnh JPG, PNG, HEIC).', dangUpCho: 'Ảnh đang tải lên, chờ chút rồi gửi nhé.', taiVe: 'Tải về máy', taiTim: 'Tải {0} ảnh', tim: 'Thả tim tấm ', xoaUp: 'Xoá ảnh này', daXoa: 'Đã xoá ảnh #{0}.', xoaHoi: 'Xoá ảnh #{0} bạn đã tải lên?', luuY1: 'Ảnh có viền cam là ảnh nhỏ, in ra có thể không nét.', timTrong: 'Thả tim (♡) các ảnh muốn tải về máy trước nhé.', upHd: 'Bạn muốn tự chỉnh ảnh bằng app bên ngoài (Xingtu/Meitu/...)? Bấm vào ảnh, tải về máy, chỉnh xong thì upload lên lại nhé', timH: 'Tải ảnh đã thả tim', timP: 'Bấm Tải ở từng ảnh để lưu bản gốc về máy.', taiHet: 'Tải tất cả', tai: 'Tải', nhoCanh: 'Ảnh này kích thước nhỏ, in ra có thể không nét.',
     b1H: 'Bước 1/2: Thả tim ảnh bạn thích', b1P: 'Bấm ảnh để xem lớn, chạm ♡ để giữ lại. Sang bước 2 bạn ghép các ảnh đã thả tim vào khung.', daThich: 'Đã thích {0} tấm', canO: 'Khung có {0} ô', ghepKhung: 'Ghép khung', b2H: 'Bước 2/2: Ghép khung', veB1: 'Chọn ảnh', khayTim: 'Thích: {0}', khayHet: 'Tất cả: {0}', khayTrong: 'Bạn chưa thả tim ảnh nào. Xem Tất cả hoặc quay lại bước 1.', datVao: 'Chọn ảnh ở khay bên dưới', cham2: 'Chạm 2 lần vào từng ảnh để phóng to', phongN: 'Phóng to', conO: 'Còn {0} ô trống', duO: 'Đủ ô rồi', xoayN: 'Xoay', latN: 'Lật', boN: 'Bỏ', chinhN: 'Chỉnh', timZ: 'Thả tim', boTimZ: 'Đã thả tim', timGoiY: 'Ảnh thả tim sẽ hiện ở bước ghép khung', daGhep: 'Đã ghép {0}/{1}' },
-  en: { tieude: 'Photos & Frame', tapchi: 'Magazine', bao: 'Newspaper', o: 'Slot ', tam: 'photo #', chuaco: 'empty', ngang: ' | landscape',
+  en: { tieude: 'Photos & Frame', o: 'Slot ', tam: 'photo #', chuaco: 'empty', ngang: ' | landscape',
     mau: 'Color', td: 'B&W', mau_t: 'color', td_t: 'black & white', soTam: ' photos', bamXem: 'Tap a photo to zoom in',
     daChon: 'Selected ', kiemTra: 'Check, then tap Send', con: '', oTrong: ' slots left', dangGui: 'Sending…', gui: 'Send to print',
     chamO: 'Tap a slot to choose | ', dangChon: ' selected', xong: 'Done', dangCo: ' has photo #', seThay: ' – will be replaced',
@@ -59,7 +59,19 @@ var LOI_EN = [[/Quầy chưa ghi nhận/, 'The counter has not registered this s
   [/Chưa chọn đủ (\d+)/, function (m) { return 'Please fill all ' + m[1] + ' slots'; }], [/Link không đúng/, 'Invalid link']];
 function T(k) { var s = (TX[NN] && TX[NN][k] !== undefined ? TX[NN][k] : TX.vi[k]), a = arguments; return String(s).replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1]; }); }
 function loiDich(m) { if (NN === 'vi') return m; for (var i = 0; i < LOI_EN.length; i++) { var x = String(m).match(LOI_EN[i][0]); if (x) return typeof LOI_EN[i][1] === 'function' ? LOI_EN[i][1](x) : LOI_EN[i][1]; } return m; }
-function tenKhung(k) { return k === 'tapchi' ? T('tapchi') : k === 'bao' ? T('bao') : 'Valentine'; }
+// 23/12: tên khung, thứ tự, khung tạm ẩn (an: true, vd. hết mùa) đều lấy từ cau-hinh/khung-sb.json; ?khung=<id> để xem thử khung đang ẩn
+function tenKhung(k) { var K = KHUNG[k]; return K ? (NN === 'vi' ? K.ten : K.ten_en || K.ten) : k; }
+var XEM_KHUNG = (/[?&]khung=([a-z0-9_]+)/.exec(location.search) || [])[1] || '';
+if (KHUNG[XEM_KHUNG]) S.khung = XEM_KHUNG; else if (KHUNG[S.khung].an) S.khung = Object.keys(KHUNG).filter(function (k) { return !KHUNG[k].an; })[0] || S.khung;
+function dsKhung() { return Object.keys(KHUNG).filter(function (k) { return !KHUNG[k].an || k === XEM_KHUNG || k === S.khung; }); }
+function chonKhungHtml() {
+  var ds = dsKhung();
+  return '<div class="seg' + (ds.length > 3 ? ' nhieu' : '') + '"' + (ds.length > 3 ? '' : ' style="grid-template-columns:repeat(' + ds.length + ',minmax(0,1fr))"') + '>' +
+    ds.map(function (k) { return '<button data-khung="' + k + '" class="' + (k === S.khung ? 'on' : '') + '">' + esc(tenKhung(k)) + '</button>'; }).join('') + '</div>';
+}
+function trenHtml(K, x, y, k) {  // lớp chữ/hoạ tiết in đè lên ảnh (ảnh PNG trong suốt cả tấm), dời theo góc ô khi phóng to
+  return K.tren ? '<img class="tren" alt="" src="' + K.tren + '" style="position:absolute;pointer-events:none;max-width:none;z-index:2;left:' + -x * k + 'px;top:' + -y * k + 'px;width:' + 576 * k + 'px;height:' + 768 * k + 'px">' : '';
+}
 function doiNN(n, luu) { NN = n; if ($('xoayc')) $('xoayc').textContent = T('xoay'); if (luu) try { localStorage.setItem('mf_lang', n); } catch (e) {} document.documentElement.lang = n; $('tieude').textContent = T('tieude');
   $('nn').innerHTML = '<button data-nn="vi" class="' + (n === 'vi' ? 'on' : '') + '">VI</button><button data-nn="en" class="' + (n === 'en' ? 'on' : '') + '">EN</button>'; if (S.anh.length || S.xong || S.het) ve(); }
 var $ = function (id) { return document.getElementById(id); };
@@ -255,7 +267,7 @@ function demo() {
     S.anh.push({ id: 'd' + i, ten: 'Mau_' + pad(i) + '.jpg', so: pad(i) });
     S.img['d' + i] = 'data:image/svg+xml,' + encodeURIComponent(s);
   }
-  if (/tapchi|bao|valentine/.test(location.hash)) S.khung = RegExp.lastMatch;
+  Object.keys(KHUNG).forEach(function (k) { if (location.hash.indexOf(k) >= 0) S.khung = k; });
   if (/2buoc/.test(location.hash)) S.b2 = true;   // 20/12 demo trang chọn ảnh 2 bước: #demo2buoc
   if (/nhom/.test(location.hash) && window.NHOM) NHOM.batDau(false);   // demo chọn cùng nhóm: #demo2nhom (mở thêm tab = thêm 1 người)
   ve();
@@ -554,7 +566,7 @@ function ceHtml() {
       var g = '', kk = k[0] / r[2], K = KHUNG[S.khung];
       if (r[5]) return '';
       if (K.chu && o === 0) g += '<img class="gchu" alt="" src="chu_mirafilm.png" style="left:' + (K.chu[0] - r[0]) * kk + 'px;top:' + (K.chu[1] - r[1]) * kk + 'px;width:' + K.chu[2] * kk + 'px;height:' + K.chu[3] * kk + 'px">';
-      g += chuKhungHtml(o, r[0], r[1], kk);
+      g += chuKhungHtml(o, r[0], r[1], kk) + trenHtml(K, r[0], r[1], kk);
       return g ? '<div class="gl" style="z-index:2">' + g + '</div>' : '';
     })() +
     (sh ? '' : '<div class="cvien"><i style="left:33.3%;top:0;bottom:0;width:1px"></i><i style="left:66.6%;top:0;bottom:0;width:1px"></i><i style="top:33.3%;left:0;right:0;height:1px"></i><i style="top:66.6%;left:0;right:0;height:1px"></i></div>') +
@@ -642,7 +654,7 @@ function frameHtml(w, big) {
   var h = '<div class="frame' + (S.bw ? ' bw' : '') + '" data-w="' + w + '" data-big="' + (big ? 1 : 0) + '" style="width:' + w + 'px;height:' + w * 4 / 3 + 'px;background-image:url(' + K.bg + ');' + (big ? 'align-self:center' : '') + '">';
   if (co0) { h += '<i style="position:absolute;left:' + 4 * k + 'px;top:' + 3 * k + 'px;width:' + 316 * k + 'px;height:' + 36 * k + 'px;background:#141414"></i>'; tachNen(S.anh[S.gan[0]].id); }
   K.o.forEach(function (r, i) { h += oHtml(r, i, k, !big && i === S.act, big); });
-  h += phimHtml(K, k);
+  h += phimHtml(K, k) + trenHtml(K, 0, 0, k);
   // Chữ MIRAFILM nằm TRÊN ảnh bìa, người (đã tách nền) đè lên chữ – giống bản in
   if (co0) h += '<img class="chu" alt="" src="chu_mirafilm.png" style="z-index:2;left:' + K.chu[0] * k + 'px;top:' + K.chu[1] * k + 'px;width:' + K.chu[2] * k + 'px;height:' + K.chu[3] * k + 'px">' + tachHtml(K.o[0], 0, k);
   if (w >= 200) Object.keys(CHU_KHUNG[S.khung] || {}).forEach(function (o) { if (S.gan[o] !== undefined) h += '<div class="gl" style="z-index:3">' + chuKhungHtml(+o, 0, 0, k) + '</div>'; });
@@ -686,9 +698,7 @@ function ve() {
     var cur = S.gan[S.act], h0 = h.length;
     h += '<div class="panel"><div class="row"><div class="mini">' + frameHtml(132) +
       '<button class="phong-khung" data-k="khunglon" aria-label="' + T('xemKhung') + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>' +
-      '<div class="side"><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">';
-    Object.keys(KHUNG).forEach(function (k) { h += '<button data-khung="' + k + '" class="' + (k === S.khung ? 'on' : '') + '">' + tenKhung(k) + '</button>'; });
-    h += '</div><div class="nav">' +
+      '<div class="side">' + chonKhungHtml() + '<div class="nav">' +
       '<button data-k="truoc" aria-label="' + T('oTruoc') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>' +
       (cur !== undefined ? '<button class="c" data-k="chinh"><b>' + oTen(S.act) + '</b><small>' + T('tam') + S.anh[cur].so + ' | <u>' + T('chinh') + '</u></small></button>' :
         '<div class="c"><b>' + oTen(S.act) + '</b><small>' + T('chuaco') + (K.o[S.act][5] ? T('ngang') : '') + '</small></div>') +
@@ -749,6 +759,9 @@ function ve() {
   if (S.zoom !== null) zApply();
   if (S.ce) ceApply();
   if ($('list')) $('list').scrollTop = top;
+  // hàng khung vuốt ngang (trên 3 khung): vẽ lại vẫn thấy khung đang chọn
+  var kOn = app.querySelector('.seg.nhieu .on');
+  if (kOn) kOn.parentNode.scrollLeft = kOn.getBoundingClientRect().left - kOn.parentNode.getBoundingClientRect().left - 24;
   var m = $('main'); if (m) m.remove();
   if (window.NHOM) NHOM.sauVe();
 }
@@ -769,9 +782,7 @@ function ic(k, n) { return '<svg width="' + (n || 18) + '" height="' + (n || 18)
 function b2Html(d, tong) {
   var K = KHUNG[S.khung], cur = S.gan[S.act], ds = S.khay === 'tim' ? dsTim() : S.anh.filter(function (a) { return !a.cho; });
   var W = Math.round(Math.min(innerWidth - 32, 460, Math.max(240, (innerHeight - 372) * 0.75)));
-  var h = '<div class="b2w"><div class="b2top"><button class="lui" data-k="b1" aria-label="' + T('veB1') + '">' + ic('lui') + '<span>' + T('veB1') + '</span></button><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">';
-  Object.keys(KHUNG).forEach(function (k) { h += '<button data-khung="' + k + '" class="' + (k === S.khung ? 'on' : '') + '">' + tenKhung(k) + '</button>'; });
-  h += '</div></div><div class="b2m"><div class="b2f" style="width:' + W + 'px">' + frameHtml(W) + otoolHtml(W) + '</div></div>';
+  var h = '<div class="b2w"><div class="b2top"><button class="lui" data-k="b1" aria-label="' + T('veB1') + '">' + ic('lui') + '<span>' + T('veB1') + '</span></button>' + chonKhungHtml() + '</div><div class="b2m"><div class="b2f" style="width:' + W + 'px">' + frameHtml(W) + otoolHtml(W) + '</div></div>';
   h += '<div class="b2o"><b>' + oTen(S.act) + '<small>' + (cur !== undefined ? T('tamH') + esc(S.anh[cur].so) : T('chuaco')) + '</small></b><span>' + (cur !== undefined ? T('cham2') : T('datVao')) + '</span></div><div class="b2k"><div class="kh"><div class="seg ks"><button data-k="khaytim" class="' + (S.khay === 'tim' ? 'on' : '') + '">' + T('khayTim', dsTim().length) + '</button><button data-k="khayhet" class="' + (S.khay !== 'tim' ? 'on' : '') + '">' + T('khayHet', S.anh.length) + '</button></div>' +
     '<div class="seg km"><button data-k="mau" class="' + (!S.bw ? 'on' : '') + '">' + T('mau') + '</button><button data-k="td" class="' + (S.bw ? 'on' : '') + '">' + T('td') + '</button></div></div><div class="khay">';
   var dg = {}; Object.keys(S.gan).forEach(function (o) { if (+o < tong) dg[S.gan[o]] = +o; });
