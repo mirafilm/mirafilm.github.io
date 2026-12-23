@@ -1505,6 +1505,8 @@ async def main():
         kt('Bản 16/12' in await pg.inner_text('#htD-app'), 'Bản app: dòng tóm tắt đổi theo sau khi mở')
         await pg.check('#appT3'); await pg.click('#dvApp button:text-is("Lưu máy thử")'); await pg.wait_for_timeout(300)
         kt(PHIEN_GIA['app']['thu'] == ['DESKTOP-MI6I3FM', 'DESKTOP-2DMKH39'] and '2 máy thử' in await pg.inner_text('#htD-app'), 'Bản app: lưu máy thử đúng máy đã tick')
+        pg.once('dialog', lambda d: asyncio.ensure_future(d.accept())); await pg.click('#dvApp button:text-is("Quay về bản trước")'); await pg.wait_for_timeout(500)
+        kt(PHIEN_GIA['app']['od'] == '20261215-9f8e7d6' and 'Bản 15/12' in await pg.inner_text('#htD-app') and not await pg.locator('#dvApp button:text-is("Quay về bản trước")').count(), 'Bản app: Quay về bản trước')
         await pg.click('#nav >> text=Nhân viên'); await pg.click('#gopThanh .gopCuon button:text-is("Thông báo NV")'); await pg.wait_for_timeout(600)   # 23/12 hẹn giờ đăng thông báo NV
         t = await pg.inner_text('#tb')
         kt('Đang hẹn' in t and '09:00 T2 04/01' in t and 'nhờ Claude' in t and 'Chưa đăng được' in t and 'Máy chủ lỡ giờ hẹn' in t, 'Thông báo NV: danh sách đang hẹn, bài lỡ giờ kèm lý do')
