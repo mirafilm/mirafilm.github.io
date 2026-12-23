@@ -856,7 +856,8 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 .gyLyDo{padding:0 14px;margin-bottom:12px}.gyLyDo summary{cursor:pointer;padding:12px 0;min-height:44px}.gyLyDo summary b{font-weight:500;margin-right:12px}.gyLyDo summary .cum{display:inline-block;margin-right:14px}
 .gyHai{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 32px;align-items:start;padding-bottom:12px}
 .gyMuc{display:flex;align-items:baseline;gap:8px;margin:16px 2px 8px}.gyMuc:first-child{margin-top:4px}.gyMuc .nho{font-weight:400}.gyTrong{margin:0 2px 8px}
-.gyLuoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.gyLuoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+@media (min-width:821px){#gy .phBoc{flex-wrap:nowrap}#gy .phDs{flex:1 1 0}#gy .phCt{flex:0 1 340px;min-width:240px}}
 .gyO{display:flex;gap:10px;align-items:center;min-width:0;text-align:left;background:rgba(31,14,11,.78);border:1px solid var(--vien);border-radius:12px;padding:8px;color:var(--chu);font:inherit;cursor:pointer}
 .gyO.on{border-color:var(--vang);background:var(--lom)}
 .gyTn{flex:none;width:40px;height:58px;border-radius:5px;overflow:hidden;background:var(--lom)}.gyTn img{width:100%;height:100%;object-fit:cover;display:block}
