@@ -96,7 +96,7 @@ function nganMaNhom(kieu, gt) {
 
 // ---------- Hàng tab con: nút ☰ mở danh sách dọc (điện thoại)
 var MO_TA_TAB = { tq: 'Doanh thu, phiên, 3 chi nhánh', cc: 'Doanh thu theo chốt ca, dự báo tháng', ds: 'Lệch tiền mặt từng ca', hd: 'Hoá đơn chi, chi từ két',
-  ph: 'Từng lượt chụp, ảnh khách, thanh toán', st: 'Ảnh khách đồng ý đăng story', kq: 'Khách quay lại, quà đã phát', at: 'Gợi ý tuần, số liệu phiên, hành vi khách',
+  ph: 'Từng lượt chụp, ảnh khách, thanh toán', sb: 'Khách nào xong, khách nào cần nhắc', st: 'Ảnh khách đồng ý đăng story', kq: 'Khách quay lại, quà đã phát', at: 'Gợi ý tuần, số liệu phiên, hành vi khách',
   vc: 'Ai đang trong ca, vị trí vào ca', ma: 'Kho mã, lý do cấp, ai cấp', dp: 'Làm tay khi hệ thống đứng', dt: 'Điểm nhân viên theo tuần', gy: 'Góp ý khách dưới album',
   dg: 'Soi camera, khách bí mật, review Google', tb: 'Bảng thông báo app NV', tk: 'Tài khoản vào /booth', may: 'Máy chụp, màu, cài đặt máy', gia: 'Giá và khung ảnh', dv: 'Giới hạn gói dịch vụ' };
 function veGopThanh(t, con) {
