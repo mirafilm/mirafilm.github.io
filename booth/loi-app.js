@@ -3,7 +3,7 @@
 //  • Đề xuất của agent (nguyên nhân, cách sửa): Duyệt thì Claude làm bản sửa nháp, chưa duyệt thì không làm gì. Đưa lên chạy thật vẫn hỏi riêng.
 //  • Báo cáo máy: mỗi máy tự gửi mỗi giờ, không cần ai mở máy từ xa. Bấm dòng để xem lỗi trong ngày của máy đó.
 // Máy chủ (cloudflare/src/loi-app.js): btQL loiDS {tt,nguon} · loiXem {k} · loiTT {k,tt,ghi} · loiDuyet {k,luc,ok,ghi} · loiBC {ngay}
-/* global lkKem, $, esc, goi, bao, dangTai */
+/* global moiNhat, lkKem, $, esc, goi, bao, dangTai */
 /* exported veLoi, loiMo, loiTT, loiDuyet, loiLoc, loiBcNgay, loiBcMo */
 var LOI = null, LOI_BC = null, LOI_LOC = { tt: 'mo', nguon: '' }, LOI_CT = null, LOI_NGAY = 0, LOI_BCM = '', LOI_PHONG = '', LOI_NHAP = {};   // LOI_NHAP: ghi chú đang gõ dở, giữ khi vẽ lại
 var LOI_NOI = { booth: 'App booth', quay: 'App quầy CN2', web: 'Trang web và app NV', maychu: 'Máy chủ', tay: 'Việc tại tiệm' };
@@ -12,7 +12,7 @@ function loiGio(ms, day) { var t = new Date(ms + 7 * 3600e3).toISOString(), h = 
 function loiKhoaNgay(lui) { return new Date(Date.now() + 7 * 3600e3 - lui * 864e5).toISOString().slice(0, 10); }
 function veLoi() {
   dangTai('loi');
-  Promise.all([goi('loiDS', LOI_LOC), goi('loiBC', { ngay: loiKhoaNgay(LOI_NGAY) }), LOI_CT ? goi('loiXem', { k: LOI_CT.k }).catch(function () { return null }) : null]).then(function (r) { LOI = r[0]; LOI_BC = r[1]; LOI_CT = r[2]; if (LOI_PHONG) { var mp = LOI_BC.ds.filter(function (x) { return x.phong === LOI_PHONG })[0]; LOI_BCM = mp ? mp.may : ''; } loiVe(); if (LOI_PHONG) { LOI_PHONG = ''; var bcM = $('loi').querySelector('.loiMay .loiCt, .loiBcDau'); if (bcM) (bcM.closest('.loiMay') || bcM).scrollIntoView({ block: 'center' }); } }, function (e) { $('loi').innerHTML = ''; bao(e.message); });
+  moiNhat('loi', Promise.all([goi('loiDS', LOI_LOC), goi('loiBC', { ngay: loiKhoaNgay(LOI_NGAY) }), LOI_CT ? goi('loiXem', { k: LOI_CT.k }).catch(function () { return null }) : null])).then(function (r) { LOI = r[0]; LOI_BC = r[1]; LOI_CT = r[2]; if (LOI_PHONG) { var mp = LOI_BC.ds.filter(function (x) { return x.phong === LOI_PHONG })[0]; LOI_BCM = mp ? mp.may : ''; } loiVe(); if (LOI_PHONG) { LOI_PHONG = ''; var bcM = $('loi').querySelector('.loiMay .loiCt, .loiBcDau'); if (bcM) (bcM.closest('.loiMay') || bcM).scrollIntoView({ block: 'center' }); } }, function (e) { $('loi').innerHTML = ''; bao(e.message); });
 }
 function loiOp(ds, v) { return ds.map(function (x) { return '<option value="' + x[0] + '"' + (String(x[0]) === String(v) ? ' selected' : '') + '>' + esc(x[1]) + '</option>' }).join(''); }
 // 23/12 (Hào: dễ đọc trên điện thoại): chia nhóm theo việc cần làm, việc chờ duyệt lên đầu; dòng nào cũng chỉ câu lỗi + 1 dòng phụ, bấm mới mở chi tiết

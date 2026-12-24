@@ -1,4 +1,4 @@
-/* global lkKem, $, esc, goi, dangTai, bao, thuNgay, cong, ngay */
+/* global moiNhat, lkKem, $, esc, goi, dangTai, bao, thuNgay, cong, ngay */
 // 17/12 (Hào): tab Vào ca cũ là 1 danh sách dài. Giờ: Vào ca = ai đang trong ca ở 3 CN + đúng giờ 4 tuần (+ nhật ký thu gọn);
 // Lịch tuần (tuần này / tuần sau đã chốt, ai làm ca nào) nằm ngay trong tab Vào ca (18/12, Hào gộp). Số liệu: lệnh vaoCaTQ (may-chu src/vao-ca.js).
 var VC_D = {}, LT_CUON = 0, LT_TUAN = '', LT_XEM = 'ngay', LT_CN = '';
@@ -64,7 +64,7 @@ function ltThe(x) {
 function ltTuan(n) { var d = VC_D.nay && VC_D.nay.d; LT_TUAN = n === 0 || !d ? '' : cong(d.tuanNay, 7 * n); veLt(); }
 function veLt() {
   var k = $('ltKhoi'); if (!k) return; k.style.opacity = '.55';
-  vcTai(LT_TUAN).then(function (d) {
+  moiNhat('lt', vcTai(LT_TUAN)).then(function (d) {
     var cns = d.nay.map(function (n) { return n.cn }), hom = d.bay.slice(0, 10), lech = Math.round((Date.parse(d.tuan) - Date.parse(d.tuanNay)) / 6048e5);
     if (LT_CN && cns.indexOf(LT_CN) < 0) LT_CN = '';
     var dt = window.matchMedia('(max-width:820px)').matches;   // 18/12 (Hào): điện thoại = 3 nút CN chuyển qua lại, không xếp 3 lưới dài

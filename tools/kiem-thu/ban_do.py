@@ -81,7 +81,10 @@ async def rieng(b, K, mo, xong):
     """/booth mở riêng: màn rộng có ngăn bên phải (cả quản lý), điện thoại đổi tab và có nút quay lại."""
     kt = K['kt']; pg = await mo('/booth/', (1366, 768), 'tok-ql'); await pg.evaluate("tab('ds')"); await pg.wait_for_timeout(500); await pg.click('#ds .dsCa a.lk'); await pg.wait_for_timeout(2500)
     k = next((x for x in pg.frames if x.name == 'mfkem'), None); kt(k is not None and await k.is_visible('#ph') and await pg.is_visible('#ds') and not await k.is_visible('#nav') and await k.evaluate('document.documentElement.scrollWidth-innerWidth') <= 0, '/booth riêng, màn rộng: phiên của ca mở ở ngăn bên phải, Đối soát ca giữ nguyên'); await K['chup'](pg, 'bd-rieng-kem', False)
-    await pg.keyboard.press('Escape'); kt(not await pg.is_visible('#kemNgan'), '/booth riêng: Esc đóng ngăn'); await xong(pg, 'ngăn kèm')
+    await pg.keyboard.press('Escape'); kt(not await pg.is_visible('#kemNgan'), '/booth riêng: Esc đóng ngăn')
+    kt(await pg.evaluate("""(async()=>{const cho=(v,t)=>new Promise(r=>setTimeout(()=>r(v),t));const kq=[];moiNhat('thu',cho('cu',300)).then(x=>kq.push(x));moiNhat('thu',cho('moi',50)).then(x=>kq.push(x));await cho(0,500);return kq.join()})()""") == 'moi', 'bấm nhanh hai chỗ: chỉ vẽ lần hỏi sau cùng')
+    await pg.evaluate("moKem('ph',{ky:'7'})"); await pg.wait_for_timeout(600); await pg.evaluate("ra(true)"); await pg.wait_for_timeout(300)
+    kt(await pg.is_visible('#dnEmail') and not await pg.query_selector('#kemNgan') and len(pg.frames) == 1, '/booth riêng: đăng xuất thì gỡ hẳn ngăn mở kèm'); await xong(pg, 'ngăn kèm')
     pg = await mo('/booth/', (390, 844)); await pg.evaluate("tab('ds')"); await pg.wait_for_timeout(500); await pg.click('#ds .dsCa a.lk'); await pg.wait_for_timeout(800)
     kt(await pg.is_visible('#ph') and await pg.inner_text('#kemVe') == '‹ Đối soát ca' and len(pg.frames) == 1, 'điện thoại: đổi sang Phiên chụp, có nút quay lại'); await pg.click('#kemVe'); await pg.wait_for_timeout(500)
     kt(await pg.is_visible('#ds') and not await pg.query_selector('#kemVe'), 'điện thoại: bấm nút → về Đối soát ca'); await xong(pg, 'điện thoại kèm')
@@ -97,7 +100,8 @@ async def thu(b, K):
         P['tok'] = tok; pg = await trang(b, duong, kich=kich); pg.set_default_timeout(6000); await pg.evaluate(VAO if tok == 'tok-admin' else VAO.split(';')[0] + '}catch(e){}'); await pg.goto('about:blank'); await pg.goto('http://127.0.0.1:%d%s' % (K['CONG'], duong)); await pg.wait_for_timeout(1300); return pg
 
     async def xong(pg, ten):
-        loi = [x for x in pg._loi if 'Failed to fetch' not in x and "reading 'vp'" not in x]   # 'vp': trang Văn phòng không có dữ liệu giả ở đây; kt(not loi, 'bản đồ: %s không lỗi JS %s' % (ten, loi)); await pg.close()
+        loi = [x for x in pg._loi if 'Failed to fetch' not in x and "reading 'vp'" not in x]   # 'vp': trang Văn phòng không có dữ liệu giả ở đây
+        kt(not loi, 'bản đồ: %s không lỗi JS %s' % (ten, loi)); await pg.close()
 
     # ai vào được
     pg = await mo('/booth/ban-do/', (1366, 768), 'tok-ql')
