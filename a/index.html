@@ -418,7 +418,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (A) { $('han').textContent = A.het ? T[L].han(ngay(A.het)) : ''; demTim(); }
     if (typeof veKQ === 'function') veKQ();
     if (typeof veST === 'function') veST();
-    if (TAM && TAM.mo && !stCua().chon) veTam();
+    if (TAM && TAM.mo && !TAM.xong && !ST.dang) veTam();   // đang gửi / đã cảm ơn: không vẽ lại (nút sẽ mở khoá giữa chừng)
     if (typeof veGY === 'function') veGY();
     if (typeof veGN === 'function') veGN();
   }
@@ -1036,13 +1036,14 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   }
   function stBam(e) {
     var b = e.target.closest('[data-st]'); if (!b) return; var c = b.getAttribute('data-st'), hop = e.currentTarget, tam = hop.id === 'stTam';
-    if (c === 'sau') { dongTam(); return; }
+    if (c === 'sau') { dongTam(); ST.nhom = false; [].forEach.call(document.querySelectorAll('.stN'), function (x) { x.checked = false; }); return; }   // đóng = bỏ luôn dấu tick
+    if (ST.dang) return;
     if (c === 'doi') { ST.doi = true; ST.nhom = false; veST(); return; }
     if (c === 'chon-tep') { $('stTep').click(); return; }
     if (c !== 'khong' && !ST.nhom) { hop.querySelector('.chk').classList.add('thieu'); bao(T[L].stCanNhom, 3500); return; }
-    var nut = function (x) { [].forEach.call(hop.querySelectorAll('button'), function (y) { y.disabled = x; }); };
+    var nut = function (x) { ST.dang = x; [].forEach.call(hop.querySelectorAll('button:not([data-st="sau"])'), function (y) { y.disabled = x; }); };
     var xong = function () {
-      A.st = Object.assign({}, stCua(), { chon: c }); ST.doi = false; veST();
+      ST.dang = false; if (tam) TAM.xong = true; A.st = Object.assign({}, stCua(), { chon: c }); ST.doi = false; veST();
       if (tam && c === 'dong_y') { hop.innerHTML = '<div class="ok" id="stTamT" role="status">' + iconOk + T[L].stOk + '</div><p>' + T[L].stTheo + '</p>'; TAM.tat = setTimeout(dongTam, 2600); return; }
       if (tam) dongTam();
       $('st').scrollIntoView({ block: 'center', behavior: 'smooth' });
