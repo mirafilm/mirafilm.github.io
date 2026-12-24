@@ -761,9 +761,9 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     for host in ('https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
         await pg.route(host, lambda r: r.abort())
     await pg.add_init_script("try{if(!sessionStorage.getItem('_kt')){sessionStorage.setItem('_kt','1');localStorage.clear();localStorage.setItem('mf_lang','%s')}}catch(e){}" % lang)   # xoá 1 lần/trang, tải lại vẫn giữ (kiểm thử mở từ bộ nhớ)
-    if duong == '/booth/' and not PHIEN_GIA.get('ban_do'): duong += '?o=1'   # 24/12: có ?… thì admin ở lại /booth, không nhảy sang Bản đồ (thử riêng ở ban_do.py)
     await pg.goto('http://127.0.0.1:%d%s' % (CONG, duong))
     await pg.wait_for_timeout(1200)
+    if duong == '/booth/' and not PHIEN_GIA.get('ban_do'): await pg.evaluate('window.sangBanDo=null')   # 24/12: các bài thử cũ ở lại /booth; việc mở Bản đồ trước thử riêng ở ban_do.py
     return pg
 
 
@@ -1481,7 +1481,7 @@ async def main():
         kt('Card màn hình bị treo' in t and 'Chạy 10 giờ 12 phút' in t and 'Lỗi mạng 4' in t, 'Sổ lỗi: báo cáo ngày của từng máy')
         await pg.evaluate("tab('gia')"); await pg.wait_for_timeout(300)
         kt(await pg.evaluate("location.hash") == '#gia', '12/12 gom tab: địa chỉ ghi #gia (mở lại đúng tab con)')
-        kt(await pg.locator('#nav button').count() == 8 and (await pg.locator('#nav button').all_inner_texts())[-1].lower() == 'tài khoản' and 'tài chính' in [x.lower() for x in await pg.locator('#nav button').all_inner_texts()], '18/12 gom tab: admin 8 mục menu (… Tài chính + Cấu hình: Máy & giá, Dịch vụ, Tài khoản)')
+        kt(await pg.locator('#nav button').count() == 9 and (await pg.locator('#nav button').all_inner_texts())[0].lower() == 'bản đồ' and (await pg.locator('#nav button').all_inner_texts())[-1].lower() == 'tài khoản' and 'tài chính' in [x.lower() for x in await pg.locator('#nav button').all_inner_texts()], '18/12 gom tab: admin 9 mục menu (Bản đồ …  Tài chính + Cấu hình: Máy & giá, Dịch vụ, Tài khoản)')
         await pg.evaluate(open(os.path.join(GOC, 'booth', 'tai-chinh-mau.js')).read()); await pg.evaluate("tab('hvc')"); await pg.wait_for_timeout(500)   # 18/12 bản thử Tài chính (dữ liệu mẫu)
         t = await pg.inner_text('#hvc'); kt('Ca nào bù được chi phí' in t and 'Gợi ý số người' in t and await pg.locator('#hvc .tcNhiet .o:not(.trong)').count() >= 20, 'Tài chính › Hoà vốn ca: 4 số, bảng nhiệt tuần, gợi ý người/ca')
         kt([x.split('\t')[0].strip() for x in await pg.locator('#hvc .tcLlB tr.nh').all_inner_texts()] == ['Biến đổi', 'Cố định', 'Được trả lại'] and (await pg.locator('#hvc .tcLlB tr.con').nth(2).inner_text()).startswith('Thuê mặt bằng') and 'Lợi nhuận' in t, '19/12 Lãi lỗ kiểu BCTC: biến đổi / cố định (thuê lớn nhất lên đầu) / được trả lại ở cuối')
