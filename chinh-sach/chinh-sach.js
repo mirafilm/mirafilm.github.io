@@ -24,7 +24,7 @@
       '<li><b>Online booking:</b> name, phone number, branch, room, time, package, deposit and transfer details (the transfer note contains your phone number and name). Used to hold your slot, confirm the deposit, contact you and let you reschedule.</li>' +
       '<li><b>Queue number at the counter:</b> name and phone number, only to call you when it’s your turn.</li>' +
       '<li><b>Photos and videos taken in our rooms:</b> to print them and send your album by QR code. Anyone with the album link can view it, so keep it private; to delete it sooner, message Mirafilm on social media. Self-booth photos are used to let you pick and frame your shots.</li>' +
-      '<li><b>Posting on Mirafilm\'s social media:</b> only if you choose Yes on your album page (you can also upload your own edited photos there). You can change your answer on the same page; if a post is already up, Mirafilm takes it down.</li>' +
+      '<li><b>Social media posts and promoting Mirafilm:</b> only if you choose Yes on your album page (you can also upload your own edited photos there). If the question you agreed to only mentioned social media, we use your photos for social media posts only. You can change your answer on the same page; if a post is already up, Mirafilm takes it down.</li>' +
       (coKq ? '<li><b>Loyalty Program:</b> name and phone number, the date and branch of each visit you collect, and rewards used. Only to count visits and give rewards; we never send marketing messages. Collected only when you tick the consent box. See <a href="#khach-than-thiet">Loyalty Program</a>.</li>' : '') +
       '<li><b>Album feedback:</b> rating, reasons and comments. Used to improve our service; it is not linked to your name or phone number.</li>' +
       '<li><b>Messages</b> you send us on social media or messaging apps: to reply to you.</li>' +
@@ -77,7 +77,7 @@
       '<li><b>Đặt lịch online:</b> tên, số điện thoại, chi nhánh, phòng, giờ, gói, tiền cọc và thông tin chuyển khoản (nội dung chuyển khoản có số điện thoại và tên). Dùng để giữ chỗ, xác nhận cọc, liên hệ và cho bạn dời lịch.</li>' +
       '<li><b>Lấy số chờ tại quầy:</b> tên, số điện thoại, chỉ để gọi bạn khi đến lượt.</li>' +
       '<li><b>Ảnh, video chụp tại phòng:</b> để in và gửi album qua mã QR. Ai có link album đều xem được, hãy giữ link riêng; muốn xoá sớm hơn, nhắn Mirafilm qua mạng xã hội. Ảnh self-booth dùng để bạn chọn ảnh và ghép khung.</li>' +
-      '<li><b>Đăng lên mạng xã hội của Mirafilm:</b> chỉ khi bạn chọn Đồng ý trên trang album (bạn cũng có thể gửi ảnh tự chỉnh tại đó). Bạn đổi lựa chọn được ngay trên trang đó; bài đã đăng sẽ được gỡ.</li>' +
+      '<li><b>Đăng mạng xã hội và quảng bá Mirafilm:</b> chỉ khi bạn chọn Đồng ý trên trang album (bạn cũng có thể gửi ảnh tự chỉnh tại đó). Nếu lúc bạn đồng ý, câu hỏi chỉ nói đăng mạng xã hội thì ảnh chỉ dùng để đăng mạng xã hội. Bạn đổi lựa chọn được ngay trên trang đó; bài đã đăng sẽ được gỡ.</li>' +
       (coKq ? '<li><b>Khách hàng thân thiết:</b> tên, số điện thoại, ngày và chi nhánh của các lượt bạn tích, quà đã dùng. Chỉ để tính lượt và tặng quà, không gửi tin quảng cáo. Chỉ lưu khi bạn tick ô đồng ý. Xem mục <a href="#khach-than-thiet">Khách hàng thân thiết</a>.</li>' : '') +
       '<li><b>Góp ý trên album:</b> mức hài lòng, lý do, ghi chú. Dùng để cải thiện chất lượng phục vụ; không gắn với tên hay số điện thoại của bạn.</li>' +
       '<li><b>Tin nhắn</b> bạn gửi qua các trang mạng xã hội, ứng dụng nhắn tin: để trả lời bạn.</li>' +

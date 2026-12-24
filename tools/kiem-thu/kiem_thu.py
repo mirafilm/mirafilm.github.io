@@ -1988,7 +1988,7 @@ async def main():
         ST_GIA.clear(); ST_GIA['st'] = {'toi_da': 3}
         pg = await trang(b, '/a/#abcdefgh2345', ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
         await pg.wait_for_timeout(12500)
-        kt(await pg.is_visible('#st') and await pg.locator('#st [data-st]').count() == 3 and 'Mirafilm xin phép đăng ảnh, video của bạn lên mạng xã hội của tiệm.' in ' '.join((await pg.inner_text('#st')).split()), 'album: thẻ story 3 lựa chọn, đúng câu Hào duyệt')
+        kt(await pg.is_visible('#st') and await pg.locator('#st [data-st]').count() == 3 and 'Nếu bạn đồng ý, Mirafilm xin đăng ảnh, video này lên mạng xã hội và dùng để quảng bá tiệm nhé.' in ' '.join((await pg.inner_text('#st')).split()), 'album: thẻ story 3 lựa chọn, đúng câu')
         kt('Rút lại' not in await pg.inner_text('#st') and 'tối đa' not in await pg.inner_text('#st'), 'album: không có dòng rút lại / giữ tối đa (Hào bỏ 10/12)')
         if LUU_ANH: await (await pg.query_selector('#st')).screenshot(path='/tmp/kiem-thu/story-album-hoi.png')
         await pg.click('#st [data-st="dong_y"]'); await pg.wait_for_timeout(300)
@@ -2004,6 +2004,40 @@ async def main():
         await pg.click('#st [data-st="doi"]'); await pg.click('#st [data-st="khong"]'); await pg.wait_for_timeout(500)
         kt(ST_GIA['gui'].get('chon') == 'khong' and 'không đồng ý' in await pg.inner_text('#st'), 'album: đổi sang Không đồng ý (không cần tick)')
         kt(not pg._loi, 'album story không lỗi JS %s' % pg._loi); await pg.close()
+
+        print('Trang tải ảnh – tấm hỏi đăng ảnh trượt lên ở ảnh cuối (25/12)')
+        IP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+        TAM_MO = "document.getElementById('stTam').classList.contains('on')"
+        CUON = "document.querySelector('#anhs').lastElementChild.scrollIntoView({block:'end'})"
+        ST_GIA.clear(); ST_GIA['st'] = {'toi_da': 3}
+        pg = await trang(b, '/a/#abcdefgh2345', ua=IP); await pg.wait_for_timeout(12500)
+        kt(not await pg.evaluate(TAM_MO), 'tấm hỏi: chưa cuộn tới ảnh cuối thì chưa hiện')
+        await pg.evaluate(CUON); await pg.wait_for_timeout(1300)
+        kt(await pg.evaluate(TAM_MO) and await pg.locator('#stTam [data-st="khong"]').count() == 0 and await pg.evaluate("document.documentElement.style.overflow") == '', 'tấm hỏi: tới ảnh cuối thì trượt lên, trang vẫn cuộn được')
+        if LUU_ANH: await pg.screenshot(path='/tmp/kiem-thu/story-tam-hoi.png')
+        await pg.click('#stTam [data-st="dong_y"]'); await pg.wait_for_timeout(200)
+        kt('Tick ô' in await pg.inner_text('#bao') and not ST_GIA.get('gui') and await pg.evaluate("document.getElementById('bao').getBoundingClientRect().bottom <= document.getElementById('stTam').getBoundingClientRect().top"), 'tấm hỏi: chưa tick thì nhắc (câu nhắc nằm trên tấm), chưa gửi')
+        await pg.click('#stTam .tat'); await pg.wait_for_timeout(400)
+        kt(not await pg.evaluate(TAM_MO) and not ST_GIA.get('gui') and await pg.locator('#st [data-st]').count() == 3, 'tấm hỏi: đóng = chưa trả lời, không gửi gì, thẻ dưới album còn nguyên')
+        await pg.reload(); await pg.wait_for_timeout(12500); await pg.evaluate(CUON); await pg.wait_for_timeout(1300)
+        kt(not await pg.evaluate(TAM_MO), 'tấm hỏi: mở lại album không hỏi lần 2')
+        await pg.evaluate("localStorage.clear(); scrollTo(0, 0)"); await pg.wait_for_timeout(300); await pg.reload(); await pg.wait_for_timeout(12500)
+        await pg.evaluate("document.getElementById('vids').scrollIntoView()"); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('.anh[data-f=\"anh2.jpg\"] img').click()"); await pg.wait_for_timeout(900)
+        kt(not await pg.evaluate(TAM_MO), 'tấm hỏi: không chen vào lúc đang xem ảnh lớn')
+        await pg.click('#dongXem'); await pg.wait_for_timeout(1500)
+        kt(await pg.evaluate(TAM_MO), 'tấm hỏi: xem tới ảnh cuối trong trình xem, đóng ra thì hỏi')
+        await pg.evaluate("document.querySelector('#lang [data-l=en]').click()"); await pg.wait_for_timeout(200)
+        kt('show them off' in await pg.inner_text('#stTam') and 'promote our studio' in ' '.join((await pg.inner_text('#stTam')).split()), 'tấm hỏi: đổi tiếng Anh theo')
+        await pg.click('#stNhom2'); await pg.click('#stTam [data-st="dong_y"]'); await pg.wait_for_timeout(600)
+        kt(ST_GIA.get('gui', {}).get('chon') == 'dong_y' and ST_GIA['gui'].get('ca_nhom') is True and 'said yes' in await pg.inner_text('#stTam') and 'said yes' in await pg.inner_text('#st'), 'tấm hỏi: Đồng ý thì gửi máy chủ, cả tấm và thẻ đều cảm ơn')
+        await pg.wait_for_timeout(2900); kt(not await pg.evaluate(TAM_MO), 'tấm hỏi: cảm ơn xong tự cất')
+        await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(12500); await pg.evaluate(CUON); await pg.wait_for_timeout(1300)
+        kt(not await pg.evaluate(TAM_MO), 'tấm hỏi: khách đã trả lời rồi thì không hỏi nữa')
+        kt(not pg._loi, 'tấm hỏi không lỗi JS %s' % pg._loi); await pg.close()
+        ST_GIA.clear(); ST_GIA['st'] = {'toi_da': 3}
+        pg = await trang(b, '/a/#abcdefgh2345', ua=IP); await pg.wait_for_timeout(12500); await pg.evaluate(CUON); await pg.wait_for_timeout(1300)
+        co = await pg.evaluate(TAM_MO); await pg.evaluate("document.getElementById('st').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(600)
+        kt('Ảnh đẹp quá, cho tiệm khoe với nhé?' in ' '.join((await pg.inner_text('#stT')).split()) and co and not await pg.evaluate(TAM_MO), 'tấm hỏi: cuộn tới thẻ bên dưới thì tự cất, không hỏi 2 chỗ'); await pg.close()
 
         await ban_do.thu(b, globals())
 
