@@ -1,7 +1,7 @@
 // ================= MÃ ƯU ĐÃI (13/12, Hào yêu cầu thiết kế lại) =================
 // 3 phần: Theo dõi (kho theo mệnh giá, cần xem, thống kê chi nhánh / nhân viên / lý do) · Lý do cấp mã (admin sửa, app NV đọc) · Danh sách mã (tra, in, xoá).
 // Máy chủ: maTQ (số liệu kỳ), maLyDo (lưu lý do), maNguong (ngưỡng báo hết), ma / taoMa / xoaMa / maPhat (in phiếu = cấp "Phiếu in").
-/* global $, esc, tien, ngay, goi, bao, khoang, thuNgay, CN, TOI, inPhieu */
+/* global lkKem, kyThem, $, esc, tien, ngay, goi, bao, khoang, thuNgay, CN, TOI, inPhieu */
 var MA_PHAN = 'td', MA_KY = 'thang', MA_CN = '', MA_TT = 'Trong kho', MA_Q = '', MA_DS = [], MA_D = null, MA_LY = null;
 var MA_GIA = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
 var MA_GIU = 3;   // cấp quá 3 ngày mà khách chưa dùng → đưa vào "Cần xem"
@@ -19,7 +19,7 @@ function veMa() {
 
 // ---------- Theo dõi
 function maLoc() {
-  return '<div class="chip locTq"><select aria-label="Thời gian" onchange="MA_KY=this.value;veMa()">' + maOp([['nay', 'Hôm nay'], ['7', '7 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']], MA_KY) + '</select>' +
+  return '<div class="chip locTq"><select aria-label="Thời gian" onchange="MA_KY=this.value;veMa()">' + maOp(kyThem([['nay', 'Hôm nay'], ['7', '7 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']], MA_KY), MA_KY) + '</select>' +
     '<select aria-label="Chi nhánh" onchange="MA_CN=this.value;veMa()">' + maOp((CN.length > 1 ? [['', 'Tất cả chi nhánh']] : []).concat(CN.map(function (c) { return [c, c] })), MA_CN) + '</select></div>';
 }
 function maTheoDoi() {
@@ -156,7 +156,7 @@ function maTai() {
         var c = m.tt === 'Đã dùng' ? 'vang' : m.tt === 'Đã xoá' ? 'do' : m.cap ? '' : 'la', tt = m.tt === 'Chưa dùng' ? (m.cap ? 'Đã cấp' : 'Trong kho') : m.tt;
         return '<tr><td>' + (m.tt === 'Chưa dùng' ? '<input type="checkbox" class="mChon" value="' + esc(m.ma) + '">' : '') + '</td><td class="maSo">' + esc(m.ma) + '</td><td class="r">' + tien(m.gia) + '</td><td><span class="nhan ' + c + '">' + esc(tt) + '</span></td>' +
           '<td>' + (m.cap ? '<span class="maDT nho">Cấp: </span>' + esc(m.capBoi) + ' | ' + esc(m.capCn) + '<div class="nho"><span class="cum">' + esc(maNgay(m.cap)) + '</span> | ' + esc(m.capLy) + '</div>' : '') + '</td>' +
-          '<td>' + (m.dung ? '<span class="maDT nho">Dùng: </span><span class="cum">' + esc(maNgay(m.dung)) + '</span><div class="nho">' + esc(m.mayTen || m.may) + '</div>' : '') + '</td><td class="nho"><span class="maDT">Tạo </span>' + esc(m.tao.slice(0, 10).split('-').reverse().join('/')) + (m.het ? ' → ' + esc(m.het.split('-').reverse().join('/')) : '') + '</td></tr>';
+          '<td>' + (m.dung ? '<span class="maDT nho">Dùng: </span><span class="cum">' + lkKem('ph', { ma: m.ma, ngay: m.dung.slice(0, 10) }, esc(maNgay(m.dung))) + '</span><div class="nho">' + esc(m.mayTen || m.may) + '</div>' : '') + '</td><td class="nho"><span class="maDT">Tạo </span>' + esc(m.tao.slice(0, 10).split('-').reverse().join('/')) + (m.het ? ' → ' + esc(m.het.split('-').reverse().join('/')) : '') + '</td></tr>';
       }).join('') || '<tr><td colspan="7" class="nho">Không có mã</td></tr>') + '</table>';
   }, function (e) { $('mBang').innerHTML = ''; bao(e.message) });
 }

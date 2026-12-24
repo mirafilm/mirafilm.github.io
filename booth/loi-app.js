@@ -3,16 +3,16 @@
 //  • Đề xuất của agent (nguyên nhân, cách sửa): Duyệt thì Claude làm bản sửa nháp, chưa duyệt thì không làm gì. Đưa lên chạy thật vẫn hỏi riêng.
 //  • Báo cáo máy: mỗi máy tự gửi mỗi giờ, không cần ai mở máy từ xa. Bấm dòng để xem lỗi trong ngày của máy đó.
 // Máy chủ (cloudflare/src/loi-app.js): btQL loiDS {tt,nguon} · loiXem {k} · loiTT {k,tt,ghi} · loiDuyet {k,luc,ok,ghi} · loiBC {ngay}
-/* global $, esc, goi, bao, dangTai */
+/* global lkKem, $, esc, goi, bao, dangTai */
 /* exported veLoi, loiMo, loiTT, loiDuyet, loiLoc, loiBcNgay, loiBcMo */
-var LOI = null, LOI_BC = null, LOI_LOC = { tt: 'mo', nguon: '' }, LOI_CT = null, LOI_NGAY = 0, LOI_BCM = '', LOI_NHAP = {};   // LOI_NHAP: ghi chú đang gõ dở, giữ khi vẽ lại
+var LOI = null, LOI_BC = null, LOI_LOC = { tt: 'mo', nguon: '' }, LOI_CT = null, LOI_NGAY = 0, LOI_BCM = '', LOI_PHONG = '', LOI_NHAP = {};   // LOI_NHAP: ghi chú đang gõ dở, giữ khi vẽ lại
 var LOI_NOI = { booth: 'App booth', quay: 'App quầy CN2', web: 'Trang web và app NV', maychu: 'Máy chủ', tay: 'Việc tại tiệm' };
 var LOI_NGUON = [['', 'Tất cả nơi'], ['booth', 'Máy booth'], ['sb', 'PC phòng selfbooth'], ['quay', 'PC quầy CN2'], ['nv', 'App nhân viên'], ['quantri', 'Trang /booth'], ['vanphong', 'Văn phòng ảo'], ['web', 'Web khách'], ['maychu', 'Máy chủ']];
 function loiGio(ms, day) { var t = new Date(ms + 7 * 3600e3).toISOString(), h = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); return t.slice(11, day ? 19 : 16) + (t.slice(0, 10) === h ? '' : ' ' + t.slice(8, 10) + '/' + t.slice(5, 7)); }
 function loiKhoaNgay(lui) { return new Date(Date.now() + 7 * 3600e3 - lui * 864e5).toISOString().slice(0, 10); }
 function veLoi() {
   dangTai('loi');
-  Promise.all([goi('loiDS', LOI_LOC), goi('loiBC', { ngay: loiKhoaNgay(LOI_NGAY) }), LOI_CT ? goi('loiXem', { k: LOI_CT.k }).catch(function () { return null }) : null]).then(function (r) { LOI = r[0]; LOI_BC = r[1]; LOI_CT = r[2]; loiVe(); }, function (e) { $('loi').innerHTML = ''; bao(e.message); });
+  Promise.all([goi('loiDS', LOI_LOC), goi('loiBC', { ngay: loiKhoaNgay(LOI_NGAY) }), LOI_CT ? goi('loiXem', { k: LOI_CT.k }).catch(function () { return null }) : null]).then(function (r) { LOI = r[0]; LOI_BC = r[1]; LOI_CT = r[2]; if (LOI_PHONG) { var mp = LOI_BC.ds.filter(function (x) { return x.phong === LOI_PHONG })[0]; LOI_BCM = mp ? mp.may : ''; } loiVe(); if (LOI_PHONG) { LOI_PHONG = ''; var bcM = $('loi').querySelector('.loiMay .loiCt, .loiBcDau'); if (bcM) (bcM.closest('.loiMay') || bcM).scrollIntoView({ block: 'center' }); } }, function (e) { $('loi').innerHTML = ''; bao(e.message); });
 }
 function loiOp(ds, v) { return ds.map(function (x) { return '<option value="' + x[0] + '"' + (String(x[0]) === String(v) ? ' selected' : '') + '>' + esc(x[1]) + '</option>' }).join(''); }
 // 23/12 (Hào: dễ đọc trên điện thoại): chia nhóm theo việc cần làm, việc chờ duyệt lên đầu; dòng nào cũng chỉ câu lỗi + 1 dòng phụ, bấm mới mở chi tiết
@@ -54,7 +54,11 @@ function loiCt(x) {
   return '<div class="loiCt">' + loiDx(x) +
     (cho ? '' : loiGhiO(x, 'Ghi chú') + '<div class="loiNutHai">' + nut('xong', 'Đã sửa', 'chinh') + nut('dang', 'Đang xử lý', 'nhat') + nut('bo', 'Bỏ qua', 'nhat') + (x.tt === 'xong' || x.tt === 'bo' ? nut('moi', 'Mở lại', 'nhat') : '') + '</div>') +
     '<details class="loiKt"><summary>Nhật ký để dò lỗi</summary>' + (x.cho ? '<p class="nho">Chỗ lỗi: ' + esc(x.cho) + '</p>' : '') +
-    (x.lan || []).map(function (l) { return '<p class="nho">' + loiGio(l.luc, 1) + ' | ' + esc(l.may || '') + (l.ban ? ' | bản ' + esc(l.ban) : '') + '</p><pre class="loiNk" tabindex="0">' + esc(l.nd || 'Không có nhật ký kèm theo') + '</pre>' }).join('') + '</details></div>';
+    (x.lan || []).map(function (l) { return '<p class="nho">' + loiGio(l.luc, 1) + ' | ' + loiPhien(l) + (l.ban ? ' | bản ' + esc(l.ban) : '') + '</p><pre class="loiNk" tabindex="0">' + esc(l.nd || 'Không có nhật ký kèm theo') + '</pre>' }).join('') + '</details></div>';
+}
+function loiPhien(l) {   // 24/12: lỗi ở máy chụp → phiên gần lúc lỗi nhất của phòng đó
+  var m = /^(The [^(|]+?)\s*(\(|$)/.exec(l.may || ''), g = new Date(l.luc + 7 * 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+  return m ? lkKem('ph', { phong: m[1], ngay: g.slice(0, 10), luc: g }, esc(l.may)) : esc(l.may || '');
 }
 function loiMo(k) {
   if (LOI_CT && LOI_CT.k === k) { LOI_CT = null; loiVe(); return; }
@@ -74,7 +78,7 @@ function loiBcHtml() {   // máy có chuyện lên trước, máy bình thườn
   var dong = function (x) {
     var b = x.bc, mo = LOI_BCM === x.may, n = ngat(b);
     return '<div class="loiDong loiMay' + (n ? ' vg-do' : '') + '"><button class="loiNut" data-nut="tu-do" aria-expanded="' + mo + '" onclick="loiBcMo(\'' + esc(x.may) + '\')"><span class="loiTen"><span class="vgTieu">' + esc(x.phong) + '</span><span class="nho">' + esc(x.cn) + ' | ' + (b.luot || 0) + ' lượt | gửi ' + loiGio(x.luc) + '</span>' +
-      (n || b.loi ? '<span class="nho">' + (n ? '<b class="loiDo">Bị ngắt ' + n + ' lần</b>' : '') + (n && b.loi ? ', ' : '') + (b.loi ? b.loi + ' dòng lỗi' : '') + '</span>' : '') + '</span><i class="loiMui" aria-hidden="true"></i></button>' + (mo ? '<div class="loiCt loiBcCt">' + loiBcCt(b) + '</div>' : '') + '</div>';
+      (n || b.loi ? '<span class="nho">' + (n ? '<b class="loiDo">Bị ngắt ' + n + ' lần</b>' : '') + (n && b.loi ? ', ' : '') + (b.loi ? b.loi + ' dòng lỗi' : '') + '</span>' : '') + '</span><i class="loiMui" aria-hidden="true"></i></button>' + (mo ? '<div class="loiCt loiBcCt">' + loiBcCt(b) + '<div class="lkHang">' + lkKem('ph', { phong: x.phong, ngay: loiKhoaNgay(LOI_NGAY) }, 'Phiên hôm đó ›', 'n') + lkKem('may', { phong: x.phong }, 'Máy chụp ›', 'n') + '</div></div>' : '') + '</div>';
   };
   return '<div class="loiBcDau"><h3 class="loiH3">Báo cáo máy</h3><div class="chip"><select aria-label="Ngày" onchange="loiBcNgay(this.value)">' + loiOp(ngay, LOI_NGAY) + '</select></div></div>' +
     '<div class="the loiDs">' + xau.map(dong).join('') + (tot.length ? '<details class="loiKt"' + (xau.length && !tot.some(function (x) { return x.may === LOI_BCM }) ? '' : ' open') + '><summary>' + tot.length + ' máy chạy bình thường</summary>' + tot.map(dong).join('') + '</details>' : '') +

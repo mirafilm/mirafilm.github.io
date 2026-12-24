@@ -568,6 +568,8 @@ def gia_lap(fn, a):
             return {'chi_xem': False, 'cho': [], 'cho_ql': [], 'faq': [], 'gan': [], 'tuan': {}, 'hay': [], 'nut': {}, 'bo_sung': [], 'chu_de_gy': {'ca': 'Ca làm', 'ql': 'Quản lý', 'quy_trinh': 'Quy trình, app', 'do_dung': 'Đồ dùng, máy', 'khac': 'Khác'}, 'gop_y': G}
         if lenh == 'gyDaAn':   # 17/12 Gợi ý tuần: tick lưu máy chủ
             return []
+        if lenh == 'caChot' and (a[2] or {}).get('den') == '2026-12-04':   # 24/12 mở kèm: khung giờ thật của ca
+            return [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'tu': '2026-12-04 17:30:00', 'den': '2026-12-05 00:30:00', 'tm': 1, 'ck': 0}]
         if lenh == 'caChot':   # 17/12: ca đã chốt → Tổng quan dùng số chốt ca (CN1 Ca 3 hôm qua: 500k tiền mặt, máy không có phiên)
             import datetime as _d
             hq = (_d.datetime.now() - _d.timedelta(days=1)).strftime('%Y-%m-%d'); mai = _d.datetime.now().strftime('%Y-%m-%d')
@@ -1405,7 +1407,10 @@ async def main():
         t = await pg.inner_text('#tq'); kt('The Spotlight' in t and 'còn 22 tờ' in t and 'mất kết nối 8 giờ' in t, 'Tổng quan › Theo máy: từng phòng + trạng thái máy')
         kt('Cấu hình máy: droplet_bat=false' in t and 'CN3' in t, 'Dòng chi nhánh dưới doanh thu (17/12, thay Theo máy): cảnh báo cấu hình máy (app tự soi booth.json) hiện dưới tên phòng')
         await chup(pg, 'booth-theo-may')
-        await pg.click('.cnPhong[data-phong="The Spotlight"]'); await pg.wait_for_timeout(600)
+        await pg.click('.cnPhong[data-phong="The Spotlight"]'); await pg.wait_for_timeout(2500)   # 24/12: màn rộng mở kèm ở ngăn bên phải, Tổng quan giữ nguyên
+        k = next((x for x in pg.frames if x.name == 'mfkem'), None)
+        kt(k is not None and await k.is_visible('#ph') and await k.input_value('#ph select.phongSel') == 'The Spotlight' and await pg.is_visible('#tq'), 'Theo máy: bấm phòng → ngăn bên phải mở Phiên chụp đúng phòng, Tổng quan vẫn còn')
+        await pg.evaluate("kemDong();kemDat('ph',{ky:TQK,phong:'The Spotlight'})"); await pg.wait_for_timeout(600)
         kt(not await pg.is_hidden('#ph') and await pg.input_value('#ph select.phongSel') == 'The Spotlight', 'Theo máy: bấm phòng → Phiên chụp lọc đúng phòng')
         kt(await pg.locator('#ph .locPh button', has_text='Cần kiểm').count() == 0 and await pg.locator('#ph .locPh button', has_text='test').count() == 0 and await pg.eval_on_selector('#ph select.loaiSel', "e => [...e.options].map(o => o.value).join()") == ',pb,sb,ck,test', '17/12 Phiên chụp: Cần kiểm + Lượt test nằm trong ô Loại (không còn nút riêng)')
         await pg.select_option('#ph select.loaiSel', 'test'); await pg.wait_for_timeout(500)

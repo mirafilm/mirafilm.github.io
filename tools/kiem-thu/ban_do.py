@@ -45,6 +45,46 @@ TRAN = """()=>({ngang:document.documentElement.scrollWidth-innerWidth,cat:[...do
 SACH = lambda t: t['ngang'] <= 0 and not t['cat'] and all(x <= 1 for x in t['khung'])
 
 
+async def mo_kem(pg, f, K):
+    """24/12 (Hào): bấm dữ liệu trong một tab → màn chia thêm, tab đang xem giữ nguyên."""
+    kt = K['kt']; T = "document.querySelector('.nut[data-id=%s]')"
+    await pg.evaluate("__bd.mo('bo','anh','/booth/#gy')"); await pg.wait_for_timeout(1200)
+    await f.evaluate("GY_LOC=0;gyMoi()"); await pg.wait_for_timeout(500); await f.click('#gy-zzzzzzzzzzz1'); await pg.wait_for_timeout(2500)
+    k = next((x for x in pg.frames if x.name == 'mfkem'), None); kt(k is not None and await k.is_visible('#phCt') and '11:05 · The Spotlight' in await k.inner_text('#phCt'), 'mở kèm: bấm một góp ý → đúng phiên đó ở nửa màn thứ hai')
+    kt(await f.is_visible('#gy') and await f.is_visible('#gy-zzzzzzzzzzz1') and not await f.evaluate("!!document.querySelector('.phCt.mo')") and await pg.evaluate('__bd.L.u') == '/booth/#gy', 'mở kèm: danh sách góp ý vẫn còn, không bị che')
+    g = await pg.inner_text('.kem-ghi'); kt('Chưa tốt' in g and 'Ảnh bị mờ' in g and 'Vy' in g and await pg.inner_text('.kem-dau b') == 'Phiên chụp', 'mở kèm: có lời khách và người trong ca (%s)' % g)
+    t = await pg.evaluate(TRAN); kr = await k.evaluate('document.documentElement.scrollWidth-innerWidth'); kt(SACH(t) and kr <= 0, 'mở kèm: hai nửa màn không tràn %s %s' % (t, kr)); await K['chup'](pg, 'bd-mo-kem', False)
+    await k.evaluate('window.__cu=1'); await f.evaluate("moKem('ds',{cn:'CN1',ngay:'2026-12-04'})"); await pg.wait_for_timeout(700)
+    kt(await k.is_visible('#ds') and await k.evaluate("window.__cu===1&&DS_CN==='CN1'&&DS_KY==='r:2026-12-04:2026-12-04'") and 'T6 04/12' in await k.inner_text('#ds .chip .on') and await f.is_visible('#gy'), 'mở kèm: bấm chỗ khác dùng lại khung, lọc đúng ngày và chi nhánh')
+    so_khung = len(pg.frames); await k.click('#ds .dsCa a.lk'); await k.wait_for_selector('#ph .locThem'); await pg.wait_for_timeout(300); kt(await k.is_visible('#ph') and 'Ca 3' in await k.inner_text('#ph .locThem') and len(pg.frames) == so_khung and await pg.inner_text('.kem-dau b') == 'Phiên chụp', 'mở kèm: trong khung kèm bấm tiếp thì đổi tại chỗ, lọc theo giờ của ca')
+    await pg.click('.kem-dau button:text-is("Mở rộng")'); kt(not await pg.is_visible('#khung') and await pg.is_visible('#kem'), 'mở kèm: Mở rộng'); await pg.click('.kem-dau button:text-is("Chia đôi")')
+    await k.evaluate('location.reload()'); await pg.wait_for_timeout(2500); k = next(x for x in pg.frames if x.name == 'mfkem'); kt(await k.is_visible('#ds'), 'mở kèm: khung tự nạp lại vẫn mở đúng chỗ')
+    await pg.click('.kem-dau button:text-is("Đóng")'); kt(not await pg.is_visible('#kem') and await f.is_visible('#gy'), 'mở kèm: Đóng → còn lại tab đang xem')
+    # mọi điểm nối: bấm lần lượt, tab đích hiện, không lỗi
+    for tab, dich in (('ds', 'ph'), ('hd', 'ds'), ('st', 'ph'), ('gn', 'ph'), ('may', 'ph'), ('loi', 'ph'), ('dt', None), ('dg', None), ('at', 'ph'), ('cc', 'ds'), ('ma', 'ph'), ('vc', None), ('hvc', 'ph')):
+        if tab == 'hvc': await f.add_script_tag(url='/booth/tai-chinh-mau.js'); await f.evaluate("HC_KY='tuan'")   # tài chính: dữ liệu mẫu có sẵn của trang
+        await f.evaluate("AT_XEM='so';tab('%s')" % tab); await pg.wait_for_timeout(900)
+        mo = {'ma': "nganMaNhom('dung')", 'loi': "loiBcMo(LOI_BC.ds.filter(x=>x.bc)[0].may)"}.get(tab)
+        if mo: await f.evaluate(mo); await pg.wait_for_timeout(400)
+        if tab == 'hvc': await f.evaluate("document.querySelector('#hvc .tcNhiet .o[data-k]').click()")
+        ds = await f.evaluate("[...document.querySelectorAll('#%s [data-kt],#ngan.mo [data-kt]')].map(a=>a.dataset.kt+' '+a.dataset.kd)" % tab); print('    ', tab, len(ds), sorted(set(x.split(' ')[0] for x in ds)))
+        for d in {x.split(' ')[0]: x for x in ds}.values():
+            t0, dl = d.split(' ', 1); await f.evaluate('([a,b])=>moKem(a,JSON.parse(b))', [t0, dl]); await pg.wait_for_timeout(700)
+            kt(await k.is_visible('#' + t0) and await f.is_visible('#' + tab) and await k.evaluate('document.documentElement.scrollWidth-innerWidth') <= 0, 'mở kèm: %s → %s %s' % (tab, t0, dl[:70]))
+        kt(dich is None or any(x.startswith(dich) for x in ds), 'mở kèm: tab %s có chỗ bấm sang %s' % (tab, dich))
+    await pg.click('.lv-dau .phai button:text-is("Về bản đồ")'); kt(await pg.evaluate('!__bd.KEM.mo'), 'mở kèm: về bản đồ thì khung kèm đóng')
+
+
+async def rieng(b, K, mo, xong):
+    """/booth mở riêng: màn rộng có ngăn bên phải (cả quản lý), điện thoại đổi tab và có nút quay lại."""
+    kt = K['kt']; pg = await mo('/booth/', (1366, 768), 'tok-ql'); await pg.evaluate("tab('ds')"); await pg.wait_for_timeout(500); await pg.click('#ds .dsCa a.lk'); await pg.wait_for_timeout(2500)
+    k = next((x for x in pg.frames if x.name == 'mfkem'), None); kt(k is not None and await k.is_visible('#ph') and await pg.is_visible('#ds') and not await k.is_visible('#nav') and await k.evaluate('document.documentElement.scrollWidth-innerWidth') <= 0, '/booth riêng, màn rộng: phiên của ca mở ở ngăn bên phải, Đối soát ca giữ nguyên'); await K['chup'](pg, 'bd-rieng-kem', False)
+    await pg.keyboard.press('Escape'); kt(not await pg.is_visible('#kemNgan'), '/booth riêng: Esc đóng ngăn'); await xong(pg, 'ngăn kèm')
+    pg = await mo('/booth/', (390, 844)); await pg.evaluate("tab('ds')"); await pg.wait_for_timeout(500); await pg.click('#ds .dsCa a.lk'); await pg.wait_for_timeout(800)
+    kt(await pg.is_visible('#ph') and await pg.inner_text('#kemVe') == '‹ Đối soát ca' and len(pg.frames) == 1, 'điện thoại: đổi sang Phiên chụp, có nút quay lại'); await pg.click('#kemVe'); await pg.wait_for_timeout(500)
+    kt(await pg.is_visible('#ds') and not await pg.query_selector('#kemVe'), 'điện thoại: bấm nút → về Đối soát ca'); await xong(pg, 'điện thoại kèm')
+
+
 async def thu(b, K):
     kt, trang, P = K['kt'], K['trang'], K['PHIEN_GIA']; P['ban_do'] = True
     O = lambda k: '.nut[data-id="%s"]' % k
@@ -52,7 +92,7 @@ async def thu(b, K):
     print('Bản đồ Mirafilm trong /booth (24/12)')
 
     async def mo(duong, kich, tok='tok-admin'):
-        P['tok'] = tok; pg = await trang(b, duong, kich=kich); await pg.evaluate(VAO if tok == 'tok-admin' else VAO.split(';')[0] + '}catch(e){}'); await pg.goto('about:blank'); await pg.goto('http://127.0.0.1:%d%s' % (K['CONG'], duong)); await pg.wait_for_timeout(1300); return pg
+        P['tok'] = tok; pg = await trang(b, duong, kich=kich); pg.set_default_timeout(6000); await pg.evaluate(VAO if tok == 'tok-admin' else VAO.split(';')[0] + '}catch(e){}'); await pg.goto('about:blank'); await pg.goto('http://127.0.0.1:%d%s' % (K['CONG'], duong)); await pg.wait_for_timeout(1300); return pg
 
     async def xong(pg, ten):
         loi = [x for x in pg._loi if 'Failed to fetch' not in x and "reading 'vp'" not in x]   # 'vp': trang Văn phòng không có dữ liệu giả ở đây; kt(not loi, 'bản đồ: %s không lỗi JS %s' % (ten, loi)); await pg.close()
@@ -72,26 +112,27 @@ async def thu(b, K):
     await pg.click('#nav button:text-is("Bản đồ")'); await pg.wait_for_timeout(1300); kt(pg.url.endswith('/booth/ban-do/'), 'menu /booth có nút Bản đồ'); await xong(pg, 'mở đầu')
     pg = await mo('/booth/', (390, 844)); kt('ban-do' not in pg.url and await pg.is_visible('#tq'), 'điện thoại: /booth vẫn mở Tổng quan')
     await pg.click('#navDuoi button:has-text("Thêm")'); await pg.click('#themDs button:has-text("Bản đồ")'); await pg.wait_for_timeout(1300); t = await pg.evaluate(TRAN); kt(pg.url.endswith('/booth/ban-do/') and SACH(t), 'điện thoại: Thêm › Bản đồ mở được, không tràn %s' % t)
-    await pg.click(O('lg')); await pg.click('#mo-lam'); await pg.wait_for_timeout(1500); t = await pg.evaluate(TRAN); kt(SACH(t) and await pg.is_visible('#khung iframe.hien'), 'điện thoại: màn làm việc không tràn %s' % t); await K['chup'](pg, 'bd-dt-lam', False); await xong(pg, 'điện thoại')
+    await pg.click(O('lg')); await pg.wait_for_timeout(1500); t = await pg.evaluate(TRAN); kt(SACH(t) and await pg.is_visible('#khung iframe.hien'), 'điện thoại: màn làm việc không tràn %s' % t); await K['chup'](pg, 'bd-dt-lam', False); await xong(pg, 'điện thoại')
 
+    await rieng(b, K, mo, xong)
     # làm việc
     for ten, kich in (('tv', (1920, 1080)), ('lap', (1366, 768)), ('ipad', (1180, 820))):
         KHO['ghim'] = []; pg = await mo('/booth/ban-do/', kich); t = await pg.evaluate(TRAN); kt(SACH(t), '%s: toàn cảnh không tràn chữ %s' % (ten, t)); await K['chup'](pg, 'bd-%s-toan' % ten, False)
-        await pg.click(O('lg')); await K['chup'](pg, 'bd-%s-muc' % ten, False); await pg.click('#mo-lam'); await pg.wait_for_timeout(2000); f = pg.frames[1]
-        kt(await f.is_visible('#lg') and not await f.is_visible('header') and not await f.is_visible('#nav'), '%s: bấm Lương → tab Lương mở bên phải, ẩn menu /booth' % ten); t = await pg.evaluate(TRAN); kt(SACH(t), '%s: màn làm việc không tràn %s' % (ten, t)); await K['chup'](pg, 'bd-%s-lam' % ten, False)
+        await pg.click(O('lg')); await pg.wait_for_timeout(2000); f = pg.frames[1]
+        kt(await f.is_visible('#lg') and not await f.is_visible('header') and not await f.is_visible('#nav'), '%s: bấm Lương một lần → tab Lương mở ngay bên phải, ẩn menu /booth' % ten); t = await pg.evaluate(TRAN); kt(SACH(t), '%s: màn làm việc không tràn %s' % (ten, t)); await K['chup'](pg, 'bd-%s-lam' % ten, False)
         if ten != 'lap':
             await pg.click('.lv-dau .che button:text-is("Quản lý")'); await pg.wait_for_timeout(2500); await K['chup'](pg, 'bd-%s-ql' % ten, False)
             kt('dữ liệu mẫu' in await pg.inner_text('.lv-ghi'), '%s: màn quản lý ghi rõ dữ liệu mẫu' % ten); await xong(pg, ten); continue
         await f.evaluate('window.__cu=1'); await pg.click(O('cc')); await pg.wait_for_timeout(400); kt(await f.is_visible('#cc') and await f.evaluate('window.__cu===1') and pg.url.endswith('#cc'), 'đổi mục = đổi tab bên trong, không nạp lại')
         await f.evaluate("tab('tb')"); await pg.wait_for_timeout(300); kt(await pg.evaluate("[__bd.L.id,document.querySelector('.nut.chon').dataset.id,document.querySelector('.noi-o b').textContent].join()") == 'tb,tb,Thông báo', 'đổi tab bên trong → bản đồ sáng theo')
-        await f.evaluate("tab('may')"); await pg.wait_for_timeout(200); kt(await pg.evaluate('__bd.L.id') == 'app_booth', 'tab Máy chụp → ô App máy booth')
+        await f.evaluate("tab('may')"); await pg.wait_for_timeout(200); kt(await pg.evaluate('__bd.L.id') == 'cn3', 'tab Máy chụp → ô có link tới tab đó')
         await pg.click(O('le')); await pg.wait_for_timeout(1200); kt('/van-phong/#phong:lt' in await pg.evaluate("document.querySelector('iframe.hien').contentWindow.location.href"), 'mục văn phòng mở trang Văn phòng trong khung')
-        await pg.click(O('worker')); await pg.wait_for_timeout(200); kt(await pg.evaluate("__bd.L.id===null&&__bd.S.nut==='worker'"), 'mục không có màn làm việc → về bản đồ, xem mô tả')
-        await pg.click(O('worker')); await pg.click('#ben button:has-text("The Cabin mất kết nối")'); await pg.click('#ben button:text-is("Mở nơi xử lý")'); await pg.wait_for_timeout(700)
-        kt(await f.is_visible('#may') and await pg.evaluate('__bd.L.id') == 'cn3', 'việc báo từ máy chủ → mở đúng nơi xử lý, vẫn đứng ở CN3')
+        await pg.click(O('sheets')); await pg.wait_for_timeout(200); kt(await pg.evaluate("__bd.L.id===null&&__bd.S.nut==='sheets'"), 'mục không có màn làm việc → về bản đồ, xem mô tả')
+        await pg.click(O('sheets')); await pg.click('#ben button:has-text("The Cabin mất kết nối")'); await pg.wait_for_timeout(700)
+        kt(await f.is_visible('#may') and await pg.evaluate('__bd.L.id') == 'cn3', 'bấm việc báo từ máy chủ → mở đúng nơi xử lý, vẫn đứng ở CN3')
         await pg.go_back(); await pg.wait_for_timeout(300); kt(await pg.evaluate("__bd.L.id===null&&!document.querySelector('.app.lam')"), 'nút quay lại của trình duyệt → về bản đồ')
         # màn mẫu cách ly
-        await pg.click(O('lg')) if await pg.evaluate("__bd.S.nut") != 'lg' else None; await pg.click('#mo-lam'); await pg.wait_for_timeout(300)
+        await mo_kem(pg, f, K); await pg.click(O('lg')); await pg.wait_for_timeout(300)
         for vai, chu in (('Quản lý', 'lgNoi'), ('Nhân viên', 'tabLich')):
             n0 = len([u for u in pg._req if 'api.mirafilm.vn' in u]); bd = [x for x in KHO['goi'] if x == 'bdViec']; await pg.click('.lv-dau .che button:text-is("%s")' % vai); await pg.wait_for_timeout(2600); g = pg.frames[-1]
             kt(await g.is_visible('#' + chu) and not await g.is_visible('[data-v=ql]') and len([u for u in pg._req if 'api.mirafilm.vn' in u]) - n0 <= 2 * (len([x for x in KHO['goi'] if x == 'bdViec']) - len(bd)), 'màn %s: đúng tab, không gọi máy chủ' % vai)
@@ -99,8 +140,8 @@ async def thu(b, K):
             kt(await g.evaluate("fetch('https://api.mirafilm.vn/?api=1',{method:'POST'}).then(()=>'goi',e=>e.message)") == 'Màn mẫu không gọi máy chủ', 'màn %s: chặn gọi máy chủ' % vai)
         await pg.click('.lv-dau .phai button:text-is("Về bản đồ")'); kt(await pg.evaluate("__bd.L.id===null&&location.hash===''"), 'nút Về bản đồ')
         # ghim, chép, hỏng một phần, chữ lạ
-        await pg.click('#ben button:text-is("Ghim xuống dưới")'); await pg.wait_for_timeout(300); kt(len(KHO['ghim']) == 1 and 'Lương' in await pg.inner_text('#tay'), 'ghim lưu trên máy chủ')
-        await pg.click('#tay button:text-is("Xong")'); await pg.wait_for_timeout(300); kt(not KHO['ghim'], 'bấm Xong → bỏ ghim')
+        await pg.click(O('lg')); await pg.wait_for_timeout(500); await pg.click('.lv-dau button:text-is("Ghim")'); await pg.wait_for_timeout(300); kt(len(KHO['ghim']) == 1 and 'Lương' in await pg.inner_text('#tay'), 'ghim lưu trên máy chủ')
+        await pg.click('.lv-dau .phai button:text-is("Về bản đồ")'); await pg.click('#tay button:text-is("Xong")'); await pg.wait_for_timeout(300); kt(not KHO['ghim'], 'bấm Xong → bỏ ghim')
         s = await pg.evaluate('__bd.chuChoClaude()'); kt('mã ô lg' in s and 'Việc mẫu <b>một</b> | Chờ anh | Cần anh: Xem bản nháp mẫu' in s and s.rstrip().endswith('Anh muốn:') and await pg.locator('#ben b b').count() == 0 and '<b>một</b>' in await pg.inner_text('#ben'), 'Chép cho Claude: có mục, việc, chỗ ghi thêm; chữ lạ hiện nguyên văn')
         KHO['hong'] = ['so_loi']; await pg.reload(); await pg.wait_for_timeout(1300); kt('Chưa đọc được: Sổ lỗi' in await pg.inner_text('#ben') and 'The Cabin mất kết nối' in await pg.inner_text('#ben'), 'một mục số hỏng → ghi rõ, phần khác vẫn hiện'); KHO['hong'] = []
         for c, x in (('duong', 'Đường mẫu'), ('hong', 'Dấu hiệu mẫu'), ('lam', 'Gợi ý mẫu')):
