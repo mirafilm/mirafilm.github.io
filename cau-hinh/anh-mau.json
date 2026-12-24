@@ -1,6 +1,6 @@
 {
  "_ghi_chu": "Ảnh mẫu từng phòng (id Drive). TỰ ĐỘNG: GitHub Action tools/dong-bo-anh.py đọc bsAnh của máy chủ 'Boc so cho' mỗi 2 tiếng, tải ảnh mới vào anh/ và ghi file này. Không sửa tay.",
- "cap_nhat": "2026-12-19 05:16 UTC",
+ "cap_nhat": "2026-12-24 08:54 UTC",
  "phong": {
   "The Prologue": [
    "1Izlc7V925KSNHRbnknQanarpodtOsJHi",
@@ -51,6 +51,7 @@
   ],
   "The Spotlight": [
    "1FhD-mqxhBu7gL99CnVGSxoUgk6PWQvrn",
+   "1POfNnjXQ0xf5fxHnrCmxjh5-ftWfLG6S",
    "1uuJrN44wnLzM_IFMffrUjbsVOeYV8_xp",
    "15xjKaW_Z_ILXBiCCsNSD2vpPqupdoTuS",
    "1PsuT6vXlfYM5lz5zNAAh4llJWvgiWLDh"
@@ -119,6 +120,7 @@
   "1mOlZQPOW_RBQrUak5R1xAuZzCjH5VPhX": 1.5,
   "1pM5DOGrKwi8K9E0rpTK-TVTsm5_2bJPM": 1.5,
   "1FhD-mqxhBu7gL99CnVGSxoUgk6PWQvrn": 0.667,
+  "1POfNnjXQ0xf5fxHnrCmxjh5-ftWfLG6S": 0.667,
   "1uuJrN44wnLzM_IFMffrUjbsVOeYV8_xp": 0.667,
   "15xjKaW_Z_ILXBiCCsNSD2vpPqupdoTuS": 0.667,
   "1PsuT6vXlfYM5lz5zNAAh4llJWvgiWLDh": 0.667,
