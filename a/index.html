@@ -418,7 +418,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (A) { $('han').textContent = A.het ? T[L].han(ngay(A.het)) : ''; demTim(); }
     if (typeof veKQ === 'function') veKQ();
     if (typeof veST === 'function') veST();
-    if (TAM && TAM.mo && !TAM.xong && !ST.dang) veTam();   // đang gửi / đã cảm ơn: không vẽ lại (nút sẽ mở khoá giữa chừng)
+    if (TAM && TAM.mo && !TAM.xong && !ST.dang) { if (stCua().chon) dongTam(); else veTam(); }   // đang gửi / đã cảm ơn: không vẽ lại (nút sẽ mở khoá giữa chừng)
     if (typeof veGY === 'function') veGY();
     if (typeof veGN === 'function') veGN();
   }
@@ -1014,29 +1014,33 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function theHien() { var r = $('st').getBoundingClientRect(); return !$('st').hidden && r.top < innerHeight - 240 && r.bottom > 0; }
   function veTam() {
     var t = T[L]; $('stTam').innerHTML = '<button type="button" class="tat" data-st="sau" aria-label="' + t.dong + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-      '<h2 id="stTamT">' + t.stT + '</h2><p>' + t.stP + '</p>' + stO('stNhom2') + '<div class="ba">' + stNut() + '<button type="button" class="sau" data-st="sau">' + t.stDeSau + '</button></div>';
+      '<h2 id="stTamT">' + t.stT + '</h2><p>' + t.stP + '</p>' + stO('stNhom2') + '<div class="ba">' + stNut() + '<button type="button" class="sau" data-st="sau">' + t.stDeSau + '</button></div>'; caoTam();
   }
+  function caoTam() { if (TAM.mo) document.body.style.setProperty('--baoY', Math.min($('stTam').offsetHeight + 12, innerHeight - 76) + 'px'); }   // câu nhắc luôn nằm ngay trên tấm
+  window.addEventListener('resize', caoTam);
   function moTam() {
     if (!tamDuoc()) return;
     TAM.mo = TAM.da = true; try { localStorage.setItem('mf_st_hoi_' + ID, '1'); } catch (e) { }
-    veTam(); $('stTam').classList.add('on'); document.body.style.setProperty('--baoY', $('stTam').offsetHeight + 12 + 'px');
+    veTam(); $('stTam').classList.add('on'); caoTam();
     if ('IntersectionObserver' in window) { TAM.the = new IntersectionObserver(function () { if (TAM.mo && theHien()) dongTam(); }, { rootMargin: '0px 0px -240px 0px' }); TAM.the.observe($('st')); }   // cuộn tới thẻ bên dưới thì cất tấm, không hỏi 2 chỗ cùng lúc
   }
   function dongTam() { if (!TAM.mo) return; TAM.mo = false; clearTimeout(TAM.tat); $('stTam').classList.remove('on'); document.body.style.removeProperty('--baoY'); if (TAM.the) TAM.the.disconnect(); }
+  function deSau() { dongTam(); if (ST.dang) return; ST.nhom = false; [].forEach.call(document.querySelectorAll('.stN'), function (x) { x.checked = false; }); }   // khách tự đóng = bỏ luôn dấu tick
   function henTam() { clearTimeout(TAM.hen); if (!TAM.da) TAM.hen = setTimeout(moTam, 600); }
   function canhCuoi() {   // gọi lại mỗi khi lưới ảnh vẽ lại (ảnh còn đang gửi lên)
     if (TAM.mat) TAM.mat.disconnect(); clearTimeout(TAM.hen);
     var c = $('anhs').lastElementChild; if (!daXong || TAM.da || !c || !('IntersectionObserver' in window)) return;
-    TAM.mat = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) henTam(); else clearTimeout(TAM.hen); }, { threshold: .6 }); TAM.mat.observe(c);
+    TAM.mat = new IntersectionObserver(function (e) { if (e[e.length - 1].intersectionRatio >= .59) henTam(); else clearTimeout(TAM.hen); }, { threshold: .6 }); TAM.mat.observe(c);
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && TAM.mo && !XV.mo) dongTam(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && TAM.mo && !XV.mo) deSau(); });
   function stDoi(e) {
     if (e.target.classList.contains('stN')) { ST.nhom = e.target.checked; [].forEach.call(document.querySelectorAll('.stN'), function (x) { x.checked = ST.nhom; x.parentNode.classList.remove('thieu'); }); }
     if (e.target.id === 'stTep' && e.target.files.length) guiTep([].slice.call(e.target.files));
   }
+  // cau: 2 = câu hỏi có mục đích quảng bá (từ 25/12); không có = câu cũ, chỉ đăng mạng xã hội
   function stBam(e) {
     var b = e.target.closest('[data-st]'); if (!b) return; var c = b.getAttribute('data-st'), hop = e.currentTarget, tam = hop.id === 'stTam';
-    if (c === 'sau') { dongTam(); ST.nhom = false; [].forEach.call(document.querySelectorAll('.stN'), function (x) { x.checked = false; }); return; }   // đóng = bỏ luôn dấu tick
+    if (c === 'sau') { deSau(); return; }
     if (ST.dang) return;
     if (c === 'doi') { ST.doi = true; ST.nhom = false; veST(); return; }
     if (c === 'chon-tep') { $('stTep').click(); return; }
@@ -1050,7 +1054,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     };
     if (DEMO) { xong(); return; }
     nut(true);
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btStory', args: [{ album: ID, chon: c, ca_nhom: ST.nhom }] }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btStory', args: [{ album: ID, chon: c, ca_nhom: ST.nhom, cau: 2 }] }) })
       .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.err); xong(); })
       .catch(function (er) { nut(false); bao(er && er.message && !/fetch/i.test(er.message) ? er.message : T[L].loiMang, 4000); });
   }
@@ -1182,6 +1186,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       var dem = kyHieu(A), vc = JSON.stringify(VIEN); A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       if (daXong) veKQ();
+      if (TAM.mo && !TAM.xong && !ST.dang && stCua().chon) { dongTam(); veST(); }   // người khác cùng link album vừa trả lời: cất tấm, không hỏi đè
       if (kyHieu(A) !== dem) { ve(); taiSan(); }
       var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };
       var thieu = !co('hau-truong.mp4') || !co('ghep.jpg') || !co('hieu-ung.mp4');   // hieu-ung.mp4: may booth dung xong ~30 giay sau khi in
