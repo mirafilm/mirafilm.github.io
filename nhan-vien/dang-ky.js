@@ -162,6 +162,27 @@
   // ---- Ca của tôi: ca + lương ước tính (Apps Script) + xin đổi ca / xoay gấp
   var CT = null, CT_TH = 0, DOI = [], CHEO = [], DK_DAU = true;
   var TT_DOI = { cho: ['Chờ quản lý duyệt', 'var(--vang)'], dong: ['Đã duyệt', 'var(--xanh)'], tuchoi: ['Không duyệt', 'var(--cam)'] };
+  // 25/12 (Hào) Mốc thưởng doanh thu ca: số lấy từ tab Danh mục thưởng 3 file Quản lý ca (CT.moc, máy chủ đẩy sang), không ghi mốc ở đây.
+  // Chỉ hiện ở tháng này (mốc đang áp dụng). Chi nhánh cùng mốc gộp chung; 2 nhóm ca liền nhau cùng mốc gộp 1 dòng.
+  var MOC_MO = false, NHOM = [['A', '1', 'T2–T6'], ['B', '2', 'T2–T6'], ['C', '3', 'T2–T5'], ['D', '1', 'T7, CN'], ['E', '2', 'T7, CN'], ['F', '3', 'T6–CN'], ['Lễ ca 1&2', '1, 2', 'Lễ, nghỉ bù'], ['Lễ ca 3', '3', 'Lễ, nghỉ bù']];
+  function trieu(n) { return String(Math.round(n / 1e4) / 100).replace('.', ',') + ' tr'; }
+  function veMoc() {
+    var ds = [];
+    cnCua().forEach(function (cn) {
+      var m = (CT.moc || {})[cn]; if (!m) return;
+      var k = JSON.stringify(NHOM.map(function (n) { return m[n[0]] || []; })), cu = ds.filter(function (x) { return x.k === k; })[0];
+      if (cu) cu.cn.push(cn); else ds.push({ k: k, cn: [cn], m: m });
+    });
+    if (!ds.length) return '';
+    return '<details class="the moc" id="dkMoc"' + (MOC_MO ? ' open' : '') + '><summary><h2>Mốc thưởng doanh thu ca</h2></summary>' + ds.map(function (x) {
+      var dong = [];
+      NHOM.forEach(function (n) {
+        var b = x.m[n[0]], c = dong[dong.length - 1]; if (!b || !b.length) return;
+        if (c && c.ngay === n[2] && JSON.stringify(c.b) === JSON.stringify(b)) c.ca += ', ' + n[1]; else dong.push({ ca: n[1], ngay: n[2], b: b });
+      });
+      return '<h3>' + e(x.cn.join(', ')) + '</h3>' + dong.map(function (d) { return '<div class="md"><div><b>Ca ' + d.ca + '</b><span class="cai">' + d.ngay + '</span></div>' + d.b.map(function (y) { return '<div><b>' + trieu(y[0]) + '</b><span class="tt">+' + tien(y[1]) + '</span></div>'; }).join('') + '</div>'; }).join('');
+    }).join('') + '<p class="cai">Ca đạt mốc nào, mỗi bạn trong ca nhận mức của mốc cao nhất đạt được. Doanh thu ca gồm booth, phụ kiện và cọc đặt lịch' + (ds.some(function (x) { return x.cn.indexOf('CN2') >= 0; }) ? ', CN2 thêm self-booth' : '') + '.</p></details>';
+  }
   function veToi() {
     var h = '';
     h += '<div class="the"><div class="hang2"><h2>Đổi ca / xoay gấp</h2><button class="kn2" id="xdMo" type="button">+ Gửi yêu cầu</button></div>' +
@@ -173,12 +194,15 @@
     else {
       var th = CT.thang[CT_TH] || CT.thang[0];
       h += '<div class="bang-ca">' + CT.thang.map(function (t, i) { return '<button class="chip' + (i === CT_TH ? ' on' : '') + '" data-th="' + i + '">' + e(t.nhan) + '</button>'; }).join('') + '</div>';
-      h += '<div class="kpi" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">' + [['Số ca', th.tong.ca], ['Số giờ', th.tong.gio], ['Tổng lương', tien(th.tong.luong + th.tong.thuong)]].map(function (k) { return '<div class="the" style="margin:0;padding:10px 12px"><div class="cai" style="font-size:12px">' + k[0] + '</div><div style="font-size:18px;font-weight:600">' + k[1] + '</div></div>'; }).join('') + '</div>';
+      var dat = th.ca.filter(function (c) { return c.thuong; }).length;   // 25/12 (Hào): ô Thưởng cả tháng riêng, Tổng lương đã gồm thưởng
+      h += '<div class="kpi" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">' + [['Số ca', th.tong.ca, th.tong.gio + ' giờ'], ['Thưởng', tien(th.tong.thuong), dat ? dat + ' ca đạt mốc' : 'chưa ca nào đạt'], ['Tổng lương', tien(th.tong.luong + th.tong.thuong), 'đã gồm thưởng']].map(function (k) { return '<div class="the" style="margin:0;padding:10px 12px"><div class="cai" style="font-size:12px">' + k[0] + '</div><div style="font-size:18px;font-weight:600">' + k[1] + '</div><div class="cai" style="font-size:11.5px;white-space:nowrap">' + k[2] + '</div></div>'; }).join('') + '</div>';
+      if (!CT_TH) h += veMoc();
       h += '<div class="the">' + (th.ca.length ? th.ca.map(function (c) { return '<div class="kd"><span class="km">' + thu(c.d) + '</span><div class="kt"><span>' + e(c.cn) + ' · ' + e(c.ca) + ' · ' + c.gio + ' giờ</span><span class="cai">' + e(c.loai) + (c.thuong ? ' · thưởng ' + tien(c.thuong) : '') + '</span></div><span>' + tien(c.luong) + '</span></div>'; }).join('') : '<p class="cai">Chưa có ca nào trong tháng.</p>') + '</div>';
       h += '<p class="cai">Ước tính theo Chốt ca (người giữ két), chưa gồm điều chỉnh/phụ cấp. Cập nhật lúc ' + e(CT.luc || '') + '.</p>';
     }
     khung(h);
     $('xdMo').onclick = xinDoiForm;
+    if ($('dkMoc')) $('dkMoc').ontoggle = function () { MOC_MO = this.open; };
     ganCheo();
     [].forEach.call(document.querySelectorAll('#dkNoi [data-th]'), function (b) { b.onclick = function () { CT_TH = +b.getAttribute('data-th'); veToi(); }; });
   }
