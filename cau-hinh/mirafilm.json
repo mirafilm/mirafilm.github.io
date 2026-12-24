@@ -291,7 +291,7 @@
     "giu_cho_phut": 30,
     "ngoai_gio": "đặt từ 22:00 hoặc trước giờ mở cửa → giữ đến 30 phút sau giờ mở cửa kế tiếp",
     "doi_lich_toi_da": 3,
-    "doi_lich_truoc_phut": 120,
+    "doi_lich_truoc_phut": 30,
     "doi_lich_toi_da_ngay": 7,
     "noi_dung_ck": "SĐT + tên không dấu (tối đa 25 ký tự, viết tắt tên đệm)",
     "ngoai_gio_tu_phut": 1320

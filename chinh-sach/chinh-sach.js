@@ -7,7 +7,7 @@
     var ten = E(d.ten || 'Mirafilm Photobooth'), mail = E(d.email_du_lieu || (c.thuong_hieu || {}).email || 'contact@mirafilm.vn');
     var mailA = '<a href="mailto:' + mail + '">' + mail + '</a>', ng = d.chinh_sach_cap_nhat ? d.chinh_sach_cap_nhat.split('-').reverse().join('/') : '';
     var stN = so(la.story_ngay, 30), aN = so(la.album_booth_ngay, 7), sbN = so(la.self_booth_ngay, 7), cvN = so(la.canva_ngay, 30), blN = so(la.bella_ngay, 30), dkT = so(la.don_khach_thang, 12), gyN = so(la.goi_y_ngay, 180);
-    var giu = so(dl.giu_cho_phut, 30), doi = so(dl.doi_lich_toi_da, 3), truoc = Math.round(so(dl.doi_lich_truoc_phut, 120) / 60);
+    var giu = so(dl.giu_cho_phut, 30), doi = so(dl.doi_lich_toi_da, 3), truocP = so(dl.doi_lich_truoc_phut, 30), truoc = truocP % 60 ? truocP + ' phút' : truocP / 60 + ' tiếng', truocE = truocP % 60 ? truocP + ' minutes' : truocP / 60 + (truocP > 60 ? ' hours' : ' hour');
     var m = function (n) { return MF.money(+n || 0); }, cocPb = m(coc.pb), cocSb = m(coc.sb);
     var ig = ((c.thuong_hieu || {}).mang_xa_hoi || {}).instagram, igA = ig ? '<a target="_blank" rel="noopener" href="' + E(ig) + '">Instagram</a>' : '';
     var kq = c.loyalty || {}, coKq = kq.bat === true, kqT = so(kq.xoa_sau_thang, 12), kqH = so(kq.han_qua_ngay, 60), kqN = so(kq.toi_da_ngay, 3);
@@ -49,7 +49,7 @@
       '<li>Your slot is held for ' + giu + ' minutes while you transfer. If no deposit arrives in time, the slot is released.</li>' +
       '<li>The deposit is deducted from your bill. The rest and any extras are paid at the counter, in cash or by bank transfer.</li></ul>' +
       '<h3>Rescheduling and refunds</h3><ul>' + (dl.coc_khong_hoan !== false ? '<li>The deposit is non-refundable, including when you do not show up.</li>' : '') +
-      '<li>You can reschedule up to ' + doi + ' times, at least ' + truoc + ' hours before your session, from your booking page.</li>' +
+      '<li>You can reschedule up to ' + doi + ' times, at least ' + truocE + ' before your session, from your booking page.</li>' +
       '</ul>' +
       '<h3>Walk-in queue</h3><p>Getting a queue number is free; you pay at the counter.</p>' +
       '<h3>Invoices</h3><p>Need a company invoice? Tell our staff when you pay.</p>' +
@@ -102,7 +102,7 @@
       '<li>Chỗ được giữ ' + giu + ' phút để bạn chuyển khoản. Hết thời gian chưa nhận cọc thì chỗ tự mở lại cho khách khác.</li>' +
       '<li>Tiền cọc được trừ vào hoá đơn. Phần còn lại và phần in thêm trả tại quầy bằng tiền mặt hoặc chuyển khoản.</li></ul>' +
       '<h3>Dời lịch và hoàn tiền</h3><ul>' + (dl.coc_khong_hoan !== false ? '<li>Tiền cọc không được hoàn lại, kể cả khi bạn không đến.</li>' : '') +
-      '<li>Bạn được dời lịch tối đa ' + doi + ' lần, trước giờ chụp ít nhất ' + truoc + ' tiếng, ngay trên trang lịch của bạn.</li>' +
+      '<li>Bạn được dời lịch tối đa ' + doi + ' lần, trước giờ chụp ít nhất ' + truoc + ', ngay trên trang lịch của bạn.</li>' +
       '</ul>' +
       '<h3>Lấy số chờ</h3><p>Lấy số miễn phí, thanh toán tại quầy.</p>' +
       '<h3>Hoá đơn</h3><p>Cần hoá đơn công ty, vui lòng báo nhân viên khi thanh toán.</p>' +
