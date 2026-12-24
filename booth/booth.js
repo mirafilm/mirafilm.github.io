@@ -99,10 +99,12 @@ function moVo(d) {
     if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên. Dùng mirafilm.vn/nhan-vien/'; return; }
     d = Object.assign({}, d, { vai: 'ql' });
   }
+  try { if (d.vai === 'admin') localStorage.setItem('mfbooth_bd', '1'); else localStorage.removeItem('mfbooth_bd') } catch (e) { }   // chỉ admin có Bản đồ
+  if (window.sangBanDo && window.sangBanDo()) return;
   TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = ''; khoa(false);
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
   $('toiVai').textContent = d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
-  $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' });
+  $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' }).replace(/^/, d.vai === 'admin' ? '<button onclick="moBanDo()">Bản đồ</button>' : '');
   veNavDuoi(d);
   var mo = location.hash.slice(1); if (mo === 'story') mo = 'st';
   if (/^gsc-/.test(mo)) { TK_KQ = mo.slice(4); mo = 'gsc'; history.replaceState(null, '', location.pathname); }   // 23/12: nối Search Console xong
@@ -110,6 +112,9 @@ function moVo(d) {
   if (/^gg-/.test(mo)) { GG_KQ = mo.slice(3); mo = 'rv'; history.replaceState(null, '', location.pathname); }   // 14/12: Google chuyển về sau khi kết nối   // 12/12: /booth/#at, #hv… mở thẳng tab (cả tab con trong mục gom)
   tab(tabCo(d).some(function (t) { return t[0] === (TAB_CU[mo] || [mo])[0] }) ? mo : 'tq');   // 10/12: thông báo "khách rút đồng ý" mở thẳng Ảnh story
 }
+// 24/12: /booth nằm trong khung của Bản đồ (/booth/ban-do/) → ẩn đầu trang + menu, mỗi lần đổi tab báo để bản đồ sáng đúng mục
+var KHUNG_BD = (function () { try { return self !== top && parent.__bd ? parent.__bd : null } catch (e) { return null } })();
+if (KHUNG_BD) document.body.classList.add('trongBD');
 function tab(t) {
   if (TAB_CU[t]) { var cu = TAB_CU[t]; t = cu[0]; if (t === 'dg') DG_CUON = cu[1]; else AT_XEM = cu[1]; }
   if (t !== 'ph') GY_DAY = false;
@@ -123,6 +128,7 @@ function tab(t) {
   if (t !== 'tq' && $('viecGap')) $('viecGap').hidden = true;   // 16/12 Việc gấp chỉ ở Tổng quan (viec-gap.js)
   [].forEach.call(document.querySelectorAll('#navDuoi button'), function (b) { var bt = b.getAttribute('data-tab'); b.classList.toggle('on', bt === t || (g && bt !== 'them' && gopCua(bt) === g) || (bt === 'them' && NAV_DUOI.indexOf(t) < 0 && !(g && NAV_DUOI.some(function (n) { return gopCua(n) === g })))) });
   $('themSheet').classList.remove('mo'); scrollTo(0, 0);
+  if (KHUNG_BD) KHUNG_BD.theoTab(t);
   bao(''); ({ tq: veTq, cc: veCc, ds: veDs, ph: vePh, st: veSt, gn: veGn, kq: veKq, at: veAt, ma: veMa, may: veMay, gia: veGia, loi: veLoi, vc: veVc, hd: veHd, gy: veGy, dg: veDg, dt: veDt, tb: veTb, tk: veTk, dv: veDv, dp: veDp, kho: veKho, hdn: veHdn, lg: veLg, hvc: veHvc, dtn: veDtn })[t]();
 }
 // 17/12 (Hào: bấm Bỏ qua nhảy lên đầu trang): đã có nội dung thì giữ nguyên + làm mờ tới khi có dữ liệu mới,
@@ -634,7 +640,7 @@ function veNavDuoi(d) {
   NAV_DUOI = ['tq', 'ph', 'vc', 'tb'];   // 1 tab đại diện cho mỗi mục gom; bấm mở tab con dùng lần cuối
   var ten = { tq: 'Tổng quan', ph: 'Ảnh & khách', vc: 'Vận hành', tb: 'Nhân viên', them: 'Thêm' };
   $('navDuoi').innerHTML = NAV_DUOI.concat(['them']).map(function (t) { return '<button data-tab="' + t + '" data-dong="' + DONG_NAV[t] + '" onclick="' + (t === 'them' ? 'moThem()' : 'moGop(\'' + t + '\')') + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + IC[t] + '</svg></span>' + ten[t] + '</button>' }).join('');
-  $('themDs').innerHTML = menuNhom(d, function (t) { return NAV_DUOI.indexOf(t[0]) >= 0 || (t[4] && NAV_DUOI.some(function (n) { return gopCua(n) === t[4] })) ? '' : '<button class="m" onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '<span style="color:var(--phu)">›</span></button>' }).replace(/<div class="nhom">[^<]*<\/div>(?=<div class="nhom">|$)/g, '') +
+  $('themDs').innerHTML = menuNhom(d, function (t) { return NAV_DUOI.indexOf(t[0]) >= 0 || (t[4] && NAV_DUOI.some(function (n) { return gopCua(n) === t[4] })) ? '' : '<button class="m" onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '<span style="color:var(--phu)">›</span></button>' }).replace(/<div class="nhom">[^<]*<\/div>(?=<div class="nhom">|$)/g, '').replace(/^/, d.vai === 'admin' ? '<button class="m" onclick="moBanDo()">Bản đồ<span style="color:var(--phu)">›</span></button>' : '') +
     '<button class="m" onclick="ra(true)" style="color:var(--do)">Đăng xuất<span></span></button><p class="nho toiThem">' + esc(d.ten || '') + ' | ' + esc(d.email || '') + '</p><p class="nho" style="margin:12px 4px 0">Cài lên điện thoại: iPhone: Safari › Chia sẻ › Thêm vào MH chính · Android: Chrome › ⋮ › Cài đặt ứng dụng.</p>';
 }
 
@@ -855,6 +861,7 @@ function stDeDanh(id, bat, nut) {
   }, function (e) { if (nut) nut.disabled = false; bao(e.message, false); });
 }
 function moGop(t) { var g = gopCua(t), c = TOI ? tabCo(TOI).filter(function (x) { return x[4] === g }) : []; tab(GOP_CUOI[g] || (c[0] ? c[0][0] : t)); }   // 17/12 nút dưới mở tab con dùng lần cuối (như menu máy tính)
+function moBanDo() { location.href = 'ban-do/'; }
 function moThem() { $('themSheet').classList.add('mo'); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { });
 // 10/12: app trên iPhone có lúc chạy bản cũ (iOS giữ app ngủ trong bộ nhớ nhiều ngày, mở lại không tải lại trang) →
@@ -866,7 +873,7 @@ function kiemBan(ep) {
     var m = /booth\.js\?v=([0-9a-f]+)/.exec(t); if (!m || m[1] === BAN) return;
     if (document.querySelector('input:focus,textarea:focus,select:focus') || $('phCt') && $('phCt').classList.contains('mo') || innerWidth <= 820 && !$('gy').hidden && $('gyCt') && $('gyCt').classList.contains('mo')) return;   // đang gõ / đang xem phiên → lần sau
     var k = 'mfbooth_tai_' + m[1]; try { if (+sessionStorage.getItem(k) >= 2) return; sessionStorage.setItem(k, (+sessionStorage.getItem(k) || 0) + 1) } catch (e) { }
-    location.replace('./?v=' + m[1]);
+    location.replace('./?v=' + m[1] + (KHUNG_BD ? location.hash : ''));
   }).catch(function () { });
 }
 if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);

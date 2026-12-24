@@ -8,6 +8,7 @@ Mở các trang chính bằng Chromium (Playwright) trên một máy chủ tĩnh
 Chạy tay:  pip install playwright && python -m playwright install chromium
            python3 tools/kiem-thu/kiem_thu.py            (thêm --anh để lưu ảnh chụp vào /tmp/kiem-thu)
 """
+import ban_do
 import asyncio, datetime, functools, time, http.server, json, os, re, socketserver, sys, threading
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -328,6 +329,9 @@ def gia_lap(fn, a):
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
+        if lenh in ('bdXem', 'bdViec', 'bdSo', 'bdGhim'):   # 24/12 Bản đồ /booth/ban-do/ (chỉ admin)
+            if a[0] != 'tok-admin': raise ValueError('Tài khoản không có quyền này' if a[0] else 'Phiên đăng nhập đã hết – đăng nhập lại')
+            return ban_do.gia_lap(lenh, a[2] or {})
         if lenh in ('viecGap', 'viecGapAn'):   # 16/12 /booth › Tổng quan: Việc gấp (admin) – dữ liệu mẫu
             AN = PHIEN_GIA.setdefault('vgan', set())
             if lenh == 'viecGapAn': AN.add(a[2]['id'])
@@ -757,6 +761,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     for host in ('https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
         await pg.route(host, lambda r: r.abort())
     await pg.add_init_script("try{if(!sessionStorage.getItem('_kt')){sessionStorage.setItem('_kt','1');localStorage.clear();localStorage.setItem('mf_lang','%s')}}catch(e){}" % lang)   # xoá 1 lần/trang, tải lại vẫn giữ (kiểm thử mở từ bộ nhớ)
+    if duong == '/booth/' and not PHIEN_GIA.get('ban_do'): duong += '?o=1'   # 24/12: có ?… thì admin ở lại /booth, không nhảy sang Bản đồ (thử riêng ở ban_do.py)
     await pg.goto('http://127.0.0.1:%d%s' % (CONG, duong))
     await pg.wait_for_timeout(1200)
     return pg
@@ -1918,6 +1923,8 @@ async def main():
         await pg.click('#st [data-st="doi"]'); await pg.click('#st [data-st="khong"]'); await pg.wait_for_timeout(500)
         kt(ST_GIA['gui'].get('chon') == 'khong' and 'không đồng ý' in await pg.inner_text('#st'), 'album: đổi sang Không đồng ý (không cần tick)')
         kt(not pg._loi, 'album story không lỗi JS %s' % pg._loi); await pg.close()
+
+        await ban_do.thu(b, globals())
 
         await b.close()
     srv.shutdown()

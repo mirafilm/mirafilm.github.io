@@ -976,3 +976,7 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 .tkNoi ol{padding-left:20px;line-height:1.6}.tkNoi li{margin-bottom:6px}
 .tkCuoi{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:16px}
 @media (max-width:600px){.atXem{display:flex}.atXem button{flex:1;text-align:center;padding:8px 6px;font-size:13px}}
+
+/* 24/12 /booth trong khung của Bản đồ: bản đồ bên trái thay cho đầu trang và menu */
+.trongBD header,.trongBD nav#nav,.trongBD #navDuoi{display:none!important}.trongBD main{max-width:none;margin:0;padding:20px 22px 40px}
+@media (max-width:820px){.trongBD main{padding:14px 14px 40px}}

@@ -3,7 +3,7 @@
 //    Không có việc → 1 dòng xanh. Nút "Mở" đi tới tab xử lý, "✓ Đã xử lý" ẩn tới hết ngày, hôm sau còn lỗi thì hiện lại (16/12 Hào). Chấm đỏ trên menu Tổng quan khi có việc đỏ.
 //  • Hệ thống (trước 23/12 tên Dịch vụ): thêm mục "Việc nền máy chủ" (nhịp tim từng việc cron) + "Bản app máy booth" (máy thử, mở cho tất cả, quay về bản trước).
 // Máy chủ: btQL viecGap → { luc, ds[{id,muc,nhom,tieu,nd,lam,tab}], an, dem{do,cam,vang} } · viecGapAn {id,muc} · dv (+ nen[]) · appXem / appMo / appVe / appMayThu {ds}
-/* global $, esc, goi, bao, tab, TOI, pxO, pxTai, DT_HEP, dvMucTu, htVeDau */
+/* global $, esc, goi, bao, tab, TOI, pxO, pxTai, DT_HEP, dvMucTu, htVeDau, KHUNG_BD */
 /* exported veVg, vgAn, vgMo, vgVang, dvNenHtml, dvNenTom, dvApp, dvAppTom, appMo, appVe, appLuuThu */
 var VG = null, VG_VANG = false, APP = null;
 var VG_MUC = { do: ['Làm ngay', 'do'], cam: ['Trong tuần', 'cam'], vang: ['Nên xem', 'vang'] };
@@ -34,7 +34,7 @@ function veVg() {
   goi('viecGap', {}).then(vgVe, function (e) { el.innerHTML = '<div class="vgOn vgLoi"><i></i>Không kiểm được việc gấp: ' + esc(e.message) + '</div>'; });
 }
 function vgVang() { VG_VANG = !VG_VANG; vgVe(VG); }
-function vgMo(t, loai) { if (t === 'vp') { location.href = '/van-phong/'; return; } if (t === 'dv') dvMucTu(loai); tab(t); }   // 19/12 việc văn phòng mở trang riêng /van-phong/
+function vgMo(t, loai) { if (t === 'vp') { if (KHUNG_BD && KHUNG_BD.mo('le', 'anh', '/van-phong/')) return; location.href = '/van-phong/'; return; } if (t === 'dv') dvMucTu(loai); tab(t); }   // 19/12 việc văn phòng mở trang riêng /van-phong/
 function vgAn(id, muc) { bao('Đang lưu…'); goi('viecGapAn', { id: id, muc: muc }).then(function (d) { bao(''); vgVe(d); }, function (e) { bao(e.message) }); }
 
 // ---------- Hệ thống › Việc nền ----------

@@ -1,0 +1,108 @@
+"""Kiểm thử Bản đồ Mirafilm (/booth/ban-do/, 24/12). Nội dung bản đồ ở đây là BỊA (kho web công khai); bản thật do máy chủ trả.
+kiem_thu.py gọi thu(). Chụp ảnh với dữ liệu khác: BD_DL=<tệp json dạng bdXem.dl>, BD_VIEC=<tệp json danh sách việc>."""
+import json, os, re, time
+
+N = lambda ten, d, **k: dict({'ten': ten, 'd': d}, **k)
+_B, _V = 'https://mirafilm.vn/booth/#', 'https://mirafilm.vn/van-phong/#'
+NUT = {
+    'lg': N('Lương', 'Mô tả mẫu.', can=['sheets'], dung=['cc'], link=[['Lương', _B + 'lg']]), 'cc': N('Chốt ca', 'Mô tả mẫu.', can=['app_nv'], link=[['Chốt ca', _B + 'cc']], hong='Câu mẫu.'),
+    'pb': N('Photobooth', 'Mô tả mẫu.', can=['app_booth'], link=[['Phiên chụp', _B + 'ph'], ['Máy chụp', _B + 'may']]), 'dat': N('Đặt lịch', 'Mô tả mẫu.', can=['worker'], link=[['Trang đặt lịch', 'https://mirafilm.vn/dat-lich/']]),
+    'le': N('Hộp nhận', 'Mô tả mẫu.', can=['vpa'], link=[['Hộp nhận', _V + 'phong:lt']]), 'tb': N('Thông báo', 'Mô tả mẫu.', can=['app_nv'], link=[['Thông báo NV', _B + 'tb']]),
+    'app_nv': N('App nhân viên', 'Mô tả mẫu.', can=['worker'], link=[['App nhân viên', 'https://mirafilm.vn/nhan-vien/']]), 'app_booth': N('App máy booth', 'Mô tả mẫu.', dung=['worker'], link=[['Sổ lỗi', _B + 'loi']]),
+    'bo': N('Trang /booth', 'Mô tả mẫu.', can=['worker'], link=[['Mở /booth', _B + 'tq']]), 'vpa': N('Văn phòng', 'Mô tả mẫu.', can=['worker'], link=[['Mở Văn phòng', _V + 'hn']]), 'trang': N('Web', 'Mô tả mẫu.'),
+    'app_quay': N('App quầy', 'Mô tả mẫu.', can=['worker']), 'cn1': N('CN1', 'Mô tả mẫu.', phong=['The Velvet Noir']), 'cn2': N('CN2', 'Mô tả mẫu.', phong=['The Drama']), 'cn3': N('CN3', 'Mô tả mẫu.', phong=['The Cabin'], link=[['Máy chụp', _B + 'may']]),
+    'worker': N('Máy chủ', 'Mô tả mẫu.'), 'sheets': N('Sheets', 'Mô tả mẫu.'), 'ds': N('Đối soát', 'Mô tả mẫu.', link=[['Đối soát ca', _B + 'ds']])}
+DL = {'TANG': [{'id': 'viec', 'ten': 'Việc', 'mang': [{'id': 'A', 'ten': 'Khách', 'nut': ['dat', 'pb']}, {'id': 'B', 'ten': 'Nhân viên', 'nut': ['lg', 'cc', 'tb', 'ds']}, {'id': 'C', 'ten': 'Văn phòng', 'nut': ['le']}]},
+               {'id': 'mem', 'ten': 'Phần mềm', 'nut': ['trang', 'app_booth', 'app_quay', 'app_nv', 'bo', 'vpa']}, {'id': 'may', 'ten': 'Máy', 'nut': ['cn1', 'cn2', 'cn3']}, {'id': 'chu', 'ten': 'Máy chủ', 'nut': ['worker', 'sheets']}],
+      'NUT': NUT, 'DUONG': [{'ten': 'Đường mẫu', 'b': [['dat', 'Bước một.'], ['pb', 'Bước hai.']]}], 'TRIEU': [{'t': 'Dấu hiệu mẫu', 'n': ['worker', 'cn1'], 'k': ['Kiểm mẫu.'], 'l': 'Làm mẫu.', 'link': [['Sổ lỗi', _B + 'loi']]}],
+      'GOI': [['pb', 'Gợi ý mẫu', 'Lý do mẫu.']], 'BANG': [['chốt ca', 'cc'], ['kho', 'sheets']], 'PHONG_VP': {'kt': 'le'}}
+VIEC = [{'id': 'mau-1', 'ten': 'Việc mẫu <b>một</b>', 'tt': 'cho', 'nut': ['lg'], 'ah': [{'n': 'ds', 'vi': 'Vì sao mẫu'}], 'can': 'Xem bản nháp mẫu', 'ke': '', 'ma': 1, 'link': [{'t': 'Bản nháp', 'u': 'https://github.com/mirafilm'}]},
+        {'id': 'mau-2', 'ten': 'Việc mẫu hai', 'tt': 'lam', 'nut': ['app_booth'], 'ah': [], 'can': '', 'ke': 'Bước tiếp mẫu', 'ma': 1, 'link': []}]
+SO = {'viec_gap': {'ds': [{'muc': 'do', 'nhom': 'Máy booth', 'tieu': 'The Cabin mất kết nối', 'noi_dung': 'Lần cuối 16:20', 'viec_can_lam': 'Gọi CN3 kiểm mạng'}, {'muc': 'cam', 'nhom': 'Chốt ca', 'tieu': 'Ca 1 CN2 chưa chốt', 'noi_dung': '', 'viec_can_lam': 'Nhắn ca'}]},
+      'so_loi': {'ds': [{'k': 'a' * 16, 'nguon': 'booth', 'muc': 'cam', 'tieu': 'Card đồ hoạ treo', 'n': 2, 'cuoi': '2026-12-24 10:12:00', 'may': {'The Velvet Noir (CN1)': 2}, 'tt': 'moi', 'dx_tt': 'cho'}]},
+      'bao_cao_may': {'ds': [{'phong': 'The Velvet Noir', 'bc': {'luot': 12}}, {'phong': 'The Drama', 'bc': {'vang': 1, 'luot': 4}}]},
+      'ban_tin_sang': {'ban_tin': {'hq': '2026-12-23', 'dt': {'hq': 12300000, 'pt': 8, 'cn': [{'cn': 'CN1', 'hq': 5100000}, {'cn': 'CN2', 'hq': 3400000}, {'cn': 'CN3', 'hq': 3800000}]}}}, 'han_sap_toi': {'ds': []}, 'viec_van_phong': {'viec_mo': []}, 'lech_tien': {'so_ca_lech': 0, 'ca': []}}
+KHO = {'ghim': [], 'hong': [], 'goi': []}
+
+
+def doc(k, mac):
+    return json.load(open(os.environ[k], encoding='utf-8')) if os.environ.get(k) else mac
+
+
+def gia_lap(lenh, a):
+    """Trả lời giả của btQL bd* cho tài khoản admin."""
+    KHO['goi'].append(lenh); viec = [dict(x, luc=int(time.time() * 1000) - i * 3600000) for i, x in enumerate(doc('BD_VIEC', VIEC))]
+    if lenh == 'bdSo': return {'so': {k: v for k, v in SO.items() if k in a['ten'] and k not in KHO['hong']}, 'hong': [k for k in a['ten'] if k in KHO['hong']], 'luc': int(time.time() * 1000)}
+    if lenh == 'bdGhim':
+        KHO['ghim'] = [g for g in KHO['ghim'] if g['k'] != a['k']] + ([] if a.get('bo') else [{'k': a['k'], 't': a['t'], 'nut': a['nut'], 'link': a.get('link', ''), 'luc': int(time.time() * 1000)}])
+        return {'ghim': KHO['ghim']}
+    d = {'viec': viec, 'ghim': KHO['ghim']}
+    return dict(d, dl=doc('BD_DL', DL)) if lenh == 'bdXem' else d
+
+
+TRAN = """()=>({ngang:document.documentElement.scrollWidth-innerWidth,cat:[...document.querySelectorAll('header button,header h1,.lv-dau *,#ben button,#ben h2,.app:not(.lam) .nut')].filter(x=>x.offsetParent&&x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).display!=='inline').map(x=>x.textContent.slice(0,40)),
+ khung:[...document.querySelectorAll('#khung iframe.hien')].filter(f=>f.contentDocument).map(f=>f.contentDocument.documentElement.scrollWidth-f.clientWidth)})"""
+SACH = lambda t: t['ngang'] <= 0 and not t['cat'] and all(x <= 1 for x in t['khung'])
+
+
+async def thu(b, K):
+    kt, trang, P = K['kt'], K['trang'], K['PHIEN_GIA']; P['ban_do'] = True
+    O = lambda k: '.nut[data-id="%s"]' % k
+    VAO = "try{localStorage.setItem('mfbooth_vao','1');localStorage.setItem('mfbooth_bd','1')}catch(e){}"
+    print('Bản đồ Mirafilm trong /booth (24/12)')
+
+    async def mo(duong, kich, tok='tok-admin'):
+        P['tok'] = tok; pg = await trang(b, duong, kich=kich); await pg.evaluate(VAO if tok == 'tok-admin' else VAO.split(';')[0] + '}catch(e){}'); await pg.goto('about:blank'); await pg.goto('http://127.0.0.1:%d%s' % (K['CONG'], duong)); await pg.wait_for_timeout(1300); return pg
+
+    async def xong(pg, ten):
+        loi = [x for x in pg._loi if 'Failed to fetch' not in x and "reading 'vp'" not in x]   # 'vp': trang Văn phòng không có dữ liệu giả ở đây; kt(not loi, 'bản đồ: %s không lỗi JS %s' % (ten, loi)); await pg.close()
+
+    # ai vào được
+    pg = await mo('/booth/ban-do/', (1366, 768), 'tok-ql')
+    kt('chỉ dành cho tài khoản quản trị' in await pg.inner_text('body') and await pg.locator('.nut').count() == 0 and not await pg.evaluate("localStorage.getItem('mfbooth_bd')"), 'bản đồ: quản lý mở thẳng địa chỉ → không thấy gì'); await xong(pg, 'quản lý')
+    pg = await mo('/booth/', (1366, 768), 'tok-ql'); kt(pg.url.endswith('/booth/') and 'Bản đồ' not in await pg.inner_text('#nav'), 'bản đồ: quản lý vào /booth như cũ, menu không có Bản đồ (%s)' % pg.url); await xong(pg, '/booth của quản lý')
+    pg = await mo('/booth/ban-do/', (1366, 768), ''); kt('Đăng nhập lại' in await pg.inner_text('body') and not await pg.evaluate("localStorage.getItem('mfbooth_vao')"), 'bản đồ: hết phiên → mời đăng nhập, không chuyển vòng')
+    await pg.click('a.chinh'); await pg.wait_for_timeout(700); kt(pg.url.endswith('/booth/') and await pg.is_visible('#dnEmail'), 'bản đồ: bấm Đăng nhập lại → màn đăng nhập /booth')
+    await pg.fill('#dnEmail', 'admin@mirafilm.vn'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(1800); kt(pg.url.endswith('/booth/ban-do/') and await pg.locator('.nut').count() > 5, 'admin đăng nhập trên máy tính → vào thẳng bản đồ (%s)' % pg.url); await xong(pg, 'đăng nhập')
+
+    # mở đầu
+    pg = await mo('/booth/', (1366, 768)); kt(pg.url.endswith('/booth/ban-do/'), 'admin, màn rộng: /booth mở bản đồ trước')
+    await pg.goto('http://127.0.0.1:%d/booth/#cc' % K['CONG']); await pg.wait_for_timeout(1000); kt('ban-do' not in pg.url and await pg.is_visible('#cc'), 'link có #tab (thông báo, Bản tin) vẫn mở đúng tab /booth')
+    await pg.reload(); await pg.wait_for_timeout(1000); kt('ban-do' not in pg.url, 'tải lại /booth thì ở lại /booth')
+    await pg.click('#nav button:text-is("Bản đồ")'); await pg.wait_for_timeout(1300); kt(pg.url.endswith('/booth/ban-do/'), 'menu /booth có nút Bản đồ'); await xong(pg, 'mở đầu')
+    pg = await mo('/booth/', (390, 844)); kt('ban-do' not in pg.url and await pg.is_visible('#tq'), 'điện thoại: /booth vẫn mở Tổng quan')
+    await pg.click('#navDuoi button:has-text("Thêm")'); await pg.click('#themDs button:has-text("Bản đồ")'); await pg.wait_for_timeout(1300); t = await pg.evaluate(TRAN); kt(pg.url.endswith('/booth/ban-do/') and SACH(t), 'điện thoại: Thêm › Bản đồ mở được, không tràn %s' % t)
+    await pg.click(O('lg')); await pg.click('#mo-lam'); await pg.wait_for_timeout(1500); t = await pg.evaluate(TRAN); kt(SACH(t) and await pg.is_visible('#khung iframe.hien'), 'điện thoại: màn làm việc không tràn %s' % t); await K['chup'](pg, 'bd-dt-lam', False); await xong(pg, 'điện thoại')
+
+    # làm việc
+    for ten, kich in (('tv', (1920, 1080)), ('lap', (1366, 768)), ('ipad', (1180, 820))):
+        KHO['ghim'] = []; pg = await mo('/booth/ban-do/', kich); t = await pg.evaluate(TRAN); kt(SACH(t), '%s: toàn cảnh không tràn chữ %s' % (ten, t)); await K['chup'](pg, 'bd-%s-toan' % ten, False)
+        await pg.click(O('lg')); await K['chup'](pg, 'bd-%s-muc' % ten, False); await pg.click('#mo-lam'); await pg.wait_for_timeout(2000); f = pg.frames[1]
+        kt(await f.is_visible('#lg') and not await f.is_visible('header') and not await f.is_visible('#nav'), '%s: bấm Lương → tab Lương mở bên phải, ẩn menu /booth' % ten); t = await pg.evaluate(TRAN); kt(SACH(t), '%s: màn làm việc không tràn %s' % (ten, t)); await K['chup'](pg, 'bd-%s-lam' % ten, False)
+        if ten != 'lap':
+            await pg.click('.lv-dau .che button:text-is("Quản lý")'); await pg.wait_for_timeout(2500); await K['chup'](pg, 'bd-%s-ql' % ten, False)
+            kt('dữ liệu mẫu' in await pg.inner_text('.lv-ghi'), '%s: màn quản lý ghi rõ dữ liệu mẫu' % ten); await xong(pg, ten); continue
+        await f.evaluate('window.__cu=1'); await pg.click(O('cc')); await pg.wait_for_timeout(400); kt(await f.is_visible('#cc') and await f.evaluate('window.__cu===1') and pg.url.endswith('#cc'), 'đổi mục = đổi tab bên trong, không nạp lại')
+        await f.evaluate("tab('tb')"); await pg.wait_for_timeout(300); kt(await pg.evaluate("[__bd.L.id,document.querySelector('.nut.chon').dataset.id,document.querySelector('.noi-o b').textContent].join()") == 'tb,tb,Thông báo', 'đổi tab bên trong → bản đồ sáng theo')
+        await f.evaluate("tab('may')"); await pg.wait_for_timeout(200); kt(await pg.evaluate('__bd.L.id') == 'app_booth', 'tab Máy chụp → ô App máy booth')
+        await pg.click(O('le')); await pg.wait_for_timeout(1200); kt('/van-phong/#phong:lt' in await pg.evaluate("document.querySelector('iframe.hien').contentWindow.location.href"), 'mục văn phòng mở trang Văn phòng trong khung')
+        await pg.click(O('worker')); await pg.wait_for_timeout(200); kt(await pg.evaluate("__bd.L.id===null&&__bd.S.nut==='worker'"), 'mục không có màn làm việc → về bản đồ, xem mô tả')
+        await pg.click(O('worker')); await pg.click('#ben button:has-text("The Cabin mất kết nối")'); await pg.click('#ben button:text-is("Mở nơi xử lý")'); await pg.wait_for_timeout(700)
+        kt(await f.is_visible('#may') and await pg.evaluate('__bd.L.id') == 'cn3', 'việc báo từ máy chủ → mở đúng nơi xử lý, vẫn đứng ở CN3')
+        await pg.go_back(); await pg.wait_for_timeout(300); kt(await pg.evaluate("__bd.L.id===null&&!document.querySelector('.app.lam')"), 'nút quay lại của trình duyệt → về bản đồ')
+        # màn mẫu cách ly
+        await pg.click(O('lg')) if await pg.evaluate("__bd.S.nut") != 'lg' else None; await pg.click('#mo-lam'); await pg.wait_for_timeout(300)
+        for vai, chu in (('Quản lý', 'lgNoi'), ('Nhân viên', 'tabLich')):
+            n0 = len([u for u in pg._req if 'api.mirafilm.vn' in u]); bd = [x for x in KHO['goi'] if x == 'bdViec']; await pg.click('.lv-dau .che button:text-is("%s")' % vai); await pg.wait_for_timeout(2600); g = pg.frames[-1]
+            kt(await g.is_visible('#' + chu) and not await g.is_visible('[data-v=ql]') and len([u for u in pg._req if 'api.mirafilm.vn' in u]) - n0 <= 2 * (len([x for x in KHO['goi'] if x == 'bdViec']) - len(bd)), 'màn %s: đúng tab, không gọi máy chủ' % vai)
+            kt(await pg.evaluate("(()=>{try{return !document.querySelector('iframe.hien').contentDocument}catch(e){return true}})()") and await g.evaluate("(()=>{localStorage.setItem('mfcc_thu','1');return origin})()") == 'null' and not await pg.evaluate("localStorage.getItem('mfcc_thu')||localStorage.getItem('mfdemo_vai')"), 'màn %s: cách ly, không ghi vào máy này' % vai)
+            kt(await g.evaluate("fetch('https://api.mirafilm.vn/?api=1',{method:'POST'}).then(()=>'goi',e=>e.message)") == 'Màn mẫu không gọi máy chủ', 'màn %s: chặn gọi máy chủ' % vai)
+        await pg.click('.lv-dau .phai button:text-is("Về bản đồ")'); kt(await pg.evaluate("__bd.L.id===null&&location.hash===''"), 'nút Về bản đồ')
+        # ghim, chép, hỏng một phần, chữ lạ
+        await pg.click('#ben button:text-is("Ghim xuống dưới")'); await pg.wait_for_timeout(300); kt(len(KHO['ghim']) == 1 and 'Lương' in await pg.inner_text('#tay'), 'ghim lưu trên máy chủ')
+        await pg.click('#tay button:text-is("Xong")'); await pg.wait_for_timeout(300); kt(not KHO['ghim'], 'bấm Xong → bỏ ghim')
+        s = await pg.evaluate('__bd.chuChoClaude()'); kt('mã ô lg' in s and 'Việc mẫu <b>một</b> | Chờ anh | Cần anh: Xem bản nháp mẫu' in s and s.rstrip().endswith('Anh muốn:') and await pg.locator('#ben b b').count() == 0 and '<b>một</b>' in await pg.inner_text('#ben'), 'Chép cho Claude: có mục, việc, chỗ ghi thêm; chữ lạ hiện nguyên văn')
+        KHO['hong'] = ['so_loi']; await pg.reload(); await pg.wait_for_timeout(1300); kt('Chưa đọc được: Sổ lỗi' in await pg.inner_text('#ben') and 'The Cabin mất kết nối' in await pg.inner_text('#ben'), 'một mục số hỏng → ghi rõ, phần khác vẫn hiện'); KHO['hong'] = []
+        for c, x in (('duong', 'Đường mẫu'), ('hong', 'Dấu hiệu mẫu'), ('lam', 'Gợi ý mẫu')):
+            await pg.click('#che [data-c=%s]' % c); kt(x in await pg.inner_text('#ben') and SACH(await pg.evaluate(TRAN)), 'cách xem %s' % c)
+        await xong(pg, ten)
