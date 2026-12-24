@@ -959,6 +959,20 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 @keyframes pxQuay{to{transform:rotate(360deg)}}
 @media (max-width:820px){.pxO{padding-left:10px}.pxB textarea{font-size:16px}.pxNut .chinh{flex:1 1 100%;min-height:44px}.pxLai{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.pxCho i{animation:none}}
+/* 23/12 Self-booth (self-booth.js): thẻ 1 dòng ở Tổng quan + tab */
+.sbThe{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--chu);font:inherit;cursor:pointer;padding:12px 16px}
+.sbT{flex:1;min-width:0}.sbT b{font-weight:600;font-size:15px;display:block}.sbT small{display:block;font-size:13px;color:var(--phu);line-height:1.45}
+.sbMui{color:var(--phu);font-size:18px}#sb .cum,.sbThe .cum{white-space:nowrap}
+.sbPhong{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.sbPhong .the{margin:0;padding:12px 14px}.sbPhong b{font-weight:600;display:block}.sbPhong small{font-size:13px;color:var(--phu)}
+.sbLuoi{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.sbDau{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.sbDau b{font-size:16px;font-weight:600}.sbDau span{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.sbNhac .sbDau span,#sb .gap{color:var(--do)}
+.sbDong{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--vien);cursor:pointer;min-height:44px}
+.sbNhom+.sbDong{border-top:0}.sbP{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}.sbP small{display:block;font-size:12px;color:var(--phu)}
+.sbNhom{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding-top:12px;border-top:1px solid var(--vien)}.sbDau+.sbNhom{border-top:0;padding-top:6px}.sbNhom i{width:9px;height:9px;border-radius:3px}.sbNhom small{font-weight:400;color:var(--phu);font-size:13px}
+.sbXong summary{cursor:pointer;list-style:none;margin:0}.sbXong summary::-webkit-details-marker{display:none}.sbXong[open] summary{margin-bottom:6px}
+.sbKpi{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:8px}.sbKpi small{font-size:13px;color:var(--phu);display:block}.sbKpi b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:820px){.sbLuoi{display:flex;flex-direction:column;align-items:stretch;gap:0}.sbLuoi>div{display:contents}.sbLuoi .sbTuan{order:9}#sb .the{padding:12px 14px;margin-bottom:12px}#sb .sbPhong .the{margin:0}}
 /* 23/12 Analytics › Google Tìm kiếm (tim-kiem.js) */
 .tkKy{align-items:center}
 .kpi span b{display:inline;font:inherit;font-weight:600;margin:0}
@@ -976,3 +990,15 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 .tkNoi ol{padding-left:20px;line-height:1.6}.tkNoi li{margin-bottom:6px}
 .tkCuoi{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:16px}
 @media (max-width:600px){.atXem{display:flex}.atXem button{flex:1;text-align:center;padding:8px 6px;font-size:13px}}
+
+/* 24/12 /booth trong khung của Bản đồ: bản đồ bên trái thay cho đầu trang và menu */
+.trongBD header,.trongBD nav#nav,.trongBD #navDuoi{display:none!important}.trongBD main{max-width:none;margin:0;padding:20px 22px 40px}
+@media (max-width:820px){.trongBD main{padding:14px 14px 40px}}
+
+/* 24/12 mở kèm (mo-kem.js): chỗ vừa bấm sáng lên, hàng nút sang nơi liên quan, ngăn bên phải khi /booth mở riêng trên màn rộng */
+a.lkDang,.lkDang{color:var(--vang)}.gyO.lkDang{border-color:var(--vang)}
+.lkHang{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lkHang:empty{display:none}.lkHang a.n{display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;color:var(--chu);background:var(--lom);border:1px solid var(--vien);border-radius:8px;padding:8px 10px;font-size:14px;white-space:nowrap}
+.dsGt small.cum{margin-left:8px}.lkToi td{background:rgba(212,169,94,.14)}.locThem i{font-style:normal;opacity:.7;margin-left:4px}#kemVe{margin:0 0 12px}
+#kemNgan{position:fixed;inset:0 0 0 auto;width:min(560px,46vw);z-index:60;display:none;flex-direction:column;background:#140202;border-left:2px solid var(--vang);box-shadow:-18px 0 40px rgba(0,0,0,.45)}#kemNgan.mo{display:flex}
+#kemNgan iframe{flex:1;min-height:0;width:100%;border:0}.kemDau{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--vien)}.kemDau b{font:italic 500 20px/1.2 "Playfair VI",Georgia,serif}
+#kemGhi{margin:0;padding:8px 14px;border-bottom:1px solid var(--vien);overflow-wrap:anywhere}#kemGhi:empty{display:none}

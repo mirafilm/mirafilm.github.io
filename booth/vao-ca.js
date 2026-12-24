@@ -1,7 +1,7 @@
-/* global $, esc, goi, dangTai, bao, thuNgay, cong, ngay */
+/* global moiNhat, lkKem, $, esc, goi, dangTai, bao, thuNgay, cong, ngay */
 // 17/12 (Hào): tab Vào ca cũ là 1 danh sách dài. Giờ: Vào ca = ai đang trong ca ở 3 CN + đúng giờ 4 tuần (+ nhật ký thu gọn);
 // Lịch tuần (tuần này / tuần sau đã chốt, ai làm ca nào) nằm ngay trong tab Vào ca (18/12, Hào gộp). Số liệu: lệnh vaoCaTQ (may-chu src/vao-ca.js).
-var VC_D = {}, LT_TUAN = '', LT_XEM = 'ngay', LT_CN = '';
+var VC_D = {}, LT_CUON = 0, LT_TUAN = '', LT_XEM = 'ngay', LT_CN = '';
 function vcTai(tuan) {
   var k = tuan || 'nay', c = VC_D[k];
   if (c && Date.now() - c.luc < 60e3) return Promise.resolve(c.d);
@@ -35,10 +35,10 @@ function veVc() {
     h += '<div class="the cuon"><h3>Đúng giờ 4 tuần</h3><table class="bangDg tdtSo"><tr><th>Nhân viên</th><th class="r">Ca</th><th class="r">Đúng giờ</th><th class="r">Muộn</th><th class="r">Không bấm</th><th class="r pc">Ra sớm</th></tr>' +
       (d.dg.length ? d.dg.map(function (p) {
         var pc = p.pDung == null ? '–' : p.pDung + '%', mau = p.pDung == null ? '' : p.pDung >= 90 ? 'la' : p.pDung >= 70 ? '' : 'cam';
-        var gan = p.gan.map(function (g) { return thuNgay(g.ngay) + ' ' + esc(g.ca) + ' ' + esc(g.cn) + ': ' + (g.loai === 'khong' ? 'không bấm vào ca' : g.loai === 'muon' ? 'muộn ' + g.phut + '′' : 'ra sớm ' + g.phut + '′'); }).join(' | ');
+        var gan = p.gan.map(function (g) { return lkKem('ds', { cn: g.cn, ngay: g.ngay }, thuNgay(g.ngay) + ' ' + esc(g.ca) + ' ' + esc(g.cn)) + ': ' + (g.loai === 'khong' ? 'không bấm vào ca' : g.loai === 'muon' ? 'muộn ' + g.phut + '′' : 'ra sớm ' + g.phut + '′'); }).join(' | ');
         var an = p.pDung != null && p.pDung >= 90;   // 18/12 (Hào: gọn): người đúng giờ ≥ 90% gom vào 1 dòng "Xem thêm"
         return '<tr onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden" class="' + (gan ? 'coGan' : '') + (an ? ' dgAn' : '') + '"' + (an ? ' hidden' : '') + '><td>' + vcCham(p.cn) + esc(p.ten) + '</td><td class="r">' + p.lich + '</td><td class="r"><span class="nhan ' + mau + '">' + pc + '</span></td><td class="r">' + (p.muon ? p.muon + (p.tbMuon ? ' <small class="nho">~' + p.tbMuon + '′</small>' : '') : '–') + '</td><td class="r">' + (p.khong || '–') + '</td><td class="r pc">' + (p.raSom || '–') + '</td></tr>' +
-          '<tr class="vcGan" hidden><td colspan="6" class="nho">' + (gan || 'Không có lần muộn nào.') + '</td></tr>';
+          '<tr class="vcGan" hidden><td colspan="6" class="nho">' + (gan || 'Không có lần muộn nào.') + ' ' + lkKem('dt', { nv: p.ten }, 'Điểm tuần ›', 'lk cum') + '</td></tr>';
       }).join('') + (function () { var n = d.dg.filter(function (p) { return p.pDung != null && p.pDung >= 90 }).length; return n ? '<tr class="dgThem" onclick="[].forEach.call(this.parentNode.querySelectorAll(\'tr.dgAn\'),function(r){r.hidden=false});this.remove()"><td colspan="6" class="nho">+ ' + n + ' người đúng giờ từ 90% trở lên · Xem</td></tr>' : ''; })() : '<tr><td colspan="6" class="nho">Chưa có ca nào trong 4 tuần.</td></tr>') + '</table>' +
       '<p class="nho ghi">Xếp người cần nhắc lên đầu. Chạm 1 dòng để xem các lần gần nhất. Muộn trên ' + d.duCa + '′ là quá ngưỡng đủ ca; không bấm vào ca làm giảm phần Giữ ca của điểm Tin cậy.</p></div>';
     // nhật ký thu gọn
@@ -64,13 +64,13 @@ function ltThe(x) {
 function ltTuan(n) { var d = VC_D.nay && VC_D.nay.d; LT_TUAN = n === 0 || !d ? '' : cong(d.tuanNay, 7 * n); veLt(); }
 function veLt() {
   var k = $('ltKhoi'); if (!k) return; k.style.opacity = '.55';
-  vcTai(LT_TUAN).then(function (d) {
+  moiNhat('lt', vcTai(LT_TUAN)).then(function (d) {
     var cns = d.nay.map(function (n) { return n.cn }), hom = d.bay.slice(0, 10), lech = Math.round((Date.parse(d.tuan) - Date.parse(d.tuanNay)) / 6048e5);
     if (LT_CN && cns.indexOf(LT_CN) < 0) LT_CN = '';
     var dt = window.matchMedia('(max-width:820px)').matches;   // 18/12 (Hào): điện thoại = 3 nút CN chuyển qua lại, không xếp 3 lưới dài
     if (dt && !LT_CN && cns.length > 1) LT_CN = cns[0];
     var xem = LT_CN ? [LT_CN] : cns, ngays = []; for (var i = 0; i < 7; i++) ngays.push(cong(d.tuan, i));
-    var h = '<h3 class="ltTieuDe">Lịch tuần</h3><div class="hang ltLoc"><div class="chonNhom">' + [[-1, 'Tuần trước'], [0, 'Tuần này'], [1, 'Tuần sau']].map(function (x) { return '<button class="' + (lech === x[0] ? 'chon' : '') + '" onclick="ltTuan(' + x[0] + ')">' + x[1] + '</button>'; }).join('') + '</div>' +
+    var h = '<h3 class="ltTieuDe">Lịch tuần</h3><div class="hang ltLoc"><div class="chonNhom">' + (lech < -1 ? '<button class="chon">' + thuNgay(d.tuan) + '</button>' : '') + [[-1, 'Tuần trước'], [0, 'Tuần này'], [1, 'Tuần sau']].map(function (x) { return '<button class="' + (lech === x[0] ? 'chon' : '') + '" onclick="ltTuan(' + x[0] + ')">' + x[1] + '</button>'; }).join('') + '</div>' +
       (dt && cns.length > 1 ? '<div class="chonNhom ltCnNut">' + cns.map(function (c) { return '<button class="' + (c === LT_CN ? 'chon' : '') + '" onclick="LT_CN=\'' + c + '\';veLt()">' + vcCham(c) + c + '</button>'; }).join('') + '</div>' :
       '<select onchange="LT_CN=this.value;veLt()"><option value="">' + (cns.length > 1 ? 'Tất cả chi nhánh' : cns[0]) + '</option>' + (cns.length > 1 ? cns.map(function (c) { return '<option' + (c === LT_CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') : '') + '</select>') +
       '<div class="chonNhom">' + [['ngay', 'Theo ngày'], ['nguoi', 'Theo người']].map(function (x) { return '<button class="' + (LT_XEM === x[0] ? 'chon' : '') + '" onclick="LT_XEM=\'' + x[0] + '\';veLt()">' + x[1] + '</button>'; }).join('') + '</div></div>';
@@ -102,6 +102,6 @@ function veLt() {
       }).join('') + '</table></div>';
     }
     h += '<p class="nho ghi">Lịch lấy từ Bảng ca (người được XẾP / XOAY GẤP). Mỗi người 1 màu, viền gạch = mới đăng ký. Ca đã qua chỉ ghi khi có chuyện: +phút = vào muộn, không bấm = không bấm Vào ca. Ô viền vàng = ca đang chạy.</p>';
-    k.innerHTML = h; k.style.opacity = '';
+    k.innerHTML = h; k.style.opacity = ''; if (LT_CUON) { LT_CUON = 0; k.scrollIntoView({ block: 'start' }); }
   }, function (e) { k.style.opacity = ''; bao(e.message) });
 }

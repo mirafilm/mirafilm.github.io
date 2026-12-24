@@ -6,7 +6,7 @@
 //        3 mức: bù đủ cả cố định (xanh) · bù lương + BV nhưng chưa bù cố định (vàng) · không bù nổi lương + BV (đỏ). Gợi ý số người theo 8 tuần.
 //   dtn "Dòng tiền": tiền vào/ra theo ngày (thực tới hôm nay, dự báo tới 15 tháng sau), số dư thấp nhất, khoản sắp chi.
 // Máy chủ (chưa làm): btQL 'tcHoaVon' {} / 'tcDongTien' {th} – chặn ở máy chủ nếu không phải admin. Dạng dữ liệu: booth/tai-chinh-mau.js.
-/* global $, esc, goi, tien, trieu, thuNgay */
+/* global lkKem, $, esc, goi, tien, trieu, thuNgay */
 /* exported veHvc, veDtn */
 var HC_D = null, HC_KY = 'tuan', HC_TU = '', HC_CN = '', HC_MO = '', DTN_D = null;
 var TC_MAU = { CN1: 'var(--cn1)', CN2: 'var(--cn2)', CN3: 'var(--cn3)' };
@@ -167,7 +167,7 @@ function hcMo(k) {
   [].forEach.call(document.querySelectorAll('#hvc .tcNhiet .o'), function (o) { o.classList.toggle('mo', o.dataset.k === k); });
   if (!ds.length) return; var S = hcCong(ds), n = ds.length, tb = function (v) { return n > 1 ? trieu(v / n) + '<small style="display:inline;color:var(--phu)"> /ca</small>' : tien(v); };
   var dau = HC_KY === 'tuan' ? thuNgay(p[0]) + ' · ' + p[1] + ' · ' + p[2] + ' (' + ds[0].gio + ' giờ) · ' + ds[0].nv.join(', ') : p[1] + ' · ' + p[2] + ' · ' + p[0] + ' · ' + n + ' ca, trung bình mỗi ca';
-  $('hcCt').innerHTML = '<div class="tcCt"><div style="margin-bottom:6px;font-weight:600">' + esc(dau) + '</div><table class="tcCtB">' +
+  $('hcCt').innerHTML = '<div class="tcCt"><div style="margin-bottom:6px;font-weight:600">' + esc(dau) + '</div>' + (HC_KY === 'tuan' ? '<div class="lkHang">' + lkKem('ph', { cn: p[1], ngay: p[0], ca: p[2] }, 'Phiên trong ca ›', 'n') + lkKem('ds', { cn: p[1], ngay: p[0], ca: p[2] }, 'Đối soát ca ›', 'n') + lkKem('vc', { cn: p[1], ngay: p[0] }, 'Lịch ca tuần đó ›', 'n') + '</div>' : '') + '<table class="tcCtB">' +
     [['Doanh thu', S.dt], ['Giấy in, bọc ảnh (' + (HC_D.tiLeBd * 100).toFixed(1).replace('.', ',') + '%)', -S.bd], ['Lương ca' + (S.luong > ds.reduce(function (s, c) { return s + c.luong; }, 0) ? ' (gồm thưởng)' : ''), -S.luong], ['Bảo vệ trong giờ ca', -S.bv]].map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + tb(r[1]) + '</td></tr>'; }).join('') +
     '<tr class="t"><td>Còn lại sau lương + BV</td><td class="' + (S.c1 < 0 ? 'tcAm' : '') + '">' + tb(S.c1) + '</td></tr><tr><td>Chi phí cố định phân bổ</td><td>' + tb(-S.pb) + '</td></tr><tr class="t"><td>Lãi của ca</td><td class="' + (S.c2 < 0 ? 'tcAm' : 'tcDuong') + '">' + tb(S.c2) + '</td></tr></table></div>';
 }

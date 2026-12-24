@@ -333,9 +333,10 @@
     "anh_lon_canh_px": 3000
   },
   "luu_anh": {
-    "_ghi_chu": "Số ngày giữ ảnh khách rồi xoá hẳn (04/12/2026). don_khach_thang (09/12, Luật BVDLCN): đơn đặt lịch / lượt bốc số cũ hơn số tháng này → máy chủ tự che tên + SĐT lúc 3h30 (giữ dòng, số tiền cho báo cáo); bỏ dòng = không che. Đọc bởi: Worker api.mirafilm.vn (album QR app booth), trang /a/ (câu hết hạn), PC admin selfbooth (PNG chọn ảnh + Canva), Apps Script Cầu nối Bella (donCu). Đổi ở đây, các nơi tự nhận trong ≤ 1 ngày.",
+    "_ghi_chu": "Số ngày giữ ảnh khách rồi xoá hẳn (04/12/2026). don_khach_thang (09/12, Luật BVDLCN): đơn đặt lịch / lượt bốc số cũ hơn số tháng này → máy chủ tự che tên + SĐT lúc 3h30 (giữ dòng, số tiền cho báo cáo); bỏ dòng = không che. Đọc bởi: Worker api.mirafilm.vn (album QR app booth), trang /a/ (câu hết hạn), PC admin selfbooth (PNG chọn ảnh + Canva), Apps Script Cầu nối Bella (donCu). self_booth_cho_chon_ngay (23/12): khách self-booth còn 'Chờ chọn ảnh' thì ảnh trên Drive giữ tới số ngày này, khách đã xong vẫn theo self_booth_ngay. Đổi ở đây, các nơi tự nhận trong ≤ 1 ngày.",
     "album_booth_ngay": 7,
     "self_booth_ngay": 7,
+    "self_booth_cho_chon_ngay": 30,
     "canva_ngay": 30,
     "bella_ngay": 30,
     "hoa_don_thang": 13,
