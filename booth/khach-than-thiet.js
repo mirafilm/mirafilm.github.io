@@ -1,7 +1,7 @@
 // 15/12 /booth › Ảnh & khách › Khách thân thiết (Hào "ok"): báo cáo chương trình Khách hàng thân thiết.
 // Chỉ số đếm, không hiện số điện thoại / tên. Admin xem mọi chi nhánh, quản lý chỉ chi nhánh mình (máy chủ lọc).
 // Máy chủ: btQL kq { tu, den, cn } → { tong, ky{kh,moi,quay,luot,pb,sb,nguon,cn}, tuan[12], bac[5], qua{phat,tao,cho,het} }
-/* global $, esc, goi, bao, tien, CN, MAU_CN, thuNgay, ngay, khoang, cauHinh, rong, cao, bdBat, cotChong */
+/* global $, esc, goi, bao, tien, CN, MAU_CN, thuNgay, ngay, khoang, cauHinh, rong, cao, bdBat, cotChong, mucGon */
 /* exported veKq */
 var KQ_KY = '30', KQ_CN = '', KQ_MAU = { moi: '#6B5A55', quay: '#C9607F' };
 function kqKy() {
@@ -53,6 +53,13 @@ function veKq() {
       (d.qua.cho.length ? '<p class="nho" style="margin:8px 0 0">Đang chờ: ' + esc(d.qua.cho.map(function (q) { return kqTenQua(ck, q).replace(/^(PB|SB) mốc \d+: /, '$1 ') + ' ' + q.n }).join(' | ')) + '</p>' : '') + '</div>';
     h += '</div>';
     $('kq').innerHTML = h;
+    // 24/12: điện thoại giữ số chính + biểu đồ tuần, 4 bảng chi tiết thành 4 dòng (muc-gon.js)
+    var the = [].slice.call($('kq').querySelectorAll('.kqHai > .the')); if (nCn < 2) the.unshift(null);
+    mucGon('kq', [
+      { k: 'cn', ten: 'Theo chi nhánh', el: [the[0]], tom: function () { return { chu: pv.map(function (c) { return c + ' ' + ((ky.cn[c] || {}).kh || 0) }).join(' | ') + ' khách' } } },
+      { k: 'nguon', ten: 'Khách tích ở đâu', el: [the[1]], tom: function () { return { chu: ng.map(function (x) { return x[1] + ' ' + pt(ky.nguon[x[0]] || 0, ky.luot) + '%' }).join(' | ') } } },
+      { k: 'luot', ten: 'Khách đã tích bao nhiêu lượt', el: [the[2]], tom: function () { return { chu: d.bac[0] + ' khách 1 lượt | ' + (d.bac[2] + d.bac[3] + d.bac[4]) + ' khách từ 3 lượt' } } },
+      { k: 'qua', ten: 'Quà đã phát', el: [the[3]], tom: function () { return { chu: nPhat + ' quà, giảm ' + tien(giam) + (d.qua.het ? ' | ' + d.qua.het + ' hết hạn' : '') } } }], { chiHep: true, truoc: $('kq').querySelector('.kqHai') });
     kqBd(d.tuan);
   }, function (e) { $('kq').innerHTML = ''; bao(e.message) });
 }
