@@ -9,7 +9,7 @@
    PH_KY:writable, PH_TIM:writable, PH_PHONG:writable, PH_GIO:writable, PH_CANH:writable, PH_TEST:writable, PH_LOAI:writable, PH_MO1:writable, PH_LUC:writable, PH_TU_GY:writable, PH_CHON:writable,
    DS_KY:writable, DS_CN:writable, DS_NV:writable, DS_CA:writable, HD_KY:writable, HD_CN:writable, MA_KY:writable, MA_CN:writable, MA_PHAN:writable, GY_KY:writable, GY_CN:writable, GY_NV:writable, GY_LOC:writable,
    DG_CUON:writable, DT_MO:writable, LT_CN:writable, LT_TUAN:writable, LT_CUON:writable, LOI_NGAY:writable, LOI_BCM:writable, LOI_PHONG:writable, MAY_PHONG:writable */
-/* exported lkKem, lkBam, moKem, kemDat, kemDuoc, kemChia, tenKy, kyThem, locThem, kemDong, kemVe */
+/* exported lkKem, lkBam, moKem, kemDat, kemDuoc, kemChia, tenKy, kyThem, locThem, kemDong, kemVe, kemBo, moiNhat */
 function coTab(t) { return !!TOI && tabCo(TOI).some(function (x) { return x[0] === t }); }
 function kemDuoc() { return !TRONG_KEM && (KHUNG_BD ? !!KHUNG_BD.kemDuoc() : self === top && innerWidth >= 1100); }
 function kemChia() { return !TRONG_KEM && !!KHUNG_BD && !!KHUNG_BD.kemDuoc(); }   // đang ở Bản đồ: bấm thẻ là chia màn luôn
@@ -88,3 +88,8 @@ function kemNgan(t, d) {
   KEM_D = [t, d]; window.__kem.tab(t); $('kemGhi').textContent = d.ghi || ''; el.classList.add('mo'); kemGui();
 }
 function kemDong() { var el = $('kemNgan'); if (el) el.classList.remove('mo'); }
+function kemBo() { var el = $('kemNgan'); if (el) el.remove(); KEM_F = KEM_D = null; }   // đăng xuất, hết phiên: gỡ hẳn ngăn, không để số của người trước trên màn đăng nhập
+
+// ---------- bấm nhanh nhiều chỗ: chỉ vẽ lần hỏi mới nhất của mỗi tab ----------
+var MOI_LUOT = {};
+function moiNhat(t, p) { var n = MOI_LUOT[t] = (MOI_LUOT[t] || 0) + 1; return new Promise(function (ok, loi) { p.then(function (x) { if (MOI_LUOT[t] === n) ok(x); }, function (e) { if (MOI_LUOT[t] === n) loi(e); }); }); }

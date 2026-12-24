@@ -64,13 +64,13 @@ function ra(chuDong) {
   $('doiForm').hidden = true; $('dnForm').hidden = false;
   if (chuDong) api('btThoat', ['']).catch(function () { });
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
-  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true);
+  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo();
 }
 // 18/12 (Hào): chưa mở khoá thì không thấy tab nào (thanh dưới, menu Thêm, menu trái). Đăng xuất xoá luôn tên tab đã vẽ.
 function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
 function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.classList.toggle('on', h); b.setAttribute('aria-label', h ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global lkKem, moKem, kemDuoc, kemChia, kyThem, locThem, kemBoVe, veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veSb, veSbThe, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global lkKem, moKem, kemDuoc, kemChia, kyThem, locThem, kemBoVe, kemBo, moiNhat, veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veSb, veSbThe, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Hệ thống (cấu hình, ít đụng) nằm trong Thêm.
@@ -161,7 +161,7 @@ function gyLuc(g) { return g.luc_chup || g.luc; }
 function gyCoAnh(g) { return !!g.album && Date.parse(gyLuc(g).replace(' ', 'T') + '+07:00') >= GY_DL.hetAl; }
 function veGy() {
   dangTai('gy'); var k = khoang(GY_KY);
-  Promise.all([goi('gopYDS', { tu: k.tu, den: k.den, cn: GY_CN }), goc().catch(function () { return '' }), cauHinh()]).then(function (r) {
+  moiNhat('gy', Promise.all([goi('gopYDS', { tu: k.tu, den: k.den, cn: GY_CN }), goc().catch(function () { return '' }), cauHinh()])).then(function (r) {
     var sb = {}; ((r[2] || {}).chi_nhanh || []).forEach(function (c) { (c.phong || []).forEach(function (p) { if (p.loai === 'sb') sb[p.ten] = 1 }) });   // phòng self-booth: khách thấy bộ câu riêng
     GY_DL = { sb: sb, ds: r[0].ds.filter(function (g) { return !GY_NV || g.nv.indexOf(GY_NV) >= 0 }), albumMo: GY_NV ? 0 : r[0].albumMo, G: r[1], hetAl: Date.now() - ((((r[2] || {}).luu_anh || {}).album_booth_ngay || 7) * 864e5) };
     gyVe(); gyVeLai(); GY_VE = '';   // vẽ lại xong (số mới) → cuộn lần cuối tới thẻ vừa xem ảnh
@@ -301,7 +301,7 @@ function kbmXoa(ma) { goi('kbmXoa', { ma: ma }).then(function () { bao('Đã hu�
 // Soi camera (Hào 08/12): camera chỉ lưu 1–2 ngày → 6h sáng mỗi ngày máy chủ bốc từ ca hôm qua, khung 10 phút doanh thu > 500k (CN chưa go live: ca doanh thu cao nhất).
 // Giao 1 quản lý: 70% chi nhánh mình phụ trách, 30% chi nhánh khác. Hạn soi hết ngày bốc. Tên người trong ca hiện sau khi gửi.
 var SOI_TL = {};
-function soiPh(s) { return lkKem('ph', { cn: s.cn, ngay: s.ngay, gio: [s.ngay + ' ' + s.tu + ':00', s.ngay + ' ' + s.den + ':59'], ten: s.tu + '–' + s.den }, esc(s.tu) + '–' + esc(s.den)); }   // 24/12: khách chụp trong đúng 10 phút đó
+function soiPh(s) { return CN.indexOf(s.cn) < 0 ? esc(s.tu) + '–' + esc(s.den) : lkKem('ph', { cn: s.cn, ngay: s.ngay, gio: [s.ngay + ' ' + s.tu + ':00', s.ngay + ' ' + s.den + ':59'], ten: s.tu + '–' + s.den }, esc(s.tu) + '–' + esc(s.den)); }   // 24/12: khách chụp trong đúng 10 phút đó
 function veSoi() {
   dangTai('soi');
   goi('soiDS', {}).then(function (d) {
@@ -474,7 +474,7 @@ function dtChiTiet(x, w) {
 var DS_KY = '7', DS_CN = '', DS_NV = '', DS_CA = '';   // DS_NV, DS_CA: mở kèm từ tab khác
 function veDs() {
   dangTai('ds'); var k = khoang(DS_KY);
-  goi('doiSoat', { tu: k.tu, den: k.den, cn: DS_CN }).then(function (d) {
+  moiNhat('ds', goi('doiSoat', { tu: k.tu, den: k.den, cn: DS_CN })).then(function (d) {
     if (DS_NV || DS_CA) d.ds = d.ds.filter(function (r) { return (!DS_NV || String(r.ten).indexOf(DS_NV) >= 0) && (!DS_CA || r.ca === DS_CA) });
     var lechN = d.ds.filter(function (r) { return r.doiSoat && Math.abs(r.lech) > d.nguong }).length;
     // 17/12 (Hào: bố cục chưa khoa học, vỡ trên điện thoại): mỗi ca 1 thẻ – đầu thẻ ca + trạng thái lệch, 4 số máy, dòng DT chốt ca | NV đếm, giải trình
@@ -1037,7 +1037,7 @@ function veHd() {
   if (HD_KY === '3thang') tu = ngay(new Date(d.getFullYear(), d.getMonth() - 2, 1));
   if (/^r:/.test(HD_KY)) { tu = khoang(HD_KY).tu; den = khoang(HD_KY).den; }
   if (HD_KY === 'nam') tu = ngay(new Date(d.getFullYear(), d.getMonth() - 12, 1));
-  Promise.all([goi('hoaDon', { tu: tu, den: den }), goc()]).then(function (r) {
+  moiNhat('hd', Promise.all([goi('hoaDon', { tu: tu, den: den }), goc()])).then(function (r) {
     var G = r[1], ds = r[0].filter(function (x) { return !HD_CN || x.cn === HD_CN; });
     var dauTuan = function (s) { var x = nd(s), w = (x.getDay() + 6) % 7; x.setDate(x.getDate() - w); return ngay(x); };
     var nhom = {}; ds.forEach(function (x) { var th = x.ngay.slice(0, 7), tu2 = dauTuan(x.ngay); ((nhom[th] = nhom[th] || {})[tu2] = nhom[th][tu2] || []).push(x); });

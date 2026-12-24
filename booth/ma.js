@@ -1,7 +1,7 @@
 // ================= MÃ ƯU ĐÃI (13/12, Hào yêu cầu thiết kế lại) =================
 // 3 phần: Theo dõi (kho theo mệnh giá, cần xem, thống kê chi nhánh / nhân viên / lý do) · Lý do cấp mã (admin sửa, app NV đọc) · Danh sách mã (tra, in, xoá).
 // Máy chủ: maTQ (số liệu kỳ), maLyDo (lưu lý do), maNguong (ngưỡng báo hết), ma / taoMa / xoaMa / maPhat (in phiếu = cấp "Phiếu in").
-/* global lkKem, kyThem, $, esc, tien, ngay, goi, bao, khoang, thuNgay, CN, TOI, inPhieu */
+/* global moiNhat, lkKem, kyThem, $, esc, tien, ngay, goi, bao, khoang, thuNgay, CN, TOI, inPhieu */
 var MA_PHAN = 'td', MA_KY = 'thang', MA_CN = '', MA_TT = 'Trong kho', MA_Q = '', MA_DS = [], MA_D = null, MA_LY = null;
 var MA_GIA = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
 var MA_GIU = 3;   // cấp quá 3 ngày mà khách chưa dùng → đưa vào "Cần xem"
@@ -24,7 +24,7 @@ function maLoc() {
 }
 function maTheoDoi() {
   var k = khoang(MA_KY);
-  goi('maTQ', { tu: k.tu, den: k.den }).then(function (d) { MA_D = d; maTheoDoiVe(); }, function (e) { $('maNoi').innerHTML = ''; bao(e.message); });
+  moiNhat('ma', goi('maTQ', { tu: k.tu, den: k.den })).then(function (d) { MA_D = d; maTheoDoiVe(); }, function (e) { $('maNoi').innerHTML = ''; bao(e.message); });
 }
 function maLyTen(x) { var l = (MA_D.lyDo || []).filter(function (y) { return y.id === x.lyId })[0]; return l ? l.ten : (x.ly || '').split(' – ')[0] || 'Không ghi'; }
 function maTheoDoiVe() {
