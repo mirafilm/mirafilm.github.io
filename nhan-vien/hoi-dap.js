@@ -557,7 +557,6 @@
     $('hdFile').onchange = function () { themHinh(this.files); this.value = ''; };
     $('hdGui').onclick = bat;
     veHinh(); veLoc(); veHan();
-    var th = $('thanh'); if (th) t.style.setProperty('--hd-day', (th.offsetHeight || 64) + 'px');
   }
   function mo() {
     if (!A || !A.NV) return;
