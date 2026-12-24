@@ -1,3 +1,4 @@
+/* global laMay, gom, soDo, ghepTq */
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 // máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare mirafilm-api)
 function mayChu() { return MC || (MC = cauHinh().then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' })); }
@@ -117,7 +118,7 @@ function moVo(d) {
 var KHUNG_BD = (function () { try { return self !== top && parent.__bd ? parent.__bd : null } catch (e) { return null } })();
 // 24/12: khung thứ hai mở kèm bên cạnh (mo-kem.js) – cùng kiểu hiển thị, nhưng không đổi mục đang chọn trên bản đồ
 var TRONG_KEM = self !== top && window.name === 'mfkem', KEM_SAN = false;
-if (KHUNG_BD || TRONG_KEM) document.body.classList.add('trongBD');
+if (KHUNG_BD || TRONG_KEM) document.body.classList.add('trongBD'); if (KHUNG_BD) document.body.classList.add('bdGop');   // bdGop: hàng tab con nằm ở đầu màn làm việc của Bản đồ
 function tab(t) {
   if (TAB_CU[t]) { var cu = TAB_CU[t]; t = cu[0]; if (t === 'dg') DG_CUON = cu[1]; else AT_XEM = cu[1]; }
   if (t !== 'ph') GY_DAY = false;
@@ -507,20 +508,9 @@ function veDs() {
 // So sánh: hôm qua TỚI CÙNG GIỜ (không phải cả ngày hôm qua).
 var TQ_SD = { cn: [], phongCn: {}, tt: {} }, TQK = 'nay', TQC = 'tat', TQD = null, TQ_TU = '', TQ_LUC = 0, TQ_LUOT = 0, GIO_TQ = 0, TQ_LIVE = {};
 var KY_TQ = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang', 'Tháng này']];
-function laMay(p) { return !/^(In (thêm|lại)|Test)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
-function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0, them: 0, ca: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; if (p.them) { r.them += (p.tm || 0) + (p.ck || 0); r.ca += p.ca ? 1 : 0; return; } r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
 // 17/12 (Hào OK): số doanh thu chung – ca đã chốt lấy số Chốt ca (gồm phụ kiện, in thêm quầy, self-booth), ca đang chạy lấy số máy.
 // Mỗi ca đã chốt thêm 1 dòng "them" = chốt ca − tiền máy trong khung giờ ca (giữ nguyên số phiên, từng máy). Ca 3 qua 0h: phần sau 0h trừ vào ngày sau.
-function caChotTq(ca) {
-  var ds = [];
-  (ca || []).forEach(function (c) {
-    var nua = cong(c.ngay, 1) + ' 00:00:00', m1 = { tm: 0, ck: 0 }, m2 = { tm: 0, ck: 0 };
-    TQD.forEach(function (p) { if (p.cn !== c.cn || p.luc < c.tu || p.luc >= c.den) return; var m = p.luc < nua ? m1 : m2; m.tm += p.tm || 0; m.ck += p.ck || 0; });
-    ds.push({ cn: c.cn, luc: c.den < nua ? c.den : c.ngay + ' 23:59:58', tm: c.tm - m1.tm, ck: c.ck - m1.ck, them: 1, ca: c.ca });
-    if (m2.tm || m2.ck) ds.push({ cn: c.cn, luc: nua, tm: -m2.tm, ck: -m2.ck, them: 1 });
-  });
-  return ds;
-}
+// Phần tính (laMay, gom, soDo, ghepTq) ở tinh-tq.js, dùng chung với dãy số đầu trang Bản đồ.
 function locTq(tu, den, gio) { return (TQD || []).filter(function (p) { var n = p.luc.slice(0, 10); return n >= tu && n <= den && (TQC === 'tat' || p.cn === TQC) && (!gio || n < den || p.luc.slice(11, 19) <= gio); }); }
 function ssTq(a, b, chu) { if (!b) return '<span class="ss">' + esc(chu) + ': chưa có số</span>'; var p = Math.round((a - b) / b * 100); return '<span class="ss"><span class="cum ' + (p >= 0 ? 'len' : 'xuong') + '">' + (p >= 0 ? '▲ +' : '▼ ') + p + '%</span> <span class="cum">so với ' + esc(chu) + '</span></span>'; }
 function kyTq() {
@@ -543,7 +533,7 @@ function veTq() {
     if (luot !== TQ_LUOT) return;   // đã đổi kỳ trong lúc chờ → bỏ kết quả cũ
     TQ_TU = tu; var sd = TQ_SD = soDo(r[3] || {}); TQ_LIVE = {}; sd.cn.forEach(function (c) { if (c.live) TQ_LIVE[c.ma] = c.live; });
     // 07/12 (Hào): chỉ tính doanh thu từ lúc chi nhánh go live app MRF (chi_nhanh[].go_live_booth); trước đó / CN chưa go live = máy chạy thử
-    TQD = r[0].filter(function (p) { var cn = p.cn = p.cn || sd.phongCn[p.phong] || '', l = TQ_LIVE[cn]; return laMay(p) && l && p.luc >= l; }); TQD = TQD.concat(caChotTq(r[4])).sort(function (x, y) { return x.luc < y.luc ? -1 : 1 }); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
+    TQD = ghepTq(r[0], sd, r[4]); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
   clearInterval(GIO_TQ); GIO_TQ = setInterval(function () { if (!$('tq').hidden && TQK === 'nay') { TQ_LUC = 0; veTq(); } }, 120000);
 }
 function veTqMoi() {
@@ -1233,15 +1223,6 @@ function chonPh(i) {
 // ---------- chi nhánh / phòng theo cau-hinh/mirafilm.json (07/12): CN1 → CN2 → CN3, phòng theo thứ tự trong cấu hình
 var CH_P;
 function cauHinh() { return CH_P || (CH_P = fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json() }).catch(function () { CH_P = null; return {} })); }
-function soDo(c) {   // { cn: [{ma, dc, live, phong:[tên pb/oh]}], phongCn: {phòng: 'CN1'}, tt: {phòng: thứ tự} }
-  var r = { cn: [], phongCn: {}, tt: {} }, i = 0;
-  (c.chi_nhanh || []).forEach(function (x) {
-    var o = { ma: x.ma_noi_bo, dc: (x.dia_chi && x.dia_chi.vi) || '', live: x.go_live_booth || '', phong: [] };
-    (x.phong || []).forEach(function (p) { r.phongCn[p.ten] = o.ma; r.tt[p.ten] = i++; if (p.loai !== 'sb') o.phong.push(p.ten); });
-    r.cn.push(o);
-  });
-  return r;
-}
 function ttCn(sd, cn) { for (var i = 0; i < sd.cn.length; i++) if (sd.cn[i].ma === cn) return i; return 99; }
 function ttPhong(sd, ph) { return ph in sd.tt ? sd.tt[ph] : 999; }
 // ---------- analytics: tính từ bảng phiên (phòng, khung, màu ảnh, khổ, số lượng, số tờ, tiền, giờ, album)

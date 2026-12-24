@@ -1005,8 +1005,8 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 }
 
 /* 24/12 /booth trong khung của Bản đồ: bản đồ bên trái thay cho đầu trang và menu */
-.trongBD header,.trongBD nav#nav,.trongBD #navDuoi{display:none!important}.trongBD main{max-width:none;margin:0;padding:20px 22px 40px}
-@media (max-width:820px){.trongBD main{padding:14px 14px 40px}}
+.trongBD header,.trongBD nav#nav,.trongBD #navDuoi{display:none!important}.trongBD main{max-width:none;margin:0;padding:12px 18px 32px}.trongBD #gopThanh{margin-bottom:12px;padding-bottom:8px}.trongBD main>section>h2:first-child,.bdGop #gopThanh{display:none!important}
+@media (max-width:820px){.trongBD main{padding:10px 14px 32px}}
 
 /* 24/12 mở kèm (mo-kem.js): chỗ vừa bấm sáng lên, hàng nút sang nơi liên quan, ngăn bên phải khi /booth mở riêng trên màn rộng */
 a.lkDang,.lkDang{color:var(--vang)}.gyO.lkDang{border-color:var(--vang)}
