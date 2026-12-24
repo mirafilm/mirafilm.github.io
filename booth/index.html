@@ -3,6 +3,9 @@
 <script src="/chung/bao-loi.js?v=d87d1e23"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<script>/* 24/12 (Hào): màn rộng của admin mở Bản đồ trước. Có #tab, tải lại trang, điện thoại, hoặc /booth đang nằm trong bản đồ thì ở lại đây. */
+function sangBanDo(){try{if(self===top&&!location.hash&&!location.search&&innerWidth>1000&&localStorage.getItem('mfbooth_vao')&&localStorage.getItem('mfbooth_bd')&&!/reload|back/.test((performance.getEntriesByType('navigation')[0]||{}).type)){location.replace('ban-do/');return true}}catch(e){}return false}
+sangBanDo();</script>
 <title>Quản trị booth – Mirafilm</title>
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MRF Booth">
-<link rel="stylesheet" href="booth.css?v=4c5acd2b">
+<link rel="stylesheet" href="booth.css?v=b9580e12">
 </head><body class="khoa">
 <div id="dangNhap">
   <div class="ve">
@@ -59,6 +62,7 @@
     <div id="viecGap" hidden></div>
     <section id="tq"></section>
     <section id="ph" hidden></section>
+    <section id="sb" hidden></section>
     <section id="st" hidden></section>
     <section id="gn" hidden></section>
     <section id="kq" hidden></section>
@@ -90,5 +94,5 @@
 <div id="themSheet" onclick="if(event.target===this)this.classList.remove('mo')"><div class="tm" id="themDs"></div></div>
 <div id="tip"></div>
 <div id="inMa"></div>
-<script src="/chung/nut.js?v=15f27394"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script><script src="/nhan-vien/chi-ket.js?v=f1cc2158"></script><script src="booth.js?v=e93baad5"></script><script src="muc-gon.js?v=1f2152ef"></script><script src="hoi-dap.js?v=c8db2687"></script><script src="du-bao.js?v=683c3a3c"></script><script src="goi-y.js?v=c5b71194"></script><script src="hanh-vi.js?v=b747a5c7"></script><script src="tim-kiem.js?v=932b85b3"></script><script src="vao-ca.js?v=1cc1bed7"></script><script src="ma.js?v=cb9d740f"></script><script src="goi-y-nen.js?v=240074e4"></script><script src="khach-than-thiet.js?v=72e56b7c"></script><script src="thong-bao.js?v=f6b74c08"></script><script src="cai-dat-may.js?v=96af6a9c"></script><script src="du-phong.js?v=83d6780e"></script><script src="kho.js?v=df009da5"></script><script src="luong.js?v=c77536b3"></script><script src="tai-chinh.js?v=3d887d46"></script><script src="dich-vu.js?v=5df8b303"></script><script src="viec-gap.js?v=80a7ff64"></script><script src="phuong-an.js?v=8b8b967f"></script><script src="loi-app.js?v=f889e37b"></script><script src="lien-ket.js?v=7fcdb42a"></script><script src="/chung/giu-day.js?v=fbbeab59"></script><script src="vuot.js?v=a92508fd"></script><script src="dem.js?v=e6f3d8bc"></script>
+<script src="/chung/nut.js?v=15f27394"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script><script src="/nhan-vien/chi-ket.js?v=f1cc2158"></script><script src="booth.js?v=8d694aaf"></script><script src="muc-gon.js?v=bf2c5d13"></script><script src="hoi-dap.js?v=c8db2687"></script><script src="du-bao.js?v=eee1e810"></script><script src="goi-y.js?v=0b410cc9"></script><script src="hanh-vi.js?v=c70fff7f"></script><script src="tim-kiem.js?v=932b85b3"></script><script src="vao-ca.js?v=819c4ceb"></script><script src="ma.js?v=1dc4478a"></script><script src="self-booth.js?v=9456dad7"></script><script src="goi-y-nen.js?v=13089b0d"></script><script src="khach-than-thiet.js?v=72e56b7c"></script><script src="thong-bao.js?v=1fe7358d"></script><script src="cai-dat-may.js?v=c2ef8082"></script><script src="du-phong.js?v=1563ab7a"></script><script src="kho.js?v=df009da5"></script><script src="luong.js?v=bc30be3e"></script><script src="tai-chinh.js?v=571a6d1b"></script><script src="dich-vu.js?v=5df8b303"></script><script src="viec-gap.js?v=de6c0287"></script><script src="phuong-an.js?v=8b8b967f"></script><script src="loi-app.js?v=9f35cd6f"></script><script src="mo-kem.js?v=52d0c412"></script><script src="lien-ket.js?v=1d4628ec"></script><script src="/chung/giu-day.js?v=fbbeab59"></script><script src="vuot.js?v=a92508fd"></script><script src="dem.js?v=e6f3d8bc"></script>
 </body></html>

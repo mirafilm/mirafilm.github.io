@@ -62,14 +62,13 @@ function veTb2() {
         (admin || x.cuaToi ? '<p style="margin:10px 0 0"><button class="n' + (x.an ? '' : ' do') + '" onclick="tbThuHoi(' + x.id + ',' + (x.an ? 1 : 0) + ')">' + (x.an ? 'Hiện lại trên app' : 'Thu hồi') + '</button></p>' : '') : '') + '</div>';
   }).join('') || '<p class="nho">Chưa đăng thông báo nào.</p>');
   $('tb').innerHTML = h;
-  // 24/12: Soạn | Đang hẹn | Đã đăng, mỗi mục 1 dòng (muc-gon.js). Đang viết dở hoặc sửa bài hẹn thì mục Soạn mở sẵn
+  // 24/12: Soạn | Đang hẹn | Đã đăng, mỗi mục 1 dòng (muc-gon.js). Bấm Sửa một bài hẹn thì mục Soạn mở sẵn
   var the = [].slice.call($('tb').querySelectorAll(':scope > .the')), lo = hen.filter(function (x) { return x.tt === 'lo' }).length, dau = hen.filter(function (x) { return x.tt !== 'lo' }).sort(function (a, b) { return a.gio < b.gio ? -1 : 1 })[0], moi = ds.filter(function (x) { return !x.an })[0];
-  var viet = !!(TB_NHAP.id || TB_NHAP.tieu.trim() || TB_NHAP.nd.trim()), tong = moi ? moi.daDoc.length + moi.chuaDoc.length : 0;
-  if (TB_NHAP.id) mgDat('tb', 'soan');
+  var viet = function () { return !!(TB_NHAP.id || TB_NHAP.tieu.trim() || TB_NHAP.nd.trim()) }, tong = moi ? moi.daDoc.length + moi.chuaDoc.length : 0;
   mucGon('tb', [
-    { k: 'soan', ten: TB_NHAP.id ? 'Sửa bài hẹn' : 'Soạn thông báo', el: [the[0]], tom: function () { return { tt: viet ? 'vang' : '', chu: viet ? 'Đang viết dở: ' + (TB_NHAP.tieu.trim() || 'chưa có tiêu đề') : 'Đăng ngay hoặc hẹn giờ' } } },
+    { k: 'soan', ten: TB_NHAP.id ? 'Sửa bài hẹn' : 'Soạn thông báo', el: [the[0]], tom: function () { return { tt: viet() ? 'vang' : '', chu: viet() ? 'Đang viết dở: ' + (TB_NHAP.tieu.trim() || 'chưa có tiêu đề') : 'Đăng ngay hoặc hẹn giờ' } } },
     { k: 'hen', ten: 'Đang hẹn', el: the.slice(1, 1 + hen.length), tom: function () { return { tt: lo ? 'do' : 'la', chu: lo ? lo + ' bài chưa đăng được' + (hen.length > lo ? ' | ' + (hen.length - lo) + ' bài chờ tới giờ' : '') : dau.tieu + ' | ' + tbNgayGio(dau.gio) + (hen.length > 1 ? ' | thêm ' + (hen.length - 1) + ' bài' : '') } } },
-    { k: 'dang', ten: 'Đã đăng (90 ngày)', el: ds.length ? the.slice(1 + hen.length) : [$('tb').lastElementChild], tom: function () { return { tt: '', chu: moi ? moi.tieu + ' | đã đọc ' + moi.daDoc.length + '/' + tong : 'Chưa đăng bài nào' } } }],
+    { k: 'dang', ten: 'Đã đăng (90 ngày)', el: ds.length ? the.slice(1 + hen.length) : [$('tb').lastElementChild], tom: function () { return { tt: '', chu: moi ? moi.tieu + ' | đã đọc ' + moi.daDoc.length + '/' + tong : ds.length ? 'Không còn bài nào đang hiện' : 'Chưa đăng bài nào' } } }],
     { bo: [].slice.call($('tb').querySelectorAll(':scope > h3')) });
 }
 function tbMo(id) { TB_MO[id] = !TB_MO[id]; veTb2(); }
@@ -83,7 +82,7 @@ function tbLuc(hen) {
 function tbHenSua(id) {
   var x = ((TB_D && TB_D.hen) || []).filter(function (y) { return y.id === id })[0]; if (!x) return;
   if (!TB_NHAP.id && (TB_NHAP.tieu.trim() || TB_NHAP.nd.trim())) { bao('Ô soạn đang có bài viết dở. Đăng hoặc xoá bài đó rồi sửa.'); return; }
-  TB_NHAP = { tieu: x.tieu, nd: x.nd, cn: x.cn, day: !!x.day, hen: true, gio: x.gio.replace(' ', 'T'), id: id }; veTb2(); $('tbTieu').scrollIntoView({ block: 'center' }); $('tbTieu').focus({ preventScroll: true });
+  TB_NHAP = { tieu: x.tieu, nd: x.nd, cn: x.cn, day: !!x.day, hen: true, gio: x.gio.replace(' ', 'T'), id: id }; mgDat('tb', 'soan'); veTb2(); $('tbTieu').scrollIntoView({ block: 'center' }); $('tbTieu').focus({ preventScroll: true });
 }
 function tbBoSua() { TB_NHAP = tbTrong(TB_NHAP.cn); veTb2(); }
 function tbHenHuy(b, id, lo) {

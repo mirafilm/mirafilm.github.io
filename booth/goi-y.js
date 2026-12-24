@@ -12,7 +12,7 @@
 //  chạm trượt – màn có ≥ 100 lần chạm, ≥ 15% không trúng nút → xem bản đồ chạm, nút cần to/dời
 //  hết giờ chọn ảnh ≥ 10% lượt tới màn Chọn ảnh (≥ 30) → tăng giây chọn ảnh ở Cài đặt máy
 //  phòng bỏ ngang cao hơn TB ≥ 8 điểm (≥ 30 lượt) → nếu phòng đó cũng đang giảm phiên thì GỘP vào 1 gợi ý (2 căn cứ), không thì gợi ý riêng
-/* global $, esc, goi, bao, DT_HEP, cauHinh, soDo, laSb, laTest, tenKieu, ngay, nd, cong, thuNgay, TQ, duBao, dbT2, dbKhoa, tab, pxO, pxTai, gyTk */
+/* global vgMo, $, esc, goi, bao, DT_HEP, cauHinh, soDo, laSb, laTest, tenKieu, ngay, nd, cong, thuNgay, TQ, duBao, dbT2, dbKhoa, tab, pxO, pxTai, gyTk */
 /* exported veGoiY, gyAn, gyThem */
 var GY = null, GY_LUC = 0, GY_THEM = false, GY_AN = {};
 function gyTuan() { return dbT2(ngay(new Date())); }
@@ -41,7 +41,7 @@ function gyHv(hv, out) {   // luật từ hành vi chạm (18/12) – trả mả
   if (tr) { var m = hv.man[tr]; r.push({ id: 'hvtruot|' + tr, muc: 'vang', nhom: 'Hành vi', tieu: pt(m.chet, m.cham) + '% lần chạm ở màn ' + (GY_HV_TEN[tr] || tr) + ' không trúng nút', nd: m.chet + '/' + m.cham + ' lần chạm. Khách ở màn này trung vị ' + m.giay + ' giây.', lam: 'Mở bản đồ chạm (Chỉ chạm chết): vùng khách chạm nhiều mà không có nút thì làm nút to hơn hoặc dời nút tới đó.', tab: 'hv', w: 55 + pt(m.chet, m.cham) / 2 }); }
   // hết giờ chọn ảnh
   var ca = hv.man.chonanh ? hv.man.chonanh.luot : 0, het = (hv.het || {}).chonanh || 0;
-  if (ca >= 30 && het / ca >= 0.1) r.push({ id: 'hvhet|chonanh', muc: 'vang', nhom: 'Hành vi', tieu: pt(het, ca) + '% khách hết giờ ở màn Chọn ảnh', nd: het + '/' + ca + ' lượt hết đếm ngược trước khi chọn xong, máy tự chọn ảnh.', lam: 'Tăng giây chọn ảnh ở Máy & giá › Cài đặt máy (thử thêm 15 giây), tuần sau xem lại.', tab: 'may', w: 58 + pt(het, ca) / 2 });
+  if (ca >= 30 && het / ca >= 0.1) r.push({ id: 'hvhet|chonanh', muc: 'vang', nhom: 'Hành vi', tieu: pt(het, ca) + '% khách hết giờ ở màn Chọn ảnh', nd: het + '/' + ca + ' lượt hết đếm ngược trước khi chọn xong, máy tự chọn ảnh.', lam: 'Tăng giây chọn ảnh ở Máy & giá › Cài đặt máy (thử thêm 15 giây), tuần sau xem lại.', tab: 'may', phan: 'cd', w: 58 + pt(het, ca) / 2 });
   // phòng bỏ ngang cao – gộp với gợi ý phòng giảm phiên nếu có
   var ph = hv.phong || {}, tl = 0, tn = 0; Object.keys(ph).forEach(function (p) { tl += ph[p].luot - ph[p].xong; tn += ph[p].luot; }); var tb = tn ? tl / tn : 0;
   Object.keys(ph).forEach(function (p) { var x = ph[p]; if (x.luot < 30) return; var v = (x.luot - x.xong) / x.luot; if (v - tb < 0.08) return;
@@ -103,7 +103,7 @@ function veGoiYVe() {
   var con = GY.ds.filter(function (x) { return !gyDaAn(x.id); }), an = GY.ds.length - con.length, dau = con.slice(0, GY_THEM ? 99 : 5);
   var dong = function (x) {
     return '<div class="vgDong vg-' + (x.muc === 'la' ? 'la' : x.muc) + (x.tab ? ' coMo' : '') + '"><div class="vgNd"' + (x.tab ? ' onclick="if(DT_HEP.matches)tab(\'' + x.tab + '\')"' : '') + '><div class="vgTieu">' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + (x.hai ? ' + Hành vi' : '') + '</span></div>' +
-      '<div class="nho">' + esc(x.nd) + '</div><div class="vgLam">' + esc(x.lam) + '</div></div><div class="vgNut">' + (x.tab ? '<button class="n" onclick="tab(\'' + x.tab + '\')">Mở</button>' : '') +
+      '<div class="nho">' + esc(x.nd) + '</div><div class="vgLam">' + esc(x.lam) + '</div></div><div class="vgNut">' + (x.tab ? '<button class="n" onclick="vgMo(\'' + x.tab + '\',\'' + (x.phan || '') + '\')">Mở</button>' : '') +
       '<button class="n nhat" onclick="gyAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\')" title="Đã làm: ẩn tới hết tuần, tuần sau số liệu vẫn vậy thì hiện lại" aria-label="Đã làm">✓<span class="vgChu"> Đã làm</span></button></div></div>' + pxO('gy', x);   // 23/12 phương án agent soạn (phuong-an.js)
   };
   if (!con.length) { el.innerHTML = '<div class="vgOn"><i></i><b>Tuần này chưa có gợi ý mới' + (an ? ' | ' + an + ' việc đã làm' : '') + '</b><span>' + GY.n + ' phiên</span></div>'; return; }

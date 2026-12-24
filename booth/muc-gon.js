@@ -37,10 +37,13 @@ function mgTom(id) {   // số mới về: chỉ vẽ lại các dòng, không �
   (MG[id] || []).forEach(function (m) { var e = $('mgD-' + id + '-' + m.k); if (!e) return; var f = document.activeElement === e; e.outerHTML = mgDau(id, m); if (f) $('mgD-' + id + '-' + m.k).focus({ preventScroll: true }); });
 }
 function mgMo(id, k) {
-  var e = $('mgD-' + id + '-' + k); if (!e) return; var y = e.getBoundingClientRect().top;
+  mgTom(id); var e = $('mgD-' + id + '-' + k); if (!e) return; var y = e.getBoundingClientRect().top;
   if (MG_MO[id] === k) { if (!DT_HEP.matches) return; MG_MO[id] = ''; } else MG_MO[id] = k;
   MG[id].forEach(function (m) { var mo = m.k === MG_MO[id], d = $('mgD-' + id + '-' + m.k); d.classList.toggle('mo', mo); d.setAttribute('aria-expanded', String(mo)); $('mgT-' + id + '-' + m.k).hidden = !mo; });
   scrollBy(0, e.getBoundingClientRect().top - y);   // mục phía trên vừa đóng: giữ dòng vừa bấm đứng yên
 }
 function mgDat(id, k) { MG_MO[id] = k; MG_CUON[id] = 1; }
 function mgTen(ds, n) { n = n || 2; return ds.slice(0, n).join(', ') + (ds.length > n ? ' và ' + (ds.length - n) + ' nữa' : ''); }   // "A, B và 3 nữa"
+// Màn đang hẹp được kéo rộng ra (đóng ngăn mở kèm, xoay máy): máy tính luôn phải có 1 mục mở
+function mgRong() { if (!DT_HEP.matches) Object.keys(MG).forEach(function (id) { if (!MG_MO[id] && $('mg-' + id)) mgMo(id, MG[id][0].k); }); }
+if (DT_HEP.addEventListener) DT_HEP.addEventListener('change', mgRong); else DT_HEP.addListener(mgRong);

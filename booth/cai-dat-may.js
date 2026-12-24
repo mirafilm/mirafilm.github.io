@@ -45,7 +45,7 @@ function cdDangHtml(x, ds, laMay) {
 function veCaiDat() {
   var o = $('mayCaiDat'); if (!o) return;
   if (!o.innerHTML) o.innerHTML = '<p class="nho">Đang tải cài đặt máy…</p>';
-  goi('cdMay').then(function (d) { CDM.d = d; cdVeGiuO(); }, function (e) { o.innerHTML = '<p class="nho">' + esc(e.message) + '</p>'; });
+  goi('cdMay').then(function (d) { CDM.d = d; CDM.loi = 0; cdVeGiuO(); }, function (e) { CDM.loi = 1; mgTom('may'); o.innerHTML = '<p class="nho">' + esc(e.message) + '</p>'; });
 }
 // vẽ lại mà không mất ô đang gõ dở (lưu ô trước xong thì trang vẽ lại trong lúc đang gõ ô sau)
 function cdVeGiuO() {
@@ -57,9 +57,10 @@ function cdVeGiuO() {
 }
 // 24/12 dòng tóm tắt ở mục Cài đặt máy (muc-gon.js): máy đang tắt sẽ tự nhận khi mở, nên không báo vàng
 function cdTom() {
-  var d = CDM.d; if (!d) return { tt: '', chu: 'Đang tải…' };
+  var d = CDM.d; if (CDM.loi) return { tt: 'vang', chu: 'Chưa tải được' }; if (!d) return { tt: '', chu: 'Đang tải…' };
   var cho = d.may.filter(function (x) { return x.bc && x.v && x.bc.v !== x.v }).map(function (x) { return x.phong || x.may });
-  return { tt: cho.length ? '' : 'la', chu: d.lop.length + ' mục đang đặt | ' + (cho.length ? mgTen(cho) + ' chưa nhận' : 'các máy đã nhận') };
+  var co = d.may.some(function (x) { return x.bc && x.v }), het = d.may.every(function (x) { return x.bc });
+  return { tt: cho.length || !co ? '' : 'la', chu: d.lop.length + ' mục đang đặt' + (cho.length ? ' | ' + mgTen(cho) + ' chưa nhận' : co ? ' | ' + (het ? 'các máy đã nhận' : 'máy có hỗ trợ đã nhận') : '') };
 }
 function veCaiDat2() {
   var o = $('mayCaiDat'), d = CDM.d, pv = CDM.pv, laMay = pv.indexOf('may:') === 0, m = laMay ? cdMayCua(pv.slice(4)) : null;
