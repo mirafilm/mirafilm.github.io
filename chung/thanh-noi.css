@@ -4,7 +4,7 @@
 :root{--noi-day:max(10px,calc(env(safe-area-inset-bottom) - 14px));--noi-cao:58px}
 .thanh#thanh,#navDuoi{
   left:max(12px,calc(50vw - 230px));right:max(12px,calc(50vw - 230px));bottom:var(--noi-day);height:var(--noi-cao);
-  margin:0;padding:4px;border:1px solid rgba(233,230,215,.16);border-radius:999px;
+  margin:0;grid-auto-columns:minmax(min-content,1fr);padding:4px;border:1px solid rgba(233,230,215,.16);border-radius:999px;
   box-shadow:0 8px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07)}
 .thanh#thanh{background:#1E1A18}
 #navDuoi{background:#1F0E0B}
