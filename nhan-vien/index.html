@@ -412,13 +412,13 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="/chung/nut.js?v=15f27394"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
-<script src="chot-ca.js?v=5ce8de39"></script>
+<script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=5ce8de39"></script>
 <script src="khach.js?v=9d788374"></script>
 <script src="dang-ky.js?v=6614e8d9"></script>
 <script src="duyet.js?v=f76218e0"></script>
 <script src="viec-ql.js?v=35b15dfc"></script><script src="luong.js?v=8de5d9ea"></script><script src="chi-ket.js?v=f1cc2158"></script>
 <script src="so-tay.js?v=ae5ae86a"></script>
-<script src="hoi-dap.js?v=0d7c8e23"></script>
+<script src="hoi-dap.js?v=83e00ce9"></script>
 <script src="uu-dai.js?v=6d2438e0"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
@@ -437,7 +437,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
       .then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
   }
   var XEM = ''; try { XEM = localStorage.getItem('mfnv_xem') || ''; } catch (e) { }   // admin: "xem như" ai (05/12)
-  function nv(lenh, a) { a = a || {}; if (XEM && !a.xemNhu) a.xemNhu = XEM; return api('btNV', ['', lenh, a]).catch(function (e) { if (/Phiên đăng nhập đã hết|dành cho tài khoản nhân viên/.test(e.message)) { moDN(e.message); } throw e; }); }
+  function nv(lenh, a) { a = a || {}; if (XEM && !a.xemNhu) a.xemNhu = XEM; return api('btNV', ['', lenh, a]).then(function (d) { demViec('ok_', lenh, a); return d; }, function (e) { if (!/Phiên đăng nhập|dành cho tài khoản|Mất kết nối/.test(e.message)) demViec('loi_', lenh, a); throw e; }).catch(function (e) { if (/Phiên đăng nhập đã hết|dành cho tài khoản nhân viên/.test(e.message)) { moDN(e.message); } throw e; }); }
   // 05/12 nhanh hơn: lệnh chỉ đọc → hiện NGAY dữ liệu lần trước (lưu trong máy), rồi tự thay bằng số mới khi máy chủ trả về.
   // ve(d, cu): cu = true khi đang là dữ liệu cũ. Mất mạng mà có dữ liệu cũ → giữ nguyên, không báo lỗi đè lên.
   function nhoK(lenh, a) { return 'mfnv_c|' + XEM + '|' + lenh + '|' + JSON.stringify(a || {}); }
@@ -460,7 +460,21 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     var cu = b.innerHTML; b.setAttribute('data-chac', '1'); b.classList.add('chac'); b.innerHTML = chu;
     b._t = setTimeout(function () { b.removeAttribute('data-chac'); b.classList.remove('chac'); b.innerHTML = cu; }, 4000);
   };
+  // 23/12 (Hào duyệt): đếm thao tác ẩn danh (chung/dem.js) – tổng cả 3 chi nhánh theo tuần, không gửi ai làm; quản lý và admin không đếm. Bật: mirafilm.json › dem_thao_tac.app_nv
+  // KHÔNG thêm vào DEM_VIEC: góp ý ẩn danh, chuyện riêng, mật khẩu, việc quản lý.
+  var DEM_VIEC = ['vaoCa', 'raCa', 'ccGui', 'chiThem', 'ghiChu', 'baoSuCo', 'dk', 'xinDoi', 'xinCheo', 'cheoTraLoi', 'layMa', 'traMa', 'kmDung', 'hdHoi', 'sbLenh'], ccTu = null, ccTong = 0;
+  function demTabChot(t) { if (!window.DEM) return; if (ccTu !== null) { ccTong += DEM.giay() - ccTu; ccTu = null; } if (t === 'tabChot') ccTu = DEM.giay(); }
+  function demViec(kq, lenh, a) {
+    if (!window.DEM || DEM_VIEC.indexOf(lenh) < 0 || (lenh === 'dk' && a.fn !== 'dkBam')) return;   // 'dk' còn là lệnh đọc lịch, tự hỏi lại mỗi 15 giây: chỉ đếm lúc bấm ô ca
+    DEM.dem(kq + lenh);
+    if (kq + lenh === 'ok_ccGui' && ccTu !== null) { DEM.khoang('tcc_', ccTong + DEM.giay() - ccTu); ccTong = 0; ccTu = DEM.giay(); }
+  }
+  if (window.DEM) {
+    DEM.batDau('nv', function () { return !!NV && !NV.ql && !NV.admin && !NV.chiXem && !XEM; }); DEM.buoc('mo');
+    if (!window.MF_DEMO) setTimeout(function () { fetch('/cau-hinh/mirafilm.json').then(function (r) { return r.json(); }).then(function (j) { DEM.bat(j.dem_thao_tac && j.dem_thao_tac.app_nv); }).catch(function () { }); }, 3000);
+  }
   function chonTab(t) {
+    if (window.DEM) { DEM.dem('tab_' + t); demTabChot(t); }
     ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabHoiDap', 'tabUuDai', 'tabThem', 'tabTB'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
     [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t || (t === 'tabSoTay' && b.getAttribute('data-t') === 'tabHoiDap') || ((t === 'tabLich' || t === 'tabTB') && b.getAttribute('data-t') === 'tabThem')); });   // 21/12: Sổ tay mở từ Hỏi đáp; Lịch, Bảng thông báo nằm trong Thêm
     if (t === 'tabChot') window.ChotCa.mo();
@@ -488,7 +502,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
   function moKhachCN(cn) { window.Khach.dat(cn); chonTab('tabCa'); chonSeg('segKhach'); }
 
-  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
+  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); if (window.DEM && NV) DEM.gui(); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
 
   // Vào ca: theo lịch (máy chủ kiểm) + GPS trong 150 m quanh tiệm (quản lý ghim vị trí ở Thêm). Ra ca lệch giờ hết ca > 15′ → ghi lý do.
   function layViTri() {
