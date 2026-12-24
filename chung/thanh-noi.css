@@ -28,5 +28,5 @@
 @media (prefers-reduced-motion:reduce){.thanh#thanh button,#navDuoi button{transition:none}}
 /* Hỏi đáp (app NV, hoi-dap.js dùng --hd-day): ô gửi nằm trên thanh nổi, phần dưới ô gửi tô kín để tin nhắn không lộ ra quanh thanh */
 :root{--hd-day:calc(var(--noi-cao) + var(--noi-day) + 8px)}
-body:not(.dangGo) .hd-goi{box-shadow:0 96px 0 var(--nen)}
+body:not(.dangGo) .hd-goi{box-shadow:0 48px 0 var(--nen),0 96px 0 var(--nen)}
 @media (max-width:350px){.thanh#thanh button,#navDuoi button{font-size:10px !important}}
