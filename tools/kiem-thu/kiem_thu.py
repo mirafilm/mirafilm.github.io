@@ -1718,6 +1718,26 @@ async def main():
         kt(await pg.input_value('#ph select.phongSel') == 'cn:CN3' and await pg.evaluate("PH_DS.length>0 && PH_DS.every(p=>p.cn==='CN3')") and 'Velvet' not in await pg.inner_text('#ph table.ph tbody'), 'Phiên chụp: chọn "Cả CN3" → chỉ phiên CN3')
         await pg.select_option('#ph select.phongSel', 'The Marquee'); await pg.wait_for_timeout(500)
         kt(await pg.evaluate("PH_DS.length>0 && PH_DS.every(p=>p.phong==='The Marquee')"), 'Phiên chụp: chọn phòng trong chi nhánh → chỉ phiên phòng đó')
+        kq = await pg.evaluate("""(async()=>{   // 24/12 Phiên chụp nhiều phiên: vẽ từng lô, lọc tại chỗ, mở lại tab hiện ngay rồi mới lấy số mới
+          var cu = goi, dem = 0, them = 0, cho = function (t) { return new Promise(function (r) { setTimeout(r, t) }) }, r = {}, tre = 0;
+          var tao = function () { var h = ngay(new Date()), ds = []; for (var i = 0; i < 200 + them; i++) ds.push({ id: 'X|' + (them ? i - them : i), luc: cong(h, -Math.floor(i / 90)) + ' 12:' + ('0' + (59 - i % 60)).slice(-2) + ':00', may: 'M', phong: i % 2 ? 'The Marquee' : 'The Cabin', cn: 'CN3', kho: 'nho', sl: 2, to: 1, khung: 'K' + i, kieu: 'Canon', tam: 1000, giam: 0, ma: '', tm: 1000, ck: 0, tt: 'TM', ghi: '', nv: '', nvTen: '', al: 'thunhieu' + i, af: [], mo: 0, loai: 'pb', khach: '', soAnh: 0, phut: 0, sau: '' }); return ds; };
+          window.goi = function (l, a) { if (l !== 'phien') return cu(l, a); dem++; return cho(tre).then(tao); };
+          var het = async function (o) { for (var i = 0; i < 40 && document.querySelector('#phMoc'); i++) { scrollTo(0, document.documentElement.scrollHeight); await cho(60); } scrollTo(0, 0); return document.querySelectorAll('#ph ' + o).length; };
+          PH_KHO = null; PH_KY = '7'; PH_PHONG = ''; PH_LUOI = false; PH_CHON = ''; vePh(); await cho(150);
+          r.dau = document.querySelectorAll('#ph tr.dong').length; r.ds = await het('tr.dong'); r.ngayDs = document.querySelectorAll('#ph tr.ngayTr').length;
+          chonPh(150); r.sang = [].map.call(document.querySelectorAll('#ph tr.dong'), function (x, i) { return x.classList.contains('on') ? i : -1 }).filter(function (i) { return i >= 0 }).join();
+          r.dung = [].every.call(document.querySelectorAll('#ph tr.dong'), function (x, i) { return x.querySelector('.c3').firstChild.textContent === 'K' + i });
+          PH_PHONG = 'The Marquee'; vePh(); await cho(100); r.loc = await het('tr.dong'); r.goiLoc = dem;
+          PH_PHONG = ''; PH_LUOI = true; vePh(); await cho(100); r.luoi = await het('.luoiPh .o'); r.nhom = [].map.call(document.querySelectorAll('#ph .luoiPh'), function (x) { return x.children.length }).join();
+          PH_LUOI = false; tab('at'); await cho(200); dem = 0; tre = 300; them = 1; tab('ph'); await cho(100); r.ngay1 = PH_DS.length; r.mo = $('ph').classList.contains('dangLamMoi'); await cho(500); r.sau = PH_DS.length; r.goi = dem;
+          var p = phTai({ tu: 'x', den: 'y' }); phQuen(); await p; r.quen = PH_KHO === null && !PH_DS.length && !$('ph').innerHTML;
+          window.goi = cu; PH_CHON = ''; return r; })()""")
+        kt(60 <= kq['dau'] < 200 and kq['ds'] == 200 and kq['ngayDs'] == 3 and kq['dung'], '24/12 Phiên chụp: vẽ từng lô, cuộn hết vẫn đủ 200 phiên đúng thứ tự, 3 dòng ngày %s' % kq)
+        kt(kq['sang'] == '150', 'Phiên chụp: bấm phiên ở lô sau → sáng đúng 1 dòng')
+        kt(kq['loc'] == 100 and kq['goiLoc'] == 1, 'Phiên chụp: đổi phòng lọc tại chỗ, không hỏi lại máy chủ')
+        kt(kq['luoi'] == 200 and kq['nhom'] == '90,90,20', 'Phiên chụp: lưới ảnh vẽ từng lô, mỗi ngày vẫn 1 nhóm')
+        kt(kq['quen'], 'Phiên chụp: đăng xuất → bỏ danh sách đang giữ, kể cả lượt tải đang dở')
+        kt(kq['ngay1'] == 200 and not kq['mo'] and kq['sau'] == 201 and kq['goi'] == 1, 'Phiên chụp: mở lại tab hiện ngay, phiên mới tự vào sau khi tải xong')
         await pg.evaluate("PH_PHONG='';PH_KY='nay';vePh()"); await pg.wait_for_timeout(400)
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Analytics")'); await pg.wait_for_timeout(600)
         kt(await pg.locator('#at #goiY').count() == 1 and await pg.evaluate("$('goiY').textContent.length > 0"), '17/12 Analytics: ô Gợi ý tuần này ở đầu tab')
