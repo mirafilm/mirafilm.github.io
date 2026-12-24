@@ -322,7 +322,14 @@ function moKem(t, d) {
 }
 function dongKem() { if (!KEM.mo) return; KEM.mo = false; KEM.viec = null; $('app').classList.remove('co-kem', 'kem-rong'); kemRong.textContent = 'Mở rộng'; kemSang(); }
 window.__kem = { tab: kemTab };
+// 25/12 (Hào): Tổng quan không phải một ô trên bản đồ nên có nút riêng ở đầu trang. Bấm là mở, bấm lần nữa thì về đúng màn đang làm trước đó
+const oTQ = () => L.vai === 'anh' && !!L.id && L.u === '/booth/#tq'; let TRUOC = null;
+const veTQ = () => $('tq').setAttribute('aria-pressed', oTQ());
+$('tq').addEventListener('click', () => { S.cv = null;
+  if (oTQ()) { const t = TRUOC; TRUOC = null; if (!t || !moMan(t.id, t.vai, t.vai === 'anh' ? t.u : undefined)) dong(); return; }
+  TRUOC = L.id ? { id: L.id, vai: L.vai, u: L.u } : null; if (!L.id) S.che = 'toan'; moMan('bo', 'anh', '/booth/#tq'); });
 function veDau() {
+  veTQ();
   veTro(); const id = L.id, v = cacVai(id), m = L.u ? { u: L.u } : man(id)[L.vai];
   const cm = L.vai === 'anh' ? cacMan(id) : [], k = 'n|' + id;
   mans.replaceChildren(...(cm.length > 1 ? cm.map(([t, u]) => e('button', { 'aria-pressed': u === L.u, on: () => { L.u = u; veDau(); hien(); } }, t)) : []));
@@ -337,7 +344,7 @@ function moMan(id, vai, u) {
   if (S.nut !== id) { S.nut = id; S.viec = S.mang = null; }
   history[dangMo ? 'replaceState' : 'pushState'](null, '', '#' + id); $('app').classList.add('lam'); ve(); veDau(); hien(); return true;
 }
-function dong() { dongKem(); L.id = null; L.vai = 'anh'; luot++; $('app').classList.remove('lam'); if (location.hash) history.replaceState(null, '', location.pathname); ve(); taiSo(); }
+function dong() { dongKem(); L.id = null; L.vai = 'anh'; veTQ(); luot++; $('app').classList.remove('lam'); if (location.hash) history.replaceState(null, '', location.pathname); ve(); taiSo(); }
 // gọi sau mỗi lần vẽ cột chữ: đang làm việc mà bấm mục khác thì đổi màn; ở toàn cảnh thì có nút "Mở màn làm việc"
 function theoNut() {
   if (L.id && !S.nut) return S.cv ? undefined : dong();

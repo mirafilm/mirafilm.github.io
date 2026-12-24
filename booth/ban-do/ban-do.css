@@ -25,6 +25,7 @@ header>*{flex:none}
 .so span,.nho{font-size:.86rem;color:var(--phu)}
 .nutp{border:1px solid var(--vien);border-radius:.5rem;padding:.45rem .75rem;white-space:nowrap}
 .nutp:hover{border-color:var(--vang)}
+#tq{border-color:var(--vang);color:var(--vang);font-weight:600}#tq[aria-pressed=true]{background:var(--vang);color:#140202}
 #bd{position:relative;padding:.7rem 1.2rem;display:flex;flex-direction:column;justify-content:space-between;gap:.5rem;overflow:auto}
 #day{position:absolute;inset:0;pointer-events:none;overflow:visible}
 #day path{fill:none;stroke:var(--vang);stroke-width:1.6;opacity:.75}
