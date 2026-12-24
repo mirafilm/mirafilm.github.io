@@ -68,7 +68,7 @@ def gia_lap(fn, a):
     if fn == 'dlThongTin':
         ph = [{'i': 1, 'ten': 'The Prologue (Self-booth)', 'o': 5, 'goi': sb}, {'i': 2, 'ten': 'The Reverie', 'o': 10, 'goi': pb}] if a[0] == 'CN2' else \
              [{'i': 1, 'ten': 'The Pop Art - Grunge', 'o': 10, 'goi': pb}, {'i': 2, 'ten': 'The Velvet Noir', 'o': 10, 'goi': pb}]
-        return {'ten': 'CN', 'phong': ph, 'ngay': NGAY, 'dong': 120, 'giu': 30, 'doiMax': 3, 'het': '21:00'}
+        return {'ten': 'CN', 'phong': ph, 'ngay': NGAY, 'dong': 120, 'giu': 30, 'doiMax': 3, 'doiTruoc': 30, 'het': '21:00'}
     if fn == 'dlSlots':
         return GIO
     if fn == 'dlXem':
@@ -76,6 +76,8 @@ def gia_lap(fn, a):
             return dict(XEM, tt='cho_ck', ttNhan='Chờ chuyển khoản', hanGiu='17:30', qrData='00020101021238570010A000000727012700069704220113VQRQTEST00010208QRIBFTTA53037045802VN6304ABCD')
         if a and a[0] == 'HET':   # đã dời đủ số lần
             return dict(XEM, doi=3, duocDoi=False)
+        if a and a[0] == 'TRE':   # quá hạn dời (24/12: còn dưới 30 phút)
+            return dict(XEM, duocDoi=False, doiTruoc=30)
         return XEM
     if fn == 'dlNgayDoi':
         return {'ngay': NGAY}
@@ -916,6 +918,9 @@ async def main():
         kt(not pg._loi, 'dời bằng mã không lỗi JS %s' % pg._loi); await pg.close()
         pg = await trang(b, '/dat-lich/?cn=CN1&t=HET', kich=(390, 844)); await pg.wait_for_selector('.hetD', timeout=5000)
         kt('đủ 3 lần' in await pg.inner_text('.hetD') and await pg.locator('#doi').count() == 0 and await pg.locator('.maD').count() == 0, 'hết lượt dời → nói rõ lý do, không hiện mã'); await pg.close()
+        for duoi, chu in (('', 'trước giờ chụp ít nhất 30 phút'), ('&lang=en', 'at least 30 minutes before')):   # 24/12: hạn dời lấy từ máy chủ, hết ghi cứng 2 tiếng
+            pg = await trang(b, '/dat-lich/?cn=CN1&t=TRE' + duoi, kich=(390, 844)); await pg.wait_for_selector('.hetD', timeout=5000)
+            kt(chu in await pg.inner_text('.hetD') and await pg.locator('#doi').count() == 0, 'quá hạn dời → báo đúng hạn 30 phút' + (' (EN)' if duoi else '')); await pg.close()
 
         print('Bốc số')
         pg = await trang(b, '/lay-so/?cn=CN1&k=1234')
