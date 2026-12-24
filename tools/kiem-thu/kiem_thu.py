@@ -1725,11 +1725,13 @@ async def main():
           PH_PHONG = 'The Marquee'; vePh(); await cho(100); r.loc = await het('tr.dong'); r.goiLoc = dem;
           PH_PHONG = ''; PH_LUOI = true; vePh(); await cho(100); r.luoi = await het('.luoiPh .o'); r.nhom = [].map.call(document.querySelectorAll('#ph .luoiPh'), function (x) { return x.children.length }).join();
           PH_LUOI = false; tab('at'); await cho(200); dem = 0; tre = 300; them = 1; tab('ph'); await cho(100); r.ngay1 = PH_DS.length; r.mo = $('ph').classList.contains('dangLamMoi'); await cho(500); r.sau = PH_DS.length; r.goi = dem;
-          window.goi = cu; PH_KHO = null; PH_CHON = ''; return r; })()""")
+          var p = phTai({ tu: 'x', den: 'y' }); phQuen(); await p; r.quen = PH_KHO === null && !PH_DS.length && !$('ph').innerHTML;
+          window.goi = cu; PH_CHON = ''; return r; })()""")
         kt(60 <= kq['dau'] < 200 and kq['ds'] == 200 and kq['ngayDs'] == 3 and kq['dung'], '24/12 Phiên chụp: vẽ từng lô, cuộn hết vẫn đủ 200 phiên đúng thứ tự, 3 dòng ngày %s' % kq)
         kt(kq['sang'] == '150', 'Phiên chụp: bấm phiên ở lô sau → sáng đúng 1 dòng')
         kt(kq['loc'] == 100 and kq['goiLoc'] == 1, 'Phiên chụp: đổi phòng lọc tại chỗ, không hỏi lại máy chủ')
         kt(kq['luoi'] == 200 and kq['nhom'] == '90,90,20', 'Phiên chụp: lưới ảnh vẽ từng lô, mỗi ngày vẫn 1 nhóm')
+        kt(kq['quen'], 'Phiên chụp: đăng xuất → bỏ danh sách đang giữ, kể cả lượt tải đang dở')
         kt(kq['ngay1'] == 200 and not kq['mo'] and kq['sau'] == 201 and kq['goi'] == 1, 'Phiên chụp: mở lại tab hiện ngay, phiên mới tự vào sau khi tải xong')
         await pg.evaluate("PH_PHONG='';PH_KY='nay';vePh()"); await pg.wait_for_timeout(400)
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Analytics")'); await pg.wait_for_timeout(600)

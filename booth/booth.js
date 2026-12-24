@@ -64,7 +64,7 @@ function ra(chuDong) {
   $('doiForm').hidden = true; $('dnForm').hidden = false;
   if (chuDong) api('btThoat', ['']).catch(function () { });
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
-  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo();
+  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo(); phQuen();
 }
 // 18/12 (Hào): chưa mở khoá thì không thấy tab nào (thanh dưới, menu Thêm, menu trái). Đăng xuất xoá luôn tên tab đã vẽ.
 function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
@@ -1086,15 +1086,16 @@ function loaiPhNay() { return PH_CANH ? 'ck' : PH_TEST ? 'test' : PH_LOAI; }
 function loaiPh(v) { PH_CANH = v === 'ck'; PH_TEST = v === 'test'; PH_LOAI = v === 'pb' || v === 'sb' ? v : ''; vePh(); }
 // 24/12 (Hào: Phiên chụp hơi lag). Đo với 95 phiên/ngày: xem "Tháng này" vẽ một lần hơn 2.000 dòng nên trang đứng 1–2 giây, đổi phòng cũng tải lại từ máy chủ.
 // PH_KHO = danh sách của kỳ vừa tải: đổi phòng, loại, kiểu xem trong 1 phút thì lọc tại chỗ. Mở lại tab: hiện ngay bản đang có, tải số mới phía sau.
-var PH_KHO = null, PH_LO = 60, PH_VE = 0, PH_QS = null;
+var PH_KHO = null, PH_LO = 60, PH_VE = 0, PH_QS = null, PH_DN = 0;
 function phKhoang() { return khoang(PH_KY === '30' ? '7' : PH_KY); }
-function phTai(k) { return goi('phien', k).then(function (ds) { PH_KHO = { k: k.tu + '|' + k.den, luc: Date.now(), goc: JSON.stringify(ds), ds: ds }; return ds; }); }
+function phQuen() { PH_KHO = null; PH_DS = []; PH_LUOT++; PH_DN++; $('ph').innerHTML = ''; }   // đăng xuất: người đăng nhập sau (quản lý chỉ xem chi nhánh mình) không thấy danh sách của người trước
+function phTai(k) { var dn = PH_DN; return goi('phien', k).then(function (ds) { if (dn === PH_DN) PH_KHO = { k: k.tu + '|' + k.den, luc: Date.now(), goc: JSON.stringify(ds), ds: ds }; return ds; }); }
 function phCo(k, phut) { return PH_KHO && !PH_MO1 && PH_KHO.k === k.tu + '|' + k.den && Date.now() - PH_KHO.luc < phut * 60000; }   // mở đúng 1 phiên từ nơi khác (PH_MO1) thì luôn hỏi máy chủ
 function phMo() {
   var k = phKhoang(); if (!phCo(k, 10)) return vePh();
   var cu = PH_KHO.goc; PH_KHO.luc = Date.now(); vePh(); var luot = PH_LUOT;
   phTai(k).then(function () {
-    if (luot !== PH_LUOT || $('ph').hidden || PH_KHO.goc === cu) return;
+    if (luot !== PH_LUOT || $('ph').hidden || !PH_KHO || PH_KHO.goc === cu) return;
     if (document.activeElement === $('phTim') || (innerWidth <= 820 && $('phCt') && $('phCt').classList.contains('mo'))) return;   // đang gõ tìm hoặc đang xem 1 phiên: không vẽ lại ngang chừng, lần đổi lọc sau sẽ có số mới
     vePh(PH_VE);
   }, function (e) { if (luot === PH_LUOT) bao(e.message); });
