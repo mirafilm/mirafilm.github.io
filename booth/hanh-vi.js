@@ -1,4 +1,4 @@
-/* global $, esc, goi, bao, dangTai, ngay, khoang, thuNgay, chipKy, cauHinh, soDo, ttPhong, AT_KY:writable, AT_CN:writable, AT_PHONG:writable, AT_THU:writable */
+/* global lkKem, $, esc, goi, bao, dangTai, ngay, khoang, thuNgay, chipKy, cauHinh, soDo, ttPhong, AT_KY:writable, AT_CN:writable, AT_PHONG:writable, AT_THU:writable */
 // ================= HÀNH VI KHÁCH TRÊN MÀN CẢM ỨNG (12/12/2026, Hào "làm") =================
 // Số thật từ bảng hanh_vi (app MirafilmBooth ghi từ 07/12: mỗi lượt khách 1 dòng, kể cả bỏ ngang; không ảnh, không thông tin khách).
 // Máy chủ gom sẵn (lenh 'hanhVi', chỉ admin): phễu theo màn, bỏ ngang, thời gian mỗi màn, lưới chạm, chạm chết, chạm dồn, theo phòng.
@@ -102,7 +102,7 @@ function veHvMoi() {
   var ph = Object.keys(kq.phong).sort(function (a, b) { return ttPhong(sd, a) - ttPhong(sd, b) || (a < b ? -1 : 1) });
   h += '<div class="hvHai"><div class="the"><h3>4. Khách dừng ở mỗi màn bao lâu</h3>' + tg.map(function (id) { return '<div class="thanh"><span>' + esc(hvTen(id)) + '</span><i><em style="width:' + hvPt(kq.man[id].giay, gm) + '%"></em></i><small>' + kq.man[id].giay + ' giây</small></div>' }).join('') +
     '<p class="nho">Trung vị (lượt ở giữa). Màn chờ lâu bất thường: xem bản đồ chạm của màn đó.</p></div>' +
-    '<div class="the"><h3>5. So sánh phòng</h3>' + ph.map(function (p) { var r = kq.phong[p], bo = hvPt(r.luot - r.xong, r.luot); return '<div class="thanh"><span>' + esc(p) + '</span><i><em style="width:' + bo + '%;background:var(--do)"></em></i><small>' + bo + '% bỏ · ' + r.luot + ' lượt' + ((kq.thuPhong || {})[p] ? ' (+' + kq.thuPhong[p] + ' chạm thử)' : '') + ' · chạm chết ' + hvPt(r.chet, r.cham) + '%</small></div>' }).join('') +
+    '<div class="the"><h3>5. So sánh phòng</h3>' + ph.map(function (p) { var r = kq.phong[p], bo = hvPt(r.luot - r.xong, r.luot); return '<div class="thanh"><span>' + lkKem('ph', { ngay: HV_KQ.k.tu, den: HV_KQ.k.den, phong: p }, esc(p)) + '</span><i><em style="width:' + bo + '%;background:var(--do)"></em></i><small>' + bo + '% bỏ · ' + r.luot + ' lượt' + ((kq.thuPhong || {})[p] ? ' (+' + kq.thuPhong[p] + ' chạm thử)' : '') + ' · chạm chết ' + hvPt(r.chet, r.cham) + '%</small></div>' }).join('') +
     '<p class="nho">Mỗi lần đổi giao diện, so tỉ lệ bỏ ngang và chạm chết trước/sau để biết thay đổi có hiệu quả không.</p></div></div>';
   $('hv').innerHTML = h;
   if (m) { var cv = $('hvCv'), ve = function () { hvVe(cv, m, kq.luoi, HV_HUONG, HV_CHE) }, img = cv.previousSibling; if (img && img.tagName === 'IMG' && !img.complete) img.onload = ve; else ve(); }

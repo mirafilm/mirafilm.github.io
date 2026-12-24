@@ -12,7 +12,7 @@
 //  chạm trượt – màn có ≥ 100 lần chạm, ≥ 15% không trúng nút → xem bản đồ chạm, nút cần to/dời
 //  hết giờ chọn ảnh ≥ 10% lượt tới màn Chọn ảnh (≥ 30) → tăng giây chọn ảnh ở Cài đặt máy
 //  phòng bỏ ngang cao hơn TB ≥ 8 điểm (≥ 30 lượt) → nếu phòng đó cũng đang giảm phiên thì GỘP vào 1 gợi ý (2 căn cứ), không thì gợi ý riêng
-/* global $, esc, goi, bao, DT_HEP, cauHinh, soDo, laSb, laTest, tenKieu, ngay, nd, cong, thuNgay, TQ, duBao, dbT2, dbKhoa, tab, pxO, pxTai, gyTk */
+/* global vgMo, $, esc, goi, bao, DT_HEP, cauHinh, soDo, laSb, laTest, tenKieu, ngay, nd, cong, thuNgay, TQ, duBao, dbT2, dbKhoa, tab, pxO, pxTai, gyTk */
 /* exported veGoiY, gyAn, gyThem */
 var GY = null, GY_LUC = 0, GY_THEM = false, GY_AN = {};
 function gyTuan() { return dbT2(ngay(new Date())); }
@@ -103,7 +103,7 @@ function veGoiYVe() {
   var con = GY.ds.filter(function (x) { return !gyDaAn(x.id); }), an = GY.ds.length - con.length, dau = con.slice(0, GY_THEM ? 99 : 5);
   var dong = function (x) {
     return '<div class="vgDong vg-' + (x.muc === 'la' ? 'la' : x.muc) + (x.tab ? ' coMo' : '') + '"><div class="vgNd"' + (x.tab ? ' onclick="if(DT_HEP.matches)tab(\'' + x.tab + '\')"' : '') + '><div class="vgTieu">' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + (x.hai ? ' + Hành vi' : '') + '</span></div>' +
-      '<div class="nho">' + esc(x.nd) + '</div><div class="vgLam">' + esc(x.lam) + '</div></div><div class="vgNut">' + (x.tab ? '<button class="n" onclick="tab(\'' + x.tab + '\')">Mở</button>' : '') +
+      '<div class="nho">' + esc(x.nd) + '</div><div class="vgLam">' + esc(x.lam) + '</div></div><div class="vgNut">' + (x.tab ? '<button class="n" onclick="vgMo(\'' + x.tab + '\')">Mở</button>' : '') +
       '<button class="n nhat" onclick="gyAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\')" title="Đã làm: ẩn tới hết tuần, tuần sau số liệu vẫn vậy thì hiện lại" aria-label="Đã làm">✓<span class="vgChu"> Đã làm</span></button></div></div>' + pxO('gy', x);   // 23/12 phương án agent soạn (phuong-an.js)
   };
   if (!con.length) { el.innerHTML = '<div class="vgOn"><i></i><b>Tuần này chưa có gợi ý mới' + (an ? ' | ' + an + ' việc đã làm' : '') + '</b><span>' + GY.n + ' phiên</span></div>'; return; }

@@ -1,7 +1,7 @@
 // 23/12 (Hào): báo cáo ngắn Self-booth CN2 – thẻ 1 dòng ở Tổng quan + tab Ảnh & khách › Self-booth.
 // Trạng thái sau chụp do app quầy gửi (phien.sau): '' → Chờ chọn ảnh → Khách đã chọn ảnh → Chờ lấy ảnh → Hoàn thành.
 // Máy chủ: btQL sbBC → { bay, giu, giuChon (ngày giữ Drive: khách thường | khách chưa chọn ảnh), phong: [{ten, tt, khach, con}], ds: [{id, luc, phong, khach, goi, thu, soAnh, sau, sauLuc, chonLuc}] } (8 ngày + khách cũ hơn chưa xong, bỏ lượt test).
-/* global $, esc, goi, bao, tien, ngay, cong, thuNgay, tab, dangTai, PH_PHONG:writable, PH_KY:writable, PH_TIM:writable */
+/* global $, esc, goi, bao, tien, ngay, cong, thuNgay, tab, dangTai, kemDuoc, moKem, PH_GIO:writable, PH_PHONG:writable, PH_KY:writable, PH_TIM:writable */
 /* exported veSb, veSbThe, sbMoPh */
 var SB_BUOC = [
   ['chup', 'Đang chụp', 'khách trong phòng', '#8E8379'],
@@ -22,7 +22,7 @@ function sbGom(d) {
   ton.sort(function (a, b) { return a.luc < b.luc ? -1 : 1 });
   return { hn: hn, nay: nay, ton: ton, xong: xong };
 }
-function sbMoPh(phong) { PH_PHONG = phong; PH_KY = '7'; PH_TIM = ''; tab('ph'); }
+function sbMoPh(phong) { if (kemDuoc()) { moKem('ph', { ky: '7', phong: phong }); return; } PH_GIO = null; PH_PHONG = phong; PH_KY = '7'; PH_TIM = ''; tab('ph'); }
 function sbDong(p, phai, phu, gap) {
   return '<div class="sbDong" role="button" tabindex="0" data-p="' + esc(p.phong) + '" onclick="sbMoPh(this.getAttribute(\'data-p\'))"><span class="sbT"><b>' + esc(p.khach) + '</b><small>' + phu + '</small></span><span class="sbP' + (gap ? ' gap' : '') + '">' + phai + '</span></div>';
 }
@@ -31,7 +31,7 @@ function veSbThe() {   // Tổng quan: 1 dòng, bấm mở tab
   goi('sbBC').then(function (d) {
     var g = sbGom(d), n = g.nay.length + g.xong.length, cu = $('sbThe'); if (cu) cu.remove();
     if (!n && !g.ton.length) return;
-    var e = document.createElement('button'); e.id = 'sbThe'; e.className = 'the sbThe'; e.setAttribute('onclick', "tab('sb')");
+    var e = document.createElement('button'); e.id = 'sbThe'; e.className = 'the sbThe'; e.setAttribute('onclick', "kemDuoc()?moKem('sb',{},this):tab('sb')");
     e.innerHTML = '<span class="sbT"><b>Self-booth hôm nay</b><small><span class="cum">' + n + ' khách</span> <span class="cum">| ' + g.xong.length + ' xong</span> <span class="cum">| ' + g.nay.length + ' đang làm</span></small></span>' +
       (g.ton.length ? '<span class="nhan do">' + g.ton.length + ' cần nhắc</span>' : '<span class="nhan la">Không sót khách</span>') + '<span class="sbMui" aria-hidden="true">›</span>';
     var t = document.querySelector('#tq .tqTrai .tqHero'); if (t) t.insertAdjacentElement('afterend', e);

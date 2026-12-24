@@ -8,6 +8,7 @@ Mở các trang chính bằng Chromium (Playwright) trên một máy chủ tĩnh
 Chạy tay:  pip install playwright && python -m playwright install chromium
            python3 tools/kiem-thu/kiem_thu.py            (thêm --anh để lưu ảnh chụp vào /tmp/kiem-thu)
 """
+import ban_do
 import asyncio, datetime, functools, time, http.server, json, os, re, socketserver, sys, threading
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -328,6 +329,9 @@ def gia_lap(fn, a):
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
+        if lenh in ('bdXem', 'bdViec', 'bdSo', 'bdGhim'):   # 24/12 Bản đồ /booth/ban-do/ (chỉ admin)
+            if a[0] != 'tok-admin': raise ValueError('Tài khoản không có quyền này' if a[0] else 'Phiên đăng nhập đã hết – đăng nhập lại')
+            return ban_do.gia_lap(lenh, a[2] or {})
         if lenh in ('viecGap', 'viecGapAn'):   # 16/12 /booth › Tổng quan: Việc gấp (admin) – dữ liệu mẫu
             AN = PHIEN_GIA.setdefault('vgan', set())
             if lenh == 'viecGapAn': AN.add(a[2]['id'])
@@ -564,6 +568,8 @@ def gia_lap(fn, a):
             return {'chi_xem': False, 'cho': [], 'cho_ql': [], 'faq': [], 'gan': [], 'tuan': {}, 'hay': [], 'nut': {}, 'bo_sung': [], 'chu_de_gy': {'ca': 'Ca làm', 'ql': 'Quản lý', 'quy_trinh': 'Quy trình, app', 'do_dung': 'Đồ dùng, máy', 'khac': 'Khác'}, 'gop_y': G}
         if lenh == 'gyDaAn':   # 17/12 Gợi ý tuần: tick lưu máy chủ
             return []
+        if lenh == 'caChot' and (a[2] or {}).get('den') == '2026-12-04':   # 24/12 mở kèm: khung giờ thật của ca
+            return [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'tu': '2026-12-04 17:30:00', 'den': '2026-12-05 00:30:00', 'tm': 1, 'ck': 0}]
         if lenh == 'caChot':   # 17/12: ca đã chốt → Tổng quan dùng số chốt ca (CN1 Ca 3 hôm qua: 500k tiền mặt, máy không có phiên)
             import datetime as _d
             hq = (_d.datetime.now() - _d.timedelta(days=1)).strftime('%Y-%m-%d'); mai = _d.datetime.now().strftime('%Y-%m-%d')
@@ -769,6 +775,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     await pg.add_init_script("try{if(!sessionStorage.getItem('_kt')){sessionStorage.setItem('_kt','1');localStorage.clear();localStorage.setItem('mf_lang','%s')}}catch(e){}" % lang)   # xoá 1 lần/trang, tải lại vẫn giữ (kiểm thử mở từ bộ nhớ)
     await pg.goto('http://127.0.0.1:%d%s' % (CONG, duong))
     await pg.wait_for_timeout(1200)
+    if duong == '/booth/' and not PHIEN_GIA.get('ban_do'): await pg.evaluate('window.sangBanDo=null')   # 24/12: các bài thử cũ ở lại /booth; việc mở Bản đồ trước thử riêng ở ban_do.py
     return pg
 
 
@@ -1410,7 +1417,10 @@ async def main():
         t = await pg.inner_text('#tq'); kt('The Spotlight' in t and 'còn 22 tờ' in t and 'mất kết nối 8 giờ' in t, 'Tổng quan › Theo máy: từng phòng + trạng thái máy')
         kt('Cấu hình máy: droplet_bat=false' in t and 'CN3' in t, 'Dòng chi nhánh dưới doanh thu (17/12, thay Theo máy): cảnh báo cấu hình máy (app tự soi booth.json) hiện dưới tên phòng')
         await chup(pg, 'booth-theo-may')
-        await pg.click('.cnPhong[data-phong="The Spotlight"]'); await pg.wait_for_timeout(600)
+        await pg.click('.cnPhong[data-phong="The Spotlight"]'); await pg.wait_for_timeout(2500)   # 24/12: màn rộng mở kèm ở ngăn bên phải, Tổng quan giữ nguyên
+        k = next((x for x in pg.frames if x.name == 'mfkem'), None)
+        kt(k is not None and await k.is_visible('#ph') and await k.input_value('#ph select.phongSel') == 'The Spotlight' and await pg.is_visible('#tq'), 'Theo máy: bấm phòng → ngăn bên phải mở Phiên chụp đúng phòng, Tổng quan vẫn còn')
+        await pg.evaluate("kemDong();kemDat('ph',{ky:TQK,phong:'The Spotlight'})"); await pg.wait_for_timeout(600)
         kt(not await pg.is_hidden('#ph') and await pg.input_value('#ph select.phongSel') == 'The Spotlight', 'Theo máy: bấm phòng → Phiên chụp lọc đúng phòng')
         kt(await pg.locator('#ph .locPh button', has_text='Cần kiểm').count() == 0 and await pg.locator('#ph .locPh button', has_text='test').count() == 0 and await pg.eval_on_selector('#ph select.loaiSel', "e => [...e.options].map(o => o.value).join()") == ',pb,sb,ck,test', '17/12 Phiên chụp: Cần kiểm + Lượt test nằm trong ô Loại (không còn nút riêng)')
         await pg.select_option('#ph select.loaiSel', 'test'); await pg.wait_for_timeout(500)
@@ -1486,7 +1496,7 @@ async def main():
         kt('Card màn hình bị treo' in t and 'Chạy 10 giờ 12 phút' in t and 'Lỗi mạng 4' in t, 'Sổ lỗi: báo cáo ngày của từng máy')
         await pg.evaluate("tab('gia')"); await pg.wait_for_timeout(300)
         kt(await pg.evaluate("location.hash") == '#gia', '12/12 gom tab: địa chỉ ghi #gia (mở lại đúng tab con)')
-        kt(await pg.locator('#nav button').count() == 8 and (await pg.locator('#nav button').all_inner_texts())[-1].lower() == 'tài khoản' and 'tài chính' in [x.lower() for x in await pg.locator('#nav button').all_inner_texts()], '18/12 gom tab: admin 8 mục menu (… Tài chính + Cấu hình: Máy & giá, Dịch vụ, Tài khoản)')
+        kt(await pg.locator('#nav button').count() == 9 and (await pg.locator('#nav button').all_inner_texts())[0].lower() == 'bản đồ' and (await pg.locator('#nav button').all_inner_texts())[-1].lower() == 'tài khoản' and 'tài chính' in [x.lower() for x in await pg.locator('#nav button').all_inner_texts()], '18/12 gom tab: admin 9 mục menu (Bản đồ …  Tài chính + Cấu hình: Máy & giá, Dịch vụ, Tài khoản)')
         await pg.evaluate(open(os.path.join(GOC, 'booth', 'tai-chinh-mau.js')).read()); await pg.evaluate("tab('hvc')"); await pg.wait_for_timeout(500)   # 18/12 bản thử Tài chính (dữ liệu mẫu)
         t = await pg.inner_text('#hvc'); kt('Ca nào bù được chi phí' in t and 'Gợi ý số người' in t and await pg.locator('#hvc .tcNhiet .o:not(.trong)').count() >= 20, 'Tài chính › Hoà vốn ca: 4 số, bảng nhiệt tuần, gợi ý người/ca')
         kt([x.split('\t')[0].strip() for x in await pg.locator('#hvc .tcLlB tr.nh').all_inner_texts()] == ['Biến đổi', 'Cố định', 'Được trả lại'] and (await pg.locator('#hvc .tcLlB tr.con').nth(2).inner_text()).startswith('Thuê mặt bằng') and 'Lợi nhuận' in t, '19/12 Lãi lỗ kiểu BCTC: biến đổi / cố định (thuê lớn nhất lên đầu) / được trả lại ở cuối')
@@ -1928,6 +1938,8 @@ async def main():
         await pg.click('#st [data-st="doi"]'); await pg.click('#st [data-st="khong"]'); await pg.wait_for_timeout(500)
         kt(ST_GIA['gui'].get('chon') == 'khong' and 'không đồng ý' in await pg.inner_text('#st'), 'album: đổi sang Không đồng ý (không cần tick)')
         kt(not pg._loi, 'album story không lỗi JS %s' % pg._loi); await pg.close()
+
+        await ban_do.thu(b, globals())
 
         await b.close()
     srv.shutdown()
