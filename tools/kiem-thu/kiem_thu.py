@@ -68,7 +68,7 @@ def gia_lap(fn, a):
     if fn == 'dlThongTin':
         ph = [{'i': 1, 'ten': 'The Prologue (Self-booth)', 'o': 5, 'goi': sb}, {'i': 2, 'ten': 'The Reverie', 'o': 10, 'goi': pb}] if a[0] == 'CN2' else \
              [{'i': 1, 'ten': 'The Pop Art - Grunge', 'o': 10, 'goi': pb}, {'i': 2, 'ten': 'The Velvet Noir', 'o': 10, 'goi': pb}]
-        return {'ten': 'CN', 'phong': ph, 'ngay': NGAY, 'dong': 120, 'giu': 30, 'doiMax': 3, 'het': '21:00'}
+        return {'ten': 'CN', 'phong': ph, 'ngay': NGAY, 'dong': 120, 'giu': 30, 'doiMax': 3, 'doiTruoc': 30, 'het': '21:00'}
     if fn == 'dlSlots':
         return GIO
     if fn == 'dlXem':
@@ -76,6 +76,8 @@ def gia_lap(fn, a):
             return dict(XEM, tt='cho_ck', ttNhan='Chờ chuyển khoản', hanGiu='17:30', qrData='00020101021238570010A000000727012700069704220113VQRQTEST00010208QRIBFTTA53037045802VN6304ABCD')
         if a and a[0] == 'HET':   # đã dời đủ số lần
             return dict(XEM, doi=3, duocDoi=False)
+        if a and a[0] == 'TRE':   # quá hạn dời (24/12: còn dưới 30 phút)
+            return dict(XEM, duocDoi=False, doiTruoc=30)
         return XEM
     if fn == 'dlNgayDoi':
         return {'ngay': NGAY}
@@ -805,6 +807,11 @@ async def anhNenTang(pg, thu):   # 19/12 ảnh demo Ảnh story đăng từng n�
     await an.evaluate('e => e.remove()'); ST_QL[:] = goc; PHIEN_GIA.pop('storyKenh', None); PHIEN_GIA.pop('storyDeDanh', None)
     await pg.set_viewport_size(vp); await pg.select_option('#st .locTq select >> nth=0', 'cho'); await pg.evaluate("veSt()"); await pg.wait_for_timeout(600)
 
+async def moMuc(pg, tab, k):   # 24/12 mục thu gọn (booth/muc-gon.js): mở 1 mục như bấm vào dòng
+    if await pg.evaluate("([t,k]) => MG_MO[t] !== k", [tab, k]): await pg.click('#mgD-%s-%s' % (tab, k))
+    await pg.wait_for_timeout(150)
+
+
 async def chup(pg, ten, ca_trang=True):
     if LUU_ANH:
         os.makedirs('/tmp/kiem-thu', exist_ok=True)
@@ -916,6 +923,9 @@ async def main():
         kt(not pg._loi, 'dời bằng mã không lỗi JS %s' % pg._loi); await pg.close()
         pg = await trang(b, '/dat-lich/?cn=CN1&t=HET', kich=(390, 844)); await pg.wait_for_selector('.hetD', timeout=5000)
         kt('đủ 3 lần' in await pg.inner_text('.hetD') and await pg.locator('#doi').count() == 0 and await pg.locator('.maD').count() == 0, 'hết lượt dời → nói rõ lý do, không hiện mã'); await pg.close()
+        for duoi, chu in (('', 'trước giờ chụp ít nhất 30 phút'), ('&lang=en', 'at least 30 minutes before')):   # 24/12: hạn dời lấy từ máy chủ, hết ghi cứng 2 tiếng
+            pg = await trang(b, '/dat-lich/?cn=CN1&t=TRE' + duoi, kich=(390, 844)); await pg.wait_for_selector('.hetD', timeout=5000)
+            kt(chu in await pg.inner_text('.hetD') and await pg.locator('#doi').count() == 0, 'quá hạn dời → báo đúng hạn 30 phút' + (' (EN)' if duoi else '')); await pg.close()
 
         print('Bốc số')
         pg = await trang(b, '/lay-so/?cn=CN1&k=1234')
@@ -1335,6 +1345,7 @@ async def main():
         kt(await pg.locator('#tabSoTay .st-o button').count() == 1 and 'Xử lý khiếu nại' in await pg.inner_text('#stLuoi'), 'sổ tay sơ đồ: tìm không dấu ra đúng chủ đề')
         kt('CN1: chưa ghim' in await pg.inner_text('#vtTT') and await pg.locator('#vtNut [data-vt]').count() == 3, 'quản lý: mục ghim vị trí 3 chi nhánh')
         await chup(pg, 'quan-ly-duyet')
+        kt(await pg.evaluate("i=>{scrollTo(0,1e6);const n=document.getElementById(i),r=n.getBoundingClientRect(),c=getComputedStyle(n);return r.left>=10&&innerWidth-r.right>=10&&innerHeight-r.bottom>=8&&r.height<=64&&parseFloat(c.borderRadius)>=r.height/2&&[...n.querySelectorAll('button')].filter(b=>b.offsetParent).every(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1)&&[...document.querySelectorAll('#mChinh section:not(.an)')].filter(e=>e.offsetParent&&e.offsetHeight).every(e=>e.getBoundingClientRect().bottom<=r.top)}", 'thanh'), '24/12 thanh tab nổi app NV: bo tròn, nhấc khỏi đáy, cuộn hết không che nội dung'); await pg.evaluate('scrollTo(0,0)')
         # 08/12: bấm thông báo "Cọc chưa tự khớp · CN3" → mở thẳng Ca › Lượt khách CN3
         PHIEN_GIA['khachCN'] = None; await pg.evaluate("location.hash = '#khach-CN3'; location.reload()"); await pg.wait_for_timeout(1500)
         kt(await pg.locator('#segKhach:visible').count() == 1 and PHIEN_GIA.get('khachCN') == 'CN3' and await pg.locator('#khCN').input_value() == 'CN3', 'quản lý: mở /nhan-vien/#khach-CN3 → Lượt khách CN3 (%s)' % PHIEN_GIA.get('khachCN'))
@@ -1474,7 +1485,8 @@ async def main():
         await pg.click('button.ra'); await pg.wait_for_timeout(400)
         await pg.fill('#dnEmail', 'admin@mirafilm.vn'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
         await pg.evaluate("tab('tk')"); await pg.wait_for_timeout(500)
-        kt('hoatruc@mirafilm.vn' in await pg.inner_text('#tk') and 'Tạo 3 mã' in await pg.inner_text('#tk'), 'quản trị booth: admin thấy tab Tài khoản + nhật ký')
+        kt('hoatruc@mirafilm.vn' in await pg.inner_text('#tk') and 'Hoa Trúc' in await pg.inner_text('#mgD-tk-ds') and 'Tạo 3 mã' in await pg.inner_text('#tk'), 'quản trị booth: admin thấy tab Tài khoản + nhật ký')
+        await moMuc(pg, 'tk', 'pin')
         kt('PIN in thử của tôi' in await pg.inner_text('#tk') and 'Chưa đặt' in await pg.inner_text('#tk'), 'quản trị booth: thẻ PIN in thử – chưa đặt')
         pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pg.fill('#tkPinTest', '2468'); await pg.click('#tk button:text-is("Đặt PIN")'); await pg.wait_for_timeout(700)
@@ -1509,12 +1521,12 @@ async def main():
         await pg.evaluate("tab('dtn')"); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#dtn'); kt('Tiền vào theo nguồn' in t and 'Sắp chi' in t and await pg.locator('#dtnBd svg rect').count() > 40, 'Tài chính › Dòng tiền: vào/ra theo ngày, số dư, sắp chi')
         await pg.evaluate("tab('dg')"); await pg.wait_for_timeout(800); t = await pg.inner_text('#dg')
-        kt('Soi camera' in t and 'Khách bí mật' in t and 'Review Google' in t and await pg.locator('#dgTom .dgO').count() == 3 and 'Bạn Vy dễ thương' in t and 'Phòng đẹp' not in ' '.join(await pg.locator('#rv > .rvThe').all_inner_texts()), '18/12 Đánh giá NV: 3 phần trên 1 tab, review chỉ hiện cái nêu tên NV (còn lại gập)')
-        kt(await pg.evaluate("location.hash") == '#dg' and await pg.evaluate("tab('rv'), !$('dg').hidden"), '18/12 link cũ #rv/#soi/#kbm mở tab Đánh giá NV')
+        kt('Soi camera' in t and 'Khách bí mật' in t and 'Review Google' in t and await pg.locator('#mg-dg .htDau').count() == 3 and 'phiếu chờ duyệt' in t and 'Bạn Vy dễ thương' in await pg.text_content('#rv') and 'Phòng đẹp' not in ' '.join(await pg.locator('#rv > .rvThe').all_inner_texts()), '18/12 Đánh giá NV: 3 phần trên 1 tab, review chỉ hiện cái nêu tên NV (còn lại gập)')
+        kt(await pg.evaluate("location.hash") == '#dg' and await pg.evaluate("tab('rv'), !$('dg').hidden && !$('mgT-dg-rv').hidden"), '18/12 link cũ #rv/#soi/#kbm mở tab Đánh giá NV')
         await pg.evaluate("tab('dt')"); await pg.wait_for_timeout(600); await pg.click('#dt .dtNv:has-text("Kim Thoa") .dtHang'); await pg.wait_for_timeout(200)
         kt(await pg.evaluate("[...document.querySelectorAll('#dt .dtNv')].map(x=>x.classList.contains('mo')&&getComputedStyle(x.querySelector('.dtCt')).display!=='none'?x.dataset.ten:'').join('')") == 'Kim Thoa', '18/12 Điểm tuần: chi tiết mở ngay trong ô người vừa bấm')
         await pg.click('#nav >> text=Vận hành'); await pg.click('#gopThanh .gopCuon button:text-is("Dự phòng")'); await pg.wait_for_timeout(500)   # 16/12 tab Dự phòng
-        t = await pg.inner_text('#dp')
+        await moMuc(pg, 'dp', 'mdp'); t = await pg.inner_text('#dp'); kt('CN3 kiểm sáng chưa đúng' in t and 'CN3 hết mã' in t, '24/12 Dự phòng: dòng thu gọn ghi sẵn chi nhánh cần xem'); await moMuc(pg, 'dp', 'hd'); t += await pg.inner_text('#dp')
         kt('Hoá đơn tự động' in t and 'Đang tự xuất' in t and 'SAI: HD161226-0041' in t and 'Mã dự phòng CN1' in t and 'còn 6 mã' in t and '4821 3907' in t and 'Đã dùng 1 mã' in t, 'Dự phòng: trạng thái hoá đơn, kiểm sáng sai, mã dự phòng')
         await pg.screenshot(path='/tmp/kiem-thu/booth-du-phong-1.png', full_page=True) if LUU_ANH else None
         await pg.click('#dp button:text-is("Tạm dừng, chuyển xuất tay") >> nth=1'); await pg.wait_for_timeout(300)
@@ -1524,10 +1536,12 @@ async def main():
         t = await pg.inner_text('#dp')
         kt('Đang tạm dừng' in t and 'POS365 xuất sai VAT' in t and 'Bật lại hoá đơn tự động' in t and '4 khoản CK cần xuất tay' in t, 'Dự phòng: tạm dừng CN3 → thẻ đỏ, lý do, nút Bật lại')
         pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await moMuc(pg, 'dp', 'mdp')
         await pg.click('#dp button:text-is("Tạo 20 mã")'); await pg.wait_for_timeout(600)
         kt('Mã dự phòng CN3' in await pg.inner_text('#dp') and await pg.locator('#dp .the:has-text("Mã dự phòng CN3") code').count() == 20, 'Dự phòng: tạo 20 mã cho CN3')
         await pg.screenshot(path='/tmp/kiem-thu/booth-du-phong-2.png', full_page=True) if LUU_ANH else None
         pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await moMuc(pg, 'dp', 'hd')
         await pg.click('#dp button:text-is("Bật lại hoá đơn tự động")'); await pg.wait_for_timeout(600)
         kt('Đang tạm dừng' not in await pg.inner_text('#dp'), 'Dự phòng: bật lại → hết tạm dừng')
         await pg.click('#gopThanh .gopCuon button:text-is("Kho")'); await pg.wait_for_timeout(500)   # 17/12 tab Kho
@@ -1569,6 +1583,7 @@ async def main():
         # 23/12 góp ý ẩn danh: trợ lý soạn sẵn → anh duyệt / hẹn giờ
         await pg.click('#nav >> text=Vận hành'); await pg.click('#gopThanh .gopCuon button:text-is("Hỏi đáp")'); await pg.wait_for_timeout(600)
         HG = lambda: [x for x in PHIEN_GIA['hdGoi'] if x[0] != 'hdCho']
+        await moMuc(pg, 'hdn', 'gy')
         t = await pg.inner_text('#hdn')
         kt('Trợ lý soạn sẵn' in t and 'Nên nói riêng' in t and 'Anh cần quyết' in t and (await pg.input_value('#hdnGyL3')).startswith('Có nha tụi em') and not await pg.is_checked('#hdnGyC2') and await pg.locator('#hdnGy1 button').all_inner_texts() == ['Trả lời chung'] and not HG(), 'góp ý: nháp điền sẵn, chuyện riêng bỏ tick đăng, góp ý cũ không có nút AI, chưa đăng gì')
         if os.environ.get('ANH_GOPY'):
@@ -1613,8 +1628,10 @@ async def main():
         pg.once('dialog', lambda d: asyncio.ensure_future(d.accept())); await pg.click('#dvApp button:text-is("Quay về bản trước")'); await pg.wait_for_timeout(500)
         kt(PHIEN_GIA['app']['od'] == '20261215-9f8e7d6' and 'Bản 15/12' in await pg.inner_text('#htD-app') and not await pg.locator('#dvApp button:text-is("Quay về bản trước")').count(), 'Bản app: Quay về bản trước')
         await pg.click('#nav >> text=Nhân viên'); await pg.click('#gopThanh .gopCuon button:text-is("Thông báo NV")'); await pg.wait_for_timeout(600)   # 23/12 hẹn giờ đăng thông báo NV
+        await moMuc(pg, 'tb', 'hen')
         t = await pg.inner_text('#tb')
         kt('Đang hẹn' in t and '09:00 T2 04/01' in t and 'nhờ Claude' in t and 'Chưa đăng được' in t and 'Máy chủ lỡ giờ hẹn' in t, 'Thông báo NV: danh sách đang hẹn, bài lỡ giờ kèm lý do')
+        await moMuc(pg, 'tb', 'soan')
         kt(not await pg.is_visible('#tbGio') and await pg.inner_text('#tbNut') == 'Đăng', 'Thông báo NV: mặc định đăng ngay')
         await pg.fill('#tbTieu', 'Tắt máy booth'); await pg.fill('#tbNd', 'Bấm "Tắt máy".\n\nChờ đèn tắt.'); await pg.click('#tbHenN')
         kt((await pg.input_value('#tbGio')).endswith('T20:30') and re.match(r'Hẹn 20:30 (hôm nay|ngày mai)$', await pg.inner_text('#tbNut')), 'Thông báo NV: Hẹn giờ gợi sẵn 20:30, nút ghi rõ giờ đăng')
@@ -1622,10 +1639,12 @@ async def main():
         kt('tbHenGui' not in PHIEN_GIA, 'Thông báo NV: giờ đã qua thì không gửi')
         mai = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7, days=1)).strftime('%Y-%m-%d')
         await pg.fill('#tbGio', mai + 'T21:15'); await pg.click('#tbNut'); await pg.wait_for_timeout(500); g = PHIEN_GIA.get('tbHenGui') or {}
+        await moMuc(pg, 'tb', 'hen')
         kt(g.get('gio') == mai + 'T21:15' and g.get('nd') == 'Bấm "Tắt máy".\n\nChờ đèn tắt.' and g.get('day') is True and not g.get('id') and '21:15 ngày mai' in await pg.inner_text('#tb') and await pg.input_value('#tbTieu') == '', 'Thông báo NV: hẹn 1 lần bấm, hiện trong Đang hẹn, xoá ô soạn')
         await pg.click('#tb .tbThe:has-text("Tắt máy booth") button:text-is("Sửa")'); await pg.fill('#tbTieu', 'Tắt máy booth cuối ca')
         kt(await pg.is_disabled('#tbNgay') and await pg.inner_text('#tbNut') == 'Lưu, đăng 21:15 ngày mai', 'Thông báo NV: Sửa đưa bài lên ô soạn')
         await pg.click('#tbNut'); await pg.wait_for_timeout(500)
+        await moMuc(pg, 'tb', 'hen')
         kt(PHIEN_GIA['tbHenGui'].get('id') == 9 and 'Tắt máy booth cuối ca' in await pg.inner_text('#tb'), 'Thông báo NV: lưu bài sửa đúng id')
         h9 = pg.locator('#tb .tbThe:has-text("cuối ca") button.do'); await h9.click(); kt(await h9.inner_text() == 'Bấm lần nữa để huỷ', 'Thông báo NV: huỷ hẹn phải bấm 2 lần')
         await h9.click(); await pg.wait_for_timeout(500); kt('cuối ca' not in await pg.inner_text('#tb'), 'Thông báo NV: huỷ hẹn')
@@ -1633,15 +1652,17 @@ async def main():
         kt(await pg.is_visible('#viecGap'), 'Việc gấp hiện lại khi về Tổng quan')
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh .gopCuon button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
         await pg.click('#gopThanh .gopCuon button:text-is("Máy chụp")'); await pg.wait_for_timeout(500)
-        kt(await pg.locator('text=Duyệt').count() > 0, 'quản trị booth: máy chờ duyệt có nút Duyệt')
+        kt(await pg.locator('#may button:text-is("Duyệt")').count() > 0 and 'Chờ duyệt: The Spotlight' in await pg.inner_text('#mgD-may-may'), 'quản trị booth: máy chờ duyệt có nút Duyệt')
         await pg.click('#nav >> text=Máy & giá'); await pg.click('#gopThanh .gopCuon button:text-is("Máy chụp")'); await pg.wait_for_timeout(700)
+        await moMuc(pg, 'may', 'mau')
         t = await pg.inner_text('#mayFilter')
-        kt('Màu filter' in t and 'Chỉnh tay trên máy' in t and 'Ghi đè bằng bản Drive' in t and 'Chờ máy rảnh' in t and 'ghim' in t and 'Dùng bản mới' in t and 'Máy chưa nhận' in t and 'droplet kiểu mới' in t, 'quản trị booth: màu filter từng phòng (đang dùng / chờ máy rảnh / chỉnh tay / ghim)')
+        kt('Chỉnh tay trên máy' in t and 'Ghi đè bằng bản Drive' in t and 'Chờ máy rảnh' in t and 'ghim' in t and 'Dùng bản mới' in t and 'Máy chưa nhận' in t and 'droplet kiểu mới' in t, 'quản trị booth: màu filter từng phòng (đang dùng / chờ máy rảnh / chỉnh tay / ghim)')
         kt(await pg.locator('#mayFilter button:has-text("Bản trước")').count() == 2, 'quản trị booth: nút Bản trước chỉ khi máy có bản cũ hơn')
         kt('Đã đẩy lên Drive' in t and 'từ máy, 14/12 23:51' in t and 'Chỉ có trên máy' in t and 'Chờ máy đẩy lên' in t and await pg.locator('#mayFilter button:has-text("Đẩy bản máy lên Drive")').count() == 3 and await pg.locator('#mayFilter button:has-text("Huỷ đẩy lên")').count() == 1, '15/12 màu filter: đã đẩy lên Drive / chỉ có trên máy / nút Đẩy bản máy lên Drive')
         await pg.locator('#mayFilter').screenshot(path='/tmp/kiem-thu/booth-filter-day-drive.png') if LUU_ANH else None
+        await moMuc(pg, 'may', 'cd')
         t = await pg.inner_text('#mayCaiDat')
-        kt('Cài đặt máy' in t and 'Đã nhận' in t and 'Chờ màn chờ' in t and 'Chờ máy mở' in t and 'App chưa hỗ trợ' in t and 'Đặt cho tất cả' in t and 'Chưa đặt · máy tự giữ' in t and 'The Velvet Noir' in await pg.inner_text('#mayCaiDat .cdHang:has-text("Chọn tông + khung") .cdDangDs .khac') and 'The Drama' not in await pg.inner_text('#mayCaiDat .cdMayTT') and 'Cả 3 máy' not in t, '15/12 cài đặt máy: Tất cả photobooth – tình trạng nhận, nguồn, giá trị máy đang chạy')
+        kt('Đã nhận' in t and 'Chờ màn chờ' in t and 'Chờ máy mở' in t and 'App chưa hỗ trợ' in t and 'Đặt cho tất cả' in t and 'Chưa đặt · máy tự giữ' in t and 'The Velvet Noir' in await pg.inner_text('#mayCaiDat .cdHang:has-text("Chọn tông + khung") .cdDangDs .khac') and 'The Drama' not in await pg.inner_text('#mayCaiDat .cdMayTT') and 'Cả 3 máy' not in t, '15/12 cài đặt máy: Tất cả photobooth – tình trạng nhận, nguồn, giá trị máy đang chạy')
         await pg.locator('#mayCaiDat').screenshot(path='/tmp/kiem-thu/booth-cai-dat-tat-ca.png') if LUU_ANH else None
         await pg.click('#mayCaiDat .cdPham button:text-is("CN3")'); await pg.wait_for_timeout(300)
         t = await pg.inner_text('#mayCaiDat')
@@ -1716,6 +1737,26 @@ async def main():
         kt(await pg.input_value('#ph select.phongSel') == 'cn:CN3' and await pg.evaluate("PH_DS.length>0 && PH_DS.every(p=>p.cn==='CN3')") and 'Velvet' not in await pg.inner_text('#ph table.ph tbody'), 'Phiên chụp: chọn "Cả CN3" → chỉ phiên CN3')
         await pg.select_option('#ph select.phongSel', 'The Marquee'); await pg.wait_for_timeout(500)
         kt(await pg.evaluate("PH_DS.length>0 && PH_DS.every(p=>p.phong==='The Marquee')"), 'Phiên chụp: chọn phòng trong chi nhánh → chỉ phiên phòng đó')
+        kq = await pg.evaluate("""(async()=>{   // 24/12 Phiên chụp nhiều phiên: vẽ từng lô, lọc tại chỗ, mở lại tab hiện ngay rồi mới lấy số mới
+          var cu = goi, dem = 0, them = 0, cho = function (t) { return new Promise(function (r) { setTimeout(r, t) }) }, r = {}, tre = 0;
+          var tao = function () { var h = ngay(new Date()), ds = []; for (var i = 0; i < 200 + them; i++) ds.push({ id: 'X|' + (them ? i - them : i), luc: cong(h, -Math.floor(i / 90)) + ' 12:' + ('0' + (59 - i % 60)).slice(-2) + ':00', may: 'M', phong: i % 2 ? 'The Marquee' : 'The Cabin', cn: 'CN3', kho: 'nho', sl: 2, to: 1, khung: 'K' + i, kieu: 'Canon', tam: 1000, giam: 0, ma: '', tm: 1000, ck: 0, tt: 'TM', ghi: '', nv: '', nvTen: '', al: 'thunhieu' + i, af: [], mo: 0, loai: 'pb', khach: '', soAnh: 0, phut: 0, sau: '' }); return ds; };
+          window.goi = function (l, a) { if (l !== 'phien') return cu(l, a); dem++; return cho(tre).then(tao); };
+          var het = async function (o) { for (var i = 0; i < 40 && document.querySelector('#phMoc'); i++) { scrollTo(0, document.documentElement.scrollHeight); await cho(60); } scrollTo(0, 0); return document.querySelectorAll('#ph ' + o).length; };
+          PH_KHO = null; PH_KY = '7'; PH_PHONG = ''; PH_LUOI = false; PH_CHON = ''; vePh(); await cho(150);
+          r.dau = document.querySelectorAll('#ph tr.dong').length; r.ds = await het('tr.dong'); r.ngayDs = document.querySelectorAll('#ph tr.ngayTr').length;
+          chonPh(150); r.sang = [].map.call(document.querySelectorAll('#ph tr.dong'), function (x, i) { return x.classList.contains('on') ? i : -1 }).filter(function (i) { return i >= 0 }).join();
+          r.dung = [].every.call(document.querySelectorAll('#ph tr.dong'), function (x, i) { return x.querySelector('.c3').firstChild.textContent === 'K' + i });
+          PH_PHONG = 'The Marquee'; vePh(); await cho(100); r.loc = await het('tr.dong'); r.goiLoc = dem;
+          PH_PHONG = ''; PH_LUOI = true; vePh(); await cho(100); r.luoi = await het('.luoiPh .o'); r.nhom = [].map.call(document.querySelectorAll('#ph .luoiPh'), function (x) { return x.children.length }).join();
+          PH_LUOI = false; tab('at'); await cho(200); dem = 0; tre = 300; them = 1; tab('ph'); await cho(100); r.ngay1 = PH_DS.length; r.mo = $('ph').classList.contains('dangLamMoi'); await cho(500); r.sau = PH_DS.length; r.goi = dem;
+          var p = phTai({ tu: 'x', den: 'y' }); phQuen(); await p; r.quen = PH_KHO === null && !PH_DS.length && !$('ph').innerHTML;
+          window.goi = cu; PH_CHON = ''; return r; })()""")
+        kt(60 <= kq['dau'] < 200 and kq['ds'] == 200 and kq['ngayDs'] == 3 and kq['dung'], '24/12 Phiên chụp: vẽ từng lô, cuộn hết vẫn đủ 200 phiên đúng thứ tự, 3 dòng ngày %s' % kq)
+        kt(kq['sang'] == '150', 'Phiên chụp: bấm phiên ở lô sau → sáng đúng 1 dòng')
+        kt(kq['loc'] == 100 and kq['goiLoc'] == 1, 'Phiên chụp: đổi phòng lọc tại chỗ, không hỏi lại máy chủ')
+        kt(kq['luoi'] == 200 and kq['nhom'] == '90,90,20', 'Phiên chụp: lưới ảnh vẽ từng lô, mỗi ngày vẫn 1 nhóm')
+        kt(kq['quen'], 'Phiên chụp: đăng xuất → bỏ danh sách đang giữ, kể cả lượt tải đang dở')
+        kt(kq['ngay1'] == 200 and not kq['mo'] and kq['sau'] == 201 and kq['goi'] == 1, 'Phiên chụp: mở lại tab hiện ngay, phiên mới tự vào sau khi tải xong')
         await pg.evaluate("PH_PHONG='';PH_KY='nay';vePh()"); await pg.wait_for_timeout(400)
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Analytics")'); await pg.wait_for_timeout(600)
         kt(await pg.locator('#at #goiY').count() == 1 and await pg.evaluate("$('goiY').textContent.length > 0"), '17/12 Analytics: ô Gợi ý tuần này ở đầu tab')
@@ -1756,6 +1797,7 @@ async def main():
         kt('tk|giam' in gt and 'tk|gan' in gt and 'photobooth' not in gt and 'img' not in gt and await pg.evaluate('gyTk(null).length') == 0, '23/12 Gợi ý tuần từ Google: chỉ đưa con số, không đưa cụm tìm')
         await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
         kt(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('#at *')].every(e => !e.offsetParent || e.getBoundingClientRect().right <= innerWidth + 1)"), '23/12 Google Tìm kiếm: điện thoại không vuốt ngang'); await pg.evaluate("tkDoiKy(28)"); await chup(pg, 'booth-tim-kiem-dt')
+        kt(await pg.evaluate("i=>{scrollTo(0,1e6);const n=document.getElementById(i),r=n.getBoundingClientRect(),c=getComputedStyle(n);return r.left>=10&&innerWidth-r.right>=10&&innerHeight-r.bottom>=8&&r.height<=64&&parseFloat(c.borderRadius)>=r.height/2&&[...n.querySelectorAll('button')].filter(b=>b.offsetParent).every(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1)&&[...document.querySelectorAll('main section:not([hidden])')].filter(e=>e.offsetParent&&e.offsetHeight).every(e=>e.getBoundingClientRect().bottom<=r.top)}", 'navDuoi'), '24/12 thanh tab nổi /booth: bo tròn, nhấc khỏi đáy, cuộn hết không che nội dung')
         kt(await pg.is_visible('#navDuoi') and not await pg.is_visible('#nav'), 'quản trị booth: điện thoại – thanh dưới thay menu trên')
         kt(not await pg.is_visible('header') and 'Đăng xuất' in await pg.inner_text('#themDs'), 'quản trị booth: điện thoại – bỏ đầu trang (logo, Đăng xuất), Đăng xuất trong Thêm (10/12)')
         rong = []
@@ -1763,6 +1805,27 @@ async def main():
             await pg.evaluate("t=>tab(t)", ma); await pg.wait_for_timeout(500)
             if await pg.evaluate("document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('main section:not([hidden]) *')].some(e => e.offsetParent && (e.getBoundingClientRect().right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX))))"): rong.append(ma)
         kt(not rong, 'quản trị booth: điện thoại – không tab nào phải vuốt ngang (10/12) %s' % rong)
+        # 24/12 mục thu gọn (muc-gon.js): 6 tab việc vừa 1 màn hình khi chưa mở, mở mục nào cũng không tràn ngang; tab báo cáo giữ số chính ở trên
+        hong = []
+        await pg.evaluate(open(os.path.join(GOC, 'booth', 'tai-chinh-mau.js')).read())   # bấm mở: dòng đứng yên (trang đã chạm đầu, cuối thì chỉ cần còn thấy)
+        await pg.evaluate("AT_XEM = 'so'; for (var k in MG_MO) MG_MO[k] = ''")
+        for ma in ('may', 'dg', 'hdn', 'tk', 'tb', 'dp', 'kq', 'at', 'hvc', 'dtn'):
+            await pg.evaluate("t=>tab(t)", ma); await pg.wait_for_timeout(500)
+            if ma in ('may', 'dg', 'hdn', 'tk', 'tb', 'dp') and await pg.evaluate("document.documentElement.scrollHeight > innerHeight + 1"): hong.append(ma + ' dài')
+            muc = await pg.evaluate("t=>(MG[t]||[]).map(m=>m.k)", ma)
+            if not muc: hong.append(ma + ' chưa gom')
+            for k in muc:
+                y = await pg.evaluate("([t,k])=>{var d=()=>document.getElementById('mgD-'+t+'-'+k);d().scrollIntoView({block:'center'});var y=d().getBoundingClientRect().top;mgMo(t,k);var z=d().getBoundingClientRect();return z.top<0||z.bottom>innerHeight?99:scrollY<1||scrollY>=document.documentElement.scrollHeight-innerHeight-1?0:Math.abs(z.top-y)}", [ma, k])
+                if y > 2 or not await pg.evaluate("([t,k])=>!document.getElementById('mgT-'+t+'-'+k).hidden && document.querySelectorAll('#mg-'+t+' .htThan:not([hidden])').length === 1 && document.documentElement.scrollWidth <= innerWidth + 1", [ma, k]): hong.append(ma + ' ' + k)
+        await pg.evaluate("for (var k in MG_MO) MG_MO[k] = ''")
+        kt(not hong, '24/12 mục thu gọn: 10 tab trên điện thoại %s' % hong)
+        await pg.evaluate("kemDat('may', { phong: 'The Spotlight' })"); await pg.wait_for_timeout(700)
+        kt(await pg.evaluate("!$('mgT-may-may').hidden && $('mgT-may-cd').hidden && (r => r.top >= 0 && r.top < innerHeight)($('may').querySelector('.lkToi').getBoundingClientRect())"), '24/12 mục thu gọn: bấm máy từ tab khác → mở đúng mục Máy theo phòng, thấy dòng máy đó')
+        await pg.evaluate("vgMo('may', 'cd')"); await pg.wait_for_timeout(700)
+        kt(await pg.evaluate("$('mgT-may-may').hidden && !$('mgT-may-cd').hidden"), '24/12 mục thu gọn: gợi ý tăng giây mở đúng mục Cài đặt máy'); await pg.evaluate("mgMo('may', 'may')")
+        await pg.evaluate("mgMo('may', 'may')"); await pg.set_viewport_size({'width': 1280, 'height': 844}); await pg.wait_for_timeout(300)
+        kt(await pg.locator('#mg-may .htThan:not([hidden])').count() == 1, '24/12 mục thu gọn: kéo màn rộng ra thì luôn có 1 mục mở')
+        await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300); await pg.evaluate("MG_MO.may = ''; kemBoVe()")
         await pg.evaluate("tab('gy')"); await pg.wait_for_timeout(600)
         kt(await pg.locator('#gy .gyO').count() == 2 and await pg.locator('#gy .gyO.m1').count() == 1 and 'Ảnh bị mờ' in await pg.inner_text('#gy-zzzzzzzzzzz1') and await pg.evaluate("$('gy-zzzzzzzzzzz1').offsetTop < $('gy-cuqua1234567').offsetTop && $('gy-zzzzzzzzzzz1').offsetHeight < 110"), '23/12 góp ý khách: thẻ nhỏ, Ổn + Chưa tốt đứng trước Rất tốt, thấy ngay lời khách ghi')
         kt(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth') and not await pg.evaluate("$('gyCt').classList.contains('mo')"), '23/12 góp ý khách: điện thoại không vuốt ngang, chi tiết chưa mở')

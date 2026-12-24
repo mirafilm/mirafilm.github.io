@@ -5,7 +5,7 @@
 //   • điện thoại, màn hẹp, hoặc đang ở trong khung kèm: chuyển tab tại chỗ, có nút quay lại.
 // Khung kèm nhận diện bằng window.name = 'mfkem' (giữ được khi nạp lại), nạp 1 lần rồi dùng lại cho các lần bấm sau.
 // Thêm điểm nối mới: lkKem(tab, dữ liệu, chữ) trong hàm vẽ của tab nguồn; tab đích đọc dữ liệu ở KEM_DAT bên dưới.
-/* global $, esc, tab, tabCo, TOI, TABS, KHUNG_BD, TRONG_KEM, goi, bao, cong, thuNgay, ngay, veDs, dvMucTu, nd, KY_PH,
+/* global $, esc, tab, tabCo, TOI, TABS, KHUNG_BD, TRONG_KEM, goi, bao, cong, thuNgay, ngay, veDs, dvMucTu, mgDat, nd, KY_PH,
    PH_KY:writable, PH_TIM:writable, PH_PHONG:writable, PH_GIO:writable, PH_CANH:writable, PH_TEST:writable, PH_LOAI:writable, PH_MO1:writable, PH_LUC:writable, PH_TU_GY:writable, PH_CHON:writable,
    DS_KY:writable, DS_CN:writable, DS_NV:writable, DS_CA:writable, HD_KY:writable, HD_CN:writable, MA_KY:writable, MA_CN:writable, MA_PHAN:writable, GY_KY:writable, GY_CN:writable, GY_NV:writable, GY_LOC:writable,
    DG_CUON:writable, DT_MO:writable, LT_CN:writable, LT_TUAN:writable, LT_CUON:writable, LOI_NGAY:writable, LOI_BCM:writable, LOI_PHONG:writable, MAY_PHONG:writable */
@@ -46,7 +46,7 @@ var KEM_DAT = {
   dg: function (d) { DG_CUON = d.phan || 'soi'; }, dt: function (d) { DT_MO = d.nv || ''; },
   vc: function (d) { LT_CN = d.cn || ''; LT_TUAN = d.ngay ? cong(d.ngay, -((nd(d.ngay).getDay() + 6) % 7)) : ''; LT_CUON = d.ngay || d.cn ? 1 : 0; },
   loi: function (d) { var lui = d.ngay ? Math.round((nd(ngay(new Date())) - nd(d.ngay)) / 864e5) : 0; LOI_NGAY = lui >= 0 && lui < 7 ? lui : 0; LOI_BCM = ''; LOI_PHONG = d.phong || ''; },
-  may: function (d) { MAY_PHONG = d.phong || ''; }, dv: function (d) { if (d.phan) dvMucTu(d.phan); }
+  may: function (d) { MAY_PHONG = d.phong || ''; mgDat('may', d.phan === 'cd' ? 'cd' : 'may'); }, dv: function (d) { if (d.phan) dvMucTu(d.phan); }
 };
 function kemDat(t, d) {
   var luot = ++KEM_LUOT, mo = function () { if (luot !== KEM_LUOT) return; if (KEM_DAT[t]) KEM_DAT[t](d); var ve = KEM_VE; tab(t); KEM_VE = ve; kemNutVe(); };
