@@ -1,7 +1,7 @@
 // 15/12/2026 /booth › Máy booth › Cài đặt máy (chỉ admin). Chỉnh 1 số mục booth.json cho Tất cả máy → chi nhánh → riêng máy (tầng sau đè tầng trước).
 // 22/12 (Hào): gõ số thẳng vào ô; "Máy đang" ghi rõ tên máy; 2 máy selfbooth là nhóm riêng 'SB' (không nhận mục của Tất cả photobooth / CN2).
 // Máy chủ: btQL cdMay (xem) / cdDat {pv, k, v | xoa}. Máy nhận qua báo sống (2 phút), áp khi rảnh ở màn chờ, báo lại "đã nhận".
-/* global $, esc, goi, bao */
+/* global $, esc, goi, bao, mgTen, mgTom */
 /* exported veCaiDat, cdDat, cdBuoc, cdGo, cdPhim */
 var CDM = { d: null, pv: '*', hang: Promise.resolve(), cho: 0, tre: null };
 function cdTenPv(pv) { return pv === '*' ? 'Tất cả photobooth' : pv === 'SB' ? 'Selfbooth' : pv.indexOf('may:') === 0 ? (cdMayCua(pv.slice(4)) || {}).phong || pv.slice(4) : pv; }
@@ -55,13 +55,19 @@ function cdVeGiuO() {
   if (v !== goc) moi.value = v;
   moi.focus({ preventScroll: true }); try { moi.setSelectionRange(v !== goc ? dau : 0, v !== goc ? cuoi : moi.value.length) } catch (e) { }
 }
+// 24/12 dòng tóm tắt ở mục Cài đặt máy (muc-gon.js): máy đang tắt sẽ tự nhận khi mở, nên không báo vàng
+function cdTom() {
+  var d = CDM.d; if (!d) return { tt: '', chu: 'Đang tải…' };
+  var cho = d.may.filter(function (x) { return x.bc && x.v && x.bc.v !== x.v }).map(function (x) { return x.phong || x.may });
+  return { tt: cho.length ? '' : 'la', chu: d.lop.length + ' mục đang đặt | ' + (cho.length ? mgTen(cho) + ' chưa nhận' : 'các máy đã nhận') };
+}
 function veCaiDat2() {
   var o = $('mayCaiDat'), d = CDM.d, pv = CDM.pv, laMay = pv.indexOf('may:') === 0, m = laMay ? cdMayCua(pv.slice(4)) : null;
   var bay = Date.now();
   var chip = function (p, ten, so) { return '<button class="' + (pv === p ? 'on' : '') + '" onclick="CDM.pv=\'' + esc(p) + '\';veCaiDat2()">' + esc(ten) + (so ? ' <span class="cdSo">' + so + '</span>' : '') + '</button>' };
   var soDat = function (p) { return d.lop.filter(function (x) { return x.pv === p }).length };
   var sb = cdLaSb(pv), pb = d.may.filter(function (x) { return !x.sb }), dsSb = d.may.filter(function (x) { return x.sb });
-  var h = '<h2>Cài đặt máy</h2><p class="nho">Đặt một lần cho tất cả máy photobooth, cho cả chi nhánh, hoặc riêng một máy. Tầng sau đè tầng trước: <b>Tất cả photobooth → Chi nhánh → Riêng máy</b>. Mục nào chưa đặt ở đâu thì máy tự giữ giá trị của mình. Bỏ đặt thì máy giữ luôn giá trị vừa nhận, không tự quay về số cũ. Máy nhận trong 2 phút và chỉ đổi khi đang ở màn chờ, không cắt ngang khách. Cổng tiền, máy in, xoay hình, lề và màu in vẫn chỉnh riêng trên từng máy.</p>';
+  var h = '<h2>Cài đặt máy</h2><p class="nho ghiChu">Đặt một lần cho tất cả máy photobooth, cho cả chi nhánh, hoặc riêng một máy. Tầng sau đè tầng trước: <b>Tất cả photobooth → Chi nhánh → Riêng máy</b>. Mục nào chưa đặt ở đâu thì máy tự giữ giá trị của mình. Bỏ đặt thì máy giữ luôn giá trị vừa nhận, không tự quay về số cũ. Máy nhận trong 2 phút và chỉ đổi khi đang ở màn chờ, không cắt ngang khách. Cổng tiền, máy in, xoay hình, lề và màu in vẫn chỉnh riêng trên từng máy.</p>';
   h += '<div class="cdLoai"><b>Photobooth</b><div class="chip cdPham" id="cdPb">' + chip('*', 'Tất cả photobooth', soDat('*')) + d.cn.map(function (c) { return chip(c, c, soDat(c)) }).join('') +
     '<select aria-label="Chọn riêng một máy photobooth" onchange="if(this.value){CDM.pv=this.value;veCaiDat2()}"><option value="">Riêng máy…</option>' + pb.map(function (x) { var p = 'may:' + x.may, n = soDat(p); return '<option value="' + esc(p) + '"' + (pv === p ? ' selected' : '') + '>' + esc((x.phong || x.may) + (x.cn ? ' · ' + x.cn : '') + (n ? ' (' + n + ' riêng)' : '')) + '</option>' }).join('') + '</select></div></div>';
   // có id thì gonDT() (booth.js) để nguyên hàng nút trên điện thoại
@@ -101,7 +107,7 @@ function veCaiDat2() {
     var x = d.dm.filter(function (y) { return y.k === r.k })[0] || { ten: r.k };
     return '<tr><td>' + esc(r.luc.slice(5, 16).replace('-', '/')) + '</td><td>' + esc(cdTenPv(r.pv)) + '</td><td>' + esc(x.ten) + '</td><td>' + esc(r.cu === null ? '–' : cdHien(x, r.cu)) + ' → <b>' + esc(r.moi === null ? 'bỏ đặt' : cdHien(x, r.moi)) + '</b></td><td class="nho">' + esc(r.nguoi.split('@')[0]) + '</td></tr>';
   }).join('') + '</table>' : '<p class="nho">Chưa có thay đổi nào.</p>') + '</details>';
-  o.innerHTML = h;
+  o.innerHTML = h; mgTom('may');
 }
 // xếp hàng từng lệnh (gõ xong bấm luôn + thì số gõ lưu trước), hết hàng mới tải lại
 function cdDat(k, v, pv) {

@@ -70,7 +70,7 @@ function ra(chuDong) {
 function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
 function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.classList.toggle('on', h); b.setAttribute('aria-label', h ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global mucGon, mgMo, mgDat, mgTom, mgTen, MG_MO, veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Hệ thống (cấu hình, ít đụng) nằm trong Thêm.
@@ -276,7 +276,7 @@ function veKbm() {
           (!k.gui && !k.het ? '<button class="n" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'https://mirafilm.vn/kbm/#' + k.ma + '\');bao(\'Đã sao chép\')">Sao chép link</button> <button class="n do" onclick="kbmXoa(\'' + k.ma + '\')">Huỷ</button>' : '') + '</td></tr>' }).join('') ||
         '<tr><td colspan="6" class="nho" style="padding:14px">Chưa tạo link nào.</td></tr>') + '</table></div></details>';
     $('kbm').innerHTML = h;
-  }, function (e) { $('kbm').innerHTML = ''; bao(e.message) });
+  }, function (e) { $('kbm').innerHTML = ''; DG_TOM.kbm = 'loi'; dgVeTom(); bao(e.message) });
 }
 function kbmTao() { goi('kbmTao', { cn: KBM_CN, ngay: $('kbmNgay').value, tu: $('kbmTu').value, den: $('kbmDen').value, ghi_chu: $('kbmGhi').value }).then(function (r) { KBM_MOI = r.link; veKbm(); }, function (e) { bao(e.message) }); }
 function kbmDuyet(ma, tt) { goi('kbmDuyet', { ma: ma, tt: tt }).then(function () { bao(tt === 'tinh' ? 'Đã tính phiếu' : 'Đã bỏ qua phiếu'); veKbm(); }, function (e) { bao(e.message) }); }
@@ -308,7 +308,7 @@ function veSoi() {
           '<td style="max-width:260px">' + esc(s.ghi || '') + '</td><td>' + esc((s.nv || []).join(', ') || '–') + '</td></tr>' }).join('') ||
         '<tr><td colspan="6" class="nho" style="padding:14px">Chưa có lượt soi nào.</td></tr>') + '</table></div></details>';
     $('soi').innerHTML = h;
-  }, function (e) { $('soi').innerHTML = ''; bao(e.message) });
+  }, function (e) { $('soi').innerHTML = ''; DG_TOM.soi = 'loi'; dgVeTom(); bao(e.message) });
 }
 var SOI_CAU = [], SOI_TD = [];
 function soiChon(id, i, v) { SOI_TL[id][i] = v; veSoiLai(id); }
@@ -354,7 +354,7 @@ function veRv() {
         '<tr><td colspan="6" class="nho" style="padding:14px">Chưa có review nào.</td></tr>') + '</table></div>' +
       '<details style="margin-top:12px"><summary class="nho" style="cursor:pointer">Nhập tay một review</summary><div style="margin-top:12px">' + RV_FORM + '</details>';
     $('rv').innerHTML = h; rvGG();
-  }, function (e) { $('rv').innerHTML = ''; bao(e.message) });
+  }, function (e) { $('rv').innerHTML = ''; DG_TOM.rv = 'loi'; dgVeTom(); bao(e.message) });
 }
 // 14/12: kết nối Google Business Profile (admin đăng nhập 1 lần), máy chủ tự kéo review 7h05 mỗi sáng
 var GG_KQ = '';
@@ -389,17 +389,21 @@ function veDg() {
   var la = TOI && TOI.vai === 'admin', e = $('dg');
   if (!$('soi') || !!$('rv') !== la) {
     DG_TOM = {};
-    e.innerHTML = '<h2>Đánh giá NV</h2>' + (la ? '<div class="kpi dgTom" id="dgTom"></div>' : '') + '<div id="soi" class="dgPhan"></div>' + (la ? '<div id="kbm" class="dgPhan"></div><div id="rv" class="dgPhan"></div>' : '');
+    e.innerHTML = '<h2>Đánh giá NV</h2><div id="soi" class="dgPhan"></div>' + (la ? '<div id="kbm" class="dgPhan"></div><div id="rv" class="dgPhan"></div>' : '');
+    if (DG_CUON) { mgDat('dg', DG_CUON); DG_CUON = ''; }
+    if (la) mucGon('dg', [['soi', 'Soi camera'], ['kbm', 'Khách bí mật'], ['rv', 'Review Google']].map(function (x) { return { k: x[0], ten: x[1], el: [$(x[0])], tom: function () { return dgTom(x[0]) } } }));   // 24/12: 3 ô số cũ thành 3 dòng
   }
-  dgVeTom(); veSoi(); if (la) { veKbm(); veRv(); }
+  if (DG_CUON) { if ($('mg-dg') && MG_MO.dg !== DG_CUON) mgMo('dg', DG_CUON); DG_CUON = ''; }
+  veSoi(); if (la) { veKbm(); veRv(); }
 }
-function dgVeTom() {
-  var el = $('dgTom'); if (!el) return;
-  var o = function (id, ten, v, phu) { return '<button class="dgO" onclick="dgCuon(\'' + id + '\')"><span>' + ten + '</span><b' + (v ? ' class="co"' : '') + '>' + (v == null ? '…' : v) + '</b><span>' + phu + '</span></button>' };
-  el.innerHTML = o('soi', 'Chờ soi camera', DG_TOM.soi, DG_TOM.soiXong != null ? DG_TOM.soiXong + ' lượt soi xong 4 tuần' : '') + o('kbm', 'Khách bí mật chờ duyệt', DG_TOM.kbm, 'phiếu đã gửi') + o('rv', 'Review được tính', DG_TOM.rv, '30 ngày, nêu tên NV');
-  if (DG_CUON && $(DG_CUON) && $(DG_CUON).children.length && !$(DG_CUON).querySelector(':scope > p.nho:only-child')) { dgCuon(DG_CUON); DG_CUON = ''; }
+function dgTom(k) {   // dòng tóm tắt 3 mục (chưa tải xong thì ghi Đang tải)
+  var v = DG_TOM[k]; if (v == null) return { tt: '', chu: 'Đang tải…' };
+  if (v === 'loi') return { tt: 'vang', chu: 'Chưa tải được' };
+  if (k === 'soi') return { tt: v ? 'vang' : 'la', chu: (v ? v + ' ca chờ soi hôm nay' : 'Hôm nay soi xong') + ' | 4 tuần soi ' + DG_TOM.soiXong + ' lượt' };
+  if (k === 'kbm') return { tt: v ? 'vang' : 'la', chu: v ? v + ' phiếu chờ duyệt' : 'Không có phiếu chờ' };
+  return { tt: 'la', chu: '30 ngày: ' + v + ' review nêu tên nhân viên' };
 }
-function dgCuon(id) { var x = $(id); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function dgVeTom() { mgTom('dg'); }
 
 // Điểm tuần (08/12): chỉ anh xem trong giai đoạn im lặng. 8 tuần gần nhất, ngưỡng tuyệt đối; thành phần chưa có dữ liệu thì bỏ, chia lại tỷ trọng.
 var DT_MO = '';
@@ -970,7 +974,7 @@ var CO_GIAN = 0; addEventListener('resize', function () { clearTimeout(CO_GIAN);
 function veTk() {
   dangTai('tk');
   goi('taiKhoan').then(function (d) {
-    var h = '<h2>Tài khoản</h2><p class="nho" style="margin:-8px 0 16px">Quản lý chỉ thấy ' + TABS.filter(function (t) { return !t[2] }).map(function (t) { return t[1] }).join(', ') + '; Máy chụp (duyệt máy, màu xmp), Giá &amp; khung, Analytics, Tài khoản chỉ admin (chặn cả ở máy chủ). Mật khẩu lưu dạng băm, không ai xem lại được; quên thì đặt mật khẩu mới. Đặt mật khẩu mới = tài khoản đó bị đăng xuất mọi nơi. Nhớ đăng nhập: admin 3 ngày, tài khoản nhân viên (quản lý) 30 ngày; sai 5 lần khoá 10 phút.</p>';
+    var h = '<h2>Tài khoản</h2><p class="nho ghiChu" style="margin:-8px 0 16px">Quản lý chỉ thấy ' + TABS.filter(function (t) { return !t[2] }).map(function (t) { return t[1] }).join(', ') + '; Máy chụp (duyệt máy, màu xmp), Giá &amp; khung, Analytics, Tài khoản chỉ admin (chặn cả ở máy chủ). Mật khẩu lưu dạng băm, không ai xem lại được; quên thì đặt mật khẩu mới. Đặt mật khẩu mới = tài khoản đó bị đăng xuất mọi nơi. Nhớ đăng nhập: admin 3 ngày, tài khoản nhân viên (quản lý) 30 ngày; sai 5 lần khoá 10 phút.</p>';
     h += '<div class="the cuon"><table><tr><th>Tài khoản</th><th>Vai</th><th>Mật khẩu</th><th>Đăng nhập cuối</th><th></th></tr>' + d.ds.map(function (t, i) {
       var la = TOI && t.email === TOI.email;
       return '<tr><td><b style="font-weight:500">' + esc(t.ten || '') + '</b><div class="nho">' + esc(t.email) + '</div></td><td><span class="nhan ' + (t.vai === 'admin' ? 'vang' : '') + '">' + (t.vai === 'admin' ? 'Quản trị' : t.vai === 'nv' ? 'Nhân viên' : 'Quản lý') + '</span>' + (t.khoa ? ' <span class="nhan do">Đang khoá</span>' : '') + '</td>' +
@@ -985,6 +989,15 @@ function veTk() {
       '<button class="n" onclick="nvThem()">Lưu</button></div><p class="nho">Nhân viên đăng nhập ở <b>mirafilm.vn/nhan-vien/</b> (thêm vào màn hình chính như app): Vào ca / Ra ca ở chi nhánh được tick. Lưu xong thì đặt mật khẩu ban đầu ở bảng trên và gửi riêng cho nhân viên; nhân viên tự đổi được. Email đã có thì Lưu = sửa tên / chi nhánh.</p></div>';
     h += '<div class="the"><h3>Nhật ký thao tác (100 gần nhất)</h3><div class="cuon" style="max-height:40vh"><table><tr><th>Lúc</th><th>Ai</th><th>Việc</th></tr>' + (d.nk.map(function (n) { return '<tr><td class="thu">' + esc(lucNgan(n.luc)) + '</td><td>' + esc(n.email) + '</td><td style="white-space:normal">' + esc(n.viec) + '</td></tr>' }).join('') || '<tr><td colspan="3" class="nho">Chưa có</td></tr>') + '</table></div></div>';
     $('tk').innerHTML = h;
+    var tkThe = $('tk').querySelectorAll(':scope > .the');   // 24/12: 4 mục (muc-gon.js)
+    mucGon('tk', [
+      { k: 'ds', ten: 'Tài khoản đăng nhập', el: [tkThe[0], tkThe[2]], tom: function () {
+        var chua = d.ds.filter(function (t) { return !t.coMK && !t.khoa }), khoaN = d.ds.filter(function (t) { return t.khoa }).length;
+        return { tt: chua.length ? 'vang' : 'la', chu: chua.length ? 'Chưa có mật khẩu: ' + mgTen(chua.map(function (t) { return t.ten || t.email })) : d.ds.length + ' tài khoản' + (khoaN ? ' | ' + khoaN + ' đang khoá' : '') };
+      } },
+      { k: 'nv', ten: 'Thêm, sửa nhân viên', el: [tkThe[3]], tom: function () { return { tt: '', chu: 'Email, tên, chi nhánh được vào ca' } } },
+      { k: 'pin', ten: 'PIN in thử của tôi', el: [tkThe[1]], tom: function () { return { tt: d.pinTest ? 'la' : '', chu: d.pinTest ? 'Đã đặt' : 'Chưa đặt' } } },
+      { k: 'nk', ten: 'Nhật ký thao tác', el: [tkThe[4]], tom: function () { var n = d.nk[0]; return { tt: '', chu: n ? 'Gần nhất ' + lucNgan(n.luc) + ' | ' + n.viec : 'Chưa có' } } }]);
   }, function (e) { $('tk').innerHTML = ''; bao(e.message) });
 }
 function tkDatMK(email, i) {
@@ -1228,6 +1241,13 @@ function veAtSo() {
       '</div></div><p class="nho">Ô càng vàng càng nhiều phiên. Dùng để xếp ca.</p></div></div>';
     h += '<p class="nho">Khách bỏ ngang ở màn nào, chạm trượt nút nào, hết giờ chọn ảnh: xem <a href="javascript:void 0" onclick="atDoi(\'hv\')">Hành vi khách</a>.</p>';
     $('atSo').innerHTML = h;
+    var atThe = $('atSo').querySelectorAll('.hai > .the'), atHai = $('atSo').querySelectorAll('.hai');   // 24/12: điện thoại 4 biểu đồ thành 4 dòng
+    var dinh = Object.keys(luoi).sort(function (a, b) { return luoi[b] - luoi[a] })[0], mauTop = Object.keys(tong.k).sort(function (a, b) { return tong.k[b] - tong.k[a] }), trongAt = { chu: 'Chưa có dữ liệu' };
+    mucGon('at', [
+      { k: 'mau', ten: 'Màu ảnh theo phòng', el: [atThe[0]], tom: function () { return mauTop.length ? { chu: mauTop.slice(0, 3).map(function (x) { return x + ' ' + pt(tong.k[x], tong.n) + '%' }).join(' | ') } : trongAt } },
+      { k: 'khung', ten: 'Khung được chọn nhiều nhất', el: [atThe[1]], tom: function () { return top.length ? { chu: top.slice(0, 2).map(function (x) { return x + ' ' + pt(kh[x].n, that.length) + '%' }).join(' | ') } : trongAt } },
+      { k: 'kho', ten: 'Khổ ảnh và số lượng in', el: [atThe[2]], tom: function () { return that.length ? { chu: 'Nhỏ ' + pt(nho, that.length) + '% | Lớn ' + (100 - pt(nho, that.length)) + '%' } : trongAt } },
+      { k: 'gio', ten: 'Giờ cao điểm', el: [atThe[3]], tom: function () { return dinh ? { chu: 'Đông nhất ' + thu[+dinh.split('|')[0]] + ' lúc ' + dinh.split('|')[1] + 'h' } : trongAt } }], { chiHep: true, truoc: atHai[0], bo: DT_HEP.matches ? [].slice.call(atHai) : [] });
   }, function (e) { $('atSo').innerHTML = ''; bao(e.message) });
 }
 // ---------- mã ưu đãi
@@ -1261,13 +1281,21 @@ function veMay() {   // 07/12: nhóm theo chi nhánh CN1 → CN3, trong nhóm th
     });
     var le = ds.filter(function (m) { return ttCn(sd, m._cn) === 99 });
     if (le.length) h += '<tr class="nhomCn"><td colspan="6">Chưa gán chi nhánh<span>' + le.length + ' máy. Gán phòng trong app máy booth</span></td></tr>' + le.map(dongMay).join('');
-    $('may').innerHTML = '<h2>Máy booth</h2><p class="nho">Máy chạy MirafilmBooth tự đăng ký khi mở app. Máy mới phải được <b>Duyệt</b> thì mới kiểm mã ưu đãi và gửi phiên được. "Đặt lại" dùng khi cài lại máy (máy sẽ đăng ký lại, cần duyệt lại).</p><div class="the cuon bangMayBooth"><table><tr class="dauBang"><th>Phòng</th><th>Mã máy</th><th>Trạng thái</th><th>Phiên bản</th><th>Liên lạc cuối</th><th></th></tr>' +
+    $('may').innerHTML = '<h2>Máy booth</h2><p class="nho ghiChu">Máy chạy MirafilmBooth tự đăng ký khi mở app. Máy mới phải được <b>Duyệt</b> thì mới kiểm mã ưu đãi và gửi phiên được. "Đặt lại" dùng khi cài lại máy (máy sẽ đăng ký lại, cần duyệt lại).</p><div class="the cuon bangMayBooth"><table><tr class="dauBang"><th>Phòng</th><th>Mã máy</th><th>Trạng thái</th><th>Phiên bản</th><th>Liên lạc cuối</th><th></th></tr>' +
       (ds.length ? h : '<tr><td colspan="6" class="nho">Chưa có máy nào đăng ký. Mở app MirafilmBooth (bản 0.6 trở lên) trên máy có mạng</td></tr>') + '</table></div><div id="mayCaiDat"></div><div id="mayFilter"></div>';
+    mucGon('may', [   // 24/12: 3 việc rời nhau, mỗi việc 1 dòng (muc-gon.js)
+      { k: 'may', ten: 'Máy theo phòng', el: [$('may').children[1], $('may').children[2]], tom: function () {
+        var cho = ds.filter(function (m) { return m.tt === 'Chờ duyệt' }), mo = ds.filter(function (m) { return (bay - Date.parse(m.cuoi.replace(' ', 'T') + '+07:00')) / 60000 < 15 }).length;
+        return cho.length ? { tt: 'vang', chu: 'Chờ duyệt: ' + mgTen(cho.map(function (m) { return m.phong || m.may })) } : { tt: ds.length ? 'la' : '', chu: ds.length ? ds.length + ' máy | ' + mo + ' đang mở' : 'Chưa có máy nào' };
+      } },
+      { k: 'cd', ten: 'Cài đặt máy', el: [$('mayCaiDat')], tom: function () { return window.cdTom ? window.cdTom() : {} } },
+      { k: 'mau', ten: 'Màu filter', el: [$('mayFilter')], tom: function () { return FILTER_TOM } }]);
     if (TOI && TOI.vai === 'admin' && window.veCaiDat) window.veCaiDat();   // 15/12 cài đặt chung máy (cai-dat-may.js)
     veFilter();
   }, function (e) { $('may').innerHTML = ''; bao(e.message) });
 }
 // 09/12: màu filter (xmp) từng phòng – nguồn Drive "Mirafilm Hub" › CN › phòng; máy tự tải, giữ bản chỉnh tay
+var FILTER_TOM = { tt: '', chu: 'Đang tải…' };
 function veFilter() {
   var o = $('mayFilter'); if (!o) return;
   o.innerHTML = '<p class="nho">Đang tải màu filter…</p>';
@@ -1293,10 +1321,13 @@ function veFilter() {
     var hang = d.may.map(function (m) {
       return '<tr><td class="cPh">' + esc(m.phong || m.may) + '<small>' + esc(m.cn || '') + (m.tt ? ' · ' + esc(m.tt) : '') + '</small></td>' + m.kieu.map(function (x) { return o2(m, x) }).join('') + '</tr>';
     }).join('');
-    o.innerHTML = '<h2>Màu filter (xmp)</h2><p class="nho">Anh để file xmp ở Drive <b>Mirafilm Hub › CN › tên phòng</b>' + (d.thuMuc ? ' (<a href="' + esc(d.thuMuc) + '" target="_blank" rel="noopener">mở Drive</a>)' : '') + '. Tên file có chữ Canon, Olympus, Fuji hoặc Nikon (Analog = Nikon). Thư mục <b>Tất cả</b> trong CN dùng cho phòng nào chưa có file riêng. Máy tự tải khoảng 30 phút một lần và chỉ thay khi đang rảnh ở màn chờ. Bản trên máy luôn được ưu tiên: anh sửa bằng action "Sua mau" thì khoảng 1 phút sau máy tự đẩy lên Drive, thành phiên bản mới của chính file phòng (chưa có file thì tạo "&lt;phòng&gt; &lt;kiểu&gt;.xmp"). Chỉ khi anh tải lên Drive một file có nội dung mới thì máy dùng bản Drive (bản trên máy vẫn được sao lưu). Đổi tên file trên Drive không tính là bản mới.</p>' +
+    o.innerHTML = '<h2>Màu filter (xmp)</h2><p class="nho ghiChu">Anh để file xmp ở Drive <b>Mirafilm Hub › CN › tên phòng</b>' + (d.thuMuc ? ' (<a href="' + esc(d.thuMuc) + '" target="_blank" rel="noopener">mở Drive</a>)' : '') + '. Tên file có chữ Canon, Olympus, Fuji hoặc Nikon (Analog = Nikon). Thư mục <b>Tất cả</b> trong CN dùng cho phòng nào chưa có file riêng. Máy tự tải khoảng 30 phút một lần và chỉ thay khi đang rảnh ở màn chờ. Bản trên máy luôn được ưu tiên: anh sửa bằng action "Sua mau" thì khoảng 1 phút sau máy tự đẩy lên Drive, thành phiên bản mới của chính file phòng (chưa có file thì tạo "&lt;phòng&gt; &lt;kiểu&gt;.xmp"). Chỉ khi anh tải lên Drive một file có nội dung mới thì máy dùng bản Drive (bản trên máy vẫn được sao lưu). Đổi tên file trên Drive không tính là bản mới.</p>' +
       (d.loi ? '<p class="bao do">Chưa đọc được Drive: ' + esc(d.loi) + '</p>' : '') +
       '<div class="the cuon bangFilter"><table><tr class="dauBang"><th>Phòng</th><th>Canon</th><th>Olympus</th><th>Fuji</th><th>Analog</th></tr>' + (hang || '<tr><td colspan="5" class="nho">Chưa có máy nào đang dùng</td></tr>') + '</table></div>';
-  }, function (e) { o.innerHTML = '<p class="nho">Màu filter: ' + esc(e.message) + '</p>' });
+    var chua = [], tay = 0; d.may.forEach(function (m) { m.kieu.forEach(function (x) { if (x.tay) tay++; else if (!x.dang && (x.ghim || x.moi) && chua.indexOf(m.phong || m.may) < 0) chua.push(m.phong || m.may) }) });
+    FILTER_TOM = d.loi ? { tt: 'do', chu: 'Chưa đọc được Drive' } : { tt: chua.length ? 'vang' : 'la', chu: [chua.length ? mgTen(chua) + ' chưa nhận màu' : '', tay ? tay + ' màu chỉnh tay' : ''].filter(Boolean).join(' | ') || 'Các phòng đang dùng đúng màu trên Drive' };
+    mgTom('may');
+  }, function (e) { o.innerHTML = '<p class="nho">Màu filter: ' + esc(e.message) + '</p>'; FILTER_TOM = { tt: 'vang', chu: 'Chưa tải được' }; mgTom('may'); });
 }
 function lenhFilter(lenh, may, k, huy) {
   if (lenh === 'filterDay' && !huy && !confirm('Đẩy bản màu đang có trên máy lên Drive? Bản đó thành phiên bản mới của file phòng trên Drive (Drive vẫn giữ lịch sử, quay lại được bằng "Bản trước").')) return;

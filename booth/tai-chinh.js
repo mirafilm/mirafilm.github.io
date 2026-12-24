@@ -6,7 +6,7 @@
 //        3 mức: bù đủ cả cố định (xanh) · bù lương + BV nhưng chưa bù cố định (vàng) · không bù nổi lương + BV (đỏ). Gợi ý số người theo 8 tuần.
 //   dtn "Dòng tiền": tiền vào/ra theo ngày (thực tới hôm nay, dự báo tới 15 tháng sau), số dư thấp nhất, khoản sắp chi.
 // Máy chủ (chưa làm): btQL 'tcHoaVon' {} / 'tcDongTien' {th} – chặn ở máy chủ nếu không phải admin. Dạng dữ liệu: booth/tai-chinh-mau.js.
-/* global $, esc, goi, tien, trieu, thuNgay */
+/* global $, esc, goi, tien, trieu, thuNgay, mucGon, DT_HEP */
 /* exported veHvc, veDtn */
 var HC_D = null, HC_KY = 'tuan', HC_TU = '', HC_CN = '', HC_MO = '', DTN_D = null;
 var TC_MAU = { CN1: 'var(--cn1)', CN2: 'var(--cn2)', CN3: 'var(--cn3)' };
@@ -105,6 +105,14 @@ function hcVe() {
   // 5. cách tính
   h += '<details class="the tcCach"><summary>Cách tính</summary>' + hcCachTinh() + '</details>';
   $('hvc').innerHTML = h;
+  // 24/12: điện thoại giữ 3 số chính, phần còn lại thành 4 dòng (muc-gon.js). Bấm sang tuần khác thì mục đang mở vẫn mở
+  var the = [].slice.call($('hvc').querySelectorAll(':scope > .the')).slice(1), ln = [].filter.call(the[0].querySelectorAll('tr'), function (r) { return /^Lợi nhuận/.test(r.textContent.trim()) })[0], gt = the[2].querySelector('.tcGyTong');
+  mucGon('hvc', [
+    { k: 'll', ten: 'Lãi lỗ theo chi nhánh', el: [the[0]], tom: function () { return { chu: ln ? cns.map(function (c, i) { return c + ' ' + ln.cells[i + 1].textContent.trim() }).join(' | ') : '' } } },
+    { k: 'ca', ten: 'Ca nào bù được chi phí', el: [the[1]], tom: function () { return { chu: S.xanh + ' ca bù đủ | ' + S.do + ' ca lỗ cả lương' } } },
+    { k: 'ng', ten: 'Gợi ý số người mỗi ca', el: [the[2]], tom: function () { return { chu: gt ? gt.textContent.replace(' · ', ' | ') : '' } } },
+    { k: 'ct', ten: 'Cách tính', el: [the[3]], tom: function () { return { chu: 'Công thức và nguồn số' } } }], { chiHep: true });
+  if (DT_HEP.matches) the[3].open = true;
   if (HC_MO) hcMo(HC_MO);
 }
 function tcTen(t) { return t.replace('Bọc ảnh, phong bì, seal', 'Bọc ảnh').replace('Lương quản lý', 'Lương QL').replace('Bảo hiểm quản lý', 'Bảo hiểm QL').replace('Chị Hằng trả điện', 'Chị Hằng trả').replace('Wings trả lại', 'Wings trả'); }
@@ -236,6 +244,15 @@ function dtnVe() {
   h += '<p class="nho">' + (d.neo ? 'Số dư = tài khoản MB công ty, neo ở số dư anh nhập ở Sổ thu chi (' + trieu(d.neo.so) + ' cuối ngày ' + tcDm(d.neo.ngay) + ', tab Dự báo tháng) rồi cộng trừ dòng tiền trước, sau ngày đó. ' : 'Số dư = tài khoản MB công ty + tiền mặt két + phong bì chưa nhận. ') +
     'Tiền vào: chuyển khoản theo chốt ca, dòng MB công ty ở Sổ giao dịch. Tiền ra: Sổ giao dịch, lệnh chi lớn (tab Dòng tiền). Dự báo: doanh thu trung bình 8 tuần theo thứ, giấy in và bọc ảnh theo % doanh thu, vận hành dàn đều, tháng sau lương và bảo vệ lấy theo dự phóng tab Lương.' + (d.cap ? ' Số từ Sheet lúc ' + esc(d.cap) + '.' : '') + '</p>';
   $('dtn').innerHTML = h; dtnBieuDo();
+  // 24/12: điện thoại giữ cảnh báo, 4 số, biểu đồ; các bảng thành dòng (muc-gon.js)
+  var hai = $('dtn').querySelectorAll('.tcHai'), top = function (o, ten) { var k = Object.keys(o).sort(function (a, b) { return o[b] - o[a] })[0]; return { chu: k ? 'Nhiều nhất: ' + (ten[k] || k) + ' ' + trieu(o[k]) : 'Chưa có' } }, sap = d.sap[0];
+  mucGon('dtn', [
+    { k: 'sap', ten: 'Sắp chi', el: [hai[1].children[0]], tom: function () { return { chu: sap ? tcDm(sap.d) + ' ' + sap.ten + ' ' + trieu(sap.so) + (d.sap.length > 1 ? ' | thêm ' + (d.sap.length - 1) + ' khoản' : '') : 'Chưa có lệnh chi nào' } } },
+    { k: 'vao', ten: 'Tiền vào theo nguồn', el: [hai[0].children[0]], tom: function () { return top(nhom(thuc, 'vao'), d.tenVao) } },
+    { k: 'ra', ten: 'Tiền ra theo khoản', el: [hai[0].children[1]], tom: function () { return top(nhom(thuc, 'ra'), d.tenRa) } },
+    { k: 'lon', ten: 'Khoản lớn tháng này', el: [hai[1].children[1]], tom: function () { return { chu: lon.length + ' khoản từ 1tr' } } },
+    { k: 'tm', ten: 'Tiền mặt tháng này', el: d.tm ? [hai[1].nextElementSibling] : [], tom: function () { return { chu: 'Thu ' + trieu(d.tm.thu) + ' | chi từ két ' + trieu(d.tm.chi) } } }],
+    { chiHep: true, truoc: hai[0], bo: DT_HEP.matches ? [].slice.call(hai) : [] });
 }
 function dtnBieuDo() {
   var d = DTN_D, el = $('dtnBd'); if (!el) return;

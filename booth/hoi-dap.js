@@ -3,7 +3,7 @@
 // Máy chủ (cloudflare/src/hoi-dap.js): btQL hdCho (admin + quản lý chỉ xem) / hdDuyet / hdBo / hdFaq (chỉ admin).
 //   → { chi_xem, cho[{id, luc, ten, cn, hoi, danh_gia, tra_loi, de_xuat{tom_tat, dang_co, goi_y, cau_gon, phuong_an[{ten, tra_loi, thay_doi, ly_do}]}, giong}],
 //       faq[{id, cn, hoi, tra, luc}], gan[], tuan{co, gap, chua, ngoai}, hay[{k, n, cn{}, vd}] }
-/* global $, esc, goi, bao, mayChu */
+/* global $, esc, goi, bao, mayChu, mucGon */
 // 21/12 Hỏi đáp nhóm chat: anh gõ tự nhiên → Gọt (AI viết gọn, đúng câu hỏi, gắn nút làm ngay) → Duyệt; câu đang chờ quản lý (quá 30′ tự chuyển anh);
 // Bổ sung Sổ tay sáng thứ Hai (hdBSDuyet ghi thẳng vào Sổ tay D1, app NV đổi ngay; hdBSBo; hdSoTayLai đưa về bản trong code).
 // 21/12 03:14 hỏi riêng: câu hỏi chỉ người hỏi thấy; anh tick "Đưa vào Cả tiệm hay hỏi" (cong) thì hôm sau câu viết lại hiện ở mục chung, không tên;
@@ -93,7 +93,20 @@ function hdnVe() {
     return '<div class="hdnHay"><div>' + esc(hdnChuDe(x.k)) + '' + (x.vd ? '<small>Ví dụ: "' + esc(x.vd) + '"</small>' : '') + '</div><div class="r">' + x.n + ' câu<small>' + esc(cn) + '</small></div></div>' }).join('') + '</div>';
   var faq = (d.faq || []).filter(function (f) { return !HDN_TIM || (f.hoi + ' ' + f.tra).toLowerCase().indexOf(HDN_TIM) >= 0 });
   h += '<div class="the"><h3>Hỏi đáp đã duyệt (' + (d.faq || []).length + ')</h3><input class="hdnTim" type="search" placeholder="Tìm câu hỏi" value="' + esc(HDN_TIM) + '" oninput="HDN_TIM=this.value.toLowerCase();hdnVeFaq()"><div id="hdnFaq">' + hdnFaqHtml(faq) + '</div></div>';
-  $('hdn').innerHTML = h;
+  $('hdn').innerHTML = h; hdnGon();
+}
+// 24/12 mỗi khối 1 dòng (muc-gon.js); khối nào không có thì không có dòng
+function hdnGon() {
+  var d = HDN, the = {}, gyMoi = (d.gop_y || []).filter(function (x) { return x.tt === 'moi' }).length, bs = (d.bo_sung || []).filter(function (x) { return x.tt === 'cho' }).length, hayN = (d.hay || [])[0], gap = d.cho.length, cq = (d.cho_ql || []).length;
+  [].forEach.call($('hdn').querySelectorAll(':scope > .the'), function (e) { var t = e.querySelector('h3').textContent; the[/^Chờ/.test(t) ? 'cho' : /^Đang chờ/.test(t) ? 'ql' : /^Góp ý/.test(t) ? 'gy' : /^Bổ sung/.test(t) ? 'bs' : /^Hay hỏi/.test(t) ? 'hay' : 'faq'] = e });
+  var m = function (k, ten, tt, chu) { return { k: k, ten: ten, el: [the[k]], tom: function () { return { tt: tt, chu: chu } } } };
+  mucGon('hdn', [
+    m('cho', 'Chờ ' + (d.chi_xem ? 'anh Hào' : 'anh') + ' trả lời', gap ? 'do' : 'la', gap ? gap + ' câu | ' + d.cho[0].hoi : 'Không có câu nào chờ'),
+    m('ql', 'Đang chờ quản lý', 'vang', cq + ' câu, quá 30 phút tự chuyển anh'),
+    m('gy', 'Góp ý ẩn danh', gyMoi ? 'vang' : (d.gop_y || []).length ? 'la' : '', gyMoi ? gyMoi + ' góp ý mới' : (d.gop_y || []).length ? 'Đã đọc hết' : 'Chưa có góp ý'),
+    m('bs', 'Bổ sung Sổ tay', bs ? 'vang' : 'la', bs ? bs + ' đề xuất chờ duyệt' : 'Không có đề xuất chờ'),
+    m('hay', 'Hay hỏi 4 tuần qua', '', hayN ? hdnChuDe(hayN.k) + ' ' + hayN.n + ' câu' : ''),
+    m('faq', 'Hỏi đáp đã duyệt', '', d.faq.length + ' câu')]);
 }
 function hdnFaqHtml(ds) {
   return ds.length ? ds.map(function (f) {
