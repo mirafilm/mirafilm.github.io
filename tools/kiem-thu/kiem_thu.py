@@ -514,7 +514,7 @@ def gia_lap(fn, a):
                     {'id': 1, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-03', 'vao': '2026-12-03 10:00:00', 'ra': '2026-12-03 15:00:00', 'ghi': ''}]
         if a[0] not in ('tok-admin', 'tok-ql'):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
-        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'ma', 'maTQ', 'taoMa', 'xoaMa', 'doiSoat', 'maySong', 'caChot', 'soiDS', 'vaoCaTQ'):
+        if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'sbBC', 'ma', 'maTQ', 'taoMa', 'xoaMa', 'doiSoat', 'maySong', 'caChot', 'soiDS', 'vaoCaTQ'):
             raise ValueError('Tài khoản không có quyền này')
         if lenh == 'vao' and a[0] == 'tok-ql':
             return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'ten': 'Ngọc Anh', 'pv': ['CN1', 'CN3']}
@@ -627,6 +627,16 @@ def gia_lap(fn, a):
                      'tam': 120000, 'giam': 50000, 'ma': '482913', 'tm': 70000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'DESKTOP-2DMKH39|20261202-140100', 'al': 'abcdefgh2345', 'af': ['anh1.jpg', 'ghep.jpg', 'hau-truong.mp4', 'nho.jpg'], 'mo': 2},
                     {'luc': '2026-12-02 15:30:00', 'may': 'DESKTOP-OOIA55O', 'phong': 'The Marquee', 'cn': 'CN3', 'kho': 'nho', 'sl': 4, 'to': 2, 'khung': '2x6 Bedazzled', 'kieu': 'Fujifilm',
                      'tam': 130000, 'giam': 0, 'ma': '', 'tm': 0, 'ck': 130000, 'tt': 'CK', 'ghi': '', 'id': 'DESKTOP-OOIA55O|20261202-153000', 'al': '', 'af': [], 'mo': 0}]
+        if lenh == 'sbBC':   # 23/12 báo cáo Self-booth: 2 khách ngày trước chưa xong + 5 khách hôm nay (số mẫu)
+            import datetime as _d
+            n = _d.datetime.now().replace(hour=20, minute=40, second=0); f = lambda ng, hm: (n - _d.timedelta(days=ng)).strftime('%Y-%m-%d ') + hm + ':00'
+            r = lambda ng, hm, ph, kh, goi, sau, sl='': {'id': kh + hm, 'luc': f(ng, hm), 'phong': ph, 'khach': kh, 'goi': goi, 'thu': 250000 if goi == 10 else 150000, 'soAnh': 0 if not sau else 40, 'sau': sau, 'sauLuc': f(ng, sl) if sl else ''}
+            P, D = 'The Prologue', 'The Drama'
+            return {'bay': n.strftime('%Y-%m-%d %H:%M:%S'), 'giu': 7, 'giuChon': 30, 'phong': [{'ten': P, 'tt': 'chup', 'khach': 'Khách F', 'con': '3:20'}, {'ten': D, 'tt': 'ranh'}],
+                    'ds': [r(0, '20:33', P, 'Khách F', 5, ''), r(0, '20:12', D, 'Khách E', 5, 'Chờ chọn ảnh', '20:20'), r(0, '19:05', P, 'Khách D', 10, 'Khách đã chọn ảnh', '19:32'), r(0, '18:20', D, 'Khách C', 5, 'Chờ lấy ảnh', '20:15'),
+                           r(0, '15:10', P, 'Khách B', 5, 'Hoàn thành', '15:50'), r(0, '13:55', D, 'Khách A', 5, 'Hoàn thành', '14:30'),
+                           r(4, '22:16', D, 'Khách Y', 5, 'Chờ chọn ảnh', '22:25'), r(5, '16:44', P, 'Khách X', 10, 'Chờ chọn ảnh', '16:58')] +
+                          [r(k, h, P if k % 2 else D, 'Khách %d%s' % (k, h[:2]), 5 if h < '20' else 10, 'Hoàn thành', '22:00') for k in range(1, 7) for h in ('14:00', '17:30', '20:30')]}
         if lenh == 'maTQ':   # 13/12 tab Mã ưu đãi › Theo dõi
             return {'bay': '2026-12-04 18:00:00', 'kho': [{'gia': 50000, 'con': 7, 'cap': 1, 'dung28': 31, 'sapHet': 0, 'nguong': 15}], 'lyDo': UD_LY,
                     'ds': [{'ma': '482913', 'gia': 50000, 'cap': '2026-12-02 13:50:00', 'boi': 'Vân Uyên', 'cn': 'CN1', 'ly': 'Máy lỗi, bù lượt', 'lyId': 1, 'tt': 'Đã dùng', 'dung': '2026-12-02 14:01:00', 'mayCn': 'CN3', 'giam': 50000},

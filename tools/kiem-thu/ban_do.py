@@ -72,6 +72,8 @@ async def mo_kem(pg, f, K):
             t0, dl = d.split(' ', 1); await f.evaluate('([a,b])=>moKem(a,JSON.parse(b))', [t0, dl]); await pg.wait_for_timeout(700)
             kt(await k.is_visible('#' + t0) and await f.is_visible('#' + tab) and await k.evaluate('document.documentElement.scrollWidth-innerWidth') <= 0, 'mở kèm: %s → %s %s' % (tab, t0, dl[:70]))
         kt(dich is None or any(x.startswith(dich) for x in ds), 'mở kèm: tab %s có chỗ bấm sang %s' % (tab, dich))
+    await f.evaluate("tab('sb')"); await pg.wait_for_timeout(900); await f.evaluate("document.querySelector('#sb .sbDong').click()"); await pg.wait_for_timeout(1500)
+    kt(await f.is_visible('#sb') and await k.is_visible('#ph') and await k.evaluate('PH_PHONG') != '', 'mở kèm: tab Self-booth bấm một khách → phiên của phòng đó bên cạnh')
     await pg.click('.lv-dau .phai button:text-is("Về bản đồ")'); kt(await pg.evaluate('!__bd.KEM.mo'), 'mở kèm: về bản đồ thì khung kèm đóng')
 
 
