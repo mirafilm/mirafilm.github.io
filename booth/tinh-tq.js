@@ -1,0 +1,31 @@
+/* exported laMay, gom, soDo, ghepTq */
+// 25/12: phần tính doanh thu trong ngày, tách khỏi booth.js để Tổng quan và dãy số đầu trang Bản đồ (/booth/ban-do/) luôn ra cùng một số.
+function laMay(p) { return !/^(In (thêm|lại)|Test)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
+function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0, them: 0, ca: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; if (p.them) { r.them += (p.tm || 0) + (p.ck || 0); r.ca += p.ca ? 1 : 0; return; } r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
+// 17/12 (Hào OK): mỗi ca đã chốt thêm 1 dòng "them" = chốt ca − tiền máy trong khung giờ ca. Ca 3 qua 0h: phần sau 0h trừ vào ngày sau.
+function ngayKe(s) { var p = s.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + 1)); return d.toISOString().slice(0, 10); }
+function caChotDs(may, ca) {
+  var ds = [];
+  (ca || []).forEach(function (c) {
+    var nua = ngayKe(c.ngay) + ' 00:00:00', m1 = { tm: 0, ck: 0 }, m2 = { tm: 0, ck: 0 };
+    may.forEach(function (p) { if (p.cn !== c.cn || p.luc < c.tu || p.luc >= c.den) return; var m = p.luc < nua ? m1 : m2; m.tm += p.tm || 0; m.ck += p.ck || 0; });
+    ds.push({ cn: c.cn, luc: c.den < nua ? c.den : c.ngay + ' 23:59:58', tm: c.tm - m1.tm, ck: c.ck - m1.ck, them: 1, ca: c.ca });
+    if (m2.tm || m2.ck) ds.push({ cn: c.cn, luc: nua, tm: -m2.tm, ck: -m2.ck, them: 1 });
+  });
+  return ds;
+}
+function soDo(c) {   // { cn: [{ma, dc, live, phong:[tên pb/oh]}], phongCn: {phòng: 'CN1'}, tt: {phòng: thứ tự} }
+  var r = { cn: [], phongCn: {}, tt: {} }, i = 0;
+  (c.chi_nhanh || []).forEach(function (x) {
+    var o = { ma: x.ma_noi_bo, dc: (x.dia_chi && x.dia_chi.vi) || '', live: x.go_live_booth || '', phong: [] };
+    (x.phong || []).forEach(function (p) { r.phongCn[p.ten] = o.ma; r.tt[p.ten] = i++; if (p.loai !== 'sb') o.phong.push(p.ten); });
+    r.cn.push(o);
+  });
+  return r;
+}
+// phiên trên máy (chỉ từ lúc chi nhánh go live app MRF: 07/12) + dòng bù của ca đã chốt, xếp theo giờ
+function ghepTq(phien, sd, ca) {
+  var live = {}; sd.cn.forEach(function (c) { if (c.live) live[c.ma] = c.live; });
+  var ds = phien.filter(function (p) { var cn = p.cn = p.cn || sd.phongCn[p.phong] || '', l = live[cn]; return laMay(p) && l && p.luc >= l; });
+  return ds.concat(caChotDs(ds, ca)).sort(function (x, y) { return x.luc < y.luc ? -1 : 1 });
+}
