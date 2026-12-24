@@ -4,7 +4,7 @@
 // 2. Mã ưu đãi: Tổng quan › số "Mã ưu đãi" → từng mã khách dùng trong kỳ + lý do cấp, người cấp, phòng, giờ.
 //    Tab Mã ưu đãi: bấm dòng chi nhánh / lý do / nhân viên → các mã của nhóm đó. Phiên chụp: bấm số mã → chi tiết mã.
 // 3. Điện thoại: hàng tab con (#gopThanh) có nút ☰ bên phải → mở danh sách dọc, bấm 1 dòng để chuyển tab.
-/* global $, esc, tien, goi, bao, tab, TOI, tabCo, gopCua, kyTq, locTq, TQK, TQC, KY_TQ, MA_D, MA_KY, MA_CN, khoang, maLyTen, maK, thuNgay, PH_PHONG:writable, PH_KY:writable, PH_TIM:writable */
+/* global lkKem, $, esc, tien, goi, bao, tab, TOI, tabCo, gopCua, kyTq, locTq, TQK, TQC, KY_TQ, MA_D, MA_KY, MA_CN, khoang, maLyTen, maK, thuNgay, PH_PHONG:writable, PH_KY:writable, PH_TIM:writable */
 
 // ---------- Ngăn chi tiết (điện thoại: tấm trượt từ dưới lên; máy tính: khung bên phải)
 function moNgan(tieu, phu, html) {
@@ -33,15 +33,16 @@ function lkLyTen(d, x) { var l = (d.lyDo || []).filter(function (y) { return y.i
 function lkLyThem(x) { var i = (x.ly || '').indexOf(' – '); return i > 0 ? x.ly.slice(i + 3) : ''; }
 function lkGio(l) { return l ? thuNgay(l.slice(0, 10)) + ' ' + l.slice(11, 16) : ''; }
 
+function lkPhien(d, chu) { return lkKem('ph', d, esc(chu)); }   // 24/12: mã đã dùng → đúng phiên khách dùng mã đó
 // 1 dòng mã: trái = mã + lý do (+ ghi thêm) + người cấp; phải = tiền giảm + lúc dùng, phòng
 function lkDongMa(x, d, p) {
-  if (x.khongMa) return '<div class="lkMa"><div class="lkMaT"><div><span class="nhan">Giảm không qua mã</span></div><small>Quà khách thân thiết hoặc khuyến mãi trên máy</small></div><div class="lkMaP"><b>−' + tien(p.giam) + '</b><small>' + esc(p.luc.slice(11, 16) + ' | ' + (p.phong || p.may || '')) + '</small></div></div>';
+  if (x.khongMa) return '<div class="lkMa"><div class="lkMaT"><div><span class="nhan">Giảm không qua mã</span></div><small>Quà khách thân thiết hoặc khuyến mãi trên máy</small></div><div class="lkMaP"><b>−' + tien(p.giam) + '</b><small>' + esc(p.luc.slice(11, 16)) + ' | ' + lkPhien({ luc: p.luc, phong: p.phong, ngay: p.luc.slice(0, 10) }, p.phong || p.may || '') + '</small></div></div>';
   var cap = !!x.cap, ly = cap ? lkLyTen(d, x) : '', them = lkLyThem(x);
   return '<div class="lkMa"><div class="lkMaT"><div><span class="lkSo">' + esc(x.ma) + '</span> ' +
     (cap ? '<span class="nhan vang">' + esc(ly) + '</span>' : x.tt ? '<span class="nhan do">Không lấy qua app NV</span>' : '<span class="nhan do">Không có trong kho mã</span>') + '</div>' +
     (them ? '<div class="lkGhi">“' + esc(them) + '”</div>' : '') +
     '<small>' + (cap ? '<span class="cum">Cấp: <b>' + esc(x.boi || '?') + '</b></span> <span class="cum">| ' + esc(x.cn || '') + '</span> <span class="cum">| ' + esc(lkGio(x.cap)) + '</span>' : x.tt ? 'Mã ra ngoài không qua app NV hay phiếu in' : 'Mã cũ (Bella/Unibooth) hoặc mã dự phòng') + '</small></div>' +
-    '<div class="lkMaP"><b' + (p || x.tt === 'Đã dùng' ? '>−' : ' class="lkChua">') + tien((p && p.giam) || x.giam || x.gia) + '</b><small>' + esc(p ? p.luc.slice(11, 16) + ' | ' + (p.phong || p.may || '') : x.dung ? lkGio(x.dung) + (x.mayCn ? ' | ' + x.mayCn : '') : (x.tt || '')) + '</small></div></div>';
+    '<div class="lkMaP"><b' + (p || x.tt === 'Đã dùng' ? '>−' : ' class="lkChua">') + tien((p && p.giam) || x.giam || x.gia) + '</b><small>' + (p ? lkPhien({ ma: x.ma, ngay: p.luc.slice(0, 10) }, p.luc.slice(11, 16) + ' | ' + (p.phong || p.may || '')) : x.dung ? lkPhien({ ma: x.ma, ngay: x.dung.slice(0, 10) }, lkGio(x.dung) + (x.mayCn ? ' | ' + x.mayCn : '')) : esc(x.tt || '')) + '</small></div></div>';
 }
 function lkTomLy(ds, d) {   // hàng tóm tắt: lý do → số mã, tiền
   var m = {}; ds.forEach(function (r) { var t = r.x.khongMa ? 'Giảm không qua mã' : r.x.cap ? lkLyTen(d, r.x) : r.x.tt ? 'Không lấy qua app NV' : 'Không có trong kho mã'; var o = m[t] || (m[t] = { n: 0, t: 0 }); o.n++; o.t += r.giam; });
@@ -96,7 +97,7 @@ function nganMaNhom(kieu, gt) {
 
 // ---------- Hàng tab con: nút ☰ mở danh sách dọc (điện thoại)
 var MO_TA_TAB = { tq: 'Doanh thu, phiên, 3 chi nhánh', cc: 'Doanh thu theo chốt ca, dự báo tháng', ds: 'Lệch tiền mặt từng ca', hd: 'Hoá đơn chi, chi từ két',
-  ph: 'Từng lượt chụp, ảnh khách, thanh toán', st: 'Ảnh khách đồng ý đăng story', kq: 'Khách quay lại, quà đã phát', at: 'Gợi ý tuần, số liệu phiên, hành vi khách',
+  ph: 'Từng lượt chụp, ảnh khách, thanh toán', sb: 'Khách nào xong, khách nào cần nhắc', st: 'Ảnh khách đồng ý đăng story', kq: 'Khách quay lại, quà đã phát', at: 'Gợi ý tuần, số liệu phiên, hành vi khách',
   vc: 'Ai đang trong ca, vị trí vào ca', ma: 'Kho mã, lý do cấp, ai cấp', dp: 'Làm tay khi hệ thống đứng', dt: 'Điểm nhân viên theo tuần', gy: 'Góp ý khách dưới album',
   dg: 'Soi camera, khách bí mật, review Google', tb: 'Bảng thông báo app NV', tk: 'Tài khoản vào /booth', may: 'Máy chụp, màu, cài đặt máy', gia: 'Giá và khung ảnh', dv: 'Giới hạn gói dịch vụ' };
 function veGopThanh(t, con) {

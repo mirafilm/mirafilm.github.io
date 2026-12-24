@@ -4,7 +4,7 @@
 // Máy chủ (chưa làm): btQL 'luong' {th} → cùng dạng nhan-vien/luong-mau.js.
 //   Dự phóng NV ca = đã chốt + ca đã xếp lịch còn lại (người × giờ × lương/giờ Bảng ca) + ca chưa xếp (định mức) + thưởng ước (TB thưởng/ca × ca còn lại).
 //   Dự phóng tổng = NV ca + bảo vệ + kế toán (Lương cố định) + lương quản lý (Lương MB ở Sổ thu chi, máy chủ CHỈ trả cho admin).
-/* global $, esc, goi, tien, trieu, thuNgay */
+/* global lkKem, $, esc, goi, tien, trieu, thuNgay */
 /* exported veLg */
 var LG_TH = '', LG_D = null, LG_CN = '', LG_MAU = { CN1: 'var(--cn1)', CN2: 'var(--cn2)', CN3: 'var(--cn3)' };
 (function () {
@@ -43,7 +43,7 @@ function lgVe() {
   cns.forEach(function (c) {
     var x = d.cn[c], du = chay ? x.du.tong : x.tam.tong + lgCd(x), tr = x.truoc.caThang + x.truoc.coDinh, ds = d.nguoi.filter(function (p) { return p.cn === c; }), ok = 0, tong = 0;
     ds.forEach(function (p) { d.tuan.forEach(function (w) { var k = lgTt(p.tuan[w.tu], w); if (k) { tong++; if (k === 'ok') ok++; } }); });
-    h += '<div class="l"><span class="cham" style="background:' + LG_MAU[c] + '"></span>' + c + '<div class="thanh pc" style="width:' + (du / maxDu * 100).toFixed(0) + '%"><i style="width:' + (x.tam.tong / du * 100).toFixed(1) + '%;background:' + LG_MAU[c] + '"></i></div></div>' +
+    h += '<div class="l"><span class="cum"><span class="cham" style="background:' + LG_MAU[c] + '"></span>' + lkKem('vc', { cn: c }, c) + '</span><div class="thanh pc" style="width:' + (du / maxDu * 100).toFixed(0) + '%"><i style="width:' + (x.tam.tong / du * 100).toFixed(1) + '%;background:' + LG_MAU[c] + '"></i></div></div>' +
       '<div>' + trieu(x.tam.tong) + '<small>' + x.tam.ca + ' ca</small></div><div>' + trieu(du) + '<small>' + (du > tr ? '+' : '') + ((du - tr) / tr * 100).toFixed(0) + '%</small></div><div class="pc">' + trieu(lgCd(x)) + '</div><div>' + trieu(tr) + '</div>' +
       '<div class="pc">' + (tong ? ok + '/' + tong + ' <small>người·tuần</small>' : '–') + '</div>';
   });

@@ -1,7 +1,7 @@
 // 19/12 /booth › Ảnh & khách › Gợi ý nền (Hào duyệt thẻ album 19/12): khách tả nền chụp + phụ kiện muốn có lần sau, kèm tối đa 5 ảnh inspo mỗi ô.
 // Admin xem mọi chi nhánh, quản lý chỉ chi nhánh mình (máy chủ lọc). Đánh dấu: Mới → Đã xem / Sẽ làm / Đã có / Bỏ qua (+ ghi chú ngắn).
 // Máy chủ: btQL goiY { cn, tt, ky } · goiYTT { id, tt, ghi } · ảnh GET /goi-y/<id>/<nen0.jpg> (cookie phiên). Dùng chung kiểu thẻ với Ảnh story (.stThe).
-/* global $, esc, goi, bao, CN, dangTai, mayChu */
+/* global lkKem, $, esc, goi, bao, CN, dangTai, mayChu */
 /* exported veGn, gnDat, gnMoGhi */
 var GN_TT = 'moi', GN_CN = '', GN_KY = '90', GN_D = null, GN_GHI = 0;
 var GN_TEN = { moi: 'Mới', da_xem: 'Đã xem', se_lam: 'Sẽ làm', da_co: 'Đã có', bo_qua: 'Bỏ qua', tat_ca: 'Tất cả' };
@@ -28,7 +28,7 @@ function veGn2() {
   h += '<div class="stLuoi">' + loc.map(function (x) {
     var nut = function (tt, chinh) { return '<button' + (chinh ? ' class="vang"' : '') + ' onclick="gnDat(' + x.id + ',\'' + tt + '\',this)">' + GN_TEN[tt] + '</button>' };
     var ghi = GN_GHI === x.id;
-    return '<div class="the stThe gnThe' + (x.tt === 'bo_qua' || x.tt === 'da_co' ? ' da' : '') + '"><div class="tt"><b>' + esc(x.phong || x.cn) + '</b><span>' + esc(x.cn) + ' | ' + gnDM(x.luc) + '</span></div>' +
+    return '<div class="the stThe gnThe' + (x.tt === 'bo_qua' || x.tt === 'da_co' ? ' da' : '') + '"><div class="tt"><b>' + (x.chup ? lkKem('ph', { al: x.al || '', luc: x.al ? '' : x.chup, phong: x.al ? '' : x.phong, ngay: x.chup.slice(0, 10) }, esc(x.phong || x.cn)) : esc(x.phong || x.cn)) + '</b><span>' + esc(x.cn) + ' | ' + gnDM(x.luc) + '</span></div>' +
       '<div class="mt"><span style="color:' + GN_MAU[x.tt] + '">' + GN_TEN[x.tt] + '</span>' + (x.tt_boi ? ' | ' + esc(x.tt_boi) + ' ' + gnDM(x.tt_luc) : '') + (x.thieu > 0 ? ' | ' + x.thieu + ' ảnh khách gửi lỗi' : '') + (x.xoa ? ' | ảnh đã xoá theo hạn giữ' : '') + '</div>' +
       o(x, 'nen', 'Nền chụp') + o(x, 'pk', 'Phụ kiện') + (x.ghi && !ghi ? '<p class="gnGhi">Ghi chú: ' + esc(x.ghi) + '</p>' : '') +
       (ghi ? '<textarea class="gnGhiO" id="gnGhi' + x.id + '" maxlength="300" rows="2" placeholder="Ghi chú cho gợi ý này, ví dụ: đặt tường hoa tháng 1">' + esc(x.ghi) + '</textarea>' +

@@ -6,7 +6,7 @@
 //     (Tết đổi ngày mỗi năm). Khoá chỉ có 1 mẫu thì kéo hệ số về 1 một nửa (chưa đủ chắc).
 //  3. Mức nền mỗi chi nhánh = TB 4 tuần đủ gần nhất sau khi chia hệ số mùa. Dự báo tuần = mức nền × hệ số mùa tuần đó.
 //  4. Tuần/tháng đang chạy = số đã chốt + phần còn lại theo tỉ trọng thứ trong tuần (8 tuần gần nhất).
-/* global $, esc, tien, trieu, soHai, ngay, nd, cong, thuNgay, CN, MAU_CN, TQ, TQ_CN, bangDT, khungSvg, rong, cao, cotChong, bdBat, buocNhan, dongTip, ptDoi, chuGiai, veBd2, veBd3 */
+/* global lkKem, $, esc, tien, trieu, soHai, ngay, nd, cong, thuNgay, CN, MAU_CN, TQ, TQ_CN, bangDT, khungSvg, rong, cao, cotChong, bdBat, buocNhan, dongTip, ptDoi, chuGiai, veBd2, veBd3 */
 /* exported veTqNoi */
 var TET = ['2025-01-29', '2026-02-17', '2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03'];   // mùng 1 Tết âm lịch
 function dbT2(s) { var x = nd(s); return cong(s, -((x.getDay() + 6) % 7)); }
@@ -59,7 +59,7 @@ function veTqNoi() {
   h += '<div class="the"><h3>Doanh thu theo tuần | 3 chi nhánh + dự báo</h3>' + chuGiai(CN.map(function (c) { return [MAU_CN[c], c] }).concat([['db', 'Dự báo'], ['nt', 'Cùng tuần năm trước']])) + '<div class="bd" id="bd1"></div><div id="ccTuanDb"></div></div>';
   h += '<div class="the"><h3>Theo ngày | 14 ngày</h3><table class="tdtSo"><tr><th>Ngày</th>' + CN.map(function (c) { return '<th class="r">' + c + '</th>' }).join('') + '<th class="r">Tổng</th><th class="r"><span class="soDai">Phiên máy booth</span><span class="soNgan">Phiên</span></th></tr>';
   var phNgay = {}; d.may.forEach(function (r) { phNgay[r.ngay] = (phNgay[r.ngay] || 0) + r.so; });
-  for (i = 0; i < 14; i++) { n = cong(cuoi, -i); var w = nd(n).getDay(); h += '<tr' + (w === 0 || w === 6 ? ' class="cuoiTuan"' : '') + '><td class="thu">' + thuNgay(n) + '</td>' + CN.map(function (c) { return '<td class="r">' + (DT[n] && DT[n][c] != null ? soHai(DT[n][c]) : '<span class="nho">–</span>') + '</td>' }).join('') + '<td class="r"><b style="font-weight:600">' + soHai(tong(n)) + '</b></td><td class="r">' + (phNgay[n] || '') + '</td></tr>'; }
+  for (i = 0; i < 14; i++) { n = cong(cuoi, -i); var w = nd(n).getDay(); h += '<tr' + (w === 0 || w === 6 ? ' class="cuoiTuan"' : '') + '><td class="thu">' + thuNgay(n) + '</td>' + CN.map(function (c) { return '<td class="r">' + (DT[n] && DT[n][c] != null ? lkKem('ds', { cn: c, ngay: n }, soHai(DT[n][c])) : '<span class="nho">–</span>') + '</td>' }).join('') + '<td class="r"><b style="font-weight:600">' + soHai(tong(n)) + '</b></td><td class="r">' + (phNgay[n] ? lkKem('ph', { ngay: n }, phNgay[n]) : '') + '</td></tr>'; }
   h += '</table></div>';
   h += '<details class="the ccThem"' + (window.CC_THEM ? ' open' : '') + ' ontoggle="CC_THEM=this.open;if(this.open){veBd2(CC_DT,CC_CUOI);veBd3(CC_DT,CC_CUOI)}"><summary><h3>Từng chi nhánh: theo ngày, theo máy</h3></summary>' +
     '<div class="chip" style="margin-top:12px">' + CN.map(function (c) { return '<button class="' + (TQ_CN === c ? 'on' : '') + '" onclick="TQ_CN=\'' + c + '\';veTqNoi()"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;background:' + MAU_CN[c] + '"></i>' + c + '</button>' }).join('') + '</div>' +
