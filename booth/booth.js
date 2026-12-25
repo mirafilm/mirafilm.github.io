@@ -24,7 +24,7 @@ function dongNgayPh(n) {   // 10/12 (Hào): "Hôm nay | T5 10/12 | 35 phiên | 3
 function lucNgan(l) { return thuNgay(l) + ' ' + String(l).slice(11, 16); }
 function api(fn, args) {
   return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }), credentials: 'include', redirect: 'follow' }) })
-    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
+    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) { var e = new Error(j.err || 'Lỗi'); e.can = j.can; throw e; } return j.d; });
 }
 function goi(lenh, a) {
   return api('btQL', ['', lenh, a || {}]).catch(function (e) { if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; } throw e; });
@@ -36,7 +36,7 @@ function vao() {
   var e = $('dnEmail').value.trim(), m = $('dnMk').value; $('baoDN').textContent = '';
   if (!e || !m) { $('baoDN').textContent = 'Nhập email và mật khẩu'; return; }
   $('dnNut').disabled = true;
-  api('btDN', [e, m]).then(function (d) { luuTok(d); $('dnMk').value = ''; if (d.doiMK && /^\d{4}$/.test(m)) $('doiCu').value = m; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
+  MF_2LOP(api, 'btDN', [e, m], $('dnNut')).then(function (d) { luuTok(d); $('dnMk').value = ''; if (d.doiMK && /^\d{4}$/.test(m)) $('doiCu').value = m; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
 }
 $('dnMk').addEventListener('keydown', function (e) { if (e.key === 'Enter') vao(); });
 $('dnEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('dnMk').focus(); });
@@ -48,7 +48,7 @@ function quenMK() {
 function datMK() {
   var a = $('datMk1').value, b = $('datMk2').value;
   if (a !== b) { $('baoDN').textContent = 'Hai lần nhập chưa giống nhau'; return; }
-  api('btDatMK', [DAT_T, a]).then(function (d) { luuTok(d); history.replaceState(null, '', location.pathname); $('datForm').hidden = true; $('dnForm').hidden = false; moVo(d); }, function (x) { $('baoDN').textContent = x.message; });
+  MF_2LOP(api, 'btDatMK', [DAT_T, a], document.querySelector('#datForm button.chinh')).then(function (d) { luuTok(d); history.replaceState(null, '', location.pathname); $('datForm').hidden = true; $('dnForm').hidden = false; moVo(d); }, function (x) { $('baoDN').textContent = x.message; });
 }
 function hienDoiMK() {   // đăng nhập bằng PIN → bắt đặt mật khẩu riêng trước khi vào (04/12)
   khoa(true); $('dangNhap').style.display = ''; $('vo').style.display = 'none'; $('dnForm').hidden = true; $('doiForm').hidden = false;
@@ -71,7 +71,7 @@ function ra(chuDong) {
 function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
 function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.classList.toggle('on', h); b.setAttribute('aria-label', h ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global mucGon, mgMo, mgDat, mgTom, mgTen, MG_MO, lkKem, moKem, kemDuoc, kemChia, kyThem, locThem, kemBoVe, kemBo, moiNhat, veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veSb, veSbThe, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global MF_2LOP, hlVe, hlTom, mucGon, mgMo, mgDat, mgTom, mgTen, MG_MO, lkKem, moKem, kemDuoc, kemChia, kyThem, locThem, kemBoVe, kemBo, moiNhat, veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veSb, veSbThe, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Hệ thống (cấu hình, ít đụng) nằm trong Thêm.
@@ -1003,6 +1003,7 @@ function veTk() {
       ['CN1', 'CN2', 'CN3'].map(function (c) { return '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" class="nvCn" value="' + c + '">' + c + '</label>'; }).join('') +
       '<button class="n" onclick="nvThem()">Lưu</button></div><p class="nho">Nhân viên đăng nhập ở <b>mirafilm.vn/nhan-vien/</b> (thêm vào màn hình chính như app): Vào ca / Ra ca ở chi nhánh được tick. Lưu xong thì đặt mật khẩu ban đầu ở bảng trên và gửi riêng cho nhân viên; nhân viên tự đổi được. Email đã có thì Lưu = sửa tên / chi nhánh.</p></div>';
     h += '<div class="the"><h3>Nhật ký thao tác (100 gần nhất)</h3><div class="cuon" style="max-height:40vh"><table><tr><th>Lúc</th><th>Ai</th><th>Việc</th></tr>' + (d.nk.map(function (n) { return '<tr><td class="thu">' + esc(lucNgan(n.luc)) + '</td><td>' + esc(n.email) + '</td><td style="white-space:normal">' + esc(n.viec) + '</td></tr>' }).join('') || '<tr><td colspan="3" class="nho">Chưa có</td></tr>') + '</table></div></div>';
+    h += '<div class="the hl" id="tkHaiLop"><h3>Đăng nhập 2 lớp</h3><p class="nho">Đang tải…</p></div>';   // 25/12 hai-lop.js
     $('tk').innerHTML = h;
     var tkThe = $('tk').querySelectorAll(':scope > .the');   // 24/12: 4 mục (muc-gon.js)
     mucGon('tk', [
@@ -1010,9 +1011,11 @@ function veTk() {
         var chua = d.ds.filter(function (t) { return !t.coMK && !t.khoa }), khoaN = d.ds.filter(function (t) { return t.khoa }).length;
         return { tt: chua.length ? 'vang' : 'la', chu: chua.length ? 'Chưa có mật khẩu: ' + mgTen(chua.map(function (t) { return t.ten || t.email })) : d.ds.length + ' tài khoản' + (khoaN ? ' | ' + khoaN + ' đang khoá' : '') };
       } },
+      { k: 'hl', ten: 'Đăng nhập 2 lớp', el: [tkThe[5]], tom: hlTom },
       { k: 'nv', ten: 'Thêm, sửa nhân viên', el: [tkThe[3]], tom: function () { return { tt: '', chu: 'Email, tên, chi nhánh được vào ca' } } },
       { k: 'pin', ten: 'PIN in thử của tôi', el: [tkThe[1]], tom: function () { return { tt: d.pinTest ? 'la' : '', chu: d.pinTest ? 'Đã đặt' : 'Chưa đặt' } } },
       { k: 'nk', ten: 'Nhật ký thao tác', el: [tkThe[4]], tom: function () { var n = d.nk[0]; return { tt: '', chu: n ? 'Gần nhất ' + lucNgan(n.luc) + ' | ' + n.viec : 'Chưa có' } } }]);
+    hlVe();
   }, function (e) { $('tk').innerHTML = ''; bao(e.message) });
 }
 function tkDatMK(email, i) {

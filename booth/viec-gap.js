@@ -72,20 +72,20 @@ function appCu(d, m) { return !!(d.on_dinh && m.ban && m.ban !== d.on_dinh.phien
 function dvAppTom() {
   var d = APP; if (!d) return { tt: '', chu: 'Đang tải…' }; if (d.hong) return { tt: 'vang', chu: 'Không đọc được bản app' };
   var may = d.may || [], cu = may.filter(function (m) { return appCu(d, m) }).length, thu = d.may_thu.length;
-  if (d.cho_mo) return { tt: 'vang', chu: 'Đang thử bản ' + appNgay(d.thu.phien) + (thu ? ' trên ' + thu + ' máy' : '') + ', chờ mở cho tất cả' };
+  if (d.cho_mo) return { tt: 'vang', chu: 'Đang thử bản ' + appNgay(d.thu.phien) + (thu ? ' trên ' + thu + ' máy' : '') + (may.some(function (m) { return m.thu && m.da_chup === false }) ? ', còn máy chưa chụp thử' : ', chờ mở cho tất cả') };
   return { tt: thu ? cu ? 'vang' : 'la' : 'vang', chu: ['Bản ' + appNgay((d.on_dinh || {}).phien), thu ? thu + ' máy thử' : 'chưa chọn máy thử', cu ? cu + ' máy bản cũ' : ''].filter(Boolean).join(' | ') };
 }
 function appVe2(d) {
   APP = d; if (typeof htVeDau === 'function') htVeDau(); var el = $('dvApp'); if (!el) return;
   var may = d.may || [], cns = []; may.forEach(function (m) { if (cns.indexOf(m.cn) < 0) cns.push(m.cn) });
-  el.innerHTML = '<p class="nho htGhi">Bản mới về máy thử trước. Chạy ổn ' + d.tu_mo_gio + ' giờ thì máy chủ tự mở cho tất cả, hoặc anh bấm mở ngay.' +
+  el.innerHTML = '<p class="nho htGhi">Bản mới về máy thử trước. Chạy ổn ' + d.tu_mo_gio + ' giờ và đã chụp, in thật ít nhất 1 lượt trên mỗi máy thử thì máy chủ tự mở cho tất cả, hoặc anh bấm mở ngay.' +
     (d.may_thu.length ? '' : ' <b style="color:var(--vang)">Chưa chọn máy thử: bản mới về tất cả máy ngay.</b>') + '</p>' +
     '<div class="appBan">' + appBan(d.on_dinh, 'Tất cả máy') + appBan(d.cho_mo ? d.thu : null, 'Đang thử') + appBan(d.truoc, 'Bản trước') + '</div>' +
     (d.cho_mo || d.truoc ? '<div class="hang htNut">' + (d.cho_mo ? '<button class="n chinh" onclick="appMo()">Mở cho tất cả máy</button>' : '') + (d.truoc ? '<button class="n" onclick="appVe()">Quay về bản trước</button>' : '') + '</div>' : '') +
     '<h4 class="appH">Tick chọn máy thử <span class="nho">nên 1–2 máy</span></h4><div class="appLuoi">' + cns.map(function (cn) {
       return '<section><h4>' + esc(cn || 'Chưa rõ chi nhánh') + '</h4>' + may.map(function (m, i) {
         if (m.cn !== cn) return '';
-        var im = m.song != null && m.song > 15, tt = [appCu(d, m) ? '<span class="nhan vang">bản cũ ' + esc(appNgay(m.ban)) + '</span>' : d.cho_mo && m.ban === d.thu.phien ? '<span class="nhan test">bản thử</span>' : !m.ban ? 'chưa báo bản' : '',
+        var im = m.song != null && m.song > 15, tt = [appCu(d, m) ? '<span class="nhan vang">bản cũ ' + esc(appNgay(m.ban)) + '</span>' : d.cho_mo && m.ban === d.thu.phien ? '<span class="nhan test">bản thử</span>' + (m.da_chup == null ? '' : m.da_chup ? ' đã chụp, in' : ' <span class="nhan vang">chưa chụp thử</span>') : !m.ban ? 'chưa báo bản' : '',
           im ? 'im ' + (m.song >= 120 ? Math.round(m.song / 60) + ' giờ' : m.song + ' phút') : ''].filter(Boolean).join(' ') || (m.song == null ? '' : 'đang chạy');
         return '<label class="appThu"><input type="checkbox" id="appT' + i + '"' + (m.thu ? ' checked' : '') + '><span>' + esc(m.phong || m.may) + '</span><small>' + tt + '</small></label>';
       }).join('') + '</section>';

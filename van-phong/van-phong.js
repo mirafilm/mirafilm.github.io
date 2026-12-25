@@ -1,4 +1,4 @@
-/* global veBan, veCanh, NV_TEN, DH:writable, taiDH, veViec, hopChoDuyet, viecDH, viecTrongPhong, veTc */
+/* global MF_2LOP, veBan, veCanh, NV_TEN, DH:writable, taiDH, veViec, hopChoDuyet, viecDH, viecTrongPhong, veTc */
 // 19/12 (Hào: "giao diện văn phòng tách bạch khỏi /booth, vì còn HCNS, Minh Phú, pháp lý, hợp đồng") – trang mirafilm.vn/van-phong/.
 // Chỉ admin. Cùng phiên đăng nhập với /booth (cookie httpOnly của api.mirafilm.vn), cùng máy chủ: btQL vpDS / vpSua / vpBo / vpDocLai / vpGui / vpCai.
 // Sổ chứng từ do thư ký (Claude Haiku → Sonnet) điền từ mail chungtu@mirafilm.vn và Drive "00. Hộp nhận"; anh chỉ xác nhận dòng không chắc.
@@ -12,7 +12,7 @@ function ngayVN(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.s
 function bao(t, ok) { if (window.MF_NUT) window.MF_NUT.bao(t, ok); else $('bao').textContent = t || ''; }
 function api(fn, args) {
   return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }), credentials: 'include', redirect: 'follow' }) })
-    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
+    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) { var e = new Error(j.err || 'Lỗi'); e.can = j.can; throw e; } return j.d; });
 }
 var D = null, TAB = 'hn', VP = 'tat_ca', MANG = 'tat_ca', LOC_TT = 'tat_ca', TIM = '';
 try { VP = localStorage.getItem('mfvp_vp') || 'tat_ca'; } catch (e) { }
@@ -26,7 +26,7 @@ function vao() {
   var e = $('dnEmail').value.trim(), m = $('dnMk').value; $('baoDN').textContent = '';
   if (!e || !m) { $('baoDN').textContent = 'Nhập email và mật khẩu'; return; }
   $('dnNut').disabled = true;
-  api('btDN', [e, m]).then(function (d) { try { localStorage.setItem('mfbooth_vao', '1') } catch (x) { } $('dnMk').value = ''; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
+  MF_2LOP(api, 'btDN', [e, m], $('dnNut')).then(function (d) { try { localStorage.setItem('mfbooth_vao', '1') } catch (x) { } $('dnMk').value = ''; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
 }
 $('dnMk').addEventListener('keydown', function (e) { if (e.key === 'Enter') vao(); });
 $('dnEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('dnMk').focus(); });
