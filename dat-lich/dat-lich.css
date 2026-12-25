@@ -60,3 +60,6 @@
 .maD .copy code{font-size:20px;line-height:26px;letter-spacing:.14em}
 .hetD{margin:0 16px}
 .maD .copy{padding:0;border:0}
+.mangY{margin:0 16px;padding:12px 14px;border-radius:12px;border:1px solid rgba(212,169,94,.55);background:rgba(212,169,94,.12);font-size:13.5px;line-height:19px;color:var(--cream)}
+.li2.nho{border-color:rgba(212,169,94,.7);background:rgba(212,169,94,.1);line-height:20px}
+.li2.nho .pill{flex:0 0 auto;height:44px;padding:0 18px}

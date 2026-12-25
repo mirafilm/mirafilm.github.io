@@ -22,6 +22,7 @@ XEM = {'ma': 'MF1-1201-01', 'tt': 'da_xn', 'ttNhan': 'Đã xác nhận', 'tenCN'
 
 
 PHIEN_GIA = {'tok': ''}
+DL_GIA = {}   # 25/12 đặt lịch: 'mat' = mất mạng, 've' = tiền cọc đã về, 'goi' = số lần hỏi dlXem
 def khoGyMau(ds=False):   # 18/12 góp ý kho dùng chung /booth (khoGy) và app NV (viecQL › gyKho)
     g = PHIEN_GIA.setdefault('khoGyDs', [{'id': '1', 'k': 'TK|Film DNP 4x6', 'cn': 'CN3', 'ai': 'Anh Hào', 'luc': '16/12 21:10', 'nd': 'CN3 in nhiều cuối tuần, đặt sớm 2 thùng trước thứ Sáu nhé', 'xem': True, 'nguoiXem': 'Ngọc Anh', 'lucXem': '16/12 22:30', 'tl': 'Dạ em đặt rồi, thứ Năm giao'},
                                          {'id': '2', 'k': 'PK|Mắt kính', 'cn': 'CN2', 'ai': 'Anh Hào', 'luc': '18/12 09:40', 'nd': 'Mắt kính CN2 hỏng 3 cái trong tháng, nhắc NV cất vào hộp sau mỗi lượt', 'xem': False}])
@@ -72,6 +73,10 @@ def gia_lap(fn, a):
     if fn == 'dlSlots':
         return GIO
     if fn == 'dlXem':
+        DL_GIA['goi'] = DL_GIA.get('goi', 0) + 1
+        if DL_GIA.get('mat'): raise ConnectionError()   # 25/12: mất mạng giữa lúc chờ cọc
+        if a and a[0] == 'COC2':   # đơn ở CN2: chờ cọc, tiền về thì đổi sang đã xác nhận
+            return dict(XEM, cn='CN2', ma='MF2-1226-01', phong='The Reverie', gio='18:20', **({} if DL_GIA.get('ve') else {'tt': 'cho_ck', 'ttNhan': 'Chờ chuyển khoản', 'hanGiu': '17:30', 'qrData': '00020101021238TEST'}))
         if a and a[0] == 'CHO':   # đơn chờ cọc (QR + nhắc MoMo)
             return dict(XEM, tt='cho_ck', ttNhan='Chờ chuyển khoản', hanGiu='17:30', qrData='00020101021238570010A000000727012700069704220113VQRQTEST00010208QRIBFTTA53037045802VN6304ABCD')
         if a and a[0] == 'HET':   # đã dời đủ số lần
@@ -905,12 +910,39 @@ async def main():
         t = await pg.inner_text('body'); kt('MoMo' in t and 'app ngân hàng' in t and await pg.locator('.qr svg').count() == 1, 'đơn chờ cọc: QR + nhắc chuyển bằng app ngân hàng (MoMo đổi nội dung)')
         kt(not pg._loi, 'đơn chờ cọc không lỗi JS %s' % pg._loi); await chup(pg, 'cho-coc'); await pg.close()
 
+        print('Thoát ra chuyển khoản rồi quay lại (25/12)')
+        DL_GIA.clear(); pg = await trang(b, '/dat-lich/?cn=CN2&t=COC2', kich=(390, 844)); await pg.wait_for_selector('#nd', timeout=5000)
+        kt('Quay lại mà không thấy lịch' in await pg.inner_text('.thoat'), 'chờ cọc: dặn khách cách tìm lại lịch khi lỡ thoát trang')
+        await chup(pg, 'cho-coc-2')
+        n0 = DL_GIA['goi']; DL_GIA['ve'] = True; await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(800)
+        kt(DL_GIA['goi'] == n0 + 1 and await pg.locator('.okt').count() == 1 and 'Đã nhận tiền cọc' in await pg.inner_text('.okt'), 'quay lại trang → hỏi máy chủ ngay, hiện Đã nhận tiền cọc')
+        await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(300)
+        kt(DL_GIA['goi'] == n0 + 1, 'đã xác nhận rồi thì quay lại trang không hỏi thêm'); await pg.close()
+        DL_GIA.clear(); pg = await trang(b, '/dat-lich/?cn=CN2&t=COC2', kich=(390, 844)); await pg.wait_for_selector('#nd', timeout=5000)
+        DL_GIA['mat'] = True; await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_selector('.mangY', timeout=9000)
+        kt(await pg.locator('.qr svg').count() == 1 and 'MF2-1226-01' in await pg.inner_text('#app') and await pg.locator('#retry').count() == 0, 'mất mạng lúc chờ cọc → vẫn giữ mã lịch + QR, chỉ báo mạng chập chờn')
+        await chup(pg, 'cho-coc-mat-mang')
+        DL_GIA.update(mat=False, ve=True); await pg.wait_for_selector('.okt', timeout=9000)
+        kt(await pg.locator('.mangY').count() == 0, 'có mạng lại → tự cập nhật, khách không phải bấm')
+        await pg.click('#moi2'); await pg.wait_for_timeout(200)
+        kt('Bấm lần nữa' in await pg.inner_text('#moi2') and await pg.evaluate("localStorage.getItem('dl_tok_CN2')") is None and await pg.locator('.okt').count() == 1, 'lỡ chạm "Không phải lịch của bạn" 1 lần → lịch vẫn còn')
+        await pg.click('#moi2'); await pg.wait_for_selector('#ten', timeout=5000); kt('t=' not in pg.url, 'chạm lần 2 → về trang đặt lịch')
+        kt(not pg._loi, 'chờ cọc + quay lại không lỗi JS %s' % pg._loi); await pg.close()
+        for duoi, chu in (('', 'Mở lịch'), ('&lang=en', 'Open')):
+            DL_GIA.clear(); DL_GIA['ve'] = True
+            pg = await trang(b, '/dat-lich/?cn=CN1' + duoi, kich=(320, 844)); await pg.evaluate("localStorage.setItem('dl_tok_CN2','COC2')"); await pg.reload(); await pg.wait_for_selector('.nho', timeout=5000)
+            kt('18:20' in await pg.inner_text('.nho') and await pg.inner_text('.nho button') == chu and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), 'vào lại từ chi nhánh khác → có thẻ Lịch của bạn (%s, 320px không tràn)' % chu)
+            if not duoi: await chup(pg, 'the-nho-lich')
+            await pg.click('.nho button'); await pg.wait_for_selector('.okt', timeout=5000); kt('t=COC2' in pg.url and 'MF2-1226-01' in await pg.inner_text('.okt') and not pg._loi, 'bấm thẻ → mở đúng lịch %s' % pg._loi); await pg.close()
+        DL_GIA.clear()
+
         print('Dời lịch bằng SĐT + mã (22/12)')
         pg = await trang(b, '/dat-lich/?cn=CN1', kich=(390, 844))
         await pg.fill('#tim', '0911111111'); await pg.click('#look'); await pg.wait_for_timeout(300)
         kt(await pg.locator('#mdoi').count() == 0 and 'Không thấy lịch' in await pg.inner_text('#tra-cuu'), 'SĐT không có lịch → không hiện ô mã')
         await pg.fill('#tim', '0900000000'); await pg.click('#look'); await pg.wait_for_selector('#mdoi', timeout=5000)
         kt(await pg.evaluate("[...document.querySelectorAll('.moL .lienhe a')].map(x=>x.textContent).join('|')") == 'TikTok|Instagram' and await pg.locator('#app a[href^="tel:"]').count() == 0, 'mất mã → mời nhắn TikTok, Instagram, không mời nhắn hotline (23/12)')
+        kt('chỉ cần báo số điện thoại' in await pg.inner_text('#tra-cuu'), 'tra SĐT thấy lịch đã cọc → nói rõ đến tiệm chỉ cần báo SĐT')
         await chup(pg, 'tim-lich')
         await pg.fill('#mdoi', 'MF1-1202-01'); await pg.click('#mo'); await pg.wait_for_timeout(300)
         kt('mã đặt lịch' in await pg.inner_text('#e-mdoi'), 'nhập nhầm mã đặt lịch → chỉ rõ cần mã dời 6 ký tự')
