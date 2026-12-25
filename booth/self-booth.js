@@ -1,6 +1,6 @@
 // 23/12 (Hào): báo cáo ngắn Self-booth CN2 – thẻ 1 dòng ở Tổng quan + tab Ảnh & khách › Self-booth.
 // Trạng thái sau chụp do app quầy gửi (phien.sau): '' → Chờ chọn ảnh → Khách đã chọn ảnh → Chờ lấy ảnh → Hoàn thành.
-// Máy chủ: btQL sbBC → { bay, giu, giuChon (ngày giữ Drive: khách thường | khách chưa chọn ảnh), phong: [{ten, tt, khach, con}], ds: [{id, luc, phong, khach, goi, thu, soAnh, sau, sauLuc, chonLuc}] } (8 ngày + khách cũ hơn chưa xong, bỏ lượt test).
+// Máy chủ: btQL sbBC → { bay, giu, giuChon (ngày giữ Drive: khách thường | khách chưa chọn ảnh), phong: [{ten, tt, khach, con}], ds: [{id, luc, phong, khach, goi, thu, soAnh, sau, sauLuc, chonLuc, sdt (chỉ khách ngày trước chưa xong)}] } (8 ngày + khách cũ hơn chưa xong, bỏ lượt test).
 /* global $, esc, goi, bao, tien, ngay, cong, thuNgay, tab, dangTai, kemDuoc, moKem, PH_GIO:writable, PH_PHONG:writable, PH_KY:writable, PH_TIM:writable */
 /* exported veSb, veSbThe, sbMoPh */
 var SB_BUOC = [
@@ -23,6 +23,8 @@ function sbGom(d) {
   return { hn: hn, nay: nay, ton: ton, xong: xong };
 }
 function sbMoPh(phong) { if (kemDuoc()) { moKem('ph', { ky: '7', phong: phong }); return; } PH_GIO = null; PH_PHONG = phong; PH_KY = '7'; PH_TIM = ''; tab('ph'); }
+// 25/12 (Hào): SĐT khách để lại ở quầy hoặc trong đơn đặt lịch, chỉ để nhắc chọn ảnh / lấy ảnh. Bấm = gọi, giữ = chép số
+function sbSdt(s) { return /^0\d{9}$/.test(s || '') ? '<a class="sbGoi" href="tel:' + s + '" onclick="event.stopPropagation()">' + s.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3') + '</a>' : '<span class="sbKo">chưa có SĐT</span>'; }
 function sbDong(p, phai, phu, gap) {
   return '<div class="sbDong" role="button" tabindex="0" data-p="' + esc(p.phong) + '" onclick="sbMoPh(this.getAttribute(\'data-p\'))"><span class="sbT"><b>' + esc(p.khach) + '</b><small>' + phu + '</small></span><span class="sbP' + (gap ? ' gap' : '') + '">' + phai + '</span></div>';
 }
@@ -44,7 +46,7 @@ function veSb() {
     h += '<div class="sbPhong">' + d.phong.map(function (r) { return '<div class="the"><b>' + esc(r.ten) + '</b><small' + (r.tt === 'mat' ? ' class="gap"' : '') + '>' + (r.tt === 'chup' ? esc(r.khach) + '<br>đang chụp, còn ' + r.con : r.tt === 'cho' ? esc(r.khach) + '<br>chờ mở phòng' : r.tt === 'mat' ? 'Mất kết nối' : 'Trống') + '</small></div>' }).join('') + '</div>';
     var nhac = '<div class="the sbNhac"><div class="sbDau"><b>Cần nhắc khách</b><span>' + g.ton.length + '</span></div>' + (g.ton.length ? g.ton.map(function (p) {
       var b = p._b === 'lay' ? 'đã in, chưa lấy' : p._b === 'in' ? 'đã chọn, chưa in' : 'chưa chọn ảnh';
-      return sbDong(p, (p._con < 0 ? 'Ảnh đã xoá' : !p._con ? 'Xoá ảnh hôm nay' : 'Còn ' + p._con + ' ngày') + '<small>' + (p._con > 0 ? 'ảnh xoá ' + esc(thuNgay(p._xoa)) : p._con ? 'trên Drive' : 'nhắc ngay') + '</small>', sbPhu(p, 1) + '<br><span>' + b + '</span>', p._con <= 2);
+      return sbDong(p, (p._con < 0 ? 'Ảnh đã xoá' : !p._con ? 'Xoá ảnh hôm nay' : 'Còn ' + p._con + ' ngày') + '<small>' + (p._con > 0 ? 'ảnh xoá ' + esc(thuNgay(p._xoa)) : p._con ? 'trên Drive' : 'nhắc ngay') + '</small>', sbPhu(p, 1) + '<br><span>' + b + '</span><br>' + sbSdt(p.sdt), p._con <= 2);
     }).join('') : '<p class="nho">Khách các ngày trước đều đã xong.</p>') + '</div>';
     var nay = '<div class="the"><div class="sbDau"><b>Đang làm hôm nay</b><span>' + g.nay.length + '</span></div>' + (g.nay.length ? SB_BUOC.map(function (b) {
       var ds = g.nay.filter(function (p) { return p._b === b[0] }).sort(function (x, y) { return x.luc < y.luc ? -1 : 1 }); if (!ds.length) return '';

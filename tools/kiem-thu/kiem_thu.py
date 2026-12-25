@@ -637,7 +637,7 @@ def gia_lap(fn, a):
             return {'bay': n.strftime('%Y-%m-%d %H:%M:%S'), 'giu': 7, 'giuChon': 30, 'phong': [{'ten': P, 'tt': 'chup', 'khach': 'Khách F', 'con': '3:20'}, {'ten': D, 'tt': 'ranh'}],
                     'ds': [r(0, '20:33', P, 'Khách F', 5, ''), r(0, '20:12', D, 'Khách E', 5, 'Chờ chọn ảnh', '20:20'), r(0, '19:05', P, 'Khách D', 10, 'Khách đã chọn ảnh', '19:32'), r(0, '18:20', D, 'Khách C', 5, 'Chờ lấy ảnh', '20:15'),
                            r(0, '15:10', P, 'Khách B', 5, 'Hoàn thành', '15:50'), r(0, '13:55', D, 'Khách A', 5, 'Hoàn thành', '14:30'),
-                           r(4, '22:16', D, 'Khách Y', 5, 'Chờ chọn ảnh', '22:25'), r(5, '16:44', P, 'Khách X', 10, 'Chờ chọn ảnh', '16:58')] +
+                           r(4, '22:16', D, 'Khách Y', 5, 'Chờ chọn ảnh', '22:25') | {'sdt': '0901234567'}, r(5, '16:44', P, 'Khách X', 10, 'Chờ chọn ảnh', '16:58')] +
                           [r(k, h, P if k % 2 else D, 'Khách %d%s' % (k, h[:2]), 5 if h < '20' else 10, 'Hoàn thành', '22:00') for k in range(1, 7) for h in ('14:00', '17:30', '20:30')]}
         if lenh == 'maTQ':   # 13/12 tab Mã ưu đãi › Theo dõi
             return {'bay': '2026-12-04 18:00:00', 'kho': [{'gia': 50000, 'con': 7, 'cap': 1, 'dung28': 31, 'sapHet': 0, 'nguong': 15}], 'lyDo': UD_LY,
@@ -1360,6 +1360,12 @@ async def main():
         await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(800)
         kt((await pg.inner_text('#nav')).upper().split() == 'TỔNG QUAN ẢNH & KHÁCH VẬN HÀNH NHÂN VIÊN'.split(), 'quản trị booth: quản lý thấy 4 mục gom (17/12: Tổng quan = + Chốt ca, Đối soát, Hoá đơn chi; Vận hành = Vào ca, Mã ưu đãi, Kho, Dự phòng)')
         kt(not await pg.is_visible('#viecGap'), '16/12 Việc gấp: quản lý không thấy (chỉ admin)')
+        await pg.evaluate("tab('sb')"); await pg.wait_for_timeout(600)   # 25/12 Cần nhắc khách: hiện SĐT khách để lại, bấm gọi được, không mở Phiên chụp
+        t = await pg.inner_text('#sb .sbNhac'); kt('0901 234 567' in t and t.count('chưa có SĐT') == 1 and await pg.get_attribute('#sb .sbGoi', 'href') == 'tel:0901234567', 'Cần nhắc khách: hiện SĐT, khách không để số ghi rõ')
+        kt(await pg.evaluate("(()=>{var a=document.querySelector('#sb .sbGoi');a.addEventListener('click',e=>e.preventDefault());a.click();return getComputedStyle(document.getElementById('sb')).display!=='none'&&a.offsetHeight>=32})()"), 'Cần nhắc khách: bấm số không nhảy sang Phiên chụp')
+        if os.environ.get('ANH_SB'):
+            for ten, (w, h) in (('dt', (390, 844)), ('pc', (1280, 800))):
+                await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(400); await pg.screenshot(path=os.environ['ANH_SB'] + '-' + ten + '.png')
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Khách thân thiết")'); await pg.wait_for_timeout(600)   # 15/12 Khách thân thiết: báo cáo
         t = await pg.inner_text('#kq')
         kt('Khách quay lại' in t and '56' in t and 'Theo chi nhánh' in t and 'Quà đã phát theo chi nhánh' in t and PHIEN_GIA.get('kq', {}).get('tu'), 'Khách thân thiết: số liệu kỳ 30 ngày, theo chi nhánh, quà')

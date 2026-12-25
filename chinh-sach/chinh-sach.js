@@ -23,6 +23,7 @@
       '<h3>What we collect and why</h3><ul>' +
       '<li><b>Online booking:</b> name, phone number, branch, room, time, package, deposit and transfer details (the transfer note contains your phone number and name). Used to hold your slot, confirm the deposit, contact you and let you reschedule.</li>' +
       '<li><b>Queue number at the counter:</b> name and phone number, only to call you when it’s your turn.</li>' +
+      '<li><b>Self-booth photo reminder:</b> the phone number you leave at the counter (optional) or gave when booking, only to remind you to choose or pick up your photos.</li>' +
       '<li><b>Photos and videos taken in our rooms:</b> to print them and send your album by QR code. Anyone with the album link can view it, so keep it private; to delete it sooner, message Mirafilm on social media. Self-booth photos are used to let you pick and frame your shots.</li>' +
       '<li><b>Social media posts and promoting Mirafilm:</b> only if you choose Yes on your album page (you can also upload your own edited photos there). If the question you agreed to only mentioned social media, we use your photos for social media posts only. You can change your answer on the same page; if a post is already up, Mirafilm takes it down.</li>' +
       (coKq ? '<li><b>Loyalty Program:</b> name and phone number, the date and branch of each visit you collect, and rewards used. Only to count visits and give rewards; we never send marketing messages. Collected only when you tick the consent box. See <a href="#khach-than-thiet">Loyalty Program</a>.</li>' : '') +
@@ -36,6 +37,7 @@
       '<li>Reference photos you send with a backdrop or prop idea: permanently deleted after ' + gyN + ' days (your written idea is kept).</li>' +
       '<li>Self-booth photos and other designs: ' + sbN + ' to ' + Math.max(cvN, blN) + ' days, depending on the room.</li>' +
       '<li>Name and phone number on bookings and queue tickets: masked after ' + dkT + ' months (we keep only the amount and status for bookkeeping).</li>' +
+      '<li>Phone number for the self-booth photo reminder: deleted once you have your photos, or after ' + scN + ' days.</li>' +
       (coKq ? '<li>Loyalty Program: deleted automatically when a number has no visit for ' + kqT + ' months, or right away when you delete it yourself.</li>' : '') +
       '<li>Invoices and accounting records: as long as accounting law requires.</li></ul>' +
       '<h3>Who can see it</h3><p>Only staff who need it for their shift. We never sell or rent your data. We share data only as needed with service providers that help us run the service: cloud hosting and storage, banks and payment notification services, and messaging platforms. Some of them have servers outside Vietnam and are bound by confidentiality commitments.</p>' +
@@ -76,6 +78,7 @@
       '<h3>Dữ liệu thu thập và mục đích</h3><ul>' +
       '<li><b>Đặt lịch online:</b> tên, số điện thoại, chi nhánh, phòng, giờ, gói, tiền cọc và thông tin chuyển khoản (nội dung chuyển khoản có số điện thoại và tên). Dùng để giữ chỗ, xác nhận cọc, liên hệ và cho bạn dời lịch.</li>' +
       '<li><b>Lấy số chờ tại quầy:</b> tên, số điện thoại, chỉ để gọi bạn khi đến lượt.</li>' +
+      '<li><b>Nhắc nhận ảnh self-booth:</b> số điện thoại bạn để lại tại quầy (nếu muốn) hoặc trong đơn đặt lịch, chỉ để nhắc bạn chọn ảnh, lấy ảnh.</li>' +
       '<li><b>Ảnh, video chụp tại phòng:</b> để in và gửi album qua mã QR. Ai có link album đều xem được, hãy giữ link riêng; muốn xoá sớm hơn, nhắn Mirafilm qua mạng xã hội. Ảnh self-booth dùng để bạn chọn ảnh và ghép khung.</li>' +
       '<li><b>Đăng mạng xã hội và quảng bá Mirafilm:</b> chỉ khi bạn chọn Đồng ý trên trang album (bạn cũng có thể gửi ảnh tự chỉnh tại đó). Nếu lúc bạn đồng ý, câu hỏi chỉ nói đăng mạng xã hội thì ảnh chỉ dùng để đăng mạng xã hội. Bạn đổi lựa chọn được ngay trên trang đó; bài đã đăng sẽ được gỡ.</li>' +
       (coKq ? '<li><b>Khách hàng thân thiết:</b> tên, số điện thoại, ngày và chi nhánh của các lượt bạn tích, quà đã dùng. Chỉ để tính lượt và tặng quà, không gửi tin quảng cáo. Chỉ lưu khi bạn tick ô đồng ý. Xem mục <a href="#khach-than-thiet">Khách hàng thân thiết</a>.</li>' : '') +
@@ -89,6 +92,7 @@
       '<li>Ảnh tham khảo bạn gửi kèm gợi ý nền, phụ kiện: xoá hẳn sau ' + gyN + ' ngày (giữ lại phần mô tả).</li>' +
       '<li>Ảnh self-booth và các bản thiết kế khác: từ ' + sbN + ' đến ' + Math.max(cvN, blN) + ' ngày tuỳ phòng.</li>' +
       '<li>Tên, số điện thoại trên đơn đặt lịch và vé chờ: che sau ' + dkT + ' tháng (chỉ giữ số tiền, trạng thái để làm sổ sách).</li>' +
+      '<li>Số điện thoại để nhắc nhận ảnh self-booth: xoá khi bạn đã nhận ảnh, hoặc sau ' + scN + ' ngày.</li>' +
       (coKq ? '<li>Khách hàng thân thiết: tự xoá khi số không có lượt mới trong ' + kqT + ' tháng, hoặc xoá ngay khi bạn tự xoá.</li>' : '') +
       '<li>Hoá đơn, chứng từ kế toán: theo thời hạn của luật kế toán.</li></ul>' +
       '<h3>Ai được xem</h3><p>Chỉ nhân viên cần cho ca làm. Mirafilm không bán, không cho thuê dữ liệu. Dữ liệu chỉ được chia sẻ ở mức cần thiết với các nhà cung cấp dịch vụ giúp Mirafilm vận hành: lưu trữ và máy chủ đám mây, ngân hàng và dịch vụ báo nhận thanh toán, nền tảng nhắn tin. Một số đặt máy chủ ở nước ngoài và đều có cam kết bảo mật.</p>' +
