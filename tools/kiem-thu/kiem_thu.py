@@ -942,6 +942,13 @@ async def main():
         kt(DL_GIA['goi'] == n0 and await pg.input_value('#ten') == 'Khách Mới', 'rời đơn chờ cọc → không hỏi máy chủ nữa, giữ chữ khách đang gõ'); await pg.close()
         DL_GIA.clear()
 
+        # 25/12 (Hào): không tràn ngang, giờ chụp không chạm viền, nhãn trạng thái + tên nút không gãy dòng
+        TRAN = "(()=>{const o=[];if(document.documentElement.scrollWidth>innerWidth)o.push('trang '+document.documentElement.scrollWidth);document.querySelectorAll('.slot,.hr,.tag,.pill,.lien,.maH b').forEach(e=>{const r=document.createRange();r.selectNodeContents(e);const t=r.getBoundingClientRect(),b=e.getBoundingClientRect();if(!b.width)return;if(t.left<b.left-1||t.right>b.right+1||t.height>b.height+4||(e.matches('.slot')&&t.right>b.right-3)||(e.matches('.tag,.lien,.maH b')&&t.height>36))o.push(e.className+' '+e.textContent)});return o.join('; ')})()"
+        for rong in (320, 390):
+            for duoi in ('cn=CN1', 'cn=CN2', 'cn=CN1&t=THU', 'cn=CN1&t=CHO', 'cn=CN2&lang=en', 'cn=CN1&t=CHO&lang=en'):
+                pg = await trang(b, '/dat-lich/?' + duoi, kich=(rong, 844)); await pg.wait_for_selector('.dl2' if 't=' in duoi else '.slot', timeout=5000); await pg.wait_for_timeout(200)
+                o = await pg.evaluate(TRAN); kt(not o, 'đặt lịch %dpx %s: không tràn, không gãy cụm %s' % (rong, duoi, o)); await pg.close()
+
         print('Dời lịch bằng SĐT + mã (22/12)')
         pg = await trang(b, '/dat-lich/?cn=CN1', kich=(390, 844))
         await pg.fill('#tim', '0911111111'); await pg.click('#look'); await pg.wait_for_timeout(300)
