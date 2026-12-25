@@ -331,7 +331,7 @@ def gia_lap(fn, a):
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
-        if lenh in ('bdXem', 'bdViec', 'bdSo', 'bdGhim'):   # 24/12 Bản đồ /booth/ban-do/ (chỉ admin)
+        if lenh in ('bdXem', 'bdViec', 'bdSo', 'bdGhim', 'bdTick'):   # 24/12 Bản đồ /booth/ban-do/ (chỉ admin)
             if a[0] != 'tok-admin': raise ValueError('Tài khoản không có quyền này' if a[0] else 'Phiên đăng nhập đã hết – đăng nhập lại')
             return ban_do.gia_lap(lenh, a[2] or {})
         if lenh in ('viecGap', 'viecGapAn'):   # 16/12 /booth › Tổng quan: Việc gấp (admin) – dữ liệu mẫu
