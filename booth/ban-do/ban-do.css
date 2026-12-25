@@ -181,6 +181,9 @@ aside h2.sau{margin-top:1.8rem}
 .cho{grid-column:1/-1;grid-row:2;display:grid;place-content:center;justify-items:center;gap:1rem;text-align:center;padding:2rem;min-height:50vh}
 .cho p{margin:0;max-width:28rem}.app:has(.cho) main,.app:has(.cho) aside,.app:has(.cho) footer,.app:has(.cho) .che,.app:has(.cho) #tim,.app:has(.cho) .nutp{display:none}
 .hangNut{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
+.ds>li:has(>.tick){position:relative}.ds>li:has(>.tick)>button:first-child{padding-right:4.6rem}.ds>li>button.tick{position:absolute;top:.5rem;right:.5rem;width:auto;min-height:0;padding:.28rem .6rem;background:transparent;font-size:.87rem;border-color:var(--vien)}.ds>li>button.tick:hover{border-color:var(--vang)}
+.hang-tick .chinh{border:0}.da-tick{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border:1px solid var(--vien);border-radius:.6rem;padding:.5rem .75rem;margin:.6rem 0}.da-tick p{margin:0}.da-tick .nutp{flex:none;white-space:nowrap}
+@media(max-width:1000px),(pointer:coarse){.ds>li>button.tick{min-height:2.75rem;min-width:3.4rem}}
 .link button{background:none;color:var(--vang);border:1px solid var(--vien);border-radius:.55rem;padding:.55rem .85rem}.link>:first-child{background:var(--vang);color:#140202;font-weight:600;border-color:var(--vang)}
 .viVe{margin-left:auto;flex:none;font-size:.88rem;white-space:nowrap}
 
