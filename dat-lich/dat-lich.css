@@ -67,20 +67,21 @@
 /* chân trang ở máy tính vẫn nằm trong cột hẹp: dùng nhãn ngắn, số hotline không gãy */
 .mfpl .gon{display:inline!important}.mfpl .du{display:none!important}.mfpl .lk a{white-space:nowrap}
 .lien{white-space:nowrap!important}   /* !important: text-wrap ở phần tử cha/con đặt lại chế độ gãy dòng */
-.cau{display:inline-block;text-wrap:balance}
+.cau{display:inline}
+#moi2 .cau{display:inline-block;text-wrap:balance}
 #moi2{text-decoration:none}
 #moi2 .cau{text-decoration:underline;text-underline-offset:3px}
 .cum.phai{justify-content:flex-end;margin:0 -1.4em 0 0;clip-path:inset(0 1.4em 0 0)}
 .cum.phai>span{padding:0 1.4em 0 0}
 .cum.phai>span::before{left:auto;right:0}
-.err,.err-box>span,.warnbox .wb-h,.mangY,.hetD,.box>b,.okt .a>b{text-wrap:balance}
+.warnbox .wb-h,.box>b,.okt .a>b{text-wrap:balance}
 .warnbox .wb-h{align-items:baseline}
-.cine .small.muted,.cine .xs.muted,.chk .small,.warnbox .small,.okt .a span,.cocB p,.lienhe,.cum>span{text-wrap:balance}
+.cine .small,.cine .xs,.okt .a span,.cocB p,.lienhe,.cum>span,.mangY,.hetD,.err{text-wrap:pretty}
 .tag{white-space:nowrap;flex:0 0 auto}
 .maH{flex-wrap:wrap;gap:8px 12px}
 .maH b{font:600 18px var(--mono);letter-spacing:.04em;white-space:nowrap}
 .li2>span:first-child{min-width:0}
-.li2 b,.li2 .muted{display:block}
+.li2>span>b,.li2>span>.muted{display:block}
 .li2.kq{flex-direction:column;align-items:flex-start;gap:8px}
 .cocI{flex:1 1 auto}
 .cocI b{white-space:nowrap}
@@ -109,3 +110,7 @@
 .dl2{font-size:13px;column-gap:10px}
 .mfpl .lk{gap:6px;font-size:10.5px}.mfpl .lk i{padding:0 5px}.mfpl .lk a,.mfpl .lk button{white-space:nowrap}
 }
+.li2.kq .qr,.li2.kq .copy,.li2.kq .cap{align-self:center}
+.li2.kq .copy{align-self:stretch}
+.li2.kq .qr{width:200px;max-width:100%}
+.tienC{font:600 18px/24px var(--serif)}

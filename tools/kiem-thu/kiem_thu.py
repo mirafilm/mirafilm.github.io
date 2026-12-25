@@ -87,6 +87,8 @@ def gia_lap(fn, a):
     if fn == 'dlNgayDoi':
         return {'ngay': NGAY}
     if fn == 'dlTim':
+        if a[1] in ('0922222222', '0933333333'):   # 25/12: thoát trang trước khi cọc (…33 = máy chủ bản cũ, chưa trả nội dung chuyển khoản)
+            return [dict({'tt': 'cho_ck', 'ttNhan': 'Chờ chuyển khoản', 'tenCN': '', 'phong': 'The Reverie', 'gio': '18:20', 'ngayNhan': 'T4 02/12'}, **({'tien': 80000, 'noiDung': 'CN2COC120201', 'hanGiu': '17:30', 'ngoaiGio': False, 'moLuc': '', 'qrData': '00020101021238TEST'} if a[1][1] == '9' and a[1][2] == '2' else {}))]
         return [{'tt': 'da_xn', 'ttNhan': 'Đã xác nhận', 'tenCN': 'CN 169 Đinh Tiên Hoàng, Q1', 'phong': 'The Velvet Noir', 'gio': '17:00', 'ngayNhan': 'T4 02/12'}] if a[1] == '0900000000' else []
     if fn == 'dlMo':   # 22/12: SĐT + mã dời lịch
         if a[0] == '0900000000' and a[1] == 'K7P2XM':
@@ -953,6 +955,11 @@ async def main():
         pg = await trang(b, '/dat-lich/?cn=CN1', kich=(390, 844))
         await pg.fill('#tim', '0911111111'); await pg.click('#look'); await pg.wait_for_timeout(300)
         kt(await pg.locator('#mdoi').count() == 0 and 'Không thấy lịch' in await pg.inner_text('#tra-cuu'), 'SĐT không có lịch → không hiện ô mã')
+        await pg.fill('#tim', '0922222222'); await pg.click('#look'); await pg.wait_for_selector('.kq .qr svg', timeout=5000); await pg.wait_for_timeout(200)
+        t = await pg.inner_text('.kq'); kt('CN2COC120201' in t and '17:30' in t and '80.000đ' in t and await pg.locator('#mdoi').count() == 0, 'lịch chưa cọc: nhập SĐT là thấy lại QR + nội dung chuyển khoản, không đòi mã')
+        await chup(pg, 'tim-chua-coc')
+        await pg.fill('#tim', '0933333333'); await pg.click('#look'); await pg.wait_for_function("((document.querySelector('.kq')||{}).textContent||'').includes('lấy lại mã QR')", timeout=5000)
+        kt(await pg.locator('.kq .qr').count() == 0 and await pg.locator('#mdoi').count() == 0, 'máy chủ bản cũ: chỉ cách lấy lại QR, cũng không đòi mã')
         await pg.fill('#tim', '0900000000'); await pg.click('#look'); await pg.wait_for_selector('#mdoi', timeout=5000)
         kt(await pg.evaluate("[...document.querySelectorAll('.moL .lienhe a')].map(x=>x.textContent).join('|')") == 'TikTok|Instagram' and await pg.locator('#app a[href^="tel:"]').count() == 0, 'mất mã → mời nhắn TikTok, Instagram, không mời nhắn hotline (23/12)')
         kt('chỉ cần báo số điện thoại' in await pg.inner_text('#tra-cuu'), 'tra SĐT thấy lịch đã cọc → nói rõ đến tiệm chỉ cần báo SĐT')
