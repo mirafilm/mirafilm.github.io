@@ -111,7 +111,7 @@ input[aria-invalid="true"]{border-color:#F08A7E!important}
 .cine .room .fm.hai{display:flex;gap:3px;background:#1E0403}
 .cine .room .fm.hai img{flex:1 1 0;min-width:0;width:auto;object-position:50% 30%}
 .cum{display:flex;flex-wrap:wrap;margin-left:-1.4em;clip-path:inset(0 0 0 1.4em)}
-.cum>span{position:relative;padding-left:1.4em;white-space:nowrap}
+.cum>span{position:relative;padding-left:1.4em;min-width:0;max-width:100%;white-space:normal}   /* cụm dài hơn cả dòng thì gãy trong cụm, không đẩy trang tràn ngang (25/12) */
 .cum>span::before{content:"|";position:absolute;left:0;width:1.4em;text-align:center}
 .room .k .cum,.giaP .cum{white-space:normal}
 

@@ -7,7 +7,7 @@
   function es(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var T = {
     vi: { mst: 'MST', cap: function (n, o) { return [n ? 'cấp ' + n : '', o ? 'tại ' + o : '']; }, dd: 'Đại diện', ts: 'Trụ sở', mstc: 'MST:', dt: 'Hotline', bm: 'Chính sách bảo mật', bmg: 'Bảo mật', tt: 'Thanh toán & hoàn tiền', ttg: 'Hoàn tiền', dk: 'Điều khoản dịch vụ', dkg: 'Điều khoản', ck: 'Cookie', gn: 'Chính sách giao nhận', gng: 'Giao nhận', bh: 'Chính sách bảo hành', bhg: 'Bảo hành', xn: 'Đã thông báo Bộ Công Thương' },
-    en: { mst: 'Tax ID', cap: function (n, o) { return [n ? 'issued ' + n : '', o ? 'by ' + o : '']; }, dd: 'Representative', ts: 'Head office', mstc: 'Tax ID:', dt: 'Hotline', bm: 'Privacy policy', bmg: 'Privacy', tt: 'Payment & refunds', ttg: 'Refunds', dk: 'Terms of service', dkg: 'Terms', ck: 'Cookies', gn: 'Delivery policy', gng: 'Delivery', bh: 'Warranty policy', bhg: 'Warranty', xn: 'Notified to the Ministry of Industry and Trade' }
+    en: { mst: 'Tax ID', cap: function (n, o) { return [n ? 'issued ' + n : '', o ? 'by ' + o : '']; }, dd: 'Representative', ts: 'Address', mstc: 'Tax ID:', dt: 'Hotline', bm: 'Privacy policy', bmg: 'Privacy', tt: 'Payment & refunds', ttg: 'Refunds', dk: 'Terms of service', dkg: 'Terms', ck: 'Cookies', gn: 'Delivery policy', gng: 'Delivery', bh: 'Warranty policy', bhg: 'Warranty', xn: 'Notified to the Ministry of Industry and Trade' }
   };
   var C = null, el = null;
   function ve() {

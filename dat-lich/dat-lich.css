@@ -12,8 +12,8 @@
 .copy code{flex:1;min-width:0;font:600 15px/22px var(--mono);letter-spacing:.03em;word-break:break-all}
 .copy button{flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(212,169,94,.7);background:none;color:var(--cream);font:500 13px var(--mono)}
 .dl2{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:9px;font-size:14px;line-height:20px}
-.dl2 span:nth-child(odd){color:rgba(233,230,215,.62)}
-.dl2 span:nth-child(even){text-align:right;font-weight:600}
+.dl2>span:nth-child(odd){color:rgba(233,230,215,.62)}
+.dl2>span:nth-child(even){text-align:right;font-weight:600}
 .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(233,230,215,.12);color:var(--cream)}
 .tag.da_xn{background:#2F6B45;color:#E9F7EE}.tag.cho_ck{background:#D4A95E;color:#3A0A06}.tag.het_han,.tag.huy,.tag.khong_den{background:rgba(240,138,126,.2);color:#F3A196}
 .okt{margin:0 16px;padding:6px;--r:16px;--k:12px;background:linear-gradient(170deg,#FBF3E2 0%,#F2E3C6 55%,#E9D3AC 100%);color:#2A0A06}
@@ -43,7 +43,7 @@
 .ghi{margin-top:6px;text-wrap:pretty}
 /* 08/12 (Unslop, làm gọn): chữ xuống dòng đều, không để 1 chữ lẻ ở dòng cuối; mã vé nhỏ lại để tên phòng/địa chỉ không bị bẻ dòng */
 .box .small,.okt .a span,.cine .small,.cine .xs{text-wrap:pretty}
-.dl2 span:nth-child(even){text-wrap:balance}
+.dl2>span:nth-child(even){text-wrap:balance}
 .okt .b .ma{font-size:19px;line-height:26px}
 .okt .b .nm{text-wrap:balance}
 .okt .b .xs{white-space:nowrap}
@@ -60,3 +60,57 @@
 .maD .copy code{font-size:20px;line-height:26px;letter-spacing:.14em}
 .hetD{margin:0 16px}
 .maD .copy{padding:0;border:0}
+.mangY{margin:0 16px;padding:12px 14px;border-radius:12px;border:1px solid rgba(212,169,94,.55);background:rgba(212,169,94,.12);font-size:13.5px;line-height:19px;color:var(--cream)}
+.li2.nho{border-color:rgba(212,169,94,.7);background:rgba(212,169,94,.1);line-height:20px}
+.li2.nho .pill{flex:0 0 auto;height:44px;padding:0 18px}
+/* 25/12 (Hào): rà xuống dòng + tràn khung ở 320–430px. .lien = cụm không gãy; .cau = mỗi câu một khối */
+/* chân trang ở máy tính vẫn nằm trong cột hẹp: dùng nhãn ngắn, số hotline không gãy */
+.mfpl .lk{flex-wrap:wrap}.mfpl .lk .cs{margin-left:auto}.mfpl .gon{display:inline!important}.mfpl .du{display:none!important}.mfpl .lk a{white-space:nowrap}
+.lien{white-space:nowrap!important}   /* !important: text-wrap ở phần tử cha/con đặt lại chế độ gãy dòng */
+.cau{display:inline}
+#moi2 .cau{display:inline-block;text-wrap:balance}
+#moi2{text-decoration:none}
+#moi2 .cau{text-decoration:underline;text-underline-offset:3px}
+.cum.phai{justify-content:flex-end;margin:0 -1.4em 0 0;clip-path:inset(0 1.4em 0 0)}
+.cum.phai>span{padding:0 1.4em 0 0}
+.cum.phai>span::before{left:auto;right:0}
+.warnbox .wb-h,.box>b,.okt .a>b{text-wrap:balance}
+.warnbox .wb-h{align-items:baseline}
+.cine .small,.cine .xs,.okt .a span,.cocB p,.lienhe,.cum>span,.mangY,.hetD,.err{text-wrap:pretty}
+.tag{white-space:nowrap;flex:0 0 auto}
+.maH{flex-wrap:wrap;gap:8px 12px}
+.maH b{font:600 18px var(--mono);letter-spacing:.04em;white-space:nowrap}
+.li2>span:first-child{min-width:0}
+.li2>span>b,.li2>span>.muted{display:block}
+.li2.kq{flex-direction:column;align-items:flex-start;gap:8px}
+.cocI{flex:1 1 auto}
+.cocI b{white-space:nowrap}
+.cine .slots .slot{font-size:13px}
+.box .slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cine .room .nm{font-size:19px}
+.cine .room .rt{padding-left:12px;padding-right:10px}
+#go{padding:0 12px}
+@media (max-width:374px){
+.cine.velvet .choice span{font-size:11px;letter-spacing:-.05em}
+.cine .room .nm{font-size:18px}
+.okt .a>b{font-size:23px;line-height:29px}.okt .b{flex-wrap:wrap;align-items:flex-start;gap:6px 12px}
+#go{font-size:15px;letter-spacing:-.02em}
+}
+@media (max-width:359px){
+.cine.velvet .choice span{white-space:normal;text-wrap:balance}
+.cine .room .nm{font-size:16px;line-height:20px}
+.cine .room .rt{padding-left:10px;padding-right:8px}
+.cine .hrs .hr{font-size:13px;padding:0 2px;letter-spacing:-.04em}
+.slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+.box .slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stub .l1{gap:7px;font-size:15px}.stub .l1 i{font-size:17px}
+.okt .a>b{font-size:20px;line-height:26px}
+#go{font-size:13.5px}
+.cine .hdr-title{font-size:15px;letter-spacing:.03em;white-space:nowrap}
+.dl2{font-size:13px;column-gap:10px}
+.mfpl .lk{gap:6px;font-size:10.5px}.mfpl .lk i{padding:0 5px}.mfpl .lk a,.mfpl .lk button{white-space:nowrap}
+}
+.li2.kq .qr,.li2.kq .copy,.li2.kq .cap{align-self:center}
+.li2.kq .copy{align-self:stretch}
+.li2.kq .qr{width:200px;max-width:100%}
+.tienC{font:600 18px/24px var(--serif)}
