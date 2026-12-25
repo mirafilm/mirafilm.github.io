@@ -2,7 +2,9 @@
 // Trạng thái sau chụp do app quầy gửi (phien.sau): '' → Chờ chọn ảnh → Khách đã chọn ảnh → Chờ lấy ảnh → Hoàn thành.
 // Máy chủ: btQL sbBC → { bay, giu, giuChon (ngày giữ Drive: khách thường | khách chưa chọn ảnh), phong: [{ten, tt, khach, con}], ds: [{id, luc, phong, khach, goi, thu, soAnh, sau, sauLuc, chonLuc, sdt (chỉ khách ngày trước chưa xong)}] } (8 ngày + khách cũ hơn chưa xong, bỏ lượt test).
 /* global $, esc, goi, bao, tien, ngay, cong, thuNgay, tab, dangTai, kemDuoc, moKem, PH_GIO:writable, PH_PHONG:writable, PH_KY:writable, PH_TIM:writable */
-/* exported veSb, veSbThe, sbMoPh */
+/* exported veSb, veSbThe, sbMoPh, sbQuen */
+var SB_DN = 0;   // đổi khi đăng xuất: kết quả đang tải của người trước bị bỏ
+function sbQuen() { SB_DN++; $('sb').innerHTML = ''; var t = $('sbThe'); if (t) t.remove(); }   // 25/12: tab có SĐT khách, người đăng nhập sau không được thấy
 var SB_BUOC = [
   ['chup', 'Đang chụp', 'khách trong phòng', '#8E8379'],
   ['chon', 'Chờ khách chọn ảnh', 'nhắc khách quét QR', '#D4A95E'],
@@ -30,7 +32,8 @@ function sbDong(p, phai, phu, gap) {
 }
 function sbPhu(p, coNgay) { return '<span class="cum">' + (coNgay ? esc(thuNgay(p.luc)) + ' ' : '') + p.luc.slice(11, 16) + '</span> <span class="cum">| ' + esc(p.phong.replace(/^The /, '')) + '</span> <span class="cum">| ' + p.goi + ' phút</span>'; }
 function veSbThe() {   // Tổng quan: 1 dòng, bấm mở tab
-  goi('sbBC').then(function (d) {
+  var dn = SB_DN; goi('sbBC').then(function (d) {
+    if (dn !== SB_DN) return;
     var g = sbGom(d), n = g.nay.length + g.xong.length, cu = $('sbThe'); if (cu) cu.remove();
     if (!n && !g.ton.length) return;
     var e = document.createElement('button'); e.id = 'sbThe'; e.className = 'the sbThe'; e.setAttribute('onclick', "kemDuoc()?moKem('sb',{},this):tab('sb')");
@@ -40,8 +43,9 @@ function veSbThe() {   // Tổng quan: 1 dòng, bấm mở tab
   }, function () { });
 }
 function veSb() {
-  dangTai('sb');
+  var dn = SB_DN; dangTai('sb');
   goi('sbBC').then(function (d) {
+    if (dn !== SB_DN) return;
     var g = sbGom(d), h = '<h2>Self-booth</h2>';
     h += '<div class="sbPhong">' + d.phong.map(function (r) { return '<div class="the"><b>' + esc(r.ten) + '</b><small' + (r.tt === 'mat' ? ' class="gap"' : '') + '>' + (r.tt === 'chup' ? esc(r.khach) + '<br>đang chụp, còn ' + r.con : r.tt === 'cho' ? esc(r.khach) + '<br>chờ mở phòng' : r.tt === 'mat' ? 'Mất kết nối' : 'Trống') + '</small></div>' }).join('') + '</div>';
     var nhac = '<div class="the sbNhac"><div class="sbDau"><b>Cần nhắc khách</b><span>' + g.ton.length + '</span></div>' + (g.ton.length ? g.ton.map(function (p) {
@@ -56,5 +60,5 @@ function veSb() {
     var tuan = d.ds.filter(function (p) { return p.luc.slice(0, 10) >= cong(g.hn, -6) }), thu = tuan.reduce(function (s, p) { return s + p.thu }, 0), x7 = tuan.filter(function (p) { return p._b === 'xong' }).length;
     var tk = '<div class="the sbTuan"><div class="sbDau"><b>7 ngày qua</b></div><div class="sbKpi"><div><small>Khách</small><b>' + tuan.length + '</b></div><div><small>Đã xong</small><b>' + x7 + '</b></div><div><small>Doanh thu</small><b>' + tien(thu) + '</b></div><div><small>TB mỗi khách</small><b>' + tien(tuan.length ? Math.round(thu / tuan.length / 1000) * 1000 : 0) + '</b></div></div></div>';
     $('sb').innerHTML = h + '<div class="sbLuoi"><div>' + nhac + tk + '</div><div>' + nay + xong + '</div></div>';
-  }, function (e) { $('sb').innerHTML = ''; bao(e.message) });
+  }, function (e) { if (dn !== SB_DN) return; $('sb').innerHTML = ''; bao(e.message) });
 }

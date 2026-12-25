@@ -1362,7 +1362,8 @@ async def main():
         kt(not await pg.is_visible('#viecGap'), '16/12 Việc gấp: quản lý không thấy (chỉ admin)')
         await pg.evaluate("tab('sb')"); await pg.wait_for_timeout(600)   # 25/12 Cần nhắc khách: hiện SĐT khách để lại, bấm gọi được, không mở Phiên chụp
         t = await pg.inner_text('#sb .sbNhac'); kt('0901 234 567' in t and t.count('chưa có SĐT') == 1 and await pg.get_attribute('#sb .sbGoi', 'href') == 'tel:0901234567', 'Cần nhắc khách: hiện SĐT, khách không để số ghi rõ')
-        kt(await pg.evaluate("(()=>{var a=document.querySelector('#sb .sbGoi');a.addEventListener('click',e=>e.preventDefault());a.click();return getComputedStyle(document.getElementById('sb')).display!=='none'&&a.offsetHeight>=32})()"), 'Cần nhắc khách: bấm số không nhảy sang Phiên chụp')
+        kt(await pg.evaluate("(()=>{var a=document.querySelector('#sb .sbGoi');a.addEventListener('click',e=>e.preventDefault());a.click();return getComputedStyle(document.getElementById('sb')).display!=='none'&&a.offsetHeight>=32&&!document.querySelector('#kemNgan.mo')})()"), 'Cần nhắc khách: bấm số không nhảy sang Phiên chụp')
+        kt(await pg.evaluate("(async()=>{var cu=goi,xong,kho=document.getElementById('sb').innerHTML,d=await cu('sbBC');goi=function(){return new Promise(function(r){xong=function(){r(d)}})};veSb();sbQuen();var t1=document.getElementById('sb').innerHTML;xong();await new Promise(r=>setTimeout(r,50));var t2=document.getElementById('sb').innerHTML;goi=cu;veSb();await new Promise(r=>setTimeout(r,500));return kho.includes('0901')&&!t1&&!t2})()"), 'đăng xuất: xoá SĐT khách khỏi tab Self-booth, kết quả tải dở không hiện lại')
         if os.environ.get('ANH_SB'):
             for ten, (w, h) in (('dt', (390, 844)), ('pc', (1280, 800))):
                 await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(400); await pg.screenshot(path=os.environ['ANH_SB'] + '-' + ten + '.png')
