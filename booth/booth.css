@@ -990,6 +990,7 @@ details.dgGap>summary::-webkit-details-marker{display:none}details.dgGap>summary
 .mg .htThan h2,.mg .htThan>.the:first-child>h3:first-child,.mg .htThan>.tcCach>summary,.mg .dgPhan>.dgTieu:first-child{display:none}
 .mg .htThan>.the,.mg .dpLuoiThe>.the{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}
 .mg .htThan>.the+.the,.mg .dpLuoiThe>.the+.the{border-top:1px solid var(--vien);padding-top:14px;margin-top:14px}
+@media (min-width:821px){.mg .dpLuoiThe{gap:20px 24px}.mg .dpLuoiThe>.the+.the{border-top:0;padding-top:0;margin-top:0}}   /* 25/12 Dự phòng: các chi nhánh nằm cạnh nhau, không cần vạch ngăn, đầu cột thẳng hàng */
 .mg .dgPhan{margin:0}
 .mg .htThan>.the:first-child>.tcTieu:first-child{font-size:0}.mg .htThan>.the:first-child>.tcTieu:first-child span{margin:0}   /* tên đã có ở dòng, giữ phần chú thích đơn vị */
 .mg.bc .htDau{grid-template-columns:minmax(0,1fr) 18px}.mg.bc .htCham{display:none}

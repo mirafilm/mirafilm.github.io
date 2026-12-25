@@ -38,9 +38,9 @@ function dpVe(d) {
   $('dp').innerHTML = h;
   // 24/12: 2 dòng (muc-gon.js), nhìn dòng là biết chi nhánh nào đang tạm dừng, kiểm sáng sai, sắp hết mã
   var luoi = $('dp').querySelectorAll('.dpLuoiThe'), cn = function (ds) { return ds.map(function (x) { return x.cn }).join(', ') }, bat = d.hd.filter(function (x) { return x.bat });
-  var dung = bat.filter(function (x) { return x.dung }), sai = bat.filter(function (x) { return !x.dung && x.kiem && !x.kiem.ok }), het = d.mdp.filter(function (m) { return !m.con.length }), it = d.mdp.filter(function (m) { return m.con.length && m.con.length < 5 });
+  var dung = bat.filter(function (x) { return x.dung }), kt = bat.filter(function (x) { return !x.dung && x.kiem && !x.kiem.ok }), chuaDoc = kt.filter(function (x) { return x.kiem.doc === false }), sai = kt.filter(function (x) { return x.kiem.doc !== false }), het = d.mdp.filter(function (m) { return !m.con.length }), it = d.mdp.filter(function (m) { return m.con.length && m.con.length < 5 });
   mucGon('dp', [
-    { k: 'hd', ten: 'Hoá đơn tự động', el: [luoi[0]], tom: function () { return { tt: dung.length || sai.length ? 'do' : bat.length ? 'la' : '', chu: [dung.length ? cn(dung) + ' đang tạm dừng' : '', sai.length ? cn(sai) + ' kiểm sáng chưa đúng' : ''].filter(Boolean).join(' | ') || (bat.length ? cn(bat) + ' đang tự xuất' : 'Không dùng') } } },
+    { k: 'hd', ten: 'Hoá đơn tự động', el: [luoi[0]], tom: function () { return { tt: dung.length || sai.length ? 'do' : chuaDoc.length ? 'vang' : bat.length ? 'la' : '', chu: [dung.length ? cn(dung) + ' đang tạm dừng' : '', sai.length ? cn(sai) + ' kiểm sáng thấy sai' : '', chuaDoc.length ? cn(chuaDoc) + ' chưa đọc được POS365' : ''].filter(Boolean).join(' | ') || (bat.length ? cn(bat) + ' đang tự xuất' : 'Không dùng') } } },
     { k: 'mdp', ten: 'Mã dự phòng máy booth', el: [luoi[1]], tom: function () { return { tt: het.length ? 'do' : it.length ? 'vang' : 'la', chu: [het.length ? cn(het) + ' hết mã' : '', it.length ? cn(it) + ' sắp hết' : ''].filter(Boolean).join(' | ') || d.mdp.map(function (m) { return m.cn + ' ' + m.con.length + ' mã' }).join(' | ') } } }],
     { bo: [].slice.call($('dp').querySelectorAll('.dpNhom')) });
 }

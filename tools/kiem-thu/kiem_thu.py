@@ -1526,7 +1526,7 @@ async def main():
         await pg.evaluate("tab('dt')"); await pg.wait_for_timeout(600); await pg.click('#dt .dtNv:has-text("Kim Thoa") .dtHang'); await pg.wait_for_timeout(200)
         kt(await pg.evaluate("[...document.querySelectorAll('#dt .dtNv')].map(x=>x.classList.contains('mo')&&getComputedStyle(x.querySelector('.dtCt')).display!=='none'?x.dataset.ten:'').join('')") == 'Kim Thoa', '18/12 Điểm tuần: chi tiết mở ngay trong ô người vừa bấm')
         await pg.click('#nav >> text=Vận hành'); await pg.click('#gopThanh .gopCuon button:text-is("Dự phòng")'); await pg.wait_for_timeout(500)   # 16/12 tab Dự phòng
-        await moMuc(pg, 'dp', 'mdp'); t = await pg.inner_text('#dp'); kt('CN3 kiểm sáng chưa đúng' in t and 'CN3 hết mã' in t, '24/12 Dự phòng: dòng thu gọn ghi sẵn chi nhánh cần xem'); await moMuc(pg, 'dp', 'hd'); t += await pg.inner_text('#dp')
+        await moMuc(pg, 'dp', 'mdp'); t = await pg.inner_text('#dp'); kt('CN3 kiểm sáng thấy sai' in t and 'CN3 hết mã' in t, '24/12 Dự phòng: dòng thu gọn ghi sẵn chi nhánh cần xem'); await moMuc(pg, 'dp', 'hd'); t += await pg.inner_text('#dp')
         kt('Hoá đơn tự động' in t and 'Đang tự xuất' in t and 'SAI: HD161226-0041' in t and 'Mã dự phòng CN1' in t and 'còn 6 mã' in t and '4821 3907' in t and 'Đã dùng 1 mã' in t, 'Dự phòng: trạng thái hoá đơn, kiểm sáng sai, mã dự phòng')
         await pg.screenshot(path='/tmp/kiem-thu/booth-du-phong-1.png', full_page=True) if LUU_ANH else None
         await pg.click('#dp button:text-is("Tạm dừng, chuyển xuất tay") >> nth=1'); await pg.wait_for_timeout(300)
