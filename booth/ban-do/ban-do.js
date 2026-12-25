@@ -326,7 +326,7 @@ Object.defineProperty(window,'localStorage',{value:kho({mfdemo_vai:'${v}'})});Ob
 var lay=window.fetch;window.fetch=function(u,o){return/^(https?:\\/\\/api\\.|https:\\/\\/script\\.google)/.test(String(u&&u.url||u))?Promise.reject(new Error('Màn mẫu không gọi máy chủ')):lay(u,o)};
 ['pushState','replaceState'].forEach(function(k){history[k]=function(){}});
 addEventListener('message',function(m){if(m.source!==parent||!m.data||!m.data.mfTab)return;var n=0,t=setInterval(function(){var th=document.getElementById('thanh');if(++n>80)return clearInterval(t);if(!window.chonTabNV||!th||th.classList.contains('an'))return;clearInterval(t);window.chonTabNV(m.data.mfTab);var q=m.data.seg&&document.querySelector('#segQL [data-q="'+m.data.seg+'"]');if(q)q.click()},100)});
-})()<\/script><style>body>div:has([data-v=ql]){display:none!important}</style><script src="luong-mau.js"><\/script><script src="demo-mock.js"><\/script>`;
+})()<\/script><style>body>div:has([data-v=ql]){display:none!important}*{scrollbar-width:thin}html{scrollbar-color:rgba(212,169,94,.35) #140202}</style><script src="luong-mau.js"><\/script><script src="demo-mock.js"><\/script>`;
 async function khungMau(v) {
   const h = await (await fetch('/nhan-vien/', { cache: 'no-cache' })).text(), i = h.indexOf('<script'); if (i < 0) throw new Error('Không đọc được app nhân viên');
   const f = e('iframe', { title: 'App nhân viên, dữ liệu mẫu', sandbox: 'allow-scripts allow-forms allow-modals' }); f.srcdoc = h.slice(0, i) + MO_DAU(v) + h.slice(i);
