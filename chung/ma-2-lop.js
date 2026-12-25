@@ -6,6 +6,7 @@ window.MF_2LOP = function (api, fn, args, nut) {
   function bo() { var h = document.getElementById(id + '-h'); if (h) h.remove(); }
   return api(fn, ma ? args.concat([ma]) : args).then(function (d) { bo(); return d; }, function (e) {
     if (e.can !== 'ma2') throw e;
+    if (!o && (o = document.getElementById(id))) { o.focus(); e.message = ''; throw e; }   // bấm 2 lần liền: ô mã đã hiện rồi, không thêm ô thứ hai
     if (o) { o.value = ''; o.focus(); throw e; }
     var h = document.createElement('div'); h.id = id + '-h';
     h.innerHTML = '<label for="' + id + '">Mã 6 số trong app xác thực</label><input id="' + id + '" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12">' +

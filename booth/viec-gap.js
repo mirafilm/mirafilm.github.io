@@ -3,12 +3,14 @@
 //    Không có việc → 1 dòng xanh. Nút "Mở" đi tới tab xử lý, "✓ Đã xử lý" ẩn tới hết ngày, hôm sau còn lỗi thì hiện lại (16/12 Hào). Chấm đỏ trên menu Tổng quan khi có việc đỏ.
 //  • Hệ thống (trước 23/12 tên Dịch vụ): thêm mục "Việc nền máy chủ" (nhịp tim từng việc cron) + "Bản app máy booth" (máy thử, mở cho tất cả, quay về bản trước).
 // Máy chủ: btQL viecGap → { luc, ds[{id,muc,nhom,tieu,nd,lam,tab}], an, dem{do,cam,vang} } · viecGapAn {id,muc} · dv (+ nen[]) · appXem / appMo / appVe / appMayThu {ds}
-/* global TRONG_KEM, kemChia, moKem, $, esc, goi, bao, tab, TOI, pxO, pxTai, DT_HEP, dvMucTu, htVeDau, KHUNG_BD, mgDat */
-/* exported veVg, vgAn, vgMo, vgVang, dvNenHtml, dvNenTom, dvApp, dvAppTom, appMo, appVe, appLuuThu */
+/* global TRONG_KEM, kemChia, moKem, $, esc, goi, bao, tab, TOI, pxO, pxTai, DT_HEP, dvMucTu, htVeDau, KHUNG_BD, mgDat, coTab */
+/* exported veVg, vgAn, vgMo, vgVang, dvNenHtml, dvNenTom, dvApp, dvAppTom, appMo, appVe, appLuuThu, vgMoDuoc */
 var VG = null, VG_VANG = false, APP = null;
 var VG_MUC = { do: ['Làm ngay', 'do'], cam: ['Trong tuần', 'cam'], vang: ['Nên xem', 'vang'] };
 function vgLoai(x) { return String(x.id || '').split('|')[0].replace(/[^a-z]/gi, ''); }
+function vgMoDuoc(t) { return !!t && (t === 'vp' ? !(TOI && TOI.dh) : coTab(t)); }   // việc ở tab mình không có thì không hiện nút Mở
 function vgDong(x) {
+  if (x.tab && !vgMoDuoc(x.tab)) x = Object.assign({}, x, { tab: '' });
   return '<div class="vgDong vg-' + x.muc + (x.tab ? ' coMo' : '') + '"><div class="vgNd"' + (x.tab ? ' onclick="if(DT_HEP.matches)vgMo(\'' + x.tab + '\',\'' + vgLoai(x) + '\')"' : '') + '><div class="vgTieu">' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + '</span></div>' +
     (x.nd ? '<div class="nho">' + esc(x.nd) + '</div>' : '') + (x.lam ? '<div class="vgLam">' + esc(x.lam.replace('tab Dịch vụ', 'tab Hệ thống')) + '</div>' : '') + '</div>' +
     '<div class="vgNut">' + (x.tab ? '<button class="n" onclick="vgMo(\'' + x.tab + '\',\'' + vgLoai(x) + '\')">Mở</button>' : '') +
@@ -85,7 +87,8 @@ function appVe2(d) {
     '<h4 class="appH">Tick chọn máy thử <span class="nho">nên 1–2 máy</span></h4><div class="appLuoi">' + cns.map(function (cn) {
       return '<section><h4>' + esc(cn || 'Chưa rõ chi nhánh') + '</h4>' + may.map(function (m, i) {
         if (m.cn !== cn) return '';
-        var im = m.song != null && m.song > 15, tt = [appCu(d, m) ? '<span class="nhan vang">bản cũ ' + esc(appNgay(m.ban)) + '</span>' : d.cho_mo && m.ban === d.thu.phien ? '<span class="nhan test">bản thử</span>' + (m.da_chup == null ? '' : m.da_chup ? ' đã chụp, in' : ' <span class="nhan vang">chưa chụp thử</span>') : !m.ban ? 'chưa báo bản' : '',
+        var im = m.song != null && m.song > 15, tt = [appCu(d, m) ? '<span class="nhan vang">bản cũ ' + esc(appNgay(m.ban)) + '</span>' : d.cho_mo && m.ban === d.thu.phien ? '<span class="nhan test">bản thử</span>' + (m.da_chup ? ' đã chụp, in' : '') : !m.ban ? 'chưa báo bản' : '',
+          d.cho_mo && m.da_chup === false ? '<span class="nhan vang">chưa chụp thử</span>' : '',
           im ? 'im ' + (m.song >= 120 ? Math.round(m.song / 60) + ' giờ' : m.song + ' phút') : ''].filter(Boolean).join(' ') || (m.song == null ? '' : 'đang chạy');
         return '<label class="appThu"><input type="checkbox" id="appT' + i + '"' + (m.thu ? ' checked' : '') + '><span>' + esc(m.phong || m.may) + '</span><small>' + tt + '</small></label>';
       }).join('') + '</section>';

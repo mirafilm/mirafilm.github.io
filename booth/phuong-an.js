@@ -2,7 +2,7 @@
 // Dưới mỗi việc ở Việc gấp ('vg') và Gợi ý tuần này ('gy') có 1 dòng phương án do agent soạn. Chạm để mở: bỏ bớt bước, sửa tin, bấm Duyệt. Chưa duyệt thì máy không làm gì.
 // Bước máy làm sau khi duyệt: nhắn ca, nhắn quản lý, đăng bảng thông báo, giao việc. Tiền, giá, mã, cài đặt máy luôn là "Anh làm".
 // Việc đỏ, cam và gợi ý đang hiện: tự soạn. Việc "nên xem": bấm mới soạn (đỡ tốn API). Máy chủ: btQL pxDS / pxSoan / pxDuyet / pxBo (chỉ admin).
-/* global esc, goi, bao, vgMo, TOI */
+/* global vgMoDuoc, esc, goi, bao, vgMo, TOI */
 /* exported pxO, pxTai, pxBat, pxSua, pxMo, pxDuyet, pxBo, pxLai */
 var PX = {}, PX_O = [], PX_VIEC = {}, PX_MO = {}, PX_SUA = {}, PX_TT = {}, PX_HOI = {};
 var PX_LOAI = { nhac_ca: 'Nhắn ca', nhac_ql: 'Nhắn quản lý', dang_tb: 'Đăng thông báo', giao_viec: 'Giao việc', anh_lam: 'Anh làm' };
@@ -30,7 +30,7 @@ function pxVe(k) {
     h += '<li class="' + (!duyet && !s[j].bat || b.kq === 'bo' ? 'bo' : '') + '">' + (duyet ? '' : '<input type="checkbox" id="' + id + '"' + (s[j].bat ? ' checked' : '') + ' onchange="pxBat(' + i + ',' + j + ',this.checked)">') +
       '<div class="pxB"><label' + (duyet ? '' : ' for="' + id + '"') + '><span class="nhan' + (b.loai === 'anh_lam' ? ' cam' : ' vang') + '">' + PX_LOAI[b.loai] + (ai ? ' ' + esc(ai) : '') + '</span> ' + esc(b.tieu) + '</label>' +
       (tin && !duyet && s[j].bat ? '<textarea rows="3" maxlength="' + (b.loai === 'dang_tb' ? 1500 : 600) + '" aria-label="Tin sẽ gửi" oninput="pxSua(' + i + ',' + j + ',this.value)">' + esc(s[j].nd) + '</textarea>' : b.nd ? '<div class="nho">' + esc(b.nd) + '</div>' : '') +
-      (b.loai === 'anh_lam' && b.tab && b.kq !== 'bo' ? '<button class="pxLai" onclick="vgMo(\'' + esc(b.tab) + '\')">Mở để làm</button>' : '') +
+      (b.loai === 'anh_lam' && vgMoDuoc(b.tab) && b.kq !== 'bo' ? '<button class="pxLai" onclick="vgMo(\'' + esc(b.tab) + '\')">Mở để làm</button>' : '') +
       (kq && b.kq !== 'anh' ? '<div class="nho"><span class="nhan ' + kq[1] + '">' + kq[0] + '</span> ' + esc(b.ghi || '') + '</div>' : '') + '</div></li>';
   });
   h += '</ol>';

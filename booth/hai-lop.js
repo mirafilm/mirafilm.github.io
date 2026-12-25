@@ -1,6 +1,6 @@
 // 25/12 /booth › Tài khoản › Đăng nhập 2 lớp (chỉ admin). Mã QR vẽ ngay trên máy, khoá không gửi đi đâu.
 /* global $, esc, goi, bao, luuTok, mgTom */
-/* exported hlVe, hlTom, hlTao, hlBat, hlCapLai, hlTat, hlChep, hlTai, hlXong */
+/* exported hlVe, hlTom, hlTao, hlBat, hlCapLai, hlTat, hlChep, hlTai, hlXong, hlQuen */
 var HL = null, HL_MA = [];
 function hlTom() {
   if (!HL) return { tt: '', chu: 'Đang tải…' };
@@ -47,4 +47,5 @@ function hlTai() {
   var a = document.createElement('a'), u = URL.createObjectURL(new Blob(['Mã dự phòng Mirafilm /booth, mỗi mã dùng 1 lần\n\n' + HL_MA.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }));
   a.href = u; a.download = 'ma-du-phong-mirafilm.txt'; a.click(); setTimeout(function () { URL.revokeObjectURL(u) }, 5000);
 }
-function hlXong() { HL_MA = []; hlVe(); }
+function hlQuen() { HL = null; HL_MA = []; if ($('tkHaiLop')) $('tkHaiLop').innerHTML = ''; }   // đăng xuất, hết phiên, cất mã xong: xoá ngay mã QR và mã dự phòng khỏi trang
+function hlXong() { hlQuen(); hlVe(); }
