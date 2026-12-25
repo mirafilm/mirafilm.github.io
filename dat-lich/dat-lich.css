@@ -65,7 +65,7 @@
 .li2.nho .pill{flex:0 0 auto;height:44px;padding:0 18px}
 /* 25/12 (Hào): rà xuống dòng + tràn khung ở 320–430px. .lien = cụm không gãy; .cau = mỗi câu một khối */
 /* chân trang ở máy tính vẫn nằm trong cột hẹp: dùng nhãn ngắn, số hotline không gãy */
-.mfpl .gon{display:inline!important}.mfpl .du{display:none!important}.mfpl .lk a{white-space:nowrap}
+.mfpl .lk{flex-wrap:wrap}.mfpl .lk .cs{margin-left:auto}.mfpl .gon{display:inline!important}.mfpl .du{display:none!important}.mfpl .lk a{white-space:nowrap}
 .lien{white-space:nowrap!important}   /* !important: text-wrap ở phần tử cha/con đặt lại chế độ gãy dòng */
 .cau{display:inline}
 #moi2 .cau{display:inline-block;text-wrap:balance}
