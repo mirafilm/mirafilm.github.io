@@ -39,7 +39,7 @@ var TABS = [['hn', 'Văn phòng', '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v
   ['hop', 'Hộp nhận', '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'], ['han', 'Hạn & lịch', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
   ['cai', 'Cài đặt', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>']];
 function moVo(d) {
-  if (d.vai !== 'admin') { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Trang Văn phòng chỉ dành cho quản trị. Quản lý dùng /booth'; return; }
+  if (d.vai !== 'admin' || d.dh) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Trang Văn phòng chỉ dành cho quản trị. Quản lý dùng /booth'; return; }
   document.body.classList.remove('khoa'); $('dangNhap').style.display = 'none'; $('vo').style.display = '';
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b>';
   var NAV = TABS.filter(function (t) { return !SO_CON[t[0]] });

@@ -85,7 +85,7 @@ var TABS = [['tq', 'Tổng quan', 0, '', 'tq'], ['cc', 'Chốt ca', 0, '', 'tq']
 //   Hành vi gộp vào Analytics (chung bộ lọc + Gợi ý tuần). Link cũ #kbm #soi #rv #hv vẫn mở đúng chỗ (TAB_CU).
 var TAB_CU = { kbm: ['dg', 'kbm'], soi: ['dg', 'soi'], rv: ['dg', 'rv'], hv: ['at', 'hv'], gsc: ['at', 'tk'] };
 var GOP = { tq: 'Tổng quan', ak: 'Ảnh & khách', vh: 'Vận hành', nv: 'Nhân viên', tc: 'Tài chính', mg: 'Máy & giá' }, GOP_CUOI = {};
-function tabCo(d) { return TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }) }
+function tabCo(d) { return TABS.filter(function (t) { return !t[2] || d.vai === 'admin' && !(d.dh && t[3] === 'Cấu hình') }) }   // 25/12 vai điều hành: không có nhóm Cấu hình (máy chủ cũng chặn)
 function gopCua(t) { for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === t) return TABS[i][4] || ''; return ''; }
 function menuNhom(d, nut) {   // mục gom chỉ hiện 1 nút (tên mục gom, mở tab con dùng lần cuối)
   var h = '', nh = null, da = {};
@@ -94,18 +94,20 @@ function menuNhom(d, nut) {   // mục gom chỉ hiện 1 nút (tên mục gom, 
   return h;
 }
 function moVo(d) {
+  if (d.vai === 'dh' || d.dh) d = Object.assign({}, d, { vai: 'admin', dh: true });   // 25/12 vai điều hành: như quản trị, trừ Cấu hình và Bản đồ
+  document.body.classList.toggle('vaiDH', !!d.dh);
   if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
   if (d.pv && d.pv.length && d.pv.length < 3) { CN = d.pv.slice(); if (typeof TQ_CN !== 'undefined' && CN.indexOf(TQ_CN) < 0) TQ_CN = CN[0]; }   // quản lý: chỉ chi nhánh mình phụ trách (05/12)
   if (d.vai === 'nv') {   // tài khoản nhân viên: chỉ vào được nếu được tick Quản lý ở DS nhân viên (04/12)
     if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên. Dùng mirafilm.vn/nhan-vien/'; return; }
     d = Object.assign({}, d, { vai: 'ql' });
   }
-  try { if (d.vai === 'admin') localStorage.setItem('mfbooth_bd', '1'); else localStorage.removeItem('mfbooth_bd') } catch (e) { }   // chỉ admin có Bản đồ
+  try { if (d.vai === 'admin' && !d.dh) localStorage.setItem('mfbooth_bd', '1'); else localStorage.removeItem('mfbooth_bd') } catch (e) { }   // chỉ admin có Bản đồ
   if (window.sangBanDo && window.sangBanDo()) return;
   TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = ''; khoa(false);
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
-  $('toiVai').textContent = d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
-  $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' }).replace(/^/, d.vai === 'admin' ? '<button onclick="moBanDo()">Bản đồ</button>' : '');
+  $('toiVai').textContent = d.dh ? 'Điều hành' : d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
+  $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' }).replace(/^/, d.vai === 'admin' && !d.dh ? '<button onclick="moBanDo()">Bản đồ</button>' : '');
   veNavDuoi(d);
   if (TRONG_KEM) { KEM_SAN = true; return; }   // khung mở kèm: chờ nơi mở bảo mở tab nào (mo-kem.js)
   var mo = location.hash.slice(1); if (mo === 'story') mo = 'st';
@@ -121,6 +123,7 @@ var TRONG_KEM = self !== top && window.name === 'mfkem', KEM_SAN = false;
 if (KHUNG_BD || TRONG_KEM) document.body.classList.add('trongBD'); if (KHUNG_BD) document.body.classList.add('bdGop');   // bdGop: hàng tab con nằm ở đầu màn làm việc của Bản đồ
 function tab(t) {
   if (TAB_CU[t]) { var cu = TAB_CU[t]; t = cu[0]; if (t === 'dg') DG_CUON = cu[1]; else AT_XEM = cu[1]; }
+  if (TOI && TOI.dh && !tabCo(TOI).some(function (x) { return x[0] === t })) t = 'tq';
   if (t !== 'ph') GY_DAY = false;
   var g = gopCua(t), con = g && TOI ? tabCo(TOI).filter(function (x) { return x[4] === g }) : [];
   if (g) GOP_CUOI[g] = t;
@@ -989,16 +992,16 @@ var CO_GIAN = 0; addEventListener('resize', function () { clearTimeout(CO_GIAN);
 function veTk() {
   dangTai('tk');
   goi('taiKhoan').then(function (d) {
-    var h = '<h2>Tài khoản</h2><p class="nho ghiChu" style="margin:-8px 0 16px">Quản lý chỉ thấy ' + TABS.filter(function (t) { return !t[2] }).map(function (t) { return t[1] }).join(', ') + '; Máy chụp (duyệt máy, màu xmp), Giá &amp; khung, Analytics, Tài khoản chỉ admin (chặn cả ở máy chủ). Mật khẩu lưu dạng băm, không ai xem lại được; quên thì đặt mật khẩu mới. Đặt mật khẩu mới = tài khoản đó bị đăng xuất mọi nơi. Nhớ đăng nhập: admin 3 ngày, tài khoản nhân viên (quản lý) 30 ngày; sai 5 lần khoá 10 phút.</p>';
+    var h = '<h2>Tài khoản</h2><p class="nho ghiChu" style="margin:-8px 0 16px">Quản lý chỉ thấy ' + TABS.filter(function (t) { return !t[2] }).map(function (t) { return t[1] }).join(', ') + '; Máy chụp (duyệt máy, màu xmp), Giá &amp; khung, Analytics, Tài khoản chỉ admin (chặn cả ở máy chủ). Điều hành thấy và duyệt mọi việc vận hành như admin, trừ nhóm Cấu hình, Bản đồ, Văn phòng. Mật khẩu lưu dạng băm, không ai xem lại được; quên thì đặt mật khẩu mới. Đặt mật khẩu mới = tài khoản đó bị đăng xuất mọi nơi. Nhớ đăng nhập: admin 3 ngày, tài khoản nhân viên (quản lý) 30 ngày; sai 5 lần khoá 10 phút.</p>';
     h += '<div class="the cuon"><table><tr><th>Tài khoản</th><th>Vai</th><th>Mật khẩu</th><th>Đăng nhập cuối</th><th></th></tr>' + d.ds.map(function (t, i) {
       var la = TOI && t.email === TOI.email;
-      return '<tr><td><b style="font-weight:500">' + esc(t.ten || '') + '</b><div class="nho">' + esc(t.email) + '</div></td><td><span class="nhan ' + (t.vai === 'admin' ? 'vang' : '') + '">' + (t.vai === 'admin' ? 'Quản trị' : t.vai === 'nv' ? 'Nhân viên' : 'Quản lý') + '</span>' + (t.khoa ? ' <span class="nhan do">Đang khoá</span>' : '') + '</td>' +
+      return '<tr><td><b style="font-weight:500">' + esc(t.ten || '') + '</b><div class="nho">' + esc(t.email) + '</div></td><td><span class="nhan ' + (t.vai === 'admin' ? 'vang' : '') + '">' + (t.vai === 'admin' ? 'Quản trị' : t.vai === 'dh' ? 'Điều hành' : t.vai === 'nv' ? 'Nhân viên' : 'Quản lý') + '</span>' + (t.khoa ? ' <span class="nhan do">Đang khoá</span>' : '') + '</td>' +
         '<td>' + (t.coMK ? 'Đã đặt' + (t.doi ? '<div class="nho">' + esc(lucNgan(t.doi)) + '</div>' : '') : '<span class="nhan do">Chưa có</span>') + '</td><td>' + (t.cuoi ? esc(lucNgan(t.cuoi)) : '<span class="nho">–</span>') + '</td>' +
         '<td style="white-space:normal">' + (t.vai !== 'admin' || la ? '<input type="password" id="tkMk' + i + '" placeholder="Mật khẩu mới" autocomplete="new-password" style="width:170px"> <button class="n chinh" onclick="tkDatMK(\'' + esc(t.email) + '\',' + i + ')">Đặt</button> ' : '') +
         (t.vai !== 'admin' ? '<button class="n' + (t.khoa ? '' : ' do') + '" onclick="tkKhoa(\'' + esc(t.email) + '\',' + (t.khoa ? 0 : 1) + ')">' + (t.khoa ? 'Mở khoá' : 'Khoá') + '</button>' : '') + '</td></tr>';
     }).join('') + '</table></div>';
     h += '<div class="the"><h3>PIN in thử của tôi</h3><p class="nho">Để anh in thử / in lại miễn phí ở máy booth như nhân viên: màn Nội bộ › Chụp test › In › chọn tên <b>' + esc((TOI && TOI.ten) || 'Admin') + ' (admin)</b> (cuối danh sách) › nhập PIN. PIN lưu dạng băm, không ai xem lại được; quên thì đặt PIN mới.</p><div class="hang" style="align-items:center"><span class="nhan ' + (d.pinTest ? 'la' : 'do') + '">' + (d.pinTest ? 'Đã đặt' : 'Chưa đặt') + '</span><input type="password" id="tkPinTest" inputmode="numeric" maxlength="4" placeholder="4 số" autocomplete="off" style="width:90px"> <button class="n chinh" onclick="tkPinTest(0)">' + (d.pinTest ? 'Đổi PIN' : 'Đặt PIN') + '</button>' + (d.pinTest ? ' <button class="n" onclick="tkPinTest(1)">Xoá PIN</button>' : '') + '</div></div>';
-    h += '<div class="the"><h3>Thêm tài khoản quản lý</h3><div class="hang"><label>Email<input id="tkEmail" placeholder="ten@mirafilm.vn" style="width:230px"></label><label>Tên<input id="tkTen" style="width:160px"></label><button class="n" onclick="tkThem()">Thêm</button></div><p class="nho">Thêm xong thì đặt mật khẩu ở bảng trên rồi gửi riêng cho người đó.</p></div>';
+    h += '<div class="the"><h3>Thêm tài khoản quản lý, điều hành</h3><div class="hang"><label>Email<input id="tkEmail" placeholder="ten@mirafilm.vn" style="width:230px"></label><label>Tên<input id="tkTen" style="width:160px"></label><label>Vai<select id="tkVai"><option value="ql">Quản lý</option><option value="dh">Điều hành</option></select></label><button class="n" onclick="tkThem()">Thêm</button></div><p class="nho">Thêm xong thì đặt mật khẩu ở bảng trên rồi gửi riêng cho người đó.</p></div>';
     h += '<div class="the"><h3>Thêm / sửa tài khoản nhân viên</h3><div class="hang"><label>Email<input id="nvEmail" placeholder="ten@gmail.com" style="width:230px"></label><label>Tên (đúng như DS nhân viên)<input id="nvTen" style="width:160px"></label>' +
       ['CN1', 'CN2', 'CN3'].map(function (c) { return '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" class="nvCn" value="' + c + '">' + c + '</label>'; }).join('') +
       '<button class="n" onclick="nvThem()">Lưu</button></div><p class="nho">Nhân viên đăng nhập ở <b>mirafilm.vn/nhan-vien/</b> (thêm vào màn hình chính như app): Vào ca / Ra ca ở chi nhánh được tick. Lưu xong thì đặt mật khẩu ban đầu ở bảng trên và gửi riêng cho nhân viên; nhân viên tự đổi được. Email đã có thì Lưu = sửa tên / chi nhánh.</p></div>';
@@ -1071,7 +1074,7 @@ function veHd() {
     $('hd').innerHTML = h;
   }, function (e) { $('hd').innerHTML = ''; bao(e.message); });
 }
-function tkThem() { goi('themTK', { email: $('tkEmail').value, ten: $('tkTen').value }).then(veTk, function (e) { bao(e.message) }); }
+function tkThem() { goi('themTK', { email: $('tkEmail').value, ten: $('tkTen').value, vai: $('tkVai').value }).then(veTk, function (e) { bao(e.message) }); }
 // ---------- phiên chụp
 // ---------- phiên chụp (ảnh khách từ album R2)
 var PH_TEST = false;   // 06/12: chỉ xem lượt test (nhân viên chụp/in miễn phí, kèm tên)

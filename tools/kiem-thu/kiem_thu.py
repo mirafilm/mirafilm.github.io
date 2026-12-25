@@ -113,9 +113,9 @@ def gia_lap(fn, a):
             raise ValueError('Sai email hoặc mật khẩu')
         if PHIEN_GIA.get('hl_bat') and a[0].startswith('admin') and (a[2] if len(a) > 2 else '') not in ('123456', 'ABCDE-FGHJK'):   # 25/12 đăng nhập 2 lớp
             raise CanMa('Nhập mã 6 số trong app xác thực, hoặc một mã dự phòng' if len(a) < 3 else 'Mã chưa đúng hoặc đã dùng – chờ mã mới rồi nhập lại')
-        vai = 'admin' if a[0].startswith('admin') else 'nv' if a[0].lower().startswith('nv') else 'ql'
+        vai = 'admin' if a[0].startswith('admin') else 'dh' if a[0].startswith('dh') else 'nv' if a[0].lower().startswith('nv') else 'ql'
         PHIEN_GIA['tok'] = 'tok-' + vai   # giả lập cookie httpOnly: trang gửi token rỗng, máy chủ đọc từ "cookie"
-        return {'email': a[0], 'vai': vai, 'ten': 'Thử'}
+        return {'email': a[0], 'vai': vai, 'ten': 'Minh Thử' if vai == 'dh' else 'Thử'}
     if fn == 'btStory':   # 10/12 album: khách chọn đồng ý / chỉnh sau / không
         x = a[0]
         if x.get('chon') in ('dong_y', 'chinh_sau') and not x.get('ca_nhom'): raise ValueError('Tick "Mọi người trong ảnh đều đồng ý" trước nhé')
@@ -332,6 +332,11 @@ def gia_lap(fn, a):
         lenh = a[1]
         if not a[0]:
             a = [PHIEN_GIA.get('tok', '')] + list(a[1:])
+        if a[0] == 'tok-dh':   # 25/12 vai điều hành: nhóm Cấu hình, Văn phòng bị máy chủ từ chối
+            if a[1] == 'vao': return {'email': 'dh@example.test', 'vai': 'admin', 'dh': True, 'ten': 'Minh Thử'}
+            if re.match(r'(taiKhoan|themTK|khoaTK|datMK|pinTest|haiLop|may$|doiMay|app|cd[MD]|filter|dv|loi|bd|mcp|ggK|tkNoi|tkKeo|hdSoTay|hdGY|vp|dhD|dhC|dhV)', a[1]):
+                PHIEN_GIA.setdefault('dhChan', []).append(a[1]); raise ValueError('Việc này chỉ tài khoản của anh Hào làm được')
+            a = ['tok-admin'] + list(a[1:])
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
@@ -780,6 +785,32 @@ async def kiem_hai_lop(b):   # 25/12 đăng nhập 2 lớp: bật ở /booth ›
     await pg.fill('#em', 'admin@example.test'); await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(500)
     co = await pg.is_visible('#ma2-btDN'); await anh(pg, 'hai-lop-6-app-nv'); await pg.fill('#ma2-btDN', '123456'); await pg.click('#nDN'); await pg.wait_for_timeout(600)
     kt(co and not await pg.locator('#ma2-btDN').count(), '2 lớp: app nhân viên hỏi mã khi admin vào'); await pg.close()
+    PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
+
+async def kiem_dieu_hanh(b):   # 25/12 vai điều hành: làm việc vận hành như admin, không có Cấu hình, Bản đồ, Văn phòng
+    cu = dict(PHIEN_GIA); PHIEN_GIA['tok'] = ''
+    async def vao(pg):
+        await pg.fill('#dnEmail', 'dh@example.test'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(700)
+    pg = await trang(b, '/booth/', kich=(1280, 800)); await vao(pg)
+    nav = await pg.inner_text('#nav')
+    kt(await pg.inner_text('#toiVai') == 'Điều hành' and not re.search('Bản đồ|Máy & giá|Hệ thống|Tài khoản', nav) and all(x in nav for x in ('Vận hành', 'Nhân viên', 'Tài chính')), 'điều hành: menu có việc vận hành, không có Cấu hình và Bản đồ')
+    kt(await pg.evaluate("localStorage.getItem('mfbooth_bd')") is None, 'điều hành: không tự mở sang Bản đồ'); await chup(pg, 'dieu-hanh-1280')
+    tabs = await pg.evaluate("tabCo(TOI).map(function (t) { return t[0] })")
+    for t in tabs:
+        if t in ('hvc', 'dtn'): continue   # Tài chính: máy chủ giả lập chưa có số cho 2 tab này (admin cũng vậy)
+        await pg.evaluate("tab('%s')" % t); await pg.wait_for_timeout(250)
+    kt(set(PHIEN_GIA.get('dhChan', [])) <= {'may'} and not pg._loi, 'điều hành: %d tab mở không gọi lệnh bị chặn, không lỗi JS %s %s' % (len(tabs), PHIEN_GIA.get('dhChan'), pg._loi))
+    await pg.evaluate("tab('tk')"); await pg.wait_for_timeout(300)
+    kt(not await pg.is_visible('#tk') and await pg.is_visible('#tq'), 'điều hành: gọi thẳng tab Tài khoản thì về Tổng quan')
+    await pg.evaluate("tab('tb')"); await pg.wait_for_timeout(400)
+    kt('Minh Thử' in await pg.evaluate("tbXemHTML()") and 'Anh Hào' not in await pg.evaluate("tbXemHTML()"), 'điều hành: xem trước thông báo đứng tên mình')
+    await pg.reload(); await pg.wait_for_timeout(700)
+    kt(await pg.inner_text('#toiVai') == 'Điều hành', 'điều hành: mở lại trang vẫn đúng vai'); await pg.close()
+    for w in (320, 390):
+        pg = await trang(b, '/booth/', kich=(w, 844)); await pg.wait_for_timeout(400); await vao(pg)
+        kt(await pg.is_visible('#vo') and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and 'Tài khoản' not in await pg.inner_text('#themSheet'), 'điều hành %dpx: không tràn ngang, nút Thêm không có Tài khoản' % w); await chup(pg, 'dieu-hanh-%d' % w); await pg.close()
+    pg = await trang(b, '/van-phong/', kich=(1280, 800)); await pg.wait_for_timeout(400); await vao(pg)
+    kt(not await pg.is_visible('#vo') and 'chỉ dành cho quản trị' in await pg.inner_text('#baoDN'), 'điều hành: trang Văn phòng không cho vào'); await pg.close()
     PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
 
 async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
@@ -1543,6 +1574,7 @@ async def main():
         kt('Đã đặt' in await pg.inner_text('#tk') and await pg.locator('#tk button:text-is("Đổi PIN")').count() == 1, 'quản trị booth: admin đặt PIN in thử → Đã đặt + nút Đổi/Xoá')
         await pg.locator('#tk .the:has-text("PIN in thử")').screenshot(path='/tmp/kiem-thu/booth-pin-in-thu.png') if LUU_ANH else None
         await kiem_hai_lop(b)
+        await kiem_dieu_hanh(b)
         for t in ('Phiên chụp', 'Mã ưu đãi'):
             await pg.evaluate("tab('%s')" % {'Phiên chụp': 'ph', 'Mã ưu đãi': 'ma'}[t]); await pg.wait_for_timeout(500)
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh .gopCuon button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
