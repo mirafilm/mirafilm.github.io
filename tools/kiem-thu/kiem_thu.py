@@ -86,6 +86,8 @@ def gia_lap(fn, a):
         return XEM
     if fn == 'dlNgayDoi':
         return {'ngay': NGAY}
+    if fn == 'dlDat' and str(a[6]) in ('0922222222', '0944444444'):   # SĐT đang giữ một lịch chưa cọc
+        raise ValueError('Số điện thoại này đang có lịch ' + ('18:20' if a[6] == '0922222222' else '17:00') + ' T4 02/12 chờ chuyển khoản. Dùng ô "Đã đặt lịch? Tra cứu" để xem lại.')
     if fn == 'dlTim':
         if a[1] in ('0922222222', '0933333333'):   # 25/12: thoát trang trước khi cọc (…33 = máy chủ bản cũ, chưa trả nội dung chuyển khoản)
             return [dict({'tt': 'cho_ck', 'ttNhan': 'Chờ chuyển khoản', 'tenCN': '', 'phong': 'The Reverie', 'gio': '18:20', 'ngayNhan': 'T4 02/12'}, **({'tien': 80000, 'noiDung': 'CN2COC120201', 'hanGiu': '17:30', 'ngoaiGio': False, 'moLuc': '', 'qrData': '00020101021238TEST'} if a[1][1] == '9' and a[1][2] == '2' else {}))]
@@ -958,6 +960,20 @@ async def main():
         await pg.fill('#tim', '0922222222'); await pg.click('#look'); await pg.wait_for_selector('.kq .qr svg', timeout=5000); await pg.wait_for_timeout(200)
         t = await pg.inner_text('.kq'); kt('CN2COC120201' in t and '17:30' in t and '80.000đ' in t and await pg.locator('#mdoi').count() == 0, 'lịch chưa cọc: nhập SĐT là thấy lại QR + nội dung chuyển khoản, không đòi mã')
         await chup(pg, 'tim-chua-coc')
+        # 25/12 (khách thật): thoát trang khi chưa cọc rồi đặt lại → web đưa về QR của lịch đang giữ, không bắt tìm mã
+        for ngon, chu in (('vi', 'đang giữ lịch 18:20'), ('en', 'holding a 18:20 booking')):
+            p2 = await trang(b, '/dat-lich/?cn=CN2&lang=' + ngon, kich=(390, 844)); await p2.wait_for_selector('.slot', timeout=5000)
+            await p2.click('.slot'); await p2.fill('#ten', 'Khách'); await p2.fill('#sdt', '0922222222'); await p2.check('#ok'); await p2.check('#okdl'); await p2.click('#go')
+            await p2.wait_for_selector('.kq .qr svg', timeout=5000); await p2.wait_for_timeout(200)
+            o = await p2.evaluate(TRAN); d = await p2.evaluate("(()=>{const r=document.getElementById('e-dat').getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight})()")
+            kt(chu in await p2.inner_text('#e-dat') and d and not o and await p2.locator('#mdoi').count() == 0, 'đặt trùng SĐT đang giữ chỗ (%s): thấy ngay câu báo + QR lịch cũ, không đòi mã %s' % (ngon, o))
+            await chup(p2, 'dat-trung-' + ngon); an = await p2.locator('.sticky-foot').count() == 0
+            await p2.evaluate("document.querySelectorAll('.slot')[1].click()"); await p2.wait_for_timeout(200)
+            kt(an and await p2.locator('.sticky-foot').count() == 1, 'đang báo giữ chỗ (%s): cất nút Giữ chỗ để không che QR, chọn giờ khác thì hiện lại' % ngon); await p2.close()
+        p2 = await trang(b, '/dat-lich/?cn=CN2', kich=(390, 844)); await p2.wait_for_selector('.slot', timeout=5000)
+        await p2.evaluate("localStorage.setItem('dl_tok_CN2','COC2')"); await p2.click('.slot'); await p2.fill('#ten', 'Khách'); await p2.fill('#sdt', '0922222222'); await p2.check('#ok'); await p2.check('#okdl'); await p2.click('#go')
+        await p2.wait_for_selector('.maH, .dl2', timeout=5000); await p2.wait_for_timeout(200)
+        kt('t=COC2' in p2.url and await p2.locator('.qr svg').count() == 1 and 'Huỷ giữ chỗ' in await p2.inner_text('#app'), 'đặt trùng trên máy còn nhớ lịch → mở thẳng trang lịch, có QR và nút Huỷ giữ chỗ'); await p2.close(); DL_GIA.clear()
         await pg.fill('#tim', '0933333333'); await pg.click('#look'); await pg.wait_for_function("((document.querySelector('.kq')||{}).textContent||'').includes('lấy lại mã QR')", timeout=5000)
         kt(await pg.locator('.kq .qr').count() == 0 and await pg.locator('#mdoi').count() == 0, 'máy chủ bản cũ: chỉ cách lấy lại QR, cũng không đòi mã')
         await pg.fill('#tim', '0900000000'); await pg.click('#look'); await pg.wait_for_selector('#mdoi', timeout=5000)
