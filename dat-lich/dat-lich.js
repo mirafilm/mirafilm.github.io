@@ -133,13 +133,14 @@
   // ===== Xem lịch: tự cập nhật (chờ CK 10 giây, hết hạn 30 giây) =====
   // 25/12: khách thoát ra app ngân hàng rồi quay lại → hỏi máy chủ ngay (điện thoại dừng đồng hồ của trang chạy nền). Mất mạng thì giữ nguyên lịch đang hiện và tự thử lại.
   var LUOT = 0;
+  function quenTok() { if (ls('dl_tok_' + S.cn) === S.tok) ls('dl_tok_' + S.cn, null); S.tok = ''; }   // chỉ quên đúng lịch đang xem, không xoá nhầm lịch mới hơn ở cùng chi nhánh
   function xem() {
     clearTimeout(TIMER); if (S.st !== 'xem') { S.st = 'xem'; S.v = null; S.mang = false; render(); }
     var k = ++LUOT, tok = S.tok, cu = function () { return k !== LUOT || S.st !== 'xem' || S.tok !== tok || S.doi; };   // trả lời cũ (đã hỏi lượt mới, đã rời lịch, đang chọn giờ dời) thì bỏ
     api('dlXem', [tok], function (v) {
       if (cu()) return;
       S.mang = false;
-      if (!v || v.tt === 'khong') { ls('dl_tok_' + S.cn, null); S.tok = ''; nav(S.cn ? '?cn=' + S.cn : ''); form(); return; }
+      if (!v || v.tt === 'khong') { quenTok(); nav(S.cn ? '?cn=' + S.cn : ''); form(); return; }
       S.moiXN = S.moiXN || ((S.tt0 === 'cho_ck' || S.tt0 === 'het_han') && v.tt === 'da_xn'); S.tt0 = v.tt; S.cn = v.cn || S.cn; S.v = v;
       if (S.moiXN) try { navigator.vibrate && navigator.vibrate([150, 80, 150]); } catch (e) {}
       render();
@@ -159,10 +160,10 @@
     if (S._nho) return; S._nho = true; S.nho = [];
     ['CN1', 'CN2', 'CN3'].forEach(function (c) {
       var tok = ls('dl_tok_' + c); if (!tok) return;
-      api('dlXem', [tok], function (v) { if (!v || ['cho_ck', 'da_xn', 'checkin'].indexOf(v.tt) < 0) return; S.nho.push({ cn: c, tok: tok, v: v }); if (S.st === 'form') { grab(); render(); } }, function () {});
+      api('dlXem', [tok], function (v) { if (!v || ['cho_ck', 'da_xn', 'checkin'].indexOf(v.tt) < 0) return; S.nho.push({ cn: c, tok: tok, v: v }); if (S.st === 'form' && !/^(ten|sdt|tim|mdoi)$/.test((document.activeElement || {}).id || '')) { grab(); render(); } }, function () {});   // khách đang gõ thì thôi, lần vẽ sau sẽ hiện
     });
   }
-  function moi() { S.nho = (S.nho || []).filter(function (x) { return x.tok !== S.tok; }); S.mang = false; ls('dl_tok_' + S.cn, null); S.tok = ''; S.v = null; S.doi = null; S.moiXN = false; nav(S.cn ? '?cn=' + S.cn : ''); form(); }
+  function moi() { S.nho = (S.nho || []).filter(function (x) { return x.tok !== S.tok; }); S.mang = false; clearTimeout(TIMER); LUOT++; quenTok(); S.v = null; S.doi = null; S.moiXN = false; nav(S.cn ? '?cn=' + S.cn : ''); form(); }
   function huy() { api('dlHuy', [S.tok], function () { S.doi = null; xem(); }, function (e) { S.doiErr = loi(e); render(); }); }
   function doiMo() { clearTimeout(TIMER); S.doi = { ngay: [] }; S.doiErr = ''; render(); api('dlNgayDoi', [S.tok], function (info) { S.doi = info; doiChonNgay(S.v.ngay || (info.ngay[0] && info.ngay[0].d)); }, function (e) { S.doiErr = loi(e); render(); }); }
   function doiChonNgay(d) { S.doiNgay = d; S.doiSlots = null; S.doiGio = ''; S.dhr = null; render(); api('dlSlots', [S.cn, d, S.v.phongSo, S.v.phut, S.v.ma], function (s) { if (S.doiNgay !== d) return; S.doiSlots = s || []; render(); }, function (e) { S.doiErr = loi(e); S.doiSlots = []; render(); }); }
@@ -198,7 +199,7 @@
   function veForm(t) {
     var info = S.info, P = room(), sb = isSB(P), h = head(t.title);
     var cnd = (S.ds || MF.BR.map(function (b) { return { cn: b.cn, mo: true }; }));
-    h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px">' + (S.nho || []).map(function (x) { return '<div class="li2 nho"><span><small class="muted">' + t.nhoH + ' | ' + E(ttN(x.v)) + '</small><br><b>' + E(x.v.gio + ' | ' + dich(x.v.ngayNhan)) + '</b><br><span class="muted">' + E(goc(x.v.phong)) + ' | ' + E((brByCn(x.cn) || {}).d || '') + '</span></span><button type="button" class="pill gold" data-nho="' + x.cn + '">' + t.nhoX + '</button></div>'; }).join('') + '<a class="lnk tcl" href="#tra-cuu">' + t.top + '</a><h2 class="lbl">' + t.s1 + '</h2><div class="seg">' + cnd.map(function (c) { var b = brByCn(c.cn); if (!b) return ''; return '<button type="button" class="choice' + (c.cn === S.cn ? ' on' : '') + '" aria-pressed="' + (c.cn === S.cn) + '" data-cn="' + c.cn + '"' + (c.mo ? '' : ' disabled') + '><b>' + b.d + '</b><span>' + E(MF.tr(b.street)) + '</span>' + (c.mo ? '' : '<small>' + t.soon + '</small>') + '</button>'; }).join('') + '</div></div>';
+    h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px">' + (S.nho || []).map(function (x) { return '<div class="li2 nho"><span><small class="muted">' + t.nhoH + ' | ' + E(ttN(x.v)) + '</small><br><b>' + E(x.v.gio + ' | ' + dich(x.v.ngayNhan)) + '</b><br><span class="muted">' + E(goc(x.v.phong)) + ' | ' + E((brByCn(x.cn) || {}).d || '') + '</span></span><button type="button" class="pill gold" data-nho="' + E(x.tok) + '">' + t.nhoX + '</button></div>'; }).join('') + '<a class="lnk tcl" href="#tra-cuu">' + t.top + '</a><h2 class="lbl">' + t.s1 + '</h2><div class="seg">' + cnd.map(function (c) { var b = brByCn(c.cn); if (!b) return ''; return '<button type="button" class="choice' + (c.cn === S.cn ? ' on' : '') + '" aria-pressed="' + (c.cn === S.cn) + '" data-cn="' + c.cn + '"' + (c.mo ? '' : ' disabled') + '><b>' + b.d + '</b><span>' + E(MF.tr(b.street)) + '</span>' + (c.mo ? '' : '<small>' + t.soon + '</small>') + '</button>'; }).join('') + '</div></div>';
     if (info) h += '<div style="padding:4px 16px 0">' + khoiCoc(t, info, room()) + '</div>';
     if (!info) { draw(h + (S.err ? '<div class="box err-box" role="alert"><b>' + t.formErr + '</b><span class="small muted">' + E(S.err) + '</span><button type="button" class="pill line" id="rform">' + t.retry + '</button>' + MF.lienHe() + '</div>' : '<div class="load">' + t.load + '</div>')); return; }
     var ph = P ? (MF.PH[goc(P.ten)] || []) : [];
@@ -305,7 +306,7 @@
     else if (b.id === 'doigui') doiGui();
     else if (b.id === 'moi') moi();
     else if (b.id === 'moi2') { if (b.dataset.ok) moi(); else { b.dataset.ok = 1; b.textContent = t.boX; setTimeout(function () { if (b.isConnected) { delete b.dataset.ok; b.textContent = t.notMine; } }, 5000); } }
-    else if (d.nho) { S.cn = d.nho; S.tok = ls('dl_tok_' + d.nho) || ''; if (S.tok) { nav('?cn=' + S.cn + '&t=' + S.tok); window.scrollTo(0, 0); xem(); } }
+    else if (d.nho) { var nh = S.nho.filter(function (x) { return x.tok === d.nho; })[0]; if (nh) { S.cn = nh.cn; S.tok = nh.tok; S.tt0 = ''; S.moiXN = false; nav('?cn=' + S.cn + '&t=' + S.tok); window.scrollTo(0, 0); xem(); } }
   });
   MF.page(function () { if (S.st === 'load' && !S._started) { S._started = true; start(); } else render(); });
 })();

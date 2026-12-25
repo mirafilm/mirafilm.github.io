@@ -933,7 +933,13 @@ async def main():
             pg = await trang(b, '/dat-lich/?cn=CN1' + duoi, kich=(320, 844)); await pg.evaluate("localStorage.setItem('dl_tok_CN2','COC2')"); await pg.reload(); await pg.wait_for_selector('.nho', timeout=5000)
             kt('18:20' in await pg.inner_text('.nho') and await pg.inner_text('.nho button') == chu and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), 'vào lại từ chi nhánh khác → có thẻ Lịch của bạn (%s, 320px không tràn)' % chu)
             if not duoi: await chup(pg, 'the-nho-lich')
-            await pg.click('.nho button'); await pg.wait_for_selector('.okt', timeout=5000); kt('t=COC2' in pg.url and 'MF2-1226-01' in await pg.inner_text('.okt') and not pg._loi, 'bấm thẻ → mở đúng lịch %s' % pg._loi); await pg.close()
+            await pg.click('.nho button'); await pg.wait_for_selector('.okt', timeout=5000); kt(await pg.locator('.okt small').count() == 0 and 't=COC2' in pg.url and 'MF2-1226-01' in await pg.inner_text('.okt') and not pg._loi, 'bấm thẻ → mở đúng lịch %s' % pg._loi); await pg.close()
+        # rời đơn chờ cọc rồi điền đơn mới: đồng hồ cũ không được vẽ lại, xoá chữ đang gõ
+        DL_GIA.clear(); pg = await trang(b, '/dat-lich/?cn=CN2&t=COC2', kich=(390, 844)); await pg.wait_for_selector('#moi2', timeout=5000); await pg.clock.install()
+        await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(500)
+        await pg.click('#moi2'); await pg.click('#moi2'); await pg.wait_for_selector('#ten', timeout=5000); await pg.wait_for_timeout(500); await pg.fill('#ten', 'Khách Mới'); n0 = DL_GIA['goi']
+        await pg.clock.run_for(15000); await pg.wait_for_timeout(300)
+        kt(DL_GIA['goi'] == n0 and await pg.input_value('#ten') == 'Khách Mới', 'rời đơn chờ cọc → không hỏi máy chủ nữa, giữ chữ khách đang gõ'); await pg.close()
         DL_GIA.clear()
 
         print('Dời lịch bằng SĐT + mã (22/12)')
