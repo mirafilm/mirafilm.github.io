@@ -416,7 +416,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   <button data-t="tabUuDai" id="nUuDai" data-dong="lac"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
-<script src="/chung/nut.js?v=15f27394"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
+<script src="/chung/nut.js?v=15f27394"></script><script src="/chung/ma-2-lop.js?v=dbaea47b"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
 <script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=5ce8de39"></script>
 <script src="khach.js?v=9d788374"></script>
 <script src="dang-ky.js?v=3661998c"></script>
@@ -439,7 +439,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'include',
       body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }) })
       .then(function (r) { return r.json(); }, function () { throw new Error('Mất kết nối. Kiểm tra mạng rồi thử lại'); })
-      .then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
+      .then(function (j) { if (!j.ok) { var e = new Error(j.err || 'Lỗi'); e.can = j.can; throw e; } return j.d; });
   }
   var XEM = ''; try { XEM = localStorage.getItem('mfnv_xem') || ''; } catch (e) { }   // admin: "xem như" ai (05/12)
   function nv(lenh, a) { a = a || {}; if (XEM && !a.xemNhu) a.xemNhu = XEM; return api('btNV', ['', lenh, a]).then(function (d) { demViec('ok_', lenh, a); return d; }, function (e) { if (!/Phiên đăng nhập|dành cho tài khoản|Mất kết nối/.test(e.message)) demViec('loi_', lenh, a); throw e; }).catch(function (e) { if (/Phiên đăng nhập đã hết|dành cho tài khoản nhân viên/.test(e.message)) { moDN(e.message); } throw e; }); }
@@ -753,7 +753,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 
   $('fDN').onsubmit = function (e) {
     e.preventDefault(); $('nDN').disabled = true; $('baoDN').textContent = '';
-    api('btDN', [$('em').value, $('mk').value]).then(function (d) {
+    window.MF_2LOP(api, 'btDN', [$('em').value, $('mk').value], $('nDN')).then(function (d) {
       if (d.vai !== 'nv' && d.vai !== 'admin') { api('btThoat', ['']); throw new Error('Đây là tài khoản quản lý. Dùng mirafilm.vn/booth/'); }   // admin vào để kiểm tra app (04/12)
       $('mk').value = ''; return vao();
     }).catch(function (e) { $('baoDN').textContent = e.message; }).then(function () { $('nDN').disabled = false; });

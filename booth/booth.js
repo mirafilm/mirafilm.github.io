@@ -24,7 +24,7 @@ function dongNgayPh(n) {   // 10/12 (Hào): "Hôm nay | T5 10/12 | 35 phiên | 3
 function lucNgan(l) { return thuNgay(l) + ' ' + String(l).slice(11, 16); }
 function api(fn, args) {
   return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }), credentials: 'include', redirect: 'follow' }) })
-    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
+    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) { var e = new Error(j.err || 'Lỗi'); e.can = j.can; throw e; } return j.d; });
 }
 function goi(lenh, a) {
   return api('btQL', ['', lenh, a || {}]).catch(function (e) { if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; } throw e; });
@@ -36,7 +36,7 @@ function vao() {
   var e = $('dnEmail').value.trim(), m = $('dnMk').value; $('baoDN').textContent = '';
   if (!e || !m) { $('baoDN').textContent = 'Nhập email và mật khẩu'; return; }
   $('dnNut').disabled = true;
-  api('btDN', [e, m]).then(function (d) { luuTok(d); $('dnMk').value = ''; if (d.doiMK && /^\d{4}$/.test(m)) $('doiCu').value = m; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
+  MF_2LOP(api, 'btDN', [e, m], $('dnNut')).then(function (d) { luuTok(d); $('dnMk').value = ''; if (d.doiMK && /^\d{4}$/.test(m)) $('doiCu').value = m; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
 }
 $('dnMk').addEventListener('keydown', function (e) { if (e.key === 'Enter') vao(); });
 $('dnEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('dnMk').focus(); });
@@ -48,7 +48,7 @@ function quenMK() {
 function datMK() {
   var a = $('datMk1').value, b = $('datMk2').value;
   if (a !== b) { $('baoDN').textContent = 'Hai lần nhập chưa giống nhau'; return; }
-  api('btDatMK', [DAT_T, a]).then(function (d) { luuTok(d); history.replaceState(null, '', location.pathname); $('datForm').hidden = true; $('dnForm').hidden = false; moVo(d); }, function (x) { $('baoDN').textContent = x.message; });
+  MF_2LOP(api, 'btDatMK', [DAT_T, a], document.querySelector('#datForm button.chinh')).then(function (d) { luuTok(d); history.replaceState(null, '', location.pathname); $('datForm').hidden = true; $('dnForm').hidden = false; moVo(d); }, function (x) { $('baoDN').textContent = x.message; });
 }
 function hienDoiMK() {   // đăng nhập bằng PIN → bắt đặt mật khẩu riêng trước khi vào (04/12)
   khoa(true); $('dangNhap').style.display = ''; $('vo').style.display = 'none'; $('dnForm').hidden = true; $('doiForm').hidden = false;
@@ -65,13 +65,13 @@ function ra(chuDong) {
   $('doiForm').hidden = true; $('dnForm').hidden = false;
   if (chuDong) api('btThoat', ['']).catch(function () { });
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
-  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo(); phQuen();
+  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo(); phQuen(); hlQuen();
 }
 // 18/12 (Hào): chưa mở khoá thì không thấy tab nào (thanh dưới, menu Thêm, menu trái). Đăng xuất xoá luôn tên tab đã vẽ.
 function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
 function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.classList.toggle('on', h); b.setAttribute('aria-label', h ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global mucGon, mgMo, mgDat, mgTom, mgTen, MG_MO, lkKem, moKem, kemDuoc, kemChia, kyThem, locThem, kemBoVe, kemBo, moiNhat, veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veSb, veSbThe, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global MF_2LOP, hlVe, hlQuen, hlTom, mucGon, mgMo, mgDat, mgTom, mgTen, MG_MO, lkKem, moKem, kemDuoc, kemChia, kyThem, locThem, kemBoVe, kemBo, moiNhat, veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veSb, veSbThe, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Hệ thống (cấu hình, ít đụng) nằm trong Thêm.
@@ -85,7 +85,7 @@ var TABS = [['tq', 'Tổng quan', 0, '', 'tq'], ['cc', 'Chốt ca', 0, '', 'tq']
 //   Hành vi gộp vào Analytics (chung bộ lọc + Gợi ý tuần). Link cũ #kbm #soi #rv #hv vẫn mở đúng chỗ (TAB_CU).
 var TAB_CU = { kbm: ['dg', 'kbm'], soi: ['dg', 'soi'], rv: ['dg', 'rv'], hv: ['at', 'hv'], gsc: ['at', 'tk'] };
 var GOP = { tq: 'Tổng quan', ak: 'Ảnh & khách', vh: 'Vận hành', nv: 'Nhân viên', tc: 'Tài chính', mg: 'Máy & giá' }, GOP_CUOI = {};
-function tabCo(d) { return TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }) }
+function tabCo(d) { return TABS.filter(function (t) { return !t[2] || d.vai === 'admin' && !(d.dh && t[3] === 'Cấu hình') }) }   // 25/12 vai điều hành: không có nhóm Cấu hình (máy chủ cũng chặn)
 function gopCua(t) { for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === t) return TABS[i][4] || ''; return ''; }
 function menuNhom(d, nut) {   // mục gom chỉ hiện 1 nút (tên mục gom, mở tab con dùng lần cuối)
   var h = '', nh = null, da = {};
@@ -94,18 +94,20 @@ function menuNhom(d, nut) {   // mục gom chỉ hiện 1 nút (tên mục gom, 
   return h;
 }
 function moVo(d) {
+  if (d.vai === 'dh' || d.dh) d = Object.assign({}, d, { vai: 'admin', dh: true });   // 25/12 vai điều hành: như quản trị, trừ Cấu hình và Bản đồ
+  document.body.classList.toggle('vaiDH', !!d.dh);
   if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
   if (d.pv && d.pv.length && d.pv.length < 3) { CN = d.pv.slice(); if (typeof TQ_CN !== 'undefined' && CN.indexOf(TQ_CN) < 0) TQ_CN = CN[0]; }   // quản lý: chỉ chi nhánh mình phụ trách (05/12)
   if (d.vai === 'nv') {   // tài khoản nhân viên: chỉ vào được nếu được tick Quản lý ở DS nhân viên (04/12)
     if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên. Dùng mirafilm.vn/nhan-vien/'; return; }
     d = Object.assign({}, d, { vai: 'ql' });
   }
-  try { if (d.vai === 'admin') localStorage.setItem('mfbooth_bd', '1'); else localStorage.removeItem('mfbooth_bd') } catch (e) { }   // chỉ admin có Bản đồ
+  try { if (d.vai === 'admin' && !d.dh) localStorage.setItem('mfbooth_bd', '1'); else localStorage.removeItem('mfbooth_bd') } catch (e) { }   // chỉ admin có Bản đồ
   if (window.sangBanDo && window.sangBanDo()) return;
   TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = ''; khoa(false);
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
-  $('toiVai').textContent = d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
-  $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' }).replace(/^/, d.vai === 'admin' ? '<button onclick="moBanDo()">Bản đồ</button>' : '');
+  $('toiVai').textContent = d.dh ? 'Điều hành' : d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
+  $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' }).replace(/^/, d.vai === 'admin' && !d.dh ? '<button onclick="moBanDo()">Bản đồ</button>' : '');
   veNavDuoi(d);
   if (TRONG_KEM) { KEM_SAN = true; return; }   // khung mở kèm: chờ nơi mở bảo mở tab nào (mo-kem.js)
   var mo = location.hash.slice(1); if (mo === 'story') mo = 'st';
@@ -121,6 +123,7 @@ var TRONG_KEM = self !== top && window.name === 'mfkem', KEM_SAN = false;
 if (KHUNG_BD || TRONG_KEM) document.body.classList.add('trongBD'); if (KHUNG_BD) document.body.classList.add('bdGop');   // bdGop: hàng tab con nằm ở đầu màn làm việc của Bản đồ
 function tab(t) {
   if (TAB_CU[t]) { var cu = TAB_CU[t]; t = cu[0]; if (t === 'dg') DG_CUON = cu[1]; else AT_XEM = cu[1]; }
+  if (TOI && TOI.dh && !tabCo(TOI).some(function (x) { return x[0] === t })) t = 'tq';
   if (t !== 'ph') GY_DAY = false;
   var g = gopCua(t), con = g && TOI ? tabCo(TOI).filter(function (x) { return x[4] === g }) : [];
   if (g) GOP_CUOI[g] = t;
@@ -652,7 +655,7 @@ function veNavDuoi(d) {
   NAV_DUOI = ['tq', 'ph', 'vc', 'tb'];   // 1 tab đại diện cho mỗi mục gom; bấm mở tab con dùng lần cuối
   var ten = { tq: 'Tổng quan', ph: 'Ảnh & khách', vc: 'Vận hành', tb: 'Nhân viên', them: 'Thêm' };
   $('navDuoi').innerHTML = NAV_DUOI.concat(['them']).map(function (t) { return '<button data-tab="' + t + '" data-dong="' + DONG_NAV[t] + '" onclick="' + (t === 'them' ? 'moThem()' : 'moGop(\'' + t + '\')') + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + IC[t] + '</svg></span>' + ten[t] + '</button>' }).join('');
-  $('themDs').innerHTML = menuNhom(d, function (t) { return NAV_DUOI.indexOf(t[0]) >= 0 || (t[4] && NAV_DUOI.some(function (n) { return gopCua(n) === t[4] })) ? '' : '<button class="m" onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '<span style="color:var(--phu)">›</span></button>' }).replace(/<div class="nhom">[^<]*<\/div>(?=<div class="nhom">|$)/g, '').replace(/^/, d.vai === 'admin' ? '<button class="m" onclick="moBanDo()">Bản đồ<span style="color:var(--phu)">›</span></button>' : '') +
+  $('themDs').innerHTML = menuNhom(d, function (t) { return NAV_DUOI.indexOf(t[0]) >= 0 || (t[4] && NAV_DUOI.some(function (n) { return gopCua(n) === t[4] })) ? '' : '<button class="m" onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '<span style="color:var(--phu)">›</span></button>' }).replace(/<div class="nhom">[^<]*<\/div>(?=<div class="nhom">|$)/g, '').replace(/^/, d.vai === 'admin' && !d.dh ? '<button class="m" onclick="moBanDo()">Bản đồ<span style="color:var(--phu)">›</span></button>' : '') +
     '<button class="m" onclick="ra(true)" style="color:var(--do)">Đăng xuất<span></span></button><p class="nho toiThem">' + esc(d.ten || '') + ' | ' + esc(d.email || '') + '</p><p class="nho" style="margin:12px 4px 0">Cài lên điện thoại: iPhone: Safari › Chia sẻ › Thêm vào MH chính · Android: Chrome › ⋮ › Cài đặt ứng dụng.</p>';
 }
 
@@ -989,20 +992,21 @@ var CO_GIAN = 0; addEventListener('resize', function () { clearTimeout(CO_GIAN);
 function veTk() {
   dangTai('tk');
   goi('taiKhoan').then(function (d) {
-    var h = '<h2>Tài khoản</h2><p class="nho ghiChu" style="margin:-8px 0 16px">Quản lý chỉ thấy ' + TABS.filter(function (t) { return !t[2] }).map(function (t) { return t[1] }).join(', ') + '; Máy chụp (duyệt máy, màu xmp), Giá &amp; khung, Analytics, Tài khoản chỉ admin (chặn cả ở máy chủ). Mật khẩu lưu dạng băm, không ai xem lại được; quên thì đặt mật khẩu mới. Đặt mật khẩu mới = tài khoản đó bị đăng xuất mọi nơi. Nhớ đăng nhập: admin 3 ngày, tài khoản nhân viên (quản lý) 30 ngày; sai 5 lần khoá 10 phút.</p>';
+    var h = '<h2>Tài khoản</h2><p class="nho ghiChu" style="margin:-8px 0 16px">Quản lý chỉ thấy ' + TABS.filter(function (t) { return !t[2] }).map(function (t) { return t[1] }).join(', ') + '; Máy chụp (duyệt máy, màu xmp), Giá &amp; khung, Analytics, Tài khoản chỉ admin (chặn cả ở máy chủ). Điều hành thấy và duyệt mọi việc vận hành như admin, trừ nhóm Cấu hình, Bản đồ, Văn phòng. Mật khẩu lưu dạng băm, không ai xem lại được; quên thì đặt mật khẩu mới. Đặt mật khẩu mới = tài khoản đó bị đăng xuất mọi nơi. Nhớ đăng nhập: admin 3 ngày, tài khoản nhân viên (quản lý) 30 ngày; sai 5 lần khoá 10 phút.</p>';
     h += '<div class="the cuon"><table><tr><th>Tài khoản</th><th>Vai</th><th>Mật khẩu</th><th>Đăng nhập cuối</th><th></th></tr>' + d.ds.map(function (t, i) {
       var la = TOI && t.email === TOI.email;
-      return '<tr><td><b style="font-weight:500">' + esc(t.ten || '') + '</b><div class="nho">' + esc(t.email) + '</div></td><td><span class="nhan ' + (t.vai === 'admin' ? 'vang' : '') + '">' + (t.vai === 'admin' ? 'Quản trị' : t.vai === 'nv' ? 'Nhân viên' : 'Quản lý') + '</span>' + (t.khoa ? ' <span class="nhan do">Đang khoá</span>' : '') + '</td>' +
+      return '<tr><td><b style="font-weight:500">' + esc(t.ten || '') + '</b><div class="nho">' + esc(t.email) + '</div></td><td><span class="nhan ' + (t.vai === 'admin' ? 'vang' : '') + '">' + (t.vai === 'admin' ? 'Quản trị' : t.vai === 'dh' ? 'Điều hành' : t.vai === 'nv' ? 'Nhân viên' : 'Quản lý') + '</span>' + (t.khoa ? ' <span class="nhan do">Đang khoá</span>' : '') + '</td>' +
         '<td>' + (t.coMK ? 'Đã đặt' + (t.doi ? '<div class="nho">' + esc(lucNgan(t.doi)) + '</div>' : '') : '<span class="nhan do">Chưa có</span>') + '</td><td>' + (t.cuoi ? esc(lucNgan(t.cuoi)) : '<span class="nho">–</span>') + '</td>' +
         '<td style="white-space:normal">' + (t.vai !== 'admin' || la ? '<input type="password" id="tkMk' + i + '" placeholder="Mật khẩu mới" autocomplete="new-password" style="width:170px"> <button class="n chinh" onclick="tkDatMK(\'' + esc(t.email) + '\',' + i + ')">Đặt</button> ' : '') +
         (t.vai !== 'admin' ? '<button class="n' + (t.khoa ? '' : ' do') + '" onclick="tkKhoa(\'' + esc(t.email) + '\',' + (t.khoa ? 0 : 1) + ')">' + (t.khoa ? 'Mở khoá' : 'Khoá') + '</button>' : '') + '</td></tr>';
     }).join('') + '</table></div>';
     h += '<div class="the"><h3>PIN in thử của tôi</h3><p class="nho">Để anh in thử / in lại miễn phí ở máy booth như nhân viên: màn Nội bộ › Chụp test › In › chọn tên <b>' + esc((TOI && TOI.ten) || 'Admin') + ' (admin)</b> (cuối danh sách) › nhập PIN. PIN lưu dạng băm, không ai xem lại được; quên thì đặt PIN mới.</p><div class="hang" style="align-items:center"><span class="nhan ' + (d.pinTest ? 'la' : 'do') + '">' + (d.pinTest ? 'Đã đặt' : 'Chưa đặt') + '</span><input type="password" id="tkPinTest" inputmode="numeric" maxlength="4" placeholder="4 số" autocomplete="off" style="width:90px"> <button class="n chinh" onclick="tkPinTest(0)">' + (d.pinTest ? 'Đổi PIN' : 'Đặt PIN') + '</button>' + (d.pinTest ? ' <button class="n" onclick="tkPinTest(1)">Xoá PIN</button>' : '') + '</div></div>';
-    h += '<div class="the"><h3>Thêm tài khoản quản lý</h3><div class="hang"><label>Email<input id="tkEmail" placeholder="ten@mirafilm.vn" style="width:230px"></label><label>Tên<input id="tkTen" style="width:160px"></label><button class="n" onclick="tkThem()">Thêm</button></div><p class="nho">Thêm xong thì đặt mật khẩu ở bảng trên rồi gửi riêng cho người đó.</p></div>';
+    h += '<div class="the"><h3>Thêm tài khoản quản lý, điều hành</h3><div class="hang"><label>Email<input id="tkEmail" placeholder="ten@mirafilm.vn" style="width:230px"></label><label>Tên<input id="tkTen" style="width:160px"></label><label>Vai<select id="tkVai"><option value="ql">Quản lý</option><option value="dh">Điều hành</option></select></label><button class="n" onclick="tkThem()">Thêm</button></div><p class="nho">Thêm xong thì đặt mật khẩu ở bảng trên rồi gửi riêng cho người đó.</p></div>';
     h += '<div class="the"><h3>Thêm / sửa tài khoản nhân viên</h3><div class="hang"><label>Email<input id="nvEmail" placeholder="ten@gmail.com" style="width:230px"></label><label>Tên (đúng như DS nhân viên)<input id="nvTen" style="width:160px"></label>' +
       ['CN1', 'CN2', 'CN3'].map(function (c) { return '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" class="nvCn" value="' + c + '">' + c + '</label>'; }).join('') +
       '<button class="n" onclick="nvThem()">Lưu</button></div><p class="nho">Nhân viên đăng nhập ở <b>mirafilm.vn/nhan-vien/</b> (thêm vào màn hình chính như app): Vào ca / Ra ca ở chi nhánh được tick. Lưu xong thì đặt mật khẩu ban đầu ở bảng trên và gửi riêng cho nhân viên; nhân viên tự đổi được. Email đã có thì Lưu = sửa tên / chi nhánh.</p></div>';
     h += '<div class="the"><h3>Nhật ký thao tác (100 gần nhất)</h3><div class="cuon" style="max-height:40vh"><table><tr><th>Lúc</th><th>Ai</th><th>Việc</th></tr>' + (d.nk.map(function (n) { return '<tr><td class="thu">' + esc(lucNgan(n.luc)) + '</td><td>' + esc(n.email) + '</td><td style="white-space:normal">' + esc(n.viec) + '</td></tr>' }).join('') || '<tr><td colspan="3" class="nho">Chưa có</td></tr>') + '</table></div></div>';
+    h += '<div class="the hl" id="tkHaiLop"><h3>Đăng nhập 2 lớp</h3><p class="nho">Đang tải…</p></div>';   // 25/12 hai-lop.js
     $('tk').innerHTML = h;
     var tkThe = $('tk').querySelectorAll(':scope > .the');   // 24/12: 4 mục (muc-gon.js)
     mucGon('tk', [
@@ -1010,9 +1014,11 @@ function veTk() {
         var chua = d.ds.filter(function (t) { return !t.coMK && !t.khoa }), khoaN = d.ds.filter(function (t) { return t.khoa }).length;
         return { tt: chua.length ? 'vang' : 'la', chu: chua.length ? 'Chưa có mật khẩu: ' + mgTen(chua.map(function (t) { return t.ten || t.email })) : d.ds.length + ' tài khoản' + (khoaN ? ' | ' + khoaN + ' đang khoá' : '') };
       } },
+      { k: 'hl', ten: 'Đăng nhập 2 lớp', el: [tkThe[5]], tom: hlTom },
       { k: 'nv', ten: 'Thêm, sửa nhân viên', el: [tkThe[3]], tom: function () { return { tt: '', chu: 'Email, tên, chi nhánh được vào ca' } } },
       { k: 'pin', ten: 'PIN in thử của tôi', el: [tkThe[1]], tom: function () { return { tt: d.pinTest ? 'la' : '', chu: d.pinTest ? 'Đã đặt' : 'Chưa đặt' } } },
       { k: 'nk', ten: 'Nhật ký thao tác', el: [tkThe[4]], tom: function () { var n = d.nk[0]; return { tt: '', chu: n ? 'Gần nhất ' + lucNgan(n.luc) + ' | ' + n.viec : 'Chưa có' } } }]);
+    hlVe();
   }, function (e) { $('tk').innerHTML = ''; bao(e.message) });
 }
 function tkDatMK(email, i) {
@@ -1068,7 +1074,7 @@ function veHd() {
     $('hd').innerHTML = h;
   }, function (e) { $('hd').innerHTML = ''; bao(e.message); });
 }
-function tkThem() { goi('themTK', { email: $('tkEmail').value, ten: $('tkTen').value }).then(veTk, function (e) { bao(e.message) }); }
+function tkThem() { goi('themTK', { email: $('tkEmail').value, ten: $('tkTen').value, vai: $('tkVai').value }).then(veTk, function (e) { bao(e.message) }); }
 // ---------- phiên chụp
 // ---------- phiên chụp (ảnh khách từ album R2)
 var PH_TEST = false;   // 06/12: chỉ xem lượt test (nhân viên chụp/in miễn phí, kèm tên)
@@ -1243,7 +1249,7 @@ function atDoi(x) { AT_XEM = x; veAt(); }
 function veAtSo() {
   dangTai('atSo'); var d = new Date(), k;
   if (AT_KY === '7' || AT_KY === '30') { var t = new Date(d); t.setDate(d.getDate() - (AT_KY === '7' ? 6 : 29)); k = { tu: ngay(t), den: ngay(d) }; } else k = khoang(AT_KY);
-  Promise.all([goi('phien', k), cauHinh(), goi('may').catch(function () { return [] })]).then(function (kq) {
+  Promise.all([goi('phien', k), cauHinh(), goi(TOI && TOI.dh ? 'maySong' : 'may').catch(function () { return [] })]).then(function (kq) {
     var tat = kq[0].filter(function (p) { return !laSb(p) }), sd = soDo(kq[1]), mayPh = {}, mayCn = {}, live = {};   // 15/12: Analytics chỉ photobooth (khung, màu, khổ) – selfbooth không có các cột này
     kq[2].forEach(function (m) { if (m.phong) mayPh[m.may] = m.phong; if (m.cn) mayCn[m.may] = m.cn; });
     sd.cn.forEach(function (c) { live[c.ma] = c.live; });
