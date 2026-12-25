@@ -13,6 +13,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;color:var(--chu);font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 html{background:var(--nen)}
+/* 25/12 (Hào): thanh cuộn mảnh màu vàng mờ, rãnh cùng màu nền (trước là thanh trắng của Windows) */
+*{scrollbar-width:thin}html{scrollbar-color:rgba(212,169,94,.35) var(--nen)}body{scrollbar-color:rgba(212,169,94,.35) transparent}
 body{min-height:100vh}
 /* 13/12: nền gradient + hạt phim là 2 lớp cố định riêng (GPU giữ sẵn) – trước đây nền 'fixed' + hạt mix-blend-mode phủ cả trang làm cuộn lưới ảnh giật */
 body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% -10%,#4C0B09 0%,#2A0404 40%,#140202 75%);will-change:transform}
