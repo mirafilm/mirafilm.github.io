@@ -1,6 +1,7 @@
 /* 25/12 đăng nhập 2 lớp: ô nhập mã dùng chung cho các trang đăng nhập (/booth, Văn phòng, app nhân viên).
    Máy chủ trả can = 'ma2' khi mật khẩu đúng nhưng tài khoản cần thêm mã → hiện ô mã ngay trên nút, bấm lại thì gửi kèm mã.
-   MF_2LOP(api, 'btDN', [email, mk], nút) – thay cho api('btDN', [email, mk]). Tài khoản không bật 2 lớp: không thấy gì khác. */
+   MF_2LOP(api, 'btDN', [email, mk], nút) – thay cho api('btDN', [email, mk]). Tài khoản không bật 2 lớp: không thấy gì khác.
+   27/12: đổi số phiên bản, vì địa chỉ cũ bị bộ nhớ đệm giữ bản "không tìm thấy" (gọi thử trước khi trang xuất bản xong). */
 window.MF_2LOP = function (api, fn, args, nut) {
   var id = 'ma2-' + fn, o = document.getElementById(id), ma = o ? o.value.trim() : '';
   function bo() { var h = document.getElementById(id + '-h'); if (h) h.remove(); }
