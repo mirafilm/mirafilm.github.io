@@ -92,7 +92,7 @@ function veCcNgay(giu) {
   var tb = function (f) { var s = 0, m = 0; ds.forEach(function (n) { if (n === hom) return; var v = f(n); if (v != null) { s += v; m++; } }); return m ? Math.round(s / m / 1e4) * 1e4 : null; };
   var coCa = ds.some(function (n) { return mot ? o(n, mot, 0) != null : gom(n, 0) != null }), r = '', cot;
   if (mot) {
-    cot = ['Ca 1', 'Ca 2', 'Ca 3', 'Cả ngày'];
+    cot = ['Ca 1', 'Ca 2', 'Ca 3', 'Tổng'];
     r += '<tr class="ccTb"><td>TB ngày</td>' + [0, 1, 2].map(function (k) { return so(tb(function (n) { return o(n, mot, k) })) }).join('') + dam(tb(function (n) { return o(n, mot) })) + '<td></td></tr>';
     r += ds.map(function (n) { return '<tr' + lop(n) + '><td class="thu">' + thuNgay(n) + '</td>' + [0, 1, 2].map(function (k) { return so(o(n, mot, k), { cn: mot, ngay: n, ca: 'Ca ' + (k + 1) }) }).join('') + dam(o(n, mot), { cn: mot, ngay: n }) + oPh(n) + '</tr>' }).join('');
   } else {
