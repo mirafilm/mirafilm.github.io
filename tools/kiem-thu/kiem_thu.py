@@ -827,12 +827,50 @@ async def chup(pg, ten, ca_trang=True):
         await pg.screenshot(path='/tmp/kiem-thu/%s.png' % ten, full_page=ca_trang)
 
 
+async def chongSpam(b):   # 26/12: ô Turnstile giả. Mã chỉ có khi khách chạm / sau khi ô tự thử lại, trang phải đợi chứ không gửi thiếu mã
+    print('Chống spam lúc đặt lịch, lấy số')
+    gia = """window.turnstile={remove:function(o){for(var k in o)o[k]=function(){}},render:function(d,o){   // ô bị gỡ thì không trả mã nữa, như thật
+      var i=document.createElement('button');i.id='o-gia';i.textContent='Verify';i.style.cssText='display:none;width:300px;height:65px';d.innerHTML='';d.appendChild(i);
+      i.onclick=function(){i.style.display='none';o['after-interactive-callback']&&o['after-interactive-callback']();o.callback('MA-CHAM')};
+      if(KIEU==='cham')setTimeout(function(){i.style.display='inline-block';o['before-interactive-callback']&&o['before-interactive-callback']()},200);
+      if(KIEU==='loi'){setTimeout(function(){o['error-callback']&&o['error-callback']('300030')},200);setTimeout(function(){o.callback('MA-LAI')},2500)}
+      if(KIEU==='khong')setTimeout(function(){o['unsupported-callback']&&o['unsupported-callback']()},100);
+      if(KIEU==='tre')setTimeout(function(){o.callback('MA-TRE')},3000);
+      return o}};"""
+    async def dien(kieu, rong=390, lang='vi'):
+        pg = await trang(b, '/dat-lich/?cn=CN2', kich=(rong, 844), lang=lang, init="var KIEU='%s';" % kieu + gia); pg._ts = []
+        async def g(route):
+            d = json.loads(route.request.post_data or '{}') if route.request.method == 'POST' else {}
+            if d.get('fn') != 'dlDat': return await route.fallback()
+            pg._ts.append(d.get('ts', ''))
+            await route.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*'}, content_type='application/json', body=json.dumps({'ok': True, 'd': {'tok': 'CHO'}} if d.get('ts') else {'ok': False, 'ts': True, 'err': 'Đang xác minh chống spam'}))
+        await pg.route('**/*api=1*', g)
+        await pg.click('.slot'); await pg.fill('#ten', 'Khách'); await pg.fill('#sdt', '0900000000'); await pg.check('#ok'); await pg.check('#okdl'); await pg.click('#go')
+        return pg
+    for rong, lang in ((320, 'vi'), (390, 'en')):
+        pg = await dien('cham', rong, lang); await pg.wait_for_timeout(1000); await pg.focus('#ten'); await pg.focus('#sdt'); await pg.wait_for_timeout(6000)   # khách chạm lại ô nhập trong lúc chờ: không được xoá ô xác minh đang hiện
+        kt(not pg._ts, 'phải chạm ô xác minh: sau 7 giây trang vẫn đợi khách, chưa gửi thiếu mã (%d %s)' % (rong, lang))
+        o = await pg.evaluate("(function(){var d=document.getElementById('mf-ts'),r=d.getBoundingClientRect(),i=document.getElementById('o-gia');if(!i)return null;var n=i.getBoundingClientRect(),x=document.elementFromPoint(n.x+n.width/2,n.y+n.height/2);return {t:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&n.left>=r.left&&n.right<=r.right,c:x===i,w:document.documentElement.scrollWidth<=innerWidth,s:d.innerText}})()")
+        kt(bool(o) and o['t'] and o['c'] and o['w'] and ('Tap the box' if lang == 'en' else 'Chạm vào ô') in o['s'], 'thẻ xác minh nằm gọn trong màn, chạm được, có lời nhắc (%d %s)' % (rong, lang)); await chup(pg, 'chong-spam-%d-%s' % (rong, lang), False)
+        if o and o['c']: await pg.click('#o-gia'); await pg.wait_for_timeout(1500)
+        kt(pg._ts == ['MA-CHAM'] and 't=CHO' in pg.url, 'chạm xong là đặt được luôn, không phải bấm lại (%d %s) %s' % (rong, lang, pg._ts)); kt(not pg._loi, 'không lỗi JS %s' % pg._loi); await pg.close()
+    pg = await dien('loi'); await pg.wait_for_timeout(4500)
+    kt(pg._ts == ['MA-LAI'] and 't=CHO' in pg.url, 'lỗi mạng lúc xác minh: đợi ô tự thử lại rồi mới gửi %s' % pg._ts); await pg.close()
+    pg = await dien('khong', lang='en'); await pg.wait_for_timeout(3000)
+    kt('Safari or Chrome' in await pg.inner_text('#app') and 'xác minh' not in await pg.inner_text('#app'), 'trình duyệt không xác minh được → chỉ cách mở Safari / Chrome, bản tiếng Anh không lẫn tiếng Việt'); await pg.close()
+    pg = await trang(b, '/loyalty/', init="var KIEU='tre';" + gia); ts = []
+    pg.on('request', lambda q: ts.append(json.loads(q.post_data).get('ts', '')) if q.method == 'POST' and 'btKq' in (q.post_data or '') else None)
+    await pg.wait_for_timeout(400); await pg.fill('#sdt', '0900000000'); await pg.click('#go'); await pg.wait_for_timeout(5500)
+    kt(ts[:1] == ['MA-TRE'], '/loyalty/: mã về sau 3 giây vẫn dùng được, không bị ô kế tiếp xoá mất %s' % ts); await pg.close()
+
+
 async def main():
     from playwright.async_api import async_playwright
     srv = chay_may_chu()
     async with async_playwright() as p:
         b = await p.chromium.launch()
 
+        await chongSpam(b)
         print('Trang chủ')
         for lang in ('vi', 'en'):
             pg = await trang(b, '/', lang=lang)

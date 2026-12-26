@@ -79,3 +79,8 @@ a,button,input,label{touch-action:manipulation;-webkit-tap-highlight-color:trans
 /* Đánh bóng 16/12 (17 mẹo): bôi chọn chữ màu thương hiệu, số 0 có gạch trong mã (nội dung CK, mã đơn) để không lẫn chữ O */
 ::selection{background:rgba(212,169,94,.38);color:inherit}
 code,kbd,samp{font-variant-numeric:slashed-zero}
+/* 26/12 ô chống spam: chỉ thành thẻ khi khách phải chạm */
+#mf-ts{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999}
+#mf-ts p{margin:0}
+#mf-ts.on{box-sizing:border-box;width:min(340px,calc(100% - 16px));padding:12px 0;border-radius:14px;background:#F1EDE2;color:#141110;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#mf-ts.on p{margin-bottom:10px;font-size:15px;line-height:20px}
