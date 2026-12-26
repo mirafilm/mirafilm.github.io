@@ -1078,6 +1078,7 @@ function maTim(t) { t = String(t || '').trim(); var m = /#([a-z0-9]{8,16})/i.exe
 function doiLuoi(v) { PH_LUOI = v; try { localStorage.setItem('mfbooth_luoi', v ? '1' : '0') } catch (e) { } vePh(); }
 function goc() { return mayChu().then(function (u) { return u.replace(/\?api=1$/, '').replace(/\/$/, '') }); }
 function laTest(p) { return /^Test/.test(p.tt || ''); }
+function laInQuay(p) { return /^In (lại|thêm)/.test(p.tt || ''); }   // 26/12 (Hào): In lại / In thêm ở màn Nội bộ ghi dòng riêng, không có màu + khung → có tiền nhưng không phải phiên chụp
 function laSb(p) { return p.loai === 'sb'; }   // 15/12 (Hào): lượt selfbooth CN2 = 1 phiên (quầy ghi tiền, máy phòng ghi ảnh/album)
 function tnPh(p) { var a = p.af || []; if (a.indexOf('nho.jpg') >= 0) return 'nho.jpg'; if (a.indexOf('ghep.jpg') >= 0) return 'ghep.jpg';
   var t = a.filter(function (x) { return /^t-anh\d+\.jpg$/.test(x) }).sort(function (x, y) { return parseInt(x.slice(5)) - parseInt(y.slice(5)) }); return t[0] || ''; }
@@ -1251,12 +1252,13 @@ function veAtSo() {
     var tinh = function (p) { return AT_THU || (live[p._cn] && p.luc >= live[p._cn]) };
     var cnLive = sd.cn.filter(function (c) { return c.live }), cnThu = sd.cn.filter(function (c) { return !c.live });
     if (AT_PHONG && AT_CN && sd.phongCn[AT_PHONG] !== AT_CN) AT_PHONG = '';
-    var ds = tat.filter(function (p) { return tinh(p) && (!AT_CN || p._cn === AT_CN) && (!AT_PHONG || p._ph === AT_PHONG) && !laTest(p) }), n = ds.length;   // 06/12: bỏ lượt test
+    var ds = tat.filter(function (p) { return tinh(p) && (!AT_CN || p._cn === AT_CN) && (!AT_PHONG || p._ph === AT_PHONG) && !laTest(p) }), dsTien = ds, n;   // 06/12: bỏ lượt test
+    ds = ds.filter(function (p) { return !laInQuay(p) }); n = ds.length;   // 26/12: In lại / In thêm chỉ tính vào doanh thu (dsTien), không tính phiên, màu, khổ, giờ
     var batDau = AT_THU ? k.tu : (function () { var m = sd.cn.filter(function (c) { return c.live && (!AT_CN || c.ma === AT_CN) && (!AT_PHONG || sd.phongCn[AT_PHONG] === c.ma) }).map(function (c) { return c.live.slice(0, 10) }).sort()[0]; return m && m > k.tu ? m : k.tu; })();
     var that = ds.filter(function (p) { return !/⚠/.test(p.ghi || '') && p.to > 0 });
     var dt = 0, tm = 0, to = 0, nho = 0, them = 0, ma = 0, giam = 0, mo = 0, coAl = 0, video = 0, canh = n - that.length;
     var soNgay = Math.max(1, Math.round((new Date(k.den) - new Date(batDau)) / 864e5) + 1);
-    ds.forEach(function (p) { dt += p.tm + p.ck; tm += p.tm; if (p.ma) { ma++; giam += p.giam } });
+    dsTien.forEach(function (p) { dt += p.tm + p.ck; tm += p.tm }); ds.forEach(function (p) { if (p.ma) { ma++; giam += p.giam } });
     that.forEach(function (p) { to += p.to; if (p.kho === 'nho') nho++; if (p.sl > 2) them++; if (p.al) { coAl++; if (p.mo > 0) mo++; } });
     var pt = function (a, b) { return b ? Math.round(a / b * 100) : 0 };
     var kR = { ngay: k.tu, den: k.den, cn: AT_CN, phong: AT_PHONG }, h = '<div class="chip">' + chipKy('AT_KY', 'veAt', [['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']]) +
@@ -1264,7 +1266,7 @@ function veAtSo() {
       '<select onchange="AT_PHONG=this.value;veAt()" aria-label="Phòng"><option value="">' + (AT_CN ? 'Mọi phòng ' + esc(AT_CN) : 'Phòng') + '</option>' + sd.cn.filter(function (c) { return !AT_CN || c.ma === AT_CN }).map(function (c) { return '<optgroup label="' + esc(c.ma) + '">' + c.phong.map(function (x) { return '<option' + (x === AT_PHONG ? ' selected' : '') + '>' + esc(x) + '</option>' }).join('') + '</optgroup>' }).join('') + '</select>' +
       '<button class="' + (AT_THU ? 'on' : '') + '" onclick="AT_THU=!AT_THU;veAt()">Xem cả dữ liệu thử</button>'   /* 17/12: CN nào cũng có phiên trước go live → luôn cho xem */ + '</div>' +
       '<p class="nho ghiChu" style="margin:-6px 0 12px">' + batDau + ' → ' + k.den + ' · ' + n + ' phiên. ' + (AT_THU ? '<b style="color:var(--cam,#E39A3B)">Đang xem cả dữ liệu thử</b> (mọi phiên, kể cả trước go live).' :
-        (cnLive.length ? 'Chỉ tính từ lúc go live: ' + cnLive.map(function (c) { return esc(c.ma) + ' từ ' + thuNgay(c.live) + ' ' + esc(c.live.slice(11, 16)) }).join(' · ') + '. ' : '') + (cnThu.length ? cnThu.map(function (c) { return esc(c.ma) }).join(', ') + ' chưa go live: dữ liệu thử, không tính.' : '')) + '</p>';
+        (cnLive.length ? 'Chỉ tính từ lúc go live: ' + cnLive.map(function (c) { return esc(c.ma) + ' từ ' + thuNgay(c.live) + ' ' + esc(c.live.slice(11, 16)) }).join(' · ') + '. ' : '') + (cnThu.length ? cnThu.map(function (c) { return esc(c.ma) }).join(', ') + ' chưa go live: dữ liệu thử, không tính.' : '')) + (dsTien.length > n ? ' ' + (dsTien.length - n) + ' lần In lại, In thêm chỉ tính vào doanh thu.' : '') + '</p>';
     h += '<div class="kpi"><div><span>Phiên</span><b>' + lkKem('ph', kR, n) + '</b><span>' + (n / soNgay).toFixed(1).replace('.', ',') + ' / ngày</span></div><div><span>Doanh thu</span><b>' + (dt / 1e6).toFixed(1).replace('.', ',') + ' tr</b><span>TM ' + pt(tm, dt) + '% · CK ' + (dt ? 100 - pt(tm, dt) : 0) + '%</span></div>' +
       '<div><span>Tờ in / phiên</span><b>' + (that.length ? (to / that.length).toFixed(1).replace('.', ',') : '0') + '</b><span>In thêm ở ' + pt(them, that.length) + '% phiên</span></div><div><span>Khổ nhỏ</span><b>' + pt(nho, that.length) + '%</b><span>Lớn ' + (that.length ? 100 - pt(nho, that.length) : 0) + '%</span></div>' +
       '<div><span>Dùng mã ưu đãi</span><b>' + lkKem('ma', { ngay: k.tu, den: k.den, cn: AT_CN }, pt(ma, n) + '%') + '</b><span>Giảm ' + tien(giam) + '</span></div><div><span>Khách mở album</span><b>' + pt(mo, coAl) + '%</b><span>' + coAl + ' phiên có album</span></div><div><span>Cần kiểm</span><b>' + (canh ? lkKem('ph', Object.assign({ canh: 1 }, kR), canh) : 0) + '</b><span>Thu tiền chưa in</span></div></div>';
