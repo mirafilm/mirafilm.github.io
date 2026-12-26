@@ -1,7 +1,7 @@
 // 26/12 (Hào chọn): Dòng tiền có thêm 2 khối. Số dư MB công ty: gõ số trên app MB, máy cộng trừ tiếp bằng giao dịch thật.
 // Phong bì chưa nhận: ghé tiệm đếm rồi bấm Đã nhận, lệch thì ghi số đếm được. Lệnh máy chủ (chỉ admin): tcMBSoDu {so} · tcMBBo {id} · tcPBNhan {ds, nhan, dem, ghi}.
 // Máy chủ cũ chưa trả d.mb / d.pb thì hai khối tự ẩn, trang như trước.
-/* global $, esc, tien, trieu, thuNgay, tcDm, tcLay, dtnVe, DTN_D:writable */
+/* global $, TOI, esc, tien, trieu, thuNgay, tcDm, tcLay, dtnVe, DTN_D:writable */
 /* exported mbThe, pbThe, pbTom, mbMo, mbGo, mbLuu, pbMo, pbNhan, pbNhanCN, pbBo */
 var MB_MO = false, PB_MO = '', PB_GUI = null;
 (function () {
@@ -15,6 +15,8 @@ var MB_MO = false, PB_MO = '', PB_GUI = null;
     '@media (min-width:821px){#dtn>.tcSo.ba{gap:12px;padding:0}#dtn>.tcSo.ba>.the{margin:0;padding:12px 16px;border:1px solid var(--vien)}}#dtn .pbThe{margin-bottom:16px}@media (max-width:820px){.pbLuoi{grid-template-columns:1fr;gap:14px}.mg .pbThe{background:none;border:0;box-shadow:none;padding:0;margin:0!important}}';
   document.head.appendChild(s);
 })();
+// vai điều hành chỉ xem: máy chủ chỉ nhận số dư và tick của anh Hào
+function mbXem() { return !!(TOI && TOI.dh); }
 function mbKy(n) { return (n < 0 ? 'thiếu ' : 'dư ') + tien(Math.abs(n)); }
 function mbCao(n) { return (n < 0 ? 'thấp hơn ' : 'cao hơn ') + tien(Math.abs(n)); }
 function mbGio(l) { l = String(l || ''); return l.slice(11, 16) + ' ngày ' + tcDm(l); }
@@ -26,11 +28,11 @@ function mbSoGo(v) {
 function mbGo(el) { var n = mbSoGo(el.value); if (n >= 0) el.value = n.toLocaleString('vi-VN'); }   // gõ tới đâu chấm hàng nghìn tới đó
 function mbThe(d, nay, cuoi) {
   var m = d.mb, moi = m.ds[0], cu = d.neo && d.neo.ngay ? Math.round((Date.parse(d.hom) - Date.parse(d.neo.ngay)) / 864e5) : null, h = '<div class="the mbThe"><div class="mbDau"><div><span class="nho">Số dư MB công ty hôm nay</span><b class="mbSo">' + tien(Math.round(nay)) + '</b></div>' +
-    '<button class="n' + (MB_MO || (cu != null && cu <= 7) ? '' : ' chinh') + '" onclick="mbMo()" aria-expanded="' + MB_MO + '" data-nut="tu-do">' + (MB_MO ? 'Đóng' : 'Nhập số dư') + '</button></div>';
+    (mbXem() ? '' : '<button class="n' + (MB_MO || (cu != null && cu <= 7) ? '' : ' chinh') + '" onclick="mbMo()" aria-expanded="' + MB_MO + '" data-nut="tu-do">' + (MB_MO ? 'Đóng' : 'Nhập số dư') + '</button>') + '</div>';
   var cuaApp = moi && d.neo && d.neo.so === moi.so && moi.luc.slice(0, 10) === d.neo.ngay;
   h += '<p class="nho">' + (cuaApp ? 'Anh nhập ' + tien(moi.so) + ' lúc ' + mbGio(moi.luc) + '.' : d.neo && d.neo.so ? 'Tính từ số dư ' + tien(d.neo.so) + ' cuối ngày ' + tcDm(d.neo.ngay) + ' trong Sổ thu chi.' : 'Chưa có số dư nào được nhập.') + ' Cuối tháng còn khoảng ' + trieu(cuoi) + '.</p>';
   if (cuaApp && moi.tinh != null && moi.tinh !== moi.so) h += '<p class="nho">Lúc đó máy tính ra ' + tien(moi.tinh) + ', số thật ' + mbCao(moi.so - moi.tinh) + '.</p>';
-  if (cu > 7) h += '<p class="nho cam">Số dư nhập đã ' + cu + ' ngày, nên nhập lại cho đúng.</p>';
+  if (cu > 7 && !mbXem()) h += '<p class="nho cam">Số dư nhập đã ' + cu + ' ngày, nên nhập lại cho đúng.</p>';
   h += m.thayRa ? '<p class="nho">Tiền ra đọc thẳng từ ngân hàng' + (m.tot ? ', cập nhật ' + mbGio(new Date(m.tot + 7 * 36e5).toISOString()) : '') + '.</p>' : '<p class="nho">Chưa thấy khoản tiền ra nào từ SePay. Tiền ra đang ước theo Sổ thu chi.</p>';
   if ((d.chuaKhop || []).length) h += '<p class="nho cam">Đã tick lệnh chi nhưng ngân hàng chưa trừ: ' + d.chuaKhop.map(function (x) { return esc(x.ten) + ' ' + trieu(x.so) + ' (' + tcDm(x.d) + ')'; }).join(', ') + '.</p>';
   if (MB_MO) h += '<form class="mbForm" onsubmit="mbLuu();return false"><label for="mbO">Số dư đang hiện trên app MB<input id="mbO" inputmode="numeric" autocomplete="off" placeholder="50.000.000" oninput="mbGo(this)"></label><button class="n chinh" type="submit">Lưu số dư</button></form>';
@@ -61,13 +63,13 @@ function pbThe(d) {
   var p = d.pb, cns = ['CN1', 'CN2', 'CN3'], h = '<div class="the pbThe"><div class="tcTieu">Phong bì chưa nhận <span>' + (p.cho.length ? p.cho.length + ' phong bì, ' + tien(p.tong) : 'đã nhận hết') + '</span></div>';
   h += '<div class="pbLuoi">' + cns.map(function (cn) {
     var ds = p.cho.filter(function (x) { return x.cn === cn; }), t = ds.reduce(function (s, x) { return s + x.so; }, 0);
-    return '<div><div class="pbCN"><span><b>' + cn + '</b><small>' + (ds.length ? ds.length + ' phong bì, ' + tien(t) : 'Không còn phong bì nào') + '</small></span>' + (ds.length > 1 ? '<button class="n" onclick="pbNhanCN(\'' + cn + '\')">Nhận cả ' + ds.length + '</button>' : '') + '</div>' +
+    return '<div><div class="pbCN"><span><b>' + cn + '</b><small>' + (ds.length ? ds.length + ' phong bì, ' + tien(t) : 'Không còn phong bì nào') + '</small></span>' + (ds.length > 1 && !mbXem() ? '<button class="n" onclick="pbNhanCN(\'' + cn + '\')">Nhận cả ' + ds.length + '</button>' : '') + '</div>' +
       ds.map(function (x) { var k = esc(pbK(x)), mo = PB_MO === pbK(x);
-        return '<div class="pbD"><span class="t"><b>' + tien(x.so) + '</b><small>' + pbTen(x) + (x.doi ? ' | <span class="cam">lúc tick là ' + tien(x.doi) + ', sổ đã sửa</span>' : '') + '</small></span><button class="n phuN" data-nut="tu-do" data-k="' + k + '" aria-expanded="' + mo + '" onclick="pbMo(this.dataset.k)">' + (mo ? 'Đóng' : 'Đếm khác') + '</button>' + (mo ? '<span></span>' : '<button class="n" data-k="' + k + '" onclick="pbNhan(this.dataset.k)">Đã nhận</button>') +
+        return '<div class="pbD"><span class="t"><b>' + tien(x.so) + '</b><small>' + pbTen(x) + (x.doi ? ' | <span class="cam">lúc tick là ' + tien(x.doi) + ', sổ đã sửa</span>' : '') + '</small></span>' + (mbXem() ? '' : '<button class="n phuN" data-nut="tu-do" data-k="' + k + '" aria-expanded="' + mo + '" onclick="pbMo(this.dataset.k)">' + (mo ? 'Đóng' : 'Đếm khác') + '</button>' + (mo ? '<span></span>' : '<button class="n" data-k="' + k + '" onclick="pbNhan(this.dataset.k)">Đã nhận</button>')) +
           (mo ? '<form class="mbForm" data-k="' + k + '" onsubmit="pbNhan(this.dataset.k,1);return false"><label for="pbO">Đếm được<input id="pbO" inputmode="numeric" autocomplete="off" oninput="mbGo(this)"></label><label for="pbG">Lý do (nếu biết)<input id="pbG" maxlength="80" autocomplete="off" style="font-size:16px"></label><button class="n chinh" type="submit">Lưu</button></form>' : '') + '</div>'; }).join('') + '</div>';
   }).join('') + '</div>';
   if (p.da.length) h += '<details class="pbDa"><summary>Đã nhận gần đây</summary><div class="pbLuoi">' + cns.map(function (cn) { return '<div>' + p.da.filter(function (x) { return x.cn === cn; }).map(function (x) {
-    return '<div class="pbD"><span class="t"><b>' + tien(x.dem != null ? x.dem : x.so) + '</b><small>' + cn + ' | ' + pbTen(x) + (x.dem != null ? ' | <span class="cam">' + mbKy(x.dem - x.so) + '</span>' : '') + (x.ghi ? ' | ' + esc(x.ghi) : '') + '</small></span><span></span><button class="n phuN" data-k="' + esc(pbK(x)) + '" onclick="pbBo(this.dataset.k)">Bỏ tick</button></div>'; }).join('') + '</div>'; }).join('') + '</div></details>';
+    return '<div class="pbD"><span class="t"><b>' + tien(x.dem != null ? x.dem : x.so) + '</b><small>' + cn + ' | ' + pbTen(x) + (x.dem != null ? ' | <span class="cam">' + mbKy(x.dem - x.so) + '</span>' : '') + (x.ghi ? ' | ' + esc(x.ghi) : '') + '</small></span><span></span>' + (mbXem() ? '' : '<button class="n phuN" data-k="' + esc(pbK(x)) + '" onclick="pbBo(this.dataset.k)">Bỏ tick</button>') + '</div>'; }).join('') + '</div>'; }).join('') + '</div></details>';
   return h + '</div>';
 }
 function pbMo(k) { PB_MO = PB_MO === k ? '' : k; mbVe('pbO'); }

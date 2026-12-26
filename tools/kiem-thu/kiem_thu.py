@@ -60,6 +60,8 @@ GN_QL = [{'id': 12, 'cn': 'CN3', 'phong': 'The Cabin', 'luc': '2026-12-18 21:10:
           'tep': ['nen0.jpg'], 'thieu': 1, 'tt': 'se_lam', 'ghi': 'Đặt rèm tháng 1', 'tt_boi': 'Ngọc Anh', 'tt_luc': '2026-12-18 09:00:00', 'xoa': False}]
 
 
+class CanMa(ValueError): pass   # 25/12 máy chủ đòi thêm mã đăng nhập 2 lớp
+
 def gia_lap(fn, a):
     """Trả lời giả của máy chủ "Boc so cho" (đúng dạng {ok, d})."""
     pb = [[10, 80000, '2 ảnh nhỏ (15x5cm)'], [10, 110000, '2 ảnh lớn (15x10cm)']]
@@ -118,9 +120,13 @@ def gia_lap(fn, a):
             PHIEN_GIA['tok'] = 'tok-qlpin'; return {'email': a[0], 'vai': 'nv', 'ql': True, 'doiMK': True, 'ten': 'Ngọc Anh'}
         if a[1] != 'Matkhau123':
             raise ValueError('Sai email hoặc mật khẩu')
-        vai = 'admin' if a[0].startswith('admin') else 'nv' if a[0].lower().startswith('nv') else 'ql'
+        ma2 = a[2] if len(a) > 2 else ''
+        if ma2 in PHIEN_GIA.get('hl_dp', []): PHIEN_GIA['hl_dp'].remove(ma2); ma2 = '123456'   # mã dự phòng: phải là mã đã cấp, dùng 1 lần
+        if PHIEN_GIA.get('hl_bat') and a[0].startswith('admin') and ma2 != '123456':   # 25/12 đăng nhập 2 lớp
+            raise CanMa('Nhập mã 6 số trong app xác thực, hoặc một mã dự phòng' if len(a) < 3 else 'Mã chưa đúng hoặc đã dùng – chờ mã mới rồi nhập lại')
+        vai = 'admin' if a[0].startswith('admin') else 'dh' if a[0].startswith('dh') else 'nv' if a[0].lower().startswith('nv') else 'ql'
         PHIEN_GIA['tok'] = 'tok-' + vai   # giả lập cookie httpOnly: trang gửi token rỗng, máy chủ đọc từ "cookie"
-        return {'email': a[0], 'vai': vai, 'ten': 'Thử'}
+        return {'email': a[0], 'vai': vai, 'ten': 'Minh Thử' if vai == 'dh' else 'Thử'}
     if fn == 'btStory':   # 10/12 album: khách chọn đồng ý / chỉnh sau / không
         x = a[0]
         if x.get('chon') in ('dong_y', 'chinh_sau') and not x.get('ca_nhom'): raise ValueError('Tick "Mọi người trong ảnh đều đồng ý" trước nhé')
@@ -131,7 +137,7 @@ def gia_lap(fn, a):
         if PHIEN_GIA.get('tok') == 'tok-qlpin' and a[1] == 'doiMK':
             if a[2].get('cu') != '6060': raise ValueError('Mật khẩu cũ chưa đúng')
             PHIEN_GIA['tok'] = 'tok-ql'; return {'email': 'na@gmail.com', 'vai': 'nv', 'ql': True, 'doiMK': False, 'ten': 'Ngọc Anh', 'pv': ['CN1', 'CN3']}
-        if PHIEN_GIA.get('tok') != 'tok-nv':
+        if PHIEN_GIA.get('tok') not in ('tok-nv', 'tok-admin'):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         lenh = a[1]
         PHIEN_GIA.setdefault('xemNhu', []).append(a[2].get('xemNhu', ''))
@@ -337,6 +343,11 @@ def gia_lap(fn, a):
         lenh = a[1]
         if not a[0]:
             a = [PHIEN_GIA.get('tok', '')] + list(a[1:])
+        if a[0] == 'tok-dh':   # 25/12 vai điều hành: nhóm Cấu hình, Văn phòng bị máy chủ từ chối
+            if a[1] == 'vao': return {'email': 'dh@example.test', 'vai': 'admin', 'dh': True, 'ten': 'Minh Thử'}
+            if re.match(r'(taiKhoan|themTK|khoaTK|datMK|pinTest|haiLop|may$|doiMay|app|cd[MD]|filter|dv|loi|bd|mcp|ggK|tkNoi|tkKeo|hdSoTay|hdGY|vp|dhD|dhC|dhV)', a[1]):
+                PHIEN_GIA.setdefault('dhChan', []).append(a[1]); raise ValueError('Việc này chỉ tài khoản của anh Hào làm được')
+            a = ['tok-admin'] + list(a[1:])
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
@@ -390,7 +401,7 @@ def gia_lap(fn, a):
                    ('DESKTOP-2DMKH39', 'The Spotlight', 'CN3', AP['od'], 1), ('DESKTOP-HL6JP78', 'The Cabin', 'CN3', '20261214-5c4b3a2', 1), ('DESKTOP-OOIA55O', 'The Marquee', 'CN3', AP['od'], 340)]
             return {'thu': b(AP['moi'], 'a1b2c3d Lật ảnh trái phải ở màn chọn ảnh'), 'on_dinh': b(AP['od'], '9f8e7d6 Máy in: hàng dự phòng khi máy in văng'), 'truoc': b(AP['truoc'], '5c4b3a2 Màn chuẩn bị chụp BACK/START'),
                     'may_thu': AP['thu'], 'tu_mo_gio': 4, 'cho_mo': AP['moi'] != AP['od'],
-                    'may': [{'may': m, 'phong': p, 'cn': c, 'tt': 'Đang dùng', 'ban': v, 'song': s, 'thu': m in AP['thu']} for m, p, c, v, s in may]}
+                    'may': [{'may': m, 'phong': p, 'cn': c, 'tt': 'Đang dùng', 'ban': v, 'song': s, 'thu': m in AP['thu'], **({'da_chup': False} if m in AP['thu'] and AP['moi'] != AP['od'] else {})} for m, p, c, v, s in may]}
         if lenh == 'kho':   # 17/12 /booth › Vận hành › Kho (kho.js) – giống máy chủ cloudflare/src/kho.js
             TK = [('Dụng cụ vệ sinh', 'Nước lau sàn', 'Chai', 1, 'chai', (3, 2, 1.5)), ('Dụng cụ vệ sinh', 'Xịt thơm phòng & phụ kiện', 'Chai', 2, 'chai', (3, 3, 2)), ('Dụng cụ vệ sinh', 'Giấy cồn', 'Hộp', 2, 'hop', (3, 2, 2)),
                   ('Khăn giấy', 'Khăn giấy khô', 'Bịch', 5, 'hop', (9, 6, 7)), ('Khăn giấy', 'Giấy vệ sinh cuộn lớn', 'Cuộn', 5, 'cuon', (8, 7, 3)),
@@ -547,7 +558,7 @@ def gia_lap(fn, a):
                     {'may': 'DESKTOP-MI6I3FM', 'phong': 'The Elevator', 'cn': 'CN1', 'phut': 480, 'man': '', 'giay': 300, 'toiThieu': 20, 'loi': ''}]
         if lenh == 'tongQuan':
             dt = [{'ngay': '2026-11-%02d' % d, 'cn': cn, 'tong': g, 'sb': 0, 'booth': g, 'pk': 0} for d in range(1, 31) for cn, g in (('CN1', 2000000), ('CN2', 3000000), ('CN3', 5000000))]
-            return {'hom': '2026-12-02', 'cap': '2026-12-02 10:00:00', 'dt': dt + [{'ngay': '2026-12-01', 'cn': 'CN3', 'tong': 4500000, 'sb': 0, 'booth': 4400000, 'pk': 100000}],
+            return {'hom': '2026-12-02', 'cap': '2026-12-02 10:00:00', 'dt': dt + [{'ngay': '2026-12-01', 'cn': 'CN3', 'tong': 4500000, 'sb': 0, 'booth': 4400000, 'pk': 100000, 'c1': 500000, 'c2': 1200000, 'c3': 2800000}, {'ngay': '2026-12-01', 'cn': 'CN1', 'tong': 1000000, 'sb': 0, 'booth': 1000000, 'pk': 0, 'c1': 0, 'c2': 300000, 'c3': 700000}],
                     'may': [{'ngay': '2026-12-01', 'cn': 'CN3', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'so': 12, 'tm': 900000, 'ck': 360000}]}
         if lenh in ('pxDS', 'pxSoan', 'pxDuyet', 'pxBo'):   # 23/12 phương án agent soạn cho Việc gấp + Gợi ý tuần
             P = PHIEN_GIA.setdefault('px', {}); PHIEN_GIA.setdefault('pxGoi', []).append((lenh, a[2]))
@@ -591,6 +602,15 @@ def gia_lap(fn, a):
         if lenh == 'pinTest':   # 09/12: admin tự đặt PIN in thử
             if a[2].get('pin') and not (len(a[2]['pin']) == 4 and a[2]['pin'].isdigit()): raise ValueError('PIN in thử là 4 chữ số')
             PHIEN_GIA['pinTest'] = bool(a[2].get('pin')); return {'ok': True, 'co': PHIEN_GIA['pinTest']}
+        if lenh.startswith('haiLop'):   # 25/12 /booth › Tài khoản › Đăng nhập 2 lớp
+            x, ma10 = a[2], ['ABCDE-FGH%s%s' % (c, d) for c in 'JK' for d in 'LMNPQ']
+            if lenh in ('haiLopTao', 'haiLopMa', 'haiLopTat') and x.get('mk') != 'Matkhau123': raise ValueError('Mật khẩu chưa đúng')
+            if lenh != 'haiLopTao' and lenh != 'haiLop' and x.get('ma') != '123456': raise ValueError('Mã chưa đúng – xem lại 6 số trong app xác thực')
+            if lenh == 'haiLopTao': return {'khoa': 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 'link': 'otpauth://totp/Mirafilm:thu?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Mirafilm'}
+            if lenh == 'haiLopBat': PHIEN_GIA['hl_bat'] = True; PHIEN_GIA['hl_dp'] = list(ma10); return {'email': 'admin@example.test', 'vai': 'admin', 'ten': 'Hào', 'ma_du_phong': ma10}
+            if lenh == 'haiLopMa': return {'ma_du_phong': ma10}
+            if lenh == 'haiLopTat': PHIEN_GIA['hl_bat'] = False; return {'bat': False}
+            return {'bat': bool(PHIEN_GIA.get('hl_bat')), 'con': 10, 'tam_tat': False}
         if lenh == 'taiKhoan':
             return {'pinTest': PHIEN_GIA.get('pinTest', False), 'ds': [{'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Hào', 'coMK': True, 'doi': '', 'cuoi': '2026-12-02 10:00:00', 'khoa': 0},
                            {'email': 'hoatruc@mirafilm.vn', 'vai': 'ql', 'ten': 'Hoa Trúc', 'coMK': False, 'doi': '', 'cuoi': '', 'khoa': 0}], 'nk': [{'luc': '2026-12-02 10:00:00', 'email': 'admin@mirafilm.vn', 'viec': 'Tạo 3 mã 50.000đ'}]}
@@ -741,6 +761,74 @@ def kt(dk, ten):
         LOI.append(ten)
 
 
+async def kiem_hai_lop(b):   # 25/12 đăng nhập 2 lớp: bật ở /booth › Tài khoản, rồi 3 trang đăng nhập đều hỏi mã
+    cu = dict(PHIEN_GIA); anh = lambda pg, ten: chup(pg, ten)
+    pg = await trang(b, '/booth/', kich=(1280, 800))
+    vao = lambda q: (q.fill('#dnEmail', 'admin@example.test'), q.fill('#dnMk', 'Matkhau123'), q.click('#dnNut'))
+    for x in vao(pg): await x
+    await pg.wait_for_timeout(800)
+    kt(await pg.is_visible('#vo') and not await pg.locator('#ma2-btDN').count(), '2 lớp chưa bật: đăng nhập như cũ, không hiện ô mã')
+    await pg.evaluate("mgDat('tk','hl'); tab('tk')"); await pg.wait_for_timeout(700)
+    kt('Chưa bật' in await pg.inner_text('#mgD-tk-hl') and await pg.is_visible('#tkHaiLop'), 'Tài khoản › Đăng nhập 2 lớp: báo chưa bật'); await anh(pg, 'hai-lop-1-chua-bat')
+    await pg.fill('#hlMk', 'sai'); await pg.click('#tkHaiLop button:text-is("Tạo mã QR")'); await pg.wait_for_timeout(400)
+    kt(not await pg.locator('#hlQr').count(), '2 lớp: sai mật khẩu không ra mã QR')
+    await pg.fill('#hlMk', 'Matkhau123'); await pg.click('#tkHaiLop button:text-is("Tạo mã QR")'); await pg.wait_for_selector('#hlQr svg'); await anh(pg, 'hai-lop-2-ma-qr')
+    await pg.fill('#hlMa', '000000'); await pg.click('#tkHaiLop button:text-is("Bật")'); await pg.wait_for_timeout(400)
+    kt(not PHIEN_GIA.get('hl_bat') and await pg.locator('#hlQr svg').count() == 1, '2 lớp: nhập sai 6 số thì chưa bật, mã QR còn nguyên để nhập lại')
+    await pg.fill('#hlMa', '123456'); await pg.click('#tkHaiLop button:text-is("Bật")'); await pg.wait_for_timeout(500)
+    kt(await pg.locator('.hlDs li').count() == 10 and await pg.is_visible('#tkHaiLop button:text-is("Đã cất mã")'), '2 lớp: bật xong hiện 10 mã dự phòng'); await anh(pg, 'hai-lop-3-ma-du-phong')
+    DP = await pg.locator('.hlDs li').all_inner_texts()
+    await pg.click('#tkHaiLop button:text-is("Đã cất mã")'); await pg.wait_for_timeout(500)
+    kt('Đang bật' in await pg.inner_text('#mgD-tk-hl') and not await pg.locator('.hlDs').count(), '2 lớp: cất xong thì mã không còn trên màn hình'); await anh(pg, 'hai-lop-4-dang-bat')
+    kt(not pg._loi, '2 lớp: /booth không lỗi JS %s' % pg._loi)
+    await pg.evaluate("hlHienMa(['TTTTT-TTTTT'])"); await pg.evaluate('ra(true)')
+    kt('TTTTT' not in await pg.content() and await pg.evaluate('HL_MA.length') == 0, '2 lớp: đăng xuất là xoá mã dự phòng khỏi trang'); await pg.wait_for_timeout(400)
+    await pg.fill('#dnEmail', 'admin@example.test'); await pg.fill('#dnMk', 'Matkhau123'); await pg.evaluate("vao(); vao()"); await pg.wait_for_timeout(600)
+    kt(await pg.locator('#ma2-btDN').count() == 1, '2 lớp: bấm đăng nhập 2 lần liền chỉ ra 1 ô mã')
+    kt(await pg.is_visible('#ma2-btDN') and not await pg.is_visible('#vo') and not (await pg.inner_text('#baoDN')).strip(), '2 lớp: mật khẩu đúng thì hiện ô mã, chưa vào'); await anh(pg, 'hai-lop-5-dang-nhap')
+    await pg.fill('#ma2-btDN', '111111'); await pg.press('#ma2-btDN', 'Enter'); await pg.wait_for_timeout(500)
+    kt('Mã chưa đúng' in await pg.inner_text('#baoDN') and not await pg.is_visible('#vo'), '2 lớp: sai mã thì báo và không vào')
+    await pg.click('#ma2-btDN-h button'); await pg.fill('#ma2-btDN', DP[0]); await pg.press('#ma2-btDN', 'Enter'); await pg.wait_for_timeout(700)
+    kt(await pg.is_visible('#vo') and not await pg.locator('#ma2-btDN').count(), '2 lớp: vào được bằng mã dự phòng'); await pg.close()
+    pg = await trang(b, '/van-phong/', kich=(1280, 800))
+    for x in vao(pg): await x
+    await pg.wait_for_timeout(500); co = await pg.is_visible('#ma2-btDN'); await pg.fill('#ma2-btDN', '123456'); await pg.click('#dnNut'); await pg.wait_for_timeout(700)
+    kt(co and await pg.is_visible('#vo'), '2 lớp: trang Văn phòng hỏi mã rồi vào'); await pg.close()
+    PHIEN_GIA['tok'] = ''
+    pg = await trang(b, '/nhan-vien/', kich=(390, 844)); await pg.wait_for_timeout(500)
+    await pg.fill('#em', 'admin@example.test'); await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(500)
+    co = await pg.is_visible('#ma2-btDN'); await anh(pg, 'hai-lop-6-app-nv'); await pg.fill('#ma2-btDN', '123456'); await pg.click('#nDN'); await pg.wait_for_timeout(600)
+    kt(co and not await pg.locator('#ma2-btDN').count() and await pg.is_visible('#mChinh'), '2 lớp: app nhân viên hỏi mã khi admin vào, đúng mã thì vào hẳn'); await pg.close()
+    PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
+
+async def kiem_dieu_hanh(b):   # 25/12 vai điều hành: làm việc vận hành như admin, không có Cấu hình, Bản đồ, Văn phòng
+    cu = dict(PHIEN_GIA); PHIEN_GIA['tok'] = ''
+    async def vao(pg):
+        await pg.fill('#dnEmail', 'dh@example.test'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(700)
+    pg = await trang(b, '/booth/', kich=(1280, 800)); await vao(pg)
+    nav = await pg.inner_text('#nav')
+    kt(await pg.inner_text('#toiVai') == 'Điều hành' and not re.search('Bản đồ|Máy & giá|Hệ thống|Tài khoản', nav) and all(x in nav for x in ('Vận hành', 'Nhân viên', 'Tài chính')), 'điều hành: menu có việc vận hành, không có Cấu hình và Bản đồ')
+    kt(await pg.evaluate("localStorage.getItem('mfbooth_bd')") is None, 'điều hành: không tự mở sang Bản đồ'); await chup(pg, 'dieu-hanh-1280')
+    tabs = await pg.evaluate("tabCo(TOI).map(function (t) { return t[0] })")
+    for t in tabs:
+        if t in ('hvc', 'dtn'): continue   # Tài chính: máy chủ giả lập chưa có số cho 2 tab này (admin cũng vậy)
+        await pg.evaluate("tab('%s')" % t); await pg.wait_for_timeout(250)
+    kt(not PHIEN_GIA.get('dhChan') and not pg._loi, 'điều hành: %d tab mở không gọi lệnh bị chặn, không lỗi JS %s %s' % (len(tabs), PHIEN_GIA.get('dhChan'), pg._loi))
+    await pg.evaluate("tab('tk')"); await pg.wait_for_timeout(300)
+    kt(not await pg.is_visible('#tk') and await pg.is_visible('#tq'), 'điều hành: gọi thẳng tab Tài khoản thì về Tổng quan')
+    await pg.evaluate("tab('tb')"); await pg.wait_for_timeout(400)
+    kt('Minh Thử' in await pg.evaluate("tbXemHTML()") and 'Anh Hào' not in await pg.evaluate("tbXemHTML()"), 'điều hành: xem trước thông báo đứng tên mình')
+    await pg.reload(); await pg.wait_for_timeout(700)
+    kt(await pg.inner_text('#toiVai') == 'Điều hành', 'điều hành: mở lại trang vẫn đúng vai'); await pg.close()
+    for w in (320, 390):
+        pg = await trang(b, '/booth/', kich=(w, 844)); await pg.wait_for_timeout(400); await vao(pg)
+        kt(await pg.is_visible('#vo') and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and not re.search('Tài khoản|Bản đồ', await pg.text_content('#themSheet')), 'điều hành %dpx: không tràn ngang, nút Thêm không có Tài khoản, Bản đồ' % w); await chup(pg, 'dieu-hanh-%d' % w); await pg.close()
+    pg = await trang(b, '/booth/', kich=(1280, 800)); await pg.wait_for_timeout(400); await vao(pg)
+    kt(await pg.locator('#viecGap .vgDong').count() >= 4 and not await pg.locator('#viecGap .vgNut button:text-is("Mở")').count(), 'điều hành: việc ở tab không có thì không hiện nút Mở')
+    await pg.goto(pg.url.split('/booth/')[0] + '/van-phong/'); await pg.wait_for_timeout(700)
+    kt(not await pg.is_visible('#vo') and await pg.is_visible('#dnForm') and 'mirafilm.vn/booth' in await pg.inner_text('#baoDN') and PHIEN_GIA['tok'] == 'tok-dh', 'điều hành: trang Văn phòng không cho vào, không làm mất phiên /booth'); await pg.close()
+    PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
+
 async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     pg = await (b.new_page(viewport={'width': kich[0], 'height': kich[1]}, user_agent=ua) if ua else b.new_page(viewport={'width': kich[0], 'height': kich[1]}))
     if init: await pg.add_init_script(init)
@@ -760,7 +848,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
             try:
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
             except ValueError as x:
-                body = {'ok': False, 'err': str(x)}
+                body = {'ok': False, 'err': str(x), **({'can': 'ma2'} if isinstance(x, CanMa) else {})}
             except ConnectionError:   # giả lập mất mạng
                 return await route.abort()
         elif '/album/' in req.url and 'sb_ghep' in PHIEN_GIA:   # 23/12 album selfbooth: PHIEN_GIA['sb_ghep'] = có ảnh ghép khung chưa
@@ -1582,6 +1670,24 @@ async def main():
         await pg.select_option('#tq .locTq select >> nth=0', 'nay'); await pg.wait_for_timeout(300)
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Chốt ca")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#cc'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg').count() == 1 and 'Dự báo cả tháng' in t and '6 tuần tới' in t, 'quản trị booth: tab Doanh thu chốt ca: bảng nhanh, dự báo, biểu đồ tuần + bảng 14 ngày có thứ (17/12)')
+        # 26/12 doanh thu theo ca, từng ngày, từng chi nhánh (du-bao.js veCcNgay)
+        kt(await pg.locator('#ccNgay .ccNut').count() == 1 and await pg.locator('#ccNgay .ccCa').count() == 0, 'Chốt ca theo ngày: chỉ ngày có số từng ca mới bấm được, ngày cũ chưa có số ca không hiện 0đ')
+        await pg.click('#ccNgay .ccNut'); ca = [x.replace('đ', '').split() for x in await pg.locator('#ccNgay .ccCa').all_inner_texts()]
+        kt([x[2:] for x in ca] == [['0', '–', '500.000', '500.000'], ['300.000', '–', '1.200.000', '1.500.000'], ['700.000', '–', '2.800.000', '3.500.000']] and await pg.evaluate("document.activeElement.getAttribute('aria-expanded')") == 'true', 'Chốt ca: bấm ngày thì bung Ca 1, 2, 3 của từng chi nhánh, có tổng ca')
+        await pg.select_option('#ccNgay select >> nth=0', 'CN3'); t = (await pg.inner_text('#ccNgay')).replace('đ', '')
+        kt('CA 3' in t.upper() and re.search(r'T3 01/12\s+500\.000\s+1\.200\.000\s+2\.800\.000\s+4\.500\.000', t) is not None and re.search(r'T2 30/11\s+–\s+–\s+–\s+5\.000\.000', t) is not None, 'Chốt ca: chọn CN3 thì 3 ca thành 3 cột, cộng đúng cả ngày')
+        kt(await pg.locator('#ccNgay .ccT a[data-kt=ds]').count() > 0 and await pg.locator('#ccNgay a[data-kt=ph]').inner_text() == '12', 'Chốt ca: chọn 1 chi nhánh vẫn có số phiên và bấm được sang Đối soát')
+        await pg.select_option('#ccNgay select >> nth=1', 'truoc'); t = await pg.inner_text('#ccNgay'); kt('CN 01/11' in t and '01/12' not in t, 'Chốt ca: xem được Tháng trước')
+        t = await pg.evaluate("(() => { const cu = TQ; TQ = Object.assign({}, cu, { hom: '2026-12-01', dt: cu.dt.filter(r => r.ngay < '2026-12-01') }); CC_KY = 'truoc'; veCcNgay(); const x = document.getElementById('ccNgay').innerText; CC_KY = 'thang'; veCcNgay(); const y = document.getElementById('ccNgay').innerText; TQ = cu; return [x, y] })()")
+        kt('30/11' in t[0] and '31/10' not in t[0] and '01/12' in t[1] and '30/11' not in t[1], 'Chốt ca: ngày 1 chưa có số thì Tháng này, Tháng trước vẫn đúng tháng')
+        tran = []
+        for w in (320, 390):
+            await pg.set_viewport_size({'width': w, 'height': 800}); await pg.wait_for_timeout(350)
+            for cn in ('', 'CN3'):
+                await pg.evaluate("c => { CC_CN = c; CC_KY = '14'; ccCaHet(true); }", cn)
+                if await pg.evaluate("(() => { const e = document.getElementById('ccNgay'); return e.scrollWidth > e.clientWidth || document.documentElement.scrollWidth > innerWidth })()"): tran.append((w, cn))
+        kt(not tran, 'Chốt ca theo ca: 320 và 390px không tràn ngang ' + str(tran))
+        await pg.set_viewport_size({'width': 1280, 'height': 800}); await pg.wait_for_timeout(350); await pg.evaluate("CC_CN = ''; ccCaHet(false)")
         await pg.click('#cc details.ccThem summary'); await pg.wait_for_timeout(400)
         kt(await pg.locator('#bd2 svg, #bd3 svg').count() == 2, 'quản trị booth: Chốt ca: mở Từng chi nhánh mới vẽ 2 biểu đồ còn lại (17/12)')
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Đối soát ca")'); await pg.wait_for_timeout(500)
@@ -1608,6 +1714,8 @@ async def main():
         await pg.fill('#tkPinTest', '2468'); await pg.click('#tk button:text-is("Đặt PIN")'); await pg.wait_for_timeout(700)
         kt('Đã đặt' in await pg.inner_text('#tk') and await pg.locator('#tk button:text-is("Đổi PIN")').count() == 1, 'quản trị booth: admin đặt PIN in thử → Đã đặt + nút Đổi/Xoá')
         await pg.locator('#tk .the:has-text("PIN in thử")').screenshot(path='/tmp/kiem-thu/booth-pin-in-thu.png') if LUU_ANH else None
+        await kiem_hai_lop(b)
+        await kiem_dieu_hanh(b)
         for t in ('Phiên chụp', 'Mã ưu đãi'):
             await pg.evaluate("tab('%s')" % {'Phiên chụp': 'ph', 'Mã ưu đãi': 'ma'}[t]); await pg.wait_for_timeout(500)
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh .gopCuon button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
@@ -1657,6 +1765,7 @@ async def main():
         kt('8 phong bì, 16.960.000đ' in t and 'thiếu 50.000đ' in t and '<b>mua nước</b>' in t, 'phong bì: đếm khác ghi lệch, tổng giảm, ghi chú không thành HTML')
         await pg.click('.pbCN button >> nth=2'); await pg.wait_for_timeout(400); kt('Không còn phong bì nào' in await pg.inner_text('.pbThe') and 'Đã nhận 4 phong bì CN3' in await pg.inner_text('#mfToast'), 'phong bì: nhận cả chi nhánh 1 lần bấm')
         await pg.click('#mfToast button'); await pg.wait_for_timeout(400); kt('8 phong bì' in await pg.inner_text('.pbThe'), 'phong bì: Hoàn tác trả lại đủ')
+        await pg.evaluate("TOI.dh = true; PB_MO = ''; dtnVe()"); kt(await pg.locator('.mbThe').count() == 1 and await pg.locator('.pbThe').count() == 1 and await pg.locator('.mbThe button, .pbThe button').count() == 0, 'vai điều hành: xem số dư và phong bì, không có nút nhập hay tick'); await pg.evaluate("delete TOI.dh; dtnVe()")
         await pg.evaluate("DTN_D.mb=null;DTN_D.pb=null;dtnVe()"); kt(await pg.locator('.mbThe,.pbThe').count() == 0 and 'Số dư hôm nay' in await pg.inner_text('#dtn'), 'máy chủ cũ chưa có số dư MB → trang như trước')
         await pg.evaluate("tab('dg')"); await pg.wait_for_timeout(800); t = await pg.inner_text('#dg')
         kt('Soi camera' in t and 'Khách bí mật' in t and 'Review Google' in t and await pg.locator('#mg-dg .htDau').count() == 3 and 'phiếu chờ duyệt' in t and 'Bạn Vy dễ thương' in await pg.text_content('#rv') and 'Phòng đẹp' not in ' '.join(await pg.locator('#rv > .rvThe').all_inner_texts()), '18/12 Đánh giá NV: 3 phần trên 1 tab, review chỉ hiện cái nêu tên NV (còn lại gập)')
@@ -1756,6 +1865,7 @@ async def main():
         kt('POS365 tự xuất' in await pg.inner_text('#htT-nen'), 'Hệ thống › Việc nền: bấm mở danh sách việc ổn')
         await pg.locator('#htT-nen').screenshot(path='/tmp/kiem-thu/booth-viec-nen.png') if LUU_ANH else None
         await pg.click('#htD-app'); await pg.wait_for_timeout(150); t = await pg.inner_text('#dvApp')
+        kt('chưa chụp thử' in t and 'còn máy chưa chụp thử' in await pg.inner_text('#htD-app'), 'Hệ thống › Bản app: máy thử chưa chụp, in thử thì ghi rõ (25/12)')
         kt('Mở cho tất cả máy' in t and 'bản cũ 14/12' in t and 'bản thử' in t and 'im 6 giờ' in t and await pg.locator('#dvApp input:checked').count() == 1, 'Hệ thống › Bản app: máy bản cũ, máy thử, máy im')
         await pg.locator('#dvApp').screenshot(path='/tmp/kiem-thu/booth-ban-app.png') if LUU_ANH else None
         await pg.click('#dvApp button:text-is("Mở cho tất cả máy")'); await pg.wait_for_timeout(500)
