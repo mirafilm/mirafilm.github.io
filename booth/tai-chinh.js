@@ -6,7 +6,7 @@
 //        3 mức: bù đủ cả cố định (xanh) · bù lương + BV nhưng chưa bù cố định (vàng) · không bù nổi lương + BV (đỏ). Gợi ý số người theo 8 tuần.
 //   dtn "Dòng tiền": tiền vào/ra theo ngày (thực tới hôm nay, dự báo tới 15 tháng sau), số dư thấp nhất, khoản sắp chi.
 // Máy chủ (chưa làm): btQL 'tcHoaVon' {} / 'tcDongTien' {th} – chặn ở máy chủ nếu không phải admin. Dạng dữ liệu: booth/tai-chinh-mau.js.
-/* global lkKem, $, esc, goi, tien, trieu, thuNgay, mucGon, DT_HEP */
+/* global lkKem, $, esc, goi, tien, trieu, thuNgay, mucGon, DT_HEP, mbThe, pbThe, pbTom */
 /* exported veHvc, veDtn */
 var HC_D = null, HC_KY = 'tuan', HC_TU = '', HC_CN = '', HC_MO = '', DTN_D = null;
 var TC_MAU = { CN1: 'var(--cn1)', CN2: 'var(--cn2)', CN3: 'var(--cn3)' };
@@ -37,7 +37,7 @@ var TC_MAU = { CN1: 'var(--cn1)', CN2: 'var(--cn2)', CN3: 'var(--cn3)' };
     '.tcBang{font-size:13px}.tcBang .pc{display:none}.tcBang td,.tcBang th{padding:8px 4px;white-space:normal}.tcBang .gyNg{font-size:11.5px}.tcNhiet{gap:3px}.tcNhiet .o{padding:7px 0;font-size:11px;letter-spacing:-.02em}.tcNhiet .dai{display:none}.tcPc{display:none}.tcNhiet .ngan{display:inline}.tcNhiet .o small{display:none}.tcNhiet .ten{font-size:11.5px}.tcNhiet .tcCham{margin-right:4px;width:7px;height:7px}}';
   document.head.appendChild(s);
 })();
-function tcLay(lenh, a) { return window.TaiChinhMau ? Promise.resolve(window.TaiChinhMau[lenh === 'tcHoaVon' ? 'hoaVon' : 'dongTien'](a || {})) : goi(lenh, a); }
+function tcLay(lenh, a) { return window.TaiChinhMau ? Promise.resolve(window.TaiChinhMau[{ tcHoaVon: 'hoaVon', tcDongTien: 'dongTien' }[lenh] || lenh](a || {})) : goi(lenh, a); }
 function tcCong(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function tcThu(s) { return new Date(s + 'T00:00:00Z').getUTCDay(); }
 function tcDm(s) { return s.slice(8, 10) + '/' + s.slice(5, 7); }
@@ -221,12 +221,14 @@ function dtnVe() {
   var thap = d.ngay.filter(function (n) { return !n.thuc; }).reduce(function (m, n) { return !m || n.du < m.du ? n : m; }, null);
   var h = '<h2>Dòng tiền</h2><div class="chip locTq"><select><option>T' + +d.th.slice(5) + '/' + d.th.slice(0, 4) + '</option></select></div>';
   if (thap && thap.du < 3e7) h += '<div class="tcKe"><span>⚠</span><div>Số dư dự báo xuống <b>' + trieu(thap.du) + '</b> ngày ' + thuNgay(thap.d) + ' (trả lương, bảo vệ, thuê đầu tháng). Cần chuẩn bị thêm khoảng <b>' + trieu(Math.max(0, 3e7 - thap.du)) + '</b> để giữ đệm 30tr.</div></div>';
-  h += '<div class="tcSo"><div class="the"><span class="nho">Tiền vào tới hôm nay</span><b class="duong">' + trieu(vT) + '</b><small>Dự báo cả tháng ' + trieu(vC) + '</small></div>' +
+  if (d.mb) h += mbThe(d, nay, cuoi);
+  h += '<div class="tcSo' + (d.mb ? ' ba' : '') + '"><div class="the"><span class="nho">Tiền vào tới hôm nay</span><b class="duong">' + trieu(vT) + '</b><small>Dự báo cả tháng ' + trieu(vC) + '</small></div>' +
     '<div class="the"><span class="nho">Tiền ra tới hôm nay</span><b class="am">' + trieu(rT) + '</b><small>Dự báo cả tháng ' + trieu(rC) + '</small></div>' +
     '<div class="the"><span class="nho">Dòng tiền ròng tháng</span><b class="' + (vT - rT < 0 ? 'am' : 'duong') + '">' + tcKy(vT - rT) + '</b><small>Dự báo cả tháng ' + tcKy(vC - rC) + '</small></div>' +
-    '<div class="the"><span class="nho">Số dư hôm nay</span><b>' + trieu(nay) + '</b><small>Cuối tháng ≈ ' + trieu(cuoi) + ' · đầu tháng ' + trieu(d.dauKy) + '</small></div></div>';
+    (d.mb ? '' : '<div class="the"><span class="nho">Số dư hôm nay</span><b>' + trieu(nay) + '</b><small>Cuối tháng ≈ ' + trieu(cuoi) + ' · đầu tháng ' + trieu(d.dauKy) + '</small></div>') + '</div>';
   h += '<div class="the"><div class="nho">Tiền vào, tiền ra mỗi ngày và số dư · thực tới hôm nay, nét đứt là dự báo tới ' + tcDm(d.ngay[d.ngay.length - 1].d) + '</div><div class="tcDt" id="dtnBd"></div>' +
     '<div class="tcChu"><span><i style="background:rgba(111,191,126,.75)"></i>Tiền vào</span><span><i style="background:rgba(240,138,126,.75)"></i>Tiền ra</span><span><i style="background:none;border-top:2px solid var(--vang);height:0;border-radius:0;width:16px"></i>Số dư</span></div></div>';
+  if (d.pb) h += pbThe(d);
   // nguồn vào / khoản ra
   var nhom = function (ds, loai) { var o = {}; ds.forEach(function (n) { Object.keys(n[loai]).forEach(function (k) { o[k] = (o[k] || 0) + n[loai][k]; }); }); return o; };
   var cot = function (tieu, thucO, caO, ten, mau) {
@@ -241,18 +243,20 @@ function dtnVe() {
   h += '<div class="tcHai"><div class="the"><div class="nho" style="margin-bottom:6px">Sắp chi (lệnh chi lớn)</div><div class="tcSap">' + d.sap.map(function (s) { return '<div class="sNg">' + tcDm(s.d) + '</div><div>' + esc(s.ten) + '</div><div class="sSo">' + trieu(s.so) + '</div>'; }).join('') + '</div></div>' +
     '<div class="the"><div class="nho" style="margin-bottom:6px">Khoản lớn tháng này</div><div class="tcSap">' + lon.reverse().map(function (x) { return '<div class="sNg">' + tcDm(x[0]) + '</div><div>' + esc(x[1][1]) + '</div><div class="sSo ' + (x[1][0] === '+' ? 'tcDuong' : '') + '">' + x[1][0].replace('-', '−') + trieu(x[1][2]) + '</div>'; }).join('') + '</div></div></div>';
   if (d.tm) h += '<div class="the"><div class="nho" style="margin-bottom:8px">Tiền mặt tháng này (không nằm trong số dư MB)</div><div class="tcSo" style="margin:0"><div><span class="nho">Thu tiền mặt</span><b style="font-size:20px">' + trieu(d.tm.thu) + '</b></div><div><span class="nho">Chi từ két</span><b style="font-size:20px">' + trieu(d.tm.chi) + '</b></div><div><span class="nho">Phong bì chưa nhận</span><b style="font-size:20px">' + trieu(d.tm.phongBi) + '</b></div><div><span class="nho">Khách chuyển khoản</span><b style="font-size:20px">' + Math.round((d.tyCK || 0) * 100) + '%</b><small>doanh thu</small></div></div></div>';
-  h += '<p class="nho">' + (d.neo ? 'Số dư = tài khoản MB công ty, neo ở số dư anh nhập ở Sổ thu chi (' + trieu(d.neo.so) + ' cuối ngày ' + tcDm(d.neo.ngay) + ', tab Dự báo tháng) rồi cộng trừ dòng tiền trước, sau ngày đó. ' : 'Số dư = tài khoản MB công ty + tiền mặt két + phong bì chưa nhận. ') +
-    'Tiền vào: chuyển khoản theo chốt ca, dòng MB công ty ở Sổ giao dịch. Tiền ra: Sổ giao dịch, lệnh chi lớn (tab Dòng tiền). Dự báo: doanh thu trung bình 8 tuần theo thứ, giấy in và bọc ảnh theo % doanh thu, vận hành dàn đều, tháng sau lương và bảo vệ lấy theo dự phóng tab Lương.' + (d.cap ? ' Số từ Sheet lúc ' + esc(d.cap) + '.' : '') + '</p>';
+  h += '<p class="nho">' + (d.mb ? 'Số dư = số anh nhập, cộng trừ tiếp bằng giao dịch của tài khoản MB công ty. ' + (d.mb.tu ? 'Từ ' + tcDm(d.mb.tu) + ' dùng giao dịch ngân hàng thật, trước đó ước theo chốt ca và Sổ thu chi. ' : '') : d.neo ? 'Số dư = tài khoản MB công ty, neo ở số dư anh nhập ở Sổ thu chi (' + trieu(d.neo.so) + ' cuối ngày ' + tcDm(d.neo.ngay) + ', tab Dự báo tháng) rồi cộng trừ dòng tiền trước, sau ngày đó. ' : 'Số dư = tài khoản MB công ty + tiền mặt két + phong bì chưa nhận. ') +
+    (d.mb && d.mb.tu ? '' : 'Tiền vào: chuyển khoản theo chốt ca, dòng MB công ty ở Sổ giao dịch. Tiền ra: Sổ giao dịch, lệnh chi lớn (tab Dòng tiền). ') + 'Dự báo: doanh thu trung bình 8 tuần theo thứ, giấy in và bọc ảnh theo % doanh thu, vận hành dàn đều, tháng sau lương và bảo vệ lấy theo dự phóng tab Lương.' + (d.cap ? ' Số từ Sheet lúc ' + esc(d.cap) + '.' : '') + '</p>';
   $('dtn').innerHTML = h; dtnBieuDo();
   // 24/12: điện thoại giữ cảnh báo, 4 số, biểu đồ; các bảng thành dòng (muc-gon.js)
   var hai = $('dtn').querySelectorAll('.tcHai'), top = function (o, ten) { var k = Object.keys(o).sort(function (a, b) { return o[b] - o[a] })[0]; return { chu: k ? 'Nhiều nhất: ' + (ten[k] || k) + ' ' + trieu(o[k]) : 'Chưa có' } }, sap = d.sap[0];
+  var pbEl = $('dtn').querySelector('.pbThe');
   mucGon('dtn', [
+    { k: 'pb', ten: 'Phong bì chưa nhận', el: [pbEl], tom: function () { return pbTom(d) } },
     { k: 'sap', ten: 'Sắp chi', el: [hai[1].children[0]], tom: function () { return { chu: sap ? tcDm(sap.d) + ' ' + sap.ten + ' ' + trieu(sap.so) + (d.sap.length > 1 ? ' | thêm ' + (d.sap.length - 1) + ' khoản' : '') : 'Chưa có lệnh chi nào' } } },
     { k: 'vao', ten: 'Tiền vào theo nguồn', el: [hai[0].children[0]], tom: function () { return top(nhom(thuc, 'vao'), d.tenVao) } },
     { k: 'ra', ten: 'Tiền ra theo khoản', el: [hai[0].children[1]], tom: function () { return top(nhom(thuc, 'ra'), d.tenRa) } },
     { k: 'lon', ten: 'Khoản lớn tháng này', el: [hai[1].children[1]], tom: function () { return { chu: lon.length + ' khoản từ 1tr' } } },
     { k: 'tm', ten: 'Tiền mặt tháng này', el: d.tm ? [hai[1].nextElementSibling] : [], tom: function () { return { chu: 'Thu ' + trieu(d.tm.thu) + ' | chi từ két ' + trieu(d.tm.chi) + ' | không nằm trong số dư MB' } } }],
-    { chiHep: true, truoc: hai[0], bo: DT_HEP.matches ? [].slice.call(hai) : [] });
+    { chiHep: true, truoc: pbEl || hai[0], bo: DT_HEP.matches ? [].slice.call(hai) : [] });
 }
 function dtnBieuDo() {
   var d = DTN_D, el = $('dtnBd'); if (!el) return;
