@@ -144,8 +144,9 @@
       if (!k) return null;
       return new Promise(function (ok) {
         if (window.turnstile) return ok(k);
-        window.mfTsSan = function () { ok(k); };
-        var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mfTsSan'; sc.async = true; sc.onerror = function () { ok(null); }; document.head.appendChild(sc);
+        function hong(vi) { if (window.turnstile) return ok(k); TSP = null; tsLoi(vi); ok(null); }   // 26/12: lần bấm sau tải lại thư viện, không kẹt luôn tới khi mở lại trang
+        window.mfTsSan = function () { ok(k); }; setTimeout(function () { hong('cham'); }, 12000);
+        var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mfTsSan'; sc.async = true; sc.onerror = function () { hong('chan'); }; document.head.appendChild(sc);
       });
     });
     return TSP;
@@ -158,21 +159,34 @@
     if (s && Date.now() - s.luc < 240000) return s.p.then(function (t) { return t || tsMoi(); });
     return tsMoi();
   }
-  var TS_W = null;
+  // 26/12: khách thật bị chặn vì trang bỏ cuộc sau 6 giây, đúng lúc Cloudflare đang chờ khách chạm ô xác minh, và bỏ luôn khi lỗi mạng dù ô tự thử lại sau 8 giây.
+  // Nay: tự chạy thì đợi 20 giây; phải chạm thì hiện thẻ có lời nhắc và đợi 90 giây; lỗi thì để ô tự thử lại.
+  var TS_W = null, TS_BAO = false;
+  function tsLoi(vi) { if (!TS_BAO && window.MF_LOI) { TS_BAO = true; window.MF_LOI.gui('Chống spam: trang không lấy được mã xác minh (' + String(vi).slice(0, 40) + ')', 'turnstile'); } }
   function tsMoi() {
     return tsNap().then(function (k) {
       if (!k || !window.turnstile) return '';
       return new Promise(function (ok) {
-        var xong = false, h, het = function (t) { if (xong) return; xong = true; clearTimeout(h); ok(t || ''); };
-        h = setTimeout(function () { het(''); }, 6000);
+        var xong = false, vi = 'cho lau', h, d = document.getElementById('mf-ts');
+        function het(t) { if (xong) return; xong = true; clearTimeout(h); d.className = ''; if (!t) tsLoi(vi); ok(t || ''); }
+        function doi(ms) { clearTimeout(h); h = setTimeout(function () { het(''); }, ms); }
         try { if (TS_W !== null) turnstile.remove(TS_W); } catch (e) { }
-        var d = document.getElementById('mf-ts');
-        if (!d) { d = document.createElement('div'); d.id = 'mf-ts'; d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999'; document.body.appendChild(d); }
-        TS_W = turnstile.render(d, { sitekey: k, appearance: 'interaction-only', language: L === 'vi' ? 'vi' : 'en',
-          callback: function (t) { het(t); }, 'error-callback': function () { het(''); return true; }, 'timeout-callback': function () { het(''); } });
+        if (!d) { d = document.createElement('div'); d.id = 'mf-ts'; d.setAttribute('role', 'status'); d.innerHTML = '<p></p><div></div>'; document.body.appendChild(d); }
+        d.firstChild.textContent = ''; d.className = ''; doi(20000);
+        TS_W = turnstile.render(d.lastChild, { sitekey: k, appearance: 'interaction-only', language: L === 'vi' ? 'vi' : 'en',
+          callback: function (t) { het(t); },
+          'before-interactive-callback': function () { if (xong) return; vi = 'chua cham'; d.className = 'on'; d.firstChild.textContent = L === 'vi' ? 'Chạm vào ô bên dưới để tiếp tục' : 'Tap the box below to continue'; doi(90000); },
+          'after-interactive-callback': function () { if (xong) return; d.className = ''; doi(20000); },
+          'error-callback': function (m) { vi = 'loi ' + (m || ''); return true; }, 'unsupported-callback': function () { vi = 'khong ho tro'; het(''); } });
       });
     }).catch(function () { return ''; });
   }
+  function tsCau() {
+    var vi = L === 'vi', c = /\/dat-lich\//.test(location.pathname) ? (vi ? ' Bạn cũng có thể ghé tiệm lấy số chờ.' : ' You can also get a queue number at the studio.') : /\/lay-so\//.test(location.pathname) ? (vi ? ' Nếu đang ở tiệm, bạn nhờ nhân viên hỗ trợ nhé.' : ' If you are at the studio, please ask our staff for help.') : '';
+    return (vi ? 'Chưa xác minh được trình duyệt này. Bạn bấm lại, hoặc mở trang bằng Safari hay Chrome.' : 'We could not verify this browser. Try again, or open this page in Safari or Chrome.') + c;
+  }
+  // 26/12: lấy mã sẵn lúc khách bắt đầu gõ tên / SĐT, tới lúc bấm nút là có ngay
+  if (/\/(dat-lich|lay-so)\//.test(location.pathname)) document.addEventListener('focusin', function (e) { if (/^(ten|sdt)$/.test((e.target || {}).id) && !(TS_SAN && Date.now() - TS_SAN.luc < 240000)) tsSan(); });
   if (/\/(dat-lich|lay-so)\//.test(location.pathname)) setTimeout(tsNap, 1500);   // nạp sẵn lúc khách đang chọn
   if (LY) setTimeout(tsSan, 300);   // /loyalty/: lấy sẵn token luôn
   function goc(fn, args, ok, fail) {
@@ -186,7 +200,7 @@
       })
         .then(function (r) { return r.json(); })
         // Chỉ thử lại khi mạng lỗi hoặc máy chủ bận. Lỗi trong hàm xử lý của trang KHÔNG được gửi lại lệnh (tránh đặt lịch 2 lần).
-        .then(function (j) { setTimeout(function () { if (j.ok) ok && ok(j.d); else if (ban.test(j.err || '') && tries < 3) { tries++; setTimeout(go, 1500 * tries); } else fail && fail(new Error(ban.test(j.err || '') ? 'Hệ thống đang bận, vui lòng bấm lại sau vài giây' : (j.err || 'Lỗi'))); }, 0); },
+        .then(function (j) { setTimeout(function () { if (j.ok) ok && ok(j.d); else if (ban.test(j.err || '') && tries < 3) { tries++; setTimeout(go, 1500 * tries); } else fail && fail(new Error(j.ts ? tsCau() : ban.test(j.err || '') ? 'Hệ thống đang bận, vui lòng bấm lại sau vài giây' : (j.err || 'Lỗi'))); }, 0); },
           function () { if (++tries < 3) return setTimeout(go, 800 * tries); fail && fail(new Error('Mất kết nối. Vui lòng thử lại')); });
     })();
   }
