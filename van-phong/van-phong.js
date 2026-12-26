@@ -371,10 +371,10 @@ function moSua(id) {
     '<label>Văn phòng<select id="s_vp">' + D.cai.vp.map(function (v) { return '<option value="' + esc(v.k) + '"' + (v.k === r.vp ? ' selected' : '') + '>' + esc(v.ten) + '</option>' }).join('') + '</select></label>' +
     c('thu_muc', 'Thư mục Drive', [''].concat(D.thu_muc)) + o('ten_moi', 'Tên tệp trên Drive', '', 1) + '</div>' +
     (r.ghi_chu ? '<div class="vpGhi">' + esc(r.ghi_chu) + '</div>' : '') +
-    (!LA_DH && r.vp === 'mirafilm' && /^Có nhắc tới Minh Phú\. /m.test(r.ghi_chu || '') ? '<div class="vpNut"><button class="n" onclick="boMP(' + r.id + ')">Không phải của Minh Phú</button><span class="nho">Bấm thì tài khoản điều hành thấy tệp này.</span></div>' : '') +
+    (!LA_DH && r.can_soi ? '<div class="vpNut"><button class="n" onclick="boMP(' + r.id + ')">Không phải của Minh Phú</button><span class="nho">' + (r.mp === 1 ? 'Tệp có nhắc tới Minh Phú.' : 'Tệp chưa được soi Minh Phú.') + ' Bấm nút thì tài khoản điều hành thấy tệp này khi đã xếp xong.</span></div>' : '') +
     '<div class="vpNut" style="margin-top:14px"><button class="n chinh" onclick="luuSua(' + r.id + ',1)">' + (r.tt === 'xong' ? 'Lưu' : 'Xác nhận') + '</button>' +
     '<button class="n" onclick="moTep(' + r.id + ')">Mở tệp</button>' + (r.drive_id && !/^doi:/.test(r.drive_id) ? '<a class="n" style="display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--vien);border-radius:8px;text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + esc(r.drive_id) + '/view">Trên Drive</a>' : '') +
-    (r.tt !== 'cho' ? '<button class="n" onclick="docLai(' + r.id + ')">Đọc lại</button>' : '') + '<button class="n do" onclick="boCT(' + r.id + ', this)">Bỏ</button><button class="n" onclick="dongSua()">Đóng</button></div>';
+    (r.tt !== 'cho' && !(LA_DH && r.tt === 'xong') ? '<button class="n" onclick="docLai(' + r.id + ')">Đọc lại</button>' : '') + '<button class="n do" onclick="boCT(' + r.id + ', this)">Bỏ</button><button class="n" onclick="dongSua()">Đóng</button></div>';
   $('sua').classList.add('mo');
 }
 function dongSua() { $('sua').classList.remove('mo'); }
