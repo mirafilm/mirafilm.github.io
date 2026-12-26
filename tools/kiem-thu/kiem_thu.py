@@ -1670,6 +1670,44 @@ async def main():
         await pg.select_option('#tq .locTq select >> nth=0', 'nay'); await pg.wait_for_timeout(300)
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Chốt ca")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#cc'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg').count() == 1 and 'Dự báo cả tháng' in t and '6 tuần tới' in t, 'quản trị booth: tab Doanh thu chốt ca: bảng nhanh, dự báo, biểu đồ tuần + bảng 14 ngày có thứ (17/12)')
+        # 26/12 biểu đồ doanh thu: Ngày | Tuần | Tháng, tự chọn khoảng, giữ dự báo (du-bao.js veBd1Db)
+        dbThe = await pg.inner_text('.ccKpi > div >> nth=1'); cot = "document.querySelectorAll('#bd1 svg rect[rx]').length"
+        await pg.click('[data-kieu=thang]'); t = await pg.inner_text('#ccTuanDb'); so = await pg.evaluate("[...document.querySelectorAll('#bd1 svg text.truc')].pop().textContent")
+        kt(await pg.get_attribute('[data-kieu=thang]', 'aria-pressed') == 'true' and '2 tháng tới' in t and so.replace(' ', '') in dbThe, 'biểu đồ tháng: cột tháng này kèm dự báo bằng đúng thẻ Dự báo cả tháng (%s)' % so)
+        await pg.click('[data-kieu=ngay]'); t = await pg.inner_text('#ccTuanDb')
+        kt('7 ngày tới' in t and await pg.evaluate(cot) == 7, 'biểu đồ ngày: 30 ngày + dự báo 7 ngày tới')
+        await pg.select_option('.bdKy', 'truoc'); t = await pg.inner_text('#ccTuanDb')
+        kt('Đã chốt: 300tr | TB 10tr/ngày' in t and 'tới' not in t and await pg.evaluate(cot) == 0 and 'Dự báo' not in await pg.inner_text('#bdGiai'), 'biểu đồ ngày: Tháng trước đúng tổng, khoảng đã qua thì không có dự báo')
+        await pg.select_option('.bdKy', 'tu'); await pg.fill('.bdTu input >> nth=1', '2026-11-10'); await pg.dispatch_event('.bdTu input >> nth=1', 'change')
+        kt('Đã chốt: 100tr' in await pg.inner_text('#ccTuanDb'), 'biểu đồ ngày: tự chọn 01/11 tới 10/11')
+        await pg.fill('.bdTu input >> nth=0', '2026-11-20'); await pg.dispatch_event('.bdTu input >> nth=0', 'change')
+        kt('Đã chốt: 110tr' in await pg.inner_text('#ccTuanDb'), 'biểu đồ ngày: chọn ngược Từ sau Đến vẫn ra 10/11 tới 20/11')
+        await pg.evaluate("bdTu(0, '0002-11-01')"); kt('Đã chốt: 110tr' in await pg.inner_text('#ccTuanDb'), 'biểu đồ ngày: gõ dở năm thì giữ biểu đồ cũ')
+        await pg.click('[data-kieu=tuan]'); await pg.select_option('.bdKy', 'tu'); await pg.select_option('.bdTu select >> nth=0', '2026-11-02'); await pg.select_option('.bdTu select >> nth=1', '2026-11-09')
+        kt('Đã chốt: 140tr | TB 70tr/tuần' in await pg.inner_text('#ccTuanDb'), 'biểu đồ tuần: tự chọn 2 tuần đúng tổng')
+        tran = []
+        for w in (320, 390):
+            await pg.set_viewport_size({'width': w, 'height': 800}); await pg.wait_for_timeout(350)
+            for kieu in ('ngay', 'tuan', 'thang'):
+                await pg.evaluate("k => { bdDoi(k); bdKy('tu'); }", kieu)
+                if await pg.evaluate("(() => { const e = document.querySelector('.the:has(#bd1)'); return e.scrollWidth > e.clientWidth || document.documentElement.scrollWidth > innerWidth })()"): tran.append((w, kieu))
+        kt(not tran, 'biểu đồ doanh thu: 320 và 390px không tràn ngang ' + str(tran))
+        await pg.set_viewport_size({'width': 1280, 'height': 800}); await pg.wait_for_timeout(350); await pg.evaluate("BD_KY = { ngay: '30', tuan: '12', thang: '12' }; bdDoi('tuan')")
+        kt('6 tuần tới' in await pg.inner_text('#ccTuanDb') and await pg.evaluate(cot) >= 6, 'biểu đồ tuần: về mặc định vẫn 12 tuần + dự báo 6 tuần tới')
+        # chủ nhật mới chốt 1 ca; chi nhánh mới mở 10/10; ngày cuối tháng; sáng 01/01
+        t = await pg.evaluate("""(() => { const cu = TQ, cn = CN, ky = BD_KY, kq = {}, O = () => document.getElementById('ccTuanDb').innerText;
+          const dt = (tu, den, cs, cuoi) => { const r = []; for (let n = tu; n <= den; n = cong(n, 1)) cs.forEach(c => r.push({ ngay: n, cn: c, tong: n === den ? cuoi : 1e7, pk: 0 })); return r; };
+          const dat = (hom, d) => { TQ = Object.assign({}, cu, { hom: hom, dt: d, may: [] }); veTqNoi(); };
+          const re = i => { const s = document.querySelector('#bd1 svg'), b = s.getBoundingClientRect(), k = 46 + (b.width - 54) * i; s.dispatchEvent(new MouseEvent('mousemove', { clientX: b.left + k, clientY: b.top + 40 })); return document.getElementById('tip').innerText; };
+          BD_KY = { ngay: '30', tuan: '12', thang: '12' }; BD_KIEU = 'tuan'; dat('2026-12-27', dt('2025-08-04', '2026-12-27', CN, 1e6)); kq.cn = O(); kq.tip = re(11.5 / 18);
+          CN = ['CN3']; BD_KIEU = 'tuan'; BD_KY.tuan = '52'; dat('2026-12-26', dt('2026-10-10', '2026-12-26', CN, 1e7)); kq.moi = O(); bdDoi('thang'); bdKy('tu'); kq.tu = document.querySelector('.bdTu select').value;
+          BD_KIEU = 'ngay'; BD_KY.ngay = 'nay'; dat('2026-12-05', dt('2026-10-10', '2026-12-05', CN, 1e7)); bdKy('tu'); bdTu(1, '2026-12-20'); kq.han = BD_R.ngay[1];
+          BD_KIEU = 'thang'; BD_KY.thang = 'nam'; dat('2027-01-01', dt('2026-10-10', '2026-12-31', CN, 1e7)); kq.nam = O();
+          TQ = cu; CN = cn; BD_KY = ky; BD_R = {}; BD_KIEU = 'tuan'; tip(); veTqNoi(); return kq; })()""")
+        kt('TB 210tr/tuần' in t['cn'] and 'đang chạy' in t['tip'] and 'So tuần trước' not in t['tip'], 'biểu đồ: chủ nhật chưa chốt đủ ca thì tuần này vẫn là đang chạy, không kéo thấp trung bình')
+        kt('TB 70tr/tuần' in t['moi'] and t['tu'] == '2026-10-01', 'biểu đồ: chi nhánh mới mở không tính các tuần chưa mở là 0đ, ô Từ đúng tháng đầu')
+        kt(t['han'] == '2026-12-20', 'biểu đồ ngày: tự chọn được tới hết tháng này')
+        kt('Đã chốt' not in t['nam'] and 'tháng tới' in t['nam'], 'biểu đồ tháng: sáng 01/01 Năm nay là năm mới')
         # 26/12 doanh thu theo ca, từng ngày, từng chi nhánh (du-bao.js veCcNgay)
         kt(await pg.locator('#ccNgay .ccNut').count() == 1 and await pg.locator('#ccNgay .ccCa').count() == 0, 'Chốt ca theo ngày: chỉ ngày có số từng ca mới bấm được, ngày cũ chưa có số ca không hiện 0đ')
         await pg.click('#ccNgay .ccNut'); ca = [x.replace('đ', '').split() for x in await pg.locator('#ccNgay .ccCa').all_inner_texts()]
