@@ -127,15 +127,19 @@ var BD_CHON = {
 function bdDau(kieu, n) { return kieu === 'tuan' ? dbT2(n) : kieu === 'thang' ? n.slice(0, 8) + '01' : n; }   // ngày đầu của kỳ chứa n
 function bdNhay(kieu, a, k) { if (kieu !== 'thang') return cong(a, k * (kieu === 'tuan' ? 7 : 1)); var d = nd(a); return ngay(new Date(d.getFullYear(), d.getMonth() + k, 1)); }
 function bdThang(a) { return 'T' + +a.slice(5, 7) + '/' + a.slice(2, 4); }
-function bdHan(kieu) { return [bdDau(kieu, BD_D.dau), bdNhay(kieu, bdDau(kieu, BD_D.cuoi), BD_TOI[kieu])]; }   // kỳ sớm nhất có số, kỳ xa nhất dự báo được
-function bdKhoang(kieu) {   // [kỳ đầu, kỳ cuối, có bị cắt bớt?]
+function bdXa(kieu) { return bdNhay(kieu, bdDau(kieu, BD_D.cuoi), BD_TOI[kieu]); }
+function bdHan(kieu) { var x = bdXa(kieu); return [bdDau(kieu, BD_D.dau), kieu === 'ngay' ? [x, cong(bdNhay('thang', TQ.hom, 1), -1)].sort()[1] : x]; }   // kỳ sớm nhất có số, kỳ xa nhất dự báo được (theo ngày: ít nhất tới hết tháng này)
+function bdKhoang(kieu) {   // [kỳ đầu, kỳ cuối, có bị cắt bớt?]; chi nhánh mới mở thì bắt đầu từ kỳ đầu tiên có số
+  var r = bdKhoang0(kieu), dau = bdHan(kieu)[0]; if (r[0] < dau) r[0] = dau < r[1] ? dau : r[1]; return r;
+}
+function bdKhoang0(kieu) {
   var ky = BD_KY[kieu], han = bdHan(kieu), nay = bdDau(kieu, BD_D.cuoi), hom = TQ.hom, r;
   if (ky === 'tu' && BD_R[kieu]) { r = BD_R[kieu].slice().sort(); if (kieu === 'ngay' && cong(r[0], BD_DAI - 1) < r[1]) return [cong(r[1], 1 - BD_DAI), r[1], 1]; return r; }
   if (ky === 'nay') return [bdDau('thang', hom), cong(bdNhay('thang', hom, 1), -1)];
   if (ky === 'truoc') return [bdNhay('thang', hom, -1), cong(bdDau('thang', hom), -1)];
-  if (ky === 'nam') return [nay.slice(0, 5) + '01-01', [nay.slice(0, 5) + '12-01', han[1]].sort()[0]];
+  if (ky === 'nam') return [hom.slice(0, 5) + '01-01', [hom.slice(0, 5) + '12-01', han[1]].sort()[0]];
   if (ky === 'het') return han;
-  return [bdNhay(kieu, nay, 1 - +ky), han[1]];
+  return [bdNhay(kieu, nay, 1 - +ky), bdXa(kieu)];
 }
 function bdDoi(kieu) { BD_KIEU = kieu; veBdDau('[data-kieu="' + kieu + '"]'); veBd1Db(); }
 function bdKy(v) { if (v === 'tu') BD_R[BD_KIEU] = bdKhoang(BD_KIEU).slice(0, 2); BD_KY[BD_KIEU] = v; veBdDau('.bdKy'); veBd1Db(); }
@@ -164,12 +168,12 @@ function veBd1Db() {
   for (a = kh[0]; a <= kh[1]; a = bdNhay(kieu, a, 1)) {
     var x = { tu: a, den: cong(bdNhay(kieu, a, 1), -1), v: {}, t: 0, db: 0, toi: a > cuoi }; x.dang = !x.toi && x.den >= cuoi;
     CN.forEach(function (c) { x.v[c] = 0; for (n = a; n <= x.den; n = cong(n, 1)) if (n <= cuoi) x.v[c] += tong(n, c); else if (x.toi) x.v[c] += db.ngayDb(n, c); else x.db += db.ngayDb(n, c); x.t += x.v[c]; });
-    x.ca = x.t + x.db;
+    x.ca = x.t + x.db; x.xong = x.den <= cuoi && x.den < TQ.hom && x.tu >= BD_D.dau;   // kỳ đủ ngày: hôm nay còn ca chưa chốt nên kỳ chứa hôm nay chưa tính là xong
     x.nt = kieu === 'thang' ? cung(bdNhay('thang', a, -12), cong(bdNhay('thang', a, -11), -1)) : cung(cong(a, -364), cong(x.den, -364));
-    if (!x.toi && x.den <= cuoi) { var tr = kieu === 'thang' ? bdNhay('thang', a, -1) : cong(a, -7); x.tr = cung(tr, kieu === 'thang' ? cong(a, -1) : cong(x.den, -7)); }
+    if (x.xong) { var tr = kieu === 'thang' ? bdNhay('thang', a, -1) : cong(a, -7); x.tr = cung(tr, kieu === 'thang' ? cong(a, -1) : cong(x.den, -7)); }
     ds.push(x);
   }
-  var qua = ds.filter(function (t) { return !t.toi }), toi = ds.filter(function (t) { return t.toi }), xong = qua.filter(function (t) { return kieu === 'ngay' ? t.tu !== TQ.hom : t.den <= cuoi }), coDb = toi.length || qua.some(function (t) { return t.db });
+  var qua = ds.filter(function (t) { return !t.toi }), toi = ds.filter(function (t) { return t.toi }), xong = qua.filter(function (t) { return t.xong }), coDb = toi.length || qua.some(function (t) { return t.db });
   var N = ds.length, cham = (rong('bd1') - 54) / N >= 4;   // cột quá mảnh thì bỏ chấm năm trước, bấm vào cột vẫn thấy số
   $('bdGiai').innerHTML = chuGiai(CN.map(function (c) { return [MAU_CN[c], c] }).concat(coDb ? [['db', 'Dự báo']] : [], cham && ds.some(function (t) { return t.nt != null }) ? [['nt', kieu === 'ngay' ? 'Năm trước (cùng thứ)' : 'Cùng ' + ten + ' năm trước']] : []));
   var mx = Math.max.apply(null, ds.map(function (t) { return Math.max(t.ca, cham && t.nt || 0) }).concat([1])), k = khungSvg('bd1', rong('bd1'), cao(260), mx), cw = (k.W - k.L - k.R) / N, bw = Math.min(cw * .62, 36), s = '';
@@ -192,9 +196,9 @@ function veBd1Db() {
     var hl = $('bd1Hl'); if (i < 0) { hl.setAttribute('width', 0); return; } hl.setAttribute('x', k.L + cw * i); hl.setAttribute('y', k.T); hl.setAttribute('width', cw); hl.setAttribute('height', k.H - k.T - k.B);
     var t = ds[i], hsx = kieu === 'tuan' && db.heSo[dbKhoa(t.tu)], tron = function (v) { return Math.round(v / 1e4) * 1e4 }, nam = t.den.slice(0, 4) !== TQ.hom.slice(0, 4) ? '/' + t.den.slice(0, 4) : '';
     var dau = kieu === 'ngay' ? thuNgay(t.tu) + nam : kieu === 'tuan' ? 'Tuần ' + thuNgay(t.tu) + ' – ' + thuNgay(t.den) + nam : 'Tháng ' + +t.tu.slice(5, 7) + '/' + t.tu.slice(0, 4);
-    return '<b>' + dau + (t.toi ? ' (dự báo)' : kieu === 'ngay' ? t.tu === TQ.hom ? ' (hôm nay, ca đã chốt)' : '' : t.den > cuoi ? ' (đang chạy)' : '') + '</b>' + CN.slice().reverse().map(function (c) { return dongTip(MAU_CN[c], c, tron(t.v[c])) }).join('') +
+    return '<b>' + dau + (t.toi ? ' (dự báo)' : kieu === 'ngay' ? t.tu === TQ.hom ? ' (hôm nay, ca đã chốt)' : '' : t.dang && t.den >= TQ.hom ? ' (đang chạy)' : '') + '</b>' + CN.slice().reverse().map(function (c) { return dongTip(MAU_CN[c], c, tron(t.v[c])) }).join('') +
       (t.db ? dongTip('', 'Dự báo phần còn lại', tron(t.db)) : '') + '<div class="tong"><span>Tổng</span><span>' + tien(tron(t.ca)) + '</span></div>' +
-      (t.tr && t.t && !(kieu === 'ngay' && t.tu === TQ.hom) ? '<div><span>So ' + (kieu === 'ngay' ? thuNgay(cong(t.tu, -7)) : ten + ' trước') + '</span><span>' + ptDoi(t.t, t.tr) + '</span></div>' : '') +
+      (t.tr && t.t ? '<div><span>So ' + (kieu === 'ngay' ? thuNgay(cong(t.tu, -7)) : ten + ' trước') + '</span><span>' + ptDoi(t.t, t.tr) + '</span></div>' : '') +
       (t.nt != null ? dongTip('', kieu === 'ngay' ? thuNgay(cong(t.tu, -364)) + '/' + cong(t.tu, -364).slice(0, 4) : 'Cùng ' + ten + ' năm trước', t.nt) : '') + (hsx ? '<div><span>Hệ số mùa</span><span>' + hsx.h.toFixed(2).replace('.', ',') + ' <small class="nho">' + hsx.n + ' mẫu</small></span></div>' : '');
   });
   // dòng chữ dưới biểu đồ: đã chốt trong khoảng đang xem, rồi phần dự báo; tuần nào cao/thấp bất thường
