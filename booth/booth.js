@@ -1270,6 +1270,13 @@ function veAtSo() {
     h += '<div class="kpi"><div><span>Phiên</span><b>' + lkKem('ph', kR, n) + '</b><span>' + (n / soNgay).toFixed(1).replace('.', ',') + ' / ngày</span></div><div><span>Doanh thu</span><b>' + (dt / 1e6).toFixed(1).replace('.', ',') + ' tr</b><span>TM ' + pt(tm, dt) + '% · CK ' + (dt ? 100 - pt(tm, dt) : 0) + '%</span></div>' +
       '<div><span>Tờ in / phiên</span><b>' + (that.length ? (to / that.length).toFixed(1).replace('.', ',') : '0') + '</b><span>In thêm ở ' + pt(them, that.length) + '% phiên</span></div><div><span>Khổ nhỏ</span><b>' + pt(nho, that.length) + '%</b><span>Lớn ' + (that.length ? 100 - pt(nho, that.length) : 0) + '%</span></div>' +
       '<div><span>Dùng mã ưu đãi</span><b>' + lkKem('ma', { ngay: k.tu, den: k.den, cn: AT_CN }, pt(ma, n) + '%') + '</b><span>Giảm ' + tien(giam) + '</span></div><div><span>Khách mở album</span><b>' + pt(mo, coAl) + '%</b><span>' + coAl + ' phiên có album</span></div><div><span>Cần kiểm</span><b>' + (canh ? lkKem('ph', Object.assign({ canh: 1 }, kR), canh) : 0) + '</b><span>Thu tiền chưa in</span></div></div>';
+    // 26/12 (Hào): xếp hạng phòng theo doanh thu trung bình mỗi ngày (cả self-booth); go live giữa kỳ thì đếm ngày từ phiên đầu của phòng
+    var hang = {}; kq[0].forEach(function (p) { var c = p.cn || sd.phongCn[p._ph || p.phong] || '', t = p._ph || p.phong; p._cn = p._cn || c; if (!t || !(t in sd.phongCn) || laTest(p) || !tinh(p) || (AT_CN && p._cn !== AT_CN)) return;
+      var r = hang[t] = hang[t] || { cn: p._cn, sb: laSb(p), n: 0, dt: 0, dau: p.luc }; if (!laInQuay(p)) r.n++; r.dt += p.tm + p.ck; if (p.luc < r.dau) r.dau = p.luc; });
+    var hangDs = Object.keys(hang).map(function (t) { var r = hang[t], tu = AT_THU || String(live[r.cn] || '').slice(0, 10) > k.tu ? r.dau.slice(0, 10) : k.tu; r.ten = t; r.tb = r.dt / Math.max(1, Math.round((new Date(k.den) - new Date(tu)) / 864e5) + 1); return r }).sort(function (a, b) { return b.tb - a.tb });
+    var nghin = function (x) { return x >= 1e6 ? (x / 1e6).toFixed(1).replace('.', ',') + ' tr' : Math.round(x / 1e3) + 'k' };
+    h += '<div class="the" id="atHang"><h3>Xếp hạng phòng</h3>' + (hangDs.map(function (r, i) { return '<div class="thanh"><span class="hgSo">' + (i + 1) + '</span><span>' + lkKem('ph', { ngay: k.tu, den: k.den, phong: r.ten }, esc(r.ten)) + ' <small>' + esc(r.cn) + (r.sb ? ' self-booth' : '') + '</small></span><i><em style="width:' + Math.round(r.tb / (hangDs[0].tb || 1) * 100) + '%"></em></i><b>' + nghin(r.tb) + '/ngày</b><small>' + nghin(r.dt) + ' | ' + r.n + ' phiên</small></div>' }).join('') || '<p class="nho">Chưa có dữ liệu</p>') +
+      '<p class="nho">Xếp theo doanh thu trung bình mỗi ngày trong kỳ. Có cả phòng self-booth, nên tổng cao hơn ô Doanh thu ở trên (chỉ photobooth).</p></div>';
     // 1. mau anh theo phong
     var theoPhong = {}; that.forEach(function (p) { var r = theoPhong[p._ph] = theoPhong[p._ph] || { n: 0, k: {} }; r.n++; var kk = tenKieu(p.kieu); r.k[kk] = (r.k[kk] || 0) + 1; });
     var kieuDs = Object.keys(MAU_KIEU); that.forEach(function (p) { var kk = tenKieu(p.kieu); if (kieuDs.indexOf(kk) < 0) kieuDs.push(kk) });
@@ -1278,7 +1285,7 @@ function veAtSo() {
     var tong = { n: that.length, k: {} }; that.forEach(function (p) { var kk = tenKieu(p.kieu); tong.k[kk] = (tong.k[kk] || 0) + 1 });
     h += '<div class="hai"><div class="the"><h3>1. Màu ảnh theo phòng</h3><div class="chuMau">' + kieuDs.map(function (kk, i) { return '<span><i style="background:' + mauK(kk, i) + '"></i>' + esc(kk) + '</span>' }).join('') + '</div>' +
       (that.length ? Object.keys(theoPhong).sort(function (a, b) { return ttPhong(sd, a) - ttPhong(sd, b) || (a < b ? -1 : 1) }).map(function (ph) { return dongMau(ph, theoPhong[ph]) }).join('') + (Object.keys(theoPhong).length > 1 ? dongMau(AT_CN ? 'Tất cả ' + AT_CN : 'Tất cả', tong) : '') : '<p class="nho">Chưa có dữ liệu</p>') +
-      '<p class="nho">Màu nào dưới 10% ở một phòng nhiều tuần liền: xem lại preset hoặc ảnh mẫu của màu đó ở màn Choose camera.</p></div>';
+      '</div>';
     // 2. top khung
     var kh = {}; that.forEach(function (p) { if (!p.khung) return; var r = kh[p.khung] = kh[p.khung] || { n: 0, ph: {} }; r.n++; r.ph[p._ph] = (r.ph[p._ph] || 0) + 1 });
     var top = Object.keys(kh).sort(function (a, b) { return kh[b].n - kh[a].n }), mx = top.length ? kh[top[0]].n : 1;
@@ -1301,10 +1308,11 @@ function veAtSo() {
     var atThe = $('atSo').querySelectorAll('.hai > .the'), atHai = $('atSo').querySelectorAll('.hai');   // 24/12: điện thoại 4 biểu đồ thành 4 dòng
     var dinh = Object.keys(luoi).sort(function (a, b) { return luoi[b] - luoi[a] })[0], mauTop = Object.keys(tong.k).sort(function (a, b) { return tong.k[b] - tong.k[a] }), trongAt = { chu: 'Chưa có dữ liệu' };
     mucGon('at', [
+      { k: 'hang', ten: 'Xếp hạng phòng', el: [$('atHang')], tom: function () { return hangDs.length ? { chu: hangDs.slice(0, 2).map(function (r, i) { return (i + 1) + '. ' + r.ten }).join(' | ') } : trongAt } },
       { k: 'mau', ten: 'Màu ảnh theo phòng', el: [atThe[0]], tom: function () { return mauTop.length ? { chu: mauTop.slice(0, 3).map(function (x) { return x + ' ' + pt(tong.k[x], tong.n) + '%' }).join(' | ') } : trongAt } },
       { k: 'khung', ten: 'Khung được chọn nhiều nhất', el: [atThe[1]], tom: function () { return top.length ? { chu: top.slice(0, 2).map(function (x) { return x + ' ' + pt(kh[x].n, that.length) + '%' }).join(' | ') } : trongAt } },
       { k: 'kho', ten: 'Khổ ảnh và số lượng in', el: [atThe[2]], tom: function () { return that.length ? { chu: 'Nhỏ ' + pt(nho, that.length) + '% | Lớn ' + (100 - pt(nho, that.length)) + '%' } : trongAt } },
-      { k: 'gio', ten: 'Giờ cao điểm', el: [atThe[3]], tom: function () { return dinh ? { chu: 'Đông nhất ' + thu[+dinh.split('|')[0]] + ' lúc ' + dinh.split('|')[1] + 'h' } : trongAt } }], { chiHep: true, truoc: atHai[0], bo: DT_HEP.matches ? [].slice.call(atHai) : [] });
+      { k: 'gio', ten: 'Giờ cao điểm', el: [atThe[3]], tom: function () { return dinh ? { chu: 'Đông nhất ' + thu[+dinh.split('|')[0]] + ' lúc ' + dinh.split('|')[1] + 'h' } : trongAt } }], { chiHep: true, truoc: $('atHang'), bo: DT_HEP.matches ? [].slice.call(atHai) : [] });
   }, function (e) { $('atSo').innerHTML = ''; bao(e.message) });
 }
 // ---------- mã ưu đãi

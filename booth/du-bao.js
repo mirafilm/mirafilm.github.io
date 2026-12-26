@@ -78,29 +78,30 @@ function veCcNgay(giu) {
   var el = $('ccNgay'); if (!el) return;
   var M = {}, ph = {}, hom = TQ.hom, cuoi = hom, i, n, ds = [], mot = CN.length === 1 ? CN[0] : CN.indexOf(CC_CN) >= 0 ? CC_CN : '';
   TQ.dt.forEach(function (r) { (M[r.ngay] = M[r.ngay] || {})[r.cn] = { t: r.tong, ca: r.c1 == null ? null : [r.c1, r.c2, r.c3] }; });
-  TQ.may.forEach(function (r) { ph[r.ngay] = (ph[r.ngay] || 0) + r.so; });
+  TQ.may.forEach(function (r) { if (!mot || r.cn === mot) ph[r.ngay] = (ph[r.ngay] || 0) + r.so; });
   if (!M[hom]) cuoi = Object.keys(M).sort().pop() || hom;
-  var dau = cuoi.slice(0, 8) + '01', tu = CC_KY === '14' ? cong(cuoi, -13) : CC_KY === 'thang' ? dau : cong(dau, -1).slice(0, 8) + '01';
-  for (n = CC_KY === 'truoc' ? cong(dau, -1) : cuoi; n >= tu; n = cong(n, -1)) ds.push(n);
+  var dau = hom.slice(0, 8) + '01', tu = CC_KY === '14' ? cong(cuoi, -13) : CC_KY === 'thang' ? dau : cong(dau, -1).slice(0, 8) + '01';
+  for (n = CC_KY === 'truoc' ? cong(dau, -1) : CC_KY === 'thang' ? hom : cuoi; n >= tu; n = cong(n, -1)) ds.push(n);
   var o = function (n, c, k) { var x = (M[n] || {})[c]; return !x ? null : k == null ? x.t : x.ca ? x.ca[k] : null; };
   var gom = function (n, k) { var s = null; CN.forEach(function (c) { var v = o(n, c, k); if (v != null) s = (s || 0) + v; }); return s; };
   var so = function (v, d) { return '<td class="r">' + (v == null ? '<span class="nho">–</span>' : !v ? '<span class="nho">0</span>' : d ? lkKem('ds', d, soHai(v)) : soHai(v)) + '</td>'; };
-  var dam = function (v) { return '<td class="r ccT">' + (v == null ? '<span class="nho">–</span>' : soHai(v)) + '</td>'; };
+  var dam = function (v, d) { return so(v, d).replace('class="r"', 'class="r ccT"'); };
+  var oPh = function (n) { return '<td class="r">' + (ph[n] ? lkKem('ph', mot ? { cn: mot, ngay: n } : { ngay: n }, ph[n]) : '') + '</td>'; };
   var lop = function (n) { var w = nd(n).getDay(); return w === 0 || w === 6 ? ' class="cuoiTuan"' : ''; };
   // trung bình 1 ngày: bỏ hôm nay (ca chưa chốt đủ) và ngày không có số
   var tb = function (f) { var s = 0, m = 0; ds.forEach(function (n) { if (n === hom) return; var v = f(n); if (v != null) { s += v; m++; } }); return m ? Math.round(s / m / 1e4) * 1e4 : null; };
   var coCa = ds.some(function (n) { return mot ? o(n, mot, 0) != null : gom(n, 0) != null }), r = '', cot;
   if (mot) {
     cot = ['Ca 1', 'Ca 2', 'Ca 3', 'Cả ngày'];
-    r += '<tr class="ccTb"><td>TB ngày</td>' + [0, 1, 2].map(function (k) { return so(tb(function (n) { return o(n, mot, k) })) }).join('') + dam(tb(function (n) { return o(n, mot) })) + '</tr>';
-    r += ds.map(function (n) { return '<tr' + lop(n) + '><td class="thu">' + thuNgay(n) + '</td>' + [0, 1, 2].map(function (k) { return so(o(n, mot, k), { cn: mot, ngay: n, ca: 'Ca ' + (k + 1) }) }).join('') + dam(o(n, mot)) + '</tr>' }).join('');
+    r += '<tr class="ccTb"><td>TB ngày</td>' + [0, 1, 2].map(function (k) { return so(tb(function (n) { return o(n, mot, k) })) }).join('') + dam(tb(function (n) { return o(n, mot) })) + '<td></td></tr>';
+    r += ds.map(function (n) { return '<tr' + lop(n) + '><td class="thu">' + thuNgay(n) + '</td>' + [0, 1, 2].map(function (k) { return so(o(n, mot, k), { cn: mot, ngay: n, ca: 'Ca ' + (k + 1) }) }).join('') + dam(o(n, mot), { cn: mot, ngay: n }) + oPh(n) + '</tr>' }).join('');
   } else {
     cot = CN.concat(['Tổng']);
     r += '<tr class="ccTb"><td>TB ngày</td>' + CN.map(function (c) { return so(tb(function (n) { return o(n, c) })) }).join('') + dam(tb(function (n) { return gom(n) })) + '<td></td></tr>';
     ds.forEach(function (n) {
       var bung = gom(n, 0) != null, mo = bung && CC_MO[n];
       r += '<tr' + lop(n) + '><td class="thu">' + (bung ? '<button class="ccNut" data-nut="tu-do" data-ngay="' + n + '" aria-expanded="' + !!mo + '" onclick="ccCaMo(\'' + n + '\')">' + thuNgay(n) + '</button>' : thuNgay(n)) + '</td>' +
-        CN.map(function (c) { return so(o(n, c), { cn: c, ngay: n }) }).join('') + dam(gom(n)) + '<td class="r">' + (ph[n] ? lkKem('ph', { ngay: n }, ph[n]) : '') + '</td></tr>';
+        CN.map(function (c) { return so(o(n, c), { cn: c, ngay: n }) }).join('') + dam(gom(n)) + oPh(n) + '</tr>';
       if (mo) for (i = 0; i < 3; i++) r += '<tr class="ccCa"><td>Ca ' + (i + 1) + '</td>' + CN.map(function (c) { return so(o(n, c, i), { cn: c, ngay: n, ca: 'Ca ' + (i + 1) }) }).join('') + dam(gom(n, i)) + '<td></td></tr>';
     });
   }
@@ -109,7 +110,7 @@ function veCcNgay(giu) {
   el.innerHTML = '<div class="ccDau"><h3>Theo ngày, theo ca</h3>' + (!mot && coCa ? '<button class="n ccHet" data-nut="tu-do" onclick="ccCaHet(' + !het + ')">' + (het ? 'Thu gọn' : 'Mở hết ca') + '</button>' : '') + '</div>' +
     '<div class="chip locTq">' + (CN.length > 1 ? chon('Chi nhánh', 'CC_CN', [['', 'Cả ' + CN.length + ' chi nhánh']].concat(CN.map(function (c) { return [c, c] })), mot) : '') +
     chon('Thời gian', 'CC_KY', [['14', '14 ngày'], ['thang', 'Tháng này'], ['truoc', 'Tháng trước']], CC_KY) + '</div>' +
-    '<table class="tdtSo ccBang"><tr><th>Ngày</th>' + cot.map(function (x) { return '<th class="r">' + x + '</th>' }).join('') + (mot ? '' : '<th class="r"><span class="soDai">Phiên máy booth</span><span class="soNgan">Phiên</span></th>') + '</tr>' + r + '</table>' +
+    '<table class="tdtSo ccBang"><tr><th>Ngày</th>' + cot.map(function (x) { return '<th class="r">' + x + '</th>' }).join('') + '<th class="r"><span class="soDai">Phiên máy booth</span><span class="soNgan">Phiên</span></th>' + '</tr>' + r + '</table>' +
     '<p class="nho ccGhi">' + (coCa ? (mot ? '' : 'Bấm vào ngày để xem từng ca. ') + 'Ca chưa chốt mới có tiền cọc đặt lịch. TB ngày không tính hôm nay.' : 'Chưa có số từng ca.') + '</p>';
   if (giu) { var f = el.querySelector(giu); if (f) f.focus({ preventScroll: true }); }
 }

@@ -1547,7 +1547,10 @@ async def main():
         kt([x[2:] for x in ca] == [['0', '–', '500.000', '500.000'], ['300.000', '–', '1.200.000', '1.500.000'], ['700.000', '–', '2.800.000', '3.500.000']] and await pg.evaluate("document.activeElement.getAttribute('aria-expanded')") == 'true', 'Chốt ca: bấm ngày thì bung Ca 1, 2, 3 của từng chi nhánh, có tổng ca')
         await pg.select_option('#ccNgay select >> nth=0', 'CN3'); t = (await pg.inner_text('#ccNgay')).replace('đ', '')
         kt('CẢ NGÀY' in t.upper() and re.search(r'T3 01/12\s+500\.000\s+1\.200\.000\s+2\.800\.000\s+4\.500\.000', t) is not None and re.search(r'T2 30/11\s+–\s+–\s+–\s+5\.000\.000', t) is not None, 'Chốt ca: chọn CN3 thì 3 ca thành 3 cột, cộng đúng cả ngày')
+        kt(await pg.locator('#ccNgay .ccT a[data-kt=ds]').count() > 0 and await pg.locator('#ccNgay a[data-kt=ph]').inner_text() == '12', 'Chốt ca: chọn 1 chi nhánh vẫn có số phiên và bấm được sang Đối soát')
         await pg.select_option('#ccNgay select >> nth=1', 'truoc'); t = await pg.inner_text('#ccNgay'); kt('CN 01/11' in t and '01/12' not in t, 'Chốt ca: xem được Tháng trước')
+        t = await pg.evaluate("(() => { const cu = TQ; TQ = Object.assign({}, cu, { hom: '2026-12-01', dt: cu.dt.filter(r => r.ngay < '2026-12-01') }); CC_KY = 'truoc'; veCcNgay(); const x = document.getElementById('ccNgay').innerText; CC_KY = 'thang'; veCcNgay(); const y = document.getElementById('ccNgay').innerText; TQ = cu; return [x, y] })()")
+        kt('30/11' in t[0] and '31/10' not in t[0] and '01/12' in t[1] and '30/11' not in t[1], 'Chốt ca: ngày 1 chưa có số thì Tháng này, Tháng trước vẫn đúng tháng')
         tran = []
         for w in (320, 390):
             await pg.set_viewport_size({'width': w, 'height': 800}); await pg.wait_for_timeout(350)
@@ -1852,10 +1855,16 @@ async def main():
         kt(await pg.locator('#at #goiY').count() == 1 and await pg.evaluate("$('goiY').textContent.length > 0"), '17/12 Analytics: ô Gợi ý tuần này ở đầu tab')
         kt(await pg.evaluate("pxO('gy', {id:'x\"><b>1'}).indexOf('<b>1') < 0") and await pg.locator('#goiY .vgDong').count() == await pg.locator('#goiY .pxO').count(), '23/12 Gợi ý tuần: mỗi gợi ý có chỗ phương án')
         gy = await pg.evaluate("""(()=>{ var h = ngay(new Date()), ds = [], i = 0, ph = function (d, n) { for (var k = 0; k < n; k++) ds.push({ luc: cong(h, -d) + ' 19:0' + (k % 10) + ':00', phong: 'P1', cn: 'CN1', to: 1, kieu: 'Canon R100', tm: 1, ck: 0, tt: 'TM', al: 'a' + (i++), mo: 0 }); };
-          for (var d = 7; d < 28; d++) ph(d, 3); for (d = 0; d < 7; d++) ph(d, 1);
+          for (var d = 7; d < 28; d++) ph(d, 3); for (d = 0; d < 7; d++) ph(d, 1); ds[0].kieu = 'Olympus';
           var r = gyTinh(ds, { chi_nhanh: [{ ma_noi_bo: 'CN1', go_live_booth: '2020-01-01 00:00', phong: [{ ten: 'P1', loai: 'pb' }] }] }, null);
-          var a = r.ds.map(function (x) { return x.id }); GY_AN[gyTuan() + '|phong|P1'] = 1; var an = gyDaAn('phong|P1'); delete GY_AN[gyTuan() + '|phong|P1']; return [a, an]; })()""")
-        kt('phong|P1' in gy[0] and 'album|CN1' in gy[0] and gy[1], '17/12 Gợi ý tuần: phòng giảm ≥25%, khách ít mở album; tick ẩn tới hết tuần')
+          var a = r.ds.map(function (x) { return x.id }); GY_AN[gyTuan() + '|album|CN1'] = 1; var an = gyDaAn('album|CN1'); delete GY_AN[gyTuan() + '|album|CN1']; return [a, an]; })()""")
+        kt('album|CN1' in gy[0] and gy[1], '17/12 Gợi ý tuần: khách ít mở album; tick ẩn tới hết tuần')
+        kt(not [x for x in gy[0] if x.startswith(('phong|', 'mau|'))], '26/12 Gợi ý tuần: không khuyến nghị phòng tăng/giảm, màu ảnh')
+        hg = await pg.evaluate("""(async()=>{ var g = goi, h = ngay(new Date()), d = function (n) { return cong(h, -n) + ' 19:00:00' }, x = function (n, ph, cn, tm, o) { return Object.assign({ luc: d(n), phong: ph, cn: cn, may: 'M', tm: tm, ck: 0, to: 1, sl: 2, kho: 'nho', tt: 'TM', kieu: 'Canon', giam: 0 }, o) };
+          goi = function (l, a) { return l === 'phien' ? Promise.resolve([x(0, 'The Marquee', 'CN3', 100000), x(0, 'The Marquee', 'CN3', 0, { tt: 'In lại' }), x(0, 'The Cabin', 'CN3', 300000), x(0, 'The Cabin', 'CN3', 900000, { tt: 'Test' }), x(0, 'The Prologue', 'CN2', 200000, { loai: 'sb' })]) : g(l, a) };
+          AT_KY = '7'; veAtSo(); await new Promise(function (r) { setTimeout(r, 500) }); var o = [...document.querySelectorAll('#atHang .thanh')].map(function (e) { return e.innerText.replace(/\\s+/g, ' ') });
+          goi = g; AT_KY = '30'; veAtSo(); await new Promise(function (r) { setTimeout(r, 500) }); return o; })()""")
+        kt(len(hg) == 3 and [('The Cabin' in hg[0]), ('The Prologue' in hg[1] and 'self-booth' in hg[1]), ('The Marquee' in hg[2])] == [True] * 3 and '300k' in hg[0] and '1 phiên' in hg[2], '26/12 Xếp hạng phòng: theo doanh thu mỗi ngày, có self-booth, bỏ test, In lại không đếm phiên %s' % hg)
         t = (await pg.inner_text('#at')).lower(); kt('màu ảnh theo phòng' in t and 'giờ cao điểm' in t and 'bedazzled' not in t and 'chỉ tính từ lúc go live' in t and 'cn2 từ' in t, 'quản trị booth: analytics bỏ phiên trước go_live_booth (07/12)')
         kt('Khác' not in await pg.inner_text('#at .chuMau') and '1 lần in lại, in thêm chỉ tính vào doanh thu' in t, '26/12 Analytics: In lại, In thêm không thành màu Khác')
         await pg.select_option('#at select[aria-label="Chi nhánh"]', 'CN1'); await pg.wait_for_timeout(600)

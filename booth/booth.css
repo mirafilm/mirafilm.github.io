@@ -160,6 +160,8 @@ tr.nhomCn td{font:600 11px var(--mono);letter-spacing:.14em;text-transform:upper
 .kpi span{font-size:13px;color:var(--phu)}
 .thanh{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .thanh i{display:block;height:10px;background:var(--lom);border-radius:5px;overflow:hidden}.thanh i em{display:block;height:100%;background:var(--vang)}
+#atHang{margin-bottom:14px}#atHang .thanh{grid-template-columns:22px minmax(170px,240px) minmax(0,1fr) 84px 130px}#atHang .hgSo{color:var(--phu);text-align:right}#atHang b{text-align:right;font-variant-numeric:tabular-nums}#atHang .thanh>small{text-align:right}
+@media (max-width:600px){#atHang .thanh{grid-template-columns:18px minmax(0,1fr) auto;row-gap:4px;margin:12px 0}#atHang .thanh>i{grid-column:2/-1;grid-row:2}#atHang .thanh>small{grid-column:2/-1;text-align:left}}
 .thanh small{color:var(--phu);font-variant-numeric:tabular-nums;white-space:nowrap}
 .phBoc{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .phDs{flex:999 1 520px;min-width:0}
