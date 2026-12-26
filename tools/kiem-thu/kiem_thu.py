@@ -1842,6 +1842,13 @@ async def main():
           var a = r.ds.map(function (x) { return x.id }); GY_AN[gyTuan() + '|phong|P1'] = 1; var an = gyDaAn('phong|P1'); delete GY_AN[gyTuan() + '|phong|P1']; return [a, an]; })()""")
         kt('phong|P1' in gy[0] and 'album|CN1' in gy[0] and gy[1], '17/12 Gợi ý tuần: phòng giảm ≥25%, khách ít mở album; tick ẩn tới hết tuần')
         t = (await pg.inner_text('#at')).lower(); kt('màu ảnh theo phòng' in t and 'giờ cao điểm' in t and 'bedazzled' not in t and 'chỉ tính từ lúc go live' in t and 'cn2 từ' in t, 'quản trị booth: analytics bỏ phiên trước go_live_booth (07/12)')
+        kt('Khác' not in await pg.inner_text('#at .chuMau') and '1 lần in lại, in thêm chỉ tính vào doanh thu' in t, '26/12 Analytics: In lại, In thêm không thành màu Khác')
+        await pg.select_option('#at select[aria-label="Chi nhánh"]', 'CN1'); await pg.wait_for_timeout(600)
+        kp = await pg.locator('#at .kpi > div').all_inner_texts(); kt(kp[0].split()[1] == '1' and 'TM 27%' in kp[1], '26/12 Analytics: In thêm không tính phiên, tiền vẫn vào doanh thu')
+        kt(await pg.evaluate("""(()=>{ var h = ngay(new Date()), ds = [], k; for (k = 0; k < 50; k++) ds.push({ luc: h + ' 19:00:00', phong: 'P1', cn: 'CN1', to: 1, kieu: 'Canon R100', tm: 1, ck: 0, tt: 'TM' });
+          ds.push({ luc: h + ' 19:00:00', phong: 'P1', cn: 'CN1', to: 1, kieu: '', tm: 0, ck: 0, tt: 'In lại' }, { luc: h + ' 19:00:00', phong: 'P1', cn: 'CN1', to: 1, kieu: '', tm: 0, ck: 1, tt: 'In thêm · CK' });
+          var r = gyTinh(ds, { chi_nhanh: [{ ma_noi_bo: 'CN1', go_live_booth: '2020-01-01 00:00', phong: [{ ten: 'P1', loai: 'pb' }] }] }, null); return r.n === 50 && !r.ds.some(function (x) { return /^mau/.test(x.id) }); })()"""), '26/12 Gợi ý tuần: In lại, In thêm không thành màu Khác, không đếm phiên')
+        await pg.select_option('#at select[aria-label="Chi nhánh"]', ''); await pg.wait_for_timeout(600)
         await pg.click('#at >> text=Xem cả dữ liệu thử'); await pg.wait_for_timeout(600)
         t = (await pg.inner_text('#at')).lower(); kt('bedazzled' in t and 'đang xem cả dữ liệu thử' in t, 'quản trị booth: analytics màu ảnh, khung, giờ cao điểm (xem cả dữ liệu thử)')
         await pg.select_option('#at select[aria-label="Chi nhánh"]', 'CN3'); await pg.wait_for_timeout(600)

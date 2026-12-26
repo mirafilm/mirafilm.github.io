@@ -12,7 +12,7 @@
 //  chạm trượt – màn có ≥ 100 lần chạm, ≥ 15% không trúng nút → xem bản đồ chạm, nút cần to/dời
 //  hết giờ chọn ảnh ≥ 10% lượt tới màn Chọn ảnh (≥ 30) → tăng giây chọn ảnh ở Cài đặt máy
 //  phòng bỏ ngang cao hơn TB ≥ 8 điểm (≥ 30 lượt) → nếu phòng đó cũng đang giảm phiên thì GỘP vào 1 gợi ý (2 căn cứ), không thì gợi ý riêng
-/* global vgMo, $, esc, goi, bao, DT_HEP, cauHinh, soDo, laSb, laTest, tenKieu, ngay, nd, cong, thuNgay, TQ, duBao, dbT2, dbKhoa, tab, pxO, pxTai, gyTk */
+/* global vgMo, $, esc, goi, bao, DT_HEP, cauHinh, soDo, laSb, laTest, laInQuay, tenKieu, ngay, nd, cong, thuNgay, TQ, duBao, dbT2, dbKhoa, tab, pxO, pxTai, gyTk */
 /* exported veGoiY, gyAn, gyThem */
 var GY = null, GY_LUC = 0, GY_THEM = false, GY_AN = {};
 function gyTuan() { return dbT2(ngay(new Date())); }
@@ -53,7 +53,7 @@ function gyHv(hv, out) {   // luật từ hành vi chạm (18/12) – trả mả
 function gyTinh(ph, cfg, tq, hv, tk) {
   var sd = soDo(cfg || {}), hom = ngay(new Date()), tu28 = cong(hom, -27), live = {}, out = [];
   sd.cn.forEach(function (c) { live[c.ma] = c.live; });
-  var ds = ph.filter(function (p) { if (laSb(p) || laTest(p)) return false; p._ph = p.phong || p.may; p._cn = p.cn || sd.phongCn[p._ph] || ''; return live[p._cn] && p.luc >= live[p._cn] && p.luc.slice(0, 10) >= tu28; });
+  var ds = ph.filter(function (p) { if (laSb(p) || laTest(p) || laInQuay(p)) return false; p._ph = p.phong || p.may; p._cn = p.cn || sd.phongCn[p._ph] || ''; return live[p._cn] && p.luc >= live[p._cn] && p.luc.slice(0, 10) >= tu28; });
   var pt = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
   // 1. mùa vụ tuần tới
   if (tq && tq.dt && tq.dt.length) {
