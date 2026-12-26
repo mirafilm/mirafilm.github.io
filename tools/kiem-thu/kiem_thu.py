@@ -1420,6 +1420,31 @@ async def main():
         await chup(pg, 'quan-ly-coc-thong-bao')
         kt(not pg._loi, 'quản lý app không lỗi JS %s' % pg._loi); await pg.close(); PHIEN_GIA['ql'] = False
         PHIEN_GIA['tok'] = ''
+        # 26/12 Chỉnh công (bản thử demo-mock.js) + app NV rộng trên máy tính cho quản lý
+        MAU_NV = "localStorage.setItem('mfdemo_vai','ql')"
+        doc_js = lambda f: open(os.path.join(GOC, 'nhan-vien', f), encoding='utf-8').read()
+        pg = await trang(b, '/nhan-vien/', kich=(1280, 800), init=MAU_NV + ';' + doc_js('demo-mock.js') + ';document.addEventListener("DOMContentLoaded",function(){' + doc_js('luong-mau.js') + '})')
+        await pg.click('#nDuyet'); await pg.click('#nCC'); await pg.wait_for_selector('#ccForm [data-ften]')
+        kt(await pg.evaluate("(function(){var r=document.getElementById('thanh').getBoundingClientRect(),k=document.querySelector('.khung').getBoundingClientRect();return r.width<100&&r.height>700&&k.width>1000&&document.documentElement.scrollWidth<=innerWidth})()"), 'quản lý trên máy tính: thanh nút bên trái, khung rộng, không cuộn ngang')
+        n0 = await pg.locator('#ccDS .cc-r').count()
+        await pg.click('#ccForm [data-fca="Ca 3"]'); await pg.click('#ccForm [data-ften]'); bd = (await pg.inner_text('.cc-gio'))[:5]
+        await pg.fill('#ccGio', '%02d:%s' % (int(bd[:2]) + 1, bd[3:]))
+        kt(await pg.input_value('#ccPhut') == '60' and '−25.000đ' in await pg.inner_text('#ccXem'), 'Chỉnh công: đi trễ, gõ giờ vào thật → 60 phút, −25.000đ')
+        await pg.click('#ccLuu'); await pg.wait_for_function('document.querySelectorAll("#ccDS .cc-r").length === %d' % (n0 + 1))
+        await pg.click('#ccForm [data-ften]'); kt('Ca này đã có' in await pg.inner_text('#ccXem'), 'Chỉnh công: chọn lại bạn vừa ghi → nhắc ca này đã có dòng')
+        await pg.click('[data-kieu=chia]'); await pg.select_option('#ccTen2', index=1); await pg.fill('#ccDen', '23:59'); await pg.click('#ccLuu'); await pg.wait_for_timeout(200)
+        kt(await pg.locator('#ccDS .cc-r').count() == n0 + 1, 'Chỉnh công: giờ làm thay ngoài ca → không ghi')
+        await pg.fill('#ccDen', '%02d:%s' % (int(bd[:2]) + 2, bd[3:])); x = await pg.inner_text('#ccXem .cc-tinh')
+        kt('−50.000đ' in x and '+50.000đ' in x, 'Chia ca: bạn này trừ, bạn kia cộng bằng nhau')
+        await pg.click('#ccLuu'); await pg.wait_for_function('document.querySelectorAll("#ccDS .cc-r").length === %d' % (n0 + 3))
+        x = pg.locator('#ccDS .cc-r', has_text='Chia ca').first.locator('[data-xoa]'); await x.click(); await x.click(); await pg.wait_for_function('document.querySelectorAll("#ccDS .cc-r").length === %d' % (n0 + 1))
+        kt(True, 'Chia ca: xoá 1 dòng thì xoá cả cặp')
+        await pg.click('[data-kieu=phat]'); await pg.click('#ccForm [data-ften]'); await pg.fill('#ccTien', '50000'); await pg.click('#ccLuu'); await pg.wait_for_timeout(200)
+        kt(await pg.locator('#ccDS .cc-r').count() == n0 + 1 and await pg.input_value('#ccTien') == '50.000', 'Phạt: thiếu lý do → không ghi')
+        await pg.fill('#ccLy', 'quên khoá cửa phòng'); await pg.click('#ccLuu'); await pg.wait_for_function('document.querySelectorAll("#ccDS .cc-r").length === %d' % (n0 + 2)); await chup(pg, 'nv-chinh-cong-pc')
+        await pg.set_viewport_size({'width': 320, 'height': 640}); await pg.wait_for_timeout(200)
+        kt(await pg.evaluate('document.documentElement.scrollWidth') <= 320, 'Chỉnh công: màn 320px không cuộn ngang')
+        kt(not pg._loi, 'Chỉnh công không lỗi JS %s' % pg._loi); await pg.close()
 
         print('Quản trị booth')
         pg = await trang(b, '/booth/', kich=(1280, 800))

@@ -175,7 +175,7 @@
   function btNV(lenh, a) {
     a = a || {};
     var ht = caHT(), GIO = { 'Ca 1': ['09:30', '13:30'], 'Ca 2': ['13:30', '17:30'], 'Ca 3': ['17:30', '22:30'] };
-    if (lenh === 'vao') return { admin: ADM || undefined, chiXem: ADM || undefined, email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, qlCN: S.qlCN, dangCa: S.dangCa, phaiDoi: false, vtCfg: { bk: 150, batBuoc: true },
+    if (lenh === 'vao') return { admin: ADM || undefined, chiXem: ADM || undefined, email: 'demo@nv.mirafilm.vn', ten: S.ten, cn: S.ql ? ['CN1', 'CN2', 'CN3'] : ['CN1', 'CN3'], ql: S.ql, qlCN: S.qlCN, dcc: S.ql ? 1 : 0, dangCa: S.dangCa, phaiDoi: false, vtCfg: { bk: 150, batBuoc: true },
       caMo: [{ cn: 'CN1', ngay: ht.ngay, ca: ht.ca, gio: GIO[ht.ca].join(' – ') }] };
     if (lenh === 'vaoCa') {   // 11/12: bắt buộc xác minh vị trí (giống máy chủ)
       if (!a.vt && !a.khongXM) return { canXacMinh: true, tb: 'Chưa lấy được vị trí' + (a.vtLoi ? ' (' + a.vtLoi + ')' : ''), choKXM: true, bk: 150 };
@@ -318,6 +318,18 @@
     // 18/12 bản thử tab Lương (luong-mau.js): quản lý xem + duyệt theo tuần, chỉ CN mình phụ trách
     if (lenh === 'luong') { if (!S.ql) loi('Chỉ quản lý xem được bảng lương'); if (!window.LuongMau) loi('Thiếu luong-mau.js'); return window.LuongMau({ th: a.th, cn: a.cn && S.qlCN.indexOf(a.cn) >= 0 ? [a.cn] : S.qlCN }); }
     if (lenh === 'luongDuyet') { if (!S.ql) loi('Chỉ quản lý được duyệt'); (a.ds || []).forEach(function (x) { if (S.qlCN.indexOf(x.cn) < 0) loi('Không phụ trách ' + x.cn); }); return window.LuongMau.duyet(a.ds || [], S.ten); }
+    if (lenh === 'dcc' || lenh === 'dccThem' || lenh === 'dccXoa') {   // 26/12 Chỉnh công: ca lấy từ luong-mau.js, dòng mẫu bịa
+      if (!S.ql) loi('Chỉ quản lý chỉnh được công');
+      var LG = { CN1: 25000, CN2: 27000, CN3: 25000 }, soM = 0, dMau = function (lui, cn, ca, ten, loai, phut, tien, lyDo, nguoi, xoa) { return { id: 'm' + (++soM), cn: cn, ngay: cong(hom(), -lui), ca: ca, ten: ten, loai: loai, phut: phut, tien: tien || Math.round(phut / 60 * LG[cn]), lyDo: lyDo, nguoi: nguoi, xoa: xoa }; };
+      if (!S.dcc) { S.dcc = [dMau(1, 'CN1', 'Ca 3', 'Kim Thoa', 'Làm thêm giờ', 40, 0, 'ra 23:10, hết ca 22:30', 'duyệt từ Ra ca', 0), dMau(2, 'CN3', 'Ca 1', 'Ngọc Ngà', 'Đi trễ', -30, 0, 'vào 09:00', S.ten, 1), dMau(3, 'CN3', 'Ca 2', 'Tường Vi', 'Chia ca (in/out giữa ca)', -120, 0, 'Ngọc Giàu làm 13:30–15:30', S.ten, 1),
+        dMau(3, 'CN3', 'Ca 2', 'Ngọc Giàu', 'Chia ca (in/out giữa ca)', 120, 0, 'thay Tường Vi 13:30–15:30', S.ten, 1), dMau(5, 'CN1', 'Ca 3', 'Huỳnh Như', 'Phụ cấp', 0, 20000, 'full 3 ca', 'tự tính', 0), dMau(6, 'CN1', 'Ca 2', 'Bảo Hân', 'Phụ cấp', 0, 30000, 'chạy qua CN3 lấy giấy in', S.ten, 1), dMau(8, 'CN3', 'Ca 3', 'Khiết Miêu', 'Phạt', 0, -50000, 'quên khoá cửa phòng', S.ten, 1),
+        dMau(2, 'CN2', 'Ca 2', 'Trúc Anh', 'Về sớm', -30, 0, 'ra 17:00', S.ten, 1)]; S.dcc[2].luot = S.dcc[3].luot = 1; S.dccId = 100; }
+      if (lenh === 'dccThem') { S.dccLuot = (S.dccLuot || 1) + 1; (a.ds || []).forEach(function (x) { if (S.qlCN.indexOf(x.cn) < 0) loi('Không phụ trách ' + x.cn); S.dcc.push({ luot: S.dccLuot, id: 'm' + (++S.dccId), cn: x.cn, ngay: x.ngay, ca: x.ca, ten: x.ten, loai: x.loai, phut: x.phut, tien: x.tien || Math.round(x.phut / 60 * LG[x.cn]), lyDo: x.lyDo, nguoi: S.ten, xoa: 1 }); }); return { ok: true }; }
+      if (lenh === 'dccXoa') { var bo = S.dcc.filter(function (x) { return x.id === a.id; })[0]; S.dcc = S.dcc.filter(function (x) { return x !== bo && !(bo && bo.luot && x.luot === bo.luot); }); return { ok: true }; }
+      var th = a.th || hom().slice(0, 7), bang = window.LuongMau({ th: th, cn: S.qlCN }), gom = {}, nvM = {};
+      bang.nguoi.forEach(function (p) { (nvM[p.cn] = nvM[p.cn] || []).push(p.ten); p.dsCa.forEach(function (c) { var k = p.cn + c.d + c.ca, t = new Date(c.d + 'T00:00:00Z').getUTCDay(), ct = t === 0 || t === 6, i = +c.ca.slice(3); if (!gom[k]) gom[k] = { cn: p.cn, ngay: c.d, ca: c.ca, bd: i === 1 ? (ct ? '08:30' : '09:30') : i === 2 ? '13:30' : '17:30', kt: i === 1 ? '13:30' : i === 2 ? '17:30' : t === 5 || ct ? '23:30' : '22:30', lg: LG[p.cn], nv: [] }; gom[k].nv.push(p.ten); }); });
+      return { hom: hom(), th: th, cns: S.qlCN, nv: nvM, ca: Object.keys(gom).map(function (k) { return gom[k]; }), ds: S.dcc.filter(function (x) { return S.qlCN.indexOf(x.cn) >= 0 && x.ngay.slice(0, 7) === th; }) };
+    }
     if (lenh === 'dsDoi') return (S.doi || []).filter(function (x) { return S.ql || x.ten === S.ten; });
     if (lenh === 'xinDoi') { S.doi = S.doi || []; if (S.doi.some(function (x) { return x.ten === S.ten && x.ngay === a.ngay && x.ca === a.ca && x.tt === 'cho'; })) loi('Bạn đã gửi yêu cầu cho ca này, chờ quản lý duyệt');
       var bd = a.ngay === hom() && gioNay() >= ({ 'Ca 1': '09:30', 'Ca 2': '13:30', 'Ca 3': '17:30' })[a.ca];

@@ -303,7 +303,7 @@ button:not([disabled]):active { box-shadow: inset 0 0 0 100vmax rgba(255,255,255
 button:disabled { cursor: not-allowed; }
 button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 </style>
-<link rel="stylesheet" href="/chung/thanh-noi.css?v=671b44b9">
+<link rel="stylesheet" href="/chung/thanh-noi.css?v=671b44b9"><link rel="stylesheet" href="quan-ly.css?v=729cbcaf">
 </head>
 <body>
 <div class="khung">
@@ -380,7 +380,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     </div>
     <div id="tabChot" class="an"></div>
     <div id="tabLich" class="an"><h1 style="margin:4px 0 10px">Lịch ca</h1><div id="dkNoi"></div></div>
-    <div id="tabDuyet" class="an"><div class="seg" id="segQL" style="margin-bottom:10px"><button type="button" data-q="vqlNoi" class="on">Việc quản lý <b id="vqlDem" class="vq-dem"></b></button><button type="button" data-q="dyNoi">Cần duyệt <b id="dyDem" class="vq-dem"></b></button><button type="button" data-q="lgNoi">Lương <b id="lgDem" class="vq-dem"></b></button></div><div id="vqlNoi"></div><div id="dyNoi" class="an"></div><div id="lgNoi" class="an"></div></div>
+    <div id="tabDuyet" class="an"><div class="seg" id="segQL" style="margin-bottom:10px"><button type="button" data-q="vqlNoi" class="on">Việc <b id="vqlDem" class="vq-dem"></b></button><button type="button" data-q="dyNoi">Cần duyệt <b id="dyDem" class="vq-dem"></b></button><button type="button" data-q="ccNoi" id="nCC" class="an">Chỉnh công</button><button type="button" data-q="lgNoi">Lương <b id="lgDem" class="vq-dem"></b></button></div><div id="vqlNoi"></div><div id="dyNoi" class="an"></div><div id="ccNoi" class="an"></div><div id="lgNoi" class="an"></div></div>
     <div id="tabSoTay" class="an"></div>
     <div id="tabHoiDap" class="an"></div>
     <div id="tabUuDai" class="an"></div>
@@ -413,6 +413,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   <button data-t="tabChot" data-dong="tick"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 15l2 2 4-4"/></svg>Chốt ca</button>
   <button data-t="tabHoiDap" data-dong="lac"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H10l-5 4z"/><path d="M9 9h6M9 12h3"/></svg>Hỏi đáp</button>
   <button data-t="tabDuyet" class="an" id="nDuyet" data-dong="tick"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Quản lý</button>
+  <button data-t="tabLich" class="chi-pc" data-dong="tick"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M10 10v10M15 10v10"/></svg>Lịch</button>
   <button data-t="tabUuDai" id="nUuDai" data-dong="lac"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
@@ -421,7 +422,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 <script src="khach.js?v=9d788374"></script>
 <script src="dang-ky.js?v=3661998c"></script>
 <script src="duyet.js?v=f76218e0"></script>
-<script src="viec-ql.js?v=35b15dfc"></script><script src="luong.js?v=8de5d9ea"></script><script src="chi-ket.js?v=f1cc2158"></script>
+<script src="viec-ql.js?v=35b15dfc"></script><script src="chinh-cong.js?v=e5e43940"></script><script src="luong.js?v=8de5d9ea"></script><script src="chi-ket.js?v=f1cc2158"></script>
 <script src="so-tay.js?v=ae5ae86a"></script>
 <script src="hoi-dap.js?v=6eedcbac"></script>
 <script src="uu-dai.js?v=6d2438e0"></script>
@@ -484,7 +485,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
     [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t || (t === 'tabSoTay' && b.getAttribute('data-t') === 'tabHoiDap') || ((t === 'tabLich' || t === 'tabTB') && b.getAttribute('data-t') === 'tabThem')); });   // 21/12: Sổ tay mở từ Hỏi đáp; Lịch, Bảng thông báo nằm trong Thêm
     if (t === 'tabChot') window.ChotCa.mo();
     if (t === 'tabLich') window.DangKy.mo();
-    if (t === 'tabDuyet') { window.ViecQL.mo(); window.Duyet.mo(); window.LuongQL.mo(); }
+    if (t === 'tabDuyet') { window.ViecQL.mo(); window.Duyet.mo(); window.LuongQL.mo(); window.ChinhCong.mo(); }
     if (t === 'tabSoTay') window.SoTay.mo();
     if (t === 'tabHoiDap') window.HoiDap.mo(); else window.HoiDap.dung();
     if (t === 'tabUuDai') window.UuDai.mo();
@@ -717,7 +718,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.LuongQL.gan({ nv: nv, NV: d }); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.LuongQL.gan({ nv: nv, NV: d }); window.ChinhCong.gan({ nv: nv, bao: bao, NV: d }); document.body.classList.toggle('ql-pc', !!d.ql); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.HoiDap.gan({ API: API, nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
