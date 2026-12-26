@@ -216,12 +216,15 @@ function soCon(k) {   // Sổ = Chứng từ · Hộp nhận · Hạn & lịch
   var cho = theoVP(D.ds).filter(function (r) { return r.tt === 'cho_gui' || r.tt === 'cho' }).length, han = theoVP(D.han).filter(function (x) { return x.con <= 7 }).length;
   return '<h2>Sổ</h2><div class="vpPhan" role="tablist">' + [['so', 'Chứng từ', 0], ['hop', 'Hộp nhận', cho], ['han', 'Hạn & lịch', han]].map(function (x) { return '<button role="tab" aria-selected="' + (k === x[0]) + '" class="' + (k === x[0] ? 'on' : '') + '" onclick="tab(\'' + x[0] + '\')">' + x[1] + (x[2] ? ' <b>' + x[2] + '</b>' : '') + '</button>' }).join('') + '</div>';
 }
+function napSoi() {   // sổ chỉ tải 200 tệp mới nhất: lấy thêm tệp cũ chưa cho điều hành xem
+  return goi('vpDS', { tt: 'chua_soi' }).then(function (d) { var co = {}; D.ds.forEach(function (r) { co[r.id] = 1 }); D.ds = D.ds.concat(d.ds.filter(function (r) { return !co[r.id] })); if (TAB === 'so') veSo(); }, function (e) { bao(e.message); });
+}
 function veSo() {
-  var ds = theoVP(D.ds).filter(function (r) { return r.tt !== 'xac_minh' && r.tt !== 'cho_gui' && (MANG === 'tat_ca' || mangCua(r) === MANG) && (LOC_TT === 'tat_ca' || r.tt === LOC_TT) &&
+  var ds = theoVP(D.ds).filter(function (r) { return r.tt !== 'xac_minh' && r.tt !== 'cho_gui' && (MANG === 'tat_ca' || mangCua(r) === MANG) && (LOC_TT === 'tat_ca' || (LOC_TT === 'chua_soi' ? r.can_soi : r.tt === LOC_TT)) &&
     (!TIM || [r.tieu_de, r.ben, r.so_hieu, r.ten_goc, r.loai].join(' ').toLowerCase().indexOf(TIM.toLowerCase()) >= 0) });
   $('so').innerHTML = soCon('so') + '<div class="vpNut" style="margin-bottom:12px"><button class="n chinh" onclick="tab(\'hop\')">Tải lên chứng từ</button></div><div class="chip">' + MANG_DS.map(function (m) { return '<button class="' + (MANG === m[0] ? 'on' : '') + '" onclick="MANG=\'' + m[0] + '\';veSo()">' + m[1] + '</button>' }).join('') + '</div>' +
-    '<div class="vpLoc"><input id="vpTim" type="search" placeholder="Tìm tên, bên kia, số hiệu" value="' + esc(TIM) + '" oninput="TIM=this.value;clearTimeout(window.T_T);window.T_T=setTimeout(veSoGiu,250)"><select onchange="LOC_TT=this.value;veSo()">' +
-    [['tat_ca', 'Mọi trạng thái'], ['can_xem', 'Cần anh xem'], ['xong', 'Đã xếp'], ['cho', 'Đang chờ đọc'], ['loi', 'Đọc lỗi'], ['bo', 'Đã bỏ']].map(function (o) { return '<option value="' + o[0] + '"' + (LOC_TT === o[0] ? ' selected' : '') + '>' + o[1] + '</option>' }).join('') + '</select></div>' +
+    '<div class="vpLoc"><input id="vpTim" type="search" placeholder="Tìm tên, bên kia, số hiệu" value="' + esc(TIM) + '" oninput="TIM=this.value;clearTimeout(window.T_T);window.T_T=setTimeout(veSoGiu,250)"><select onchange="LOC_TT=this.value;veSo();if(LOC_TT===\'chua_soi\')napSoi()">' +
+    [['tat_ca', 'Mọi trạng thái'], ['can_xem', 'Cần anh xem'], ['xong', 'Đã xếp'], ['cho', 'Đang chờ đọc'], ['loi', 'Đọc lỗi'], ['bo', 'Đã bỏ']].concat(LA_DH ? [] : [['chua_soi', 'Chưa cho điều hành xem']]).map(function (o) { return '<option value="' + o[0] + '"' + (LOC_TT === o[0] ? ' selected' : '') + '>' + o[1] + '</option>' }).join('') + '</select></div>' +
     (ds.length ? '<div class="vpDs">' + ds.map(dong).join('') + '</div>' : '<p class="nho">Chưa có chứng từ nào ở mục này.</p>');
 }
 function veSoGiu() { var c = $('vpTim'), p = c ? c.selectionStart : 0; veSo(); c = $('vpTim'); if (c) { c.focus(); c.setSelectionRange(p, p); } }
@@ -371,7 +374,7 @@ function moSua(id) {
     '<label>Văn phòng<select id="s_vp">' + D.cai.vp.map(function (v) { return '<option value="' + esc(v.k) + '"' + (v.k === r.vp ? ' selected' : '') + '>' + esc(v.ten) + '</option>' }).join('') + '</select></label>' +
     c('thu_muc', 'Thư mục Drive', [''].concat(D.thu_muc)) + o('ten_moi', 'Tên tệp trên Drive', '', 1) + '</div>' +
     (r.ghi_chu ? '<div class="vpGhi">' + esc(r.ghi_chu) + '</div>' : '') +
-    (!LA_DH && r.can_soi ? '<div class="vpNut"><button class="n" onclick="boMP(' + r.id + ')">Không phải của Minh Phú</button><span class="nho">' + (r.mp === 1 ? 'Tệp có nhắc tới Minh Phú.' : 'Tệp chưa được soi Minh Phú.') + ' Bấm nút thì tài khoản điều hành thấy tệp này khi đã xếp xong.</span></div>' : '') +
+    (!LA_DH && r.can_soi ? '<div class="vpNut"><button class="n" onclick="boMP(' + r.id + ')">Không phải của Minh Phú</button><span class="nho">' + (r.can_soi === 1 ? 'Tệp có nhắc tới Minh Phú.' : 'Tệp chưa được soi Minh Phú.') + ' Bấm nút thì tài khoản điều hành thấy tệp này khi đã xếp xong.</span></div>' : '') +
     '<div class="vpNut" style="margin-top:14px"><button class="n chinh" onclick="luuSua(' + r.id + ',1)">' + (r.tt === 'xong' ? 'Lưu' : 'Xác nhận') + '</button>' +
     '<button class="n" onclick="moTep(' + r.id + ')">Mở tệp</button>' + (r.drive_id && !/^doi:/.test(r.drive_id) ? '<a class="n" style="display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--vien);border-radius:8px;text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + esc(r.drive_id) + '/view">Trên Drive</a>' : '') +
     (r.tt !== 'cho' && !(LA_DH && r.tt === 'xong') ? '<button class="n" onclick="docLai(' + r.id + ')">Đọc lại</button>' : '') + '<button class="n do" onclick="boCT(' + r.id + ', this)">Bỏ</button><button class="n" onclick="dongSua()">Đóng</button></div>';
