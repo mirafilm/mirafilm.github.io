@@ -7,7 +7,7 @@
 //  3. Mức nền mỗi chi nhánh = TB 4 tuần đủ gần nhất sau khi chia hệ số mùa. Dự báo tuần = mức nền × hệ số mùa tuần đó.
 //  4. Tuần/tháng đang chạy = số đã chốt + phần còn lại theo tỉ trọng thứ trong tuần (8 tuần gần nhất).
 /* global lkKem, $, esc, tien, trieu, soHai, ngay, nd, cong, thuNgay, CN, MAU_CN, TQ, TQ_CN, bangDT, khungSvg, rong, cao, cotChong, bdBat, buocNhan, dongTip, ptDoi, chuGiai, veBd2, veBd3 */
-/* exported veTqNoi */
+/* exported veTqNoi, ccCaMo, ccCaHet, CC_KY */
 var TET = ['2025-01-29', '2026-02-17', '2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03'];   // mùng 1 Tết âm lịch
 function dbT2(s) { var x = nd(s); return cong(s, -((x.getDay() + 6) % 7)); }
 function dbKhoa(t2) {   // khoá mùa vụ của tuần bắt đầu t2
@@ -57,19 +57,62 @@ function veTqNoi() {
     '<div><span>Dự báo cả tháng</span><b>' + trieu(dbThang) + '</b><span>còn ' + trieu(conLai) + ' | theo mùa vụ</span></div>' +
     (coNamTr ? '<div class="pc2"><span>Cùng kỳ năm trước</span><b>' + trieu(namT) + '</b><span>' + ptDoi(thang, namT) + ' năm nay</span></div>' : '') + '</div>';
   h += '<div class="the"><h3>Doanh thu theo tuần | 3 chi nhánh + dự báo</h3>' + chuGiai(CN.map(function (c) { return [MAU_CN[c], c] }).concat([['db', 'Dự báo'], ['nt', 'Cùng tuần năm trước']])) + '<div class="bd" id="bd1"></div><div id="ccTuanDb"></div></div>';
-  h += '<div class="the"><h3>Theo ngày | 14 ngày</h3><table class="tdtSo"><tr><th>Ngày</th>' + CN.map(function (c) { return '<th class="r">' + c + '</th>' }).join('') + '<th class="r">Tổng</th><th class="r"><span class="soDai">Phiên máy booth</span><span class="soNgan">Phiên</span></th></tr>';
-  var phNgay = {}; d.may.forEach(function (r) { phNgay[r.ngay] = (phNgay[r.ngay] || 0) + r.so; });
-  for (i = 0; i < 14; i++) { n = cong(cuoi, -i); var w = nd(n).getDay(); h += '<tr' + (w === 0 || w === 6 ? ' class="cuoiTuan"' : '') + '><td class="thu">' + thuNgay(n) + '</td>' + CN.map(function (c) { return '<td class="r">' + (DT[n] && DT[n][c] != null ? lkKem('ds', { cn: c, ngay: n }, soHai(DT[n][c])) : '<span class="nho">–</span>') + '</td>' }).join('') + '<td class="r"><b style="font-weight:600">' + soHai(tong(n)) + '</b></td><td class="r">' + (phNgay[n] ? lkKem('ph', { ngay: n }, phNgay[n]) : '') + '</td></tr>'; }
-  h += '</table></div>';
+  h += '<div class="the" id="ccNgay"></div>';
   h += '<details class="the ccThem"' + (window.CC_THEM ? ' open' : '') + ' ontoggle="CC_THEM=this.open;if(this.open){veBd2(CC_DT,CC_CUOI);veBd3(CC_DT,CC_CUOI)}"><summary><h3>Từng chi nhánh: theo ngày, theo máy</h3></summary>' +
     '<div class="chip" style="margin-top:12px">' + CN.map(function (c) { return '<button class="' + (TQ_CN === c ? 'on' : '') + '" onclick="TQ_CN=\'' + c + '\';veTqNoi()"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;background:' + MAU_CN[c] + '"></i>' + c + '</button>' }).join('') + '</div>' +
     '<h3>' + TQ_CN + ': doanh thu ngày, 30 ngày</h3>' + chuGiai([[MAU_CN[TQ_CN], 'Doanh thu ngày'], ['gach', 'Cùng thứ tuần trước']]) + '<div class="bd" id="bd2"></div>' +
     '<h3 style="margin-top:18px">' + TQ_CN + ': từng máy, 14 ngày</h3><div id="cg3"></div><div class="bd" id="bd3"></div></details>';
   h += '<p class="nho ghiChu ccCach">Cách dự báo: mỗi tuần trong năm có 1 hệ số mùa (lễ, Tết, thi học kì, nghỉ hè) tính từ số thật các năm trước của mọi chi nhánh, bỏ 8 tuần đầu khi chi nhánh mới mở. Dự báo = mức 4 tuần gần nhất (đã bỏ mùa) × hệ số tuần cần dự báo. Tuần chỉ có 1 năm số liệu thì hệ số giảm một nửa cho chắc.</p>';
-  $('cc').innerHTML = h;
+  $('cc').innerHTML = h; veCcNgay();
   window.CC_DT = DT; window.CC_CUOI = cuoi;
   veBd1Db(DT, cuoi, tong, db);
   if (window.CC_THEM) { veBd2(DT, cuoi); veBd3(DT, cuoi); }
+}
+// 26/12 (Hào: xem doanh thu theo ca, từng ngày, từng chi nhánh): bảng ngày.
+//   Cả 3 chi nhánh: mỗi ngày 1 hàng, bấm ngày thì bung Ca 1, 2, 3 ngay bên dưới. Chọn 1 chi nhánh: 3 ca thành 3 cột.
+//   Số từng ca (c1–c3) cùng nguồn với số ngày nên cộng 3 ca luôn bằng cả ngày. Máy chủ chưa gửi (null) thì không bung, không coi là 0đ.
+var CC_CN = '', CC_KY = '14', CC_MO = {};
+function ccCaMo(n) { CC_MO[n] = !CC_MO[n]; veCcNgay('[data-ngay="' + n + '"]'); }
+function ccCaHet(mo) { CC_MO = {}; if (mo) [].forEach.call(document.querySelectorAll('#ccNgay [data-ngay]'), function (b) { CC_MO[b.getAttribute('data-ngay')] = true }); veCcNgay('.ccHet'); }
+function veCcNgay(giu) {
+  var el = $('ccNgay'); if (!el) return;
+  var M = {}, ph = {}, hom = TQ.hom, cuoi = hom, i, n, ds = [], mot = CN.length === 1 ? CN[0] : CN.indexOf(CC_CN) >= 0 ? CC_CN : '';
+  TQ.dt.forEach(function (r) { (M[r.ngay] = M[r.ngay] || {})[r.cn] = { t: r.tong, ca: r.c1 == null ? null : [r.c1, r.c2, r.c3] }; });
+  TQ.may.forEach(function (r) { if (!mot || r.cn === mot) ph[r.ngay] = (ph[r.ngay] || 0) + r.so; });
+  if (!M[hom]) cuoi = Object.keys(M).sort().pop() || hom;
+  var dau = hom.slice(0, 8) + '01', tu = CC_KY === '14' ? cong(cuoi, -13) : CC_KY === 'thang' ? dau : cong(dau, -1).slice(0, 8) + '01';
+  for (n = CC_KY === 'truoc' ? cong(dau, -1) : CC_KY === 'thang' ? hom : cuoi; n >= tu; n = cong(n, -1)) ds.push(n);
+  var o = function (n, c, k) { var x = (M[n] || {})[c]; return !x ? null : k == null ? x.t : x.ca ? x.ca[k] : null; };
+  var gom = function (n, k) { var s = null; CN.forEach(function (c) { var v = o(n, c, k); if (v != null) s = (s || 0) + v; }); return s; };
+  var so = function (v, d) { return '<td class="r">' + (v == null ? '<span class="nho">–</span>' : !v ? '<span class="nho">0</span>' : d ? lkKem('ds', d, soHai(v)) : soHai(v)) + '</td>'; };
+  var dam = function (v, d) { return so(v, d).replace('class="r"', 'class="r ccT"'); };
+  var oPh = function (n) { return '<td class="r">' + (ph[n] ? lkKem('ph', mot ? { cn: mot, ngay: n } : { ngay: n }, ph[n]) : '') + '</td>'; };
+  var lop = function (n) { var w = nd(n).getDay(); return w === 0 || w === 6 ? ' class="cuoiTuan"' : ''; };
+  // trung bình 1 ngày: bỏ hôm nay (ca chưa chốt đủ) và ngày không có số
+  var tb = function (f) { var s = 0, m = 0; ds.forEach(function (n) { if (n === hom) return; var v = f(n); if (v != null) { s += v; m++; } }); return m ? Math.round(s / m / 1e4) * 1e4 : null; };
+  var coCa = ds.some(function (n) { return mot ? o(n, mot, 0) != null : gom(n, 0) != null }), r = '', cot;
+  if (mot) {
+    cot = ['Ca 1', 'Ca 2', 'Ca 3', 'Tổng'];
+    r += '<tr class="ccTb"><td>TB ngày</td>' + [0, 1, 2].map(function (k) { return so(tb(function (n) { return o(n, mot, k) })) }).join('') + dam(tb(function (n) { return o(n, mot) })) + '<td></td></tr>';
+    r += ds.map(function (n) { return '<tr' + lop(n) + '><td class="thu">' + thuNgay(n) + '</td>' + [0, 1, 2].map(function (k) { return so(o(n, mot, k), { cn: mot, ngay: n, ca: 'Ca ' + (k + 1) }) }).join('') + dam(o(n, mot), { cn: mot, ngay: n }) + oPh(n) + '</tr>' }).join('');
+  } else {
+    cot = CN.concat(['Tổng']);
+    r += '<tr class="ccTb"><td>TB ngày</td>' + CN.map(function (c) { return so(tb(function (n) { return o(n, c) })) }).join('') + dam(tb(function (n) { return gom(n) })) + '<td></td></tr>';
+    ds.forEach(function (n) {
+      var bung = gom(n, 0) != null, mo = bung && CC_MO[n];
+      r += '<tr' + lop(n) + '><td class="thu">' + (bung ? '<button class="ccNut" data-nut="tu-do" data-ngay="' + n + '" aria-expanded="' + !!mo + '" onclick="ccCaMo(\'' + n + '\')">' + thuNgay(n) + '</button>' : thuNgay(n)) + '</td>' +
+        CN.map(function (c) { return so(o(n, c), { cn: c, ngay: n }) }).join('') + dam(gom(n)) + oPh(n) + '</tr>';
+      if (mo) for (i = 0; i < 3; i++) r += '<tr class="ccCa"><td>Ca ' + (i + 1) + '</td>' + CN.map(function (c) { return so(o(n, c, i), { cn: c, ngay: n, ca: 'Ca ' + (i + 1) }) }).join('') + dam(gom(n, i)) + '<td></td></tr>';
+    });
+  }
+  var chon = function (ten, bien, d, v) { return '<select aria-label="' + ten + '" onchange="' + bien + '=this.value;veCcNgay()">' + d.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select>'; };
+  var het = Object.keys(CC_MO).some(function (n) { return CC_MO[n] && ds.indexOf(n) >= 0 });
+  el.innerHTML = '<div class="ccDau"><h3>Theo ngày, theo ca</h3>' + (!mot && coCa ? '<button class="n ccHet" data-nut="tu-do" onclick="ccCaHet(' + !het + ')">' + (het ? 'Thu gọn' : 'Mở hết ca') + '</button>' : '') + '</div>' +
+    '<div class="chip locTq">' + (CN.length > 1 ? chon('Chi nhánh', 'CC_CN', [['', 'Cả ' + CN.length + ' chi nhánh']].concat(CN.map(function (c) { return [c, c] })), mot) : '') +
+    chon('Thời gian', 'CC_KY', [['14', '14 ngày'], ['thang', 'Tháng này'], ['truoc', 'Tháng trước']], CC_KY) + '</div>' +
+    '<table class="tdtSo ccBang"><tr><th>Ngày</th>' + cot.map(function (x) { return '<th class="r">' + x + '</th>' }).join('') + '<th class="r"><span class="soDai">Phiên máy booth</span><span class="soNgan">Phiên</span></th>' + '</tr>' + r + '</table>' +
+    '<p class="nho ccGhi">' + (coCa ? (mot ? '' : 'Bấm vào ngày để xem từng ca. ') + 'Ca chưa chốt mới có tiền cọc đặt lịch. TB ngày không tính hôm nay.' : 'Chưa có số từng ca.') + '</p>';
+  if (giu) { var f = el.querySelector(giu); if (f) f.focus({ preventScroll: true }); }
 }
 // 12 tuần đã qua + tuần đang chạy (phần còn lại dự báo, viền nét đứt) + 6 tuần tới; chấm xám = cùng tuần năm trước
 function veBd1Db(DT, cuoi, tong, db) {
