@@ -59,7 +59,7 @@ function veTc() {
   var h = '<div class="vpDau tcDau"><h2>Tài chính</h2>' + (rieng ? '' : '<select aria-label="Kỳ báo cáo" onchange="TC_KY=this.value;veTc()">' + chon + '</select>') + '</div>' +
     '<div class="vpPhan tcPhan" role="tablist">' + [['chung', 'Chung'], ['cn', 'Chi nhánh'], ['so', 'Sổ chi'], ['db', 'Dự báo'], ['kt', 'Kế toán']].map(function (x) { return '<button role="tab" aria-selected="' + (TC_PHAN === x[0]) + '" class="' + (TC_PHAN === x[0] ? 'on' : '') + '" onclick="TC_PHAN=\'' + x[0] + '\';veTc()">' + x[1] + '</button>' }).join('') + '</div>';
   if (!rieng && TC_KY > TC.dong && /^\d{4}-\d\d$/.test(TC_KY)) h += '<div class="the tcKe">' + tcTen(TC_KY) + ' chưa đủ chi phí: tiền thuê, lương, điện nước ghi vào sổ cuối tháng. Lãi bên dưới vì vậy cao hơn thật.</div>';
-  el.innerHTML = h + ({ chung: tcChung, cn: tcChiNhanh, so: tcSoGD, db: tcDuBao, kt: tcKeToan })[TC_PHAN]() + '<p class="nho tcNguon">Lấy từ Sổ thu chi MIRAFILM, cập nhật ' + esc(TC.luc) + '. Số tiền tính bằng triệu đồng. <a href="' + esc(TC.link) + '" target="_blank" rel="noopener">Mở Sheets</a></p>';
+  el.innerHTML = h + ({ chung: tcChung, cn: tcChiNhanh, so: tcSoGD, db: tcDuBao, kt: tcKeToan })[TC_PHAN]() + '<p class="nho tcNguon">Lấy từ Sổ thu chi MIRAFILM, cập nhật ' + esc(TC.luc) + '. Số tiền tính bằng triệu đồng.' + (TC.link ? ' <a href="' + esc(TC.link) + '" target="_blank" rel="noopener">Mở Sheets</a>' : '') + '</p>';
 }
 function tcKpi(ds) { return '<div class="the tcKpi">' + ds.map(function (x) { return '<div><span>' + x[0] + '</span><b' + (x[1] < 0 ? ' class="do"' : '') + '>' + tcSo(x[1]) + '</b><small>' + (x[2] || '') + '</small></div>' }).join('') + '</div>'; }
 function tcSs(a, b, ten) { var p = tcPT(a, b); return p == null ? '' : soPT(p) + ' so ' + ten; }

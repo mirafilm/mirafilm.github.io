@@ -39,10 +39,9 @@ function ra(chuDong) {
 var TABS = [['hn', 'Văn phòng', '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>'], ['bt', 'Bản tin', '<path d="M5 4h12v16H6a1 1 0 0 1-1-1z"/><path d="M17 8h2v11a1 1 0 0 1-2 0M8 8h6M8 12h6M8 16h4"/>'], ['viec', 'Việc', '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>'], ['tc', 'Tài chính', '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'], ['so', 'Sổ', '<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/>'],
   ['hop', 'Hộp nhận', '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'], ['han', 'Hạn & lịch', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
   ['cai', 'Cài đặt', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>']];
+var LA_DH = false;
 function moVo(d) {
-  if (d.dh || d.vai === 'dh') {   // vai điều hành: báo tại chỗ, không đăng xuất phiên /booth đang dùng
-    $('dnMo').hidden = true; $('dnForm').hidden = false; $('baoDN').textContent = 'Tài khoản điều hành dùng ở mirafilm.vn/booth'; return;
-  }
+  LA_DH = !!d.dh; document.body.classList.toggle('vaiDH', LA_DH);   // 27/12 vai điều hành: máy chủ đã lọc dữ liệu, trang chỉ ẩn phần không dùng được
   if (d.vai !== 'admin') { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Trang Văn phòng chỉ dành cho quản trị. Quản lý dùng /booth'; return; }
   document.body.classList.remove('khoa'); $('dangNhap').style.display = 'none'; $('vo').style.display = '';
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b>';
@@ -95,6 +94,7 @@ function vpTen(k) { var v = ((D && D.cai.vp) || []).filter(function (x) { return
 // ---------- vẽ ----------
 function ve() {
   if (!D) return;
+  $('vpChon').hidden = D.cai.vp.length < 2;
   $('vpChon').innerHTML = '<option value="tat_ca">Cả 2 văn phòng</option>' + D.cai.vp.map(function (v) { return '<option value="' + esc(v.k) + '"' + (VP === v.k ? ' selected' : '') + '>' + esc(v.ten) + '</option>' }).join('');
   if (VP !== 'tat_ca' && !D.cai.vp.some(function (v) { return v.k === VP })) VP = 'tat_ca';
   var tb = TAB.split(':')[0];
@@ -142,7 +142,7 @@ function viecPhong(p) {   // → [{muc, tieu, nd, mo}] của 1 phòng
   return v.sort(function (a, b) { return MUC[a.muc] - MUC[b.muc] });
 }
 function veHn() {
-  var h = '<div class="vpDau"><h2>Văn phòng</h2><span class="nho">' + (VP === 'tat_ca' ? 'Mirafilm + Minh Phú' : esc(vpTen(VP))) + '</span></div>';
+  var h = '<div class="vpDau"><h2>Văn phòng</h2><span class="nho">' + (VP === 'tat_ca' ? D.cai.vp.map(function (v) { return esc(v.ten) }).join(' + ') : esc(vpTen(VP))) + '</span></div>';
   if (!D.co_khoa) h += '<div class="the vpNhac">Thư ký chưa chạy: máy chủ chưa có khoá Claude API. Chứng từ vẫn được nhận, chờ đọc.</div>';
   var tong = { do: 0, cam: 0, vang: 0 };
   var o = PHONG.map(function (p) {
@@ -161,7 +161,7 @@ function veHn() {
   h += '<div class="vpMatBang k-' + kieuHinh() + '" id="matBang">' + o.join('') + '</div>';
   var xm = theoVP(D.ds).filter(function (r) { return r.tt === 'xac_minh' });
   xm.forEach(function (r) { var m = /(\d{6,12})/.exec(r.ghi_chu || ''); h += '<div class="the"><h3>Gmail xác minh chuyển tiếp</h3>' + (m ? '<div class="vpMa">' + esc(m[1]) + '</div><p class="nho">Dán mã này vào Gmail › Cài đặt › Chuyển tiếp, rồi bấm Đã xong.</p>' : '<div class="vpGhi">' + esc(r.ghi_chu) + '</div>') + '<div class="vpNut"><button class="n" onclick="boCT(' + r.id + ')">Đã xong</button></div></div>'; });
-  h += '<div class="the"><h3>Agent làm gì gần đây</h3><table class="vpNk"><tbody>' + ((D.nk || []).slice(0, 8).map(function (x) {
+  if (!LA_DH) h += '<div class="the"><h3>Agent làm gì gần đây</h3><table class="vpNk"><tbody>' + ((D.nk || []).slice(0, 8).map(function (x) {
     var t = new Date(x.luc * 1000 + 7 * 3600e3).toISOString(); return '<tr><td>' + t.slice(11, 16) + ' ' + t.slice(8, 10) + '/' + t.slice(5, 7) + '</td><td>' + esc(x.agent === 'thu_ky' ? 'Thư ký' : x.agent === 'so_tay' ? 'Sổ tay' : 'Lễ tân') + '</td><td>' + esc(x.viec) + ' · ' + esc(x.kq) + '</td></tr>' }).join('') || '<tr><td class="nho">Chưa có</td></tr>') + '</tbody></table></div>';
   $('hn').innerHTML = h;
   giayBay();
@@ -198,7 +198,7 @@ function vePhong() {
   if (p[3]) { var ds = theoVP(D.ds).filter(function (r) { return mangCua(r) === p[3] && r.tt !== 'bo' }); h += '<div class="the"><h3>Chứng từ (' + ds.length + ')</h3>' + (ds.length ? '<div class="vpDs">' + ds.slice(0, 30).map(dong).join('') + '</div>' : '<p class="nho">Chưa có. Gửi về chungtu@mirafilm.vn hoặc Drive 00. Hộp nhận.</p>') + '</div>'; }
   if (p[0] === 'kt') h += '<div class="the"><h3>EasyBooks</h3><p class="nho">Sắp nối: đối chiếu báo cáo tài chính trên EasyBooks với số nội bộ (doanh thu Chốt ca, Sổ thu chi). Chờ anh gửi hướng dẫn tích hợp.</p></div>';
   if (p[0] === 'tc') h += '<div class="vpNut"><button class="n chinh" onclick="tab(\'tc\')">Mở báo cáo tài chính</button></div>';
-  if (p[5]) h += '<p><a href="' + p[5] + '">Mở phần chi tiết trên /booth ›</a></p>';
+  if (p[5] && !(LA_DH && p[0] === 'it')) h += '<p><a href="' + p[5] + '">Mở phần chi tiết trên /booth ›</a></p>';
   if (!p[3] && !p[4].length && !p[5] && p[0] !== 'gd' && p[0] !== 'lt' && !viecDH(p[0]).length) h += '<p class="nho">Phòng này chưa nối dữ liệu. Sẽ thêm ở các giai đoạn sau.</p>';
   $('phong').innerHTML = h;
 }
@@ -246,7 +246,7 @@ function taiLen(fs) {
       nut.disabled = false; $('vpTep').value = '';
       var moi = xong.filter(function (x) { return x.id && !x.trung }).length;
       bao(moi ? 'Đã nhận ' + moi + ' tệp vào sổ' : 'Không có tệp mới', !!moi);
-      return goi('vpDS').then(function () { ve(); var k = $('vpTaiKq'); if (k) k.innerHTML = xong.map(function (x) { return esc(x.ten) + ': ' + (x.loi ? esc(x.loi) : x.trung ? 'đã có trong sổ (#' + x.id + ')' : 'đã vào sổ #' + x.id) }).join('<br>'); });
+      return goi('vpDS').then(function () { ve(); var k = $('vpTaiKq'); if (k) k.innerHTML = xong.map(function (x) { return esc(x.ten) + ': ' + (x.loi ? esc(x.loi) : x.trung ? 'đã có trong sổ' + (x.id ? ' (#' + x.id + ')' : '') : 'đã vào sổ #' + x.id) }).join('<br>'); });
     }
     var f = fs[i++]; kq.textContent = 'Đang gửi ' + i + '/' + fs.length + ': ' + f.name;
     if (f.size > max) { xong.push({ ten: f.name, loi: 'quá ' + (D.toi_da_mb || 20) + ' MB' }); return tiep(); }
@@ -259,7 +259,7 @@ function veHop() {
   var ds = theoVP(D.ds), la = {}, h = soCon('hop') + theTai();
   ds.filter(function (r) { return r.tt === 'cho_gui' }).forEach(function (r) { var e = /^([^ ]+@[^ ]+)/.exec(r.nguon_ct || ''); e = e ? e[1] : '?'; (la[e] = la[e] || []).push(r); });
   var ks = Object.keys(la);
-  h += '<div class="the"><h3>Người gửi lạ</h3>' + (ks.length ? ks.map(function (e) {
+  if (!LA_DH) h += '<div class="the"><h3>Người gửi lạ</h3>' + (ks.length ? ks.map(function (e) {
     var dom = '@' + e.split('@')[1];
     return '<div style="margin-bottom:14px"><b>' + esc(e) + '</b> <span class="nho">' + la[e].length + ' tệp: ' + esc(la[e].map(function (r) { return r.ten_goc }).join(', ')) + '</span>' +
       '<div class="vpNut" style="margin-top:8px"><select id="vpg_' + esc(e) + '">' + D.cai.vp.map(function (v) { return '<option value="' + esc(v.k) + '">' + esc(v.ten) + '</option>' }).join('') + '</select>' +
@@ -267,7 +267,8 @@ function veHop() {
       '<button class="n do" onclick="boHet(\'' + esc(e) + '\')">Bỏ</button></div></div>' }).join('') : '<p class="nho">Không có thư nào đang giữ.</p>') + '</div>';
   var cho = ds.filter(function (r) { return r.tt === 'cho' });
   h += '<div class="the"><h3>Đang chờ thư ký đọc (' + cho.length + ')</h3>' + (cho.length ? '<div class="vpDs">' + cho.map(dong).join('') + '</div>' : '<p class="nho">Thư ký đọc mỗi 5 phút.</p>') + '</div>';
-  h += '<div class="the"><h3>Cách khác để gửi chứng từ</h3><p>1. Gửi hoặc chuyển tiếp mail kèm PDF/ảnh tới <b>chungtu@mirafilm.vn</b>' + (Object.keys(D.cai.dia_chi || {}).length ? ' (hoặc ' + Object.keys(D.cai.dia_chi).map(esc).join(', ') + ')' : '') + '.</p><p>2. Thả tệp vào Drive "Chứng từ Mirafilm › 00. Hộp nhận" (Minh Phú: thư mục con "Minh Phú"). Apps Script lấy 15 phút/lần.</p><p class="nho">Mỗi tệp chỉ nhận 1 lần (so mã băm). Giấy tờ nhân sự không gửi cho model, anh tự điền.</p></div>';
+  h += '<div class="the"><h3>Cách khác để gửi chứng từ</h3><p>1. Gửi hoặc chuyển tiếp mail kèm PDF/ảnh tới <b>chungtu@mirafilm.vn</b>' + (Object.keys(D.cai.dia_chi || {}).length ? ' (hoặc ' + Object.keys(D.cai.dia_chi).map(esc).join(', ') + ')' : '') + '.</p><p>2. Thả tệp vào Drive "Chứng từ Mirafilm › 00. Hộp nhận"' + D.cai.vp.filter(function (v) { return v.k !== 'mirafilm' }).map(function (v) { return ' (' + esc(v.ten) + ': thư mục con "' + esc(v.ten) + '")' }).join('') + '. Apps Script lấy 15 phút/lần.</p><p class="nho">Mỗi tệp chỉ nhận 1 lần (so mã băm). Giấy tờ nhân sự không gửi cho model, anh tự điền.</p></div>';
+  if (LA_DH) h += '<p class="nho">Tệp gửi qua mail và Drive hiện ở đây sau khi thư ký đọc xong. Tệp thư ký chưa chắc thì chờ anh Hào xem trước.</p>';
   $('hop').innerHTML = h;
 }
 function veHan() {
@@ -275,9 +276,10 @@ function veHan() {
   $('han').innerHTML = soCon('han') + '<p class="nho">Email + chuông lúc 7:10 khi còn 30, 7, 1 ngày và ngày hết hạn; quá hạn nhắc mỗi tuần. Tiền Wings chưa trả chỉ nhắc khi quá hạn, 3 ngày một lần.</p>' + (han.length ? '<div class="vpDs">' + han.map(dongHan).join('') + '</div>' : '<p class="nho">Không có hạn nào trong 30 ngày tới.</p>');
 }
 function veCai() {
-  var c = D.cai, h = '<h2>Cài đặt</h2>' + veDay();
+  var c = D.cai, h = '<h2>Cài đặt</h2>' + (LA_DH ? '' : veDay());
   h += '<div class="the"><h3>Nền</h3><div class="chip">' + [['toi', 'Tối'], ['sang', 'Sáng']].map(function (k) { return '<button class="' + ((document.documentElement.classList.contains('sang') ? 'sang' : 'toi') === k[0] ? 'on' : '') + '" onclick="doiNen(\'' + k[0] + '\')">' + k[1] + '</button>' }).join('') + '</div><p class="nho">Chỉ đổi trên máy này.</p></div>';
   h += '<div class="the"><h3>Kiểu hình phòng ban</h3><div class="chip">' + [['phang', 'Minh hoạ phẳng'], ['pixel', 'Pixel']].map(function (k) { return '<button class="' + (kieuHinh() === k[0] ? 'on' : '') + '" onclick="doiKieu(\'' + k[0] + '\')">' + k[1] + '</button>' }).join('') + '</div><p class="nho">Chỉ đổi trên máy này.</p></div>';
+  if (LA_DH) { $('cai').innerHTML = h; return; }
   h += '<div class="the"><h3>Thư ký chứng từ</h3><p>Khoá Claude API: ' + (D.co_khoa ? '<span class="nhan la">Đã có</span>' : '<span class="nhan do">Chưa có</span> <span class="nho">anh tự nhập bí mật ANTHROPIC_API_KEY trong Cloudflare › mirafilm-api</span>') + '</p>' +
     '<p>Đọc lần đầu: <b>' + esc(D.model.re) + '</b>, không chắc (dưới ' + Math.round(D.model.tin_cay * 100) + '%) thì <b>' + esc(D.model.kho) + '</b>.</p><p>Tháng này đã dùng <b>$' + (D.usd || 0).toFixed(2) + '</b> / hạn mức $' + D.ngan_sach + '. Tới hạn mức thì thư ký tự dừng tới đầu tháng sau.</p></div>';
   h += '<div class="the"><h3>Người gửi được tin</h3>' + (c.nguoi_gui.length ? '<table><tbody>' + c.nguoi_gui.map(function (x) { return '<tr><td>' + esc(x.email) + '</td><td>' + esc(vpTen(x.vp)) + '</td><td class="r"><button class="n do" onclick="boGui(\'' + esc(x.email) + '\')">Bỏ</button></td></tr>' }).join('') + '</tbody></table>' : '<p class="nho">Chưa có. Thư từ người lạ được giữ lại chờ anh duyệt ở Hộp nhận.</p>') +
@@ -318,7 +320,7 @@ function veBt() {
     (b.gop.n && b.ngay === new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) ? '<div class="vpNut" style="margin-top:12px"><button class="n" onclick="location.href=\'/booth/#gy-qua\'">Xem ở Booth</button></div>' : '') + '</div>';
   h += '<div class="the"><h3>Hạn trong 7 ngày</h3>' + ((b.han || []).length ? '<div class="vpDs">' + b.han.map(function (x) { return '<div class="vpViec m-' + (x.con <= 1 ? 'do' : x.con <= 3 ? 'cam' : 'vang') + '"><b>' + esc(x.ten) + '</b><span class="nho">' + (x.con < 0 ? 'Quá hạn ' + -x.con + ' ngày' : x.con === 0 ? 'Hôm nay' : 'Còn ' + x.con + ' ngày') + ' · ' + dmy(x.ngay) + '</span></div>' }).join('') + '</div>' : '<p class="nho">Không có hạn nào.</p>') + '</div>';
   var v = b.vp || {};
-  h += '<div class="the"><h3>Văn phòng</h3><p>' + (v.moi || 0) + ' chứng từ mới hôm qua · ' + (v.can_xem || 0) + ' chờ anh xác nhận' + (v.cho_gui ? ' · ' + v.cho_gui + ' người gửi lạ' : '') + (v.loi ? ' · ' + v.loi + ' đọc lỗi' : '') + '</p><p class="nho">Tiền API agent tháng này: $' + (Number(v.usd) || 0).toFixed(2) + ' / $' + (v.ngan_sach || 10) + '</p></div>';
+  if (b.vp) h += '<div class="the"><h3>Văn phòng</h3><p>' + (v.moi || 0) + ' chứng từ mới hôm qua · ' + (v.can_xem || 0) + ' chờ anh xác nhận' + (v.cho_gui ? ' · ' + v.cho_gui + ' người gửi lạ' : '') + (v.loi ? ' · ' + v.loi + ' đọc lỗi' : '') + '</p><p class="nho">Tiền API agent tháng này: $' + (Number(v.usd) || 0).toFixed(2) + ' / $' + (v.ngan_sach || 10) + '</p></div>';
   h += '<div class="vpNut"><button class="n" onclick="lapBT(this)">Lập lại với số mới nhất</button></div>';
   $('bt').innerHTML = h;
 }
@@ -369,6 +371,7 @@ function moSua(id) {
     '<label>Văn phòng<select id="s_vp">' + D.cai.vp.map(function (v) { return '<option value="' + esc(v.k) + '"' + (v.k === r.vp ? ' selected' : '') + '>' + esc(v.ten) + '</option>' }).join('') + '</select></label>' +
     c('thu_muc', 'Thư mục Drive', [''].concat(D.thu_muc)) + o('ten_moi', 'Tên tệp trên Drive', '', 1) + '</div>' +
     (r.ghi_chu ? '<div class="vpGhi">' + esc(r.ghi_chu) + '</div>' : '') +
+    (!LA_DH && r.vp === 'mirafilm' && /^Có nhắc tới Minh Phú\. /m.test(r.ghi_chu || '') ? '<div class="vpNut"><button class="n" onclick="boMP(' + r.id + ')">Không phải của Minh Phú</button><span class="nho">Bấm thì tài khoản điều hành thấy tệp này.</span></div>' : '') +
     '<div class="vpNut" style="margin-top:14px"><button class="n chinh" onclick="luuSua(' + r.id + ',1)">' + (r.tt === 'xong' ? 'Lưu' : 'Xác nhận') + '</button>' +
     '<button class="n" onclick="moTep(' + r.id + ')">Mở tệp</button>' + (r.drive_id && !/^doi:/.test(r.drive_id) ? '<a class="n" style="display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--vien);border-radius:8px;text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + esc(r.drive_id) + '/view">Trên Drive</a>' : '') +
     (r.tt !== 'cho' ? '<button class="n" onclick="docLai(' + r.id + ')">Đọc lại</button>' : '') + '<button class="n do" onclick="boCT(' + r.id + ', this)">Bỏ</button><button class="n" onclick="dongSua()">Đóng</button></div>';
@@ -380,6 +383,7 @@ function luuSua(id, xn) {
   ['tieu_de', 'loai', 'so_hieu', 'ben', 'so_tien', 'ngay_ky', 'het_han', 'nghia_vu', 'cn', 'vp', 'thu_muc', 'ten_moi'].forEach(function (k) { a[k] = $('s_' + k).value; });
   return goi('vpSua', a).then(function () { dongSua(); bao('Đã lưu', true); ve(); }, function (e) { bao(e.message); });
 }
+function boMP(id) { return goi('vpSua', { id: id, bo_mp: 1 }).then(function () { dongSua(); bao('Đã bỏ dấu Minh Phú', true); ve(); }, function (e) { bao(e.message); }); }
 function moTep(id) { mayChu().then(function (u) { window.open(new URL(u).origin + '/vp/tep/' + id, '_blank', 'noopener'); }); }
 function docLai(id) { return goi('vpDocLai', { id: id }).then(function () { dongSua(); bao('Đã đưa vào hàng chờ đọc lại', true); ve(); }, function (e) { bao(e.message); }); }
 var HAI = {};
