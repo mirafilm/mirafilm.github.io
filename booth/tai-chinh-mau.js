@@ -58,22 +58,22 @@
       '2027-01-10': [['thue', 15000000, 'Thuê CN3 T1']],
       '2027-01-15': [['thue', 20000000, 'Thuê CN1 T1']]
     };
-    var VAO = { '2026-12-03': [['von', 50000000, 'Chủ nộp thêm']], '2026-12-05': [['khac', 12000000, 'Wings + chị Hằng trả']], '2027-01-05': [['khac', 12000000, 'Wings + chị Hằng trả (dự kiến)']] };
+    var VAO = { '2026-12-03': [['von', 90000000, 'Chủ nộp thêm']], '2026-12-05': [['khac', 12000000, 'Wings + chị Hằng trả']], '2027-01-05': [['khac', 12000000, 'Wings + chị Hằng trả (dự kiến)']] };
     for (var d = thang + '-01'; d <= '2027-01-15'; d = cong(d, 1)) {
       var l = loai(d), tb = l === 'T7-CN' ? 9000000 : l === 'T6' ? 8000000 : 4000000, thuc = d <= HOM;
       var dt = thuc ? Math.round(tb * (0.7 + rnd() * 0.6) / 1e4) * 1e4 : tb * (d >= '2027-01-01' ? 0.8 : 1);
       if (d === HOM) dt = Math.round(dt * 0.35);
-      var v = { ck: Math.round(dt * 0.6), tm: Math.round(dt * 0.38), coc: Math.round(dt * 0.02) }, r = { vh: thuc ? Math.round((500000 + rnd() * 900000) / 1e4) * 1e4 : 900000 }, ghi = [];
+      var v = { ck: dt - Math.round(dt * 0.02), coc: Math.round(dt * 0.02) }, r = { vh: thuc ? Math.round((500000 + rnd() * 900000) / 1e4) * 1e4 : 900000 }, ghi = [];
       (VAO[d] || []).forEach(function (x) { v[x[0]] = (v[x[0]] || 0) + x[1]; ghi.push(['+', x[2], x[1]]); });
       (LICH[d] || []).forEach(function (x) { r[x[0]] = (r[x[0]] || 0) + x[1]; ghi.push(['-', x[2], x[1]]); });
       var tv = 0, tr = 0; Object.keys(v).forEach(function (k) { tv += v[k]; }); Object.keys(r).forEach(function (k) { tr += r[k]; });
       du += tv - tr; ngay.push({ d: d, thuc: thuc, vao: v, ra: r, tv: tv, tr: tr, du: du, ghi: ghi });
     }
     var sap = []; Object.keys(LICH).forEach(function (d) { if (d > HOM) LICH[d].forEach(function (x) { sap.push({ d: d, ten: x[2], so: x[1], loai: x[0] }); }); });
-    var N = ngay.filter(function (x) { return x.d === HOM; })[0], b = MB.ds[0], bu = b ? b.so - N.du : 0; ngay.forEach(function (x) { x.du += bu; });
+    var N = ngay.filter(function (x) { return x.d === HOM; })[0], b = MB.ds[0], dau = ngay.filter(function (x) { return x.d === '2026-12-02'; })[0], bu = b ? b.so - N.du : 61200000 - dau.du; ngay.forEach(function (x) { x.du += bu; });
     return { th: thang, hom: HOM, dauKy: 110000000, ngay: ngay, sap: sap, neo: b ? { so: b.so, ngay: HOM } : { so: 61200000, ngay: '2026-12-02' }, tyCK: 0.62, tm: { thu: 41300000, chi: 2150000, phongBi: pbXem().tong },
       chuaKhop: b ? [{ d: '2026-12-15', ten: 'Phí dịch vụ kế toán', so: 2000000 }] : [], mb: { ds: MB.ds.slice(), thayRa: !!b, tu: b ? '2026-12-17' : '', tot: b ? Date.parse(HOM + 'T14:00:00+07:00') : 0 }, pb: pbXem(),
-      tenVao: { ck: 'Khách chuyển khoản', tm: 'Tiền mặt (két, phong bì)', coc: 'Cọc đặt lịch', khac: 'Wings, chị Hằng trả', von: 'Chủ nộp thêm' },
+      tenVao: { ck: 'Khách chuyển khoản', coc: 'Cọc đặt lịch', khac: 'Wings, chị Hằng trả', von: 'Chủ nộp thêm' },
       tenRa: { luong: 'Lương NV + quản lý', bv: 'Bảo vệ', thue: 'Thuê mặt bằng', dn: 'Điện nước', giay: 'Giấy in', boc: 'Bọc ảnh, phong bì', vh: 'Vận hành (wifi, phần mềm, marketing, sửa chữa, bảo hiểm)' } };
   }
   // 26/12 số dư MB + phong bì (số bịa). Giữ trạng thái trong trang để bấm thử

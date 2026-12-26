@@ -1637,7 +1637,7 @@ async def main():
         await pg.evaluate("tab('dtn')"); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#dtn'); kt('Tiền vào theo nguồn' in t and 'Sắp chi' in t and await pg.locator('#dtnBd svg rect').count() > 40, 'Tài chính › Dòng tiền: vào/ra theo ngày, số dư, sắp chi')
         # 26/12 (Hào): ẩn tab Hoà vốn ca, link cũ #hvc mở Dòng tiền
-        kt(await pg.is_hidden('#gopThanh') and not await pg.evaluate("tabCo(TOI).some(x => x[0] === 'hvc')"), 'Tài chính: không còn tab Hoà vốn ca trong menu')
+        kt(await pg.is_hidden('#gopThanh') and not await pg.evaluate("tabCo(TOI).some(x => x[0] === 'hvc')"), 'Tài chính: không còn tab Hoà vốn ca trong menu %s' % await pg.evaluate("[$('gopThanh').outerHTML.slice(0,200), getComputedStyle($('gopThanh')).display, tabCo(TOI).map(x => x[0]).join()]"))
         await pg.evaluate("history.replaceState(null, '', '#hvc'); moVo(TOI)"); await pg.wait_for_timeout(500)
         kt(await pg.is_visible('#dtn') and await pg.is_hidden('#hvc'), 'link cũ #hvc mở Dòng tiền')
         # 26/12 số dư MB gõ tay + phong bì Đã nhận (so-du-mb.js)
@@ -1647,6 +1647,12 @@ async def main():
         await pg.click('.mbForm button:has-text("Lưu số dư")'); await pg.wait_for_timeout(400); t = await pg.inner_text('.mbThe')
         kt('58.400.000đ' in t and 'thấp hơn' in t and 'Phí dịch vụ kế toán' in t, 'số dư: lưu xong hiện số mới, lệch với máy tính, lệnh chi ngân hàng chưa trừ')
         await pg.click('#mfToast button'); await pg.wait_for_timeout(400); kt('61.200.000đ' in await pg.inner_text('.mbThe'), 'số dư: Hoàn tác về số cũ')
+        kt(await pg.evaluate("['58400000','58.400.000','58,400,000','58.400.000,00','58,400,000.00','58.400.000 đ','0'].map(mbSoGo).join()") == '58400000,58400000,58400000,58400000,58400000,58400000,0' and await pg.evaluate("['','-5','58tr','99999999999','abc'].every(x => isNaN(mbSoGo(x)))"), 'số tiền dán có phần lẻ đọc đúng, số lạ thì báo lỗi chứ không tự sửa')
+        ong = await pg.evaluate("""async () => { var ds = DTN_D.pb.cho.filter(x => x.cn === 'CN3'), cn1 = DTN_D.pb.cho.find(x => x.cn === 'CN1'), cu = PB_MO; PB_MO = pbK(cn1); mbVe(); $('pbO').value = '1.150.000'; $('pbG').value = 'thiếu tờ 50';
+          var g = pbGui({ ds: [pbTach(pbK(ds[0]))], nhan: 1, dem: ds[0].so - 1000, ghi: 'rách' }, () => 'a'); pbNhanCN('CN3'); await PB_GUI;
+          var x = DTN_D.pb.da.find(y => pbK(y) === pbK(ds[0])), r = [x.dem === ds[0].so - 1000, x.ghi, DTN_D.pb.cho.some(y => y.cn === 'CN3'), $('pbO') && $('pbO').value, $('pbG') && $('pbG').value].join('|');
+          await pbGui({ ds: ds.map(y => pbTach(pbK(y))), nhan: 0 }, () => 'b'); PB_MO = cu; mbVe(); return r; }""")
+        kt(ong == 'true|rách|false|1.150.000|thiếu tờ 50', 'phong bì: Nhận cả ngay sau khi lưu số đếm không xoá số đếm, form đang gõ ở chỗ khác còn nguyên %s' % ong)
         await pg.fill('#pbO', '800000'); await pg.fill('#pbG', '<b>mua nước</b>'); await pg.click('.pbD form button'); await pg.wait_for_timeout(400); await pg.evaluate("document.querySelector('.pbDa').open=true"); t = await pg.inner_text('.pbThe')
         kt('8 phong bì, 16.960.000đ' in t and 'thiếu 50.000đ' in t and '<b>mua nước</b>' in t, 'phong bì: đếm khác ghi lệch, tổng giảm, ghi chú không thành HTML')
         await pg.click('.pbCN button >> nth=2'); await pg.wait_for_timeout(400); kt('Không còn phong bì nào' in await pg.inner_text('.pbThe') and 'Đã nhận 4 phong bì CN3' in await pg.inner_text('#mfToast'), 'phong bì: nhận cả chi nhánh 1 lần bấm')
