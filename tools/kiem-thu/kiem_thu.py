@@ -547,7 +547,7 @@ def gia_lap(fn, a):
                     {'may': 'DESKTOP-MI6I3FM', 'phong': 'The Elevator', 'cn': 'CN1', 'phut': 480, 'man': '', 'giay': 300, 'toiThieu': 20, 'loi': ''}]
         if lenh == 'tongQuan':
             dt = [{'ngay': '2026-11-%02d' % d, 'cn': cn, 'tong': g, 'sb': 0, 'booth': g, 'pk': 0} for d in range(1, 31) for cn, g in (('CN1', 2000000), ('CN2', 3000000), ('CN3', 5000000))]
-            return {'hom': '2026-12-02', 'cap': '2026-12-02 10:00:00', 'dt': dt + [{'ngay': '2026-12-01', 'cn': 'CN3', 'tong': 4500000, 'sb': 0, 'booth': 4400000, 'pk': 100000}],
+            return {'hom': '2026-12-02', 'cap': '2026-12-02 10:00:00', 'dt': dt + [{'ngay': '2026-12-01', 'cn': 'CN3', 'tong': 4500000, 'sb': 0, 'booth': 4400000, 'pk': 100000, 'c1': 500000, 'c2': 1200000, 'c3': 2800000}, {'ngay': '2026-12-01', 'cn': 'CN1', 'tong': 1000000, 'sb': 0, 'booth': 1000000, 'pk': 0, 'c1': 0, 'c2': 300000, 'c3': 700000}],
                     'may': [{'ngay': '2026-12-01', 'cn': 'CN3', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'so': 12, 'tm': 900000, 'ck': 360000}]}
         if lenh in ('pxDS', 'pxSoan', 'pxDuyet', 'pxBo'):   # 23/12 phương án agent soạn cho Việc gấp + Gợi ý tuần
             P = PHIEN_GIA.setdefault('px', {}); PHIEN_GIA.setdefault('pxGoi', []).append((lenh, a[2]))
@@ -1541,6 +1541,21 @@ async def main():
         await pg.select_option('#tq .locTq select >> nth=0', 'nay'); await pg.wait_for_timeout(300)
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Chốt ca")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#cc'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg').count() == 1 and 'Dự báo cả tháng' in t and '6 tuần tới' in t, 'quản trị booth: tab Doanh thu chốt ca: bảng nhanh, dự báo, biểu đồ tuần + bảng 14 ngày có thứ (17/12)')
+        # 26/12 doanh thu theo ca, từng ngày, từng chi nhánh (du-bao.js veCcNgay)
+        kt(await pg.locator('#ccNgay .ccNut').count() == 1 and await pg.locator('#ccNgay .ccCa').count() == 0, 'Chốt ca theo ngày: chỉ ngày có số từng ca mới bấm được, ngày cũ chưa có số ca không hiện 0đ')
+        await pg.click('#ccNgay .ccNut'); ca = [x.replace('đ', '').split() for x in await pg.locator('#ccNgay .ccCa').all_inner_texts()]
+        kt([x[2:] for x in ca] == [['0', '–', '500.000', '500.000'], ['300.000', '–', '1.200.000', '1.500.000'], ['700.000', '–', '2.800.000', '3.500.000']] and await pg.evaluate("document.activeElement.getAttribute('aria-expanded')") == 'true', 'Chốt ca: bấm ngày thì bung Ca 1, 2, 3 của từng chi nhánh, có tổng ca')
+        await pg.select_option('#ccNgay select >> nth=0', 'CN3'); t = (await pg.inner_text('#ccNgay')).replace('đ', '')
+        kt('CẢ NGÀY' in t.upper() and re.search(r'T3 01/12\s+500\.000\s+1\.200\.000\s+2\.800\.000\s+4\.500\.000', t) is not None and re.search(r'T2 30/11\s+–\s+–\s+–\s+5\.000\.000', t) is not None, 'Chốt ca: chọn CN3 thì 3 ca thành 3 cột, cộng đúng cả ngày')
+        await pg.select_option('#ccNgay select >> nth=1', 'truoc'); t = await pg.inner_text('#ccNgay'); kt('CN 01/11' in t and '01/12' not in t, 'Chốt ca: xem được Tháng trước')
+        tran = []
+        for w in (320, 390):
+            await pg.set_viewport_size({'width': w, 'height': 800}); await pg.wait_for_timeout(350)
+            for cn in ('', 'CN3'):
+                await pg.evaluate("c => { CC_CN = c; CC_KY = '14'; ccCaHet(true); }", cn)
+                if await pg.evaluate("(() => { const e = document.getElementById('ccNgay'); return e.scrollWidth > e.clientWidth || document.documentElement.scrollWidth > innerWidth })()"): tran.append((w, cn))
+        kt(not tran, 'Chốt ca theo ca: 320 và 390px không tràn ngang ' + str(tran))
+        await pg.set_viewport_size({'width': 1280, 'height': 800}); await pg.wait_for_timeout(350); await pg.evaluate("CC_CN = ''; ccCaHet(false)")
         await pg.click('#cc details.ccThem summary'); await pg.wait_for_timeout(400)
         kt(await pg.locator('#bd2 svg, #bd3 svg').count() == 2, 'quản trị booth: Chốt ca: mở Từng chi nhánh mới vẽ 2 biểu đồ còn lại (17/12)')
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Đối soát ca")'); await pg.wait_for_timeout(500)
