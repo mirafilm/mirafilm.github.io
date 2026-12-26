@@ -781,7 +781,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
         await route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': goc, 'Access-Control-Allow-Credentials': 'true'})
     await pg.route('https://script.google.com/**', api)
     await pg.route('https://api.mirafilm.vn/**', api)   # máy chủ Cloudflare (may_chu_booth)
-    for host in ('https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
+    for host in ('https://challenges.cloudflare.com/**', 'https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
         await pg.route(host, lambda r: r.abort())
     await pg.add_init_script("try{if(!sessionStorage.getItem('_kt')){sessionStorage.setItem('_kt','1');localStorage.clear();localStorage.setItem('mf_lang','%s')}}catch(e){}" % lang)   # xoá 1 lần/trang, tải lại vẫn giữ (kiểm thử mở từ bộ nhớ)
     await pg.goto('http://127.0.0.1:%d%s' % (CONG, duong))
@@ -827,12 +827,53 @@ async def chup(pg, ten, ca_trang=True):
         await pg.screenshot(path='/tmp/kiem-thu/%s.png' % ten, full_page=ca_trang)
 
 
+async def chongSpam(b):   # 26/12: ô Turnstile giả. Mã chỉ có khi khách chạm / sau khi ô tự thử lại, trang phải đợi chứ không gửi thiếu mã
+    print('Chống spam lúc đặt lịch, lấy số')
+    gia = """window.turnstile={remove:function(o){for(var k in o)o[k]=function(){}},render:function(d,o){   // ô bị gỡ thì không trả mã nữa, như thật
+      var i=document.createElement('button');i.id='o-gia';i.textContent='Verify';i.style.cssText='display:none;width:300px;height:65px';d.innerHTML='';d.appendChild(i);
+      i.onclick=function(){i.style.display='none';o['after-interactive-callback']&&o['after-interactive-callback']();o.callback('MA-CHAM')};
+      if(KIEU==='cham')setTimeout(function(){i.style.display='inline-block';o['before-interactive-callback']&&o['before-interactive-callback']()},200);
+      if(KIEU==='loi'){setTimeout(function(){o['error-callback']&&o['error-callback']('300030')},200);setTimeout(function(){o.callback('MA-LAI')},2500)}
+      if(KIEU==='cam')setTimeout(function(){o['error-callback']&&o['error-callback']('110200')},100);
+      if(KIEU==='khong')setTimeout(function(){o['unsupported-callback']&&o['unsupported-callback']()},100);
+      if(KIEU==='tre')setTimeout(function(){o.callback('MA-TRE')},3000);
+      return o}};"""
+    async def dien(kieu, rong=390, lang='vi'):
+        pg = await trang(b, '/dat-lich/?cn=CN2', kich=(rong, 844), lang=lang, init="var KIEU='%s';" % kieu + gia); pg._ts = []
+        async def g(route):
+            d = json.loads(route.request.post_data or '{}') if route.request.method == 'POST' else {}
+            if d.get('fn') != 'dlDat': return await route.fallback()
+            pg._ts.append(d.get('ts', ''))
+            await route.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*'}, content_type='application/json', body=json.dumps({'ok': True, 'd': {'tok': 'CHO'}} if d.get('ts') else {'ok': False, 'ts': True, 'err': 'Đang xác minh chống spam'}))
+        await pg.route('**/*api=1*', g)
+        await pg.click('.slot'); await pg.fill('#ten', 'Khách'); await pg.fill('#sdt', '0900000000'); await pg.check('#ok'); await pg.check('#okdl'); await pg.click('#go')
+        return pg
+    for rong, lang in ((320, 'vi'), (390, 'en')):
+        pg = await dien('cham', rong, lang); await pg.wait_for_timeout(1000); await pg.focus('#ten'); await pg.focus('#sdt'); await pg.wait_for_timeout(6000)   # khách chạm lại ô nhập trong lúc chờ: không được xoá ô xác minh đang hiện
+        kt(not pg._ts, 'phải chạm ô xác minh: sau 7 giây trang vẫn đợi khách, chưa gửi thiếu mã (%d %s)' % (rong, lang))
+        o = await pg.evaluate("(function(){var d=document.getElementById('mf-ts'),r=d.getBoundingClientRect(),i=document.getElementById('o-gia');if(!i)return null;var n=i.getBoundingClientRect(),x=document.elementFromPoint(n.x+n.width/2,n.y+n.height/2);return {t:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&n.left>=r.left&&n.right<=r.right,c:x===i,w:document.documentElement.scrollWidth<=innerWidth,s:d.innerText}})()")
+        kt(bool(o) and o['t'] and o['c'] and o['w'] and ('Tap the box' if lang == 'en' else 'Chạm vào ô') in o['s'], 'thẻ xác minh nằm gọn trong màn, chạm được, có lời nhắc (%d %s)' % (rong, lang)); await chup(pg, 'chong-spam-%d-%s' % (rong, lang), False)
+        if o and o['c']: await pg.click('#o-gia'); await pg.wait_for_timeout(1500)
+        kt(pg._ts == ['MA-CHAM'] and 't=CHO' in pg.url, 'chạm xong là đặt được luôn, không phải bấm lại (%d %s) %s' % (rong, lang, pg._ts)); kt(not pg._loi, 'không lỗi JS %s' % pg._loi); await pg.close()
+    pg = await dien('loi'); await pg.wait_for_timeout(4500)
+    kt(pg._ts == ['MA-LAI'] and 't=CHO' in pg.url, 'lỗi mạng lúc xác minh: đợi ô tự thử lại rồi mới gửi %s' % pg._ts); await pg.close()
+    pg = await dien('khong', lang='en'); await pg.wait_for_timeout(3000)
+    kt('Safari or Chrome' in await pg.inner_text('#app') and 'xác minh' not in await pg.inner_text('#app'), 'trình duyệt không xác minh được → chỉ cách mở Safari / Chrome, bản tiếng Anh không lẫn tiếng Việt'); await pg.close()
+    pg = await dien('cam'); await pg.wait_for_timeout(2500)
+    kt('Safari hay Chrome' in await pg.inner_text('#app') and not await pg.locator('#go').is_disabled(), 'lỗi thử lại cũng vô ích → báo ngay, không bắt khách đợi 20 giây'); await pg.close()
+    pg = await trang(b, '/loyalty/', init="var KIEU='tre';" + gia); ts = []
+    pg.on('request', lambda q: ts.append(json.loads(q.post_data).get('ts', '')) if q.method == 'POST' and 'btKq' in (q.post_data or '') else None)
+    await pg.wait_for_timeout(400); await pg.fill('#sdt', '0900000000'); await pg.click('#go'); await pg.wait_for_timeout(5500)
+    kt(ts[:1] == ['MA-TRE'], '/loyalty/: mã về sau 3 giây vẫn dùng được, không bị ô kế tiếp xoá mất %s' % ts); await pg.close()
+
+
 async def main():
     from playwright.async_api import async_playwright
     srv = chay_may_chu()
     async with async_playwright() as p:
         b = await p.chromium.launch()
 
+        await chongSpam(b)
         print('Trang chủ')
         for lang in ('vi', 'en'):
             pg = await trang(b, '/', lang=lang)
@@ -1541,6 +1582,30 @@ async def main():
         await pg.select_option('#tq .locTq select >> nth=0', 'nay'); await pg.wait_for_timeout(300)
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Chốt ca")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#cc'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg').count() == 1 and 'Dự báo cả tháng' in t and '6 tuần tới' in t, 'quản trị booth: tab Doanh thu chốt ca: bảng nhanh, dự báo, biểu đồ tuần + bảng 14 ngày có thứ (17/12)')
+        # 26/12 biểu đồ doanh thu: Ngày | Tuần | Tháng, tự chọn khoảng, giữ dự báo (du-bao.js veBd1Db)
+        dbThe = await pg.inner_text('.ccKpi > div >> nth=1'); cot = "document.querySelectorAll('#bd1 svg rect[rx]').length"
+        await pg.click('[data-kieu=thang]'); t = await pg.inner_text('#ccTuanDb'); so = await pg.evaluate("[...document.querySelectorAll('#bd1 svg text.truc')].pop().textContent")
+        kt(await pg.get_attribute('[data-kieu=thang]', 'aria-pressed') == 'true' and '2 tháng tới' in t and so.replace(' ', '') in dbThe, 'biểu đồ tháng: cột tháng này kèm dự báo bằng đúng thẻ Dự báo cả tháng (%s)' % so)
+        await pg.click('[data-kieu=ngay]'); t = await pg.inner_text('#ccTuanDb')
+        kt('7 ngày tới' in t and await pg.evaluate(cot) == 7, 'biểu đồ ngày: 30 ngày + dự báo 7 ngày tới')
+        await pg.select_option('.bdKy', 'truoc'); t = await pg.inner_text('#ccTuanDb')
+        kt('Đã chốt: 300tr | TB 10tr/ngày' in t and 'tới' not in t and await pg.evaluate(cot) == 0 and 'Dự báo' not in await pg.inner_text('#bdGiai'), 'biểu đồ ngày: Tháng trước đúng tổng, khoảng đã qua thì không có dự báo')
+        await pg.select_option('.bdKy', 'tu'); await pg.fill('.bdTu input >> nth=1', '2026-11-10'); await pg.dispatch_event('.bdTu input >> nth=1', 'change')
+        kt('Đã chốt: 100tr' in await pg.inner_text('#ccTuanDb'), 'biểu đồ ngày: tự chọn 01/11 tới 10/11')
+        await pg.fill('.bdTu input >> nth=0', '2026-11-20'); await pg.dispatch_event('.bdTu input >> nth=0', 'change')
+        kt('Đã chốt: 110tr' in await pg.inner_text('#ccTuanDb'), 'biểu đồ ngày: chọn ngược Từ sau Đến vẫn ra 10/11 tới 20/11')
+        await pg.evaluate("bdTu(0, '0002-11-01')"); kt('Đã chốt: 110tr' in await pg.inner_text('#ccTuanDb'), 'biểu đồ ngày: gõ dở năm thì giữ biểu đồ cũ')
+        await pg.click('[data-kieu=tuan]'); await pg.select_option('.bdKy', 'tu'); await pg.select_option('.bdTu select >> nth=0', '2026-11-02'); await pg.select_option('.bdTu select >> nth=1', '2026-11-09')
+        kt('Đã chốt: 140tr | TB 70tr/tuần' in await pg.inner_text('#ccTuanDb'), 'biểu đồ tuần: tự chọn 2 tuần đúng tổng')
+        tran = []
+        for w in (320, 390):
+            await pg.set_viewport_size({'width': w, 'height': 800}); await pg.wait_for_timeout(350)
+            for kieu in ('ngay', 'tuan', 'thang'):
+                await pg.evaluate("k => { bdDoi(k); bdKy('tu'); }", kieu)
+                if await pg.evaluate("(() => { const e = document.querySelector('.the:has(#bd1)'); return e.scrollWidth > e.clientWidth || document.documentElement.scrollWidth > innerWidth })()"): tran.append((w, kieu))
+        kt(not tran, 'biểu đồ doanh thu: 320 và 390px không tràn ngang ' + str(tran))
+        await pg.set_viewport_size({'width': 1280, 'height': 800}); await pg.wait_for_timeout(350); await pg.evaluate("BD_KY = { ngay: '30', tuan: '12', thang: '12' }; bdDoi('tuan')")
+        kt('6 tuần tới' in await pg.inner_text('#ccTuanDb') and await pg.evaluate(cot) >= 6, 'biểu đồ tuần: về mặc định vẫn 12 tuần + dự báo 6 tuần tới')
         # 26/12 doanh thu theo ca, từng ngày, từng chi nhánh (du-bao.js veCcNgay)
         kt(await pg.locator('#ccNgay .ccNut').count() == 1 and await pg.locator('#ccNgay .ccCa').count() == 0, 'Chốt ca theo ngày: chỉ ngày có số từng ca mới bấm được, ngày cũ chưa có số ca không hiện 0đ')
         await pg.click('#ccNgay .ccNut'); ca = [x.replace('đ', '').split() for x in await pg.locator('#ccNgay .ccCa').all_inner_texts()]

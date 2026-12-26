@@ -707,7 +707,15 @@ body{min-height:100svh}
 .ccNhanh{padding:8px 16px}.ccNhanh td small{display:block;font-size:11px;line-height:1.2}.ccNhanh td small .len{color:var(--la)}.ccNhanh td small .xuong{color:var(--do)}
 .ccNhanh td{vertical-align:top}.ccNhanh tr.ccTong td{font-weight:600;border-bottom:0}.ccCham{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px}
 .ccKpi .len{color:var(--la)}.ccKpi .xuong{color:var(--do)}
-.ccDbDong{margin:8px 0 0}
+.ccDbDong{margin:8px 0 0}.ccDbDong+.ccDbDong{margin-top:2px}
+/* 26/12 biểu đồ doanh thu: Ngày | Tuần | Tháng + khoảng thời gian */
+.bdLoc{display:flex;gap:8px;margin-bottom:12px}.bdLoc select,.bdTu select,.bdTu input{height:44px;min-width:0;border-radius:999px;padding:0 12px}
+.bdKieu{display:flex;flex:none;border:1px solid var(--vien);border-radius:999px;overflow:hidden}
+.bdKieu button{height:42px;min-width:58px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--phu);font:500 14px system-ui,-apple-system,sans-serif;cursor:pointer}
+.bdKieu button[aria-pressed=true]{background:var(--lom);color:var(--vang)}.bdKieu button:focus-visible{outline:2px solid var(--vang);outline-offset:-3px}
+.bdTu{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px}.bdTu label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--phu)}
+@media (max-width:820px){.bdLoc select{flex:1}.bdTu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bdTu label{flex-direction:column;align-items:stretch;gap:4px;font-size:13px}.bdTu select,.bdTu input{width:100%;-webkit-appearance:none;appearance:none}}
+@media (max-width:350px){.bdLoc{flex-wrap:wrap}.bdKieu{flex:1 1 100%}.bdKieu button{flex:1}.bdTu{grid-template-columns:minmax(0,1fr)}}
 .ccThem summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.ccThem summary::-webkit-details-marker{display:none}.ccThem summary h3{margin:0}
 .ccThem summary:after{content:"";width:7px;height:7px;border-right:1.6px solid var(--phu);border-bottom:1.6px solid var(--phu);transform:rotate(45deg);margin-right:4px}.ccThem[open] summary:after{transform:rotate(-135deg)}
 .ccCach{margin:0 2px 16px}
