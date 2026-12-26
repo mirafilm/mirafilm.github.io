@@ -70,9 +70,22 @@
       du += tv - tr; ngay.push({ d: d, thuc: thuc, vao: v, ra: r, tv: tv, tr: tr, du: du, ghi: ghi });
     }
     var sap = []; Object.keys(LICH).forEach(function (d) { if (d > HOM) LICH[d].forEach(function (x) { sap.push({ d: d, ten: x[2], so: x[1], loai: x[0] }); }); });
-    return { th: thang, hom: HOM, dauKy: 91800000, ngay: ngay, sap: sap,
+    var N = ngay.filter(function (x) { return x.d === HOM; })[0], b = MB.ds[0], bu = b ? b.so - N.du : 0; ngay.forEach(function (x) { x.du += bu; });
+    return { th: thang, hom: HOM, dauKy: 91800000, ngay: ngay, sap: sap, neo: b ? { so: b.so, ngay: HOM } : { so: 61200000, ngay: '2026-12-02' }, tyCK: 0.62, tm: { thu: 41300000, chi: 2150000, phongBi: pbXem().tong },
+      chuaKhop: b ? [{ d: '2026-12-15', ten: 'Phí dịch vụ kế toán', so: 2000000 }] : [], mb: { ds: MB.ds.slice(), thayRa: !!b, tu: b ? '2026-12-17' : '', tot: b ? Date.parse(HOM + 'T14:00:00+07:00') : 0 }, pb: pbXem(),
       tenVao: { ck: 'Khách chuyển khoản', tm: 'Tiền mặt (két, phong bì)', coc: 'Cọc đặt lịch', khac: 'Wings, chị Hằng trả', von: 'Chủ nộp thêm' },
       tenRa: { luong: 'Lương NV + quản lý', bv: 'Bảo vệ', thue: 'Thuê mặt bằng', dn: 'Điện nước', giay: 'Giấy in', boc: 'Bọc ảnh, phong bì', vh: 'Vận hành (wifi, phần mềm, marketing, sửa chữa, bảo hiểm)' } };
   }
-  window.TaiChinhMau = { hoaVon: hoaVon, dongTien: dongTien };
+  // 26/12 số dư MB + phong bì (số bịa). Giữ trạng thái trong trang để bấm thử
+  var MB = { ds: [], id: 0 }, PB = [['CN1', 12, 1200000], ['CN1', 14, 850000], ['CN1', 17, 2310000], ['CN2', 13, 940000], ['CN2', 16, 1500000], ['CN3', 11, 3100000], ['CN3', 13, 4250000], ['CN3', 15, 760000], ['CN3', 17, 2900000], ['CN2', 9, 1130000, 1], ['CN3', 9, 2000000, 1]]
+    .map(function (x) { return { cn: x[0], ngay: '2026-12-' + p2(x[1]), ca: 'Ca 3', so: x[2], dem: null, nhan: !!x[3], ghi: '' }; });
+  function pbXem() { var c = PB.filter(function (x) { return !x.nhan; }); return { tong: c.reduce(function (s, x) { return s + x.so; }, 0), cho: c, da: PB.filter(function (x) { return x.nhan; }) }; }
+  function tcMBSoDu(a) { var t = dongTien().ngay.filter(function (x) { return x.d === HOM; })[0].du; MB.ds.unshift({ id: ++MB.id, so: a.so, luc: HOM + ' 14:05:00', tinh: Math.round(t) }); var d = dongTien(); d.vua = { id: MB.id, so: a.so, tinh: Math.round(t), lech: a.so - Math.round(t) }; return d; }
+  function tcMBBo(a) { MB.ds = MB.ds.filter(function (x) { return x.id !== a.id; }); return dongTien(); }
+  function tcPBNhan(a) {
+    var c = PB.filter(function (x) { return a.ds.some(function (y) { return y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca; }); }), t = c.reduce(function (s, x) { return s + x.so; }, 0);
+    c.forEach(function (x) { x.nhan = !!a.nhan; x.dem = a.nhan && a.dem != null && a.dem !== x.so ? a.dem : null; x.ghi = a.nhan && a.ghi || ''; });
+    return { pb: pbXem(), nhan: a.nhan, n: c.length, tong: t, lech: a.dem != null ? a.dem - t : 0 };
+  }
+  window.TaiChinhMau = { hoaVon: hoaVon, dongTien: dongTien, tcMBSoDu: tcMBSoDu, tcMBBo: tcMBBo, tcPBNhan: tcPBNhan };
 })();
