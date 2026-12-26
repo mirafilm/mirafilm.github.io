@@ -343,10 +343,11 @@ def gia_lap(fn, a):
         lenh = a[1]
         if not a[0]:
             a = [PHIEN_GIA.get('tok', '')] + list(a[1:])
-        if a[0] == 'tok-dh':   # 25/12 vai điều hành: nhóm Cấu hình, Văn phòng bị máy chủ từ chối
+        if a[0] == 'tok-dh':   # 25/12 vai điều hành: nhóm Cấu hình bị máy chủ từ chối; Văn phòng mở từ 27/12, dữ liệu đã lọc
             if a[1] == 'vao': return {'email': 'dh@example.test', 'vai': 'admin', 'dh': True, 'ten': 'Minh Thử'}
-            if re.match(r'(taiKhoan|themTK|khoaTK|datMK|pinTest|haiLop|may$|doiMay|app|cd[MD]|filter|dv|loi|bd|mcp|ggK|tkNoi|tkKeo|hdSoTay|hdGY|vp|dhD|dhC|dhV)', a[1]):
+            if re.match(r'(taiKhoan|themTK|khoaTK|datMK|pinTest|haiLop|may$|doiMay|app|cd[MD]|filter|dv|loi|bd|mcp|ggK|tkNoi|tkKeo|hdSoTay|hdGY|vpGui|vpCai|vpDay)', a[1]):
                 PHIEN_GIA.setdefault('dhChan', []).append(a[1]); raise ValueError('Việc này chỉ tài khoản của anh Hào làm được')
+            if a[1] in VP_DH: return VP_DH[a[1]]
             a = ['tok-admin'] + list(a[1:])
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
@@ -801,6 +802,15 @@ async def kiem_hai_lop(b):   # 25/12 đăng nhập 2 lớp: bật ở /booth ›
     kt(co and not await pg.locator('#ma2-btDN').count() and await pg.is_visible('#mChinh'), '2 lớp: app nhân viên hỏi mã khi admin vào, đúng mã thì vào hẳn'); await pg.close()
     PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
 
+_CT = {'id': 1, 'vp': 'mirafilm', 'ten_goc': 'a.pdf', 'mime': 'application/pdf', 'co': 1, 'nguon': 'tay', 'nguon_ct': 'dh@example.test', 'nhan': 1, 'tt': 'xong', 'loai': 'Hợp đồng', 'so_hieu': '', 'tieu_de': 'Hợp đồng mẫu', 'ben': 'Bên thử', 'so_tien': 1000000, 'ngay_ky': '', 'het_han': '2026-12-31', 'nghia_vu': '', 'cn': 'CN1', 'thu_muc': '07. Hợp đồng & đối tác', 'ten_moi': '', 'tin_cay': 1, 'model': '', 'nhan_su': 0, 'ghi_chu': '', 'drive_id': '', 'xac_nhan': ''}
+VP_DH = {   # đúng dạng máy chủ trả cho vai điều hành (cloudflare/src/van-phong-dh.js)
+    'vpDS': {'ds': [_CT], 'dem': {'xong': 1}, 'nk': [], 'han': [{'id': 'ct1', 'ten': 'Hợp đồng mẫu', 'ngay': '2026-12-31', 'con': 4, 'vp': 'mirafilm', 'nghia_vu': '', 'cn': 'CN1'}], 'usd': 1, 'ngan_sach': 10, 'co_khoa': True, 'model': {'re': 'x', 'kho': 'y', 'tin_cay': .8},
+             'cai': {'nguoi_gui': [], 'dia_chi': {}, 'vp': [{'k': 'mirafilm', 'ten': 'Mirafilm'}]}, 'thu_muc': [], 'loai': ['Hợp đồng'], 'tai': None, 'toi_da_mb': 20},
+    'dhDS': {'hom': '2026-12-27', 'tuan': None, 'phong': {k: k for k in ('gd', 'hc', 'hd', 'ns', 'kt', 'tc', 'vh', 'it', 'mk', 'lt')}, 'du_an': [], 'chi_dao': [],
+             'viec': [{'id': 1, 'tieu': 'Việc mẫu', 'nd': '', 'phong': 'vh', 'phoi_hop': [], 'han': '', 'muc': 'M2', 'tt': 'mo', 'ghi_chu': '', 'du_an': 0, 'tre': 0}]},
+    'vpBanTin': {'ngay': ['2026-12-27'], 'bt': {'ngay': '2026-12-27', 'hq': '2026-12-26', 'luc': 1798333200, 'muc': 'xanh', 'dt': {'cn': [], 'hq': 1000000, 'tt': 0, 'pt': None, 'ngay_tt': '2026-12-19'}, 'thang': {'nay': 1, 'truoc': 1, 'pt': 0, 'tu': '2026-12-01', 'den': '2026-12-26', 'tu_tt': '2026-11-01', 'den_tt': '2026-11-26'}, 'loi': [], 'viec': [], 'han': [], 'gop': None, 'tom': 'Hôm qua 1tr'}},
+    'vpTaiChinh': None,
+}
 async def kiem_dieu_hanh(b):   # 25/12 vai điều hành: làm việc vận hành như admin, không có Cấu hình, Bản đồ, Văn phòng
     cu = dict(PHIEN_GIA); PHIEN_GIA['tok'] = ''
     async def vao(pg):
@@ -826,7 +836,20 @@ async def kiem_dieu_hanh(b):   # 25/12 vai điều hành: làm việc vận hàn
     pg = await trang(b, '/booth/', kich=(1280, 800)); await pg.wait_for_timeout(400); await vao(pg)
     kt(await pg.locator('#viecGap .vgDong').count() >= 4 and not await pg.locator('#viecGap .vgNut button:text-is("Mở")').count(), 'điều hành: việc ở tab không có thì không hiện nút Mở')
     await pg.goto(pg.url.split('/booth/')[0] + '/van-phong/'); await pg.wait_for_timeout(700)
-    kt(not await pg.is_visible('#vo') and await pg.is_visible('#dnForm') and 'mirafilm.vn/booth' in await pg.inner_text('#baoDN') and PHIEN_GIA['tok'] == 'tok-dh', 'điều hành: trang Văn phòng không cho vào, không làm mất phiên /booth'); await pg.close()
+    kt(await pg.is_visible('#vo') and 'Việc' in await pg.inner_text('#nav') and not await pg.is_visible('#vpChon'), 'điều hành: vào thẳng Văn phòng bằng phiên /booth, không có ô chọn văn phòng')
+    chu = ''
+    for t in ('hn', 'bt', 'viec', 'so', 'hop', 'han', 'cai', 'phong:gd', 'phong:it', 'phong:tc', 'phong:hd'):
+        await pg.evaluate("tab('%s')" % t); await pg.wait_for_timeout(120); chu += await pg.evaluate("document.body.textContent")
+    kt('Hợp đồng mẫu' in chu and 'Việc mẫu' in chu and not re.search('Minh Phú|Người gửi được tin|Địa chỉ nhận riêng|Agent làm gì|Thông báo trên điện thoại', chu), 'điều hành: Văn phòng không nhắc Minh Phú, không có cài đặt hộp nhận')
+    await pg.evaluate("moSua(1)"); kt(await pg.is_visible('#sua.mo') and 'Không phải của Minh Phú' not in await pg.inner_text('#suaTam'), 'điều hành: mở được chứng từ, không có nút gỡ dấu')
+    kt('Đọc lại' not in await pg.inner_text('#suaTam'), 'điều hành: chứng từ đã xếp xong không có nút Đọc lại')
+    nut = await pg.evaluate("(function () { LA_DH = false; D.ds[0].can_soi = 1; moSua(1); var a = document.querySelector('#suaTam').innerText; D.ds[0].can_soi = 2; moSua(1); var b = document.querySelector('#suaTam').innerText; D.ds[0].can_soi = 0; moSua(1); var c = document.querySelector('#suaTam').innerText; LA_DH = true; return [a, b, c] })()")
+    kt('có nhắc tới Minh Phú' in nut[0] and 'chưa được soi' in nut[1] and 'Minh Phú' not in nut[2], 'admin: nút "Không phải của Minh Phú" hiện ở tệp có dấu và tệp chưa soi')
+    loc = await pg.evaluate("(async function () { dongSua(); LA_DH = false; tab('so'); var c = document.querySelector('#so .vpLoc select'); c.value = 'chua_soi'; c.onchange(); await new Promise(function (r) { setTimeout(r, 300) }); var o = /Hợp đồng mẫu/.test(document.querySelector('#so').innerText); D.ds[0].can_soi = 2; veSo(); var m = /Hợp đồng mẫu/.test(document.querySelector('#so').innerText); LOC_TT = 'tat_ca'; LA_DH = true; veSo(); return [o, m] })()")
+    kt(loc == [False, True], 'admin: lọc được các tệp chưa cho điều hành xem %s' % loc)
+    kt(not PHIEN_GIA.get('dhChan') and not pg._loi, 'điều hành: Văn phòng không gọi lệnh bị chặn, không lỗi JS %s %s' % (PHIEN_GIA.get('dhChan'), pg._loi)); await chup(pg, 'dieu-hanh-van-phong'); await pg.close()
+    pg = await trang(b, '/van-phong/', kich=(320, 700)); await pg.evaluate("localStorage.setItem('mfbooth_vao','1')"); await pg.reload(); await pg.wait_for_timeout(700)
+    kt(await pg.is_visible('#vo') and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), 'điều hành: Văn phòng 320px không tràn ngang'); await pg.close()
     PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
 
 async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
