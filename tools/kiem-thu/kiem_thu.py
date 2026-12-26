@@ -1636,6 +1636,28 @@ async def main():
         await pg.evaluate("hcKy('tuan')")
         await pg.evaluate("tab('dtn')"); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#dtn'); kt('Tiền vào theo nguồn' in t and 'Sắp chi' in t and await pg.locator('#dtnBd svg rect').count() > 40, 'Tài chính › Dòng tiền: vào/ra theo ngày, số dư, sắp chi')
+        # 26/12 (Hào): ẩn tab Hoà vốn ca, link cũ #hvc mở Dòng tiền
+        kt(await pg.is_hidden('#gopThanh') and not await pg.evaluate("tabCo(TOI).some(x => x[0] === 'hvc')"), 'Tài chính: không còn tab Hoà vốn ca trong menu %s' % await pg.evaluate("[$('gopThanh').outerHTML.slice(0,200), getComputedStyle($('gopThanh')).display, tabCo(TOI).map(x => x[0]).join()]"))
+        await pg.evaluate("history.replaceState(null, '', '#hvc'); moVo(TOI)"); await pg.wait_for_timeout(500)
+        kt(await pg.is_visible('#dtn') and await pg.is_hidden('#hvc'), 'link cũ #hvc mở Dòng tiền')
+        # 26/12 số dư MB gõ tay + phong bì Đã nhận (so-du-mb.js)
+        kt('61.200.000đ cuối ngày 02/12' in t and 'nên nhập lại' in t and 'Hoà vốn' not in t, 'Dòng tiền: nói rõ số dư tính từ đâu, cũ quá thì nhắc nhập lại')
+        await pg.click('.mbThe button:has-text("Nhập số dư")'); await pg.fill('#mbO', '58400000'); await pg.click('.pbD button:has-text("Đếm khác") >> nth=1'); await pg.wait_for_timeout(150)
+        kt(await pg.input_value('#mbO') == '58.400.000', 'số dư: chấm hàng nghìn khi gõ, bấm chỗ khác không mất số đang gõ')
+        await pg.click('.mbForm button:has-text("Lưu số dư")'); await pg.wait_for_timeout(400); t = await pg.inner_text('.mbThe')
+        kt('58.400.000đ' in t and 'thấp hơn' in t and 'Phí dịch vụ kế toán' in t, 'số dư: lưu xong hiện số mới, lệch với máy tính, lệnh chi ngân hàng chưa trừ')
+        await pg.click('#mfToast button'); await pg.wait_for_timeout(400); kt('61.200.000đ' in await pg.inner_text('.mbThe'), 'số dư: Hoàn tác về số cũ')
+        kt(await pg.evaluate("['58400000','58.400.000','58,400,000','58.400.000,00','58,400,000.00','58.400.000 đ','0'].map(mbSoGo).join()") == '58400000,58400000,58400000,58400000,58400000,58400000,0' and await pg.evaluate("['','-5','58tr','99999999999','abc'].every(x => isNaN(mbSoGo(x)))"), 'số tiền dán có phần lẻ đọc đúng, số lạ thì báo lỗi chứ không tự sửa')
+        ong = await pg.evaluate("""async () => { var ds = DTN_D.pb.cho.filter(x => x.cn === 'CN3'), cn1 = DTN_D.pb.cho.find(x => x.cn === 'CN1'), cu = PB_MO; PB_MO = pbK(cn1); mbVe(); $('pbO').value = '1.150.000'; $('pbG').value = 'thiếu tờ 50';
+          var g = pbGui({ ds: [pbTach(pbK(ds[0]))], nhan: 1, dem: ds[0].so - 1000, ghi: 'rách' }, () => 'a'); pbNhanCN('CN3'); await PB_GUI;
+          var x = DTN_D.pb.da.find(y => pbK(y) === pbK(ds[0])), r = [x.dem === ds[0].so - 1000, x.ghi, DTN_D.pb.cho.some(y => y.cn === 'CN3'), $('pbO') && $('pbO').value, $('pbG') && $('pbG').value].join('|');
+          await pbGui({ ds: ds.map(y => pbTach(pbK(y))), nhan: 0 }, () => 'b'); PB_MO = cu; mbVe(); return r; }""")
+        kt(ong == 'true|rách|false|1.150.000|thiếu tờ 50', 'phong bì: Nhận cả ngay sau khi lưu số đếm không xoá số đếm, form đang gõ ở chỗ khác còn nguyên %s' % ong)
+        await pg.fill('#pbO', '800000'); await pg.fill('#pbG', '<b>mua nước</b>'); await pg.click('.pbD form button'); await pg.wait_for_timeout(400); await pg.evaluate("document.querySelector('.pbDa').open=true"); t = await pg.inner_text('.pbThe')
+        kt('8 phong bì, 16.960.000đ' in t and 'thiếu 50.000đ' in t and '<b>mua nước</b>' in t, 'phong bì: đếm khác ghi lệch, tổng giảm, ghi chú không thành HTML')
+        await pg.click('.pbCN button >> nth=2'); await pg.wait_for_timeout(400); kt('Không còn phong bì nào' in await pg.inner_text('.pbThe') and 'Đã nhận 4 phong bì CN3' in await pg.inner_text('#mfToast'), 'phong bì: nhận cả chi nhánh 1 lần bấm')
+        await pg.click('#mfToast button'); await pg.wait_for_timeout(400); kt('8 phong bì' in await pg.inner_text('.pbThe'), 'phong bì: Hoàn tác trả lại đủ')
+        await pg.evaluate("DTN_D.mb=null;DTN_D.pb=null;dtnVe()"); kt(await pg.locator('.mbThe,.pbThe').count() == 0 and 'Số dư hôm nay' in await pg.inner_text('#dtn'), 'máy chủ cũ chưa có số dư MB → trang như trước')
         await pg.evaluate("tab('dg')"); await pg.wait_for_timeout(800); t = await pg.inner_text('#dg')
         kt('Soi camera' in t and 'Khách bí mật' in t and 'Review Google' in t and await pg.locator('#mg-dg .htDau').count() == 3 and 'phiếu chờ duyệt' in t and 'Bạn Vy dễ thương' in await pg.text_content('#rv') and 'Phòng đẹp' not in ' '.join(await pg.locator('#rv > .rvThe').all_inner_texts()), '18/12 Đánh giá NV: 3 phần trên 1 tab, review chỉ hiện cái nêu tên NV (còn lại gập)')
         kt(await pg.evaluate("location.hash") == '#dg' and await pg.evaluate("tab('rv'), !$('dg').hidden && !$('mgT-dg-rv').hidden"), '18/12 link cũ #rv/#soi/#kbm mở tab Đánh giá NV')

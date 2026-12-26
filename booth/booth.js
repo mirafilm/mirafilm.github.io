@@ -83,9 +83,11 @@ var TABS = [['tq', 'Tổng quan', 0, '', 'tq'], ['cc', 'Chốt ca', 0, '', 'tq']
   ['may', 'Máy chụp', 1, 'Cấu hình', 'mg'], ['gia', 'Giá & khung', 1, 'Cấu hình', 'mg'], ['loi', 'Sổ lỗi', 1, 'Cấu hình', 'mg'], ['dv', 'Hệ thống', 1, 'Cấu hình'], ['tk', 'Tài khoản', 1, 'Cấu hình']];
 // 18/12 (Hào): Tài khoản vào Thêm (ít dùng). Soi camera + Khách bí mật + Review Google gộp 1 tab Đánh giá NV (quản lý chỉ thấy phần Soi camera).
 //   Hành vi gộp vào Analytics (chung bộ lọc + Gợi ý tuần). Link cũ #kbm #soi #rv #hv vẫn mở đúng chỗ (TAB_CU).
+// 26/12 (Hào: đã có dự phóng BCTC): ẩn tab Hoà vốn ca khỏi menu, giữ nguyên mã. Bỏ 'hvc' ở TAB_AN là hiện lại. Link cũ #hvc mở Dòng tiền.
+var TAB_AN = { hvc: 'dtn' };
 var TAB_CU = { kbm: ['dg', 'kbm'], soi: ['dg', 'soi'], rv: ['dg', 'rv'], hv: ['at', 'hv'], gsc: ['at', 'tk'] };
 var GOP = { tq: 'Tổng quan', ak: 'Ảnh & khách', vh: 'Vận hành', nv: 'Nhân viên', tc: 'Tài chính', mg: 'Máy & giá' }, GOP_CUOI = {};
-function tabCo(d) { return TABS.filter(function (t) { return !t[2] || d.vai === 'admin' }) }
+function tabCo(d) { return TABS.filter(function (t) { return !TAB_AN[t[0]] && (!t[2] || d.vai === 'admin') }) }
 function gopCua(t) { for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === t) return TABS[i][4] || ''; return ''; }
 function menuNhom(d, nut) {   // mục gom chỉ hiện 1 nút (tên mục gom, mở tab con dùng lần cuối)
   var h = '', nh = null, da = {};
@@ -108,7 +110,7 @@ function moVo(d) {
   $('nav').innerHTML = menuNhom(d, function (t) { return '<button data-tab="' + t[0] + '"' + (t[4] ? ' data-gop="' + t[4] + '"' : '') + ' onclick="tab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>' }).replace(/^/, d.vai === 'admin' ? '<button onclick="moBanDo()">Bản đồ</button>' : '');
   veNavDuoi(d);
   if (TRONG_KEM) { KEM_SAN = true; return; }   // khung mở kèm: chờ nơi mở bảo mở tab nào (mo-kem.js)
-  var mo = location.hash.slice(1); if (mo === 'story') mo = 'st';
+  var mo = location.hash.slice(1); if (mo === 'story') mo = 'st'; mo = TAB_AN[mo] || mo;
   if (/^gsc-/.test(mo)) { TK_KQ = mo.slice(4); mo = 'gsc'; history.replaceState(null, '', location.pathname); }   // 23/12: nối Search Console xong
   if (mo === 'gy-qua') { GY_KY = 'qua'; mo = 'gy'; }   // 23/12: Bản tin sáng mở thẳng góp ý hôm qua
   if (/^gg-/.test(mo)) { GG_KQ = mo.slice(3); mo = 'rv'; history.replaceState(null, '', location.pathname); }   // 14/12: Google chuyển về sau khi kết nối   // 12/12: /booth/#at, #hv… mở thẳng tab (cả tab con trong mục gom)
