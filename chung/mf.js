@@ -159,7 +159,7 @@
     return (s && Date.now() - s.luc < 240000 ? s.p.then(function (t) { return t || tsMoi(); }) : tsMoi()).then(function (t) { TS_CHO--; if (LY) setTimeout(tsSan, 1500); return t; });
   }
   // 26/12: khách thật bị chặn vì trang bỏ cuộc sau 6 giây, đúng lúc Cloudflare đang chờ khách chạm ô xác minh, và bỏ luôn khi lỗi mạng dù ô tự thử lại sau 8 giây.
-  // Nay: tự chạy thì đợi 20 giây; phải chạm thì hiện thẻ có lời nhắc và đợi 90 giây; lỗi thì để ô tự thử lại.
+  // Nay: tự chạy thì đợi 20 giây; phải chạm thì hiện thẻ có lời nhắc và đợi 90 giây; lỗi thì để ô tự thử lại, trừ mã lỗi Cloudflare ghi là thử lại cũng vô ích (sai khoá, sai tên miền, sai giờ máy).
   var TS_W = null, TS_BAO = false;
   function tsLoi(vi) { if (!TS_BAO && window.MF_LOI) { TS_BAO = true; window.MF_LOI.gui('Chống spam: trang không lấy được mã xác minh (' + String(vi).slice(0, 40) + ')', 'turnstile'); } }
   function tsMoi() {
@@ -176,7 +176,7 @@
           callback: function (t) { het(t); },
           'before-interactive-callback': function () { if (xong) return; vi = 'chua cham'; d.className = 'on'; d.firstChild.textContent = L === 'vi' ? 'Chạm vào ô bên dưới để tiếp tục' : 'Tap the box below to continue'; doi(90000); },
           'after-interactive-callback': function () { if (xong) return; d.className = ''; doi(20000); },
-          'error-callback': function (m) { vi = 'loi ' + (m || ''); return true; }, 'unsupported-callback': function () { vi = 'khong ho tro'; het(''); } });
+          'error-callback': function (m) { vi = 'loi ' + (m || ''); if (/^(1101|1102|2001|4000)/.test(m)) het(''); return true; }, 'unsupported-callback': function () { vi = 'khong ho tro'; het(''); } });
       });
     }).catch(function () { return ''; });
   }

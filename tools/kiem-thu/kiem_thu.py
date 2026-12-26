@@ -781,7 +781,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
         await route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={'Access-Control-Allow-Origin': goc, 'Access-Control-Allow-Credentials': 'true'})
     await pg.route('https://script.google.com/**', api)
     await pg.route('https://api.mirafilm.vn/**', api)   # máy chủ Cloudflare (may_chu_booth)
-    for host in ('https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
+    for host in ('https://challenges.cloudflare.com/**', 'https://static.cloudflareinsights.com/**', 'https://cdn.jsdelivr.net/**', 'https://lh3.googleusercontent.com/**', 'https://drive.google.com/**'):
         await pg.route(host, lambda r: r.abort())
     await pg.add_init_script("try{if(!sessionStorage.getItem('_kt')){sessionStorage.setItem('_kt','1');localStorage.clear();localStorage.setItem('mf_lang','%s')}}catch(e){}" % lang)   # xoá 1 lần/trang, tải lại vẫn giữ (kiểm thử mở từ bộ nhớ)
     await pg.goto('http://127.0.0.1:%d%s' % (CONG, duong))
@@ -834,6 +834,7 @@ async def chongSpam(b):   # 26/12: ô Turnstile giả. Mã chỉ có khi khách 
       i.onclick=function(){i.style.display='none';o['after-interactive-callback']&&o['after-interactive-callback']();o.callback('MA-CHAM')};
       if(KIEU==='cham')setTimeout(function(){i.style.display='inline-block';o['before-interactive-callback']&&o['before-interactive-callback']()},200);
       if(KIEU==='loi'){setTimeout(function(){o['error-callback']&&o['error-callback']('300030')},200);setTimeout(function(){o.callback('MA-LAI')},2500)}
+      if(KIEU==='cam')setTimeout(function(){o['error-callback']&&o['error-callback']('110200')},100);
       if(KIEU==='khong')setTimeout(function(){o['unsupported-callback']&&o['unsupported-callback']()},100);
       if(KIEU==='tre')setTimeout(function(){o.callback('MA-TRE')},3000);
       return o}};"""
@@ -858,6 +859,8 @@ async def chongSpam(b):   # 26/12: ô Turnstile giả. Mã chỉ có khi khách 
     kt(pg._ts == ['MA-LAI'] and 't=CHO' in pg.url, 'lỗi mạng lúc xác minh: đợi ô tự thử lại rồi mới gửi %s' % pg._ts); await pg.close()
     pg = await dien('khong', lang='en'); await pg.wait_for_timeout(3000)
     kt('Safari or Chrome' in await pg.inner_text('#app') and 'xác minh' not in await pg.inner_text('#app'), 'trình duyệt không xác minh được → chỉ cách mở Safari / Chrome, bản tiếng Anh không lẫn tiếng Việt'); await pg.close()
+    pg = await dien('cam'); await pg.wait_for_timeout(2500)
+    kt('Safari hay Chrome' in await pg.inner_text('#app') and not await pg.locator('#go').is_disabled(), 'lỗi thử lại cũng vô ích → báo ngay, không bắt khách đợi 20 giây'); await pg.close()
     pg = await trang(b, '/loyalty/', init="var KIEU='tre';" + gia); ts = []
     pg.on('request', lambda q: ts.append(json.loads(q.post_data).get('ts', '')) if q.method == 'POST' and 'btKq' in (q.post_data or '') else None)
     await pg.wait_for_timeout(400); await pg.fill('#sdt', '0900000000'); await pg.click('#go'); await pg.wait_for_timeout(5500)
