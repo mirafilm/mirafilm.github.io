@@ -1,4 +1,4 @@
-/* global veBan, veCanh, NV_TEN, DH:writable, taiDH, veViec, hopChoDuyet, viecDH, viecTrongPhong, veTc */
+/* global MF_2LOP, veBan, veCanh, NV_TEN, DH:writable, taiDH, veViec, hopChoDuyet, viecDH, viecTrongPhong, veTc */
 // 19/12 (Hào: "giao diện văn phòng tách bạch khỏi /booth, vì còn HCNS, Minh Phú, pháp lý, hợp đồng") – trang mirafilm.vn/van-phong/.
 // Chỉ admin. Cùng phiên đăng nhập với /booth (cookie httpOnly của api.mirafilm.vn), cùng máy chủ: btQL vpDS / vpSua / vpBo / vpDocLai / vpGui / vpCai.
 // Sổ chứng từ do thư ký (Claude Haiku → Sonnet) điền từ mail chungtu@mirafilm.vn và Drive "00. Hộp nhận"; anh chỉ xác nhận dòng không chắc.
@@ -12,7 +12,7 @@ function ngayVN(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.s
 function bao(t, ok) { if (window.MF_NUT) window.MF_NUT.bao(t, ok); else $('bao').textContent = t || ''; }
 function api(fn, args) {
   return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }), credentials: 'include', redirect: 'follow' }) })
-    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) throw new Error(j.err || 'Lỗi'); return j.d; });
+    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) { var e = new Error(j.err || 'Lỗi'); e.can = j.can; throw e; } return j.d; });
 }
 var D = null, TAB = 'hn', VP = 'tat_ca', MANG = 'tat_ca', LOC_TT = 'tat_ca', TIM = '';
 try { VP = localStorage.getItem('mfvp_vp') || 'tat_ca'; } catch (e) { }
@@ -26,7 +26,7 @@ function vao() {
   var e = $('dnEmail').value.trim(), m = $('dnMk').value; $('baoDN').textContent = '';
   if (!e || !m) { $('baoDN').textContent = 'Nhập email và mật khẩu'; return; }
   $('dnNut').disabled = true;
-  api('btDN', [e, m]).then(function (d) { try { localStorage.setItem('mfbooth_vao', '1') } catch (x) { } $('dnMk').value = ''; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
+  MF_2LOP(api, 'btDN', [e, m], $('dnNut')).then(function (d) { try { localStorage.setItem('mfbooth_vao', '1') } catch (x) { } $('dnMk').value = ''; moVo(d); }, function (x) { $('baoDN').textContent = x.message; }).then(function () { $('dnNut').disabled = false; });
 }
 $('dnMk').addEventListener('keydown', function (e) { if (e.key === 'Enter') vao(); });
 $('dnEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('dnMk').focus(); });
@@ -39,6 +39,9 @@ var TABS = [['hn', 'Văn phòng', '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v
   ['hop', 'Hộp nhận', '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'], ['han', 'Hạn & lịch', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
   ['cai', 'Cài đặt', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>']];
 function moVo(d) {
+  if (d.dh || d.vai === 'dh') {   // vai điều hành: báo tại chỗ, không đăng xuất phiên /booth đang dùng
+    $('dnMo').hidden = true; $('dnForm').hidden = false; $('baoDN').textContent = 'Tài khoản điều hành dùng ở mirafilm.vn/booth'; return;
+  }
   if (d.vai !== 'admin') { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Trang Văn phòng chỉ dành cho quản trị. Quản lý dùng /booth'; return; }
   document.body.classList.remove('khoa'); $('dangNhap').style.display = 'none'; $('vo').style.display = '';
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b>';
