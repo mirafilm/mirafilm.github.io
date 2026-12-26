@@ -1,6 +1,6 @@
 /* global gom, soDo, ghepTq */
 /* 24/12 (Hào): BẢN ĐỒ MIRAFILM trong /booth, chỉ admin xem. Bấm một mục: bản đồ thu sang trái, màn thật của mục đó mở bên phải.
-   Kho web công khai nên ở đây CHỈ có mã vẽ. Tên mục, mô tả, cách xử lý sự cố, việc đang làm: máy chủ trả sau đăng nhập (btQL bdXem, bdViec, bdSo, bdGhim; may-chu src/ban-do.js).
+   Kho web công khai nên ở đây CHỈ có mã vẽ. Tên mục, mô tả, cách xử lý sự cố, việc đang làm: máy chủ trả sau đăng nhập (btQL bdXem, bdViec, bdSo, bdGhim, bdTick; may-chu src/ban-do.js).
    Màn "Của anh" = /booth thật trong khung (booth.js thấy KHUNG_BD thì ẩn menu, báo tab đang mở qua window.__bd). Màn quản lý, nhân viên = app NV chạy dữ liệu mẫu trong khung cách ly, không gọi được máy chủ. */
 (function () {
 const $ = i => document.getElementById(i);
@@ -127,12 +127,16 @@ const dsNut = (ks, c) => e('div', { cls: 'chip' }, ks.map(k => e('button', { cls
 // link tới /booth, Văn phòng mở ngay trong màn làm việc bên phải; link ngoài mở tab mới
 const links = (l, id) => l && l.length ? e('div', { cls: 'link' }, l.map(([t, u]) => id && trongNha(u) ? e('button', { on: () => moMan(id, 'anh', noi(u)) }, t) : e('a', { href: u, target: '_blank', rel: 'noopener' }, t))) : null;
 const muc = (t, ...c) => [e('h3', {}, t), ...c];
-const dsCV = l => l.length ? e('ul', { cls: 'ds' }, l.map(x => e('li', {}, e('button', { on: () => moCV(x.id) }, x.ten, e('small', {}, e('b', { cls: 'tt tt-' + x.tt }, TT[x.tt]), ' ', x.tt === 'cho' ? x.can || x.ke || '' : x.ke || ''))))) : null;
+// 25/12 (Hào): tự tick việc Chờ anh. Claude đọc dấu này, kiểm lại rồi đóng việc; không thay cho câu OK triển khai
+const ANH = { xong: 'Anh báo đã làm xong. Claude sẽ kiểm lại.', bo: 'Anh bỏ việc này. Claude sẽ dọn khỏi bản đồ.' };
+const nutTick = (x, kq, chu, cls) => e('button', { cls: cls || 'nutp tick', ...(chu === 'Xong' ? { 'aria-label': 'Tôi làm xong: ' + x.ten } : {}), on: () => tick(x, kq) }, chu);
+const dsCV = l => l.length ? e('ul', { cls: 'ds' }, l.map(x => e('li', {}, e('button', { on: () => moCV(x.id) }, x.ten, e('small', {}, e('b', { cls: 'tt tt-' + x.tt }, TT[x.tt]), ' ', x.anh ? ANH[x.anh.kq] || '' : x.tt === 'cho' ? x.can || x.ke || '' : x.ke || '')), x.tt === 'cho' ? nutTick(x, 'xong', 'Xong') : null))) : null;
 function moCV(id) {  S.cv = id; S.lan = false; S.nut = S.viec = S.mang = S.trieu = null; if (S.che !== 'lam') S.che = 'toan'; ve(); $('ben').scrollTop = 0; }
 function locCV(cv) { return e('div', { cls: 'chip loc', role: 'group', 'aria-label': 'Lọc theo trạng thái' }, THU.map(t => { const n = cv.filter(x => x.tt === t).length; return n ? e('button', { cls: 'tt-' + t, 'aria-pressed': S.loc === t, on: () => { S.loc = S.loc === t ? null : t; ve(); } }, TT[t] + ' ' + n) : null; })); }
 function benCV(x) { const lan = x.ma ? lanRa(x).filter(k => !x.ah.some(a => a.n === k)) : [], ng = x.luc && Date.now() - x.luc > 3 * 864e5;
   return [e('div', { cls: 'dan' }, e('button', { on: ve0 }, 'Toàn cảnh'), '› Đang xử lý'), e('h2', {}, x.ten), e('p', {}, e('b', { cls: 'tt tt-' + x.tt }, TT[x.tt]), x.luc ? e('span', { cls: 'nho' }, '  ' + (ng ? 'Chưa cập nhật ' + cach(x.luc) + ', có thể đã cũ' : 'Cập nhật ' + cach(x.luc) + (Date.now() - x.luc < 6e4 ? '' : ' trước'))) : null),
-    ...(x.can ? muc('Cần anh', e('p', {}, x.can)) : []), ...(x.ke ? muc('Bước tiếp', e('p', {}, x.ke)) : []),
+    x.anh ? e('div', { cls: 'da-tick' }, e('p', {}, ANH[x.anh.kq] || ''), nutTick(x, '', 'Hoàn tác', 'nutp')) : null,
+    ...(x.can ? muc(x.anh ? 'Đã nhờ anh' : 'Cần anh', e('p', {}, x.can)) : []), x.tt === 'cho' ? e('div', { cls: 'hangNut hang-tick' }, nutTick(x, 'xong', 'Tôi làm xong', 'chinh'), nutTick(x, 'bo', 'Bỏ việc này', 'nutp')) : null, ...(x.ke ? muc('Bước tiếp', e('p', {}, x.ke)) : []),
     links((Array.isArray(x.link) ? x.link : []).filter(l => l && /^https:\/\//.test(l.u)).map(l => [l.t, l.u]), x.nut[0]), hangNut('c|' + x.id, x.ten, x.nut[0], ''),
     ...muc('Đang sửa ở', dsNut(x.nut)),
     ...(x.ah.length ? muc('Ảnh hưởng tới', e('ul', { cls: 'ds' }, x.ah.map(a => e('li', {}, e('button', { on: () => chon(a.n) }, NUT[a.n].ten, a.vi ? e('small', {}, a.vi) : null))))) : []),
@@ -249,11 +253,17 @@ const nhanGhim = d => { S.ghim = d.ghim; ve(); }, hongGhim = cu => x => { S.ghim
 function ghim(g) { const cu = S.ghim; S.ghim = [...cu.filter(x => x.k !== g.k), g]; ve(); goi('bdGhim', { k: g.k, t: g.t, nut: g.nut, link: g.link }).then(nhanGhim, hongGhim(cu)); }
 function boGhim(k) { const cu = S.ghim; S.ghim = cu.filter(x => x.k !== k); ve(); goi('bdGhim', { k, bo: true }).then(nhanGhim, hongGhim(cu)); }
 
+/* ---------- anh tự tick việc Chờ anh ---------- */
+function tick(x, kq) { const cu = S.congviec; S.congviec = cu.map(v => v.id === x.id ? { ...v, tt: kq ? 'lam' : 'cho', anh: kq ? { kq } : null } : v); veGiu();
+goi('bdTick', { id: x.id, kq }).then(d => { S.congviec = d.viec; S.ghim = d.ghim; veGiu();
+  window.MF_NUT.toast(kq === 'xong' ? 'Đã ghi là anh làm xong' : kq ? 'Đã bỏ việc này' : 'Đã trả về Chờ anh', { loai: 'ok', hoanTac: kq ? () => tick(x, '') : null }); },
+l => { S.congviec = cu; veGiu(); if (HET.test(l.message)) return hetPhien(); window.MF_NUT.bao('Chưa đổi được: ' + l.message, false); taiViec(); }); }
+
 /* ---------- chép mục đang xem để dán vào app Claude (thay ô chat, 24/12) ---------- */
 function chuChoClaude() {
   const cv = congViec(), v = viecThat(), x1 = S.cv && cv.find(x => x.id === S.cv), d = [], id = S.nut || (x1 && x1.nut[0]);
   const dv = x => '- ' + x.t + (x.nd ? ' | ' + x.nd : '') + (x.lam ? ' | ' + x.lam : '') + (x.k.startsWith('l|') ? ' | mã lỗi ' + x.k.slice(2) : '');
-  const dc = x => '- ' + x.ten + ' | ' + TT[x.tt] + (x.can ? ' | Cần anh: ' + x.can : '') + (x.ke ? ' | Bước tiếp: ' + x.ke : '') + (Array.isArray(x.link) ? x.link.map(l => ' | ' + l.u).join('') : '');
+  const dc = x => '- ' + x.ten + ' | ' + TT[x.tt] + (x.anh ? ' | ' + ANH[x.anh.kq] : '') + (x.can ? ' | Cần anh: ' + x.can : '') + (x.ke ? ' | Bước tiếp: ' + x.ke : '') + (Array.isArray(x.link) ? x.link.map(l => ' | ' + l.u).join('') : '');
   if (S.trieu != null && !S.nut) { const t = TRIEU[S.trieu]; d.push('Dấu hiệu anh đang thấy: ' + t.t, 'Các phần có thể hỏng: ' + t.n.map(k => NUT[k].ten).join(', ')); }
   else if (id) { const n = NUT[id]; d.push('Mục trên Bản đồ Mirafilm: ' + [TEN_TANG[id].ten, MANG[id] && MANG[id].ten, n.ten].filter(Boolean).join(' › ') + ' (mã ô ' + id + ')', n.d);
     if (n.can || n.dung) d.push('Dựa vào: ' + [...(n.can || []), ...(n.dung || [])].map(k => NUT[k].ten).join(', '));
