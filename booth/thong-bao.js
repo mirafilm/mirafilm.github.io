@@ -18,7 +18,7 @@ function tbXemHTML() {
   return '<div class="tbXemDau"><span>Xem trước trên app NV</span><span class="nho">' + (TB_NHAP.cn || 'Mọi chi nhánh') + '</span></div>' +
     '<div class="tbApp"><div class="tbAppDau"><b>Thông báo mới</b><span>1 chưa đọc</span></div>' +
     '<div class="tbAppT"><i></i>' + (esc(TB_NHAP.tieu.trim()) || '<span style="color:#A89E95">(chưa có tiêu đề)</span>') + '</div>' +
-    '<div class="tbAppP">' + esc(TOI && TOI.vai === 'admin' ? 'Anh Hào' : (TOI && TOI.ten) || '') + ' | ' + esc(thuNgay(luc.slice(0, 10))) + ' ' + esc(luc.slice(11, 16)) + ' | ' + esc(TB_NHAP.cn || 'Mọi chi nhánh') + '</div>' +
+    '<div class="tbAppP">' + esc(TOI && TOI.vai === 'admin' && !TOI.dh ? 'Anh Hào' : (TOI && TOI.ten) || '') + ' | ' + esc(thuNgay(luc.slice(0, 10))) + ' ' + esc(luc.slice(11, 16)) + ' | ' + esc(TB_NHAP.cn || 'Mọi chi nhánh') + '</div>' +
     '<div class="tbAppNd">' + (tbLink(TB_NHAP.nd.trim()) || '<span style="color:#A89E95">(chưa có nội dung)</span>') + '</div>' +
     '<div class="tbAppCuoi"><span></span><b>Đã đọc</b></div></div>' +
     '<p class="nho" style="margin:8px 0 0">Thẻ đầu tab Ca chỉ hiện 4 dòng đầu, nhân viên bấm "Xem hết" để đọc cả bài. Đường dẫn bấm được.</p>';
