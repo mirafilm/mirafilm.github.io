@@ -108,7 +108,7 @@ var PHONG = [
   ['hd', 'Hợp đồng & Đối tác', 'Thuê mặt bằng, nhà cung cấp', 'hd', [], ''],
   ['ns', 'Nhân sự', 'Hồ sơ, hợp đồng lao động, lương', 'ns', [], '/booth/#lg'],
   ['kt', 'Kế toán – Thuế', 'Hoá đơn, VAT, chép Chốt ca', 'kt', ['Hoá đơn', 'Chốt ca'], ''],
-  ['tc', 'Tài chính', 'Sổ thu chi, lãi lỗ, hoàn vốn', '', [], '/booth/#hvc'],
+  ['tc', 'Tài chính', 'Sổ thu chi, lãi lỗ, hoàn vốn', '', [], '/booth/#dtn'],
   ['vh', 'Vận hành 3 chi nhánh', 'Máy booth, ca, kho', 'cn', ['Máy booth', 'Hạn gói'], '/booth/'],
   ['it', 'Hệ thống', 'Máy chủ, dịch vụ, kết nối', '', ['Máy chủ', 'Giới hạn dịch vụ', 'Kết nối', 'Hệ thống', 'Bản app'], '/booth/#dv'],
   ['mk', 'Marketing', 'Nội dung, review, khách quen', '', [], ''],

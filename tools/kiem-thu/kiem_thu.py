@@ -1636,6 +1636,10 @@ async def main():
         await pg.evaluate("hcKy('tuan')")
         await pg.evaluate("tab('dtn')"); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#dtn'); kt('Tiền vào theo nguồn' in t and 'Sắp chi' in t and await pg.locator('#dtnBd svg rect').count() > 40, 'Tài chính › Dòng tiền: vào/ra theo ngày, số dư, sắp chi')
+        # 26/12 (Hào): ẩn tab Hoà vốn ca, link cũ #hvc mở Dòng tiền
+        kt(await pg.is_hidden('#gopThanh') and not await pg.evaluate("tabCo(TOI).some(x => x[0] === 'hvc')"), 'Tài chính: không còn tab Hoà vốn ca trong menu')
+        await pg.evaluate("history.replaceState(null, '', '#hvc'); moVo(TOI)"); await pg.wait_for_timeout(500)
+        kt(await pg.is_visible('#dtn') and await pg.is_hidden('#hvc'), 'link cũ #hvc mở Dòng tiền')
         # 26/12 số dư MB gõ tay + phong bì Đã nhận (so-du-mb.js)
         kt('61.200.000đ cuối ngày 02/12' in t and 'nên nhập lại' in t and 'Hoà vốn' not in t, 'Dòng tiền: nói rõ số dư tính từ đâu, cũ quá thì nhắc nhập lại')
         await pg.click('.mbThe button:has-text("Nhập số dư")'); await pg.fill('#mbO', '58400000'); await pg.click('.pbD button:has-text("Đếm khác") >> nth=1'); await pg.wait_for_timeout(150)
