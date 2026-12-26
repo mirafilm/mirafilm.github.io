@@ -1582,6 +1582,30 @@ async def main():
         await pg.select_option('#tq .locTq select >> nth=0', 'nay'); await pg.wait_for_timeout(300)
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Chốt ca")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#cc'); kt('T3 01/12' in t and '4.500.000' in t and await pg.locator('#bd1 svg').count() == 1 and 'Dự báo cả tháng' in t and '6 tuần tới' in t, 'quản trị booth: tab Doanh thu chốt ca: bảng nhanh, dự báo, biểu đồ tuần + bảng 14 ngày có thứ (17/12)')
+        # 26/12 biểu đồ doanh thu: Ngày | Tuần | Tháng, tự chọn khoảng, giữ dự báo (du-bao.js veBd1Db)
+        dbThe = await pg.inner_text('.ccKpi > div >> nth=1'); cot = "document.querySelectorAll('#bd1 svg rect[rx]').length"
+        await pg.click('[data-kieu=thang]'); t = await pg.inner_text('#ccTuanDb'); so = await pg.evaluate("[...document.querySelectorAll('#bd1 svg text.truc')].pop().textContent")
+        kt(await pg.get_attribute('[data-kieu=thang]', 'aria-pressed') == 'true' and '2 tháng tới' in t and so.replace(' ', '') in dbThe, 'biểu đồ tháng: cột tháng này kèm dự báo bằng đúng thẻ Dự báo cả tháng (%s)' % so)
+        await pg.click('[data-kieu=ngay]'); t = await pg.inner_text('#ccTuanDb')
+        kt('7 ngày tới' in t and await pg.evaluate(cot) == 7, 'biểu đồ ngày: 30 ngày + dự báo 7 ngày tới')
+        await pg.select_option('.bdKy', 'truoc'); t = await pg.inner_text('#ccTuanDb')
+        kt('Đã chốt: 300tr | TB 10tr/ngày' in t and 'tới' not in t and await pg.evaluate(cot) == 0 and 'Dự báo' not in await pg.inner_text('#bdGiai'), 'biểu đồ ngày: Tháng trước đúng tổng, khoảng đã qua thì không có dự báo')
+        await pg.select_option('.bdKy', 'tu'); await pg.fill('.bdTu input >> nth=1', '2026-11-10'); await pg.dispatch_event('.bdTu input >> nth=1', 'change')
+        kt('Đã chốt: 100tr' in await pg.inner_text('#ccTuanDb'), 'biểu đồ ngày: tự chọn 01/11 tới 10/11')
+        await pg.fill('.bdTu input >> nth=0', '2026-11-20'); await pg.dispatch_event('.bdTu input >> nth=0', 'change')
+        kt('Đã chốt: 110tr' in await pg.inner_text('#ccTuanDb'), 'biểu đồ ngày: chọn ngược Từ sau Đến vẫn ra 10/11 tới 20/11')
+        await pg.evaluate("bdTu(0, '0002-11-01')"); kt('Đã chốt: 110tr' in await pg.inner_text('#ccTuanDb'), 'biểu đồ ngày: gõ dở năm thì giữ biểu đồ cũ')
+        await pg.click('[data-kieu=tuan]'); await pg.select_option('.bdKy', 'tu'); await pg.select_option('.bdTu select >> nth=0', '2026-11-02'); await pg.select_option('.bdTu select >> nth=1', '2026-11-09')
+        kt('Đã chốt: 140tr | TB 70tr/tuần' in await pg.inner_text('#ccTuanDb'), 'biểu đồ tuần: tự chọn 2 tuần đúng tổng')
+        tran = []
+        for w in (320, 390):
+            await pg.set_viewport_size({'width': w, 'height': 800}); await pg.wait_for_timeout(350)
+            for kieu in ('ngay', 'tuan', 'thang'):
+                await pg.evaluate("k => { bdDoi(k); bdKy('tu'); }", kieu)
+                if await pg.evaluate("(() => { const e = document.querySelector('.the:has(#bd1)'); return e.scrollWidth > e.clientWidth || document.documentElement.scrollWidth > innerWidth })()"): tran.append((w, kieu))
+        kt(not tran, 'biểu đồ doanh thu: 320 và 390px không tràn ngang ' + str(tran))
+        await pg.set_viewport_size({'width': 1280, 'height': 800}); await pg.wait_for_timeout(350); await pg.evaluate("BD_KY = { ngay: '30', tuan: '12', thang: '12' }; bdDoi('tuan')")
+        kt('6 tuần tới' in await pg.inner_text('#ccTuanDb') and await pg.evaluate(cot) >= 6, 'biểu đồ tuần: về mặc định vẫn 12 tuần + dự báo 6 tuần tới')
         # 26/12 doanh thu theo ca, từng ngày, từng chi nhánh (du-bao.js veCcNgay)
         kt(await pg.locator('#ccNgay .ccNut').count() == 1 and await pg.locator('#ccNgay .ccCa').count() == 0, 'Chốt ca theo ngày: chỉ ngày có số từng ca mới bấm được, ngày cũ chưa có số ca không hiện 0đ')
         await pg.click('#ccNgay .ccNut'); ca = [x.replace('đ', '').split() for x in await pg.locator('#ccNgay .ccCa').all_inner_texts()]

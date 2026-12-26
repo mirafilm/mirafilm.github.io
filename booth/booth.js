@@ -928,11 +928,11 @@ function bdBat(id, n, k, ham) {   // vùng rê chuột theo cột
   sv.addEventListener('touchstart', function (e) { var t = e.touches[0], r = sv.getBoundingClientRect(), x = (t.clientX - r.left) / r.width * k.W, i = Math.floor((x - k.L) / ((k.W - k.L - k.R) / n)); if (i >= 0 && i < n) tip(t, ham(i)); }, { passive: true });
 }
 function cotChong(x, w, k, ds) {   // ds: [[giá trị, màu, gạch?]] từ dưới lên; khe 2px, đầu trên bo 4px
-  var s = '', day = 0, cuoiI = -1; ds.forEach(function (d, i) { if (d[0] > 0) cuoiI = i; });
+  var s = '', day = 0, cuoiI = -1, r = Math.min(4, w / 2); ds.forEach(function (d, i) { if (d[0] > 0) cuoiI = i; });
   ds.forEach(function (d, i) {
     if (d[0] <= 0) return; var y0 = k.y(day), y1 = k.y(day + d[0]), h = y0 - y1 - (day > 0 ? 2 : 0); day += d[0]; if (h <= 0) return;
     var f = d[2] ? 'url(#soc)' : d[1];
-    s += i === cuoiI && h > 4 ? '<path d="M' + x + ',' + (y1 + h) + 'V' + (y1 + 4) + 'Q' + x + ',' + y1 + ' ' + (x + 4) + ',' + y1 + 'H' + (x + w - 4) + 'Q' + (x + w) + ',' + y1 + ' ' + (x + w) + ',' + (y1 + 4) + 'V' + (y1 + h) + 'Z" fill="' + f + '"/>' : '<rect x="' + x + '" y="' + y1 + '" width="' + w + '" height="' + h + '" fill="' + f + '"/>';
+    s += i === cuoiI && h > r ? '<path d="M' + x + ',' + (y1 + h) + 'V' + (y1 + r) + 'Q' + x + ',' + y1 + ' ' + (x + r) + ',' + y1 + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y1 + ' ' + (x + w) + ',' + (y1 + r) + 'V' + (y1 + h) + 'Z" fill="' + f + '"/>' : '<rect x="' + x + '" y="' + y1 + '" width="' + w + '" height="' + h + '" fill="' + f + '"/>';
   });
   return s;
 }
@@ -983,7 +983,7 @@ function veBd3(DT, cuoi) {
   if (lanDau('bd3|' + c)) bdVao('bd3');
 }
 
-var CO_GIAN = 0; addEventListener('resize', function () { clearTimeout(CO_GIAN); CO_GIAN = setTimeout(function () { if (TQ && !$('tq').hidden && $('vo').style.display !== 'none') window.veTqNoi(); }, 200); });
+var CO_GIAN = 0, CO_RONG = innerWidth; addEventListener('resize', function () { if (innerWidth === CO_RONG) return; CO_RONG = innerWidth;   /* 26/12: chỉ đổi chiều cao (thanh địa chỉ, bàn phím điện thoại) thì không vẽ lại, kẻo đóng mất ô đang chọn */ clearTimeout(CO_GIAN); CO_GIAN = setTimeout(function () { if (TQ && !$('tq').hidden && $('vo').style.display !== 'none') window.veTqNoi(); }, 200); });
 
 // ---------- tài khoản (chỉ admin): đặt mật khẩu quản lý, khoá, nhật ký thao tác
 function veTk() {
