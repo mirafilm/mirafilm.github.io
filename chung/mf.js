@@ -144,20 +144,19 @@
       if (!k) return null;
       return new Promise(function (ok) {
         if (window.turnstile) return ok(k);
-        function hong(vi) { if (window.turnstile) return ok(k); TSP = null; tsLoi(vi); ok(null); }   // 26/12: lần bấm sau tải lại thư viện, không kẹt luôn tới khi mở lại trang
-        window.mfTsSan = function () { ok(k); }; setTimeout(function () { hong('cham'); }, 12000);
+        function hong(vi) { if (window.turnstile) return ok(k); clearTimeout(h); TSP = null; tsLoi(vi); ok(null); }   // 26/12: lần bấm sau tải lại thư viện, không kẹt luôn tới khi mở lại trang
+        var h = setTimeout(function () { hong('cham'); }, 12000); window.mfTsSan = function () { clearTimeout(h); ok(k); };
         var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mfTsSan'; sc.async = true; sc.onerror = function () { hong('chan'); }; document.head.appendChild(sc);
       });
     });
     return TSP;
   }
   // 15/12 (Hào: tra số /loyalty/ hơi lâu): lấy sẵn token khi trang mở, bấm Kiểm tra là gửi ngay; token dùng xong thì lấy sẵn token kế (token sống 300 giây, chỉ dùng 1 lần)
-  var TS_SAN = null, LY = /\/loyalty\//.test(location.pathname);
-  function tsSan() { TS_SAN = { luc: Date.now(), p: tsMoi() }; return TS_SAN.p; }
+  var TS_SAN = null, TS_CHO = 0, LY = /\/loyalty\//.test(location.pathname);
+  function tsSan() { if (TS_CHO) return; TS_SAN = { luc: Date.now(), p: tsMoi() }; }   // đang có lệnh chờ mã thì không lấy sẵn: dựng ô mới sẽ xoá ô khách đang chạm (26/12)
   function tsToken() {
-    var s = TS_SAN; TS_SAN = null; if (LY) setTimeout(tsSan, 1500);
-    if (s && Date.now() - s.luc < 240000) return s.p.then(function (t) { return t || tsMoi(); });
-    return tsMoi();
+    var s = TS_SAN; TS_SAN = null; TS_CHO++;
+    return (s && Date.now() - s.luc < 240000 ? s.p.then(function (t) { return t || tsMoi(); }) : tsMoi()).then(function (t) { TS_CHO--; if (LY) setTimeout(tsSan, 1500); return t; });
   }
   // 26/12: khách thật bị chặn vì trang bỏ cuộc sau 6 giây, đúng lúc Cloudflare đang chờ khách chạm ô xác minh, và bỏ luôn khi lỗi mạng dù ô tự thử lại sau 8 giây.
   // Nay: tự chạy thì đợi 20 giây; phải chạm thì hiện thẻ có lời nhắc và đợi 90 giây; lỗi thì để ô tự thử lại.
