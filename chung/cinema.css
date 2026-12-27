@@ -60,7 +60,8 @@ body.cine{background:var(--night);color:var(--cream)}
 .mt{position:relative;aspect-ratio:4/5;overflow:hidden}
 .mt img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .mt::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(to bottom,rgba(20,2,2,0) 0%,rgba(20,2,2,.72) 58%,var(--night) 100%)}
-.rn{position:relative;margin-top:-68px;padding:0 14px 14px}
+.rn{position:relative;padding:14px}
+.mt+.rn{margin-top:-68px;padding-top:0}
 .rapc h3{margin:0;text-shadow:0 2px 12px rgba(20,2,2,.8);font-size:30px;line-height:36px;color:var(--cream)}
 .rapc p{margin:0}
 .rapc .dc{font-size:15px;line-height:22px;color:var(--gold);font-weight:600}

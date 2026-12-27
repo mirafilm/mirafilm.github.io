@@ -86,15 +86,19 @@
     watch(); veTiem();
   }
   // Quay lại từ trang phòng (/#dang-chieu): về đúng thẻ tiệm vừa xem, không về thẻ đầu tiên
-  var daVe = false;
+  // Cấu hình mới về làm trang vẽ lại, thẻ có thể đổi chiều cao: khách chưa cuộn đi thì canh lại lần nữa
+  var tiemVe = null, yVe = -1;
   function veTiem() {
-    if (daVe) return; daVe = true;
-    var id = '', nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-    if (location.hash !== '#dang-chieu' || (nav && nav.type !== 'navigate')) return;
-    try { id = sessionStorage.getItem('mf_br') || ''; sessionStorage.removeItem('mf_br'); } catch (e) {}
-    var c = id && document.getElementById('tiem-' + id); if (!c) return;
-    var toi = function () { c = document.getElementById('tiem-' + id); if (c) c.scrollIntoView({ block: 'start', behavior: 'instant' }); };
-    history.replaceState(history.state, '', '#tiem-' + id); toi();
+    if (tiemVe === null) {
+      tiemVe = '';
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (location.hash !== '#dang-chieu' || (nav && nav.type !== 'navigate')) return;
+      try { tiemVe = sessionStorage.getItem('mf_br') || ''; sessionStorage.removeItem('mf_br'); } catch (e) {}
+      if (!document.getElementById('tiem-' + tiemVe)) { tiemVe = ''; return; }
+      history.replaceState(history.state, '', '#tiem-' + tiemVe);
+    } else if (!tiemVe || Math.abs(window.scrollY - yVe) > 2) return;
+    var c = document.getElementById('tiem-' + tiemVe); if (!c) return;
+    c.scrollIntoView({ block: 'start', behavior: 'instant' }); yVe = window.scrollY;
   }
   // Vé in ra khi cuộn tới; thanh đặt lịch hiện khi đã qua poster đầu
   // Viền chỉ bên trong đi theo đúng hình vé (góc khuyết + khía giữa cạnh)

@@ -48,7 +48,7 @@ html.pc .fgrid.fset{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
 html.pc .fgrid button{transition:transform .2s ease}
 html.pc .fgrid button:hover{transform:translateY(-4px)}
 /* Bảng giá + chi nhánh: 2 cột cạnh nhau */
-html.pc #bang-gia,html.pc #chi-nhanh{box-sizing:border-box}
+html.pc #bang-gia,html.pc #gio-mo-cua{box-sizing:border-box}
 html.pc .booth{padding:84px var(--pcx) 70px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
 html.pc .booth .sechead{width:100%;padding:0;justify-content:center;margin-bottom:26px}
 html.pc .booth .slot,html.pc .booth .paperwrap{width:460px;max-width:100%}
