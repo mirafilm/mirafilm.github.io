@@ -1692,9 +1692,20 @@ async def main():
           mo[0][0]({}); await cho(); mo[1][1](new Error('Mất mạng')); await cho(); r.g3=g.join(); r.giua=X().tt+Object.keys(X().dang); mo[2][0]({}); await cho(); r.cuoi=X().tt+Object.keys(X().dang)+!!X()._goc;
           g=[];mo=[]; stMo(id); ST_TAI=true; stCt(X()); var nt=document.querySelectorAll('#stCt .stChon button'); if(nt.length)stTick(nt[0]); stKenh(id,'fb'); r.chon=document.querySelectorAll('#stCt .stChon .on').length+'/'+!!$('stTaiNut').disabled+'/'+nt.length;
           await cho(); ST_D.d.ds=ST_D.d.ds.map(x=>x.album===id?Object.assign({},x,{_goc:undefined,_cho:undefined,dang:{ig:x.dang.ig},phong:'Moi'}):x); veSt2(); mo[0][0]({}); await cho();
-          r.moi=X().phong+Object.keys(X().dang)+(ST_DS.indexOf(X())>=0)+document.querySelector('#stCt .stDieu .nho').textContent.startsWith('0 '); ST_TAI=false; goi=that; return r})()""")
+          r.moi=X().phong+Object.keys(X().dang)+(ST_DS.indexOf(X())>=0)+document.querySelector('#stCt .stDieu .nho').textContent.startsWith('0 '); ST_TAI=false;
+          // tải lại danh sách lúc còn 2 bước đang gửi (bước 1 xong trước khi danh sách về)
+          g=[];mo=[]; X().dang={};X().tt='bo_qua';veSt2(); var cu=JSON.parse(JSON.stringify(ST_D.d)); stKenh(id,'ig');stKenh(id,'tiktok'); await cho(); var gk=goi; goi=(l,a)=>l==='story'?new Promise(k=>{r.tra=()=>k(cu)}):gk(l,a);
+          veSt(); mo[0][0]({}); await cho(); r.tra(); delete r.tra; await cho(); r.lai=X().tt+Object.keys(X().dang); mo[1][0]({}); await cho(); r.lai2=Object.keys(X().dang)+!!X()._goc;
+          // Hoàn tác dấu trên album đang Bỏ qua → trở lại Bỏ qua
+          X().dang={};X().tt='bo_qua';veSt2(); g=[];mo=[]; var ht,tk=stToast; stToast=(c,x,l)=>{ht=ht||l}; stKenh(id,'ig'); ht(); stToast=tk; r.ht=X().tt; for(var i=0;i<3;i++){await cho();mo[i][0]({})} await cho(); r.htg=g.join(); r.ht2=X().tt+Object.keys(X().dang);
+          // người khác đăng nhập giữa chừng: bước chưa gửi không được gửi
+          g=[];mo=[]; var toi=TOI; stKenh(id,'ig');stKenh(id,'fb'); await cho(); TOI={email:'khac@example.test',ten:'Khác'}; mo[0][0]({}); await cho(); r.doi=g.join(); TOI=toi; X().dang={}; X().tt='bo_qua'; delete X()._goc; veSt2();
+          goi=that; return r})()""")
         kt(kq['dau'] == 'bo_qua' and kq['lac'] == 'da_dang' and kq['hong'] == 'bo_qua', 'Ảnh story: đánh dấu hỏng thì album đang Bỏ qua trở lại Bỏ qua %s' % kq)
         kt(kq['g1'] == 'storyKenhig' and kq['g3'] == 'storyKenhig,storyKenhtiktok,storyTTbo_qua' and kq['man'] == 'bo_qua' and kq['giua'] == 'bo_quaig' and kq['cuoi'] == 'bo_quaigfalse', 'Ảnh story: bấm liên tiếp thì gửi lần lượt đúng thứ tự, bước hỏng không kéo theo bước khác')
+        kt(kq['lai'] == 'da_dangig,tiktok' and kq['lai2'] == 'ig,tiktokfalse', 'Ảnh story: tải lại danh sách lúc đang gửi → không mất dấu nào (%s, %s)' % (kq['lai'], kq['lai2']))
+        kt(kq['ht'] == 'bo_qua' and kq['htg'] == 'storyKenhig,storyKenhig,storyTTbo_qua' and kq['ht2'] == 'bo_qua', 'Ảnh story: Hoàn tác dấu trên album Bỏ qua → trở lại Bỏ qua (%s)' % kq['htg'])
+        kt(kq['doi'] == 'storyKenhig', 'Ảnh story: người khác đăng nhập giữa chừng → bước chưa gửi bị bỏ (%s)' % kq['doi'])
         kt(kq['chon'].startswith('1/false'), 'Ảnh story: đang chọn ảnh mà đánh dấu nền tảng → ảnh đã chọn còn nguyên (%s)' % kq['chon'])
         kt(kq['moi'] == 'Moiig,fbtruefalse', 'Ảnh story: danh sách tải lại giữa chừng → dữ liệu mới, không vẽ bản cũ (%s)' % kq['moi'])
         # nhiều album: vẽ từng lô, bấm Sau tới ô chưa vẽ, không lặp, không sót

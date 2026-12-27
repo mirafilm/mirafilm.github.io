@@ -27,7 +27,7 @@ function stConNgay(x) { return Math.round((Date.parse(x.het) - Date.parse(stBay(
 function stLuc(x) { return x.ngay ? x.ngay + ' ' + x.gio : String(x.luc || '').slice(0, 16) }
 
 function veSt() {
-  var luot = ++ST_LUOT; dangTai('st');
+  var luot = ++ST_LUOT, xong = ST_XONG.length; dangTai('st');
   Promise.all([goi('story', { tt: 'tat_ca', cn: ST_CN, ky: 30, gon: 1 }), stGoc()]).then(function (r) {
     if (luot !== ST_LUOT) return;
     r[0].ds.forEach(function (x) {
@@ -36,7 +36,7 @@ function veSt() {
       if (x.nho) x.tep = x.tep.concat(x.tep.filter(function (f) { return /^anh/.test(f.t) }).map(function (f) { return { t: 't-' + f.t } }));
       if (x.tt === 'bo_qua' && x.tt_boi === 'Tự động') { x.tt = stDang(x).length ? 'da_dang' : 'cho'; x.tt_boi = ''; }   // máy từng tự ẩn sau 7 ngày (bỏ từ 28/12)
     });
-    ST_D = { d: r[0], goc: r[1] }; ST_TAI = false; veSt2();
+    stApLai(r[0].ds, xong); ST_D = { d: r[0], goc: r[1] }; ST_TAI = false; veSt2();
   }, function (e) { if (luot !== ST_LUOT) return; $('st').innerHTML = ''; bao(e.message) });
 }
 function stTuan(ds) {
@@ -146,12 +146,12 @@ function stCt(x) {
   var i = ST_DS.indexOf(x), bq = x.tt === 'bo_qua', cho = stChoKhach(x), ten = x.tep.map(function (f) { return f.t }), ds = stTepTai(x), con = stConNgay(x);
   var nut = '<div class="stNen">' + Object.keys(ST_KENH).map(function (k) {
     var d = x.dang && x.dang[k];
-    return '<button class="' + (d ? 'on' : '') + '" aria-pressed="' + !!d + '" onclick="stKenh(\'' + x.album + '\',\'' + k + '\')">' + stSvg(k) + '<span><b>' + ST_KENH[k] + '</b><small>' +
+    return '<button class="' + (d ? 'on' : '') + '" data-nut="tu-do" aria-pressed="' + !!d + '" onclick="stKenh(\'' + x.album + '\',\'' + k + '\')">' + stSvg(k) + '<span><b>' + ST_KENH[k] + '</b><small>' +
       (d ? '✓ ' + esc(d.b) + ' ' + (String(d.l).slice(0, 10) === stBay().slice(0, 10) ? esc(String(d.l).slice(11, 16)) : stDM(d.l)) : 'chưa đăng') + '</small></span></button>';
   }).join('') + '</div>';
   var anh = '<div class="' + (ST_TAI ? 'stChon' : 'anhs') + '">' + ds.map(function (t) {
     var nho = ten.indexOf('t-' + t) >= 0 ? 't-' + t : t, o = stLaVideo(t) ? '<span class="vd">Video</span>' : stImg(x, nho) + (/^ghep/.test(t) && ST_TAI ? '<i>Ảnh ghép</i>' : '');
-    return ST_TAI ? '<button aria-pressed="false" aria-label="' + esc(t) + '" data-t="' + esc(t) + '" onclick="stTick(this)">' + o + '</button>' : '<button class="stAnh" onclick="stXem(\'' + x.album + '\',\'' + esc(t) + '\')">' + o + '</button>';
+    return ST_TAI ? '<button data-nut="tu-do" aria-pressed="false" aria-label="' + esc(t) + '" data-t="' + esc(t) + '" onclick="stTick(this)">' + o + '</button>' : '<button class="stAnh" onclick="stXem(\'' + x.album + '\',\'' + esc(t) + '\')">' + o + '</button>';
   }).join('') + '</div>';
   var dong = [['Đồng ý', stDM(x.luc) + ' ' + esc(String(x.luc).slice(11, 16))], ['Giữ ảnh tới', stDM(x.het) + (con <= 3 ? ', ' + (con < 1 ? 'hết hôm nay' : 'còn ' + con + ' ngày') : '')]]
     .concat(x.dep ? [['Đề cử', esc(x.dep)]] : []).concat(x.nv.length ? [['Trong ca', esc(x.nv.join(', '))]] : []).concat(bq ? [['Bỏ qua', esc(x.tt_boi) + ' ' + stDM(x.tt_luc)]] : []);
@@ -159,10 +159,10 @@ function stCt(x) {
     '<h3 class="stTen">' + (x.kf.length ? esc(x.phong) + ' | ' + esc(x.gio) : lkKem('ph', { al: x.album, ngay: x.ngay }, esc(x.phong) + ' | ' + esc(x.gio))) + '<span>' + esc(x.cn) + ' | ' + stDM(x.ngay) + '</span></h3>' +
     (cho ? '<p class="stNhac">Khách muốn tự chỉnh ảnh rồi mới cho đăng, chưa gửi ảnh lên.</p>' : x.kf.length ? '<p class="stNhac">Đây là ảnh khách đã tự chỉnh. Ảnh gốc được khoá để không đăng nhầm.</p>' : '') + nut +
     (ds.length ? anh : '<p class="nho">' + (x.chep ? 'Album này không có ảnh.' : 'Đang chép ảnh, vài phút nữa mở lại.') + '</p>') +
-    (ST_TAI ? '<div class="nut3 stNut stNutTai"><button onclick="ST_TAI=false;stCt(stTim(ST_CHON))">Huỷ</button><button id="stHet" onclick="stHet()">Chọn hết</button><button class="vang" id="stTaiNut" disabled onclick="stTai()">Chạm ảnh để chọn</button></div>' :
+    (ST_TAI ? '<div class="nut3 stNut stNutTai"><button onclick="ST_TAI=false;stCt(stTim(ST_CHON))">Huỷ</button><button id="stHet" data-nut="tu-do" onclick="stHet()">Chọn hết</button><button class="vang" id="stTaiNut" disabled onclick="stTai()">Chạm ảnh để chọn</button></div>' :
       '<div class="nut3 stNut">' + (ds.length ? '<button class="vang" onclick="ST_TAI=true;stCt(stTim(ST_CHON))">Tải về</button>' : '') +
       '<button class="' + (x.de_danh ? 'on' : '') + '" aria-pressed="' + !!x.de_danh + '" onclick="stDeDanh(\'' + x.album + '\',' + !x.de_danh + ',this)">' + (x.de_danh ? '★ Đang giữ lâu' : '☆ Giữ ' + ((ST_D.d.cfg || {}).de_danh_ngay || 90) + ' ngày') + '</button>' +
-      '<button onclick="stTT(\'' + x.album + '\',\'' + (bq ? 'cho' : 'bo_qua') + '\')">' + (bq ? 'Hoàn tác bỏ qua' : 'Bỏ qua') + '</button></div>') +
+      '<button data-nut="tu-do" onclick="stTT(\'' + x.album + '\',\'' + (bq ? 'cho' : 'bo_qua') + '\')">' + (bq ? 'Hoàn tác bỏ qua' : 'Bỏ qua') + '</button></div>') +
     '<dl>' + dong.map(function (d) { return '<dt>' + d[0] + '</dt><dd>' + d[1] + '</dd>' }).join('') + '</dl>';
   var c = $('stCt'), cu = c._al === x.album ? [].map.call(c.querySelectorAll('.stChon .on'), function (b) { return b.getAttribute('data-t') }) : [];
   stGiuAnh(c, tam); c.replaceChildren.apply(c, [].slice.call(tam.childNodes)); c._al = x.album;
@@ -187,23 +187,31 @@ function stCapNhat(x) {
   if ($('stTuan')) { var t = stTuan(ST_D.d.ds); $('stTuan').textContent = 'Tuần này đăng ' + t.tong + ' lượt'; $('stTuanCt').innerHTML = t.chu; }
 }
 function stToast(chu, x, lai) { if (window.MF_NUT) window.MF_NUT.toast(chu + ' | ' + x.phong + ' ' + x.gio, { loai: 'ok', hoanTac: lai || null }) }
-// Mỗi lần bấm = 1 bước sửa album (hàm đổi trạng thái, chạy lại bao nhiêu lần cũng ra như nhau). Màn hình = trạng thái máy chủ đã xác nhận (goc) + các bước đang gửi (cho).
-// Gửi lần lượt theo album nên máy chủ nhận đúng thứ tự bấm. Hỏng một bước thì chỉ bỏ bước đó. Tải lại danh sách giữa chừng thì lấy album mới theo mã, không vẽ dữ liệu cũ đè lên.
-var ST_HANG = {}, ST_COT = ['tt', 'tt_boi', 'tt_luc', 'de_danh', 'het'];
+// Mỗi lần bấm = 1 bước sửa album (hàm đổi trạng thái, chạy lại bao nhiêu lần cũng ra như nhau). Màn hình = trạng thái máy chủ đã xác nhận (x._goc) + các bước đang gửi (ST_CHO[mã album]).
+// Gửi lần lượt theo album nên máy chủ nhận đúng thứ tự bấm. Hỏng một bước thì chỉ bỏ bước đó. Danh sách tải lại giữa chừng: áp lại các bước đang gửi + các bước vừa xong từ lúc bắt đầu tải (stApLai).
+// Đăng xuất, người khác vào: bước chưa gửi thì bỏ, không gửi bằng tài khoản của người sau.
+var ST_HANG = {}, ST_CHO = {}, ST_XONG = [], ST_COT = ['tt', 'tt_boi', 'tt_luc', 'de_danh', 'het'];
+function stAi() { return (TOI && TOI.email) || '' }
 function stChup(x) { var g = { dang: Object.assign({}, x.dang) }; ST_COT.forEach(function (c) { g[c] = x[c] }); return g; }
-function stTinh(x) { var g = stChup(x._goc); x._cho.forEach(function (b) { b(g) }); Object.assign(x, g); if (!x._cho.length) delete x._goc; stCapNhat(x); }
+function stTinh(x) { var g = stChup(x._goc), ds = ST_CHO[x.album] || []; ds.forEach(function (b) { b(g) }); Object.assign(x, g); if (!ds.length) delete x._goc; }
+function stApLai(ds, tu) {
+  ST_XONG.slice(tu).forEach(function (v) { ds.forEach(function (x) { if (x.album === v[0]) v[1](x) }) });
+  ds.forEach(function (x) { if ((ST_CHO[x.album] || []).length) { x._goc = stChup(x); stTinh(x); } });
+}
 function stGui(id, buoc, gui) {   // buoc = null: chờ máy chủ trả lời mới đổi (gui trả về hàm đổi)
-  var x = stTim(id); if (!x._goc) { x._goc = stChup(x); x._cho = []; } if (buoc) { x._cho.push(buoc); stTinh(x); }
-  return ST_HANG[id] = (ST_HANG[id] || Promise.resolve()).then(gui).then(function (r) {
-    var y = stTim(id), b = buoc || r; if (!y) return; if (!y._goc) { y._goc = stChup(y); y._cho = []; }
-    b(y._goc); y._cho = y._cho.filter(function (c) { return c !== b }); stTinh(y);
-  }, function (e) {
-    var y = stTim(id); bao(e.message, false); if (y && y._goc) { y._cho = y._cho.filter(function (c) { return c !== buoc }); stTinh(y); }
+  var x = stTim(id), toi = stAi(), bo = function (b) { ST_CHO[id] = (ST_CHO[id] || []).filter(function (c) { return c !== b }) };
+  if (buoc) { if (!x._goc) x._goc = stChup(x); (ST_CHO[id] = ST_CHO[id] || []).push(buoc); stTinh(x); stCapNhat(x); }
+  return ST_HANG[id] = (ST_HANG[id] || Promise.resolve()).then(function () { if (stAi() !== toi) throw null; return gui(); }).then(function (r) {
+    var y = stTim(id), b = buoc || r; bo(b); ST_XONG.push([id, b]); if (!y || stAi() !== toi) return;
+    if (!y._goc) y._goc = stChup(y); b(y._goc); stTinh(y); stCapNhat(y);
+  }).then(null, function (e) {
+    bo(buoc); if (stAi() !== toi) return; if (e) bao(e.message, false);
+    var y = stTim(id); if (y && y._goc) { stTinh(y); stCapNhat(y); }
   });
 }
-function stKenh(id, k) {
-  var x = stTim(id); if (!x) return; var bat = !(x.dang && x.dang[k]), d = { b: (TOI && TOI.ten) || '', l: stBay() };
-  bao(''); stToast((bat ? 'Đã đăng ' : 'Bỏ đánh dấu ') + ST_KENH[k], x, function () { stKenh(id, k) });
+function stKenh(id, k, dat) {
+  var x = stTim(id); if (!x) return; var bat = dat == null ? !(x.dang && x.dang[k]) : dat, d = { b: (TOI && TOI.ten) || '', l: stBay() }, boQua = x.tt === 'bo_qua';
+  bao(''); stToast((bat ? 'Đã đăng ' : 'Bỏ đánh dấu ') + ST_KENH[k], x, function () { stKenh(id, k, !bat); if (boQua) stTT(id, 'bo_qua'); });
   return stGui(id, function (g) {
     if (bat) g.dang[k] = g.dang[k] || d; else delete g.dang[k];
     if (stDang(g).length) g.tt = 'da_dang'; else if (g.tt === 'da_dang') g.tt = 'cho';
