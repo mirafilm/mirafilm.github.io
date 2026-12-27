@@ -134,6 +134,7 @@ def gia_lap(fn, a):
         ST_GIA['st'].update({'chon': x.get('chon'), 'tag': tag}); ST_GIA['gui'] = x
         return {'chon': x.get('chon'), 'tag': tag, 'luc': '2026-12-10 14:12:00'}
     if fn in ('btNV', 'btQL') and a[1] == 'kqTra':   # 27/12 tra 1 số khách thân thiết (app NV + /booth)
+        if not PHIEN_GIA.get('tok') and fn == 'btNV': raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         PHIEN_GIA['kqTra'] = a[2]
         if a[2]['sdt'] == '0900000000': return {'co': False}
         d = {'co': True, 'sdt3': a[2]['sdt'][-3:], 'ten': 'Mai <b>Anh</b>' if a[2]['sdt'].endswith('9') else 'Mai Anh', 'homNay': 3, 'toiDa': 3,
@@ -1478,7 +1479,12 @@ async def main():
         await pg.click('#tabUuDai >> text=Mã giảm giá'); await pg.click('#tabUuDai >> text=Thân thiết'); await pg.wait_for_timeout(700)   # Codex 27/12: kho mã tải xong sau khi đã sang Thân thiết
         kt(await pg.locator('#ttTra input').count() == 1, 'thân thiết: kho mã tải xong muộn không đè mất ô tra')
         kt(await pg.evaluate("window.MF_TRA_KQ && (()=>{var o=document.getElementById('tabUuDai'),i=o.querySelector('#ttTra input');i.value='0901234568';i.oninput();window.UuDai.dong();return new Promise(r=>setTimeout(()=>r(!o.textContent.includes('Mai Anh')&&!o.querySelector('input')),500))})()"), 'thân thiết: hết phiên thì xoá khách vừa tra')
+        kt(await pg.evaluate("(()=>{var cu=window.MF_TRA_KQ;try{window.MF_TRA_KQ=undefined;window.UuDai.dong();window.UuDai.mo();return document.getElementById('ttTra').textContent.includes('Mạng yếu')}catch(e){return false}finally{window.MF_TRA_KQ=cu}})()"), 'thân thiết: thiếu file ô tra thì vẫn đăng xuất được, báo rõ')
         await pg.evaluate("window.UuDai.mo()"); await pg.wait_for_timeout(300)
+        await pg.fill('#ttTra input', '0901234568'); await pg.wait_for_timeout(300); tk0 = PHIEN_GIA['tok']; PHIEN_GIA['tok'] = ''   # hết phiên thật: tra tiếp bị đẩy ra màn đăng nhập
+        await pg.fill('#ttTra input', '0901234567'); await pg.wait_for_selector('#fDN', state='visible')
+        kt('Mai Anh' not in await pg.evaluate("document.getElementById('tabUuDai').textContent"), 'thân thiết: phiên hết giữa chừng thì không còn khách vừa tra'); PHIEN_GIA['tok'] = tk0
+        await pg.fill('#em', 'NV01'); await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(900); kt(await pg.locator('#ttTra input:visible').count() == 1, 'thân thiết: đăng nhập lại thấy ô tra mới, không trắng màn')
         await pg.click('#tabUuDai >> text=KM chờ'); await pg.wait_for_timeout(500)
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 1, 'dấu ? mở giải thích ngắn')
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 0, 'bấm lại dấu ? thì ẩn')

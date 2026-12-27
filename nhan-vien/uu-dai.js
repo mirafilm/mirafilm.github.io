@@ -24,6 +24,7 @@
   // ---------- Khách thân thiết (27/12): tra lượt + quà của 1 số, chỉ xem (chung/tra-khach-quen.js) ----------
   function veTt() {
     khung(dau() + '<div class="the"><h2>Tra khách thân thiết' + window.hoi('Khách hỏi có mấy lượt, còn quà không thì gõ số khách đọc. Lượt và quà tính chung cả 3 chi nhánh. Chỉ báo cho đúng chủ số.') + '</h2><div id="ttTra"></div></div>'); ganDau();
+    if (!window.MF_TRA_KQ) { $('ttTra').innerHTML = '<p class="bao">Mạng yếu, chưa tải được ô tra. Tắt app mở lại nhé.</p>'; return; }
     window.MF_TRA_KQ.gan($('ttTra'), function (s) { return A.nv('kqTra', { sdt: s }); }).focus();
   }
 
@@ -143,5 +144,5 @@
     else if (SEG === 'tt') veTt();
     else { veKm(); timKm(); }
   }
-  window.UuDai = { gan: function (ctx) { A = ctx; }, mo: mo, dong: function () { window.MF_TRA_KQ.quen(); khung(''); SEG = 'ma'; KQ = null; D = null; KM = null; Q = ''; }, chon: function (s) { SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
+  window.UuDai = { gan: function (ctx) { A = ctx; }, mo: mo, dong: function () { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); if (SEG === 'tt') khung(''); }, chon: function (s) { SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
 })();
