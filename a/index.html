@@ -11,6 +11,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Mirafilm Photobooth"><meta property="og:title" content="Ảnh của bạn – Mirafilm Photobooth"><meta property="og:description" content="Album ảnh buổi chụp của bạn tại Mirafilm. Tải ảnh gốc và video về máy."><meta property="og:image" content="https://mirafilm.vn/og2.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://mirafilm.vn/og2.jpg">
 <link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://api.mirafilm.vn" crossorigin>
 <style>
 @font-face{font-family:"Playfair VI";src:url(/chung/font/playfair-vi.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Playfair VI";src:url(/chung/font/playfair-italic-vi.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
@@ -97,6 +98,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 
 .day{display:none;margin-top:2px}
 .day.hien{display:block}
+.day .nut{transition:opacity .2s}.day .nut[aria-disabled=true]{opacity:.45;pointer-events:none}
 .day .nut{max-width:484px;margin:0 auto}   /* 10/12 Hào: nút Lưu tất cả cố định dưới ảnh cuối, trước hộp góp ý (không bám đáy màn hình, không che chân trang) */
 /* 14/12 (Hào): trình xem ảnh – vuốt trái/phải sang ảnh khác, chụm 2 ngón phóng to ngay trong khung (không phóng cả trang → hết lệch khung),
    chạm 2 lần phóng/thu, vuốt xuống để đóng. Ảnh nhỏ (lưới, ảnh xem tạm) chặn nhấn giữ "Lưu vào Ảnh" – chỉ ảnh gốc mới cho nhấn giữ lưu */
@@ -173,6 +175,7 @@ main{max-width:520px;margin:0 auto;padding:6px 18px 12px;display:flex;flex-direc
 .kq h2{font:italic 500 21px/1.3 var(--serif);margin:0 0 8px;color:var(--cream);letter-spacing:0;text-wrap:pretty}
 .kq p{margin:0 0 12px;color:rgba(233,230,215,.78);font-size:13px;line-height:20px;text-wrap:pretty}
 .kq .nw{white-space:nowrap}
+.kq .dangT{min-height:96px;margin:0}
 .kq label.tg{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}
 .kq input.o{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:#140202;color:var(--cream);font:16px var(--mono);padding:0 12px;letter-spacing:.04em}
 .kq input.o::placeholder{color:rgba(233,230,215,.35)}
@@ -301,7 +304,8 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   var L = 'vi'; try { L = localStorage.getItem('mf_lang') || ((navigator.language || '').slice(0, 2) === 'vi' ? 'vi' : 'en'); } catch (e) { }
   var $ = function (i) { return document.getElementById(i); }, A = null, daIn = false, TIM = {}, daXong = false, nutTrenThay = true;
   // nut luu nhieu chi hien khi nut LUU o man in da cuon khuat (khong che nhau)
-  function capDay() { $('day').classList.toggle('hien', daXong); }
+  // 27/12: có album là hiện nút (mờ) để giữ chỗ, xong màn mở đầu mới bấm được → các thẻ bên dưới không bị đẩy xuống giữa chừng
+  function capDay() { $('day').classList.toggle('hien', !!A); $('luuNhieu').setAttribute('aria-disabled', daXong ? 'false' : 'true'); }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { nutTrenThay = e[0].isIntersecting; capDay(); }).observe(document.getElementById('luuGhep'));
   try { TIM = JSON.parse(localStorage.getItem('mf_tim_' + ID) || '{}'); } catch (e) { }
   // mirafilm.vn/a/ (khong ma) hoac #demo: ban xem thu hieu ung voi anh khung mau cong khai cua trang chu
@@ -341,7 +345,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // chờ rèm mở xong mới làm việc nặng trên luồng chính (chỉ dùng khi máy không thu ảnh được ở luồng riêng)
   function choRem() { return new Promise(function (ok) { (function xem() { var c = batDau && !daXong && !giam.matches ? HET_REM * 1000 - (performance.now() - batDau) : 0; if (c > 0) setTimeout(xem, c + 30); else ok(); })(); }); }
   function xong() { cancelAnimationFrame(raf); dungDong(); ve0(DAI); $('luuGhep').setAttribute('aria-disabled', sanSang ? 'false' : 'true'); $('luuVideo').setAttribute('aria-disabled', sanSang && coVideo() ? 'false' : 'true'); $('skip').disabled = true; $('replay').disabled = !sanSang;
-    if (sanSang || choNV()) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); if (KG.cfg) veManh(); veKQ(); veST(); veGY(); veGN(); canhCuoi(); }
+    if (sanSang || choNV()) $('status').textContent = $('meta0') ? $('meta0').textContent : ''; daXong = true; capDay(); if (KG.cfg) giuCho(veManh); canhCuoi(); }
   // 23/12 (Hào): selfbooth – ảnh ghép khung chỉ vào album khi nhân viên chuyển "Chờ lấy ảnh" / "Hoàn thành" (có khi hàng chục phút).
   // Chưa có thì báo rõ và kết thúc màn mở đầu ngay, để LƯU TẤT CẢ (ảnh lẻ), góp ý, Khách quen hiện ra thay vì chờ mãi.
   function choNV() { return !!(A && A.gy_sb && !A.file.some(function (x) { return x.t === 'ghep.jpg'; })); }
@@ -584,7 +588,14 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     ghepHai().then(function (u) { IN_SRC = u; VID = null; img.classList.add('hai'); img.src = u; }, function () { if (!dangChay) mot(); });
   }
 
-  function ve() {
+  // 27/12: khách đang xem các thẻ bên dưới mà ảnh/khung nhỏ mới chen vào phía trên → giữ nguyên chỗ đang xem. Chrome tự giữ (overflow-anchor), Safari cũ thì không.
+  var TU_GIU = !!(window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'));
+  function giuCho(f) {
+    var m = TU_GIU ? null : ['kq', 'st', 'gy', 'gn'].map($).filter(function (e) { var r = e.getBoundingClientRect(); return !e.hidden && r.top < innerHeight && r.bottom > 0; })[0];
+    var y = m && m.getBoundingClientRect().top; f(); if (m) { var l = m.getBoundingClientRect().top - y; if (Math.abs(l) > 1) scrollBy(0, l); }
+  }
+  function ve() { giuCho(ve1); }
+  function ve1() {
     var d = A, co = {}; d.file.forEach(function (x) { co[x.t] = 1; });
     var p = String(d.luc || '').split(/[- :]/);
     var mt = (p.length >= 5 ? p[2] + '.' + p[1] + '.' + p[0] + ' · ' + p[3] + ':' + p[4] + ' · ' : '') + (d.phong || '');
@@ -601,7 +612,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       // lưới dùng ảnh nhỏ t-anhN.jpg (~640px) nếu máy đã gửi – ảnh 2400×3600 chỉ mở khi bấm xem (03/12: lưới ảnh to làm phóng to trang bị giật)
       return '<div class="anh' + (VIEN ? ' vien' : '') + '" data-f="' + x.t + '"' + (VIEN ? ' style="background:' + VIEN.mau + '"' : '') + '><img loading="lazy" decoding="async" src="' + f(co['t-' + x.t] || !co[x.t] ? 't-' + x.t : x.t) + '" alt=""><button class="tim" data-tim="' + x.t + '" aria-label="♥ ' + x.t + '">' + iconT(TIM[x.t]) + '</button></div>'; }).join('');
     if (VIEN) [].forEach.call(document.querySelectorAll('#anhs .anh img'), function (im) { var t = im.getAttribute('src').split('/').pop(); hienVien(im, t); });
-    chu(); veKG(); canhCuoi();
+    chu(); capDay(); veKG(); canhCuoi();
     if (choNV() && !raf && !daXong) xong();   // 23/12: máy bật Giảm chuyển động (không có màn mở đầu) vẫn hiện LƯU TẤT CẢ, góp ý
   }
   // ===== 21/12 (Hào): ảnh ghép khung self-booth trong album – vuốt ngang qua từng combo; dưới là các khung nhỏ của combo đang xem
@@ -627,7 +638,8 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   var KGT = { vi: { t: 'Ảnh ghép khung', p: 'Vuốt ngang để xem combo khác. Lưu cả khung hoặc từng khung nhỏ để đăng story, bài viết.', c: 'Combo ', nho: 'Khung nhỏ', ca: 'LƯU CẢ KHUNG', luu: 'LƯU', dang: 'Đang cắt khung nhỏ…' },
     en: { t: 'Framed photos', p: 'Swipe to see your other combos. Save the whole frame or each mini frame for stories and posts.', c: 'Combo ', nho: 'Mini frames', ca: 'SAVE FRAME', luu: 'SAVE', dang: 'Cutting mini frames…' } };
   function kgDs() { if (!A || !A.file) return []; var co = {}; A.file.forEach(function (x) { co[x.t] = 1; }); return cacGhep().filter(function (t) { if (!co[t]) return false; if (!khungCua(t)) docKhung(t); return !!khungCua(t); }); }
-  function veKG() {
+  function veKG() { giuCho(veKG1); }
+  function veKG1() {
     var k = $('kg'), ds = kgDs(), t = KGT[L] || KGT.vi;
     if (!ds.length) { k.hidden = true; return; }
     if (!KG.cfg) { if (!KG.dang) { KG.dang = true; fetch('/cau-hinh/khung-sb.json').then(function (r) { return r.json(); }).then(function (j) { KG.cfg = j.khung || {}; veKG(); }, function () { KG.dang = false; }); } return; }
@@ -664,7 +676,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
             ok({ vi: q[4], en: q[5], u: URL.createObjectURL(b), ten: ten, file: window.File ? new File([b], ten, { type: 'image/jpeg' }) : null });
           }, 'image/jpeg', 0.93); });
         }));
-      }).then(function (ls) { KG.manh[x] = ls; veManh(); }, function () { delete KG.manh[x]; });
+      }).then(function (ls) { KG.manh[x] = ls; giuCho(veManh); }, function () { delete KG.manh[x]; });
     }
     var ls = KG.manh[x];
     m.innerHTML = '<div class="kgh"><b>' + t.nho + ' | ' + t.c + (KG.i + 1) + '</b><button type="button" class="luuV" data-kgca="' + x + '">' + iconLuu + t.ca + '</button></div>' +
@@ -848,12 +860,14 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   try { GY_XONG = !DEMO && localStorage.getItem('mf_gy_' + ID) === '1'; } catch (e) { }
   var iconMat = function (i) { return '<svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10.5" cy="12" r="1.6" fill="currentColor"/><circle cx="19.5" cy="12" r="1.6" fill="currentColor"/><path d="' + ['M9.5 21q5.5-4.5 11 0', 'M9.5 19.5h11', 'M9 17.5q6 6 12 0'][i] + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'; };
   function veGY() {
-    var k = $('gy'), t = T[L]; if (!k || !daXong || !A || (DEMO ? ID !== 'demo' : !A.bat_gy)) return;
+    var k = $('gy'), t = T[L]; if (!k || !A || (DEMO ? ID !== 'demo' : !A.bat_gy)) return;
     var LY = A.gy_sb ? LY_SB : LY_PB;   // 15/12 Hào: album selfbooth có bộ lựa chọn riêng (không in tại chỗ, khách tự bấm remote)
     if (A.gy_sb) t = Object.assign({}, t, { gyNhom: Object.assign({}, t.gyNhom, t.sb.gyNhom), gyLyD: Object.assign({}, t.gyLyD, t.sb.gyLyD), gyOnD: Object.assign({}, t.gyOnD, t.sb.gyOnD), gyTotD: Object.assign({}, t.gyTotD, t.sb.gyTotD) });
     if (A.gy) GY_XONG = true;
     var es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    k.hidden = false;
+    var mk = [L, GY_XONG, GY.muc, !!A.gy_sb].join('|');
+    if (!k.hidden && k.dataset.m === mk) return;   // 27/12: thẻ hiện từ lúc ảnh còn đang gửi lên, trang vẽ lại nhiều lần → không làm mất chữ khách đang gõ
+    k.dataset.m = mk; k.hidden = false;
     if (GY_XONG) { k.className = 'gy xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg><h2 id="gyT">' + t.gyCam + '</h2><p class="phu" style="margin:0">' + t.gyCam2 + '</p>'; return; }
     k.className = 'gy';
     var h = '<h2 id="gyT">' + t.gyT + '</h2><div class="mat" role="group" aria-labelledby="gyT">' +
@@ -915,11 +929,12 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   }
   function gnCo() { return ['nen', 'pk'].some(function (o) { return GN[o].mo.trim() || GN[o].anh.length; }); }
   function veGN() {
-    var k = $('gn'); if (!k || !daXong || !A || !GNC || (DEMO ? ID !== 'demo' : !A.bat_gn)) return;
+    var k = $('gn'); if (!k || !A || !GNC || (DEMO ? ID !== 'demo' : !A.bat_gn)) return;
     var t = GNT[L] || GNT.vi, c = gnC();
     if (A.gn && !GN.lai) GN_XONG = true;
-    if (!k.hidden && k.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA' && !GN_XONG && !GN.ve) return;   // đang gõ: không vẽ lại
-    GN.ve = false; k.hidden = false;
+    var mk = L + '|' + GN_XONG;
+    if (!k.hidden && k.dataset.m === mk && !GN.ve) return;   // không đổi gì thì không vẽ lại: khách đang gõ, đang mở kho ảnh để chọn (vẽ lại là mất ảnh vừa chọn)
+    GN.ve = false; k.dataset.m = mk; k.hidden = false;
     if (GN_XONG) {
       var tom = GN.nen.anh.concat(GN.pk.anh).slice(0, 6).map(function (a) { return '<img src="' + a.url + '" alt="">'; }).join('');
       k.className = 'gn xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>' +
@@ -984,10 +999,10 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   var ST = { nhom: false, doi: false, gui: '' }, iconOk = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>';
   function stCua() { return (A && A.st) || {}; }
   function veST() {
-    var k = $('st'), t = T[L]; if (!k || !daXong || !A || (DEMO ? ID !== 'demo' : !A.bat_st)) return;
+    var k = $('st'), t = T[L]; if (!k || !A || (DEMO ? ID !== 'demo' : !A.bat_st)) return;
     var s = stCua(), es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var mk = L + '|' + (s.chon && !ST.doi ? s.chon + '|' + s.kf + '|' + ST.gui : 'hoi');
-    if (!k.hidden && k.dataset.m === mk && k.contains(document.activeElement)) return;   // dang thao tac trong the: khong ve lai
+    if (!k.hidden && k.dataset.m === mk) return;   // khong doi gi thi khong ve lai (27/12: iPhone khong giu focus o nut, ve lai la mat lan bam / anh dang chon)
     k.dataset.m = mk; k.hidden = false;
     if (s.chon && !ST.doi) {
       var doi = '<button type="button" class="nut nhat doi" data-st="doi">' + t.stDoi + '</button>';
@@ -1082,7 +1097,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       pMoi: '<span class="nw">Số này chưa tham gia chương trình.</span> <span class="nw">Thêm tên để tiệm gọi bạn.</span>', sdt: 'Số điện thoại', ten: 'Tên của bạn', tich: 'TÍCH LƯỢT', luu: 'LƯU VÀ TÍCH LƯỢT',
       dy: 'Mình đồng ý cho Mirafilm lưu tên và số điện thoại này để tính lượt và tặng quà.', cs: 'Chính sách', nho: '<span class="nw">Chỉ dùng để tính lượt và tặng quà.</span> <span class="nw">Không gửi quảng cáo</span>',
       sai: 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0', canTen: 'Nhập tên giúp tiệm nhé', canDy: 'Tick ô đồng ý trước nhé',
-      ok: 'Đã tích lượt này', okTu: function (s) { return 'Đã tự tích lượt này cho số ••• ' + s; }, chao: function (t) { return t ? 'Chào ' + t + ', ' : ''; },
+      ok: 'Đã tích lượt này', dang: 'Đang tích lượt này cho bạn…', okTu: function (s) { return 'Đã tự tích lượt này cho số ••• ' + s; }, chao: function (t) { return t ? 'Chào ' + t + ', ' : ''; },
       thu: function (t, n) { var c = KQT.vi.chao(t) + 'đây là lượt thứ ' + n; return c.charAt(0).toUpperCase() + c.slice(1); }, du: function (t, n) { var c = KQT.vi.chao(t) + 'bạn vừa đủ ' + n + ' lượt'; return c.charAt(0).toUpperCase() + c.slice(1); },
       luot: function (n) { return n + ' lượt'; }, moc: 'Mốc ', qua: 'Quà: ', dung: { pb: 'Dùng ở màn Thanh toán', sb: 'Báo số này ở quầy' }, toi: 'tới ',
       lanSau: { pb: '<span class="nw">Lần sau, gõ số này ở màn Thanh toán</span> <span class="nw">để tích lượt ngay.</span>', sb: '<span class="nw">Lần sau, báo số này ở quầy</span> <span class="nw">để tích lượt ngay.</span>' },
@@ -1091,7 +1106,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       pMoi: '<span class="nw">This number is new to the program.</span> <span class="nw">Add your name so we know you.</span>', sdt: 'Phone number', ten: 'Your name', tich: 'COLLECT VISIT', luu: 'SAVE AND COLLECT',
       dy: 'I agree that Mirafilm keeps this name and phone number to count my visits and give rewards.', cs: 'Policy', nho: '<span class="nw">Only used to count visits and give rewards.</span> <span class="nw">No marketing messages</span>',
       sai: 'Phone numbers have 10 digits and start with 0', canTen: 'Please add your name', canDy: 'Please tick the consent box first',
-      ok: 'Visit collected', okTu: function (s) { return 'Visit collected for ••• ' + s; }, chao: function (t) { return t ? 'Hi ' + t + ', ' : ''; },
+      ok: 'Visit collected', dang: 'Collecting this visit for you…', okTu: function (s) { return 'Visit collected for ••• ' + s; }, chao: function (t) { return t ? 'Hi ' + t + ', ' : ''; },
       thu: function (t, n) { return KQT.en.chao(t) + (t ? 'this' : 'This') + ' is visit ' + n; }, du: function (t, n) { return KQT.en.chao(t) + (t ? 'you' : 'You') + ' just reached ' + n + ' visits'; },
       luot: function (n) { return n + (n === 1 ? ' visit' : ' visits'); }, moc: 'At ', qua: 'Reward: ', dung: { pb: 'Use it on the booth Payment screen', sb: 'Give this number at the counter' }, toi: 'until ',
       lanSau: { pb: 'Next time, enter this number on the booth Payment screen to collect right away.', sb: 'Next time, give this number at the counter to collect right away.' },
@@ -1111,12 +1126,12 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function kqSo(s) { s = String(s || '').replace(/\D/g, ''); if (/^84\d{9}$/.test(s)) s = '0' + s.slice(2); return /^0\d{9}$/.test(s) ? s : ''; }
   function veKQ() {
     var k = $('kq'), t = KQT[L], es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var x = DEMO ? { loai: 'pb', da: '' } : A && A.kq; if (!k || !daXong || !A || !x || !KQC || KQC.bat === false) return;
+    var x = DEMO ? { loai: 'pb', da: '' } : A && A.kq; if (!k || !A || !x || !KQC || KQC.bat === false) return;
     var loai = x.loai === 'sb' ? 'sb' : 'pb', ok = '<div class="ok">' + iconOk;
-    if (!KQ.kq && !x.da && !KQ.thu && !DEMO) { var nho = kqDoc(); KQ.thu = true; if (nho) { kqGui({ sdt: nho, tu: 1 }, true); return; } }
-    if (KQ.dang && !KQ.kq) return;
+    if (!KQ.kq && !x.da && !KQ.thu && !DEMO) { var nho = kqDoc(); KQ.thu = true; if (nho) { dangTich(k, t); kqGui({ sdt: nho, tu: 1 }, true); return; } }
+    if (KQ.dang && !KQ.kq) { if (k.hidden) dangTich(k, t); return; }
     var mk = L + '|' + KQ.buoc + '|' + (KQ.kq ? JSON.stringify(KQ.kq) : '') + '|' + x.da;
-    if (!k.hidden && k.dataset.m === mk && k.contains(document.activeElement)) return;
+    if (!k.hidden && k.dataset.m === mk) return;
     k.dataset.m = mk; k.hidden = false;
     var r = KQ.kq;
     if (r && r.het_ngay) { k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p style="margin:0">' + t.hetNgay + '</p>'; return; }
@@ -1138,6 +1153,8 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       '<button type="button" class="nut" data-kq="gui"' + (du && !KQ.dang ? '' : ' disabled') + '>' + (moi ? t.luu : t.tich) + '</button>' +
       (moi ? '' : '<p class="nho">' + t.nho + cs + '</p>');
   }
+  // 27/12: máy này từng tích → tự tích (hỏi máy chủ ~1 giây): hiện sẵn thẻ thay vì để trống rồi chen vào sau
+  function dangTich(k, t) { k.dataset.m = 'dang'; k.hidden = false; k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p class="dangT" role="status">' + t.dang + '</p>'; }
   function kqNut() { var b = $('kq').querySelector('[data-kq=gui]'); if (b) b.disabled = KQ.dang || !kqSo(KQ.sdt) || (KQ.buoc === 'moi' && !(KQ.ten.trim() && KQ.dy)); }
   function kqGui(a, tu) {
     KQ.dang = true; kqNut();
@@ -1145,12 +1162,12 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btKq', args: [a] }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         KQ.dang = false; if (!j.ok) throw new Error(j.err);
-        if (j.d.moi) { if (tu) { KQ.buoc = 'nhap'; KQ.sdt = ''; try { localStorage.removeItem('mf_kq_sdt'); } catch (e) { } } else KQ.buoc = 'moi'; veKQ(); return; }
-        if (j.d.da && !j.d.cua_minh && tu) { A.kq.da = j.d.da; veKQ(); return; }
+        if (j.d.moi) { if (tu) { KQ.buoc = 'nhap'; KQ.sdt = ''; try { localStorage.removeItem('mf_kq_sdt'); } catch (e) { } } else KQ.buoc = 'moi'; giuCho(veKQ); return; }
+        if (j.d.da && !j.d.cua_minh && tu) { A.kq.da = j.d.da; giuCho(veKQ); return; }
         KQ.kq = j.d; KQ.tu = !!tu; if (j.d.da) A.kq.da = j.d.da;
         if (!j.d.da && !j.d.het_ngay) try { localStorage.setItem('mf_kq_sdt', kqSo(a.sdt)); } catch (e) { }
-        veKQ(); if (!tu) $('kq').scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }).catch(function (er) { KQ.dang = false; veKQ(); kqNut(); if (!tu) bao(er && er.message && !/fetch/i.test(er.message) ? er.message : T[L].loiMang, 4000); });
+        giuCho(veKQ); if (!tu) $('kq').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }).catch(function (er) { KQ.dang = false; giuCho(veKQ); kqNut(); if (!tu) bao(er && er.message && !/fetch/i.test(er.message) ? er.message : T[L].loiMang, 4000); });
   }
   $('kq').addEventListener('input', function (e) {
     if (e.target.id === 'kqSdt') { var cu = KQ.buoc; KQ.sdt = e.target.value; if (cu === 'moi') { KQ.buoc = 'nhap'; veKQ(); var i = $('kqSdt'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
@@ -1185,7 +1202,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       if (!j.ok) { cancelAnimationFrame(raf); raf = 0; $('cho').textContent = j.het ? T[L].het(+j.ngay || 7) : T[L].khong; ve0(DAI); return; }
       var dem = kyHieu(A), vc = JSON.stringify(VIEN); A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
-      if (daXong) veKQ();
+      giuCho(function () { veKQ(); veST(); veGY(); veGN(); });   // lần hỏi trước có thẻ chưa đọc được thì lần này hiện
       if (TAM.mo && !TAM.xong && !ST.dang && stCua().chon) { dongTam(); veST(); }   // người khác cùng link album vừa trả lời: cất tấm, không hỏi đè
       if (kyHieu(A) !== dem) { ve(); taiSan(); }
       var co = function (t) { return A.file.some(function (x) { return x.t === t; }); };
@@ -1201,7 +1218,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   window.addEventListener('hashchange', function () { location.reload(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && (!A || A.gy_sb || !A.file.some(function (x) { return x.t === 'ghep.jpg'; }))) { soKhong = 0; tai(); } });
-  fetch('/cau-hinh/mirafilm.json').then(function (r) { return r.json(); }).then(function (c) { KQC = c.loyalty || null; GNC = c.goi_y_khach || null; var n = +((c.luu_anh || {}).album_booth_ngay); if (n >= 1) NGAY_GIU = n; chu(); }).catch(function () { });
+  fetch('/cau-hinh/mirafilm.json').then(function (r) { return r.json(); }).then(function (c) { KQC = c.loyalty || null; GNC = c.goi_y_khach || null; var n = +((c.luu_anh || {}).album_booth_ngay); if (n >= 1) NGAY_GIU = n; giuCho(chu); }).catch(function () { });
   // 12/12: không chờ máy chủ + ảnh ghép (~1 MB) mới kéo rèm – chạy màn mở đầu ngay, tải ảnh ghép song song, tới lúc nhả ảnh mà ảnh chưa về thì giữ rèm mở chờ
   var dangSom = false;
   chu(); tai();
