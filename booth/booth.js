@@ -1086,7 +1086,7 @@ function maTim(t) { t = String(t || '').trim(); var m = /#([a-z0-9]{8,16})/i.exe
 function doiLuoi(v) { PH_LUOI = v; try { localStorage.setItem('mfbooth_luoi', v ? '1' : '0') } catch (e) { } vePh(); }
 function goc() { return mayChu().then(function (u) { return u.replace(/\?api=1$/, '').replace(/\/$/, '') }); }
 function laTest(p) { return /^Test/.test(p.tt || ''); }
-function laInQuay(p) { return /^In (lại|thêm)/.test(p.tt || ''); }   // 26/12 (Hào): In lại / In thêm ở màn Nội bộ ghi dòng riêng, không có màu + khung → có tiền nhưng không phải phiên chụp
+function laInQuay(p) { return /^(In (lại|thêm)|Chụp bù|Hoàn tiền)/.test(p.tt || ''); }   // 26/12 (Hào): In lại / In thêm ở màn Nội bộ ghi dòng riêng, không có màu + khung → có tiền nhưng không phải phiên chụp. 28/12: Chụp bù / Hoàn tiền đi kèm phiên đã trả tiền, không đếm lần 2
 function laSb(p) { return p.loai === 'sb'; }   // 15/12 (Hào): lượt selfbooth CN2 = 1 phiên (quầy ghi tiền, máy phòng ghi ảnh/album)
 function tnPh(p) { var a = p.af || []; if (a.indexOf('nho.jpg') >= 0) return 'nho.jpg'; if (a.indexOf('ghep.jpg') >= 0) return 'ghep.jpg';
   var t = a.filter(function (x) { return /^t-anh\d+\.jpg$/.test(x) }).sort(function (x, y) { return parseInt(x.slice(5)) - parseInt(y.slice(5)) }); return t[0] || ''; }
