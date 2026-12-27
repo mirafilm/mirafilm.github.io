@@ -133,6 +133,16 @@ def gia_lap(fn, a):
         tag = ('@' + x.get('tag', '').lstrip('@')) if x.get('tag') and x.get('chon') != 'khong' else ''
         ST_GIA['st'].update({'chon': x.get('chon'), 'tag': tag}); ST_GIA['gui'] = x
         return {'chon': x.get('chon'), 'tag': tag, 'luc': '2026-12-10 14:12:00'}
+    if fn in ('btNV', 'btQL') and a[1] == 'kqTra':   # 27/12 tra 1 số khách thân thiết (app NV + /booth)
+        if not PHIEN_GIA.get('tok') and fn == 'btNV': raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
+        PHIEN_GIA['kqTra'] = a[2]
+        if a[2]['sdt'] == '0900000000': return {'co': False}
+        d = {'co': True, 'sdt3': a[2]['sdt'][-3:], 'ten': 'Mai <b>Anh</b>' if a[2]['sdt'].endswith('9') else 'Mai Anh', 'homNay': 3, 'toiDa': 3,
+             'pb': {'n': 3, 'ke': {'luot': 5, 'con': 2, 'ma': 'giam', 'tien': 50000, 'ten': {'vi': 'Giảm 50.000đ', 'en': ''}}}, 'sb': {'n': 5, 'ke': {'luot': 7, 'con': 2, 'ma': 'nang_goi', 'ten': {'vi': 'Nâng gói 5′ lên 10′ miễn phí', 'en': ''}}},
+             'qua': [{'ten': 'In thêm miễn phí', 'loai': 'pb', 'moc': 3, 'ma': 'in_them', 'tien': 0, 'mk': False, 'het': '2027-02-25', 'tt': 'con', 'dung': '', 'cn': '', 'giam': 0},
+                     {'ten': 'Giảm 100.000đ', 'loai': 'sb', 'moc': 5, 'ma': 'giam', 'tien': 100000, 'mk': False, 'het': '2027-02-01', 'tt': 'dung', 'dung': '2026-12-20', 'cn': 'CN2' if fn == 'btQL' else '', 'giam': 100000}]}
+        if fn == 'btQL': d['luot'] = [{'loai': 'pb', 'nguon': 'album', 'cn': 'CN1', 'phong': 'The Pop Art', 'luc': '2026-12-27 00:42:02'}, {'loai': 'pb', 'nguon': 'may', 'cn': 'CN3', 'phong': 'The Marquee', 'luc': '2026-12-20 19:10:00'}]
+        return d
     if fn == 'btNV':   # web app nhân viên (04/12)
         if PHIEN_GIA.get('tok') == 'tok-qlpin' and a[1] == 'doiMK':
             if a[2].get('cu') != '6060': raise ValueError('Mật khẩu cũ chưa đúng')
@@ -1486,6 +1496,27 @@ async def main():
         kt('Đã dùng 04/12/2026' in await pg.inner_text('#kmDs'), 'KM chờ: đánh dấu đã dùng (bấm 2 lần)')
         await pg.click('#kmMoThem'); await pg.fill('#kmTen', 'Khách Mới'); await pg.fill('#kmSdt', '0912 345 678'); await pg.click('#tabUuDai [data-dv="Self-booth"]'); await pg.fill('#kmGiam', '100'); await pg.fill('#kmGhi', '5p SB'); await pg.click('#kmLuu'); await pg.wait_for_timeout(900)
         t = await pg.inner_text('#kmDs'); kt('Khách Mới' in t and 'Self-booth · 100%' in t and 'mới thêm' in t, 'KM chờ: thêm khách mới, hiện ngay')
+        await pg.click('#tabUuDai >> text=Thân thiết'); await pg.wait_for_timeout(200)   # 27/12 tra khách thân thiết
+        await pg.fill('#ttTra input', '090 123'); await pg.wait_for_timeout(200); kt('kqTra' not in PHIEN_GIA, 'thân thiết: chưa đủ 10 số thì chưa tra')
+        await pg.fill('#ttTra input', '+84 901 234 569'); await pg.wait_for_timeout(400); t = await pg.inner_text('#ttTra')
+        kt(PHIEN_GIA['kqTra']['sdt'] == '0901234569' and '3 lượt' in t and 'In thêm miễn phí' in t and 'hạn 25/02/2027' in t and 'Quà vẫn dùng được' in t and 'Các lượt gần nhất' not in t, 'thân thiết: tra ra số lượt, quà, đã đủ lượt hôm nay; nhân viên không thấy lịch sử')
+        kt('Mai <b>Anh</b>' in t, 'thân thiết: tên khách không chạy thành HTML')
+        if os.environ.get('ANH_TKQ'): await pg.fill('#ttTra input', '0901234568'); await pg.wait_for_timeout(900); await pg.screenshot(path=os.environ['ANH_TKQ'] + '-nv.png')
+        await pg.fill('#ttTra input', '0900000000'); await pg.wait_for_timeout(300); kt('chưa tham gia' in await pg.inner_text('#ttTra'), 'thân thiết: số chưa tham gia')
+        await pg.click('#tabUuDai >> text=Mã giảm giá'); await pg.click('#tabUuDai >> text=Thân thiết'); await pg.wait_for_timeout(700)   # Codex 27/12: kho mã tải xong sau khi đã sang Thân thiết
+        kt(await pg.locator('#ttTra input').count() == 1, 'thân thiết: kho mã tải xong muộn không đè mất ô tra')
+        kt(await pg.evaluate("window.MF_TRA_KQ && (()=>{var o=document.getElementById('tabUuDai'),i=o.querySelector('#ttTra input');i.value='0901234568';i.oninput();window.UuDai.dong();return new Promise(r=>setTimeout(()=>r(!o.textContent.includes('Mai Anh')&&!o.querySelector('input')),500))})()"), 'thân thiết: hết phiên thì xoá khách vừa tra')
+        kt(await pg.evaluate("(()=>{var cu=window.MF_TRA_KQ;try{window.MF_TRA_KQ=undefined;window.UuDai.dong();window.UuDai.mo();return document.getElementById('ttTra').textContent.includes('Mạng yếu')}catch(e){return false}finally{window.MF_TRA_KQ=cu}})()"), 'thân thiết: thiếu file ô tra thì vẫn đăng xuất được, báo rõ')
+        await pg.evaluate("window.UuDai.mo()"); await pg.wait_for_timeout(300)
+        await pg.fill('#ttTra input', '0901234568'); await pg.wait_for_timeout(300); tk0 = PHIEN_GIA['tok']; PHIEN_GIA['tok'] = ''   # hết phiên thật: tra tiếp bị đẩy ra màn đăng nhập
+        await pg.fill('#ttTra input', '0901234567'); await pg.wait_for_selector('#fDN', state='visible')
+        kt('Mai Anh' not in await pg.evaluate("document.getElementById('tabUuDai').textContent"), 'thân thiết: phiên hết giữa chừng thì không còn khách vừa tra'); PHIEN_GIA['tok'] = tk0
+        await pg.fill('#em', 'NV01'); await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(900); kt(await pg.locator('#ttTra input:visible').count() == 1, 'thân thiết: đăng nhập lại thấy ô tra mới, không trắng màn')
+        await pg.fill('#ttTra input', '0901234568'); await pg.wait_for_timeout(300); co = 'Mai Anh' in await pg.inner_text('#ttTra')
+        kt(co and await pg.evaluate("(()=>{var g=window.UuDai;var cu={NV:{email:'nv@mirafilm.vn',cn:['CN1']},nv:function(){return Promise.resolve({})}};g.gan(cu);var con=document.getElementById('tabUuDai').firstChild;g.gan({NV:{email:'khac@mirafilm.vn',cn:['CN1']},nv:cu.nv});return !!con&&!document.getElementById('tabUuDai').firstChild})()"), 'thân thiết: đổi sang tài khoản khác thì xoá khách vừa tra')
+        await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(900)   # mở lại app: hồ sơ thật về, vẽ lại ô tra
+        kt(await pg.locator('#ttTra input:visible').count() == 1 and 'Mai Anh' not in await pg.inner_text('#tabUuDai'), 'thân thiết: tài khoản mới thấy ô tra trống')
+        await pg.click('#tabUuDai >> text=KM chờ'); await pg.wait_for_timeout(500)
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 1, 'dấu ? mở giải thích ngắn')
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 0, 'bấm lại dấu ? thì ẩn')
         kt(not pg._loi, 'ưu đãi không lỗi JS %s' % pg._loi)
@@ -1623,6 +1654,13 @@ async def main():
             await pg.screenshot(path=os.environ['ANH_KQ'] + '-pc.png', full_page=True)
             vp = pg.viewport_size; await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(500); await pg.evaluate("veKq()"); await pg.wait_for_timeout(600)
             an = await pg.add_style_tag(content='#navDuoi{display:none!important}'); await pg.screenshot(path=os.environ['ANH_KQ'] + '-dt.png', full_page=True); await an.evaluate('e => e.remove()'); await pg.set_viewport_size(vp); await pg.evaluate("veKq()"); await pg.wait_for_timeout(400)
+        await pg.fill('#kqTra input', '0901234568'); await pg.wait_for_timeout(400); t = await pg.inner_text('#kqTra')   # 27/12 tra 1 khách
+        kt('Mai Anh' in t and 'In thêm miễn phí' in t and 'Các lượt gần nhất (2)' in t, '/booth Khách thân thiết: tra 1 số ra lượt, quà, lịch sử')
+        if os.environ.get('ANH_TKQ'):
+            vp = pg.viewport_size; await pg.wait_for_timeout(600); await pg.screenshot(path=os.environ['ANH_TKQ'] + '-booth-pc.png')
+            await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.locator('#kqTra').scroll_into_view_if_needed(); await pg.wait_for_timeout(400); await pg.screenshot(path=os.environ['ANH_TKQ'] + '-booth-dt.png')
+            await pg.set_viewport_size({'width': 320, 'height': 700}); await pg.wait_for_timeout(300); kt(await pg.evaluate("document.getElementById('kqTra').scrollWidth <= document.getElementById('kqTra').clientWidth"), '/booth tra khách: 320px không tràn ngang'); await pg.set_viewport_size(vp); await pg.wait_for_timeout(300)
+        kt(await pg.evaluate("(()=>{var a=document.getElementById('kq').innerHTML;kqQuen();var r=!document.getElementById('kq').innerHTML&&a.length>0;veKq();return r})()"), 'đăng xuất: xoá khách vừa tra'); await pg.wait_for_timeout(500)
         await pg.select_option('#kq select >> nth=1', 'CN3'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#kq')
         kt(PHIEN_GIA['kq'].get('cn') == 'CN3' and 'Theo chi nhánh' not in t and '31' in t, 'Khách thân thiết: lọc CN3 gửi máy chủ, bỏ bảng theo chi nhánh')
