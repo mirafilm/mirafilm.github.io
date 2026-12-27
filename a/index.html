@@ -548,7 +548,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // khổ nhỏ 2 dải khác nhau: lưu cả 2 dải (05/12). 19/12: selfbooth nhiều combo -> ghep.jpg, ghep-2.jpg … ghep-9.jpg (máy in chỉ nhả 2 tấm đầu)
   function cacGhep() { var co = {}; (A ? A.file : []).forEach(function (x) { co[x.t] = 1; }); var ds = ['ghep.jpg']; for (var i = 2; i <= 9; i++) if (co['ghep-' + i + '.jpg']) ds.push('ghep-' + i + '.jpg'); return ds; }
   function daiIn() { return cacGhep(); }
-  $('luuNhieu').addEventListener('click', function (e) { e.preventDefault(); var t = Object.keys(TIM).filter(function (k) { return TIM[k]; }).map(function (k) { return tGoc(k); }); luu(t.length ? t : tatCa()); });
+  $('luuNhieu').addEventListener('click', function (e) { e.preventDefault(); if (!daXong) return; var t = Object.keys(TIM).filter(function (k) { return TIM[k]; }).map(function (k) { return tGoc(k); }); luu(t.length ? t : tatCa()); });
   // 19/12: nút LƯU VIDEO dưới từng video – chỉ lưu đúng video đó
   $('vids').addEventListener('click', function (e) {
     var b = e.target.closest('[data-luu]'); if (!b || b.disabled) return; var t = b.getAttribute('data-luu');
@@ -591,7 +591,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // 27/12: khách đang xem các thẻ bên dưới mà ảnh/khung nhỏ mới chen vào phía trên → giữ nguyên chỗ đang xem. Chrome tự giữ (overflow-anchor), Safari cũ thì không.
   var TU_GIU = !!(window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'));
   function giuCho(f) {
-    var m = TU_GIU ? null : ['kq', 'st', 'gy', 'gn'].map($).filter(function (e) { var r = e.getBoundingClientRect(); return !e.hidden && r.top < innerHeight && r.bottom > 0; })[0];
+    var m = TU_GIU || scrollY < 10 ? null : ['kq', 'st', 'gy', 'gn'].map($).filter(function (e) { var r = e.getBoundingClientRect(); return !e.hidden && r.top < innerHeight && r.bottom > 0; })[0];
     var y = m && m.getBoundingClientRect().top; f(); if (m) { var l = m.getBoundingClientRect().top - y; if (Math.abs(l) > 1) scrollBy(0, l); }
   }
   function ve() { giuCho(ve1); }
@@ -885,7 +885,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   $('gy').addEventListener('input', function (e) { if (e.target.id === 'gyGhi') GY.ghi = e.target.value; });
   $('gy').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-muc')) { GY.muc = +b.getAttribute('data-muc'); GY.ly = {}; veGY(); return; }
+    if (b.hasAttribute('data-muc')) { var mm = +b.getAttribute('data-muc'); if (mm === GY.muc) return; GY.muc = mm; GY.ly = {}; veGY(); return; }
     if (b.hasAttribute('data-ly')) { var i = b.getAttribute('data-ly'); GY.ly[i] = !GY.ly[i]; b.setAttribute('aria-pressed', !!GY.ly[i]); if (i === 'khac' && GY.ly[i]) $('gyGhi').focus(); return; }
     if (b.id === 'gyGui') {
       var xong = function () { GY_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gy_' + ID, '1'); } catch (x) { } veGY(); $('gy').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
@@ -1062,7 +1062,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (c !== 'khong' && !ST.nhom) { hop.querySelector('.chk').classList.add('thieu'); bao(T[L].stCanNhom, 3500); return; }
     var nut = function (x) { ST.dang = x; [].forEach.call(hop.querySelectorAll('button:not([data-st="sau"])'), function (y) { y.disabled = x; }); };
     var xong = function () {
-      ST.dang = false; if (tam) TAM.xong = true; A.st = Object.assign({}, stCua(), { chon: c }); ST.doi = false; veST();
+      ST_LUOT++; ST.dang = false; if (tam) TAM.xong = true; A.st = Object.assign({}, stCua(), { chon: c }); ST.doi = false; veST();
       if (tam && c === 'dong_y') { hop.innerHTML = '<div class="ok" id="stTamT" role="status">' + iconOk + T[L].stOk + '</div><p>' + T[L].stTheo + '</p>'; TAM.tat = setTimeout(dongTam, 2600); return; }
       if (tam) dongTam();
       $('st').scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -1083,7 +1083,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       try {
         if (DEMO) { await new Promise(function (ok) { setTimeout(ok, 400); }); A.st.kf = (A.st.kf || 0) + 1; continue; }
         var j = await (await fetch(API + '/story-len/' + ID + '/' + duoi, { method: 'PUT', body: ds[i] })).json();
-        if (!j.ok) throw new Error(j.err); A.st.kf = j.so;
+        if (!j.ok) throw new Error(j.err); A.st.kf = j.so; ST_LUOT++;
       } catch (er) { ST.gui = ''; veST(); bao(er && er.message && !/fetch/i.test(er.message) ? er.message : T[L].loiMang, 4000); return; }
     }
     ST.gui = ''; veST(); bao(T[L].stDaGui, 3000);
@@ -1180,7 +1180,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (c === 'doi') {
       b.disabled = true;
       fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btKq', args: [{ lenh: 'bo', album: ID }] }) })
-        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.err); try { localStorage.removeItem('mf_kq_sdt'); } catch (x) { } KQ = { sdt: '', ten: '', dy: false, buoc: 'nhap', kq: null, tu: false, dang: false, thu: true }; A.kq.da = ''; veKQ(); setTimeout(function () { var i = $('kqSdt'); if (i) i.focus(); }, 50); })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.err); try { localStorage.removeItem('mf_kq_sdt'); } catch (x) { } KQ = { sdt: '', ten: '', dy: false, buoc: 'nhap', kq: null, tu: false, dang: false, thu: true }; KQ_LUOT++; A.kq.da = ''; veKQ(); setTimeout(function () { var i = $('kqSdt'); if (i) i.focus(); }, 50); })
         .catch(function (er) { b.disabled = false; bao(er && er.message && !/fetch/i.test(er.message) ? er.message : T[L].loiMang, 4000); });
       return;
     }
@@ -1191,16 +1191,22 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     kqGui(KQ.buoc === 'moi' ? { sdt: s, ten: KQ.ten.trim(), dong_y: 1 } : { sdt: s, tu: 1 }, false);
   });
 
+  var ST_LUOT = 0, KQ_LUOT = 0;
   var soLan = 0, soKhong = 0, sauGhep = 0;
   async function tai() {
     if (DEMO) { A = { st: { toi_da: 10 }, luc: '', phong: L === 'vi' ? 'Bản xem thử' : 'Preview', het: '', file: [{ t: 'ghep.jpg', kb: 0 }].concat(ID === 'demo2' || ID === 'demosb' ? [{ t: 'ghep-2.jpg', kb: 0 }] : []) }; if (ID === 'demosb') A.khung = { 'ghep.jpg': 'valentine', 'ghep-2.jpg': 'tapchi' }; ve(); $('han').textContent = ''; return; }
     if (!/^[a-z0-9]{12}$/.test(ID)) { cancelAnimationFrame(raf); raf = 0; $('cho').textContent = T[L].khong; ve0(DAI); return; }
     try {
+      var bs = ST_LUOT, bk = KQ_LUOT;
       var r = await fetch(API + '/album/' + ID + (soLan ? '?lan=' + (soLan + 1) : ''), { cache: 'no-store' }), j = await r.json();   // 08/12: lần hỏi lại gửi ?lan=N – máy chủ không đếm lượt mở / không liệt kê R2 mỗi lần
       // 09/12 (Hào): quét QR trên tờ in ngay lúc máy booth chưa gửi xong ảnh ghép → album chưa có; tự hỏi lại 3 giây/lần (~2 phút) thay vì bắt khách tải lại trang
       if (!j.ok && !j.het && !A && ++soKhong <= 40) { $('cho').textContent = T[L].dangLen; soLan++; setTimeout(tai, 3000); return; }
       if (!j.ok) { cancelAnimationFrame(raf); raf = 0; $('cho').textContent = j.het ? T[L].het(+j.ngay || 7) : T[L].khong; ve0(DAI); return; }
-      var dem = kyHieu(A), vc = JSON.stringify(VIEN); A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
+      var dem = kyHieu(A), vc = JSON.stringify(VIEN);
+      // khách vừa đổi lựa chọn trong lúc đang hỏi: câu trả lời này có thể là bản cũ → giữ lựa chọn trên máy, lần hỏi sau lấy lại
+      if (A && (ST.dang || ST_LUOT !== bs)) j.d.st = A.st;
+      if (A && KQ_LUOT !== bk && j.d.kq) j.d.kq = A.kq || j.d.kq;
+      A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       giuCho(function () { veKQ(); veST(); veGY(); veGN(); });   // lần hỏi trước có thẻ chưa đọc được thì lần này hiện
       if (TAM.mo && !TAM.xong && !ST.dang && stCua().chon) { dongTam(); veST(); }   // người khác cùng link album vừa trả lời: cất tấm, không hỏi đè
