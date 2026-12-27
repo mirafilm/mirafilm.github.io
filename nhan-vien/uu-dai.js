@@ -10,8 +10,8 @@
   function sdtDep(s) { s = String(s || ''); return s.length === 10 ? s.slice(0, 4) + ' ' + s.slice(4, 7) + ' ' + s.slice(7) : s; }
   function khung(h) { $('tabUuDai').innerHTML = h; }
   function dau() {
-    var c = dsCN(), h = '<h1 style="margin:4px 0 10px">Ưu đãi</h1><div class="seg" style="margin-bottom:12px"><button type="button" data-ud="ma" class="' + (SEG === 'ma' ? 'on' : '') + '">Mã giảm giá</button><button type="button" data-ud="km" class="' + (SEG === 'km' ? 'on' : '') + '">KM chờ</button></div>';
-    if (c.length > 1) h += '<div class="seg" style="grid-template-columns:repeat(' + c.length + ',1fr);margin-bottom:12px">' + c.map(function (x) { return '<button type="button" data-cn="' + x + '" class="' + (x === CN ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>';
+    var c = dsCN(), h = '<h1 style="margin:4px 0 10px">Ưu đãi</h1><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px"><button type="button" data-ud="ma" class="' + (SEG === 'ma' ? 'on' : '') + '">Mã giảm giá</button><button type="button" data-ud="km" class="' + (SEG === 'km' ? 'on' : '') + '">KM chờ</button><button type="button" data-ud="tt" class="' + (SEG === 'tt' ? 'on' : '') + '">Thân thiết</button></div>';
+    if (c.length > 1 && SEG !== 'tt') h += '<div class="seg" style="grid-template-columns:repeat(' + c.length + ',1fr);margin-bottom:12px">' + c.map(function (x) { return '<button type="button" data-cn="' + x + '" class="' + (x === CN ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>';
     return h;
   }
   function ganDau() {
@@ -20,7 +20,13 @@
   }
   var D = null, LY = 0, GHI = '';
   function lyDs() { return D.lyDo2 || D.lyDo.map(function (t) { return { id: 0, ten: t, toiDa: 0, ghi: t === 'Khác' ? 1 : 0 }; }); }   // 13/12: lý do quản trị sửa ở /booth/
-  function ve() { if (SEG === 'ma') veMa(); else veKm(); }
+  function ve() { if (SEG === 'ma') veMa(); else if (SEG === 'tt') veTt(); else veKm(); }
+  // ---------- Khách thân thiết (27/12): tra lượt + quà của 1 số, chỉ xem (chung/tra-khach-quen.js) ----------
+  function veTt() {
+    khung(dau() + '<div class="the"><h2>Tra khách thân thiết' + window.hoi('Khách hỏi có mấy lượt, còn quà không thì gõ số khách đọc. Lượt và quà tính chung cả 3 chi nhánh. Chỉ báo cho đúng chủ số.') + '</h2><div id="ttTra"></div></div>'); ganDau();
+    if (!window.MF_TRA_KQ) { $('ttTra').innerHTML = '<p class="bao">Mạng yếu, chưa tải được ô tra. Tắt app mở lại nhé.</p>'; return; }
+    window.MF_TRA_KQ.gan($('ttTra'), function (s) { return A.nv('kqTra', { sdt: s }); }).focus();
+  }
 
   // ---------- Mã giảm giá ----------
   function veMa() {
@@ -72,7 +78,7 @@
     }; });
   }
   function alertNho(t) { var p = document.createElement('p'); p.className = 'bao'; p.textContent = t; $('tabUuDai').insertBefore(p, $('tabUuDai').children[1] || null); setTimeout(function () { p.remove(); }, 6000); }
-  function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan) return; khung(dau() + '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'); ganDau(); }); }   // 05/12: hiện mã lần trước ngay
+  function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; if (SEG !== 'ma') return; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan || SEG !== 'ma') return; khung(dau() + '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'); ganDau(); }); }   // 05/12: hiện mã lần trước ngay
 
   // ---------- KM chờ ----------
   var KM = null, THEM = false;
@@ -123,7 +129,7 @@
     $('kmLuu').onclick = function () {
       var b = this, g = Number(String($('kmGiam').value).replace(/\D/g, '')) || 0, a = { ten: $('kmTen').value, sdt: $('kmSdt').value, dv: DV, ghi: $('kmGhi').value, pt: KIEU === 'pt' ? g : 0, tien: KIEU === 'tien' ? g : 0 };
       b.disabled = true; $('kmBao').textContent = '';
-      A.nv('kmThem', a).then(function (r) { THEM = false; Q = r.sdt; KM = null; veKm(); timKm(); }, function (er) { b.disabled = false; $('kmBao').textContent = er.message; });
+      A.nv('kmThem', a).then(function (r) { THEM = false; Q = r.sdt; KM = null; if (SEG === 'km') { veKm(); timKm(); } }, function (er) { b.disabled = false; $('kmBao').textContent = er.message; });
     };
   }
   function timKm() {
@@ -135,7 +141,8 @@
     if (!A || !A.NV) return;
     if (!CN || dsCN().indexOf(CN) < 0) CN = (A.NV.dangCa && A.NV.dangCa.cn) || dsCN()[0] || 'CN1';
     if (SEG === 'ma') { if (D) veMa(); else veMa(); taiMa(); }
+    else if (SEG === 'tt') veTt();
     else { veKm(); timKm(); }
   }
-  window.UuDai = { gan: function (ctx) { A = ctx; }, mo: mo, chon: function (s) { SEG = s === 'km' ? 'km' : 'ma'; KQ = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
+  window.UuDai = { gan: function (ctx) { if (A && A.NV && ctx.NV && A.NV.email !== ctx.NV.email) window.UuDai.dong(); A = ctx; }, mo: mo, dong: function () { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); if (SEG === 'tt') khung(''); }, chon: function (s) { SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
 })();
