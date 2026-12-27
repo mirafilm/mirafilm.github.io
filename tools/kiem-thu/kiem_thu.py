@@ -1683,6 +1683,20 @@ async def main():
         kt(PHIEN_GIA['storyTT'] == {'album': 'bbbbbbbbbbbb', 'tt': 'bo_qua'} and await thuTu() == 'cbagh' and 'Bỏ qua' in await pg.inner_text(o('bbbbbbbbbbbb')), 'Ảnh story: Bỏ qua chỉ làm mờ ô, không mất khỏi lưới')
         await pg.evaluate("(()=>{window._goi=goi;goi=()=>Promise.reject(new Error('Mất mạng'));stKenh('gggggggggggg','fb')})()"); await pg.wait_for_timeout(200)
         kt(await pg.locator(o('gggggggggggg') + ' .stTick i').count() == 2, 'Ảnh story: máy chủ báo lỗi → dấu vừa bấm tự gỡ'); await pg.evaluate("goi=window._goi;bao('')")
+        # Codex 28/12: hỏng một bước chỉ gỡ bước đó; gửi lần lượt; tải lại danh sách giữa chừng; giữ ảnh đang chọn
+        kq = await pg.evaluate("""(async()=>{
+          var that=goi,g=[],mo=[],r={},id='bbbbbbbbbbbb',cho=()=>new Promise(k=>setTimeout(k,20)),X=()=>stTim(id);
+          goi=(l,a)=>new Promise((ok,hong)=>{g.push(l+(a.kenh||a.tt||''));mo.push([ok,hong])});
+          r.dau=X().tt; stKenh(id,'ig'); r.lac=X().tt; await cho(); mo[0][1](new Error('Mất mạng')); await cho(); r.hong=X().tt;
+          g=[];mo=[]; stKenh(id,'ig');stKenh(id,'tiktok');stTT(id,'bo_qua'); await cho(); r.g1=g.join(); r.man=X().tt;
+          mo[0][0]({}); await cho(); mo[1][1](new Error('Mất mạng')); await cho(); r.g3=g.join(); r.giua=X().tt+Object.keys(X().dang); mo[2][0]({}); await cho(); r.cuoi=X().tt+Object.keys(X().dang)+!!X()._goc;
+          g=[];mo=[]; stMo(id); ST_TAI=true; stCt(X()); var nt=document.querySelectorAll('#stCt .stChon button'); if(nt.length)stTick(nt[0]); stKenh(id,'fb'); r.chon=document.querySelectorAll('#stCt .stChon .on').length+'/'+!!$('stTaiNut').disabled+'/'+nt.length;
+          await cho(); ST_D.d.ds=ST_D.d.ds.map(x=>x.album===id?Object.assign({},x,{_goc:undefined,_cho:undefined,dang:{ig:x.dang.ig},phong:'Moi'}):x); veSt2(); mo[0][0]({}); await cho();
+          r.moi=X().phong+Object.keys(X().dang)+(ST_DS.indexOf(X())>=0)+document.querySelector('#stCt .stDieu .nho').textContent.startsWith('0 '); ST_TAI=false; goi=that; return r})()""")
+        kt(kq['dau'] == 'bo_qua' and kq['lac'] == 'da_dang' and kq['hong'] == 'bo_qua', 'Ảnh story: đánh dấu hỏng thì album đang Bỏ qua trở lại Bỏ qua %s' % kq)
+        kt(kq['g1'] == 'storyKenhig' and kq['g3'] == 'storyKenhig,storyKenhtiktok,storyTTbo_qua' and kq['man'] == 'bo_qua' and kq['giua'] == 'bo_quaig' and kq['cuoi'] == 'bo_quaigfalse', 'Ảnh story: bấm liên tiếp thì gửi lần lượt đúng thứ tự, bước hỏng không kéo theo bước khác')
+        kt(kq['chon'].startswith('1/false'), 'Ảnh story: đang chọn ảnh mà đánh dấu nền tảng → ảnh đã chọn còn nguyên (%s)' % kq['chon'])
+        kt(kq['moi'] == 'Moiig,fbtruefalse', 'Ảnh story: danh sách tải lại giữa chừng → dữ liệu mới, không vẽ bản cũ (%s)' % kq['moi'])
         # nhiều album: vẽ từng lô, bấm Sau tới ô chưa vẽ, không lặp, không sót
         await pg.evaluate("(()=>{var g=ST_D.d.ds[0];window._ds=ST_D.d.ds;ST_D.d.ds=Array.from({length:500},(_,i)=>Object.assign({},g,{album:'t'+String(i).padStart(11,'0'),ngay:new Date(Date.UTC(2026,11,10)-Math.floor(i/37)*864e5).toISOString().slice(0,10),dang:{}}));veSt2()})()"); await pg.wait_for_timeout(300)
         n1 = await pg.locator('#st .luoiPh .o').count(); await pg.evaluate('while(ST_VE<ST_DS.length)stThem()')

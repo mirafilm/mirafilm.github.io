@@ -4,7 +4,7 @@
 // Khách đã gửi ảnh chỉnh: chỉ hiện và tải được ảnh đó (máy chủ không trả tên ảnh gốc và chặn cả link).
 // Máy chủ (may-chu src/story.js): story {tt, cn, gon:1} | storyKenh {album, kenh, bat} | storyDeDanh {album, bat} | storyTT {album, tt: bo_qua|cho}. Trình xem ảnh + tải tệp ở booth.js (stXem, stLuu).
 /* global lkKem, $, esc, goi, bao, CN, TOI, dangTai, mayChu, tenNgay, vuotDong, stTepTai, stNhanLuu, stLuu, stCoChiaSe, stLay */
-var ST_LOC = 'tat_ca', ST_CN = '', ST_XEP = 'moi', ST_D = null, ST_DS = [], ST_VE = 0, ST_LO = 60, ST_QS = null, ST_CHON = '', ST_TAI = false, ST_TL = false, ST_LUOT = 0;
+var ST_LOC = 'tat_ca', ST_CN = '', ST_XEP = 'moi', ST_D = null, ST_DS = [], ST_VE = 0, ST_LO = 60, ST_QS = null, ST_CHON = '', ST_TAI = false, ST_TL = false, ST_LUOT = 0, ST_RONG = 1100;   // hẹp hơn thì chi tiết mở kín màn hình như điện thoại (booth.css)
 try { if (localStorage.getItem('mfbooth_st_xep') === 'cu') ST_XEP = 'cu' } catch (e) { }
 var ST_KENH = { ig: 'Instagram', tiktok: 'TikTok', fb: 'Facebook', threads: 'Threads' };
 var ST_ICON = {
@@ -79,7 +79,7 @@ function veSt2() {
     '<select aria-label="Sắp xếp" onchange="stXep(this.value)">' + op([['moi', 'Mới nhất trước'], ['cu', 'Cũ nhất trước']], ST_XEP) + '</select></div></div>' + stSoLieu(ds, ST_D.d.tl) +
     '<div class="phBoc"><div class="phDs" id="stDs">' + (stLuoi(0, ST_VE) || '<p class="nho" style="padding:14px 2px">' + (ds.length ? 'Không có ảnh nào ở mục này.' : 'Chưa có khách nào đồng ý cho đăng ảnh.') + '</p>') + (ST_DS.length > ST_VE ? '<div id="stMoc" aria-hidden="true" style="height:1px"></div>' : '') + '</div>' +
     '<aside class="phCt the" id="stCt"><p class="nho">Bấm một ảnh để xem cả album và đánh dấu nơi đã đăng.</p></aside></div>';
-  stCanh(); if (ST_CHON && innerWidth > 820) stMo(ST_CHON);
+  stCanh(); if (ST_CHON && innerWidth >= ST_RONG) stMo(ST_CHON);
 }
 function stXep(v) { ST_XEP = v; try { localStorage.setItem('mfbooth_st_xep', v) } catch (e) { } veSt2(); }
 // ---------- lưới
@@ -134,9 +134,9 @@ function stMo(id) {
   stCt(x); var c = $('stCt'); c.classList.add('mo'); c.scrollTop = 0; vuotDong(c, stDongCt);
 }
 function stDongCt() {
-  $('stCt').classList.remove('mo'); var o = document.querySelector('#stDs .o.on'); if (o && innerWidth <= 820) o.scrollIntoView({ block: 'nearest' });   // về đúng ô vừa xem
+  $('stCt').classList.remove('mo'); var o = document.querySelector('#stDs .o.on'); if (o && innerWidth < ST_RONG) o.scrollIntoView({ block: 'nearest' });   // về đúng ô vừa xem
 }
-function stSang(d) { var y = ST_DS[ST_DS.indexOf(stTim(ST_CHON)) + d]; if (!y) return; stMo(y.album); if (innerWidth > 820) { var o = document.querySelector('#stDs .o.on'); if (o) o.scrollIntoView({ block: 'nearest' }); } }
+function stSang(d) { var y = ST_DS[ST_DS.indexOf(stTim(ST_CHON)) + d]; if (!y) return; stMo(y.album); if (innerWidth >= ST_RONG) { var o = document.querySelector('#stDs .o.on'); if (o) o.scrollIntoView({ block: 'nearest' }); } }
 // vẽ lại thì dùng lại đúng thẻ ảnh đang hiện, không để ảnh nháy hay tải lại mỗi lần chạm
 function stGiuAnh(cu, moi) {
   var co = {}; [].forEach.call(cu.querySelectorAll('img'), function (i) { co[i.getAttribute('src')] = i });
@@ -164,7 +164,9 @@ function stCt(x) {
       '<button class="' + (x.de_danh ? 'on' : '') + '" aria-pressed="' + !!x.de_danh + '" onclick="stDeDanh(\'' + x.album + '\',' + !x.de_danh + ',this)">' + (x.de_danh ? '★ Đang giữ lâu' : '☆ Giữ ' + ((ST_D.d.cfg || {}).de_danh_ngay || 90) + ' ngày') + '</button>' +
       '<button onclick="stTT(\'' + x.album + '\',\'' + (bq ? 'cho' : 'bo_qua') + '\')">' + (bq ? 'Hoàn tác bỏ qua' : 'Bỏ qua') + '</button></div>') +
     '<dl>' + dong.map(function (d) { return '<dt>' + d[0] + '</dt><dd>' + d[1] + '</dd>' }).join('') + '</dl>';
-  var c = $('stCt'); stGiuAnh(c, tam); c.replaceChildren.apply(c, [].slice.call(tam.childNodes));
+  var c = $('stCt'), cu = c._al === x.album ? [].map.call(c.querySelectorAll('.stChon .on'), function (b) { return b.getAttribute('data-t') }) : [];
+  stGiuAnh(c, tam); c.replaceChildren.apply(c, [].slice.call(tam.childNodes)); c._al = x.album;
+  if (ST_TAI) [].forEach.call(c.querySelectorAll('.stChon button'), function (b) { if (cu.indexOf(b.getAttribute('data-t')) >= 0) stTick(b, true) });   // đang chọn ảnh mà đánh dấu nền tảng: giữ nguyên ảnh đã chọn
 }
 // chọn ảnh để tải: chạm là có dấu ngay. iPhone tải sẵn tệp vừa chọn để bấm Lưu là mở bảng lưu luôn, khỏi chạm hai lần
 function stTick(b, bat) {
@@ -185,26 +187,40 @@ function stCapNhat(x) {
   if ($('stTuan')) { var t = stTuan(ST_D.d.ds); $('stTuan').textContent = 'Tuần này đăng ' + t.tong + ' lượt'; $('stTuanCt').innerHTML = t.chu; }
 }
 function stToast(chu, x, lai) { if (window.MF_NUT) window.MF_NUT.toast(chu + ' | ' + x.phong + ' ' + x.gio, { loai: 'ok', hoanTac: lai || null }) }
-var ST_HANG = {};
+// Mỗi lần bấm = 1 bước sửa album (hàm đổi trạng thái, chạy lại bao nhiêu lần cũng ra như nhau). Màn hình = trạng thái máy chủ đã xác nhận (goc) + các bước đang gửi (cho).
+// Gửi lần lượt theo album nên máy chủ nhận đúng thứ tự bấm. Hỏng một bước thì chỉ bỏ bước đó. Tải lại danh sách giữa chừng thì lấy album mới theo mã, không vẽ dữ liệu cũ đè lên.
+var ST_HANG = {}, ST_COT = ['tt', 'tt_boi', 'tt_luc', 'de_danh', 'het'];
+function stChup(x) { var g = { dang: Object.assign({}, x.dang) }; ST_COT.forEach(function (c) { g[c] = x[c] }); return g; }
+function stTinh(x) { var g = stChup(x._goc); x._cho.forEach(function (b) { b(g) }); Object.assign(x, g); if (!x._cho.length) delete x._goc; stCapNhat(x); }
+function stGui(id, buoc, gui) {   // buoc = null: chờ máy chủ trả lời mới đổi (gui trả về hàm đổi)
+  var x = stTim(id); if (!x._goc) { x._goc = stChup(x); x._cho = []; } if (buoc) { x._cho.push(buoc); stTinh(x); }
+  return ST_HANG[id] = (ST_HANG[id] || Promise.resolve()).then(gui).then(function (r) {
+    var y = stTim(id), b = buoc || r; if (!y) return; if (!y._goc) { y._goc = stChup(y); y._cho = []; }
+    b(y._goc); y._cho = y._cho.filter(function (c) { return c !== b }); stTinh(y);
+  }, function (e) {
+    var y = stTim(id); bao(e.message, false); if (y && y._goc) { y._cho = y._cho.filter(function (c) { return c !== buoc }); stTinh(y); }
+  });
+}
 function stKenh(id, k) {
-  var x = stTim(id); if (!x) return;
-  var cuD = x.dang && x.dang[k], bat = !cuD, ten = (TOI && TOI.ten) || '', luc = stBay();
-  var doi = function (d) { x.dang = x.dang || {}; if (d) x.dang[k] = d; else delete x.dang[k]; if (stDang(x).length) x.tt = 'da_dang'; else if (x.tt === 'da_dang') x.tt = 'cho'; stCapNhat(x); };
-  doi(bat ? { b: ten, l: luc } : null); bao(''); stToast((bat ? 'Đã đăng ' : 'Bỏ đánh dấu ') + ST_KENH[k], x, function () { stKenh(id, k) });
-  // bấm liên tiếp trên một album: gửi lần lượt, để bật rồi Hoàn tác ngay không tới máy chủ ngược thứ tự
-  var gui = function () { return goi('storyKenh', { album: id, kenh: k, bat: bat }) };
-  return ST_HANG[id] = (ST_HANG[id] || Promise.resolve()).then(gui).then(null, function (e) { doi(cuD); bao(e.message, false); });
+  var x = stTim(id); if (!x) return; var bat = !(x.dang && x.dang[k]), d = { b: (TOI && TOI.ten) || '', l: stBay() };
+  bao(''); stToast((bat ? 'Đã đăng ' : 'Bỏ đánh dấu ') + ST_KENH[k], x, function () { stKenh(id, k) });
+  return stGui(id, function (g) {
+    if (bat) g.dang[k] = g.dang[k] || d; else delete g.dang[k];
+    if (stDang(g).length) g.tt = 'da_dang'; else if (g.tt === 'da_dang') g.tt = 'cho';
+  }, function () { return goi('storyKenh', { album: id, kenh: k, bat: bat }) });
 }
 function stTT(id, tt) {
-  var x = stTim(id); if (!x) return; var cu = { tt: x.tt, tt_boi: x.tt_boi, tt_luc: x.tt_luc };
-  x.tt = tt === 'cho' && stDang(x).length ? 'da_dang' : tt; x.tt_boi = tt === 'cho' ? '' : (TOI && TOI.ten) || ''; x.tt_luc = tt === 'cho' ? '' : stBay();
-  stCapNhat(x); bao(''); stToast(tt === 'bo_qua' ? 'Đã bỏ qua' : 'Đã bỏ dấu Bỏ qua', x, tt === 'bo_qua' ? function () { stTT(id, 'cho') } : null);
-  return goi('storyTT', { album: id, tt: tt }).then(null, function (e) { Object.assign(x, cu); stCapNhat(x); bao(e.message, false); });
+  var x = stTim(id); if (!x) return; var ten = (TOI && TOI.ten) || '', luc = stBay();
+  bao(''); stToast(tt === 'bo_qua' ? 'Đã bỏ qua' : 'Đã bỏ dấu Bỏ qua', x, tt === 'bo_qua' ? function () { stTT(id, 'cho') } : null);
+  return stGui(id, function (g) { g.tt = tt === 'cho' && stDang(g).length ? 'da_dang' : tt; g.tt_boi = tt === 'cho' ? '' : ten; g.tt_luc = tt === 'cho' ? '' : luc; },
+    function () { return goi('storyTT', { album: id, tt: tt }) });
 }
 function stDeDanh(id, bat, nut) {
   var x = stTim(id); if (!x) return; if (nut) nut.disabled = true;
-  return goi('storyDeDanh', { album: id, bat: bat }).then(function (r) {
-    x.de_danh = r.de_danh; x.het = r.het; if (bat && x.tt === 'bo_qua') x.tt = stDang(x).length ? 'da_dang' : 'cho';
-    stCapNhat(x); stToast('Giữ ảnh tới ' + stDM(r.het), x, function () { stDeDanh(id, !bat) });
-  }, function (e) { if (nut) nut.disabled = false; bao(e.message, false); });
+  return stGui(id, null, function () {
+    return goi('storyDeDanh', { album: id, bat: bat }).then(function (r) {
+      stToast('Giữ ảnh tới ' + stDM(r.het), x, function () { stDeDanh(id, !bat) });
+      return function (g) { g.de_danh = r.de_danh; g.het = r.het; if (bat && g.tt === 'bo_qua') g.tt = stDang(g).length ? 'da_dang' : 'cho'; };
+    }, function (e) { if (nut) nut.disabled = false; throw e; });
+  });
 }
