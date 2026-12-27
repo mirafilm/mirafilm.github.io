@@ -5,7 +5,7 @@
 /* global $, esc, goi, bao, tien, CN, MAU_CN, thuNgay, ngay, khoang, cauHinh, rong, cao, bdBat, cotChong, mucGon */
 /* exported veKq, kqQuen */
 var KQ_KY = '30', KQ_CN = '', KQ_MAU = { moi: '#6B5A55', quay: '#C9607F' };
-function kqQuen() { window.MF_TRA_KQ.quen(); $('kq').innerHTML = ''; }   // đăng xuất: người sau không thấy khách vừa tra
+function kqQuen() { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); $('kq').innerHTML = ''; }   // đăng xuất: người sau không thấy khách vừa tra
 function kqKy() {
   if (KQ_KY === '7' || KQ_KY === '30') { var d = new Date(), t = new Date(d); t.setDate(d.getDate() - (KQ_KY === '7' ? 6 : 29)); return { tu: ngay(t), den: ngay(d) }; }
   return khoang(KQ_KY);
@@ -55,7 +55,8 @@ function veKq() {
       '<div class="kqQua"><span>Quà mới tạo trong kỳ <b>' + d.qua.tao + '</b></span><span>Đang chờ khách dùng <b>' + d.qua.cho.reduce(function (s, q) { return s + q.n }, 0) + '</b></span><span>Hết hạn chưa dùng <b' + (d.qua.het ? ' style="color:var(--do)"' : '') + '>' + d.qua.het + '</b></span></div>' +
       (d.qua.cho.length ? '<p class="nho" style="margin:8px 0 0">Đang chờ: ' + esc(d.qua.cho.map(function (q) { return kqTenQua(ck, q).replace(/^(PB|SB) mốc \d+: /, '$1 ') + ' ' + q.n }).join(' | ')) + '</p>' : '') + '</div>';
     h += '</div>';
-    $('kq').innerHTML = h; window.MF_TRA_KQ.gan($('kqTra'), function (s) { return goi('kqTra', { sdt: s }); });
+    $('kq').innerHTML = h;
+    if (!window.MF_TRA_KQ) $('kqTra').textContent = 'Chưa tải được ô tra. Tải lại trang nhé.'; else window.MF_TRA_KQ.gan($('kqTra'), function (s) { return goi('kqTra', { sdt: s }); });
     // 24/12: điện thoại giữ số chính + biểu đồ tuần, 4 bảng chi tiết thành 4 dòng (muc-gon.js)
     var the = [].slice.call($('kq').querySelectorAll('.kqHai > .the')); if (nCn < 2) the.unshift(null);
     mucGon('kq', [

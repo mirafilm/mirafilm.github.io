@@ -1485,6 +1485,10 @@ async def main():
         await pg.fill('#ttTra input', '0901234567'); await pg.wait_for_selector('#fDN', state='visible')
         kt('Mai Anh' not in await pg.evaluate("document.getElementById('tabUuDai').textContent"), 'thân thiết: phiên hết giữa chừng thì không còn khách vừa tra'); PHIEN_GIA['tok'] = tk0
         await pg.fill('#em', 'NV01'); await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(900); kt(await pg.locator('#ttTra input:visible').count() == 1, 'thân thiết: đăng nhập lại thấy ô tra mới, không trắng màn')
+        await pg.fill('#ttTra input', '0901234568'); await pg.wait_for_timeout(300); co = 'Mai Anh' in await pg.inner_text('#ttTra')
+        kt(co and await pg.evaluate("(()=>{var g=window.UuDai;var cu={NV:{email:'nv@mirafilm.vn',cn:['CN1']},nv:function(){return Promise.resolve({})}};g.gan(cu);var con=document.getElementById('tabUuDai').firstChild;g.gan({NV:{email:'khac@mirafilm.vn',cn:['CN1']},nv:cu.nv});return !!con&&!document.getElementById('tabUuDai').firstChild})()"), 'thân thiết: đổi sang tài khoản khác thì xoá khách vừa tra')
+        await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(900)   # mở lại app: hồ sơ thật về, vẽ lại ô tra
+        kt(await pg.locator('#ttTra input:visible').count() == 1 and 'Mai Anh' not in await pg.inner_text('#tabUuDai'), 'thân thiết: tài khoản mới thấy ô tra trống')
         await pg.click('#tabUuDai >> text=KM chờ'); await pg.wait_for_timeout(500)
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 1, 'dấu ? mở giải thích ngắn')
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 0, 'bấm lại dấu ? thì ẩn')
