@@ -1,9 +1,11 @@
 // 15/12 /booth › Ảnh & khách › Khách thân thiết (Hào "ok"): báo cáo chương trình Khách hàng thân thiết.
+// 27/12: thêm ô tra 1 số (lượt, quà, các lượt gần nhất), lệnh kqTra. Báo cáo bên dưới vẫn
 // Chỉ số đếm, không hiện số điện thoại / tên. Admin xem mọi chi nhánh, quản lý chỉ chi nhánh mình (máy chủ lọc).
 // Máy chủ: btQL kq { tu, den, cn } → { tong, ky{kh,moi,quay,luot,pb,sb,nguon,cn}, tuan[12], bac[5], qua{phat,tao,cho,het} }
 /* global $, esc, goi, bao, tien, CN, MAU_CN, thuNgay, ngay, khoang, cauHinh, rong, cao, bdBat, cotChong, mucGon */
-/* exported veKq */
+/* exported veKq, kqQuen */
 var KQ_KY = '30', KQ_CN = '', KQ_MAU = { moi: '#6B5A55', quay: '#C9607F' };
+function kqQuen() { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); $('kq').innerHTML = ''; }   // đăng xuất: người sau không thấy khách vừa tra
 function kqKy() {
   if (KQ_KY === '7' || KQ_KY === '30') { var d = new Date(), t = new Date(d); t.setDate(d.getDate() - (KQ_KY === '7' ? 6 : 29)); return { tu: ngay(t), den: ngay(d) }; }
   return khoang(KQ_KY);
@@ -22,7 +24,8 @@ function veKq() {
     var phat = d.qua.phat, nPhat = 0, giam = 0, mk = 0; phat.forEach(function (q) { nPhat += q.n; giam += q.giam; if (q.mk) mk += q.n; });
     var h = '<h2>Khách hàng thân thiết</h2><div class="chip locTq"><select aria-label="Thời gian" onchange="KQ_KY=this.value;veKq()">' + op([['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']], KQ_KY) + '</select>' +
       (CN.length > 1 ? '<select aria-label="Chi nhánh" onchange="KQ_CN=this.value;veKq()">' + op([['', 'Tất cả chi nhánh']].concat(CN.map(function (c) { return [c, c] })), KQ_CN) + '</select>' : '') + '</div>' +
-      '<p class="nho" style="margin:-6px 0 12px">' + esc(thuNgay(d.tu)) + ' → ' + esc(thuNgay(d.den)) + ' | ' + esc(pv.join(', ')) + '. Chỉ đếm số, không hiện số điện thoại. Khách 12 tháng không quay lại máy chủ tự xoá.</p>';
+      '<p class="nho" style="margin:-6px 0 12px">' + esc(thuNgay(d.tu)) + ' → ' + esc(thuNgay(d.den)) + ' | ' + esc(pv.join(', ')) + '. Báo cáo chỉ đếm số, không hiện số điện thoại. Khách 12 tháng không quay lại máy chủ tự xoá.</p>';
+    h += '<div class="the"><h3>Tra 1 khách</h3><div id="kqTra"></div></div>';
     h += '<div class="kpi kqKpi"><div><span>Khách đang lưu</span><b>' + d.tong + '</b><span>đã tích ở ' + (nCn > 1 ? 'các chi nhánh này' : esc(pv[0])) + '</span></div>' +
       '<div><span>Khách mới</span><b>' + ky.moi + '</b><span>tích lượt đầu trong kỳ</span></div>' +
       '<div><span>Khách quay lại</span><b>' + ky.quay + '</b><span>' + pt(ky.quay, ky.kh) + '% khách đến trong kỳ</span></div>' +
@@ -53,6 +56,7 @@ function veKq() {
       (d.qua.cho.length ? '<p class="nho" style="margin:8px 0 0">Đang chờ: ' + esc(d.qua.cho.map(function (q) { return kqTenQua(ck, q).replace(/^(PB|SB) mốc \d+: /, '$1 ') + ' ' + q.n }).join(' | ')) + '</p>' : '') + '</div>';
     h += '</div>';
     $('kq').innerHTML = h;
+    if (!window.MF_TRA_KQ) $('kqTra').textContent = 'Chưa tải được ô tra. Tải lại trang nhé.'; else window.MF_TRA_KQ.gan($('kqTra'), function (s) { return goi('kqTra', { sdt: s }); });
     // 24/12: điện thoại giữ số chính + biểu đồ tuần, 4 bảng chi tiết thành 4 dòng (muc-gon.js)
     var the = [].slice.call($('kq').querySelectorAll('.kqHai > .the')); if (nCn < 2) the.unshift(null);
     mucGon('kq', [
