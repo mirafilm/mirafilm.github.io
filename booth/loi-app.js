@@ -34,7 +34,7 @@ function loiMayTen(x) {   // "The Velvet Noir (CN1) ×2, The Reverie (CN2)"; web
   return may.slice(0, 2).map(function (m) { return m + (x.may[m] > 1 ? ' ×' + x.may[m] : '') }).join(', ') + (may.length > 2 ? ' và ' + (may.length - 2) + ' máy khác' : '');
 }
 function loiDong(x) {
-  var mo = LOI_CT && LOI_CT.k === x.k, ket = x.tt === 'xong' && x.dx && x.dx.ket, nhan = ket ? (ket.kq === 'da_sua' ? ['Đã sửa', 'la'] : ['Không cần sửa', '']) : loiTay(x) || x.tt === 'xong' || x.tt === 'bo' ? null : x.dx_tt === 'duyet' ? ['Claude sẽ sửa', 'la'] : x.dx_tt === 'nhap' ? ['Có bản nháp', 'la'] : null;
+  var mo = LOI_CT && LOI_CT.k === x.k, ket = x.tt === 'xong' && x.dx && x.dx.ket, nhan = ket ? (ket.kq === 'da_sua' ? ['Đã sửa', 'la'] : ket.kq === 'da_xu_ly' ? ['Đã xử lý tại máy', 'la'] : ['Không cần sửa', '']) : loiTay(x) || x.tt === 'xong' || x.tt === 'bo' ? null : x.dx_tt === 'duyet' ? ['Claude sẽ sửa', 'la'] : x.dx_tt === 'nhap' ? ['Có bản nháp', 'la'] : null;
   return '<div class="loiDong vg-' + x.muc + '"><button class="loiNut" data-nut="tu-do" aria-expanded="' + mo + '" onclick="loiMo(\'' + x.k + '\')"><span class="loiTen"><span class="vgTieu">' + esc(x.tieu) + '</span>' +
     (x.muc === 'do' || nhan ? '<span class="loiNhan">' + (x.muc === 'do' ? '<span class="nhan do">Khách bị ngắt</span>' : '') + (nhan ? '<span class="nhan ' + nhan[1] + '">' + nhan[0] + '</span>' : '') + '</span>' : '') +
     '<span class="nho">' + esc(loiMayTen(x)) + '</span><span class="nho">' + x.n + ' lần, gần nhất ' + loiGio(x.cuoi) + '</span>' + (x.ghi && !mo ? '<span class="nho">Ghi chú: ' + esc(x.ghi) + '</span>' : '') +
