@@ -222,7 +222,7 @@
     if (lenh === 'chiThem') { var kk = keyCC(a); if (!(+a.so >= 1000)) loi('Nhập số tiền chi'); if (a.khoan === 'Khác' && String(a.nd || '').length < 3) loi('Ghi nội dung khoản chi');
       (S.chi[kk] = S.chi[kk] || []).push({ id: ++S.idChi, so: +a.so, khoan: a.khoan, nd: a.nd || '', nguoi: S.ten, gio: gioNay(), anh: '', cuaToi: true, _anh: !!a.anh }); return { id: S.idChi }; }
     if (lenh === 'hoanThem') { if (!(+a.so >= 1000)) loi('Nhập số tiền chi'); if (!a.ly) loi('Chọn lý do hoàn tiền'); if (!a.may) loi('Chọn máy khách đã trả tiền');
-      var kh = S.chi[keyCC(a)] = S.chi[keyCC(a)] || [], tr = kh.find(function (c) { return !c.xoa && c.hoan && c.so === +a.so && c.khoan === 'Hoàn ' + a.may; }); if (tr && !a.chac) return { trung: true, gio: tr.gio, nguoi: tr.nguoi };
+      var kh = S.chi[keyCC(a)] = S.chi[keyCC(a)] || [], tr = kh.find(function (c) { return !c.xoa && c.hoan && c.so === +a.so && c.khoan === 'Hoàn ' + a.may; }); if (tr && !a.chac) return { trung: true, id: tr.id, gio: tr.gio, nguoi: tr.nguoi };
       kh.push({ id: ++S.idChi, so: +a.so, khoan: 'Hoàn ' + a.may, hoan: true, nd: a.ly, nguoi: S.ten, gio: gioNay(), anh: '', cuaToi: true }); return { id: S.idChi }; }
     if (lenh === 'chiXoa') { (S.chi[keyCC(a)] || []).forEach(function (c) { if (c.id === a.id) c.xoa = 1; }); return { ok: true }; }
     if (lenh === 'khach') {

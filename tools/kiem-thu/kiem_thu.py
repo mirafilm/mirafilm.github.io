@@ -323,9 +323,9 @@ def gia_lap(fn, a):
         if lenh == 'chiThem':
             PHIEN_GIA['chi'].append({'id': len(PHIEN_GIA['chi']) + 1, 'so': a[2]['so'], 'khoan': a[2]['khoan'], 'nd': a[2]['nd'], 'nguoi': 'Vân Uyên', 'gio': '15:02', 'anh': '', 'cuaToi': True}); return {'id': 1}
         if lenh == 'hoanThem':   # 28/12: hoàn tiền mặt cho khách, trùng số tiền + máy thì hỏi lại
-            tr = [c for c in PHIEN_GIA['chi'] if c.get('hoan') and c['so'] == a[2]['so']]
+            tr = [c for c in PHIEN_GIA['chi'] if c.get('hoan') and c['so'] == a[2]['so'] and c['khoan'] == 'Hoàn ' + a[2]['may']]
             if tr and not a[2].get('chac'):
-                return {'trung': True, 'gio': '15:10', 'nguoi': 'Vân Uyên'}
+                return {'trung': True, 'id': tr[-1]['id'], 'gio': '15:10', 'nguoi': 'Vân Uyên'}
             PHIEN_GIA['chi'].append({'id': len(PHIEN_GIA['chi']) + 1, 'so': a[2]['so'], 'khoan': 'Hoàn ' + a[2]['may'], 'hoan': True, 'nd': a[2]['ly'], 'nguoi': 'Vân Uyên', 'gio': '15:10', 'anh': '', 'cuaToi': True}); return {'id': 2}
         if lenh == 'ccGui':
             if PHIEN_GIA.get('matMang'):
@@ -1433,14 +1433,24 @@ async def main():
         t = await pg.inner_text('#tabChot'); kt('8.220.000' in t and 'Hoàn The Elevator' in t and 'Két lệch −20.000' in t, 'chốt ca: ghi khoản hoàn → két tự trừ, số lệch còn lại đúng')
         await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '30000'); await pg.select_option('#ccHoanMay', 'The Elevator'); await pg.select_option('#ccHoanLy', 'Khách không đợi được'); await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(400)
         kt('không cần ghi lại' in await pg.inner_text('#ccHoanBao') and len(PHIEN_GIA['chi']) == 2, 'chốt ca: ghi trùng khoản hoàn → hỏi lại, không lưu thêm'); await pg.click('#ccHoanMo')
+        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '30000'); await pg.select_option('#ccHoanMay', 'The Velvet Noir'); await pg.select_option('#ccHoanLy', 'Khách không đợi được'); await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(400)
+        kt(len(PHIEN_GIA['chi']) == 3 and not await pg.locator('#ccHoanF').is_visible(), 'chốt ca: cùng số tiền nhưng khác máy → ghi luôn, không hỏi'); PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
         await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '10000'); await pg.select_option('#ccHoanMay', 'The Elevator'); await pg.select_option('#ccHoanLy', 'Khách không đợi được')
         PHIEN_GIA['chi'].append({'id': 99, 'so': 10000, 'khoan': 'Hoàn The Elevator', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '15:12', 'anh': '', 'cuaToi': False})
         await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(500)
         kt(not await pg.locator('#ccHoanF').is_visible() and 'Két lệch −10.000' not in await pg.inner_text('#tabChot') and '8.210.000' in await pg.inner_text('#tabChot'), 'chốt ca: máy booth vừa tự ghi khoản đó → tải số mới, đóng ô, không mời ghi thêm')
         PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        # bạn khác vừa ghi 1 khoản hoàn KHÁC (máy khác) trong lúc hỏi trùng → vẫn phải hỏi, không báo nhầm là đã trừ
+        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '30000'); await pg.select_option('#ccHoanMay', 'The Elevator'); await pg.select_option('#ccHoanLy', 'Khách không đợi được')
+        PHIEN_GIA['chi'].append({'id': 98, 'so': 5000, 'khoan': 'Hoàn The Velvet Noir', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '15:12', 'anh': '', 'cuaToi': False})
+        await pg.click('#ccHoanLuu'); khoa = await pg.locator('#ccHoanSo[disabled]').count(); await pg.wait_for_timeout(500)
+        kt(khoa == 1 and await pg.locator('#ccHoanSo:not([disabled])').count() == 1 and 'không cần ghi lại' in await pg.inner_text('#ccHoanBao') and 'Vẫn lưu' in await pg.inner_text('#ccHoanLuu'), 'chốt ca: đang lưu thì khoá ô; khoản khác vừa ghi không bị nhầm là khoản này')
+        PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
         for k, g in [('dem', 'co'), ('coc', 'khong'), ('pk', 'co')]: await pg.click(f'[data-hoi="{k}"][data-gt="{g}"]'); await pg.wait_for_timeout(80)
         await pg.click('[data-hoi="ly"][data-gt="Chưa rõ"]'); await pg.wait_for_timeout(100)
         kt(await pg.locator('#ccGui:not([disabled])').count() == 1 and 'báo ngay' in await pg.inner_text('#ccHoiL'), 'chốt ca: chưa rõ lý do vẫn gửi được, ghi rõ quản lý được báo ngay')
+        await pg.click('#ccGui'); await pg.wait_for_timeout(150)
+        kt(await pg.locator('#ccGui[data-chac="1"]').count() == 0 and PHIEN_GIA.get('cc') is None and await pg.locator('#ccHoanF').is_visible(), 'chốt ca: còn khoản hoàn chưa lưu → chưa cho gửi'); await pg.click('#ccHoanMo'); await pg.wait_for_timeout(100)
         await pg.click('[data-hoi="ly"][data-gt="Thối nhầm tiền"]'); await pg.wait_for_timeout(100); kt(await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: chọn lý do khác thì phải ghi rõ')
         if LUU_ANH: await pg.locator('#tabChot .the:has(#ccBG)').screenshot(path='/tmp/kiem-thu/chot-ca-hoi.png')
         await pg.fill('#ccGT', 'Thối nhầm khách 50k lúc 16:40')

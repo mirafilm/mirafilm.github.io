@@ -91,7 +91,13 @@
     return h.ly + (t ? ': ' + t : '') + ' (đã đếm lại két, ' + (h.hoan === 'co' ? 'có' : 'không') + ' hoàn tiền, ' + (h.coc === 'co' ? 'có' : 'không có') + ' khách cọc, phụ kiện đủ)';
   }
   function tachGT(g) { var t = String(g.giaiTrinh || ''); return g.hoi && g.hoi.ly ? t.replace(/ \(đã đếm lại két,[^)]*\)$/, '').replace(g.hoi.ly, '').replace(/^: /, '') : t; }
-  function daCoHoan(d) { return d.chi.concat(d.chiNgoai || []).filter(function (c) { return c.hoan; }).length; }
+  function dsHoan(d) { return d.chi.concat(d.chiNgoai || []).filter(function (c) { return c.hoan; }).map(function (c) { return c.id; }); }
+  function daCoHoan(d) { return dsHoan(d).length; }
+  function hoanDo() {   // còn khoản hoàn chưa lưu thì chưa cho gửi chốt ca (gửi rồi nhân viên không sửa được nữa)
+    if (HOAN && (HOAN.dang || HOAN.so || HOAN.may || HOAN.ly || HOAN.nd)) return 'Khoản hoàn chưa lưu. Bấm Lưu khoản hoàn, hoặc chạm + hoàn tiền khách lần nữa để bỏ.';
+    if (LECH_TO && (V.hoi || {}).hoan === 'co' && !daCoHoan(D)) return 'Bạn chọn có hoàn tiền nhưng chưa ghi khoản nào. Ghi khoản hoàn rồi gửi, hoặc chọn Không.';
+    return '';
+  }
   function veHoi(chu, coHoan) {
     var h = V.hoi || {}, nut = function (k, gt, t) { return '<button type="button" class="chip' + (h[k] === gt ? ' on' : '') + '" aria-pressed="' + (h[k] === gt) + '" data-hoi="' + k + '" data-gt="' + gt + '">' + t + '</button>'; };
     var d1 = function (t, nho, n1) { return '<div class="h1"><span>' + t + (nho ? '<small>' + nho + '</small>' : '') + '</span><div>' + n1 + '</div></div>'; };
@@ -199,6 +205,7 @@
     if (dang && $(dang)) { var el = $(dang); el.focus(); if (el.setSelectionRange && el.type !== 'file') try { var Ln = el.value.length; el.setSelectionRange(Ln, Ln); } catch (er) { } }
     gan();
   }
+  function khoaHoan(k) { [].forEach.call($('ccHoanF').elements, function (x) { x.disabled = k; }); if ($('ccHoanMo')) $('ccHoanMo').disabled = k; }
   function ve() { return ve2(); }   // 08/12 (Hào): mọi chi nhánh dùng Chốt ca gọn (2 thẻ Tiền mặt / Chuyển khoản)
   function gan() {
     var so = { ccNhan: 'nhan', ccDT: 'dtTM', ccPkTM: 'pkTM', ccPkCK: 'pkCK', ccCK: 'ckDoi', ccTay: 'ckTay', ccBG: 'banGiao', ccChu: 'chuLay' };
@@ -215,7 +222,7 @@
       var k = b.getAttribute('data-hoi'), gt = b.getAttribute('data-gt'); V.hoi = V.hoi || {};
       if (k === 'pk' && gt === 'khong') { delete V.hoi.pk; luuNhap(); ve(); $('ccPkTM').focus(); $('ccPkTM').scrollIntoView({ block: 'center' }); return; }
       V.hoi[k] = gt; luuNhap();
-      if (k === 'hoan' && gt === 'khong') HOAN = null;
+      if (k === 'hoan' && gt === 'khong' && !(HOAN && HOAN.dang)) HOAN = null;
       if (k === 'hoan' && gt === 'co' && $('ccHoanF') && !daCoHoan(D)) {   // tải lại trước: máy booth có thể vừa tự ghi khoản này
         HOAN = HOAN || {}; ve(); $('ccHoanF').scrollIntoView({ block: 'center' });
         mo(function () { if (daCoHoan(D) && HOAN && !HOAN.so) { HOAN = null; ve(); A.bao('Máy booth đã tự ghi khoản hoàn, két đã trừ.', true); } }); return;
@@ -230,7 +237,7 @@
     [].forEach.call(document.querySelectorAll('#tabChot [data-cn2]'), function (b) { b.onclick = function () { CHON.cn = b.getAttribute('data-cn2'); mo(); }; });
     if ($('ccChuDien')) $('ccChuDien').onclick = function () { V.chuLay = n(V.banGiao) - D.ketGiu; luuNhap(); ve(); };
     $('ccChiMo').onclick = function () { $('ccChiF').classList.toggle('an'); };
-    if ($('ccHoanMo')) $('ccHoanMo').onclick = function () { HOAN = HOAN ? null : {}; ve(); };
+    if ($('ccHoanMo')) $('ccHoanMo').onclick = function () { if (HOAN && HOAN.dang) return; HOAN = HOAN ? null : {}; ve(); };
     if ($('ccHoanF')) {
       $('ccHoanSo').oninput = function () { var x = soCua(this.value); this.value = x === '' ? '' : tien(x); };
       $('ccHoanF').oninput = $('ccHoanF').onchange = function () {   // giữ nháp: chạm câu hỏi khác hay sửa ô tiền thì app vẽ lại
@@ -239,16 +246,21 @@
         if (cu.trung && (cu.so !== HOAN.so || cu.may !== HOAN.may)) { HOAN.trung = ''; $('ccHoanLuu').textContent = 'Lưu khoản hoàn'; $('ccHoanBao').textContent = ''; }
       };
       $('ccHoanF').onsubmit = function (ev) {
-        ev.preventDefault(); $('ccHoanLuu').disabled = true; $('ccHoanBao').textContent = 'Đang lưu…'; var truoc = daCoHoan(D), h = HOAN || {};
+        ev.preventDefault(); if (HOAN && HOAN.dang) return;
+        var truoc = dsHoan(D), h = HOAN = HOAN || {}; h.dang = true; khoaHoan(true); $('ccHoanBao').textContent = 'Đang lưu…';   // khoá ô tới khi máy chủ trả lời: câu trả lời chỉ nói về đúng khoản này
         A.nv('hoanThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua(h.so), may: h.may || '', ly: h.ly || '', nd: h.nd || '', chac: !!h.trung }).then(function (r) {
+          if (HOAN !== h) return;   // đã sang ca khác
           if (!r || !r.trung) { HOAN = null; mo(); return; }
           // có rồi (máy booth hoặc bạn khác vừa ghi): tải lại số mới trước, hết lệch thì thôi, đừng mời ghi thêm
+          h.dang = false;   // tải lại mà mất mạng thì ô vẫn mở ra, còn nguyên chữ đã gõ
           mo(function () {
-            if (daCoHoan(D) > truoc) { HOAN = null; ve(); A.bao('Khoản này đã ghi lúc ' + r.gio + ', két đã trừ.', true); return; }
-            if (HOAN) { HOAN.trung = 'Đã có khoản hoàn cùng số tiền ở máy này lúc ' + r.gio + ' (' + r.nguoi + (r.ca && r.ca !== D.ca ? ', tính vào ' + r.ca : '') + '). Hoàn trên máy booth thì máy tự ghi, không cần ghi lại.'; ve(); }
+            if (HOAN !== h) return;
+            if (r.id && dsHoan(D).indexOf(r.id) >= 0 && truoc.indexOf(r.id) < 0) { HOAN = null; ve(); A.bao('Khoản này đã ghi lúc ' + r.gio + ', két đã trừ.', true); return; }
+            HOAN.trung = 'Đã có khoản hoàn cùng số tiền ở máy này lúc ' + r.gio + ' (' + r.nguoi + (r.ca && r.ca !== D.ca ? ', tính vào ' + r.ca : '') + '). Hoàn trên máy booth thì máy tự ghi, không cần ghi lại.'; ve();
           });
-        }, function (er) { $('ccHoanBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản hoàn cần mạng để lưu, thử lại sau.' : er.message; $('ccHoanLuu').disabled = false; });
+        }, function (er) { if (HOAN !== h) return; h.dang = false; khoaHoan(false); $('ccHoanBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản hoàn cần mạng để lưu, thử lại sau.' : er.message; });
       };
+      if (HOAN && HOAN.dang) { khoaHoan(true); $('ccHoanBao').textContent = 'Đang lưu…'; }
     }
     var ANH = '';
     $('ccChiAnh').onchange = function () {
@@ -265,6 +277,7 @@
     };
     [].forEach.call(document.querySelectorAll('[data-xoachi]'), function (b) { b.onclick = function () { window.hai(b, 'Xoá?', function () { b.disabled = true; A.nv('chiXoa', { cn: D.cn, ngay: D.ngay, ca: D.ca, id: +b.getAttribute('data-xoachi') }).then(mo, function (er) { A.bao(er.message); b.disabled = false; }); }); }; });
     if ($('ccGui')) $('ccGui').onclick = function () {
+      var con = hoanDo(); if (con) { A.bao(con); if ($('ccHoanF')) $(HOAN ? 'ccHoanF' : 'ccHoanMo').scrollIntoView({ block: 'center' }); return; }
       var b = this, x = { cn: D.cn, ngay: D.ngay, ca: D.ca, v: { nv: V.nv, nhan: V.nhan, dtTM: V.dtTM, pkTM: V.pkTM, pkCK: V.pkCK, ckDoi: V.ckDoi, ckTay: D.cn2 && V.ckTay != null ? V.ckTay : '', banGiao: V.banGiao, chuLay: V.chuLay, giaiTrinh: LECH_TO ? ghepGT() : V.giaiTrinh, viec: V.viec } };
       if (LECH_TO) x.v.hoi = V.hoi;
       if (b.getAttribute('data-chac') !== '1') { window.hai(b, 'Bấm lần nữa để gửi. Bàn giao ' + tien(n(V.banGiao)), function () { b.click(); }); return; }
