@@ -244,7 +244,7 @@
           if (!r || !r.trung) { HOAN = null; mo(); return; }
           // có rồi (máy booth hoặc bạn khác vừa ghi): tải lại số mới trước, hết lệch thì thôi, đừng mời ghi thêm
           mo(function () {
-            if (daCoHoan(D) > truoc) { HOAN = null; ve(); A.bao('Khoản này đã có người ghi lúc ' + r.gio + ' (' + r.nguoi + '). Két đã trừ, không cần ghi lại.', true); return; }
+            if (daCoHoan(D) > truoc) { HOAN = null; ve(); A.bao('Khoản này đã ghi lúc ' + r.gio + ', két đã trừ.', true); return; }
             if (HOAN) { HOAN.trung = 'Đã có khoản hoàn cùng số tiền ở máy này lúc ' + r.gio + ' (' + r.nguoi + (r.ca && r.ca !== D.ca ? ', tính vào ' + r.ca : '') + '). Hoàn trên máy booth thì máy tự ghi, không cần ghi lại.'; ve(); }
           });
         }, function (er) { $('ccHoanBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản hoàn cần mạng để lưu, thử lại sau.' : er.message; $('ccHoanLuu').disabled = false; });
