@@ -173,12 +173,15 @@ function stCapNhat(x) {
   if ($('stTuan')) { var t = stTuan(ST_D.d.ds); $('stTuan').textContent = 'Tuần này đăng ' + t.tong + ' lượt'; $('stTuanCt').innerHTML = t.chu; }
 }
 function stToast(chu, x, lai) { if (window.MF_NUT) window.MF_NUT.toast(chu + ' | ' + x.phong + ' ' + x.gio, { loai: 'ok', hoanTac: lai || null }) }
+var ST_HANG = {};
 function stKenh(id, k) {
   var x = stTim(id); if (!x) return;
   var cuD = x.dang && x.dang[k], bat = !cuD, ten = (TOI && TOI.ten) || '', luc = stBay();
   var doi = function (d) { x.dang = x.dang || {}; if (d) x.dang[k] = d; else delete x.dang[k]; if (stDang(x).length) x.tt = 'da_dang'; else if (x.tt === 'da_dang') x.tt = 'cho'; stCapNhat(x); };
   doi(bat ? { b: ten, l: luc } : null); bao(''); stToast((bat ? 'Đã đăng ' : 'Bỏ đánh dấu ') + ST_KENH[k], x, function () { stKenh(id, k) });
-  return goi('storyKenh', { album: id, kenh: k, bat: bat }).then(null, function (e) { doi(cuD); bao(e.message, false); });
+  // bấm liên tiếp trên một album: gửi lần lượt, để bật rồi Hoàn tác ngay không tới máy chủ ngược thứ tự
+  var gui = function () { return goi('storyKenh', { album: id, kenh: k, bat: bat }) };
+  return ST_HANG[id] = (ST_HANG[id] || Promise.resolve()).then(gui).then(null, function (e) { doi(cuD); bao(e.message, false); });
 }
 function stTT(id, tt) {
   var x = stTim(id); if (!x) return; var cu = { tt: x.tt, tt_boi: x.tt_boi, tt_luc: x.tt_luc };
