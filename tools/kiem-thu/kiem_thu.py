@@ -382,11 +382,15 @@ def gia_lap(fn, a):
             LD = [('l1', 'booth', 'Máy booth', 'vang', 'do', 'App tự văng giữa lượt khách (màn chụp)', 'coreclr.dll c0000005', 3, 1.4, {'The Velvet Noir (CN1)': 2, 'The Reverie (CN2)': 1}, 'moi'),
                   ('l2', 'nv', 'App nhân viên', 'js', 'vang', "TypeError: Cannot read properties of null (reading 'value')", '/nhan-vien/ /nhan-vien/chot-ca.js:412', 6, 5.2, {'/nhan-vien/': 6}, 'dang'),
                   ('l3', 'maychu', 'Máy chủ', 'may_chu', 'cam', 'btGuiChotCa: D1_ERROR: Network connection lost', 'at btGuiChotCa', 1, 26, {'btGuiChotCa': 1}, 'moi'),
-                  ('l4', 'booth', 'Máy booth', 'app', 'vang', 'Kieu 2: Olympus -> color2.exe KHONG THAY', '', 4, 30, {'The Marquee (CN3)': 4}, 'moi')]
+                  ('l4', 'booth', 'Máy booth', 'app', 'vang', 'Kieu 2: Olympus -> color2.exe KHONG THAY', '', 4, 30, {'The Marquee (CN3)': 4}, 'moi'),
+                  ('l5', 'booth', 'Máy booth', 'app', 'cam', 'In lỗi: máy in DS-RX1 chập chờn', '', 2, 28, {'The Marquee (CN3)': 2}, 'moi'),
+                  ('l6', 'maychu', 'Máy chủ', 'may_chu', 'cam', 'btCKTao: D1 khởi động lại', '', 1, 50, {'btCKTao': 1}, 'xong')]
             dg = lambda x: {'k': x[0], 'nguon': x[1], 'ten_nguon': x[2], 'loai': x[3], 'muc': x[4], 'tieu': x[5], 'cho': x[6], 'n': x[7], 'dau': g(x[8] + 40), 'cuoi': g(x[8]), 'may': x[9], 'ban': '1.2 | 20261221-9c21684', 'tt': TTL.get(x[0], [x[10]])[0], 'ghi': TTL.get(x[0], ['', ''])[1]}
             DX = {'l1': {'nguyen_nhan': 'App đọc hình live view đúng lúc card màn hình vừa bị Windows khởi động lại, nên tự văng. Nhật ký 3 lần đều có dòng này ngay trước khi tắt.', 'chac': True, 'cach_sua': 'Khi mất hình live view thì chờ 2 giây rồi mở lại máy ảnh, không để app tự văng. Lượt khách giữ nguyên.', 'noi_sua': 'booth', 'anh_huong': 'Khách chờ thêm khoảng 2 giây thay vì mất lượt. Cần thử trên 1 máy trước.', 'luc': 1},
-                  'l2': {'nguyen_nhan': 'Bấm Chốt ca khi ô tiền mặt chưa hiện xong.', 'chac': False, 'cach_sua': 'Khóa nút Chốt ca tới khi các ô tiền hiện đủ.', 'noi_sua': 'web', 'anh_huong': 'Nhân viên không phải bấm lại.', 'luc': 1, 'link': 'https://github.com/mirafilm/mirafilm.github.io/pull/1', 'tom_tat': 'Đã khóa nút, thử 20 lần trên điện thoại không còn lỗi.'}}
-            DT = PHIEN_GIA.setdefault('loiDx', {'l1': 'cho', 'l2': 'nhap'}); dg0 = dg; dg = lambda x: dict(dg0(x), dx=DX.get(x[0]), dx_tt=DT.get(x[0], ''))
+                  'l2': {'nguyen_nhan': 'Bấm Chốt ca khi ô tiền mặt chưa hiện xong.', 'chac': False, 'cach_sua': 'Khóa nút Chốt ca tới khi các ô tiền hiện đủ.', 'noi_sua': 'web', 'anh_huong': 'Nhân viên không phải bấm lại.', 'luc': 1, 'link': 'https://github.com/mirafilm/mirafilm.github.io/pull/1', 'tom_tat': 'Đã khóa nút, thử 20 lần trên điện thoại không còn lỗi.'},
+                  'l5': {'nguyen_nhan': 'Dây USB máy in có thể bị lỏng.', 'chac': False, 'cach_sua': 'Lúc vắng khách cắm chặt lại dây USB hai đầu máy in rồi in thử.', 'noi_sua': 'tay', 'anh_huong': 'Chưa mất ảnh nào.', 'luc': 1},
+                  'l6': {'ket': {'kq': 'da_sua', 'ly_do': 'Bản sửa chạy thật từ 26/12, chưa gặp lại.', 'link': 'https://github.com/mirafilm/may-chu/pull/130', 'luc': 1}}}
+            DT = PHIEN_GIA.setdefault('loiDx', {'l1': 'cho', 'l2': 'nhap', 'l5': 'tay'}); dg0 = dg; dg = lambda x: dict(dg0(x), dx=DX.get(x[0]), dx_tt=DT.get(x[0], ''))
             if lenh == 'loiDuyet': PHIEN_GIA['loiDuyet'] = a[2]; DT[a[2]['k']] = 'duyet' if a[2]['ok'] else 'khong'; TTL[a[2]['k']] = ['dang' if a[2]['ok'] else 'bo', a[2].get('ghi', '')]
             ds = [dg(x) for x in LD]
             if lenh == 'loiTT': TTL[a[2]['k']] = [a[2]['tt'], a[2].get('ghi', '')]; ds = [dg(x) for x in LD]
@@ -1826,14 +1830,19 @@ async def main():
         loiTruoc = list(pg._loi); L0 = await pg.evaluate("MF_LOI.ds.length"); await pg.evaluate("setTimeout(function () { window.khongCoHam1(); }, 0); Promise.reject(new TypeError('thu o https://mirafilm.vn/a/?v=1#maAlbum9')); Promise.reject(new Error('Sai mật khẩu')); Promise.reject(new TypeError('Failed to fetch')); 0"); await pg.wait_for_timeout(300)
         L1 = await pg.evaluate("MF_LOI.ds"); kt(len(L1) == L0 + 2 and any('khongCoHam1' in x for x in L1) and not any('maAlbum9' in x or 'mật khẩu' in x or 'fetch' in x for x in L1), '23/12 bao-loi.js: bắt lỗi mã, bỏ lỗi mạng + câu báo người dùng, không kèm mã album: ' + str(L1)); pg._loi[:] = loiTruoc   # lỗi cố ý ở trên không tính
         await pg.evaluate("tab('loi')"); await pg.wait_for_timeout(600); t = await pg.inner_text('#loi')   # 23/12 Sổ lỗi
-        kt('Khách bị ngắt' in t and 'The Velvet Noir (CN1) ×2' in t and 'Chưa xong (4)' in t and 'Chưa gửi báo cáo: The Marquee (CN3)' in t, 'Sổ lỗi: danh sách gộp, mức, máy chưa gửi báo cáo')
+        kt('Khách bị ngắt' in t and 'The Velvet Noir (CN1) ×2' in t and 'Chưa xong (5)' in t and 'Chưa gửi báo cáo: The Marquee (CN3)' in t, 'Sổ lỗi: danh sách gộp, mức, máy chưa gửi báo cáo')
         await pg.click('#loi .loiDong .loiNut'); await pg.wait_for_timeout(400); await pg.click('#loi .loiCt summary'); t = await pg.inner_text('#loi')
         kt('coreclr.dll' in t and 'Nhật ký trước lúc tắt' in t, 'Sổ lỗi: mở 1 dòng xem nhật ký kèm theo')
-        kt('Chờ anh duyệt 1' in t.replace('\n', ' ') and 'Nên sửa' in t and 'Khi mất hình live view' in t, 'Sổ lỗi: thấy đề xuất của agent'); await pg.fill('#loiGhi', 'Thử ở Velvet trước'); await pg.click('#loi button:text-is("Duyệt cho Claude sửa")'); await pg.wait_for_timeout(700); t = await pg.inner_text('#loi')
+        kt('Chờ anh duyệt 1' in t.replace('\n', ' ') and 'Nên sửa' in t and 'Khi mất hình live view' in t, 'Sổ lỗi: thấy đề xuất của agent'); await pg.fill('#loiGhi', 'Thử ở Velvet trước'); await pg.evaluate("loiBcMo('SB-ADMIN'); loiBcNgay(1)"); await pg.wait_for_timeout(600); kt(await pg.input_value('#loiGhi') == 'Thử ở Velvet trước', 'Sổ lỗi: lời dặn đang gõ không mất khi vẽ lại'); await pg.click('#loi button:text-is("Duyệt cho Claude sửa")'); await pg.wait_for_timeout(700); t = await pg.inner_text('#loi')
         kt(PHIEN_GIA.get('loiDuyet') == {'k': 'l1', 'luc': 1, 'ok': True, 'ghi': 'Thử ở Velvet trước'} and 'Anh đã duyệt' in t and 'Duyệt cho Claude sửa' not in t and 'Chờ anh duyệt' not in t, 'Sổ lỗi: duyệt đề xuất kèm lời dặn')
-        await pg.fill('#loiGhi', 'Sửa ở bản 23/12'); await pg.evaluate("loiBcMo('SB-ADMIN'); loiBcNgay(1)"); await pg.wait_for_timeout(600)
-        kt(await pg.input_value('#loiGhi') == 'Sửa ở bản 23/12', 'Sổ lỗi: ghi chú đang gõ không mất khi vẽ lại'); await pg.click('#loi button:text-is("Đã sửa")'); await pg.wait_for_timeout(700)
-        kt('App tự văng giữa lượt' not in await pg.inner_text('#loi') and 'Đã sửa (1)' in await pg.inner_text('#loi'), 'Sổ lỗi: đánh dấu Đã sửa → ra khỏi danh sách')
+        nutLoi = lambda: pg.locator('#loi .loiDong:not(.loiMay) .loiCt button').all_inner_texts()   # 27/12: chỉ còn Duyệt cho Claude sửa / Bỏ qua
+        kt(await nutLoi() == ['Bỏ qua'] and not any(x in t for x in ('Anh làm', 'Đang xử lý', 'Đã sửa')) and 'Claude đang sửa 2' in t.replace('\n', ' ') and 'Cần xem tại máy 1' in t.replace('\n', ' '), 'Sổ lỗi: không còn nút tự sửa, việc tại máy nằm nhóm riêng')
+        await pg.click('#loi .loiNut:has-text("DS-RX1")'); await pg.wait_for_timeout(400); t = await pg.inner_text('#loi .loiDong:not(.loiMay) .loiCt')
+        kt(await nutLoi() == ['Bỏ qua'] and 'Cần xem' in t and 'cần người xem tại máy' in t, 'Sổ lỗi: việc tại máy không có nút duyệt')
+        await pg.click('#loi .loiCt button:text-is("Bỏ qua")'); await pg.wait_for_timeout(700); kt('DS-RX1' not in await pg.inner_text('#loi') and 'Bỏ qua (1)' in await pg.inner_text('#loi'), 'Sổ lỗi: Bỏ qua → ra khỏi danh sách')
+        await pg.evaluate("loiLoc('tt','xong')"); await pg.wait_for_timeout(600); await pg.click('#loi .loiNut:has-text("btCKTao")'); await pg.wait_for_timeout(400); t = await pg.inner_text('#loi')
+        kt('Đã xong (1)' in t and 'chưa gặp lại' in t and await nutLoi() == ['Mở lại'] and await pg.get_attribute('#loi .loiDx a', 'href') == 'https://github.com/mirafilm/may-chu/pull/130', 'Sổ lỗi: lỗi Claude đã đóng có lý do + link, mở lại được')
+        await pg.evaluate("loiLoc('tt','mo')"); await pg.wait_for_timeout(600)
         await pg.click('#loi .loiMay .loiNut:has-text("Velvet")'); await pg.wait_for_timeout(200); t = await pg.inner_text('#loi .loiBcCt')
         kt('Card màn hình bị treo' in t and 'Chạy 10 giờ 12 phút' in t and 'Lỗi mạng 4' in t, 'Sổ lỗi: báo cáo ngày của từng máy')
         await pg.evaluate("tab('gia')"); await pg.wait_for_timeout(300)
