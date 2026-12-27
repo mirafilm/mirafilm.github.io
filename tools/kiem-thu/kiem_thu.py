@@ -523,7 +523,11 @@ def gia_lap(fn, a):
                 if x['id'] == a[2]['id']: x.update({'tt': a[2]['tt'], 'ghi': a[2].get('ghi', ''), 'tt_boi': 'Ngọc Anh', 'tt_luc': '2026-12-19 10:00:00'})
             PHIEN_GIA['goiYTT'] = a[2]; return {'id': a[2]['id'], 'tt': a[2]['tt']}
         if lenh == 'story':
-            return {'dem': {}, 'ds': ST_QL, 'cfg': {'de_danh_toi_da': 15, 'de_danh_ngay': 90, 'tu_bo_qua_ngay': 7}, 'tl': {'cn': [{'cn': 'CN1', 'n': 40, 'dy': 18, 'kh': 6}, {'cn': 'CN3', 'n': 25, 'dy': 7, 'kh': 3}],
+            PHIEN_GIA['story'] = a[2]
+            def gonSt(x):   # 28/12: như máy chủ thật – khách đã gửi ảnh chỉnh thì không trả tên ảnh gốc, bỏ ảnh nhỏ t-
+                ten = [f['t'] for f in x['tep']]; lon = [] if x['kf'] else [t for t in ten if not t.startswith('t-')]
+                return dict(x, tep=lon, kf=[f['t'] for f in x['kf']], nho=1 if all('t-' + t in ten for t in lon if t.startswith('anh')) else 0)
+            return {'dem': {}, 'ds': [gonSt(x) for x in ST_QL if not a[2].get('cn') or x['cn'] == a[2]['cn']], 'cfg': {'de_danh_toi_da': 15, 'de_danh_ngay': 90, 'tu_bo_qua_ngay': 0}, 'tl': {'cn': [{'cn': 'CN1', 'n': 40, 'dy': 18, 'kh': 6}, {'cn': 'CN3', 'n': 25, 'dy': 7, 'kh': 3}],
                     'nv': [{'ten': 'Vy', 'n': 22, 'dy': 13, 'kh': 2}, {'ten': 'Kim Thoa', 'n': 18, 'dy': 4, 'kh': 3}]}}
         if lenh == 'storyKenh':   # 19/12 đăng từng nền tảng
             for x in ST_QL:
@@ -925,32 +929,6 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     if duong == '/booth/' and not PHIEN_GIA.get('ban_do'): await pg.evaluate('window.sangBanDo=null')   # 24/12: các bài thử cũ ở lại /booth; việc mở Bản đồ trước thử riêng ở ban_do.py
     return pg
 
-
-async def anhNenTang(pg, thu):   # 19/12 ảnh demo Ảnh story đăng từng nền tảng (điện thoại + máy tính), xong trả lại trạng thái
-    import copy
-    goc = copy.deepcopy(ST_QL); os.makedirs(thu, exist_ok=True); vp = pg.viewport_size
-    an = await pg.add_style_tag(content='#mfToast{display:none!important}')
-    await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(400)
-    async def the(i, ten):
-        await pg.locator('#st .stThe').nth(i).scroll_into_view_if_needed(); await pg.wait_for_timeout(150)
-        await pg.locator('#st .stThe').nth(i).screenshot(path=os.path.join(thu, ten))
-    await pg.evaluate("document.querySelector('#st').scrollIntoView()"); await pg.wait_for_timeout(200)
-    await pg.screenshot(path=os.path.join(thu, '1-cho-dang-dien-thoai.png'))
-    await the(0, '2a-the-chua-dang.png')
-    await pg.click('#st .stThe >> nth=0 >> .stNen button >> nth=0'); await pg.wait_for_timeout(300)
-    await pg.click('#st .stThe >> nth=0 >> .stNen button >> nth=2'); await pg.wait_for_timeout(2500)
-    await the(0, '2b-the-da-dang-ig-fb.png')
-    await pg.click('#st .stThe >> nth=0 >> text=☆ Để dành'); await pg.wait_for_timeout(2500)
-    await the(0, '2c-the-de-danh.png')
-    await pg.select_option('#st .locTq select >> nth=0', 'de_danh'); await pg.wait_for_timeout(300)
-    await pg.evaluate("document.querySelector('#st').scrollIntoView()"); await pg.screenshot(path=os.path.join(thu, '3-muc-de-danh-dien-thoai.png'))
-    await pg.select_option('#st .locTq select >> nth=0', 'da_dang'); await pg.wait_for_timeout(300)
-    await pg.evaluate("document.querySelector('#st').scrollIntoView()"); await pg.screenshot(path=os.path.join(thu, '4-muc-da-dang-dien-thoai.png'))
-    await pg.select_option('#st .locTq select >> nth=0', 'bo_qua'); await pg.wait_for_timeout(300)
-    await pg.set_viewport_size({'width': 1440, 'height': 900}); await pg.select_option('#st .locTq select >> nth=0', 'tat_ca'); await pg.wait_for_timeout(500)
-    await pg.evaluate("window.scrollTo(0,0)"); await pg.screenshot(path=os.path.join(thu, '5-tat-ca-may-tinh.png'))
-    await an.evaluate('e => e.remove()'); ST_QL[:] = goc; PHIEN_GIA.pop('storyKenh', None); PHIEN_GIA.pop('storyDeDanh', None)
-    await pg.set_viewport_size(vp); await pg.select_option('#st .locTq select >> nth=0', 'cho'); await pg.evaluate("veSt()"); await pg.wait_for_timeout(600)
 
 async def moMuc(pg, tab, k):   # 24/12 mục thu gọn (booth/muc-gon.js): mở 1 mục như bấm vào dòng
     if await pg.evaluate("([t,k]) => MG_MO[t] !== k", [tab, k]): await pg.click('#mgD-%s-%s' % (tab, k))
@@ -1696,51 +1674,88 @@ async def main():
         kt('Ghi chú: Đặt rèm tháng 1' in t and '1 ảnh khách gửi lỗi' in t, 'Gợi ý nền: mục Sẽ làm có ghi chú + báo ảnh thiếu')
         await pg.select_option('#gn select >> nth=0', 'moi')
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Ảnh story")'); await pg.wait_for_timeout(600)   # 10/12 Ảnh story
-        t = await pg.inner_text('#st')
-        kt('1 chờ đăng | 2 chờ khách gửi | 1 đã đăng' in t.replace('2 chờ đăng', '1 chờ đăng') or ('chờ đăng' in t and 'Vy đề cử' in t), 'Ảnh story: đếm + đề cử của nhân viên')
-        kt('Tỉ lệ khách đồng ý' in t and '38% trên 65 album' in t, 'Ảnh story: dòng tỉ lệ đồng ý theo chi nhánh (15/12)')
-        if LUU_ANH:
-            await pg.click('#st .stTlO summary'); await pg.wait_for_timeout(200)
-            kt([await pg.locator('#st .stTlDs >> nth=1 >> .ten').nth(i).inner_text() for i in range(2)] == ['Vy', 'Kim Thoa'], 'Ảnh story: nhân viên xếp theo tỉ lệ đồng ý')
-            await pg.screenshot(path='/tmp/kiem-thu/story-ti-le.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 900})
-            await pg.click('#st .stTlO summary')
-        kt('Ảnh khách tự chỉnh: 3 tệp' in t and 'The Cabin | 16:02' not in t and 'Đã đăng' in t, 'Ảnh story: Chờ đăng gồm album khách đã gửi ảnh chỉnh, ẩn album còn chờ khách gửi')
-        lk = await pg.eval_on_selector_all('#st .stThe >> nth=0 >> .dai .stAnh', "ds => ds.map(a => [a.getAttribute('onclick').split(\"'\")[3], a.querySelector('img').getAttribute('src').split('/').pop()])")
-        kt(lk[:3] == [['anh1.jpg', 't-anh1.jpg'], ['anh2.jpg', 't-anh2.jpg'], ['anh3.jpg', 'anh3.jpg']], 'ảnh story: lưới hiện ảnh nhỏ t-, bấm mở ảnh đầy đủ (không lặp ảnh t-) ' + str(lk))
-        if os.environ.get('ANH_SX'): await pg.evaluate("navigator.canShare = () => true; navigator.share = () => Promise.resolve()")   # ảnh demo: giả lập iPhone (có bảng chia sẻ tệp)
-        await pg.click('#st .stThe >> nth=0 >> .dai .stAnh >> nth=1'); await pg.wait_for_timeout(400)   # 13/12 trình xem toàn màn hình trong /booth (không mở album khách)
+        # 28/12 (Hào): xem như Phiên chụp – lưới dày, 3 nút lọc, album đứng yên tới hết hạn, đánh dấu ngay trong chi tiết
+        o = lambda al: '#st .o[data-al="%s"]' % al
+        thuTu = lambda: pg.eval_on_selector_all('#st .luoiPh .o', "ds => ds.map(b => b.dataset.al[0]).join('')")
+        kt(PHIEN_GIA['story'].get('gon') == 1 and await thuTu() == 'cbagh', 'Ảnh story: lưới mọi album còn hạn, mới nhất trước (%s)' % await thuTu())
+        t = await pg.inner_text('#stLoc'); kt([x for x in t.split() if x.isdigit()] == ['5', '2', '2'], 'Ảnh story: 3 nút Tất cả 5, Chưa đăng 2, Đã đăng 2 (%s)' % t.replace('\n', ' '))
+        kt(await pg.locator('#st select').count() == 2 and 'Để dành' not in await pg.inner_text('#st .stHaiO'), 'Ảnh story: chỉ còn 2 ô chọn (chi nhánh, sắp xếp)')
+        kt('38% khách đồng ý' in await pg.inner_text('#st .stTlO summary'), 'Ảnh story: tỉ lệ đồng ý trong dòng số liệu thu gọn')
+        await pg.click('#st .stTlO summary'); await pg.wait_for_timeout(200)
+        kt([await pg.locator('#st .stTlDs >> nth=1 >> .ten').nth(i).inner_text() for i in range(2)] == ['Vy', 'Kim Thoa'], 'Ảnh story: nhân viên xếp theo tỉ lệ đồng ý')
+        await pg.click('#st .stTlO summary')
+        await pg.select_option('#st select >> nth=1', 'cu'); await pg.wait_for_timeout(200); kt(await thuTu() == 'hgabc', 'Ảnh story: Cũ nhất trước (%s)' % await thuTu())
+        await pg.select_option('#st select >> nth=1', 'moi'); await pg.wait_for_timeout(200)
+        # khách đã gửi ảnh chỉnh: chỉ có ảnh đó, không đường nào ra ảnh gốc
+        kt('Khách chỉnh' in await pg.inner_text(o('bbbbbbbbbbbb')) and await pg.get_attribute(o('bbbbbbbbbbbb') + ' img', 'src') and (await pg.get_attribute(o('bbbbbbbbbbbb') + ' img', 'src')).endswith('/k1.jpg'), 'Ảnh story: ô album khách đã gửi ảnh hiện ảnh khách chỉnh')
+        await pg.click(o('bbbbbbbbbbbb')); await pg.wait_for_timeout(200); t = await pg.inner_html('#stCt')
+        kt('Ảnh gốc được khoá' in t and 'anh1.jpg' not in t and 'hieu-ung' not in t and 'data-kt="ph"' not in t, 'Ảnh story: chi tiết album khách đã gửi ảnh không có ảnh gốc, không có link sang Phiên chụp')
+        await pg.click('#stCt button:text-is("Tải về")'); kt(await pg.eval_on_selector_all('#stCt .stChon button', "ds => ds.map(b => b.dataset.t)") == ['k1.jpg', 'k2.jpg', 'k3.mp4'], 'Ảnh story: Tải về chỉ có 3 tệp khách chỉnh')
+        await pg.click('#stCt button:text-is("Huỷ")')
+        await pg.click(o('cccccccccccc')); await pg.wait_for_timeout(200); kt('chưa gửi ảnh lên' in await pg.inner_text('#stCt') and 'Chờ khách gửi' in await pg.inner_text(o('cccccccccccc')), 'Ảnh story: album chờ khách gửi ảnh chỉnh ghi rõ')
+        # album thường: chi tiết, trình xem, chọn tệp tải
+        await pg.click(o('abcdefgh2345')); await pg.wait_for_timeout(200); t = await pg.inner_text('#stCt')
+        kt('The Marquee | 14:05' in t and 'Vy' in t and '3 / 5' in t, 'Ảnh story: chạm ô mở chi tiết bên cạnh, có đề cử và số thứ tự')
+        lk = await pg.eval_on_selector_all('#stCt .stAnh', "ds => ds.filter(a => a.querySelector('img')).map(a => [a.getAttribute('onclick').split(\"'\")[3], a.querySelector('img').getAttribute('src').split('/').pop()])")
+        kt(lk[:2] == [['anh1.jpg', 'anh1.jpg'], ['anh2.jpg', 'anh2.jpg']] and len(lk) == 5, 'ảnh story: album thiếu bản nhỏ t- thì lấy ảnh đầy đủ, không lặp ảnh ' + str(lk))
+        await pg.click('#stCt .stAnh >> nth=1'); await pg.wait_for_timeout(400)   # 13/12 trình xem toàn màn hình trong /booth (không mở album khách)
         kt(await pg.is_visible('#stXem') and (await pg.inner_text('#sxSo')) == '2 / 6', 'ảnh story: chạm ảnh mở trình xem toàn màn hình đúng ảnh 2/6 (%s)' % await pg.inner_text('#sxSo'))
         await pg.click('#sxChon'); kt((await pg.inner_text('#sxChon')) == '✓ Đã chọn' and '1 đã chọn' in await pg.inner_text('#sxLuu'), 'ảnh story: chọn ảnh trong trình xem → nút lưu ảnh đã chọn')
-        if os.environ.get('ANH_SX'):
-            vp = pg.viewport_size; await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(400); await pg.screenshot(path=os.environ['ANH_SX']); await pg.set_viewport_size(vp)
         await pg.click('#stXem .sxDau button >> nth=0'); kt(not await pg.is_visible('#stXem'), 'ảnh story: đóng trình xem')
-        await pg.click('#st .stThe >> nth=0 >> text=Tải về'); await pg.wait_for_timeout(150)
-        ct = await pg.eval_on_selector_all('#st .stChon button', "ds => ds.map(b => b.dataset.t)")
+        await pg.click('#stCt button:text-is("Tải về")'); await pg.wait_for_timeout(150)
+        ct = await pg.eval_on_selector_all('#stCt .stChon button', "ds => ds.map(b => b.dataset.t)")
         kt(ct == ['anh1.jpg', 'anh2.jpg', 'anh3.jpg', 'anh4.jpg', 'ghep.jpg', 'hieu-ung.mp4'], 'ảnh story: Tải về mở bảng chọn từng tệp, không có ảnh nhỏ t- ' + str(ct))
-        await pg.click('#st .stChon button >> nth=1'); await pg.click('#st .stChon button >> nth=5')
-        kt((await pg.inner_text('#st .stThe >> nth=0 >> .nuts .vang')) in ('Tải về (4)', 'Lưu vào Ảnh (4)'), 'ảnh story: bỏ chọn 2 tệp → nút "Tải về (4)" / iPhone "Lưu vào Ảnh (4)"')
-        if os.environ.get('ANH_ST'):   # chụp màn hình bảng chọn tải (chỉ khi cần xem)
-            vp = pg.viewport_size; await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
-            await pg.locator('#st .stThe >> nth=0').screenshot(path=os.environ['ANH_ST']); await pg.set_viewport_size(vp)
-        await pg.click('#st .stThe >> nth=0 >> text=Huỷ'); await pg.wait_for_timeout(150)
-        if os.environ.get('ANH_NT'): await anhNenTang(pg, os.environ['ANH_NT'])   # 19/12 ảnh demo đăng từng nền tảng
-        await pg.click('#st .stThe >> nth=0 >> .stNen button >> nth=0'); await pg.wait_for_timeout(600)
+        kt(await pg.locator('#stCt .stChon .on').count() == 0 and await pg.is_disabled('#stTaiNut'), 'ảnh story: mở bảng chọn thì chưa chọn sẵn tệp nào')
+        await pg.click('#stCt .stChon button >> nth=1'); await pg.click('#stCt .stChon button >> nth=5'); kt((await pg.inner_text('#stTaiNut')) in ('Tải về (2)', 'Lưu vào Ảnh (2)'), 'ảnh story: chạm 2 tệp → đếm đúng 2')
+        await pg.click('#stHet'); await pg.click('#stCt .stChon button >> nth=1'); await pg.click('#stCt .stChon button >> nth=5')
+        kt((await pg.inner_text('#stTaiNut')) in ('Tải về (4)', 'Lưu vào Ảnh (4)'), 'ảnh story: bỏ chọn 2 tệp → nút "Tải về (4)" / iPhone "Lưu vào Ảnh (4)"')
+        await pg.click('#stCt button:text-is("Huỷ")'); await pg.wait_for_timeout(150)
+        # đánh dấu ở mục Chưa đăng: ô đứng yên, có dấu, số trên nút đổi
+        await pg.click('#stLoc button:has-text("Chưa đăng")'); await pg.wait_for_timeout(200); kt(await thuTu() == 'ba', 'Ảnh story: Chưa đăng không gồm album chờ khách gửi (%s)' % await thuTu())
+        await pg.click(o('abcdefgh2345')); await pg.click('#stCt .stNen button >> nth=0'); await pg.wait_for_timeout(500)
         kt(PHIEN_GIA.get('storyKenh') == [{'album': 'abcdefgh2345', 'kenh': 'ig', 'bat': True}], 'Ảnh story: chạm Instagram = đánh dấu ngay (%s)' % PHIEN_GIA.get('storyKenh'))
-        t = await pg.inner_text('#st .stThe >> nth=0')
-        kt('The Marquee | 14:05' in t and '✓ Instagram' in t and 'chưa đăng' in t, 'Ảnh story: thẻ ở yên chỗ sau khi đánh dấu 1 nền tảng, bấm tiếp nền tảng khác được (19/12)')
-        await pg.click('#st .stThe >> nth=0 >> .stNen button >> nth=1'); await pg.wait_for_timeout(400)
-        kt(PHIEN_GIA['storyKenh'][-1] == {'album': 'abcdefgh2345', 'kenh': 'tiktok', 'bat': True} and '✓ TikTok' in await pg.inner_text('#st .stThe >> nth=0'), 'Ảnh story: đăng thêm TikTok')
-        await pg.click('#st .stThe >> nth=0 >> text=☆ Để dành'); await pg.wait_for_timeout(400)
-        kt(PHIEN_GIA.get('storyDeDanh') == {'album': 'abcdefgh2345', 'bat': True} and '★ Để dành' in await pg.inner_text('#st .stThe >> nth=0'), 'Ảnh story: Để dành ảnh đẹp')
-        await pg.select_option('#st .locTq select >> nth=0', 'de_danh'); await pg.wait_for_timeout(200); t = await pg.inner_text('#st')
-        kt('The Marquee | 14:05' in t and 'The Marquee | 10:15' in t and 'tối đa 15 album' in t and 'The Cabin | 11:10' not in t, 'Ảnh story: mục Để dành gồm album để dành chưa đủ 4 nơi')
-        await pg.select_option('#st .locTq select >> nth=0', 'da_dang'); await pg.wait_for_timeout(200); t = await pg.inner_text('#st')
-        kt('The Cabin | 11:10' in t and '✓ TikTok' in t and 'Hào 10/12' in t and 'Ngọc Anh 10/12' in t, 'Ảnh story: Đã đăng hiện ai đăng nền tảng nào, lúc nào')
-        for x in ST_QL: x.update({'de_danh': ''}) if x['album'] == 'abcdefgh2345' else None
-        await pg.select_option('#st .locTq select >> nth=0', 'cho_khach'); await pg.wait_for_timeout(200)
-        kt('The Cabin | 16:02' in await pg.inner_text('#st'), 'Ảnh story: lọc Chờ khách gửi ảnh')
-        await pg.select_option('#st .locTq select >> nth=0', 'cho'); await pg.wait_for_timeout(200)
-        for x in ST_QL: x.update({'tt': 'cho', 'kenh': [], 'dang': {}, 'tt_boi': '', 'tt_luc': ''}) if x['album'] == 'abcdefgh2345' else None
+        kt(await thuTu() == 'ba' and await pg.locator(o('abcdefgh2345') + ' .stTick i').count() == 1 and await pg.get_attribute('#stCt .stNen button >> nth=0', 'aria-pressed') == 'true' and 'Đã đăng 3' in (await pg.inner_text('#stLoc')).replace('\n', ' '), 'Ảnh story: đánh dấu xong ô vẫn ở yên trong lưới, có dấu Instagram')
+        await pg.click('#stCt .stNen button >> nth=1'); await pg.wait_for_timeout(400)
+        kt(PHIEN_GIA['storyKenh'][-1] == {'album': 'abcdefgh2345', 'kenh': 'tiktok', 'bat': True} and await pg.locator(o('abcdefgh2345') + ' .stTick i').count() == 2, 'Ảnh story: đăng thêm TikTok → 2 dấu')
+        await pg.click('#stCt button:has-text("Giữ 90 ngày")'); await pg.wait_for_timeout(400)
+        kt(PHIEN_GIA.get('storyDeDanh') == {'album': 'abcdefgh2345', 'bat': True} and 'Đang giữ lâu' in await pg.inner_text('#stCt') and '10/03' in await pg.inner_text('#stCt'), 'Ảnh story: giữ ảnh đẹp 90 ngày')
+        await pg.click('#stLoc button:has-text("Đã đăng")'); await pg.wait_for_timeout(200); kt(await thuTu() == 'agh', 'Ảnh story: mục Đã đăng (%s)' % await thuTu())
+        await pg.click(o('gggggggggggg')); t = await pg.inner_text('#stCt'); kt('Hào 10/12' in t and 'Ngọc Anh 10/12' in t, 'Ảnh story: ai đăng nền tảng nào, lúc nào')
+        await pg.click('#stLoc button:has-text("Tất cả")'); await pg.click(o('bbbbbbbbbbbb')); await pg.click('#stCt button:text-is("Bỏ qua")'); await pg.wait_for_timeout(300)
+        kt(PHIEN_GIA['storyTT'] == {'album': 'bbbbbbbbbbbb', 'tt': 'bo_qua'} and await thuTu() == 'cbagh' and 'Bỏ qua' in await pg.inner_text(o('bbbbbbbbbbbb')), 'Ảnh story: Bỏ qua chỉ làm mờ ô, không mất khỏi lưới')
+        await pg.evaluate("(()=>{window._goi=goi;goi=()=>Promise.reject(new Error('Mất mạng'));stKenh('gggggggggggg','fb')})()"); await pg.wait_for_timeout(200)
+        kt(await pg.locator(o('gggggggggggg') + ' .stTick i').count() == 2, 'Ảnh story: máy chủ báo lỗi → dấu vừa bấm tự gỡ'); await pg.evaluate("goi=window._goi;bao('')")
+        # Codex 28/12: hỏng một bước chỉ gỡ bước đó; gửi lần lượt; tải lại danh sách giữa chừng; giữ ảnh đang chọn
+        kq = await pg.evaluate("""(async()=>{
+          var that=goi,g=[],mo=[],r={},id='bbbbbbbbbbbb',cho=()=>new Promise(k=>setTimeout(k,20)),X=()=>stTim(id);
+          goi=(l,a)=>new Promise((ok,hong)=>{g.push(l+(a.kenh||a.tt||''));mo.push([ok,hong])});
+          r.dau=X().tt; stKenh(id,'ig'); r.lac=X().tt; await cho(); mo[0][1](new Error('Mất mạng')); await cho(); r.hong=X().tt;
+          g=[];mo=[]; stKenh(id,'ig');stKenh(id,'tiktok');stTT(id,'bo_qua'); await cho(); r.g1=g.join(); r.man=X().tt;
+          mo[0][0]({}); await cho(); mo[1][1](new Error('Mất mạng')); await cho(); r.g3=g.join(); r.giua=X().tt+Object.keys(X().dang); mo[2][0]({}); await cho(); r.cuoi=X().tt+Object.keys(X().dang)+!!X()._goc;
+          g=[];mo=[]; stMo(id); ST_TAI=true; stCt(X()); var nt=document.querySelectorAll('#stCt .stChon button'); if(nt.length)stTick(nt[0]); stKenh(id,'fb'); r.chon=document.querySelectorAll('#stCt .stChon .on').length+'/'+!!$('stTaiNut').disabled+'/'+nt.length;
+          await cho(); ST_D.d.ds=ST_D.d.ds.map(x=>x.album===id?Object.assign({},x,{_goc:undefined,_cho:undefined,dang:{ig:x.dang.ig},phong:'Moi'}):x); veSt2(); mo[0][0]({}); await cho();
+          r.moi=X().phong+Object.keys(X().dang)+(ST_DS.indexOf(X())>=0)+document.querySelector('#stCt .stDieu .nho').textContent.startsWith('0 '); ST_TAI=false;
+          // tải lại danh sách lúc còn 2 bước đang gửi (bước 1 xong trước khi danh sách về)
+          g=[];mo=[]; X().dang={};X().tt='bo_qua';veSt2(); var cu=JSON.parse(JSON.stringify(ST_D.d)); stKenh(id,'ig');stKenh(id,'tiktok'); await cho(); var gk=goi; goi=(l,a)=>l==='story'?new Promise(k=>{r.tra=()=>k(cu)}):gk(l,a);
+          veSt(); mo[0][0]({}); await cho(); r.tra(); delete r.tra; await cho(); r.lai=X().tt+Object.keys(X().dang); mo[1][0]({}); await cho(); r.lai2=Object.keys(X().dang)+!!X()._goc;
+          // Hoàn tác dấu trên album đang Bỏ qua → trở lại Bỏ qua
+          X().dang={};X().tt='bo_qua';veSt2(); g=[];mo=[]; var ht,tk=stToast; stToast=(c,x,l)=>{ht=ht||l}; stKenh(id,'ig'); ht(); stToast=tk; r.ht=X().tt; for(var i=0;i<3;i++){await cho();mo[i][0]({})} await cho(); r.htg=g.join(); r.ht2=X().tt+Object.keys(X().dang);
+          // người khác đăng nhập giữa chừng: bước chưa gửi không được gửi
+          g=[];mo=[]; var toi=TOI; stKenh(id,'ig');stKenh(id,'fb'); await cho(); TOI={email:'khac@example.test',ten:'Khác'}; mo[0][0]({}); await cho(); r.doi=g.join(); TOI=toi; X().dang={}; X().tt='bo_qua'; delete X()._goc; veSt2();
+          goi=that; return r})()""")
+        kt(kq['dau'] == 'bo_qua' and kq['lac'] == 'da_dang' and kq['hong'] == 'bo_qua', 'Ảnh story: đánh dấu hỏng thì album đang Bỏ qua trở lại Bỏ qua %s' % kq)
+        kt(kq['g1'] == 'storyKenhig' and kq['g3'] == 'storyKenhig,storyKenhtiktok,storyTTbo_qua' and kq['man'] == 'bo_qua' and kq['giua'] == 'bo_quaig' and kq['cuoi'] == 'bo_quaigfalse', 'Ảnh story: bấm liên tiếp thì gửi lần lượt đúng thứ tự, bước hỏng không kéo theo bước khác')
+        kt(kq['lai'] == 'da_dangig,tiktok' and kq['lai2'] == 'ig,tiktokfalse', 'Ảnh story: tải lại danh sách lúc đang gửi → không mất dấu nào (%s, %s)' % (kq['lai'], kq['lai2']))
+        kt(kq['ht'] == 'bo_qua' and kq['htg'] == 'storyKenhig,storyKenhig,storyTTbo_qua' and kq['ht2'] == 'bo_qua', 'Ảnh story: Hoàn tác dấu trên album Bỏ qua → trở lại Bỏ qua (%s)' % kq['htg'])
+        kt(kq['doi'] == 'storyKenhig', 'Ảnh story: người khác đăng nhập giữa chừng → bước chưa gửi bị bỏ (%s)' % kq['doi'])
+        kt(kq['chon'].startswith('1/false'), 'Ảnh story: đang chọn ảnh mà đánh dấu nền tảng → ảnh đã chọn còn nguyên (%s)' % kq['chon'])
+        kt(kq['moi'] == 'Moiig,fbtruefalse', 'Ảnh story: danh sách tải lại giữa chừng → dữ liệu mới, không vẽ bản cũ (%s)' % kq['moi'])
+        # nhiều album: vẽ từng lô, bấm Sau tới ô chưa vẽ, không lặp, không sót
+        await pg.evaluate("(()=>{var g=ST_D.d.ds[0];window._ds=ST_D.d.ds;ST_D.d.ds=Array.from({length:500},(_,i)=>Object.assign({},g,{album:'t'+String(i).padStart(11,'0'),ngay:new Date(Date.UTC(2026,11,10)-Math.floor(i/37)*864e5).toISOString().slice(0,10),dang:{}}));veSt2()})()"); await pg.wait_for_timeout(300)
+        n1 = await pg.locator('#st .luoiPh .o').count(); await pg.evaluate('while(ST_VE<ST_DS.length)stThem()')
+        kt(n1 < 500 and await pg.evaluate("(()=>{var a=[].map.call(document.querySelectorAll('#st .luoiPh .o'),o=>o.dataset.al);return a.length===500&&new Set(a).size===500&&document.querySelectorAll('#st .ngayPh').length===14&&a.join()===ST_DS.map(x=>x.album).join()})()"), 'Ảnh story: 500 album vẽ từng lô (%d ô đầu), đủ, đúng thứ tự, mỗi ngày 1 dòng' % n1)
+        await pg.evaluate("ST_D.d.ds=window._ds;ST_CHON='';veSt2()")
+        for x in ST_QL: x.update({'tt': 'cho', 'kenh': [], 'dang': {}, 'tt_boi': '', 'tt_luc': '', 'de_danh': ''}) if x['album'] in ('abcdefgh2345', 'bbbbbbbbbbbb') else None
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Tổng quan")'); await pg.wait_for_timeout(600)
         await pg.evaluate("document.querySelectorAll('#tq details.cnDong').forEach(d => d.open = true)")   # 17/12: phòng nằm trong dòng chi nhánh, bấm mở
         t = await pg.inner_text('#tq'); kt('The Spotlight' in t and 'còn 22 tờ' in t and 'mất kết nối 8 giờ' in t, 'Tổng quan › Theo máy: từng phòng + trạng thái máy')
@@ -1842,9 +1857,9 @@ async def main():
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Đối soát ca")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#ds'); kt('40.000' in t and 'Khách đổi tiền' in t and 'CN1' in t and '1.720.000' in t, 'quản trị booth: Đối soát ca – lệch tiền mặt máy + giải trình')
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Phiên chụp")'); await pg.wait_for_timeout(500); await pg.click('.doiXem button:nth-child(2)'); await pg.wait_for_timeout(400)
-        kt(await pg.locator('.luoiPh .o').count() >= 3, 'quản trị booth: phiên dạng lưới ảnh')
+        kt(await pg.locator('#ph .luoiPh .o').count() >= 3, 'quản trị booth: phiên dạng lưới ảnh')
         await pg.fill('#phTim', 'https://mirafilm.vn/a/#abcdefgh2345'); await pg.press('#phTim', 'Enter'); await pg.wait_for_timeout(400)
-        kt(await pg.locator('.luoiPh .o').count() == 1, 'quản trị booth: tìm theo link album')
+        kt(await pg.locator('#ph .luoiPh .o').count() == 1, 'quản trị booth: tìm theo link album')
         await pg.fill('#phTim', ''); await pg.press('#phTim', 'Enter'); await pg.click('.doiXem button:nth-child(1)'); await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Tổng quan")')
         await pg.click('button.ra'); await pg.wait_for_timeout(400)
         await pg.fill('#dnEmail', 'na@gmail.com'); await pg.fill('#dnMk', '6060'); await pg.click('#dnNut'); await pg.wait_for_timeout(600)
@@ -2274,10 +2289,11 @@ async def main():
         await chup(pg, 'booth-phien-dt'); await pg.click('#phCt .dongCt'); await chup(pg, 'booth-ds-dt')
         await pg.click('#navDuoi >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Analytics")'); await pg.wait_for_timeout(600); await chup(pg, 'booth-at-dt')
         await pg.click('#navDuoi >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Ảnh story")'); await pg.wait_for_timeout(600); await chup(pg, 'booth-story-dt')
-        if LUU_ANH:
-            await pg.click('#st .stTlO summary'); await pg.wait_for_timeout(200)
-            await pg.locator('#st .stTlO').screenshot(path='/tmp/kiem-thu/story-ti-le-dt.png')
         kt(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Ảnh story: điện thoại không vuốt ngang')
+        await pg.click('#st .o >> nth=2'); await pg.wait_for_timeout(300); await chup(pg, 'booth-story-ct-dt', False)
+        kt(await pg.evaluate("getComputedStyle($('stCt')).position") == 'fixed' and await pg.evaluate("$('stCt').scrollWidth <= $('stCt').clientWidth"), 'Ảnh story: điện thoại – chi tiết mở toàn màn hình, không tràn ngang')
+        await pg.click('#stCt button:text-is("Sau")'); await pg.wait_for_timeout(150); kt('4 / 5' in await pg.inner_text('#stCt .stDieu'), 'Ảnh story: nút Sau sang album kế')
+        await pg.click('#stCt .dongCt'); await pg.wait_for_timeout(150); kt(not await pg.is_visible('#stCt'), 'Ảnh story: điện thoại – ‹ Danh sách đóng chi tiết')
         moi = await pg.evaluate("BAN"); await pg.evaluate("BAN='cu00000';kiemBan(1)"); await pg.wait_for_timeout(1500)
         kt(moi and await pg.evaluate("BAN") == moi and await pg.evaluate("sessionStorage.getItem('mfbooth_tai_' + BAN)") == '1' and '?v=' not in pg.url, 'quản trị booth: đang chạy bản cũ → tự tải lại bản mới (10/12)')
         kt(not pg._loi, 'quản trị booth không lỗi JS %s' % pg._loi); await chup(pg, 'booth'); await pg.close()
