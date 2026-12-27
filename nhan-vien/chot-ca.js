@@ -242,13 +242,13 @@
       $('ccHoanSo').oninput = function () { var x = soCua(this.value); this.value = x === '' ? '' : tien(x); };
       $('ccHoanF').oninput = $('ccHoanF').onchange = function () {   // giữ nháp: chạm câu hỏi khác hay sửa ô tiền thì app vẽ lại
         if (!HOAN) return; var cu = HOAN;
-        HOAN = { so: $('ccHoanSo').value, may: $('ccHoanMay').value, ly: $('ccHoanLy').value, nd: $('ccHoanND').value, trung: cu.trung };
+        HOAN = { so: $('ccHoanSo').value, may: $('ccHoanMay').value, ly: $('ccHoanLy').value, nd: $('ccHoanND').value, trung: cu.trung, trungId: cu.trungId };
         if (cu.trung && (cu.so !== HOAN.so || cu.may !== HOAN.may)) { HOAN.trung = ''; $('ccHoanLuu').textContent = 'Lưu khoản hoàn'; $('ccHoanBao').textContent = ''; }
       };
       $('ccHoanF').onsubmit = function (ev) {
         ev.preventDefault(); if (HOAN && HOAN.dang) return;
         var truoc = dsHoan(D), h = HOAN = HOAN || {}; h.dang = true; khoaHoan(true); $('ccHoanBao').textContent = 'Đang lưu…';   // khoá ô tới khi máy chủ trả lời: câu trả lời chỉ nói về đúng khoản này
-        A.nv('hoanThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua(h.so), may: h.may || '', ly: h.ly || '', nd: h.nd || '', chac: !!h.trung }).then(function (r) {
+        A.nv('hoanThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua(h.so), may: h.may || '', ly: h.ly || '', nd: h.nd || '', chac: h.trung ? h.trungId : 0 }).then(function (r) {
           if (HOAN !== h) return;   // đã sang ca khác
           if (!r || !r.trung) { HOAN = null; mo(); return; }
           // có rồi (máy booth hoặc bạn khác vừa ghi): tải lại số mới trước, hết lệch thì thôi, đừng mời ghi thêm
@@ -256,6 +256,7 @@
           mo(function () {
             if (HOAN !== h) return;
             if (r.id && dsHoan(D).indexOf(r.id) >= 0 && truoc.indexOf(r.id) < 0) { HOAN = null; ve(); A.bao('Khoản này đã ghi lúc ' + r.gio + ', két đã trừ.', true); return; }
+            HOAN.trungId = r.id || 0;   // xác nhận đúng khoản này: có khoản mới hơn (kể cả khoản vừa lưu mà mất mạng) thì máy chủ hỏi lại
             HOAN.trung = 'Đã có khoản hoàn cùng số tiền ở máy này lúc ' + r.gio + ' (' + r.nguoi + (r.ca && r.ca !== D.ca ? ', tính vào ' + r.ca : '') + '). Hoàn trên máy booth thì máy tự ghi, không cần ghi lại.'; ve();
           });
         }, function (er) { if (HOAN !== h) return; h.dang = false; khoaHoan(false); $('ccHoanBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản hoàn cần mạng để lưu, thử lại sau.' : er.message; });
