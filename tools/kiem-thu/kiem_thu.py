@@ -1056,6 +1056,8 @@ async def main():
         pg = await trang(b, '/')
         href = await pg.evaluate("(document.querySelector('a.pf')||{}).getAttribute && document.querySelector('a.pf').getAttribute('href')")
         kt(bool(href) and href.startswith('/phong/?cn='), 'bấm phòng ở Đang chiếu → /phong/ (%s)' % href)
+        kt(await pg.evaluate("MF.BR.every(b=>{const c=document.querySelector('.rapc[data-cn='+b.id+']');return !!c&&!!c.querySelector('.mt img')&&c.querySelectorAll('a.pf').length===b.rooms.length&&c.querySelector('.nutr a').href===b.map})"), '28/12 mỗi chi nhánh có thẻ mặt tiền, đủ phòng, đúng link chỉ đường')
+        kt(await pg.evaluate("[...document.querySelectorAll('.rapc .tp')].every(x=>x.scrollWidth<=x.clientWidth+1)"), '28/12 tên phòng dưới poster không tràn')
         await pg.close()
         pg = await trang(b, href)
         kt(await pg.evaluate("document.querySelectorAll('.gal img').length") >= 1, 'trang phòng có ảnh mẫu')

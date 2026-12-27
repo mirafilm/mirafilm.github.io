@@ -5,15 +5,15 @@
   function lDat(id) { return MF.LIVE ? '/dat-lich/' + (id ? '?cn=' + cnOf(id) : '') : 'dat-lich.html' + (id ? '?cn=' + id : ''); }
   function lRoom(id, r) { return MF.LIVE ? '/phong/?cn=' + cnOf(id) + '&r=' + encodeURIComponent(r) : 'phong.html?r=' + encodeURIComponent(r); }
   var fTab = 'pb', fSize = '2x6', fList = [], fIdx = -1;
-  var branch = MF.q('cn') || (function () { try { return sessionStorage.getItem('mf_br') || ''; } catch (e) { return ''; } })(), NB = ' ', printed = false;
+  var NB = ' ', printed = false;
   var T = {
     vi: { pres: 'Mirafilm giới thiệu', by: 'Sản xuất bởi', at: 'Chiếu tại', l1: 'Đi chụp', l2: 'photobooth', l3: 'không?', lead: 'Khám phá những không gian chụp ảnh được thiết kế độc bản tại MIRAFILM, lấy cảm hứng từ điện ảnh, kiến trúc và văn hóa đại chúng.',
       book: 'Đặt lịch', queue: 'Lấy số chờ', genre: 'Thể loại', genreV: 'Photobooth<br>Self-booth', show: 'Hôm nay', open: 'Đang mở', shut: 'Đã đóng', rooms: 'Phòng', roomsV: function (n) { return n + ' phòng'; },
-      from: 'từ ', cb: function (n) { return n + ' combo ảnh'; }, now: 'Đang chiếu', see: 'Xem phòng', price: 'Giá chụp', ticket: 'Mirafilm · Vé chụp', perS: 'Góc chụp ngang', regular: 'Thường', small: '2 tấm nhỏ <em class="kt">(5×15' + NB + 'cm)</em>', large: '2 tấm lớn <em class="kt">(10×15' + NB + 'cm)</em>', oh: 'Overhead (chụp góc cao)', extra: 'In thêm (photobooth)', extraSb: 'In thêm (self-booth)', exS: 'tấm nhỏ, 2 tấm', exL: 'tấm lớn, 1 tấm', sb: 'Self-booth (chụp không giới hạn)', min: ' phút', sbx: 'in thêm / combo', cod: 'Giữ vé này trong đầu, đặt lịch bên dưới',
+      from: 'từ ', cb: function (n) { return n + ' combo ảnh'; }, now: 'Đang chiếu', see: 'Xem phòng', front: 'Mặt tiền tiệm ', price: 'Giá chụp', ticket: 'Mirafilm · Vé chụp', perS: 'Góc chụp ngang', regular: 'Thường', small: '2 tấm nhỏ <em class="kt">(5×15' + NB + 'cm)</em>', large: '2 tấm lớn <em class="kt">(10×15' + NB + 'cm)</em>', oh: 'Overhead (chụp góc cao)', extra: 'In thêm (photobooth)', extraSb: 'In thêm (self-booth)', exS: 'tấm nhỏ, 2 tấm', exL: 'tấm lớn, 1 tấm', sb: 'Self-booth (chụp không giới hạn)', min: ' phút', sbx: 'in thêm / combo', cod: 'Giữ vé này trong đầu, đặt lịch bên dưới',
       frames: 'Khung ảnh', swipe: 'Lướt sang phải để xem thêm khung →', frame: 'Khung', sbNote: 'Chọn khung và ghép ảnh ngay trên điện thoại sau khi chụp. In màu hoặc trắng đen cả tấm.', slots: function (n) { return n + ' ô ảnh'; }, close: 'Đóng', prev: 'Ảnh trước', next: 'Ảnh sau', cast: 'Chi nhánh', dist: 'Quận ', dir: 'Chỉ đường', bookHere: 'Đặt lịch ở đây', hours: 'Giờ mở cửa', d1: 'Thứ Hai – Thứ Năm', d2: 'Thứ Sáu', d3: 'Thứ Bảy, Chủ Nhật', fin: '', priceS: 'Bảng giá', skip: 'Bỏ qua' },
     en: { pres: 'Mirafilm presents', by: 'Produced by', at: 'Now showing in', l1: 'Shall we', l2: 'photobooth', l3: 'tonight?', lead: 'Discover one-of-a-kind photo spaces at MIRAFILM, inspired by cinema, architecture and pop culture.',
       book: 'Book a session', queue: 'Join the queue', genre: 'Genre', genreV: 'Photobooth<br>Self-booth', show: 'Today', open: 'Open now', shut: 'Closed', rooms: 'Rooms', roomsV: function (n) { return n + ' rooms'; },
-      from: 'from ', cb: function (n) { return n + ' print set' + (n > 1 ? 's' : ''); }, now: 'Now showing', see: 'See room', price: 'Prices', ticket: 'Mirafilm · Photo ticket', perS: 'Eye-level shots', regular: 'Regular', small: '2 small strips <em class="kt">(5×15' + NB + 'cm)</em>', large: '2 large prints <em class="kt">(10×15' + NB + 'cm)</em>', oh: 'Overhead – high-angle shots', extra: 'Extra prints (photobooth)', extraSb: 'Extra prints (self-booth)', exS: 'small, 2 strips', exL: 'large, 1 print', sb: 'Self-booth – unlimited shots', min: ' min', sbx: 'extra print set', cod: 'Keep this ticket in mind, book below',
+      from: 'from ', cb: function (n) { return n + ' print set' + (n > 1 ? 's' : ''); }, now: 'Now showing', see: 'See room', front: 'Storefront, ', price: 'Prices', ticket: 'Mirafilm · Photo ticket', perS: 'Eye-level shots', regular: 'Regular', small: '2 small strips <em class="kt">(5×15' + NB + 'cm)</em>', large: '2 large prints <em class="kt">(10×15' + NB + 'cm)</em>', oh: 'Overhead – high-angle shots', extra: 'Extra prints (photobooth)', extraSb: 'Extra prints (self-booth)', exS: 'small, 2 strips', exL: 'large, 1 print', sb: 'Self-booth – unlimited shots', min: ' min', sbx: 'extra print set', cod: 'Keep this ticket in mind, book below',
       frames: 'Frames', swipe: 'Swipe for more frames →', frame: 'Frame', sbNote: 'Pick a frame and place your photos on your phone after the shoot. Print in colour or black & white.', slots: function (n) { return n + ' photo slots'; }, close: 'Close', prev: 'Previous photo', next: 'Next photo', cast: 'Locations', dist: 'District ', dir: 'Directions', bookHere: 'Book here', hours: 'Opening hours', d1: 'Monday – Thursday', d2: 'Friday', d3: 'Saturday, Sunday', fin: '', priceS: 'Prices', skip: 'Skip' }
   };
   var pin = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
@@ -32,7 +32,7 @@
   // giá thấp nhất của 1 loại phòng (đọc mirafilm.json)
   function tuGia(k) { var G = MF.CFG.gia; return k === 'sb' ? Math.min.apply(null, MF.R.goi().map(function (p) { return p.gia; })) : (G[k] || G.pb).nho; }
   function render() {
-    var t = T[MF.L], E = MF.esc, m = MF.money, G = MF.CFG.gia, R = MF.R, br = MF.BR.filter(function (b) { return b.id === branch; })[0] || MF.BR[0]; branch = br.id;
+    var t = T[MF.L], E = MF.esc, m = MF.money, G = MF.CFG.gia, R = MF.R;
     var n = 0; MF.BR.forEach(function (b) { n += b.rooms.length; });
     var hours = MF.CFG.gio_mo_cua, open = Math.min.apply(null, hours.map(function (g) { return g.mo; })), close = Math.max.apply(null, hours.map(function (g) { return g.dong; }));
     // 10/12 (góp ý Impeccable): hero ghi giờ HÔM NAY theo giờ VN + đang mở/đã đóng (trước ghi 9:00–23:00 gộp cả tuần, sai vào ngày thường)
@@ -47,14 +47,17 @@
       '<div class="cta2"><a class="tk bgold" href="' + lDat() + '">' + t.book + '</a><a class="tk bline" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + t.queue + '</a></div>' +
       '<div class="credrow"><div class="cr">' + t.genre + '<b>' + t.genreV + '</b></div><div class="cr">' + (moNay ? t.open : t.shut) + '<b>' + R.hm(gNay.mo) + ' – ' + R.hm(gNay.dong) + '</b></div><div class="cr">' + t.rooms + '<b>' + t.roomsV(n) + '</b></div></div>' +
       '<a class="scrollcue" href="#dang-chieu" aria-label="' + t.now + '">' + arrow + '</a></div></section>';
-    h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2></div>' +
-      '<div class="rap" role="tablist">' + MF.BR.map(function (b) { return '<button type="button" role="tab" aria-selected="' + (b.id === branch) + '" class="' + (b.id === branch ? 'on' : '') + '" data-br="' + b.id + '">' + t.dist + b.so + '</button>'; }).join('') + '</div>' +
-      '<div class="frames2" id="fr">' + br.rooms.map(function (r, i) {
-        var ps = MF.PH[r[0]] || [];
-        return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="' + lRoom(branch, r[0]) + '"><div class="fr2"><div class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0], 'm') + '" alt="' + E(r[0]) + '"><img alt="" aria-hidden="true"></div><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span>' + (ps.length > 1 ? '<button type="button" class="pa l" data-d="-1" aria-label="' + t.prev + '">' + chev(-1) + '</button><button type="button" class="pa r" data-d="1" aria-label="' + t.next + '">' + chev(1) + '</button>' : '') + '</div>' +
-          (ps.length > 1 ? '<div class="dots" aria-hidden="true">' + ps.map(function (x, k) { return '<i' + (k ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') +
-          '<div class="plq"><span class="disp" translate="no">' + E(r[0]) + '</span><span class="cr">' + MF.tr(MF.KIND[r[1]]).replace(/ \((.*)\)$/, ' | $1') + ' | ' + br.d + '</span><span class="tu">' + t.from + m(tuGia(r[1])) + ' | ' + t.see + ' →</span></div></a>';
-      }).join('') + '</div></section>';
+    // 28/12: mỗi chi nhánh 1 thẻ mặt tiền (để khách nhận ra tiệm), hàng poster nhỏ ở mép dưới là các phòng của chi nhánh đó
+    h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2></div><div class="rapds">' + MF.BR.map(function (b) {
+      return '<article class="rapc" data-cn="' + b.id + '" aria-label="Mirafilm ' + t.dist + b.so + '">' +
+        (b.mt ? '<div class="mt"><img loading="lazy" decoding="async" src="' + MF.img(b.mt.anh, 'm') + '" srcset="' + MF.srcset(b.mt.anh) + '" sizes="(max-width: 480px) 92vw, 448px" alt="' + t.front + t.dist + b.so + '"></div>' : '') +
+        '<div class="rn"><h3 class="disp">' + t.dist + b.so + '</h3><p class="dc">' + E(MF.tr(b.addr)) + '</p>' + (b.mt && b.mt.nhan_ra ? '<p class="nr">' + E(MF.tr(b.mt.nhan_ra)) + '</p>' : '') +
+        '<div class="aps" style="--n:' + b.rooms.length + '">' + b.rooms.map(function (r) {
+          var ps = MF.PH[r[0]] || [], ten = r[0].replace(/^The /, '');
+          return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="' + lRoom(b.id, r[0]) + '" aria-label="' + E(r[0]) + ', ' + t.see + '"><span class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0]) + '" alt=""></span><span class="tp disp" translate="no"><i>The</i>' + E(ten) + '</span><span class="lp">' + E(MF.tr(MF.KIND[r[1]]).replace(/^.*\((.*)\)$/, '$1')) + '</span></a>';
+        }).join('') + '</div>' +
+        '<div class="nutr"><a class="pill line" target="_blank" rel="noopener" href="' + b.map + '">' + pin + t.dir + '</a><a class="pill gold" href="' + lDat(b.id) + '">' + t.book + '</a></div></div></article>';
+    }).join('') + '</div></section>';
     var li = function (a, b) { return '<div class="pl"><span>' + a + '</span><i></i><b>' + b + '</b></div>'; };
     h += '<section class="booth" id="bang-gia"><div class="sechead" style="padding:0"><h2 class="h2c disp">' + t.price + '</h2></div><div class="slot" aria-hidden="true"></div><div class="paperwrap"><div class="paper' + (printed ? ' out' : '') + '" id="paper">' +
       '<h3>Photobooth - ' + t.regular + '</h3><div class="pr">' + t.perS + '</div>' + li(t.small, m(G.pb.nho)) + li(t.large, m(G.pb.lon)) + '<hr>' +
@@ -72,10 +75,7 @@
       h += '<div class="fgrid fset" id="fgrid">' + KA.selfbooth.map(function (x, k) { var f = '../khung/sb/' + x.anh.replace(/\.jpg$/, ''); return '<button type="button" data-fz="' + f + '.webp" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" decoding="async" src="' + f + '_s.webp" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
     }
     h += '</section>';
-    h += '<section class="endc" id="chi-nhanh"><h2 class="h2c disp etl">' + t.cast + '</h2>' + MF.BR.map(function (b) {
-      return '<div class="loc2 cr">' + t.dist + b.so + '<b>' + E(MF.tr(b.addr)).toUpperCase() + '</b><div style="margin-top:4px;letter-spacing:0;text-transform:none">' + E(MF.tr(b.ward)) + '</div>' +
-        '<div class="acts"><a target="_blank" rel="noopener" href="' + b.map + '">' + pin + t.dir + '</a><a class="go" href="' + lDat(b.id) + '">' + t.bookHere + ' →</a></div></div>';
-    }).join('') +
+    h += '<section class="endc" id="gio-mo-cua">' +
       '<div><h2 class="h2c disp etl">' + t.hours + '</h2><div class="hrsg">' + hours.map(function (g) { return '<div class="hrow' + (g === gNay ? ' nay' : '') + '"><span>' + (g.thu.length === 4 ? t.d1 : g.thu.length === 1 ? t.d2 : t.d3) + '</span><b>' + R.hm(g.mo) + ' – ' + R.hm(g.dong) + '</b></div>'; }).join('') + '</div></div>'+ '</section>';
     // 09/12: trang thật dùng chân trang gộp chung/phap-ly.js (logo + doanh nghiệp + liên hệ + chính sách); foot2 chỉ còn ở bản demo
     if (!MF.LIVE) h += '<footer class="foot2">' + MF.LOGO.replace('class="mf"', 'class="mf" style="height:36px"') + '<span><a href="mailto:contact@mirafilm.vn">contact@mirafilm.vn</a><br><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a> | <a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></span></footer>';
@@ -98,30 +98,6 @@
     });
   }
   window.addEventListener('resize', function () { veVienVe(); });
-  // Poster phòng: tự chuyển ảnh mẫu (mờ dần) khi poster nằm trong màn hình; khách chạm/vuốt thì dừng 8 giây; máy bật giảm chuyển động thì không tự chạy
-  var thay = 0, nhin = [];
-  function go(p, d) {
-    var ps = MF.PH[p.getAttribute('data-r')] || []; if (ps.length < 2) return;
-    var i = (+p.getAttribute('data-i') + d + ps.length) % ps.length, im = p.querySelectorAll('.ph img'), cu = p.querySelector('.ph img.on'), moi = im[0] === cu ? im[1] : im[0];
-    p.setAttribute('data-i', i);
-    var d2 = p.querySelectorAll('.dots i'); for (var k = 0; k < d2.length; k++) d2[k].className = k === i ? 'on' : '';
-    moi.onload = function () { if (+p.getAttribute('data-i') !== i) return; moi.classList.add('on'); cu.classList.remove('on'); new Image().src = MF.img(ps[(i + 1) % ps.length], 'm'); };
-    moi.src = MF.img(ps[i], 'm');
-  }
-  function slide() {
-    var fr = document.getElementById('fr'); if (!fr) return;
-    // Tự chuyển mọi poster đang lộ trên màn hình (kể cả lộ một phần); poster vừa bấm mũi tên thì tạm dừng 10 giây
-    // 29/11: Hào bỏ tự chạy – chỉ chuyển ảnh bằng mũi tên
-    if (false) thay = setInterval(function () {
-      if (document.hidden) return;
-      nhin.forEach(function (p) { if (Date.now() > (+p.getAttribute('data-dung') || 0)) go(p, 1); });
-    }, 4000);
-    nhin = [];
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var k = nhin.indexOf(e.target); if (e.isIntersecting && k < 0) nhin.push(e.target); else if (!e.isIntersecting && k >= 0) nhin.splice(k, 1); }); }, { threshold: .25 });
-      Array.prototype.forEach.call(fr.querySelectorAll('.pf'), function (p) { io.observe(p); });
-    }
-  }
   function keep(fn) { var y = window.scrollY; fn(); window.scrollTo(0, y); }
   function showF() {
     var o = document.querySelector('.flb'); if (!o) { o = document.createElement('div'); o.className = 'flb'; document.body.appendChild(o); }
@@ -129,7 +105,6 @@
     o.innerHTML = '<img src="' + fList[fIdx] + '" alt=""><div class="bar2"><button type="button" data-fn="-1" aria-label="' + t.prev + '">‹</button><span>' + (fIdx + 1) + ' | ' + fList.length + '</span><button type="button" data-fn="1" aria-label="' + t.next + '">›</button><button type="button" data-fx aria-label="' + t.close + '">×</button></div>';
   }
   function watch() {
-    slide();
     veVienVe(); if (document.fonts) document.fonts.ready.then(veVienVe);
     var p = document.getElementById('paper');
     if (p && !printed && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { printed = true; p.classList.add('out'); io.disconnect(); } }, { threshold: .15 }); io.observe(p.parentNode); } else if (p) p.classList.add('out');
@@ -152,7 +127,7 @@
   function menuHTML() {
     var vi = MF.L === 'vi', I = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
     var cal = I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), tix = I('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v12" stroke-dasharray="2 2"/>'), srch = I('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>');
-    var sec = [['#dang-chieu', vi ? 'Đang chiếu' : 'Now showing'], ['#bang-gia', vi ? 'Giá chụp' : 'Prices'], ['#khung', vi ? 'Khung ảnh' : 'Frames'], ['#chi-nhanh', vi ? 'Chi nhánh | giờ' : 'Locations | hours']];
+    var sec = [['#dang-chieu', vi ? 'Chi nhánh | phòng' : 'Locations | rooms'], ['#bang-gia', vi ? 'Giá chụp' : 'Prices'], ['#khung', vi ? 'Khung ảnh' : 'Frames'], ['#gio-mo-cua', vi ? 'Giờ mở cửa' : 'Opening hours']];
     return '<div class="mnu" role="dialog" aria-modal="true" aria-label="Menu"><div class="mbox">' +
       '<a class="mi gold" href="' + lDat() + '">' + cal + '<span>' + (vi ? 'Đặt lịch' : 'Book a session') + '</span></a>' +
       '<a class="mi" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + tix + '<span>' + (vi ? 'Lấy số chờ' : 'Join the queue') + '<small>' + (vi ? 'Cần mã quầy 4 số, có tại quầy' : 'Needs the 4-digit code shown at the counter') + '</small></span></a>' +
@@ -180,8 +155,7 @@
     var fs = e.target.closest('[data-fs]'); if (fs) { fSize = fs.getAttribute('data-fs'); keep(render); return; }
     var fz = e.target.closest('[data-fz]'); if (fz) { fList = [].map.call(fz.parentNode.querySelectorAll('[data-fz]'), function (b) { return b.getAttribute('data-fz'); }); fIdx = fList.indexOf(fz.getAttribute('data-fz')); showF(); return; }
     var fn = e.target.closest('[data-fn]'); if (fn) { fIdx = (fIdx + +fn.getAttribute('data-fn') + fList.length) % fList.length; showF(); return; }
-    if (e.target.closest('[data-fx]') || e.target.classList.contains('flb')) { var o = document.querySelector('.flb'); if (o) o.remove(); return; }
-    var pa = e.target.closest('.pa'); if (pa) { e.preventDefault(); e.stopPropagation(); var p = pa.closest('.pf'); p.setAttribute('data-dung', Date.now() + 10000); go(p, +pa.getAttribute('data-d')); return; } var b = e.target.closest('[data-br]'); if (b) { branch = b.getAttribute('data-br'); render(); } });
+    if (e.target.closest('[data-fx]') || e.target.classList.contains('flb')) { var o = document.querySelector('.flb'); if (o) o.remove(); return; } });
   // 10/12 (góp ý Impeccable): phím Esc đóng menu / bảng lấy số / khung phóng to; ← → chuyển khung; vuốt ngang trên khung phóng to
   document.addEventListener('keydown', function (e) {
     var o = document.querySelector('.flb');
