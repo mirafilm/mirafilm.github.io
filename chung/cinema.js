@@ -49,8 +49,8 @@
       '<a class="scrollcue" href="#dang-chieu" aria-label="' + t.now + '">' + arrow + '</a></div></section>';
     // 28/12: mỗi chi nhánh 1 thẻ mặt tiền (để khách nhận ra tiệm), hàng poster nhỏ ở mép dưới là các phòng của chi nhánh đó
     h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2></div><div class="rapds">' + MF.BR.map(function (b) {
-      return '<article class="rapc" data-cn="' + b.id + '" aria-label="Mirafilm ' + t.dist + b.so + '">' +
-        (b.mt ? '<div class="mt"><img loading="lazy" decoding="async" src="' + MF.img(b.mt.anh, 'm') + '" srcset="' + MF.srcset(b.mt.anh) + '" sizes="(max-width: 480px) 92vw, 448px" alt="' + t.front + t.dist + b.so + '"></div>' : '') +
+      return '<article class="rapc" id="tiem-' + b.id + '" data-cn="' + b.id + '" aria-label="Mirafilm ' + t.dist + b.so + '">' +
+        (b.mt ? '<div class="mt"><img loading="lazy" decoding="async" src="' + MF.img(b.mt.anh, 'm') + '" alt="' + t.front + t.dist + b.so + '"></div>' : '') +
         '<div class="rn"><h3 class="disp">' + t.dist + b.so + '</h3><p class="dc">' + E(MF.tr(b.addr)) + '</p>' + (b.mt && b.mt.nhan_ra ? '<p class="nr">' + E(MF.tr(b.mt.nhan_ra)) + '</p>' : '') +
         '<div class="aps" style="--n:' + b.rooms.length + '">' + b.rooms.map(function (r) {
           var ps = MF.PH[r[0]] || [], ten = r[0].replace(/^The /, '');
@@ -83,7 +83,18 @@
       '<div class="fcopy">© ' + new Date().getFullYear() + ' Mirafilm Photobooth · TP HCM</div></footer>';
     document.getElementById('app').innerHTML = h;
     nutMenu(); if (document.querySelector('.mnu')) moMenu(true);
-    watch();
+    watch(); veTiem();
+  }
+  // Quay lại từ trang phòng (/#dang-chieu): về đúng thẻ tiệm vừa xem, không về thẻ đầu tiên
+  var daVe = false;
+  function veTiem() {
+    if (daVe) return; daVe = true;
+    var id = '', nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (location.hash !== '#dang-chieu' || (nav && nav.type !== 'navigate')) return;
+    try { id = sessionStorage.getItem('mf_br') || ''; sessionStorage.removeItem('mf_br'); } catch (e) {}
+    var c = id && document.getElementById('tiem-' + id); if (!c) return;
+    var toi = function () { c = document.getElementById('tiem-' + id); if (c) c.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    history.replaceState(history.state, '', '#tiem-' + id); toi();
   }
   // Vé in ra khi cuộn tới; thanh đặt lịch hiện khi đã qua poster đầu
   // Viền chỉ bên trong đi theo đúng hình vé (góc khuyết + khía giữa cạnh)
