@@ -24,7 +24,7 @@
     else h += '<p class="tkqNho">Hôm nay đã tích ' + d.homNay + '/' + d.toiDa + ' lượt.</p>';
     if (cu.length) h += '<details class="tkqCu"><summary>Quà đã dùng, hết hạn (' + cu.length + ')</summary>' + cu.map(function (q) {
       return '<div><span>' + e(tenQua(q)) + '</span><span>' + (q.tt === 'dung' ? 'Dùng ' + ngay(q.dung) + (q.cn ? ', ' + e(q.cn) : '') : 'Hết hạn ' + ngay(q.het)) + '</span></div>'; }).join('') + '</details>';
-    if (d.luot && d.luot.length) h += '<details class="tkqCu"><summary>Các lượt gần nhất (' + d.luot.length + ')</summary>' + d.luot.map(function (x) {
+    if (d.luot && d.luot.length) h += '<details class="tkqCu"><summary>Các lượt gần nhất' + (d.loc ? ' ở ' + e(d.loc.join(', ')) : '') + ' (' + d.luot.length + ')</summary>' + d.luot.map(function (x) {
       return '<div><span>' + e(String(x.luc).slice(11, 16)) + ' ' + ngay(x.luc) + '</span><span>' + e(x.cn) + (x.phong ? ', ' + e(x.phong) : '') + ', tích ở ' + (NGUON[x.nguon] || e(x.nguon)) + '</span></div>'; }).join('') + '</details>';
     return h;
   }

@@ -139,7 +139,7 @@ def gia_lap(fn, a):
         d = {'co': True, 'sdt3': a[2]['sdt'][-3:], 'ten': 'Mai <b>Anh</b>' if a[2]['sdt'].endswith('9') else 'Mai Anh', 'homNay': 3, 'toiDa': 3,
              'pb': {'n': 3, 'ke': {'luot': 5, 'con': 2, 'ma': 'giam', 'tien': 50000, 'ten': {'vi': 'Giảm 50.000đ', 'en': ''}}}, 'sb': {'n': 5, 'ke': {'luot': 7, 'con': 2, 'ma': 'nang_goi', 'ten': {'vi': 'Nâng gói 5′ lên 10′ miễn phí', 'en': ''}}},
              'qua': [{'ten': 'In thêm miễn phí', 'loai': 'pb', 'moc': 3, 'ma': 'in_them', 'tien': 0, 'mk': False, 'het': '2027-02-25', 'tt': 'con', 'dung': '', 'cn': '', 'giam': 0},
-                     {'ten': 'Giảm 100.000đ', 'loai': 'sb', 'moc': 5, 'ma': 'giam', 'tien': 100000, 'mk': False, 'het': '2027-02-01', 'tt': 'dung', 'dung': '2026-12-20 15:00:00', 'cn': 'CN2', 'giam': 100000}]}
+                     {'ten': 'Giảm 100.000đ', 'loai': 'sb', 'moc': 5, 'ma': 'giam', 'tien': 100000, 'mk': False, 'het': '2027-02-01', 'tt': 'dung', 'dung': '2026-12-20', 'cn': 'CN2' if fn == 'btQL' else '', 'giam': 100000}]}
         if fn == 'btQL': d['luot'] = [{'loai': 'pb', 'nguon': 'album', 'cn': 'CN1', 'phong': 'The Pop Art', 'luc': '2026-12-27 00:42:02'}, {'loai': 'pb', 'nguon': 'may', 'cn': 'CN3', 'phong': 'The Marquee', 'luc': '2026-12-20 19:10:00'}]
         return d
     if fn == 'btNV':   # web app nhân viên (04/12)
@@ -1475,6 +1475,10 @@ async def main():
         kt('Mai <b>Anh</b>' in t, 'thân thiết: tên khách không chạy thành HTML')
         if os.environ.get('ANH_TKQ'): await pg.fill('#ttTra input', '0901234568'); await pg.wait_for_timeout(900); await pg.screenshot(path=os.environ['ANH_TKQ'] + '-nv.png')
         await pg.fill('#ttTra input', '0900000000'); await pg.wait_for_timeout(300); kt('chưa tham gia' in await pg.inner_text('#ttTra'), 'thân thiết: số chưa tham gia')
+        await pg.click('#tabUuDai >> text=Mã giảm giá'); await pg.click('#tabUuDai >> text=Thân thiết'); await pg.wait_for_timeout(700)   # Codex 27/12: kho mã tải xong sau khi đã sang Thân thiết
+        kt(await pg.locator('#ttTra input').count() == 1, 'thân thiết: kho mã tải xong muộn không đè mất ô tra')
+        kt(await pg.evaluate("window.MF_TRA_KQ && (()=>{var o=document.getElementById('tabUuDai'),i=o.querySelector('#ttTra input');i.value='0901234568';i.oninput();window.UuDai.dong();return new Promise(r=>setTimeout(()=>r(!o.textContent.includes('Mai Anh')&&!o.querySelector('input')),500))})()"), 'thân thiết: hết phiên thì xoá khách vừa tra')
+        await pg.evaluate("window.UuDai.mo()"); await pg.wait_for_timeout(300)
         await pg.click('#tabUuDai >> text=KM chờ'); await pg.wait_for_timeout(500)
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 1, 'dấu ? mở giải thích ngắn')
         await pg.click('#tabUuDai .hoi'); kt(await pg.locator('#tabUuDai .hoi-nd').count() == 0, 'bấm lại dấu ? thì ẩn')

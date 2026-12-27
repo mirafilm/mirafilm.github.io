@@ -424,7 +424,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
 <script src="viec-ql.js?v=35b15dfc"></script><script src="luong.js?v=8de5d9ea"></script><script src="chi-ket.js?v=f1cc2158"></script>
 <script src="so-tay.js?v=ae5ae86a"></script>
 <script src="hoi-dap.js?v=6eedcbac"></script>
-<script src="/chung/tra-khach-quen.js?v=502bd908"></script><script src="uu-dai.js?v=9f2adea5"></script>
+<script src="/chung/tra-khach-quen.js?v=45e14930"></script><script src="uu-dai.js?v=211e8e95"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=e8a1cad6"></script>
 <script src="thong-bao.js?v=dbb86a6b"></script>
@@ -507,7 +507,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
   function moKhachCN(cn) { window.Khach.dat(cn); chonTab('tabCa'); chonSeg('segKhach'); }
 
-  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); if (window.DEM && NV) DEM.gui(); NV = null; clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
+  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); if (window.DEM && NV) DEM.gui(); NV = null; if (window.UuDai) window.UuDai.dong(); clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
 
   // Vào ca: theo lịch (máy chủ kiểm) + GPS trong 150 m quanh tiệm (quản lý ghim vị trí ở Thêm). Ra ca lệch giờ hết ca > 15′ → ghi lý do.
   function layViTri() {

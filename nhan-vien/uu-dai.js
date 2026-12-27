@@ -77,7 +77,7 @@
     }; });
   }
   function alertNho(t) { var p = document.createElement('p'); p.className = 'bao'; p.textContent = t; $('tabUuDai').insertBefore(p, $('tabUuDai').children[1] || null); setTimeout(function () { p.remove(); }, 6000); }
-  function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan) return; khung(dau() + '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'); ganDau(); }); }   // 05/12: hiện mã lần trước ngay
+  function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; if (SEG !== 'ma') return; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan || SEG !== 'ma') return; khung(dau() + '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'); ganDau(); }); }   // 05/12: hiện mã lần trước ngay
 
   // ---------- KM chờ ----------
   var KM = null, THEM = false;
@@ -128,7 +128,7 @@
     $('kmLuu').onclick = function () {
       var b = this, g = Number(String($('kmGiam').value).replace(/\D/g, '')) || 0, a = { ten: $('kmTen').value, sdt: $('kmSdt').value, dv: DV, ghi: $('kmGhi').value, pt: KIEU === 'pt' ? g : 0, tien: KIEU === 'tien' ? g : 0 };
       b.disabled = true; $('kmBao').textContent = '';
-      A.nv('kmThem', a).then(function (r) { THEM = false; Q = r.sdt; KM = null; veKm(); timKm(); }, function (er) { b.disabled = false; $('kmBao').textContent = er.message; });
+      A.nv('kmThem', a).then(function (r) { THEM = false; Q = r.sdt; KM = null; if (SEG === 'km') { veKm(); timKm(); } }, function (er) { b.disabled = false; $('kmBao').textContent = er.message; });
     };
   }
   function timKm() {
@@ -143,5 +143,5 @@
     else if (SEG === 'tt') veTt();
     else { veKm(); timKm(); }
   }
-  window.UuDai = { gan: function (ctx) { A = ctx; }, mo: mo, chon: function (s) { SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
+  window.UuDai = { gan: function (ctx) { A = ctx; }, mo: mo, dong: function () { window.MF_TRA_KQ.quen(); khung(''); SEG = 'ma'; KQ = null; D = null; KM = null; Q = ''; }, chon: function (s) { SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
 })();
