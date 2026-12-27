@@ -352,7 +352,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function veCho() { var c = $('cho'), nv = choNV(); c.classList.toggle('nv', nv);
     if (nv) c.innerHTML = T[L].choNV + (A.file.some(function (x) { return /^(t-)?anh\d/.test(x.t); }) ? T[L].choLe : ''); else c.textContent = T[L].dangIn; }
   function nhip(now) { var t = (now - batDau) / 1000; if (!sanSang && t > GIU && choNV()) { xong(); return; } if (!sanSang && t > GIU) { t = GIU; batDau = now - GIU * 1000; } if (t >= DAI) { xong(); return; } var k = Math.floor(t * 10); if (k !== khung) { khung = k; ve0(k / 10); } raf = requestAnimationFrame(nhip); }
-  function chay(som) { if (!sanSang && !som) return; cancelAnimationFrame(raf); daXong = false; if (giam.matches) { xong(); return; } khung = -1; batDau = performance.now();
+  function chay(som) { if (!sanSang && !som) return; cancelAnimationFrame(raf); daXong = false; capDay(); if (giam.matches) { xong(); return; } khung = -1; batDau = performance.now();
     $('luuGhep').setAttribute('aria-disabled', 'true'); $('luuVideo').setAttribute('aria-disabled', 'true'); $('skip').disabled = false; $('replay').disabled = true; $('status').textContent = 'MIRAFILM PRESENTS'; moRem(); ve0(0); raf = requestAnimationFrame(nhip); }
   $('skip').addEventListener('click', xong); $('replay').addEventListener('click', function () { chay(); });
   // ---- video hieu ung de dang mang xa hoi: ve lai san khau tung khung len canvas 720x1279, ghi bang MediaRecorder (MP4 tren Safari/Chrome moi, WebM noi khac)
@@ -590,8 +590,12 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
 
   // 27/12: khách đang xem các thẻ bên dưới mà ảnh/khung nhỏ mới chen vào phía trên → giữ nguyên chỗ đang xem. Chrome tự giữ (overflow-anchor), Safari cũ thì không.
   var TU_GIU = !!(window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'));
+  // Mốc giữ: thẻ khách vừa chạm; chưa chạm thẻ nào thì thẻ đầu tiên còn thấy mép trên (thẻ bị khuất nửa trên có thể chính là thẻ đang đổi chiều cao).
+  var THE_CHAM = null;
+  ['pointerdown', 'focusin'].forEach(function (s) { document.addEventListener(s, function (e) { THE_CHAM = e.target.closest ? e.target.closest('#kq,#st,#gy,#gn') : null; }, true); });
   function giuCho(f) {
-    var m = TU_GIU || scrollY < 10 ? null : ['kq', 'st', 'gy', 'gn'].map($).filter(function (e) { var r = e.getBoundingClientRect(); return !e.hidden && r.top < innerHeight && r.bottom > 0; })[0];
+    var ds = TU_GIU || scrollY < 10 ? [] : ['kq', 'st', 'gy', 'gn'].map($).filter(function (e) { var r = e.getBoundingClientRect(); return !e.hidden && r.top < innerHeight && r.bottom > 0; });
+    var m = ds.indexOf(THE_CHAM) >= 0 ? THE_CHAM : ds.filter(function (e) { return e.getBoundingClientRect().top >= 0; })[0] || ds[0];
     var y = m && m.getBoundingClientRect().top; f(); if (m) { var l = m.getBoundingClientRect().top - y; if (Math.abs(l) > 1) scrollBy(0, l); }
   }
   function ve() { giuCho(ve1); }
@@ -902,6 +906,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // 2 ô giống nhau: nen (nền chụp) + pk (phụ kiện), mỗi ô = mô tả + tối đa anh_toi_da ảnh inspo. Ảnh thu nhỏ trên máy khách (cạnh dài anh_canh_dai, JPEG) trước khi gửi
   // → mỗi ảnh ~200–400 KB dù ảnh gốc 5–10 MB / HEIC. Ảnh gốc quá anh_mb_goc MB thì báo, không gửi. Mỗi album gửi 1 lần (Gửi thêm = gợi ý mới).
   // Máy chủ: may-chu cloudflare/src/goi-y.js (btGoiY → PUT /goi-y-len/<id>/<o>/<i>?k=<khoa>). /booth › Ảnh & khách › Gợi ý nền.
+  var GN_CHAM = false; ['input', 'click', 'focusin'].forEach(function (s) { $('gn').addEventListener(s, function (e) { if (e.target.closest('button,textarea,input')) GN_CHAM = true; }, true); });
   var GNC = null, GN = { nen: { mo: '', anh: [] }, pk: { mo: '', anh: [] }, gui: false, loi: '' }, GN_XONG = false;
   try { GN_XONG = !DEMO && localStorage.getItem('mf_gn_' + ID) === '1'; } catch (e) { }
   var GNT = {
@@ -931,7 +936,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function veGN() {
     var k = $('gn'); if (!k || !A || !GNC || (DEMO ? ID !== 'demo' : !A.bat_gn)) return;
     var t = GNT[L] || GNT.vi, c = gnC();
-    if (A.gn && !GN.lai) GN_XONG = true;
+    if (A.gn && !GN.lai && !GN_CHAM) GN_XONG = true;   // người khác cùng album vừa gửi: không cất phần khách này đang nhập, đang chọn ảnh hay đang gửi dở
     var mk = L + '|' + GN_XONG;
     if (!k.hidden && k.dataset.m === mk && !GN.ve) return;   // không đổi gì thì không vẽ lại: khách đang gõ, đang mở kho ảnh để chọn (vẽ lại là mất ảnh vừa chọn)
     GN.ve = false; k.dataset.m = mk; k.hidden = false;

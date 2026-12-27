@@ -875,8 +875,9 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
             except ConnectionError:   # giả lập mất mạng
                 return await route.abort()
         elif '/album/' in req.url and 'album' in PHIEN_GIA:   # 27/12 album đủ 4 thẻ, danh sách tệp đổi được giữa chừng
-            if PHIEN_GIA.get('album_tre'): await asyncio.sleep(PHIEN_GIA['album_tre'])
-            body = {'ok': True, 'd': {'luc': '2026-12-27 14:20:00', 'phong': PHIEN_GIA['album'].get('phong', 'The Pop Art'), 'het': '2027-01-03', 'bat_st': True, 'st': {'toi_da': 3}, 'bat_gy': True, 'gy': False, 'bat_gn': True, 'gn': 0, 'kq': {'loai': 'pb', 'da': ''}, 'file': [{'t': t, 'kb': 1} for t in PHIEN_GIA['album']['tep']]}}
+            gn_gia = PHIEN_GIA['album'].get('gn', 0)
+            if PHIEN_GIA.get('album_giu'): PHIEN_GIA['album_giu'][0].set(); await PHIEN_GIA['album_giu'][1].wait()   # giữ câu trả lời tới khi bài thử cho đi
+            body = {'ok': True, 'd': {'luc': '2026-12-27 14:20:00', 'phong': PHIEN_GIA['album'].get('phong', 'The Pop Art'), 'het': '2027-01-03', 'bat_st': True, 'st': {'toi_da': 3}, 'bat_gy': True, 'gy': False, 'bat_gn': True, 'gn': gn_gia, 'kq': {'loai': 'pb', 'da': ''}, 'file': [{'t': t, 'kb': 1} for t in PHIEN_GIA['album']['tep']]}}
         elif '/album/' in req.url and 'sb_ghep' in PHIEN_GIA:   # 23/12 album selfbooth: PHIEN_GIA['sb_ghep'] = có ảnh ghép khung chưa
             body = {'ok': True, 'd': {'luc': '2026-12-23 14:20:00', 'phong': 'The Drama', 'het': '2026-12-30', 'gy_sb': True, 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 't-anh1.jpg') + (('ghep.jpg',) if PHIEN_GIA['sb_ghep'] else ())]}}
         elif '/album/' in req.url:   # trang tai anh /anh/: album gia lap
@@ -2273,6 +2274,8 @@ async def main():
         kt(await pg.evaluate('__tep.isConnected&&__st.isConnected&&__kq.isConnected'), 'album: ảnh mới tới thì ô chọn ảnh, nút story, ô số điện thoại không bị vẽ lại')
         await pg.wait_for_function("document.getElementById('luuGhep').getAttribute('aria-disabled')==='false'", timeout=30000)
         kt(await pg.get_attribute('#luuNhieu', 'aria-disabled') == 'false' and await pg.input_value('#gyGhi') == 'Đang gõ dở' and not pg._loi, 'album: ảnh ghép tới, hiệu ứng xong thì LƯU TẤT CẢ bấm được, góp ý còn nguyên %s' % pg._loi)
+        await pg.evaluate("document.getElementById('replay').click()"); await pg.wait_for_timeout(150)
+        kt(await pg.get_attribute('#luuNhieu', 'aria-disabled') == 'true', 'album: xem lại màn mở đầu thì LƯU TẤT CẢ mờ đúng lúc nó không bấm được')
         await pg.close()
         # Safari cũ không tự giữ chỗ cuộn: ảnh chen vào phía trên thì thẻ đang xem phải đứng yên
         PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'anh2.jpg']}
@@ -2284,10 +2287,28 @@ async def main():
         PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'anh2.jpg']}
         pg = await trang(b, '/a/#abcdefgh2345', kich=(390, 1400), init="CSS.supports=function(){return false}"); await pg.wait_for_timeout(600)
         kt(await pg.evaluate('scrollY') == 0, 'album: vừa mở trang ở màn cao, không tự cuộn khỏi màn mở đầu')
-        # hỏi album bằng bản cũ (máy chủ giả luôn trả chưa chọn) về ngay sau khi khách đồng ý
-        PHIEN_GIA['album_tre'] = 2; await pg.wait_for_timeout(2500); await pg.evaluate("document.getElementById('stNhom').click();document.querySelector('#st [data-st=chinh_sau]').click()"); await pg.wait_for_selector('#st .up', timeout=5000)
-        await pg.evaluate("window.__u=document.querySelector('#st .up')"); await pg.wait_for_timeout(1000)
-        kt(await pg.evaluate('__u.isConnected'), 'album: lượt hỏi cũ về muộn không đè lựa chọn story vừa bấm'); await pg.close(); PHIEN_GIA.pop('album_tre')
+        # giữ 1 lượt hỏi album (dữ liệu cũ: chưa chọn) cho tới khi khách bấm đồng ý xong rồi mới cho về
+        toi, di = asyncio.Event(), asyncio.Event(); PHIEN_GIA['album_giu'] = (toi, di); await asyncio.wait_for(toi.wait(), 15)
+        await pg.evaluate("document.getElementById('stNhom').click();document.querySelector('#st [data-st=chinh_sau]').click()"); await pg.wait_for_selector('#st .up', timeout=5000)
+        await pg.evaluate("window.__u=document.querySelector('#st .up')"); PHIEN_GIA.pop('album_giu')
+        async with pg.expect_response(lambda r: '/album/' in r.url): di.set()
+        await pg.wait_for_timeout(300)
+        kt(await pg.evaluate('__u.isConnected'), 'album: lượt hỏi cũ về muộn không đè lựa chọn story vừa bấm')
+        # người khác cùng album vừa gửi gợi ý nền trong lúc khách này đang nhập
+        await pg.fill('#gn [data-mo=nen]', 'Rèm nhung xanh'); PHIEN_GIA['album']['gn'] = 1
+        for _ in range(2):
+            async with pg.expect_response(lambda r: '/album/' in r.url, timeout=15000): pass
+        await pg.wait_for_timeout(300)
+        kt(await pg.evaluate("(document.querySelector('#gn [data-mo=nen]')||{}).value") == 'Rèm nhung xanh', 'album: người khác gửi gợi ý nền, phần khách đang nhập còn nguyên'); await pg.close()
+        pg = await trang(b, '/a/#abcdefgh2345'); await pg.wait_for_timeout(600)
+        kt('xong' in await pg.get_attribute('#gn', 'class'), 'album: đã có gợi ý nền, khách chưa nhập gì thì hiện lời cảm ơn'); await pg.close()
+        # Safari: thẻ khách thân thiết (khuất nửa trên) đổi chiều cao, thẻ khách đang chạm bên dưới đứng yên
+        PHIEN_GIA['tre'] = 4; PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'anh2.jpg']}
+        pg = await trang(b, '/a/#abcdefgh2345', init="CSS.supports=function(){return false};document.addEventListener('DOMContentLoaded',function(){document.documentElement.style.overflowAnchor='none';try{localStorage.setItem('mf_kq_sdt','0901234567')}catch(e){}})")
+        await pg.evaluate("var r=document.getElementById('kq').getBoundingClientRect();scrollBy(0,r.bottom-40);document.getElementById('st').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+        DO_THE = "(function(){var k=document.getElementById('kq').getBoundingClientRect();return [k.height,k.top,document.getElementById('st').getBoundingClientRect().top]})()"
+        t0 = await pg.evaluate(DO_THE); await pg.wait_for_function("!document.querySelector('#kq .dangT')", timeout=15000); t1 = await pg.evaluate(DO_THE)
+        kt(t0[1] < 0 and abs(t1[0] - t0[0]) > 20 and abs(t1[2] - t0[2]) < 3, 'album: thẻ phía trên đổi chiều cao, thẻ khách đang chạm đứng yên %s %s' % (t0, t1)); await pg.close(); PHIEN_GIA.pop('tre')
         # máy từng tích: tự tích, trong lúc chờ có thẻ báo
         PHIEN_GIA['tre'] = 2
         pg = await trang(b, '/a/#abcdefgh2345', init="try{localStorage.setItem('mf_kq_sdt','0901234567')}catch(e){}" + "addEventListener('DOMContentLoaded',function(){try{localStorage.setItem('mf_kq_sdt','0901234567')}catch(e){}});"); await pg.wait_for_timeout(300)
