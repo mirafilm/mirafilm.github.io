@@ -286,7 +286,7 @@
       A.nv('ccGui', x).then(function (r) { ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.', true); mo(); window.scrollTo(0, 0); },
         function (er) {
           if (mangLoi(er)) { var h = hop().filter(function (y) { return !(y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca); }); h.push(x); ls('mfcc_hop', h); A.bao('Mất mạng. App đã giữ chốt ca trong máy và tự gửi khi có mạng.'); ve(); }
-          else { A.bao(er.message); b.disabled = false; b.textContent = 'Gửi chốt ca'; }
+          else { A.bao(er.message); b.disabled = false; b.textContent = 'Gửi chốt ca'; if (/lệch|khoản chi/i.test(er.message)) mo(); }   // máy booth vừa ghi khoản hoàn: tải lại để thấy số két mới
         });
     };
   }
