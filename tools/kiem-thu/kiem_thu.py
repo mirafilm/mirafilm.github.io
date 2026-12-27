@@ -923,6 +923,11 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     return pg
 
 
+async def moMuc(pg, tab, k):   # 24/12 mục thu gọn (booth/muc-gon.js): mở 1 mục như bấm vào dòng
+    if await pg.evaluate("([t,k]) => MG_MO[t] !== k", [tab, k]): await pg.click('#mgD-%s-%s' % (tab, k))
+    await pg.wait_for_timeout(150)
+
+
 async def chup(pg, ten, ca_trang=True):
     if LUU_ANH:
         os.makedirs('/tmp/kiem-thu', exist_ok=True)
@@ -1783,9 +1788,9 @@ async def main():
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Đối soát ca")'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#ds'); kt('40.000' in t and 'Khách đổi tiền' in t and 'CN1' in t and '1.720.000' in t, 'quản trị booth: Đối soát ca – lệch tiền mặt máy + giải trình')
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Phiên chụp")'); await pg.wait_for_timeout(500); await pg.click('.doiXem button:nth-child(2)'); await pg.wait_for_timeout(400)
-        kt(await pg.locator('.luoiPh .o').count() >= 3, 'quản trị booth: phiên dạng lưới ảnh')
+        kt(await pg.locator('#ph .luoiPh .o').count() >= 3, 'quản trị booth: phiên dạng lưới ảnh')
         await pg.fill('#phTim', 'https://mirafilm.vn/a/#abcdefgh2345'); await pg.press('#phTim', 'Enter'); await pg.wait_for_timeout(400)
-        kt(await pg.locator('.luoiPh .o').count() == 1, 'quản trị booth: tìm theo link album')
+        kt(await pg.locator('#ph .luoiPh .o').count() == 1, 'quản trị booth: tìm theo link album')
         await pg.fill('#phTim', ''); await pg.press('#phTim', 'Enter'); await pg.click('.doiXem button:nth-child(1)'); await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Tổng quan")')
         await pg.click('button.ra'); await pg.wait_for_timeout(400)
         await pg.fill('#dnEmail', 'na@gmail.com'); await pg.fill('#dnMk', '6060'); await pg.click('#dnNut'); await pg.wait_for_timeout(600)
