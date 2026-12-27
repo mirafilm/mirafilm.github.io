@@ -369,9 +369,13 @@ tr.nhomCn td{white-space:normal}
 #stCt .stAnh{padding:0;border:0;background:none;cursor:zoom-in;display:block;aspect-ratio:2/3;border-radius:4px;overflow:hidden}#stCt .stAnh img{height:100%}#stCt .stAnh .vd{display:grid;place-items:center;height:100%;background:var(--lom);color:var(--chu);font-size:13px}
 #stCt .stNut{margin-top:12px}#stCt .stNut button{min-height:44px;padding:0 4px}#stCt .stNut .vang{background:var(--vang);border-color:var(--vang);color:#2A0404;font-weight:600}#stCt .stNut .on{border-color:var(--vang);color:var(--vang)}
 .stTlO summary #stTuan{font-size:14px}
+/* chạm ảnh: không chờ chạm đúp phóng to, ô chọn to bằng ô xem, nút Lưu luôn ở đáy khung */
+#st button{touch-action:manipulation}#stCt .stChon{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#stCt .stChon button{opacity:1}#stCt .stChon button img,#stCt .stChon button .vd{opacity:.55}#stCt .stChon button.on img,#stCt .stChon button.on .vd{opacity:1}
+#stCt .stChon button::after{content:"";position:absolute;top:5px;right:5px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35)}#stCt .stChon button.on::after{content:"✓";border:0;background:var(--vang);line-height:22px}
+#stCt .stNutTai{z-index:2;grid-template-columns:auto auto 1fr;position:sticky;bottom:-24px;margin-bottom:-24px;padding:10px 0 24px;background:#1a0a08}#stCt .stNutTai~dl{display:none}#stCt .stNutTai button{padding:0 14px}#stCt .stNutTai .vang:disabled{opacity:.6}
 @media (min-width:821px){#stCt{flex:0 0 340px;max-height:calc(100vh - 24px);overflow-y:auto;box-sizing:border-box}#st .phBoc{flex-wrap:nowrap}#st .phDs{flex:1 1 0}#stCt .stDieu .dongCt{display:none}}
 @media (min-width:1500px){#st .luoiPh{grid-template-columns:repeat(8,minmax(0,1fr))}}
-@media (max-width:820px){.stLoc,.stHaiO{max-width:none}#stCt{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}}
+@media (max-width:820px){.stLoc,.stHaiO{max-width:none}#stCt{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}#stCt .stNutTai{background:#140202;bottom:calc(-24px - env(safe-area-inset-bottom));padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}}
 @media (max-width:359px){.stLoc button{font-size:12.5px}.stHaiO select{padding:0 8px;font-size:14px}.stDieu{gap:6px}.stDieu .n{padding:0 9px;font-size:14px}#stCt .stNut button{font-size:13px;padding:0 4px}}
 @media (min-width:1100px){.stDauDk{display:flex;gap:12px;align-items:center;margin-bottom:12px}.stDauDk>*{flex:0 1 440px;margin:0}}
 

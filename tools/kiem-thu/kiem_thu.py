@@ -1663,7 +1663,9 @@ async def main():
         await pg.click('#stCt button:text-is("Tải về")'); await pg.wait_for_timeout(150)
         ct = await pg.eval_on_selector_all('#stCt .stChon button', "ds => ds.map(b => b.dataset.t)")
         kt(ct == ['anh1.jpg', 'anh2.jpg', 'anh3.jpg', 'anh4.jpg', 'ghep.jpg', 'hieu-ung.mp4'], 'ảnh story: Tải về mở bảng chọn từng tệp, không có ảnh nhỏ t- ' + str(ct))
-        await pg.click('#stCt .stChon button >> nth=1'); await pg.click('#stCt .stChon button >> nth=5')
+        kt(await pg.locator('#stCt .stChon .on').count() == 0 and await pg.is_disabled('#stTaiNut'), 'ảnh story: mở bảng chọn thì chưa chọn sẵn tệp nào')
+        await pg.click('#stCt .stChon button >> nth=1'); await pg.click('#stCt .stChon button >> nth=5'); kt((await pg.inner_text('#stTaiNut')) in ('Tải về (2)', 'Lưu vào Ảnh (2)'), 'ảnh story: chạm 2 tệp → đếm đúng 2')
+        await pg.click('#stHet'); await pg.click('#stCt .stChon button >> nth=1'); await pg.click('#stCt .stChon button >> nth=5')
         kt((await pg.inner_text('#stTaiNut')) in ('Tải về (4)', 'Lưu vào Ảnh (4)'), 'ảnh story: bỏ chọn 2 tệp → nút "Tải về (4)" / iPhone "Lưu vào Ảnh (4)"')
         await pg.click('#stCt button:text-is("Huỷ")'); await pg.wait_for_timeout(150)
         # đánh dấu ở mục Chưa đăng: ô đứng yên, có dấu, số trên nút đổi
