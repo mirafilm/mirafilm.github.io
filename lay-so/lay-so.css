@@ -33,3 +33,8 @@
 /* 10/12 – góp ý Impeccable: "đang chờ" và "đang gọi" mỗi ý 1 dòng (không gãy giữa chừng), tên phòng ngắt cân */
 .rm button small.w span{display:block}
 .rm button b{text-wrap:balance}
+/* 28/12: tên đường không bị cắt "…" trên máy hẹp (như /dat-lich/) */
+@media (max-width:374px){.cine.velvet .choice span{font-size:11px;letter-spacing:-.05em}}
+@media (max-width:359px){.cine.velvet .choice span{white-space:normal;text-wrap:balance}}
+/* 28/12: nút báo 2 dòng, ý chính trên, ghi chú nhỏ dưới (1 dòng thì dài hơn màn điện thoại) */
+#am{flex-direction:column;gap:5px}#am small{font-size:12px;font-weight:400;opacity:.8}
