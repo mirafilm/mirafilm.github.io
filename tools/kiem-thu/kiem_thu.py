@@ -2446,12 +2446,14 @@ async def main():
         await pg.wait_for_timeout(12500)
         kt(await pg.is_visible('#st') and await pg.locator('#st [data-st]').count() == 3 and 'Nếu bạn đồng ý, Mirafilm xin đăng ảnh, video này lên mạng xã hội và dùng để quảng bá tiệm nhé.' in ' '.join((await pg.inner_text('#st')).split()), 'album: thẻ story 3 lựa chọn, đúng câu')
         # 28/12 (Hào): tiêu đề vừa một dòng, chữ mô tả chạy hết bề ngang thẻ (không ngắt sớm)
-        DONG = "(function(q){var r=document.createRange();r.selectNodeContents(document.querySelector(q));return new Set([].map.call(r.getClientRects(),function(x){return Math.round(x.top/6)})).size})"
+        DONG = "(function(q){var h=document.querySelector(q),c=getComputedStyle(h);return Math.round(h.getBoundingClientRect().height/parseFloat(c.lineHeight))})"   # số dòng
+        DU = "(function(q){var h=document.querySelector(q),r=document.createRange();r.selectNodeContents(h);return h.clientWidth-r.getBoundingClientRect().width})"   # chỗ thừa: phông mỗi máy rộng hẹp khác nhau chút
         cu = pg.viewport_size
         for w in (360, 375, 390, 430):
             await pg.set_viewport_size({'width': w, 'height': 844}); await pg.wait_for_timeout(150)
             dau = await pg.evaluate("(function(){var n=document.querySelector('#st p').firstChild,r=document.createRange(),y,i=0;for(;i<n.length;i++){r.setStart(n,i);r.setEnd(n,i+1);var b=r.getBoundingClientRect();if(!b.width)continue;if(y==null)y=b.top;else if(b.top>y+8)break}return n.data.slice(0,i).trim().replace(/\\u00a0/g,' ')})()")
-            kt(await pg.evaluate(DONG + "('#st h2')") == 1 and (w < 375 or dau == 'Nếu bạn đồng ý, Mirafilm xin đăng ảnh,'), 'album: thẻ story %dpx tiêu đề một dòng, mô tả chạy hết dòng (%s)' % (w, dau))
+            du = await pg.evaluate(DU + "('#st h2')")
+            kt(await pg.evaluate(DONG + "('#st h2')") == 1 and du >= 6 and (w < 375 or dau == 'Nếu bạn đồng ý, Mirafilm xin đăng ảnh,'), 'album: thẻ story %dpx tiêu đề một dòng, mô tả chạy hết dòng (thừa %.0fpx, %s)' % (w, du, dau))
         await pg.set_viewport_size(cu)
         kt('Rút lại' not in await pg.inner_text('#st') and 'tối đa' not in await pg.inner_text('#st'), 'album: không có dòng rút lại / giữ tối đa (Hào bỏ 10/12)')
         if LUU_ANH: await (await pg.query_selector('#st')).screenshot(path='/tmp/kiem-thu/story-album-hoi.png')
