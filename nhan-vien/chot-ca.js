@@ -1,7 +1,7 @@
 // Chốt ca dọc trong app nhân viên (04/12/2026). Máy chủ: btNV ccMo / chiThem / chiXoa / ccGui (api.mirafilm.vn, Worker chot-ca.js).
 // Nháp tự lưu trong máy (localStorage 'mfcc|CN|ngày|ca'); gửi không được vì mất mạng → giữ trong hộp chờ 'mfcc_hop', tự gửi lại khi có mạng.
 (function () {
-  var LECH_TO = false, HOAN = null, DOI_CHI = 0, DA_TAI = 0, DANG_CHI = 0, MO_LAN = 0, MO_SAU = [], ANH = '', A = null, D = null, V = null, KEY = '', CHON = { cn: '', ngay: '', ca: '' }, $ = function (i) { return document.getElementById(i); };
+  var LECH_TO = false, HOAN = null, DOI_CHI = 0, DA_TAI = 0, DANG_CHI = 0, MO_LAN = 0, MO_SAU = [], ANH = '', ANH_LAN = 0, A = null, D = null, V = null, KEY = '', CHON = { cn: '', ngay: '', ca: '' }, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return (n < 0 ? '−' : '') + Math.abs(Math.round(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function soCua(x) { var s = String(x == null ? '' : x).replace(/\D/g, ''); return s === '' ? '' : +s; }
@@ -96,7 +96,7 @@
   // vừa thêm hoặc xoá khoản chi: số két trên màn còn là số cũ tới khi tải lại xong, chưa cho gửi chốt ca
   function chiDoi() { DOI_CHI++; mo(); }
   // thêm hoặc xoá khoản chi: từ lúc bấm tới lúc máy chủ trả lời cũng chưa cho gửi chốt ca
-  function goiChi(lenh, v, hong) { DANG_CHI++; A.nv(lenh, v).then(function () { DANG_CHI--; if (lenh === 'chiThem' && $('ccChiF')) $('ccChiF').removeAttribute('data-k'); chiDoi(); }, function (er) { DANG_CHI--; hong(er); }); }
+  function goiChi(lenh, v, hong) { DANG_CHI++; A.nv(lenh, v).then(function () { DANG_CHI--; if (lenh === 'chiThem' && $('ccChiF')) $('ccChiF').removeAttribute('data-k'); chiDoi(); }, function (er) { DANG_CHI--; if ($('ccChiLuu')) $('ccChiLuu').disabled = DANG_CHI > 0; hong(er); }); }
   function hoanDo() {   // còn khoản hoàn chưa lưu thì chưa cho gửi chốt ca (gửi rồi nhân viên không sửa được nữa)
     if (HOAN && (HOAN.dang || HOAN.so || HOAN.may || HOAN.ly || HOAN.nd)) return 'Khoản hoàn chưa lưu. Bấm Lưu khoản hoàn, hoặc chạm + hoàn tiền khách lần nữa để bỏ.';
     if (DANG_CHI) return 'Khoản chi đang lưu. Đợi vài giây rồi gửi.';
@@ -213,9 +213,9 @@
   }
   function khoaHoan(k) { [].forEach.call($('ccHoanF').elements, function (x) { x.disabled = k; }); if ($('ccHoanMo')) $('ccHoanMo').disabled = k; }
   // vẽ lại cả tab thì ô Khoản chi đang gõ dở (và ảnh hoá đơn) phải còn nguyên
-  function chiNhap() { var f = $('ccChiF'); if (!f || !KEY || f.getAttribute('data-k') !== KEY) { ANH = ''; return null; } return { mo: !f.classList.contains('an'), so: $('ccChiSo').value, k: $('ccChiK').value, nd: $('ccChiND').value, bao: $('ccChiBao').textContent }; }
+  function chiNhap() { var f = $('ccChiF'); if (!f || !KEY || f.getAttribute('data-k') !== KEY) { ANH = ''; ANH_LAN++; return null; } return { mo: !f.classList.contains('an'), so: $('ccChiSo').value, k: $('ccChiK').value, nd: $('ccChiND').value, bao: $('ccChiBao').textContent }; }
   function chiLai(c) {
-    var f = $('ccChiF'); if (!f) return; f.setAttribute('data-k', KEY); if (!c) return;
+    var f = $('ccChiF'); if (!f) return; f.setAttribute('data-k', KEY); if (!c || D.khoa) return;
     f.classList.toggle('an', !c.mo); $('ccChiSo').value = c.so; if (c.k) $('ccChiK').value = c.k; $('ccChiND').value = c.nd; $('ccChiBao').textContent = c.bao; $('ccChiLuu').disabled = DANG_CHI > 0;
     if (ANH) { $('ccChiXem').src = ANH; $('ccChiXem').classList.remove('an'); }
   }
@@ -278,14 +278,14 @@
       if (HOAN && HOAN.dang) { khoaHoan(true); $('ccHoanBao').textContent = 'Đang lưu…'; }
     }
     $('ccChiAnh').onchange = function () {
-      var f = this.files && this.files[0]; ANH = ''; $('ccChiXem').classList.add('an'); if (!f) return;
+      var f = this.files && this.files[0], lan = ++ANH_LAN; ANH = ''; $('ccChiXem').classList.add('an'); if (!f) return;
       var img = new Image(), u = URL.createObjectURL(f);
-      img.onload = function () { var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ANH = c.toDataURL('image/jpeg', 0.8); $('ccChiXem').src = ANH; $('ccChiXem').classList.remove('an'); URL.revokeObjectURL(u); };
+      img.onload = function () { if (lan !== ANH_LAN) return;   /* đã đổi ảnh hoặc sang ca khác */ var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ANH = c.toDataURL('image/jpeg', 0.8); $('ccChiXem').src = ANH; $('ccChiXem').classList.remove('an'); URL.revokeObjectURL(u); };
       img.src = u;
     };
     $('ccChiSo').oninput = function () { var x = soCua(this.value); this.value = x === '' ? '' : tien(x); };
     $('ccChiF').onsubmit = function (ev) {
-      ev.preventDefault(); if (DANG_CHI) return; $('ccChiLuu').disabled = true; $('ccChiBao').textContent = 'Đang lưu…';
+      ev.preventDefault(); if (DANG_CHI || D.khoa) return; $('ccChiLuu').disabled = true; $('ccChiBao').textContent = 'Đang lưu…';
       goiChi('chiThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua($('ccChiSo').value), khoan: $('ccChiK').value, nd: $('ccChiND').value, anh: ANH },
         function (er) { $('ccChiBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản chi cần mạng để lưu ảnh, thử lại sau.' : er.message; $('ccChiLuu').disabled = false; });
     };
