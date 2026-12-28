@@ -164,7 +164,7 @@
   var TT_DOI = { cho: ['Chờ quản lý duyệt', 'var(--vang)'], dong: ['Đã duyệt', 'var(--xanh)'], tuchoi: ['Không duyệt', 'var(--cam)'] };
   // 25/12 (Hào) Mốc thưởng doanh thu ca: số lấy từ tab Danh mục thưởng 3 file Quản lý ca (CT.moc, máy chủ đẩy sang), không ghi mốc ở đây.
   // Chỉ hiện ở tháng này (mốc đang áp dụng). Chi nhánh cùng mốc gộp chung; 2 nhóm ca liền nhau cùng mốc gộp 1 dòng.
-  var MOC_MO = false, NHOM = [['A', '1', 'T2–T6'], ['B', '2', 'T2–T6'], ['C', '3', 'T2–T5'], ['D', '1', 'T7, CN'], ['E', '2', 'T7, CN'], ['F', '3', 'T6–CN'], ['Lễ ca 1&2', '1, 2', 'Lễ, nghỉ bù'], ['Lễ ca 3', '3', 'Lễ, nghỉ bù']];
+  var MOC_MO = false, NHOM = [['A', '1', 'T2–T6'], ['B', '2', 'T2–T6'], ['C', '3', 'T2–T5'], ['D', '1', 'T7, CN'], ['E', '2', 'T7, CN'], ['F', '3', 'T6–CN'], ['Nghỉ bù ca 1&2', '1, 2', 'Nghỉ bù (x2)'], ['Nghỉ bù ca 3', '3', 'Nghỉ bù (x2)'], ['Lễ ca 1&2', '1, 2', 'Lễ (x3)'], ['Lễ ca 3', '3', 'Lễ (x3)']];
   function trieu(n) { return String(Math.round(n / 1e4) / 100).replace('.', ',') + ' tr'; }
   function veMoc() {
     var ds = [];
