@@ -631,7 +631,7 @@ body{min-height:100svh}
   .ss .cum{white-space:nowrap}
   /* Việc gấp: nội dung + nút ✓ trên 1 hàng; chạm nội dung để mở tab */
   .vgDong{flex-direction:row;align-items:center;gap:10px;padding:8px 0}
-  .vgDong.coMo .nho:has(+.vgLam){display:none}   /* 28/12: điện thoại chỉ để tên việc và việc cần làm, chạm vào mới xem chi tiết */
+  .vgDong.coMo .nho:has(+.vgLam){display:none}   /* 28/12: điện thoại chỉ để tên việc và việc cần làm, chi tiết nằm trong tab mở ra khi chạm */
   .vgDong.coMo .vgNd{cursor:pointer}.vgDong.coMo .vgTieu:after{content:"\00a0›";color:var(--phu)}
   .vgDong.coMo .vgNut .n:not(.nhat){display:none}
   .vgNut{flex:none}.vgNut .nhat{min-width:44px;min-height:40px;padding:0}.vgChu{display:none}
