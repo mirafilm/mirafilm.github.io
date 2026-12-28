@@ -1663,15 +1663,17 @@ async def main():
         kt(nl['a'] == 'true/f/abc/nho.jpg' and nl['b'] is False, 'lưới ảnh: chưa có bản nhỏ thì lấy ảnh cũ, chỉ thử 1 lần (%s)' % nl)
         kt(nl['ngay'] and nl['giu'] and nl['lan'] == 1, 'Ảnh story: mở lại tab hiện ngay danh sách đang có, tải số mới phía sau (%s)' % nl)
         # Codex 28/12: đang xem dở mà khách rút đồng ý → gỡ ngay, đóng trình xem; số liệu đổi cũng vẽ lại; đăng xuất đóng trình xem, bỏ tệp đã tải sẵn
-        gh = await pg.evaluate('''async()=>{var that=goi,cho=k=>new Promise(r=>setTimeout(r,k)),r={},bo=[],tl0=null;
-          goi=(l,a)=>l!=='story'?that(l,a):that(l,a).then(d=>{d=JSON.parse(JSON.stringify(d));d.ds=d.ds.filter(x=>bo.indexOf(x.album)<0);if(tl0)d.tl=tl0;return d});
+        gh = await pg.evaluate('''async()=>{var that=goi,cho=k=>new Promise(r=>setTimeout(r,k)),r={},bo=[],tl0=null,them='';
+          goi=(l,a)=>l!=='story'?that(l,a):that(l,a).then(d=>{d=JSON.parse(JSON.stringify(d));d.ds=d.ds.filter(x=>bo.indexOf(x.album)<0);if(tl0)d.tl=tl0;if(them)d.ds.forEach(x=>{if(x.album==='abcdefgh2345')x.kf=x.kf.concat([them])});return d});
           stMo('abcdefgh2345');ST_TAI=true;ST_BLOB['abcdefgh2345/anh1.jpg']=1;stXem('abcdefgh2345','anh1.jpg');r.nen=getComputedStyle(document.querySelector('#stXem .sxO')).backgroundImage.indexOf('n-anh1')>0||document.querySelector('#stXem .sxO img').complete;
           var g=document.querySelector('#stDs .o[data-al="bbbbbbbbbbbb"]');bo=['abcdefgh2345'];stMoTab();await cho(400);
           r.go=!document.querySelector('#stDs .o[data-al="abcdefgh2345"]')&&!SX&&!ST_CHON&&!ST_TAI&&$('stCt').textContent.indexOf('không còn được xem')>0&&!ST_BLOB['abcdefgh2345/anh1.jpg'];r.dung=g.isConnected;r.ve=ST_VE===document.querySelectorAll('#stDs .o').length;
           bo=[];stMoTab();await cho(400);r.lai=!!document.querySelector('#stDs .o[data-al="abcdefgh2345"]');
-          tl0={cn:[{cn:'CN1',n:10,dy:9,kh:0}],nv:[]};stMoTab();await cho(400);r.tl=document.querySelector('#st .stTlO summary').textContent.indexOf('90%')>=0;tl0=null;
+          tl0={cn:[{cn:'CN1',n:10,dy:9,kh:0}],nv:[]};stMoTab();await cho(400);r.tl=document.querySelector('#st .stTlO summary').textContent.indexOf('90%')>=0;tl0=null;stMoTab();await cho(400);
+          stMo('abcdefgh2345');stXem('abcdefgh2345','anh1.jpg');await cho(100);SX.chon['anh1.jpg']=1;them='k9.jpg';stMoTab();r.boc=!Object.keys(ST_BLOB).length;await cho(400);r.xem=!!SX&&SX.ds.indexOf('k9.jpg')>=0&&SX.ds[SX.i]==='anh1.jpg'&&!!SX.chon['anh1.jpg'];them='';stDong();
+          var so=()=>[...document.querySelectorAll('#stDs .ngayPh')].every(n=>+n.textContent.match(/(\\d+) album/)[1]===n.nextElementSibling.children.length);stMoTab();await cho(400);stMo('abcdefgh2345');ST_TAI=true;bo=['bbbbbbbbbbbb'];stMoTab();await cho(400);r.so=so()&&document.querySelector('#stCt .stDieu .nho').textContent.endsWith('/ '+ST_DS.length)&&ST_CHON==='abcdefgh2345';bo=[];ST_TAI=false;stMoTab();await cho(400);
           stXem('abcdefgh2345','anh1.jpg');stQuen();r.ra=!SX&&!document.querySelector('#stXem.mo')&&!Object.keys(ST_BLOB).length&&!ST_KHO.chu;goi=that;veSt();await cho(500);return r}''')
-        kt(all(gh.values()) and len(gh) == 7, 'Ảnh story: album khách vừa rút bị gỡ ngay cả khi đang xem dở, đăng xuất đóng trình xem (%s)' % gh)
+        kt(all(gh.values()) and len(gh) == 10, 'Ảnh story: album khách vừa rút bị gỡ ngay cả khi đang xem dở, đăng xuất đóng trình xem (%s)' % gh)
         await pg.click(o('cccccccccccc')); await pg.wait_for_timeout(200); kt('chưa gửi ảnh lên' in await pg.inner_text('#stCt') and 'Chờ khách gửi' in await pg.inner_text(o('cccccccccccc')), 'Ảnh story: album chờ khách gửi ảnh chỉnh ghi rõ')
         # album thường: chi tiết, trình xem, chọn tệp tải
         await pg.click(o('abcdefgh2345')); await pg.wait_for_timeout(200); t = await pg.inner_text('#stCt')

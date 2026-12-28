@@ -673,13 +673,15 @@ function stCoChiaSe() { try { return !!(navigator.canShare && navigator.canShare
 function stNhanLuu(n) { return (stCoChiaSe() ? 'Lưu vào Ảnh' : 'Tải về') + (n > 1 ? ' (' + n + ')' : '') }
 function stLay(id, t) {
   var k = id + '/' + t;
-  if (!ST_BLOB[k]) ST_BLOB[k] = fetch(ST_D.goc + '/story/' + k, { credentials: 'include' }).then(function (r) { if (!r.ok) throw new Error('Không tải được ' + t); return r.blob() })
-    .then(function (b) { var f = new File([b], 'mirafilm-' + id + '-' + t, { type: b.type || (/\.mp4$/i.test(t) ? 'video/mp4' : 'image/jpeg') }); ST_BLOB[k].xong = f; return f; }, function (e) { delete ST_BLOB[k]; throw e; });
-  return ST_BLOB[k];
+  if (ST_BLOB[k]) return ST_BLOB[k];
+  var p = ST_BLOB[k] = fetch(ST_D.goc + '/story/' + k, { credentials: 'include' }).then(function (r) { if (!r.ok) throw new Error('Không tải được ' + t); return r.blob() })
+    .then(function (b) { var f = new File([b], 'mirafilm-' + id + '-' + t, { type: b.type || (/\.mp4$/i.test(t) ? 'video/mp4' : 'image/jpeg') }); p.xong = f; return f; }, function (e) { if (ST_BLOB[k] === p) delete ST_BLOB[k]; throw e; });   // kho có thể đã bị xoá hay thay trong lúc tải: chỉ động vào phần của mình
+  return p;
 }
 function stLuu(id, ds, xong) {
   if (!stCoChiaSe()) {
-    ds.forEach(function (t, i) { setTimeout(function () { var a = document.createElement('a'); a.href = ST_D.goc + '/story/' + id + '/' + t + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 700) });
+    var goc = ST_D.goc, ai = (TOI || {}).email;
+    ds.forEach(function (t, i) { setTimeout(function () { if ((TOI || {}).email !== ai || !ST_D) return; var a = document.createElement('a'); a.href = goc + '/story/' + id + '/' + t + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 700) });
     bao('Đang tải ' + ds.length + ' tệp…'); if (xong) xong(); return;
   }
   // iPhone chỉ cho mở bảng chia sẻ ngay sau lần chạm: tệp đã tải sẵn thì mở luôn, chưa thì tải xong báo chạm lần nữa
