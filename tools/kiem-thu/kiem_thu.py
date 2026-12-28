@@ -1667,7 +1667,7 @@ async def main():
         await pg.click(o('abcdefgh2345')); await pg.wait_for_timeout(200); t = await pg.inner_text('#stCt')
         kt('The Marquee | 14:05' in t and 'Vy' in t and '3 / 5' in t, 'Ảnh story: chạm ô mở chi tiết bên cạnh, có đề cử và số thứ tự')
         lk = await pg.eval_on_selector_all('#stCt .stAnh', "ds => ds.filter(a => a.querySelector('img')).map(a => [a.getAttribute('onclick').split(\"'\")[3], a.querySelector('img').getAttribute('src').split('/').pop()])")
-        kt(lk[:2] == [['anh1.jpg', 'anh1.jpg'], ['anh2.jpg', 'anh2.jpg']] and len(lk) == 5, 'ảnh story: album thiếu bản nhỏ t- thì lấy ảnh đầy đủ, không lặp ảnh ' + str(lk))
+        kt(lk[:2] == [['anh1.jpg', 'n-anh1.jpg'], ['anh2.jpg', 'n-anh2.jpg']] and len(lk) == 5, 'ảnh story: album thiếu bản nhỏ t- thì lấy bản nhỏ n-, không lặp ảnh ' + str(lk))
         await pg.click('#stCt .stAnh >> nth=1'); await pg.wait_for_timeout(400)   # 13/12 trình xem toàn màn hình trong /booth (không mở album khách)
         kt(await pg.is_visible('#stXem') and (await pg.inner_text('#sxSo')) == '2 / 6', 'ảnh story: chạm ảnh mở trình xem toàn màn hình đúng ảnh 2/6 (%s)' % await pg.inner_text('#sxSo'))
         await pg.click('#sxChon'); kt((await pg.inner_text('#sxChon')) == '✓ Đã chọn' and '1 đã chọn' in await pg.inner_text('#sxLuu'), 'ảnh story: chọn ảnh trong trình xem → nút lưu ảnh đã chọn')
