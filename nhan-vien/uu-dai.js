@@ -32,9 +32,9 @@
   function veMa() {
     var d = D, h = dau();
     if (!d) { khung(h + '<p class="cai">Đang tải…</p>'); ganDau(); return; }
-    if (KQ) h += '<div class="the" style="border-color:var(--vang);text-align:center"><p class="cai" style="margin:0">Mã ' + k(KQ.gia) + ' · đưa khách nhập ở màn thanh toán máy booth</p>' +
+    if (KQ) h += '<div class="the" style="border-color:var(--vang);text-align:center"><p class="cai" style="margin:0">Mã ' + k(KQ.gia) + ' | đưa khách nhập ở màn thanh toán máy booth</p>' +
       '<div class="dong-ho" style="letter-spacing:6px;font-size:44px" id="udMaMoi">' + e(KQ.ma) + '</div>' +
-      '<p class="cai" style="margin:0 0 10px">Dùng 1 lần' + (KQ.het ? ' · hết hạn ' + e(KQ.het.split('-').reverse().join('/')) : '') + ' · còn ' + KQ.con + ' mã ' + k(KQ.gia) + '</p>' +
+      '<p class="cai" style="margin:0 0 10px">Dùng 1 lần' + (KQ.het ? ' | hết hạn ' + e(KQ.het.split('-').reverse().join('/')) : '') + ' | còn ' + KQ.con + ' mã ' + k(KQ.gia) + '</p>' +
       '<button class="phu" type="button" id="udChep">Chép mã</button></div>';
     h += '<div class="the"><h2>Mệnh giá' + window.hoi('Chọn mệnh giá mã cần cấp cho khách. Số “còn” là mã chưa ai lấy; sắp hết thì app tự báo quản lý tạo thêm.') + '</h2>';
     if (!d.gia.length) h += '<p class="bao">Kho chưa có mã nào. Báo quản lý tạo ở mirafilm.vn/booth/ › Mã ưu đãi.</p>';
@@ -47,14 +47,14 @@
     h += '</div><div class="the"><h2>Lý do cấp mã' + window.hoi('Bắt buộc. Quản lý soát mã cấp ra theo lý do. Lấy nhầm thì bấm Trả lại trong 30 phút.') + '</h2><select id="udLy">' + L.map(function (x) { return '<option value="' + x.id + '"' + (x.id === l.id ? ' selected' : '') + '>' + e(x.ten) + (x.toiDa ? ' (tới ' + k(x.toiDa) + ')' : '') + '</option>'; }).join('') + '</select>' +
       '<input id="udLyGhi" placeholder="' + (l.ghi ? 'Bắt buộc ghi thêm (tên khách, SĐT, lỗi gì…)' : 'Ghi thêm nếu cần (tên khách, phòng…)') + '" style="margin-top:8px" maxlength="90">' +
       '<button class="chinh" type="button" id="udLay"' + (GIA ? '' : ' disabled') + '>' + (GIA ? 'Lấy mã ' + k(GIA) + ' cho ' + e(CN) : 'Chọn mệnh giá ở trên') + '</button><div class="bao" id="udBao"></div>' +
-      '<p class="cai" style="margin:10px 0 0">Mã chỉ dùng trên máy chạy app Mirafilm Booth. Máy Bella / Unibooth chưa chuyển vẫn lấy mã trong file MÃ GIẢM GIÁ.</p></div>';
+      '</div>';
     h += '<div class="the"><div class="hang2"><h2>Mã ' + (A.NV.ql ? 'đã cấp' : 'mình đã lấy') + ' (7 ngày)</h2></div>';
     if (!d.da.length) h += '<p class="cai">Chưa có.</p>';
     else h += d.da.map(function (r) {
       var dung = r.tt === 'Đã dùng';
       return '<div class="kh" style="display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--vien)">' +
-        '<div style="font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:1px;font-variant-numeric:slashed-zero">' + e(r.ma) + '<div class="cai" style="letter-spacing:0">' + k(r.gia) + ' · ' + e(r.cn) + '</div></div>' +
-        '<div style="min-width:0;font-size:13.5px;line-height:1.4"><div style="overflow:hidden;text-overflow:ellipsis">' + e(r.ly) + '</div><div class="cai">' + e(String(r.luc).slice(11, 16)) + ' ' + e(String(r.luc).slice(8, 10) + '/' + String(r.luc).slice(5, 7)) + (A.NV.ql ? ' · ' + e(r.boi) : '') + ' · ' +
+        '<div style="font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:1px;font-variant-numeric:slashed-zero">' + e(r.ma) + '<div class="cai" style="letter-spacing:0">' + k(r.gia) + ' | ' + e(r.cn) + '</div></div>' +
+        '<div style="min-width:0;font-size:13.5px;line-height:1.4"><div style="overflow:hidden;text-overflow:ellipsis">' + e(r.ly) + '</div><div class="cai">' + e(String(r.luc).slice(11, 16)) + ' ' + e(String(r.luc).slice(8, 10) + '/' + String(r.luc).slice(5, 7)) + (A.NV.ql ? ' | ' + e(r.boi) : '') + ' | ' +
         (dung ? '<span style="color:var(--xanh)">đã dùng' + (r.may ? ' ở ' + e(r.may) : '') + '</span>' : 'chưa dùng') + '</div></div>' +
         (!dung && (r.cuaToi || A.NV.ql) ? '<button class="kn2" type="button" data-tra="' + e(r.ma) + '">Trả lại</button>' : '<span></span>') + '</div>';
     }).join('');
@@ -84,7 +84,7 @@
   var KM = null, THEM = false;
   function veKm() {
     var h = dau() + '<div class="the"><h2>Tìm khách KM chờ' + window.hoi('Khách có sẵn khuyến mãi tại tiệm (review, voucher, bù lượt…). Tìm theo SĐT hoặc tên; áp dụng xong bấm Đã dùng. Khách mới được tặng KM thì bấm + Thêm khách.') + '</h2><input id="kmQ" type="search" placeholder="Tìm SĐT (vài số cuối) hoặc tên khách" value="' + e(Q) + '" autocomplete="off"><div class="hang2" style="margin-top:8px"><span class="cai" id="kmDem">' +
-      (KM ? (Q ? KM.ds.length + ' kết quả' : KM.chua + ' khách còn KM chưa dùng · đang hiện ' + KM.ds.length + ' mới nhất') : '') + '</span><button class="kn2" type="button" id="kmMoThem">+ Thêm khách</button></div></div>';
+      (KM ? (Q ? KM.ds.length + ' kết quả' : KM.chua + ' khách còn KM chưa dùng | đang hiện ' + KM.ds.length + ' mới nhất') : '') + '</span><button class="kn2" type="button" id="kmMoThem">+ Thêm khách</button></div></div>';
     if (THEM) h += formThem();
     h += '<div id="kmDs">' + dsKm() + '</div>';
     khung(h); ganDau();
@@ -97,11 +97,11 @@
     if (!KM.ds.length) return '<div class="the"><p class="cai">' + (Q ? 'Không tìm thấy khách này trong KM chờ.' : 'Chưa có khách nào còn KM.') + '</p></div>';
     return '<div class="the" style="padding:4px 16px">' + KM.ds.map(function (r) {
       return '<div style="padding:12px 0;border-top:1px solid var(--vien)" class="kmd">' +
-        '<div class="hang2"><div style="min-width:0"><b style="font-weight:600;font-size:16px">' + e(r.ten || '(không tên)') + '</b><div class="cai" style="font-variant-numeric:tabular-nums">' + e(sdtDep(r.sdt)) + (r.moi ? ' · mới thêm' : '') + '</div></div>' +
-        '<span class="tag" style="border-color:var(--vang);color:var(--vang);white-space:nowrap">' + e(r.dv) + ' · ' + e(giam(r)) + '</span></div>' +
+        '<div class="hang2"><div style="min-width:0"><b style="font-weight:600;font-size:16px">' + e(r.ten || '(không tên)') + '</b><div class="cai" style="font-variant-numeric:tabular-nums">' + e(sdtDep(r.sdt)) + (r.moi ? ' | mới thêm' : '') + '</div></div>' +
+        '<span class="tag" style="border-color:var(--vang);color:var(--vang);white-space:nowrap">' + e(r.dv) + ' | ' + e(giam(r)) + '</span></div>' +
         (r.ghi ? '<div style="font-size:13.5px;margin-top:4px;color:var(--kem)">' + e(r.ghi) + '</div>' : '') +
         '<div class="hang2" style="margin-top:8px;align-items:center">' + (r.dung
-          ? '<span style="font-size:13.5px;color:var(--phu)">✓ Đã dùng ' + e(r.ngay) + (r.cn ? ' · ' + e(r.cn) : '') + (r.boi ? ' (' + e(r.boi) + ')' : '') + '</span><button class="kn2" type="button" data-bo="' + r.id + '">Bỏ đánh dấu</button>'
+          ? '<span style="font-size:13.5px;color:var(--phu)">' + MFIC('tick') + 'Đã dùng ' + e(r.ngay) + (r.cn ? ' | ' + e(r.cn) : '') + (r.boi ? ' (' + e(r.boi) + ')' : '') + '</span><button class="kn2" type="button" data-bo="' + r.id + '">Bỏ đánh dấu</button>'
           : '<span style="font-size:13.5px;color:var(--xanh)">Chưa dùng, áp dụng được</span><button class="kn" type="button" data-dung="' + r.id + '">Đã dùng ở ' + e(CN) + '</button>') + '</div></div>';
     }).join('') + '</div>';
   }
@@ -133,7 +133,7 @@
     };
   }
   function timKm() {
-    return A.nv('kmTim', { q: Q }).then(function (d) { KM = d; if ($('kmDs')) { $('kmDs').innerHTML = dsKm(); ganDs(); $('kmDem').textContent = Q ? d.ds.length + ' kết quả' : d.chua + ' khách còn KM chưa dùng · đang hiện ' + d.ds.length + ' mới nhất'; } },
+    return A.nv('kmTim', { q: Q }).then(function (d) { KM = d; if ($('kmDs')) { $('kmDs').innerHTML = dsKm(); ganDs(); $('kmDem').textContent = Q ? d.ds.length + ' kết quả' : d.chua + ' khách còn KM chưa dùng | đang hiện ' + d.ds.length + ' mới nhất'; } },
       function (er) { if ($('kmDs')) $('kmDs').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
 

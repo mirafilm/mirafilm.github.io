@@ -24,7 +24,7 @@ function veKq() {
     var phat = d.qua.phat, nPhat = 0, giam = 0, mk = 0; phat.forEach(function (q) { nPhat += q.n; giam += q.giam; if (q.mk) mk += q.n; });
     var h = '<h2>Khách hàng thân thiết</h2><div class="chip locTq"><select aria-label="Thời gian" onchange="KQ_KY=this.value;veKq()">' + op([['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thangtruoc', 'Tháng trước']], KQ_KY) + '</select>' +
       (CN.length > 1 ? '<select aria-label="Chi nhánh" onchange="KQ_CN=this.value;veKq()">' + op([['', 'Tất cả chi nhánh']].concat(CN.map(function (c) { return [c, c] })), KQ_CN) + '</select>' : '') + '</div>' +
-      '<p class="nho" style="margin:-6px 0 12px">' + esc(thuNgay(d.tu)) + ' → ' + esc(thuNgay(d.den)) + ' | ' + esc(pv.join(', ')) + '. Báo cáo chỉ đếm số, không hiện số điện thoại. Khách 12 tháng không quay lại máy chủ tự xoá.</p>';
+      '<p class="nho" style="margin:-6px 0 12px">' + esc(thuNgay(d.tu)) + ' đến ' + esc(thuNgay(d.den)) + ' | ' + esc(pv.join(', ')) + '. Báo cáo chỉ đếm số, không hiện số điện thoại. Khách 12 tháng không quay lại máy chủ tự xoá.</p>';
     h += '<div class="the"><h3>Tra 1 khách</h3><div id="kqTra"></div></div>';
     h += '<div class="kpi kqKpi"><div><span>Khách đang lưu</span><b>' + d.tong + '</b><span>đã tích ở ' + (nCn > 1 ? 'các chi nhánh này' : esc(pv[0])) + '</span></div>' +
       '<div><span>Khách mới</span><b>' + ky.moi + '</b><span>tích lượt đầu trong kỳ</span></div>' +

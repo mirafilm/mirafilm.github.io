@@ -20,8 +20,8 @@ function pxVe(k) {
   if (p.tt === 'loi') return '<div class="pxCho">' + esc(p.loi || 'Chưa soạn được') + ' <button class="pxLai" onclick="pxLai(' + i + ')">Soạn lại</button></div>';
   if (p.tt === 'bo') return '<button class="pxLai" onclick="pxLai(' + i + ')">Soạn phương án khác</button>';
   var mo = !!PX_MO[k], duyet = p.tt === 'duyet', dem = {}; p.buoc.forEach(function (b) { dem[b.kq] = (dem[b.kq] || 0) + 1; });
-  var tom = duyet ? ['Đã duyệt', dem.xong ? dem.xong + ' bước xong' : '', dem.hen ? dem.hen + ' đang chờ' : '', dem.anh ? dem.anh + ' anh làm' : '', dem.hong ? dem.hong + ' chưa làm được' : ''].filter(Boolean).join(' | ') : 'Phương án ' + p.buoc.length + ' bước';
-  var h = '<button class="pxDau' + (duyet ? ' duyet' : '') + (dem.hong ? ' hong' : '') + '" aria-expanded="' + mo + '" onclick="pxMo(' + i + ')"><b>' + tom + '</b><span>' + esc(p.vi_sao) + '</span><em aria-hidden="true">' + (mo ? '▴' : '▾') + '</em></button>';
+  var tom = duyet ? ['Đã duyệt', dem.xong ? dem.xong + ' bước xong' : '', dem.hen ? dem.hen + ' đang chờ' : '', dem.anh ? dem.anh + ' anh làm' : '', dem.hong ? dem.hong + ' chưa làm được' : ''].filter(Boolean).join(' | ') : (mo ? 'Phương án ' : 'Xem phương án ') + p.buoc.length + ' bước';
+  var h = '<button class="pxDau' + (duyet ? ' duyet' : '') + (dem.hong ? ' hong' : '') + '" aria-expanded="' + mo + '" onclick="pxMo(' + i + ')"><b>' + tom + '</b><span>' + esc(p.vi_sao) + '</span>' + MFIC(mo ? 'len' : 'xuong') + '</button>';
   if (!mo) return h;
   h += '<div class="pxThan"><p class="pxVi">' + esc(p.vi_sao) + '</p><ol>';
   var s = PX_SUA[k] || (PX_SUA[k] = p.buoc.map(function (b) { return { bat: 1, nd: b.nd }; }));

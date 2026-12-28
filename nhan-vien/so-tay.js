@@ -8,7 +8,7 @@
   function bo(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase(); }
   var CSS = '#tabSoTay{--sd-giay:var(--the);--sd-giay2:#171412;--sd-muc:var(--kem);--sd-phu:var(--phu);--sd-ke:var(--vien);--sd-ke2:#4A403B;--sd-nhan:var(--vang);--sd-nhan-nen:rgba(232,176,74,.08)}' +
     '.st-tim{width:100%;box-sizing:border-box;font-size:16px;padding:12px 12px 12px 36px;border-radius:8px;border:1px solid var(--sd-ke);background:var(--sd-giay2) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' fill=\'none\' stroke=\'%23A89E95\' stroke-width=\'1.6\'%3E%3Ccircle cx=\'7\' cy=\'7\' r=\'5\'/%3E%3Cpath d=\'M11 11l4 4\'/%3E%3C/svg%3E") 12px 50%/16px no-repeat;color:var(--sd-muc);margin:0 0 16px}' +
-    '.st-mat{font:500 11px/16px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--sd-phu);margin:20px 0 8px}' +
+    '.st-mat{font-size:14px;line-height:20px;font-weight:600;color:var(--sd-nhan);margin:20px 0 8px}' +
     '.st-o{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
     '.st-o button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;min-height:84px;padding:12px;border:1px solid var(--sd-ke);border-radius:8px;background:var(--sd-giay);cursor:pointer;-webkit-user-select:none;user-select:none;transition:scale .12s ease-out,border-color .12s}' +
     '.st-o button:active{scale:.96}.st-o button:focus-visible{outline:2px solid var(--sd-nhan);outline-offset:2px}' +
@@ -22,7 +22,7 @@
     '.sd-buoc li:not(:last-child)::before{content:"";position:absolute;left:13.5px;top:28px;bottom:0;border-left:1px solid var(--sd-ke2)}' +
     '.sd-so{width:28px;height:28px;box-sizing:border-box;border:1px solid var(--sd-ke2);border-radius:6px;display:grid;place-items:center;font:600 12px ui-monospace,"SF Mono",Menlo,monospace;color:var(--sd-muc);background:var(--sd-giay2)}' +
     '.sd-hop{border:1px solid var(--sd-ke);border-radius:8px;padding:8px 12px 12px;background:var(--sd-giay)}' +
-    '.sd-the{font:500 10px/16px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--sd-phu)}' +
+    '.sd-the{font-size:12px;line-height:16px;font-weight:500;color:var(--sd-phu)}' +
     '.sd-t{font-size:15px;line-height:20px;font-weight:600;color:var(--sd-muc);text-wrap:pretty}.sd-d{font-size:13px;line-height:20px;color:var(--sd-phu);margin-top:4px;text-wrap:pretty}' +
     '.sd .nhan .sd-hop{border-color:var(--sd-nhan);background:var(--sd-nhan-nen)}.sd .nhan .sd-so{background:var(--sd-nhan);border-color:var(--sd-nhan);color:#1E1A18}.sd .nhan .sd-the{color:var(--sd-nhan)}' +
     /* câu hỏi rẽ nhánh: 1 thân dọc, mỗi nhánh 1 khuỷu vuông bo 8px + mũi tên */
@@ -43,7 +43,7 @@
     /* khoản → ô */
     '.sd-ghep{border:1px solid var(--sd-ke);border-radius:8px;overflow:hidden}' +
     '.sd-ghep>div{display:grid;grid-template-columns:1fr 16px minmax(0,.9fr);gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--sd-ke);font-size:13px;line-height:20px;color:var(--sd-muc)}' +
-    '.sd-ghep>div:first-child{border-top:0;background:var(--sd-giay2)}.sd-ghep>div:first-child span{font:500 10px/16px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--sd-phu)}' +
+    '.sd-ghep>div:first-child{border-top:0;background:var(--sd-giay2)}.sd-ghep>div:first-child span{font-size:12px;line-height:16px;font-weight:500;color:var(--sd-phu)}' +
     '.sd-ghep i{font-style:normal;color:var(--sd-phu);text-align:center}.sd-ghep b{font-weight:600;border:1px solid var(--sd-ke2);border-radius:4px;padding:2px 8px;justify-self:start}' +
     /* lời thoại, cảnh báo, ghi chú */
     '.sd-loi{font:italic 16px/24px Georgia,"Times New Roman",serif;color:var(--sd-muc);border-left:2px solid var(--sd-ke2);padding:0 0 0 12px;margin:0 0 12px;text-wrap:pretty}' +
@@ -52,8 +52,8 @@
     /* 21/12 Sổ tay chung: dòng chi nhánh làm khác, bước được chỉ từ Hỏi đáp, khối mới */
     '.sd-bien{font-size:12.5px;line-height:18px;margin-top:6px;background:var(--sd-giay2);border:1px solid var(--sd-ke);border-radius:6px;padding:6px 8px;color:var(--sd-muc)}.sd-bien i{font-style:normal;color:var(--sd-nhan);font-weight:600}' +
     '.sd-buoc li.chi .sd-hop{border-color:var(--sd-nhan);box-shadow:0 0 0 1.5px var(--sd-nhan);background:var(--sd-nhan-nen)}.sd-buoc li.chi .sd-so{background:var(--sd-nhan);border-color:var(--sd-nhan);color:#1E1A18}' +
-    '.sd-moi{font:600 10px/16px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:#141110;background:#6FBF7E;border-radius:4px;padding:1px 6px;display:inline-block;margin:0 0 6px}' +
-    '.st-cn{font:500 10px/16px ui-monospace,Menlo,monospace;color:var(--sd-phu);border:1px solid var(--sd-ke2);border-radius:4px;padding:0 5px;align-self:flex-start}' +
+    '.sd-moi{font-size:12px;line-height:16px;font-weight:600;color:#141110;background:#6FBF7E;border-radius:4px;padding:1px 6px;display:inline-block;margin:0 0 6px}' +
+    '.st-cn{font-size:12px;line-height:16px;font-weight:500;color:var(--sd-phu);border:1px solid var(--sd-ke2);border-radius:4px;padding:0 5px;align-self:flex-start}' +
     '.st-quay{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--sd-nhan);font-size:14px;font-weight:600}';  function bien(x) { return (x.bien || []).map(function (v) { return '<div class="sd-bien"><i>' + e(v.cn) + ':</i> ' + e(v.t) + '</div>'; }).join(''); }
   function buoc(k) {
     return '<ol class="sd sd-buoc">' + k.ds.map(function (x, i) {
@@ -74,7 +74,7 @@
   }
   function ghep(k) {
     var h = k.dau ? '<div><span>' + e(k.dau[0]) + '</span><i></i><span>' + e(k.dau[1]) + '</span></div>' : '';
-    return '<div class="sd sd-ghep">' + h + k.ds.map(function (r) { return '<div><span>' + e(r[0]) + '</span><i>→</i><b>' + e(r[1]) + '</b></div>'; }).join('') + '</div>';
+    return '<div class="sd sd-ghep">' + h + k.ds.map(function (r) { return '<div><span>' + e(r[0]) + '</span><i><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i><b>' + e(r[1]) + '</b></div>'; }).join('') + '</div>';
   }
   function khoi(k) {
     var h = khoi1(k) + (k.k !== 'buoc' && k.k !== 're' && k.k !== 'chuoi' ? bien(k) : '');

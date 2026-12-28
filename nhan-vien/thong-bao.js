@@ -29,7 +29,7 @@
     var k = $('theTBMoi');
     if (k) {
       k.classList.toggle('an', !moi.length || chiXem());
-      k.innerHTML = moi.length ? '<div class="hang2"><h2>Thông báo mới</h2><span class="cai">' + moi.length + ' chưa đọc</span></div>' + moi.slice(0, 3).map(function (x) { return mot(x); }).join('') +
+      k.innerHTML = moi.length ? '<div class="tb-gon"><i class="tb-cham"></i><span>' + (moi.length > 1 ? moi.length + ' thông báo mới' : e(moi[0].tieu)) + '</span><button type="button" class="kn2" data-tat="1">Xem</button></div><div class="hang2"><h2>Thông báo mới</h2><span class="cai">' + moi.length + ' chưa đọc</span></div>' + moi.slice(0, 3).map(function (x) { return mot(x); }).join('') +
         (moi.length > 3 ? '<button type="button" class="tb-xem" data-tat="1">Xem cả ' + moi.length + ' thông báo</button>' : '') : '';
     }
     var t = $('tabTB');
