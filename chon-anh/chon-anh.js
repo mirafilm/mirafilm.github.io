@@ -28,7 +28,7 @@ var TX = {
     duComboP: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', xongH: 'Ghép ảnh hoàn tất', xongP: 'Tải ảnh ghép khung và ảnh gốc bên dưới. Cảm ơn bạn đã chụp cùng Mirafilm.',
     daGuiC: 'Đã nhận combo {0}/{1}', daGuiL: 'Đã gửi lựa chọn', khung: 'Khung ', conC: 'Bạn còn {0} combo nữa, bấm nút bên dưới để chọn tiếp nhé.', conK: 'Combo sau có thể dùng lại khung {0} với ảnh khác, hoặc đổi khung tuỳ bạn.',
     inNgay: 'Nhân viên đang căn chỉnh và in, bạn ra quầy nhận ảnh nhé.', chonC: 'Chọn ảnh cho combo ', chonThem: 'Chọn thêm combo khác',
-    chuaGui: 'Chưa gửi được: {0}. Bạn bấm Gửi lại nhé.', xemKhung: 'Xem khung lớn', oTruoc: 'Ô trước', oSau: 'Ô sau', dong: 'Đóng',
+    chuaGui: 'Chưa gửi được: {0}. Bạn bấm Gửi lại nhé.', khoaGui: 'Đang gửi ảnh, bạn chờ chút nhé.', xemKhung: 'Xem khung lớn', oTruoc: 'Ô trước', oSau: 'Ô sau', dong: 'Đóng',
     tTruoc: 'Tấm trước', tSau: 'Tấm sau', xemTam: 'Xem tấm ',
     dangLen: 'Đang tải thêm ảnh…', dangLenP: 'Ảnh của bạn đang được tải lên, trang sẽ tự hiện ảnh trong giây lát…', taiGoc: 'Tải ảnh gốc', luuLink: 'Lưu link', alDai: 'Album của bạn: lưu ảnh, góp ý, tích lượt Khách quen', alH: 'Album của bạn', alP: 'Lưu ảnh, xem video hiệu ứng, góp ý cho tiệm và tích lượt Khách quen.', alCho: 'Ảnh lẻ đã có sẵn. Ảnh ghép khung sẽ vào album khi nhân viên chỉnh xong.', alNut: 'Mở album', alXongP: 'Ảnh ghép khung và ảnh gốc đã có trong album. Cảm ơn bạn đã chụp cùng Mirafilm.',
     luuGoiY: 'Lưu link để mở lại trang này sau', daCopy: 'Đã copy link. Dán vào Ghi chú hoặc gửi cho chính bạn, hoặc chụp màn hình trang này.',
@@ -37,7 +37,7 @@ var TX = {
     b1H: 'Bước 1/2: Thả tim ảnh bạn thích', b1P: 'Bấm ảnh để xem lớn, chạm ♡ để giữ lại. Sang bước 2 bạn ghép các ảnh đã thả tim vào khung.', daThich: 'Đã thích {0} tấm', canO: 'Khung có {0} ô', ghepKhung: 'Ghép khung', b2H: 'Bước 2/2: Ghép khung', veB1: 'Chọn ảnh', khayTim: 'Thích: {0}', khayHet: 'Tất cả: {0}', khayTrong: 'Bạn chưa thả tim ảnh nào. Xem Tất cả hoặc quay lại bước 1.', datVao: 'Chọn ảnh ở khay bên dưới', cham2: 'Chạm 2 lần vào từng ảnh để phóng to', phongN: 'Phóng to', conO: 'Còn {0} ô trống', duO: 'Đủ ô rồi', xoayN: 'Xoay', latN: 'Lật', boN: 'Bỏ', chinhN: 'Chỉnh', timZ: 'Thả tim', boTimZ: 'Đã thả tim', timGoiY: 'Ảnh thả tim sẽ hiện ở bước ghép khung', daGhep: 'Đã ghép {0}/{1}' },
   en: { tieude: 'Photos & Frame', o: 'Slot ', tam: 'photo #', chuaco: 'empty', ngang: ' | landscape',
     mau: 'Color', td: 'B&W', mau_t: 'color', td_t: 'black & white', soTam: ' photos', bamXem: 'Tap a photo to zoom in',
-    daChon: 'Selected ', kiemTra: 'Check, then tap Send', con: '', oTrong: ' slots left', dangGui: 'Sending…', gui: 'Send to print',
+    daChon: 'Selected ', kiemTra: 'Check, then tap Send', con: '', oTrong: ' slots left', khoaGui: 'Sending your photos, one moment please.', dangGui: 'Sending…', gui: 'Send to print',
     chamO: 'Tap a slot to choose | ', dangChon: ' selected', xong: 'Done', dangCo: ' has photo #', seThay: ' – will be replaced',
     oDay: 'This photo is in ', chuyen: ' – will move to ', chum: 'Pinch to zoom in\nSwipe left/right to change photo',
     tamH: 'Photo #', bo: 'Remove from ', dat: 'Put in ', dangTai: 'Your photos are still uploading. Please reopen the link in 1–2 minutes.',
@@ -548,6 +548,7 @@ function matCho(id) {
 
 // ---- màn hình chỉnh vị trí ----
 function ceMo(o) {
+  if (khoaGui()) return;
   demCA('canh');
   var c = catCua(o), a = S.anh[S.gan[o]];
   S.ce = { o: o, id: a.id, z: c.z, cx: c.cx, cy: c.cy, tay: !!(S.cat[S.khung + '|' + o] && S.cat[S.khung + '|' + o].id === a.id) };
@@ -692,7 +693,7 @@ function ve() {
       (con > 0 ? '' : ghepHtml()) + nutLuu();
     if (!xg2) {  // đã có ảnh ghép thật thì không cần bản xem trước và danh sách ô
       h += frameHtml(240, true) + '<div class="box">';
-      K.o.forEach(function (_, i) { h += '<div><span>' + oTen(i) + '</span><span style="color:var(--mo)">' + T('tam') + S.anh[S.gan[i]].so + '</span></div>'; });
+      K.o.forEach(function (_, i) { var a = S.anh[S.gan[i]]; if (a) h += '<div><span>' + oTen(i) + '</span><span style="color:var(--mo)">' + T('tam') + a.so + '</span></div>'; });
       h += '</div>';
     }
     h += (!t ? '<button class="btn ghost" data-k="combo">' + T('chonThem') + '</button>' : '') + '</div>';
@@ -822,6 +823,7 @@ function ceXoay(lat) {
   var c = catTuDong(o, id); S.ce.cx = c.cx; S.ce.cy = c.cy; S.ce.z = 1; S.ce.tay = false; ceVe();
 }
 function oXoay(o, lat) {
+  if (khoaGui()) return;
   demCA('xoay');
   var a = S.anh[S.gan[o]]; if (!a) return;
   var k = S.khung + '|' + o, x = xlO(o, a.id);
@@ -849,7 +851,10 @@ function zoomHtml() {
 }
 
 // ---------- thao tác ----------
+// 28/12 (Sổ lỗi 2d8074f0): khách gỡ ảnh trong lúc đang gửi → gửi xong trang trắng. Đang gửi thì khoá mọi thao tác sửa khung.
+function khoaGui() { if (!S.dangGui) return false; toast(T('khoaGui')); return true; }
 function dat(i, bo) {
+  if (khoaGui()) return;
   if (window.NHOM && NHOM.chan('dat', i, bo)) return;   // máy không giữ nút Gửi in: thành gợi ý cho máy chốt
   var tong = KHUNG[S.khung].o.length;
   Object.keys(S.gan).forEach(function (o) { if (S.gan[o] === i) delete S.gan[o]; });
@@ -876,7 +881,7 @@ function gui() {
   function thang() { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   // 17/12 chọn cùng nhóm: gửi qua máy chủ nhóm (chỉ máy giữ nút gửi được); máy chủ nhóm không trả lời thì gửi thẳng như cũ
   (window.NHOM && NHOM.coThat() ? NHOM.guiIn(body).then(function (r) { return r.as || { ok: false, loi: r.err }; }, thang) : thang())
-    .then(function (r) { S.dangGui = false; if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; demGui(); if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
+    .then(function (r) { S.dangGui = false; var t = $('toast'); if (t) t.remove(); if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; demGui(); if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
     .catch(function (e) { S.dangGui = false; demCA('guiloi'); ve(); alert(T('chuaGui', loiDich(e.message || e))); });
 }
 // xem lớn: tải bản nét hơn (1600px) cho tấm đang xem
@@ -964,7 +969,7 @@ document.addEventListener('click', function (e) {
   var tong = KHUNG[S.khung].o.length;
   if (b.dataset.khung) {  // đổi khung: giữ lại ảnh đã chọn của từng khung, bấm nhầm quay lại vẫn còn
     if (b.dataset.khung === S.khung) return;
-    if (window.NHOM && NHOM.chan('sua')) return;
+    if (khoaGui() || window.NHOM && NHOM.chan('sua')) return;
     demCA('doikhung');
     S.ganK[S.khung] = { gan: S.gan, act: S.act };
     var k = S.ganK[b.dataset.khung]; S.khung = b.dataset.khung; S.gan = k ? k.gan : {}; S.act = k ? k.act : 0; S.snk = null; return ve();
@@ -981,8 +986,8 @@ document.addEventListener('click', function (e) {
   switch (b.dataset.k) {
     case 'truoc': S.act = (S.act + tong - 1) % tong; return ve();
     case 'sau': S.act = (S.act + 1) % tong; return ve();
-    case 'mau': if (window.NHOM && NHOM.chan('sua')) return; S.bw = false; return ve();
-    case 'td': if (window.NHOM && NHOM.chan('sua')) return; S.bw = true; demCA('td'); return ve();
+    case 'mau': if (khoaGui() || window.NHOM && NHOM.chan('sua')) return; S.bw = false; return ve();
+    case 'td': if (khoaGui() || window.NHOM && NHOM.chan('sua')) return; S.bw = true; demCA('td'); return ve();
     case 'dong': S.zoom = null; S.phong = false; return ve();
     case 'khunglon': S.khungLon = true; return ve();
     case 'dongkhung': S.khungLon = false; return ve();
@@ -995,7 +1000,7 @@ document.addEventListener('click', function (e) {
     case 'taitim': if (!dsTim().length) return toast(T('timTrong')); S.timMo = true; return ve();
     case 'timdong': S.timMo = false; return ve();
     case 'taihet': return taiHet();
-    case 'xoaup': return xoaUp(S.zoom);
+    case 'xoaup': if (khoaGui()) return; return xoaUp(S.zoom);
     case 'guithat': S.xem = false; return gui();
     case 'xemdong': S.xem = false; return ve();
     case 'snkchinh': if (window.NHOM && NHOM.chan('sua')) return; var so = S.snk.o; S.snk = null; return ceMo(so);
