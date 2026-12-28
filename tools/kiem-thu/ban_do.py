@@ -76,7 +76,8 @@ async def mo_kem(pg, f, K):
     for tab, dich in (('ds', 'ph'), ('hd', 'ds'), ('st', 'ph'), ('gn', 'ph'), ('may', 'ph'), ('loi', 'ph'), ('dt', None), ('dg', None), ('at', 'ph'), ('cc', 'ds'), ('ma', 'ph'), ('vc', None), ('hvc', 'ph')):
         if tab == 'hvc': await f.add_script_tag(url='/booth/tai-chinh-mau.js'); await f.evaluate("HC_KY='tuan'")   # tài chính: dữ liệu mẫu có sẵn của trang
         await f.evaluate("AT_XEM='so';tab('%s')" % tab); await pg.wait_for_timeout(900)
-        mo = {'ma': "nganMaNhom('dung')", 'loi': "loiBcMo(LOI_BC.ds.filter(x=>x.bc)[0].may)"}.get(tab)
+        mo = {'ma': "nganMaNhom('dung')", 'loi': "loiBcMo(LOI_BC.ds.filter(x=>x.bc)[0].may)",
+              'st': "[...document.querySelectorAll('#stDs .o')].some(o=>(o.click(),document.querySelector('#stCt [data-kt]')))"}.get(tab)   # 28/12: chỗ bấm sang Phiên chụp nằm trong chi tiết album
         if mo: await f.evaluate(mo); await pg.wait_for_timeout(400)
         if tab == 'hvc': await f.evaluate("document.querySelector('#hvc .tcNhiet .o[data-k]').click()")
         ds = await f.evaluate("[...document.querySelectorAll('#%s [data-kt],#ngan.mo [data-kt]')].map(a=>a.dataset.kt+' '+a.dataset.kd)" % tab); print('    ', tab, len(ds), sorted(set(x.split(' ')[0] for x in ds)))
