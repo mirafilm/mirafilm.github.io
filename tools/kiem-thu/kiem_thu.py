@@ -2009,10 +2009,21 @@ async def main():
           var x = DTN_D.pb.da.find(y => pbK(y) === pbK(ds[0])), r = [x.dem === ds[0].so - 1000, x.ghi, DTN_D.pb.cho.some(y => y.cn === 'CN3'), $('pbO') && $('pbO').value, $('pbG') && $('pbG').value].join('|');
           await pbGui({ ds: ds.map(y => pbTach(pbK(y))), nhan: 0 }, () => 'b'); PB_MO = cu; mbVe(); return r; }""")
         kt(ong == 'true|rách|false|1.150.000|thiếu tờ 50', 'phong bì: Nhận cả ngay sau khi lưu số đếm không xoá số đếm, form đang gõ ở chỗ khác còn nguyên %s' % ong)
-        await pg.fill('#pbO', '800000'); await pg.fill('#pbG', '<b>mua nước</b>'); await pg.click('.pbD form button'); await pg.wait_for_timeout(400); await pg.evaluate("document.querySelector('.pbDa').open=true"); t = await pg.inner_text('.pbThe')
+        await pg.fill('#pbO', '800000'); await pg.fill('#pbG', '<b>mua nước</b>'); await pg.click('.pbD form button'); await pg.wait_for_timeout(400); await pg.evaluate("document.querySelectorAll('.pbThe details').forEach(x=>x.open=true)"); t = await pg.inner_text('.pbThe')
         kt('8 phong bì, 16.960.000đ' in t and 'thiếu 50.000đ' in t and '<b>mua nước</b>' in t, 'phong bì: đếm khác ghi lệch, tổng giảm, ghi chú không thành HTML')
         await pg.click('.pbCN button >> nth=2'); await pg.wait_for_timeout(400); kt('Không còn phong bì nào' in await pg.inner_text('.pbThe') and 'Đã nhận 4 phong bì CN3' in await pg.inner_text('#mfToast'), 'phong bì: nhận cả chi nhánh 1 lần bấm')
         await pg.click('#mfToast button'); await pg.wait_for_timeout(400); kt('8 phong bì' in await pg.inner_text('.pbThe'), 'phong bì: Hoàn tác trả lại đủ')
+        # 29/12 tổng đã nhận từng chi nhánh, cộng dồn tới khi bấm Đã nộp ngân hàng
+        PBN = "[...document.querySelectorAll('.pbTuan')].map(x => x.querySelector('.tcTieu').textContent + '|' + [...x.querySelectorAll('.pbLuoi>*,.pbTong')].map(y => (y.querySelector('summary') || y).textContent).join('|'))"
+        tn = await pg.evaluate(PBN)
+        kt(tn[0] == 'Đã nhận, chưa nộp ngân hàng 11 phong bì|CN15 phong bì, 01/12 đến 14/126.750.000đ|CN23 phong bì, 02/12 đến 09/123.730.000đ|CN33 phong bì, 04/12 đến 09/1210.420.000đ|Tổng 3 chi nhánh20.900.000đ', 'phong bì chưa nộp: tổng từng chi nhánh, lấy số đếm được, thu khác ngày vẫn cộng dồn %s' % tn[0])
+        kt('Nộp lúc 10:20 ngày 07/12 2 phong bì' in tn[1] and 'Tổng 3 chi nhánh4.150.000đ' in tn[1], 'phong bì: các lần nộp trước có tổng %s' % tn[1])
+        await pg.click('.pbTuan details[open] button:text-is("Bỏ tick") >> nth=0'); await pg.wait_for_timeout(400)
+        kt('10 phong bì' in (await pg.evaluate(PBN))[0] and await pg.locator('.pbTuan details[open]').count() >= 3, 'phong bì: bỏ tick thì tổng chưa nộp giảm, chi nhánh đang mở vẫn mở'); await pg.evaluate("pbGui({ds:[pbTach(pbK(DTN_D.pb.cho[0]))],nhan:1},()=>'x')"); await pg.wait_for_timeout(300)
+        await pg.click('button:text-is("Đã nộp ngân hàng")'); await pg.wait_for_timeout(400); tn = await pg.evaluate(PBN)
+        kt('không còn phong bì nào' in tn[0] and 'Nộp lúc 15:30 ngày 18/12 11 phong bì' in tn[1] and await pg.locator('button:text-is("Đã nộp ngân hàng")').count() == 0 and await pg.locator('button:text-is("Bỏ lần nộp này")').count() == 1, 'phong bì: bấm Đã nộp thì tổng về 0, lần nộp vào danh sách, chỉ lần mới nhất bỏ được %s' % tn[:2])
+        await pg.click('#mfToast button'); await pg.wait_for_timeout(400); kt('11 phong bì' in (await pg.evaluate(PBN))[0], 'phong bì: Hoàn tác lần nộp')
+        kt(await pg.evaluate("(()=>{const c=DTN_D.pb;DTN_D.pb={...c,nop:undefined};mbVe();const r=!document.querySelector('.pbTuan')&&/Đã nhận gần đây/.test(document.querySelector('.pbThe').textContent);DTN_D.pb=c;mbVe();return r})()"), 'phong bì: máy chủ cũ trả thiếu thì không cộng tổng')
         await pg.evaluate("TOI.dh = true; PB_MO = ''; dtnVe()"); kt(await pg.locator('.mbThe').count() == 1 and await pg.locator('.pbThe').count() == 1 and await pg.locator('.mbThe button, .pbThe button').count() == 0, 'vai điều hành: xem số dư và phong bì, không có nút nhập hay tick'); await pg.evaluate("delete TOI.dh; dtnVe()")
         await pg.evaluate("DTN_D.mb=null;DTN_D.pb=null;dtnVe()"); kt(await pg.locator('.mbThe,.pbThe').count() == 0 and 'Số dư hôm nay' in await pg.inner_text('#dtn'), 'máy chủ cũ chưa có số dư MB → trang như trước')
         await pg.evaluate("tab('dg')"); await pg.wait_for_timeout(800); t = await pg.inner_text('#dg')
