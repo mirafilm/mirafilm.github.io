@@ -126,7 +126,7 @@
       '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"></label>' +
       '<label class="chk dlok"><input type="checkbox" id="okdl"' + (S.dl ? ' checked' : '') + '><span class="small">' + t.dlok + '</span></label>' +
       (S.err && info ? '<div class="err" role="alert">' + E(S.err) + '</div>' : '') +
-      '<button type="button" class="pill gold" id="go"' + (S.busy || !info ? ' disabled' : '') + '>' + (S.busy ? t.getting : t.go) + '<span class="ic">' + MF.CLAP + '</span></button><span class="xs muted">' + t.many + '</span></div>';
+      '<button type="button" class="pill gold" id="go"' + (S.busy || !info ? ' disabled' : '') + '>' + (S.busy ? t.getting : t.go) + '<span class="ic">' + MF.IC.ve + '</span></button><span class="xs muted">' + t.many + '</span></div>';
     h += '<div class="pane" style="margin:16px 16px 28px"><h3>' + t.have + '</h3><span class="xs muted">' + t.haveP + '</span><div class="row2"><input id="tim" type="tel" inputmode="numeric" maxlength="11" value="' + E(S.tim) + '"><button type="button" class="pill line" id="find" style="height:44px;padding:0 16px">' + t.find + '</button></div>' + (S.timErr ? '<span class="err">' + E(S.timErr) + '</span>' : '') + '</div>';
     if (S.lb >= 0 && P && ph[S.lb]) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(goc(P)) + ' | ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + t.close + '" style="font-size:24px">×</button></div><img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (en() ? 'Previous photo' : 'Ảnh trước') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (en() ? 'Next photo' : 'Ảnh sau') + '">›</button></div></div>';
     var gx = document.getElementById('gal'), keep = gx ? gx.scrollLeft : 0; draw(h); var g2 = document.getElementById('gal'); if (g2 && S._keep) g2.scrollLeft = keep; S._keep = false;
@@ -149,7 +149,7 @@
     }).join('') + '</div>';
     if (S.hoi) h += '<div class="ask" style="margin-top:16px"><b>' + t.leaveQ(E(S.hoiN)) + '</b><span class="small muted">' + t.leaveP + '</span><div class="row2"><button type="button" class="pill line" id="stay">' + t.stay + '</button><button type="button" class="pill red" id="roiok" style="border:1.5px solid #E4776A;background:none;color:#F3A196">' + t.leaveOk + '</button></div></div>';
     if (S.err) h += '<div class="err" style="margin:12px 16px 0">' + E(S.err) + '</div>';
-    h += '<div class="acts" style="padding-bottom:12px"><button type="button" class="pill line" id="am"' + (S.am ? ' disabled' : '') + '>' + (S.am ? t.soundOn : t.sound).replace(/ \| (.+)$/, '<small>$1</small>') + '</button><button type="button" class="pill gold" id="more">' + t.more + '<span class="ic">' + MF.CLAP + '</span></button></div>';
+    h += '<div class="acts" style="padding-bottom:12px"><button type="button" class="pill line" id="am"' + (S.am ? ' disabled' : '') + '>' + (S.am ? t.soundOn : t.sound).replace(/ \| (.+)$/, '<small>$1</small>') + '</button><button type="button" class="pill gold" id="more">' + t.more + '<span class="ic">' + MF.IC.ve + '</span></button></div>';
     if (S.d.phong) h += bang(t, S.d);
     draw(h);
   }

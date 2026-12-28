@@ -106,7 +106,13 @@
   if (window.MutationObserver) new MutationObserver(function (ms) { if (ms.some(function (m) { return !(m.target.closest && m.target.closest('svg.ln')); })) veSau(); }).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('resize', veSau); window.addEventListener('load', veSau);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(veSau);
-  var CLAP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z" fill="currentColor"/><path d="M3.2 9.6 2.6 6.9a1 1 0 0 1 .75-1.2l15.6-3.5a1 1 0 0 1 1.2.76l.6 2.7L3.2 9.6Z" fill="currentColor"/><path d="m6.5 4.9 2.6 3.2M11 3.9l2.6 3.2M15.5 2.9l2.6 3.2" stroke="#F1DCAA" stroke-width="1.6"/><path d="M6 13.5h12" stroke="#F1DCAA" stroke-width="1.2" opacity=".6"/></svg>';
+  // Icon trong nút vàng, theo đúng việc (cùng bộ nét với menu trang chủ): lich = Đặt lịch, ve = Lấy số, tim = Kiểm tra
+  var ic = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var IC = {
+    lich: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+    ve: ic('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v12" stroke-dasharray="2 2"/>'),
+    tim: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')
+  };
   // Gọi máy chủ thật (Apps Script "Boc so cho") – giống call() trong index.html: thử lại khi máy chủ bận (Lock timeout) hoặc mất mạng
   var EXEC = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec';
   // Dữ liệu ít đổi (chi nhánh, phòng/gói, tên phòng bốc số): nhớ trên máy khách để lần sau hiện ngay, đồng thời lấy bản mới ngầm.
@@ -207,7 +213,7 @@
   function page(fn) { renderFn = fn; document.documentElement.lang = L; ready(fn); }
   function toast(msg) { var t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 2600); }
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
-  window.MF = { api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, CLAP: CLAP, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang, lienHe: lienHe };
+  window.MF = { api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, IC: IC, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang, lienHe: lienHe };
   function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.json(); }); }
   // 06/12: trang có data-nhanh (trang chủ, Phòng) vẽ ngay từ bản cấu hình đã lưu trong phiên (sessionStorage), rồi vẫn tải bản mới;
   // bản mới khác thì vẽ lại. Nhờ vậy trang hiện ngay khi chuyển trang và hiệu ứng ảnh phòng nối được giữa 2 trang.
