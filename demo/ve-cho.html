@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#140202">
 <title>Mirafilm – Demo vé chờ</title>
 <link rel="stylesheet" href="../chung/mf.css?v=e91aff3d">
-<link rel="stylesheet" href="../chung/cine.css?v=6a684e80">
-<link rel="stylesheet" href="../chung/ve-cho.css?v=6e06aece">
+<link rel="stylesheet" href="../chung/cine.css?v=81b32740">
+<link rel="stylesheet" href="../chung/ve-cho.css?v=34fbad82">
 </head>
 <body class="cine velvet">
 <div class="wrap" id="app"></div>
-<script src="../chung/mf.js?v=e82b53d3"></script>
+<script src="../chung/mf.js?v=606e3dff"></script>
 <script>
 (function () {
   var Q = null; try { Q = JSON.parse(sessionStorage.getItem('mf_demo_q') || 'null'); } catch (e) {}
@@ -34,7 +34,7 @@
       '<div class="ve-so"><div><div class="lab">' + t.yours + '</div><div class="no">' + ('0' + MY).slice(-2) + '</div></div><span class="vl"></span><div><div class="ah">' + t.ahead(AHEAD) + '</div><div class="eta">' + t.eta(eta) + '</div></div></div>' +
       '<p class="note">' + t.note + '</p><div class="cut" data-khia></div>' +
       '<div class="meta"><div><div class="k">' + t.name + '</div><div class="v">' + E(Q.ten) + '</div></div><div><div class="k">' + t.phone + '</div><div class="v">•••• ' + E(Q.sdt.slice(-4)) + '</div></div><div><div class="k">' + t.at + '</div><div class="v">' + hm(new Date(Q.at)) + '</div></div></div></div>';
-    h += '<div class="acts"><a class="pill gold" href="lay-so.html?cn=' + Q.br + '">' + t.more + '<span class="ic">' + MF.CLAP + '</span></a><a class="pill line" href="cinema.html#dang-chieu">' + t.see + '</a></div>';
+    h += '<div class="acts"><a class="pill gold ico" href="lay-so.html?cn=' + Q.br + '">' + t.more + '<span class="ic">' + MF.IC.ve + '</span></a><a class="pill line" href="cinema.html#dang-chieu">' + t.see + '</a></div>';
     document.getElementById('app').innerHTML = h;
   }
   MF.page(render);

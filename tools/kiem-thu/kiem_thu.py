@@ -100,6 +100,8 @@ def gia_lap(fn, a):
         raise ValueError('Mã dời lịch chưa đúng với số điện thoại này. Mã gồm 6 ký tự, nằm trên trang lịch của bạn.')
     if fn == 'bsThongTin':
         return {'ten': 'CN 169 Đinh Tiên Hoàng, Q1', 'phong': ['The Pop Art - Grunge', 'The Velvet Noir', 'The Elevator']}
+    if fn == 'bsBang' and len(a) > 1 and a[1] == ['VGOI']:   # 28/12 vé đã tới lượt, tên phòng dài
+        return {'ten': 'CN1', 'phong': [{'ten': 'The Pop Art - Grunge', 'dang': '1.24', 'cho': 0}], 've': [{'ma': 'VGOI', 'tt': 'goi', 'nhan': '1.24', 'truoc': 0, 'eta': '', 'phong': 'The Pop Art - Grunge', 'ten': 'Alexandra Nguyen', 'dangGoi': '1.24'}]}
     if fn == 'bsBang':
         return {'ten': 'CN1', 'phong': [{'ten': 'The Pop Art - Grunge', 'dang': '04', 'cho': 3}, {'ten': 'The Velvet Noir', 'dang': '', 'cho': 0},
                                         {'ten': 'The Elevator', 'dang': '12', 'cho': 1}]}
@@ -317,14 +319,21 @@ def gia_lap(fn, a):
                     'caTruoc': 8000000, 'nguonTruoc': 'sheets', 'ckBooth': 90000, 'ckBoothLuot': 1, 'sb': None, 'sheetsDaGui': False, 'sheetsLuc': '',
                     'viec': [{'c': 'F', 'ten': 'TRONG CA', 'mo': 'Lau gương', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': []}, {'c': 'I', 'ten': 'ẢNH KHÁCH', 'mo': '', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': [], 'tu': 'story', 'st': {'album': 12, 'dongY': 5, 'khong': 2, 'chua': 5}, 'gt': 'Story 5/12 đồng ý'}],
                     'khoan': ['Rác', 'Mua hàng Shopee', 'Khác'], 'chi': PHIEN_GIA.setdefault('chi', []), 'dangCa': ['Vân Uyên', 'Thế Hùng'], 'dsNV': ['Thế Hùng', 'Thu Tâm', 'Vân Uyên'],
-                    'ketGiu': 8000000, 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'gio': '13:30 – 17:30', 'moCa': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'gio': '13:30 – 17:30'}], 'khoa': bool(g) and not PHIEN_GIA.get('ql'), 'ghi': {'v': g, 'ten': 'Vân Uyên', 'luc': '2026-12-04 17:31:00', 'sua_luc': '', 'sua_boi': ''} if g else None, **PHIEN_GIA.get('ccThem', {})}
+                    'lechToiDa': 10000, 'dsMay': ['The Elevator', 'The Velvet Noir'], 'lyHoan': ['Khách không đợi được', 'Lý do khác'], 'ketGiu': 8000000, 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'gio': '13:30 – 17:30', 'moCa': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'gio': '13:30 – 17:30'}], 'khoa': bool(g) and not PHIEN_GIA.get('ql'), 'ghi': {'v': g, 'ten': 'Vân Uyên', 'luc': '2026-12-04 17:31:00', 'sua_luc': '', 'sua_boi': ''} if g else None, **PHIEN_GIA.get('ccThem', {})}
         if lenh == 'ccXem':   # 08/12: bảng xem lại hôm nay / hôm qua
             return {'cn': 'CN1', 'dsCN': ['CN1'], 'ngay': ['2026-12-04', '2026-12-03'], 'ds': [{'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Thu Tâm'], 'nhan': 8000000, 'dtTM': 300000, 'pkTM': 0, 'ckDoi': 0, 'chi': 0, 'phaiCon': 8300000, 'banGiao': 8300000, 'lech': 0, 'chuLay': 0, 'ckBooth': 90000, 'pkCK': 0, 'giaiTrinh': '', 'luc': '13:31', 'boi': 'Thu Tâm'}]}
         if lenh == 'chiThem':
             PHIEN_GIA['chi'].append({'id': len(PHIEN_GIA['chi']) + 1, 'so': a[2]['so'], 'khoan': a[2]['khoan'], 'nd': a[2]['nd'], 'nguoi': 'Vân Uyên', 'gio': '15:02', 'anh': '', 'cuaToi': True}); return {'id': 1}
+        if lenh == 'hoanThem':   # 28/12: hoàn tiền mặt cho khách, trùng số tiền + máy thì hỏi lại
+            tr = [c for c in PHIEN_GIA['chi'] if c.get('hoan') and c['so'] == a[2]['so'] and c['khoan'] == 'Hoàn ' + a[2]['may']]
+            if tr and not max(c['id'] for c in tr) <= int(a[2].get('chac') or 0):   # như máy chủ: có khoản mới hơn khoản đã xác nhận thì hỏi lại
+                return {'trung': True, 'id': tr[-1]['id'], 'gio': '15:10', 'nguoi': 'Vân Uyên'}
+            PHIEN_GIA['chi'].append({'id': len(PHIEN_GIA['chi']) + 1, 'so': a[2]['so'], 'khoan': 'Hoàn ' + a[2]['may'], 'hoan': True, 'nd': a[2]['ly'], 'nguoi': 'Vân Uyên', 'gio': '15:10', 'anh': '', 'cuaToi': True}); return {'id': 2}
         if lenh == 'ccGui':
             if PHIEN_GIA.get('matMang'):
                 raise ConnectionError()
+            if PHIEN_GIA.pop('chenHoan', None):
+                PHIEN_GIA['chi'].append({'id': 99, 'so': 33000, 'khoan': 'Hoàn The Pop Art', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '17:29', 'anh': '', 'cuaToi': False}); raise ValueError('Còn LỆCH – ghi giải trình trước khi gửi')
             PHIEN_GIA['cc'] = a[2]['v']; return {'ok': True, 'phaiCon': 0, 'lech': 0}
         if lenh == 'baoSuCo':
             PHIEN_GIA['suco'] = a[2]; return {'id': 1, 'anh': ''}
@@ -885,10 +894,14 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
             return await route.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type'})
         if req.method == 'POST' and ('api=1' in req.url or 'api.mirafilm.vn' in req.url):
             d = json.loads(req.post_data or '{}')
+            giu = PHIEN_GIA.get('giu_lenh')   # (tên lệnh, asyncio.Event): giữ câu trả lời tới khi bài thử cho đi
+            if giu and giu[0] in (d.get('args') or []): await giu[1].wait()
             if PHIEN_GIA.get('tre'):   # giả lập mạng chậm (giây)
                 await asyncio.sleep(PHIEN_GIA['tre'])
             try:
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
+                cu = PHIEN_GIA.get('giu_cu')   # như giu_lenh nhưng tính câu trả lời ngay rồi mới giữ: câu cũ về muộn
+                if cu and cu[0] in (d.get('args') or []): body = json.loads(json.dumps(body)); await cu[1].wait()
             except ValueError as x:
                 body = {'ok': False, 'err': str(x), **({'can': 'ma2'} if isinstance(x, CanMa) else {})}
             except ConnectionError:   # giả lập mất mạng
@@ -1198,6 +1211,19 @@ async def main():
             pg = await trang(b, u)
             kt(await pg.locator('.tinh').count() == 0 and await pg.locator('.price .p').count() >= 2 and await pg.evaluate("[...document.querySelectorAll('.gal img')].every(i=>!i.complete||i.naturalWidth>0)") and '/dat-lich/?cn=' in await pg.get_attribute('.acts .gold', 'href') and not pg._loi, 'trang riêng của phòng %s vẽ đủ ảnh, giá, nút đặt %s' % (u, pg._loi))
             await pg.close()
+        TRONG = '''(q) => [...document.querySelectorAll(q)].filter(e => { const r = document.createRange(); r.selectNodeContents(e); const v = e.querySelector(':scope>svg.ln'), le = v ? 13 : 4; if (v) r.setEndBefore(v); const c = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return c.left < b.left + le || c.right > b.right - le; }).map(e => e.innerText).concat(document.documentElement.scrollWidth > innerWidth ? ['trang rộng ' + document.documentElement.scrollWidth] : [])'''
+        for rong in (320, 354, 390):   # 28/12: 354 = iPhone 390 mở trong app TikTok (trang bị phóng to 10%)
+            for lang in ('en', 'vi'):
+                pg = await trang(b, '/phong/the-pop-art-grunge/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.acts .pill')
+                kt(not x and await pg.evaluate("document.querySelector('.hdr-title').offsetHeight < 30"), 'trang phòng %dpx %s: chữ + icon nằm gọn trong nút, tên phòng 1 dòng %s' % (rong, lang, x)); await pg.close()
+                pg = await trang(b, '/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.cta2 .tk')
+                kt(not x, 'trang chủ %dpx %s: 2 nút vé, chữ không chạm viền vé %s' % (rong, lang, x)); await pg.close()
+                pg = await trang(b, '/lay-so/?cn=CN1&k=1234&t=VGOI', kich=(rong, 844), lang=lang); await pg.wait_for_selector('.ve-so'); x = await pg.evaluate(TRONG, '.acts .pill, .ve-so')
+                kt(not x, 'vé số chờ %dpx %s: ĐẾN LƯỢT BẠN, tên phòng, nút báo không bị cắt %s' % (rong, lang, x)); await pg.close()
+        for u, q, k in (('/phong/the-cabin/', '.acts .gold', 'lich'), ('/lay-so/?cn=CN1&k=1234', '#go', 've'), ('/loyalty/#demo', '#go', 'tim')):   # 28/12 icon theo đúng việc, nằm trong huy hiệu tròn, chữ không đè huy hiệu
+            for lang in ('en', 'vi'):
+                pg = await trang(b, u, kich=(320, 844), lang=lang); await pg.wait_for_selector(q); x = await pg.evaluate(TRONG, q)
+                kt(not x and await pg.evaluate("([q, k]) => { const d = document.createElement('i'); d.innerHTML = MF.IC[k]; return [...document.querySelectorAll(q)].every(e => { const i = e.querySelector('.ic'), r = document.createRange(), a = i.getBoundingClientRect(), n = e.getBoundingClientRect(); r.selectNodeContents(e); r.setEndBefore(i); return i.innerHTML === d.innerHTML && r.getBoundingClientRect().right <= a.left - 4 && r.getBoundingClientRect().left >= n.left + 8 && a.right <= n.right - 4; }); }", [q, k]) and not pg._loi, 'nút %s %s: đúng icon "%s", không tràn ở 320px %s %s' % (u, lang, k, x, pg._loi)); await pg.close()
         for u in [x for x in sm if x.startswith('/chi-nhanh/')]:
             pg = await trang(b, u, kich=(320, 700))
             kt(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth") and await pg.locator('.ph a').count() >= 1 and await pg.locator('footer.mfpl').count() == 1 and not pg._loi, 'trang chi nhánh %s: không tràn 320px, có phòng + chân trang' % u)
@@ -1409,17 +1435,76 @@ async def main():
         kt('12 album | 5 đồng ý | 2 không | 5 chưa trả lời' in t and 'Máy tự điền' in t and await pg.locator('#tabChot [data-viec="I"]').count() == 0, 'chốt ca: ô Ảnh story máy tự điền, không chọn tay (15/12)')
         if LUU_ANH: await pg.locator('#tabChot .the:has(.viec2)').screenshot(path='/tmp/kiem-thu/story-chot-ca.png')
         kt('Lệch' in t and await pg.locator('#ccGT').count() == 1 and await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: bàn giao lệch → bắt giải trình, khoá Gửi')
+        # 28/12: lệch quá 10.000đ → 4 câu hỏi + chọn lý do; hoàn tiền ghi riêng, két tự trừ
+        kt('Két lệch −50.000' in t and await pg.locator('#ccHoiL .h1').count() == 4 and await pg.locator('#ccHoiL .lyL button').count() == 6, 'chốt ca: lệch quá 10.000đ → 4 câu hỏi và 6 lý do')
+        await pg.click('[data-hoi="hoan"][data-gt="co"]'); await pg.wait_for_timeout(200)
+        kt(await pg.locator('#ccHoanF').is_visible(), 'chốt ca: có hoàn tiền mà chưa ghi → mở ô ghi khoản hoàn')
+        await pg.fill('#ccHoanSo', '30000'); await pg.select_option('#ccHoanMay', 'The Elevator'); await pg.select_option('#ccHoanLy', 'Khách không đợi được')
+        await pg.click('[data-hoi="dem"][data-gt="co"]'); await pg.wait_for_timeout(100)
+        kt(await pg.input_value('#ccHoanSo') == '30.000' and await pg.input_value('#ccHoanMay') == 'The Elevator' and await pg.locator('#ccHoanF').is_visible(), 'chốt ca: đang ghi khoản hoàn mà chạm câu khác → không mất chữ đã gõ')
+        if LUU_ANH: await pg.locator('#tabChot .the:has(#ccBG)').screenshot(path='/tmp/kiem-thu/chot-ca-hoan.png')
+        await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#tabChot'); kt('8.220.000' in t and 'Hoàn The Elevator' in t and 'Két lệch −20.000' in t, 'chốt ca: ghi khoản hoàn → két tự trừ, số lệch còn lại đúng')
+        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '30000'); await pg.select_option('#ccHoanMay', 'The Elevator'); await pg.select_option('#ccHoanLy', 'Khách không đợi được'); await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(400)
+        kt('không cần ghi lại' in await pg.inner_text('#ccHoanBao') and len(PHIEN_GIA['chi']) == 2, 'chốt ca: ghi trùng khoản hoàn → hỏi lại, không lưu thêm'); await pg.click('#ccHoanMo')
+        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '30000'); await pg.select_option('#ccHoanMay', 'The Velvet Noir'); await pg.select_option('#ccHoanLy', 'Khách không đợi được'); await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(400)
+        kt(len(PHIEN_GIA['chi']) == 3 and not await pg.locator('#ccHoanF').is_visible(), 'chốt ca: cùng số tiền nhưng khác máy → ghi luôn, không hỏi'); PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '10000'); await pg.select_option('#ccHoanMay', 'The Elevator'); await pg.select_option('#ccHoanLy', 'Khách không đợi được')
+        PHIEN_GIA['chi'].append({'id': 99, 'so': 10000, 'khoan': 'Hoàn The Elevator', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '15:12', 'anh': '', 'cuaToi': False})
+        await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(500)
+        kt(not await pg.locator('#ccHoanF').is_visible() and 'Két lệch −10.000' not in await pg.inner_text('#tabChot') and '8.210.000' in await pg.inner_text('#tabChot'), 'chốt ca: máy booth vừa tự ghi khoản đó → tải số mới, đóng ô, không mời ghi thêm')
+        PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        # bạn khác vừa ghi 1 khoản hoàn KHÁC (máy khác) trong lúc hỏi trùng → vẫn phải hỏi, không báo nhầm là đã trừ
+        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '30000'); await pg.select_option('#ccHoanMay', 'The Elevator'); await pg.select_option('#ccHoanLy', 'Khách không đợi được')
+        PHIEN_GIA['chi'].append({'id': 98, 'so': 5000, 'khoan': 'Hoàn The Velvet Noir', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '15:12', 'anh': '', 'cuaToi': False})
+        PHIEN_GIA['giu_lenh'] = ('hoanThem', asyncio.Event()); await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(200); khoa = await pg.locator('#ccHoanSo[disabled]').count(); PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(500)
+        kt(khoa == 1 and await pg.locator('#ccHoanSo:not([disabled])').count() == 1 and 'không cần ghi lại' in await pg.inner_text('#ccHoanBao') and 'Vẫn lưu' in await pg.inner_text('#ccHoanLuu'), 'chốt ca: đang lưu thì khoá ô; khoản khác vừa ghi không bị nhầm là khoản này')
+        # vừa hỏi trùng xong lại có thêm 1 khoản cùng số, cùng máy → bấm Vẫn lưu phải hỏi lại theo khoản mới
+        so_chi = len(PHIEN_GIA['chi']); PHIEN_GIA['chi'].append({'id': 99, 'so': 30000, 'khoan': 'Hoàn The Elevator', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '15:13', 'anh': '', 'cuaToi': False})
+        await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(500); kt(len(PHIEN_GIA['chi']) == so_chi + 1, 'chốt ca: có khoản mới hơn khoản đã xác nhận → hỏi lại, không trừ két thêm'); PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        if await pg.locator('#ccHoanF').is_visible(): await pg.click('#ccHoanMo')
+        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '30000'); await pg.select_option('#ccHoanMay', 'The Elevator'); await pg.select_option('#ccHoanLy', 'Khách không đợi được'); await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(500)
+        await pg.click('[data-hoi="hoan"][data-gt="khong"]'); await pg.wait_for_timeout(150)
+        kt(await pg.locator('[data-hoi="hoan"][data-gt="co"].on').count() == 1 and await pg.locator('[data-hoi="hoan"][data-gt="khong"].on').count() == 0, 'chốt ca: ca đã có khoản hoàn thì không chọn Không được, câu gửi quản lý khớp với két')
+        PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        for k, g in [('dem', 'co'), ('coc', 'khong'), ('pk', 'co')]: await pg.click(f'[data-hoi="{k}"][data-gt="{g}"]'); await pg.wait_for_timeout(80)
+        await pg.click('[data-hoi="ly"][data-gt="Chưa rõ"]'); await pg.wait_for_timeout(100)
+        kt(await pg.locator('#ccGui:not([disabled])').count() == 1 and 'báo ngay' in await pg.inner_text('#ccHoiL'), 'chốt ca: chưa rõ lý do vẫn gửi được, ghi rõ quản lý được báo ngay')
+        await pg.click('#ccGui'); await pg.wait_for_timeout(150)
+        kt(await pg.locator('#ccGui[data-chac="1"]').count() == 0 and PHIEN_GIA.get('cc') is None and await pg.locator('#ccHoanF').is_visible(), 'chốt ca: còn khoản hoàn chưa lưu → chưa cho gửi'); await pg.click('#ccHoanMo'); await pg.wait_for_timeout(100)
+        await pg.click('[data-hoi="ly"][data-gt="Thối nhầm tiền"]'); await pg.wait_for_timeout(100); kt(await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: chọn lý do khác thì phải ghi rõ')
+        if LUU_ANH: await pg.locator('#tabChot .the:has(#ccBG)').screenshot(path='/tmp/kiem-thu/chot-ca-hoi.png')
         await pg.fill('#ccGT', 'Thối nhầm khách 50k lúc 16:40')
         kt(await pg.locator('#ccGui:not([disabled])').count() == 1, 'chốt ca: ghi giải trình → mở Gửi')
         await pg.click('#thanh >> text=Ca'); await pg.evaluate("document.getElementById('tabChot').innerHTML=''"); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
         kt(await pg.input_value('#ccBG') == '8.200.000' and 'mfcc|CN1|2026-12-04|Ca 2' in await pg.evaluate('Object.keys(localStorage).join()'), 'chốt ca: nháp tự lưu trong máy (mở lại vẫn còn)')
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        # vừa lưu khoản hoàn mà số két mới chưa về → chưa cho gửi chốt ca
+        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '30000'); await pg.select_option('#ccHoanMay', 'The Velvet Noir'); await pg.select_option('#ccHoanLy', 'Khách không đợi được')
+        PHIEN_GIA['giu_lenh'] = ('ccMo', asyncio.Event()); await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(300); await pg.click('#ccGui'); await pg.wait_for_timeout(200)
+        chan = 'đang tải lại số két' in await pg.inner_text('#mfToast') and await pg.locator('#ccGui[data-chac="1"]').count() == 0 and PHIEN_GIA.get('cc') is None
+        PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(600); await pg.click('#ccGui'); await pg.wait_for_timeout(150)
+        kt(chan and await pg.locator('#ccGui[data-chac="1"]').count() == 1, 'chốt ca: vừa lưu khoản hoàn, số két chưa tải lại xong → chưa cho gửi; tải xong thì gửi được'); PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500)
+        # Codex lượt 4: câu trả lời cũ về muộn không đè số két mới; ô khoản chi đang gõ không mất; đang lưu khoản chi thì chưa cho gửi
+        cu = asyncio.Event(); PHIEN_GIA['giu_cu'] = ('ccMo', cu); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(200); PHIEN_GIA.pop('giu_cu')
+        PHIEN_GIA['chi'].append({'id': 97, 'so': 7777, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'gio': '15:20', 'anh': '', 'cuaToi': True}); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); moi = '7.777' in await pg.inner_text('#tabChot'); cu.set(); await pg.wait_for_timeout(400)
+        kt(moi and '7.777' in await pg.inner_text('#tabChot'), 'chốt ca: số két cũ về muộn → không đè số mới'); PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '45000'); await pg.fill('#ccChiND', '2 bình nước'); await pg.click('#ccHoanMo'); await pg.wait_for_timeout(100)
+        con = await pg.locator('#ccChiSo').is_visible() and await pg.input_value('#ccChiSo') == '45.000' and await pg.input_value('#ccChiND') == '2 bình nước'; await pg.click('#ccHoanMo'); so_chi = len(PHIEN_GIA['chi'])
+        PHIEN_GIA['giu_lenh'] = ('chiThem', asyncio.Event()); await pg.click('#ccChiLuu'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(150); chan = 'đang lưu' in await pg.inner_text('#mfToast') and PHIEN_GIA.get('cc') is None
+        PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(700); kt(con and chan and len(PHIEN_GIA['chi']) == so_chi + 1 and await pg.input_value('#ccChiSo') == '', 'chốt ca: mở ô hoàn tiền không mất khoản chi đang gõ; đang lưu khoản chi thì chưa cho gửi; lưu xong ô trống lại'); PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500)
+        kt(await pg.evaluate('''async () => { const f = document.getElementById('ccChiAnh'), dt = new DataTransfer(), c = document.createElement('canvas'); c.width = c.height = 9;
+          const b = await new Promise(r => c.toBlob(r, 'image/png')); dt.items.add(new File([b], 'a.png', { type: 'image/png' })); f.files = dt.files; f.dispatchEvent(new Event('change')); document.getElementById('ccChiF').removeAttribute('data-k'); document.getElementById('ccHoanMo').click(); document.getElementById('ccHoanMo').click();
+          await new Promise(r => setTimeout(r, 400)); return document.getElementById('ccChiXem').classList.contains('an'); }'''), 'chốt ca: ảnh hoá đơn đọc xong muộn → không dính sang khoản khác')
+        PHIEN_GIA['chenHoan'] = True; await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(700)
+        kt('33.000' in await pg.inner_text('#tabChot') and 'LỆCH' in (await pg.inner_text('#mfToast')).upper() and await pg.input_value('#ccBG') == '8.200.000', 'chốt ca: máy booth ghi khoản hoàn đúng lúc gửi → báo lệch, tải số két mới, giữ nháp')
+        PHIEN_GIA['chi'] = [c for c in PHIEN_GIA['chi'] if c['id'] != 99]; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500)
         PHIEN_GIA['matMang'] = True
         await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(500)
         kt('mất mạng' in (await pg.inner_text('#mfToast')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower(), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
         PHIEN_GIA['matMang'] = False
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
-        t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'chỉ quản lý được sửa' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
+        t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and PHIEN_GIA['cc']['giaiTrinh'] == 'Thối nhầm tiền: Thối nhầm khách 50k lúc 16:40 (đã đếm lại két, có hoàn tiền, không có khách cọc, phụ kiện đủ)' and PHIEN_GIA['cc']['hoi']['ly'] == 'Thối nhầm tiền' and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'chỉ quản lý được sửa' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nSoTayQL'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabSoTay'); kt('Chốt ca' in t and 'Xử lý khiếu nại' in t and await pg.locator('#stTim').count() == 1 and await pg.locator('#tabSoTay [data-st]').count() == 0, 'sổ tay: chung 3 chi nhánh, ô tìm + chủ đề (không còn chọn CN)')
         # 21/12 tab Hỏi đáp: hỏi → trợ lý trả lời ngay dưới câu hỏi, nút làm ngay + chip Sổ tay mở đúng bước
@@ -2463,6 +2548,16 @@ async def main():
         pg = await trang(b, '/a/#abcdefgh2345', ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
         await pg.wait_for_timeout(12500)
         kt(await pg.is_visible('#st') and await pg.locator('#st [data-st]').count() == 3 and 'Nếu bạn đồng ý, Mirafilm xin đăng ảnh, video này lên mạng xã hội và dùng để quảng bá tiệm nhé.' in ' '.join((await pg.inner_text('#st')).split()), 'album: thẻ story 3 lựa chọn, đúng câu')
+        # 28/12 (Hào): tiêu đề vừa một dòng, chữ mô tả chạy hết bề ngang thẻ (không ngắt sớm)
+        DONG = "(function(q){var h=document.querySelector(q),c=getComputedStyle(h);return Math.round(h.getBoundingClientRect().height/parseFloat(c.lineHeight))})"   # số dòng
+        DU = "(function(q){var h=document.querySelector(q),r=document.createRange();r.selectNodeContents(h);return h.clientWidth-r.getBoundingClientRect().width})"   # chỗ thừa: phông mỗi máy rộng hẹp khác nhau chút
+        cu = pg.viewport_size
+        for w in (360, 375, 390, 430):
+            await pg.set_viewport_size({'width': w, 'height': 844}); await pg.wait_for_timeout(150)
+            dau = await pg.evaluate("(function(){var n=document.querySelector('#st p').firstChild,r=document.createRange(),y,i=0;for(;i<n.length;i++){r.setStart(n,i);r.setEnd(n,i+1);var b=r.getBoundingClientRect();if(!b.width)continue;if(y==null)y=b.top;else if(b.top>y+8)break}return n.data.slice(0,i).trim().replace(/\\u00a0/g,' ')})()")
+            du = await pg.evaluate(DU + "('#st h2')")
+            kt(await pg.evaluate(DONG + "('#st h2')") == 1 and du >= 6 and (w < 375 or dau == 'Nếu bạn đồng ý, Mirafilm xin đăng ảnh,'), 'album: thẻ story %dpx tiêu đề một dòng, mô tả chạy hết dòng (thừa %.0fpx, %s)' % (w, du, dau))
+        await pg.set_viewport_size(cu)
         kt('Rút lại' not in await pg.inner_text('#st') and 'tối đa' not in await pg.inner_text('#st'), 'album: không có dòng rút lại / giữ tối đa (Hào bỏ 10/12)')
         if LUU_ANH: await (await pg.query_selector('#st')).screenshot(path='/tmp/kiem-thu/story-album-hoi.png')
         await pg.click('#st [data-st="dong_y"]'); await pg.wait_for_timeout(300)

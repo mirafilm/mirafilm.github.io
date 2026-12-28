@@ -25,3 +25,11 @@
 .acts{margin-top:auto;padding:32px 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 /* 10/12: "Dự kiến tới lượt" không gãy 1 chữ xuống dòng */
 .ve-so .eta{white-space:nowrap}
+/* 28/12: máy ≤ 479px: số co lại, chữ bên phải (còn mấy người, ĐẾN LƯỢT BẠN, tên phòng) xuống dòng chứ không bị cắt; tên khách 1 hàng riêng */
+.ve-so{grid-template-columns:auto 1px minmax(0,1fr)}
+@media (max-width:479px){
+.ve-so{column-gap:12px;padding:18px}.ve-so .no{font-size:clamp(56px,17.5vw,84px)}
+.ve-so .ah{font-size:21px;text-wrap:balance}.ve-so .eta{white-space:normal;font-size:11.5px;letter-spacing:-.02em;text-wrap:balance}
+.tk.den .eta b{font-size:17px;line-height:22px}
+.meta{grid-template-columns:auto minmax(0,1fr);row-gap:14px}.meta>div:first-child{grid-column:1/-1;padding:0}.meta>div:nth-child(2){padding-left:0;border-left:0}
+}

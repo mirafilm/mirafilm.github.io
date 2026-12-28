@@ -420,7 +420,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="/chung/nut.js?v=15f27394"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
-<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=f3f0fbdd"></script>
+<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=e6ab6d1f"></script>
 <script src="khach.js?v=d9301394"></script>
 <script src="dang-ky.js?v=2bf1ca65"></script>
 <script src="duyet.js?v=d7cee489"></script>
@@ -445,7 +445,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
       .then(function (j) { if (!j.ok) { var e = new Error(j.err || 'Lỗi'); e.can = j.can; throw e; } return j.d; });
   }
   var XEM = ''; try { XEM = localStorage.getItem('mfnv_xem') || ''; } catch (e) { }   // admin: "xem như" ai (05/12)
-  function nv(lenh, a) { a = a || {}; if (XEM && !a.xemNhu) a.xemNhu = XEM; return api('btNV', ['', lenh, a]).then(function (d) { demViec('ok_', lenh, a); return d; }, function (e) { if (!/Phiên đăng nhập|dành cho tài khoản|Mất kết nối/.test(e.message)) demViec('loi_', lenh, a); throw e; }).catch(function (e) { if (/Phiên đăng nhập đã hết|dành cho tài khoản nhân viên/.test(e.message)) { moDN(e.message); } throw e; }); }
+  function nv(lenh, a) { a = a || {}; if (XEM && !a.xemNhu) a.xemNhu = XEM; return api('btNV', ['', lenh, a]).then(function (d) { if (!(d && d.trung && lenh === 'hoanThem')) demViec('ok_', lenh, a); return d; }, function (e) { if (!/Phiên đăng nhập|dành cho tài khoản|Mất kết nối/.test(e.message)) demViec('loi_', lenh, a); throw e; }).catch(function (e) { if (/Phiên đăng nhập đã hết|dành cho tài khoản nhân viên/.test(e.message)) { moDN(e.message); } throw e; }); }
   // 05/12 nhanh hơn: lệnh chỉ đọc → hiện NGAY dữ liệu lần trước (lưu trong máy), rồi tự thay bằng số mới khi máy chủ trả về.
   // ve(d, cu): cu = true khi đang là dữ liệu cũ. Mất mạng mà có dữ liệu cũ → giữ nguyên, không báo lỗi đè lên.
   function nhoK(lenh, a) { return 'mfnv_c|' + XEM + '|' + lenh + '|' + JSON.stringify(a || {}); }
@@ -470,7 +470,7 @@ button:disabled:not(.chinh):not(.kn):not(.kn2):not(.sb-n) { opacity: .5; }
   };
   // 23/12 (Hào duyệt): đếm thao tác ẩn danh (chung/dem.js) – tổng cả 3 chi nhánh theo tuần, không gửi ai làm; quản lý và admin không đếm. Bật: mirafilm.json › dem_thao_tac.app_nv
   // KHÔNG thêm vào DEM_VIEC: góp ý ẩn danh, chuyện riêng, mật khẩu, việc quản lý.
-  var DEM_VIEC = ['vaoCa', 'raCa', 'ccGui', 'chiThem', 'ghiChu', 'baoSuCo', 'dk', 'xinDoi', 'xinCheo', 'cheoTraLoi', 'layMa', 'traMa', 'kmDung', 'hdHoi', 'sbLenh'], ccTu = null, ccTong = 0;
+  var DEM_VIEC = ['vaoCa', 'raCa', 'ccGui', 'chiThem', 'hoanThem', 'ghiChu', 'baoSuCo', 'dk', 'xinDoi', 'xinCheo', 'cheoTraLoi', 'layMa', 'traMa', 'kmDung', 'hdHoi', 'sbLenh'], ccTu = null, ccTong = 0;
   function demTabChot(t) { if (!window.DEM) return; if (ccTu !== null) { ccTong += DEM.giay() - ccTu; ccTu = null; } if (t === 'tabChot') ccTu = DEM.giay(); }
   function demViec(kq, lenh, a) {
     if (!window.DEM || DEM_VIEC.indexOf(lenh) < 0 || (lenh === 'dk' && a.fn !== 'dkBam')) return;   // 'dk' còn là lệnh đọc lịch, tự hỏi lại mỗi 15 giây: chỉ đếm lúc bấm ô ca

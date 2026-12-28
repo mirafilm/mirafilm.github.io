@@ -47,7 +47,7 @@
     var h = MF.bar() + MF.header('') + '<div class="ly"><h1 class="ly-h1">' + t.h1 + '</h1><p class="small muted lead">' + t.lead + '</p>' +
       '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"' + (bad ? ' class="bad" aria-invalid="true"' : '') + ' aria-describedby="sdt-h"></label>' +
       '<span class="xs muted hint' + (bad ? ' bad' : '') + '" id="sdt-h" style="margin-top:-6px" aria-live="polite">' + (bad ? E(S.loi) : t.hint) + '</span>' +
-      '<button type="button" class="pill gold" id="go"' + (!ok || S.dang ? ' disabled' : '') + '>' + t.go + '<span class="ic">' + MF.CLAP + '</span></button></div>';
+      '<button type="button" class="pill gold ico" id="go"' + (!ok || S.dang ? ' disabled' : '') + '>' + t.go + '<span class="ic">' + MF.IC.tim + '</span></button></div>';
     if (S.daXoa) h += '<div class="ly-kq' + (S.vao ? ' vao' : '') + '" style="text-align:center"><h3>' + t.daXoa + '</h3></div><div style="height:28px"></div>';
     else if (S.d && !S.d.co) h += '<div class="ly-kq' + (S.vao ? ' vao' : '') + '" style="text-align:center"><h3>' + t.none + '</h3><p class="small" style="margin:0">' + t.noneP + '</p></div><div style="height:28px"></div>';
     else if (S.d) {
