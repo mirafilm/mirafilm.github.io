@@ -1,6 +1,6 @@
 /* exported laMay, gom, soDo, ghepTq */
 // 25/12: phần tính doanh thu trong ngày, tách khỏi booth.js để Tổng quan và dãy số đầu trang Bản đồ (/booth/ban-do/) luôn ra cùng một số.
-function laMay(p) { return !/^(In (thêm|lại)|Test)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
+function laMay(p) { return !/^(In (thêm|lại)|Test|Chụp bù|Hoàn tiền|Chưa in)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
 function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0, them: 0, ca: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; if (p.them) { r.them += (p.tm || 0) + (p.ck || 0); r.ca += p.ca ? 1 : 0; return; } r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
 // 17/12 (Hào OK): mỗi ca đã chốt thêm 1 dòng "them" = chốt ca − tiền máy trong khung giờ ca. Ca 3 qua 0h: phần sau 0h trừ vào ngày sau.
 function ngayKe(s) { var p = s.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + 1)); return d.toISOString().slice(0, 10); }
