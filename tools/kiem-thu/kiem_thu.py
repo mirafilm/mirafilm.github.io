@@ -100,6 +100,8 @@ def gia_lap(fn, a):
         raise ValueError('Mã dời lịch chưa đúng với số điện thoại này. Mã gồm 6 ký tự, nằm trên trang lịch của bạn.')
     if fn == 'bsThongTin':
         return {'ten': 'CN 169 Đinh Tiên Hoàng, Q1', 'phong': ['The Pop Art - Grunge', 'The Velvet Noir', 'The Elevator']}
+    if fn == 'bsBang' and len(a) > 1 and a[1] == ['VGOI']:   # 28/12 vé đã tới lượt, tên phòng dài
+        return {'ten': 'CN1', 'phong': [{'ten': 'The Pop Art - Grunge', 'dang': '1.24', 'cho': 0}], 've': [{'ma': 'VGOI', 'tt': 'goi', 'nhan': '1.24', 'truoc': 0, 'eta': '', 'phong': 'The Pop Art - Grunge', 'ten': 'Alexandra Nguyen', 'dangGoi': '1.24'}]}
     if fn == 'bsBang':
         return {'ten': 'CN1', 'phong': [{'ten': 'The Pop Art - Grunge', 'dang': '04', 'cho': 3}, {'ten': 'The Velvet Noir', 'dang': '', 'cho': 0},
                                         {'ten': 'The Elevator', 'dang': '12', 'cho': 1}]}
@@ -254,7 +256,7 @@ def gia_lap(fn, a):
                     'hoanTac': 'ht-1' if x.get('fn') == 'moiVao' else '',
                     'sap': [{'ma': 'MF1-1205-01', 'ten': 'An', 'sdt': '0900000000', 'maDoi': 'K7P2XM', 'gio': '10:00', 'phut': 10, 'tien': 50000, 'tt': 'da_xn', 'ttNhan': 'Đã cọc', 'gy': '', 'phong': 'The Pop Art', 'ngayNhan': 'T7 05/12'}]}
         if lenh == 'caToi':
-            return {'ten': 'Vân Uyên', 'luc': '13:30 04/12', 'moc': {'CN1': {'A': [[3000000, 30000], [3500000, 50000]], 'B': [[3000000, 30000], [3500000, 50000]], 'F': [[5000000, 60000]]}, 'CN2': {'A': [[3600000, 30000]]}}, 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [{'d': '2026-12-03', 'cn': 'CN1', 'ca': 'Ca 2', 'loai': 'T2-T5', 'gio': 4, 'luong': 100000, 'thuong': 20000}], 'tong': {'ca': 1, 'gio': 4, 'luong': 100000, 'thuong': 20000}}]}
+            return {'ten': 'Vân Uyên', 'luc': '13:30 04/12', 'moc': {'CN1': {'A': [[3000000, 30000], [3500000, 50000]], 'B': [[3000000, 30000], [3500000, 50000]], 'F': [[5000000, 60000]], 'Nghỉ bù ca 1&2': [[4500000, 45000]], 'Nghỉ bù ca 3': [[6000000, 45000]], 'Lễ ca 1&2': [[6000000, 60000]], 'Lễ ca 3': [[8000000, 60000]]}, 'CN2': {'A': [[3600000, 30000]]}}, 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [{'d': '2026-12-03', 'cn': 'CN1', 'ca': 'Ca 2', 'loai': 'T2-T5', 'gio': 4, 'luong': 100000, 'thuong': 20000}], 'tong': {'ca': 1, 'gio': 4, 'luong': 100000, 'thuong': 20000}}]}
         if lenh == 'dsDoi':
             return PHIEN_GIA.setdefault('doi', [])
         if lenh == 'xinDoi':
@@ -1035,6 +1037,8 @@ async def main():
         href = await pg.evaluate("(document.querySelector('a.pf')||{}).getAttribute && document.querySelector('a.pf').getAttribute('href')")
         kt(bool(href) and href.startswith('/phong/?cn='), 'bấm phòng ở Đang chiếu → /phong/ (%s)' % href)
         kt(await pg.evaluate("MF.BR.every(b=>{const c=document.querySelector('.rapc[data-cn='+b.id+']');return !!c&&!!c.querySelector('.mt img')&&c.querySelectorAll('a.pf').length===b.rooms.length&&c.querySelector('.nutr a').href===b.map})"), '28/12 mỗi chi nhánh có thẻ mặt tiền, đủ phòng, đúng link chỉ đường')
+        kt(await pg.evaluate("[...document.querySelectorAll('.rapc a.pf')].every(a=>a.getAttribute('aria-label').includes(a.querySelector('.lp').textContent))"), '28/12 trình đọc màn hình vẫn đọc loại phòng')
+        kt(await pg.evaluate("(()=>{const d=[...document.querySelectorAll('.rapc .dc')];return d.map(x=>x.textContent).join('|')==='169 Đinh Tiên Hoàng, Phường Tân Định|270F Võ Thị Sáu, Phường Xuân Hòa|706 Nguyễn Trãi, Phường Chợ Lớn'&&d.every(x=>x.scrollWidth<=x.clientWidth&&x.offsetHeight<30)})()"), '28/12 địa chỉ kèm phường nằm gọn 1 dòng')
         kt(await pg.evaluate("[...document.querySelectorAll('.rapc .tp,.rapc .lp,.rapc .nutr a')].every(x=>x.scrollWidth<=x.clientWidth+1)"), '28/12 chữ và nút trong thẻ mặt tiền không tràn')
         await pg.close()
         pg = await trang(b, href)
@@ -1195,6 +1199,19 @@ async def main():
             pg = await trang(b, u)
             kt(await pg.locator('.tinh').count() == 0 and await pg.locator('.price .p').count() >= 2 and await pg.evaluate("[...document.querySelectorAll('.gal img')].every(i=>!i.complete||i.naturalWidth>0)") and '/dat-lich/?cn=' in await pg.get_attribute('.acts .gold', 'href') and not pg._loi, 'trang riêng của phòng %s vẽ đủ ảnh, giá, nút đặt %s' % (u, pg._loi))
             await pg.close()
+        TRONG = '''(q) => [...document.querySelectorAll(q)].filter(e => { const r = document.createRange(); r.selectNodeContents(e); const v = e.querySelector(':scope>svg.ln'), le = v ? 13 : 4; if (v) r.setEndBefore(v); const c = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return c.left < b.left + le || c.right > b.right - le; }).map(e => e.innerText).concat(document.documentElement.scrollWidth > innerWidth ? ['trang rộng ' + document.documentElement.scrollWidth] : [])'''
+        for rong in (320, 354, 390):   # 28/12: 354 = iPhone 390 mở trong app TikTok (trang bị phóng to 10%)
+            for lang in ('en', 'vi'):
+                pg = await trang(b, '/phong/the-pop-art-grunge/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.acts .pill')
+                kt(not x and await pg.evaluate("document.querySelector('.hdr-title').offsetHeight < 30"), 'trang phòng %dpx %s: chữ + icon nằm gọn trong nút, tên phòng 1 dòng %s' % (rong, lang, x)); await pg.close()
+                pg = await trang(b, '/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.cta2 .tk')
+                kt(not x, 'trang chủ %dpx %s: 2 nút vé, chữ không chạm viền vé %s' % (rong, lang, x)); await pg.close()
+                pg = await trang(b, '/lay-so/?cn=CN1&k=1234&t=VGOI', kich=(rong, 844), lang=lang); await pg.wait_for_selector('.ve-so'); x = await pg.evaluate(TRONG, '.acts .pill, .ve-so')
+                kt(not x, 'vé số chờ %dpx %s: ĐẾN LƯỢT BẠN, tên phòng, nút báo không bị cắt %s' % (rong, lang, x)); await pg.close()
+        for u, q, k in (('/phong/the-cabin/', '.acts .gold', 'lich'), ('/lay-so/?cn=CN1&k=1234', '#go', 've'), ('/loyalty/#demo', '#go', 'tim')):   # 28/12 icon theo đúng việc, nằm trong huy hiệu tròn, chữ không đè huy hiệu
+            for lang in ('en', 'vi'):
+                pg = await trang(b, u, kich=(320, 844), lang=lang); await pg.wait_for_selector(q); x = await pg.evaluate(TRONG, q)
+                kt(not x and await pg.evaluate("([q, k]) => { const d = document.createElement('i'); d.innerHTML = MF.IC[k]; return [...document.querySelectorAll(q)].every(e => { const i = e.querySelector('.ic'), r = document.createRange(), a = i.getBoundingClientRect(), n = e.getBoundingClientRect(); r.selectNodeContents(e); r.setEndBefore(i); return i.innerHTML === d.innerHTML && r.getBoundingClientRect().right <= a.left - 4 && r.getBoundingClientRect().left >= n.left + 8 && a.right <= n.right - 4; }); }", [q, k]) and not pg._loi, 'nút %s %s: đúng icon "%s", không tràn ở 320px %s %s' % (u, lang, k, x, pg._loi)); await pg.close()
         for u in [x for x in sm if x.startswith('/chi-nhanh/')]:
             pg = await trang(b, u, kich=(320, 700))
             kt(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth") and await pg.locator('.ph a').count() >= 1 and await pg.locator('footer.mfpl').count() == 1 and not pg._loi, 'trang chi nhánh %s: không tràn 320px, có phòng + chân trang' % u)
@@ -1348,6 +1365,7 @@ async def main():
         kt('Thưởng' in t and '20.000' in t and '1 ca đạt mốc' in t, 'lịch: ô Thưởng cả tháng')   # 25/12
         await pg.click('#dkMoc summary'); m = await pg.inner_text('#dkMoc')
         kt('Ca 1, 2' in m and '3,5 tr' in m and '+50.000' in m and 'Ca 3' in m and '3,6 tr' not in m, 'lịch: mốc thưởng gộp ca cùng mốc, chỉ chi nhánh của mình')
+        kt('Nghỉ bù (x2)' in m and '+45.000' in m and 'Lễ (x3)' in m and 'Lễ, nghỉ bù' not in m, 'lịch: mốc thưởng ngày nghỉ bù tách khỏi ngày lễ')   # 28/12
         await pg.click('#xdMo'); await pg.wait_for_timeout(500); await pg.select_option('#xdCa', 'Ca 3'); await pg.fill('#xdLy', 'Chị Thoa nhờ'); await pg.click('#xdGui'); await pg.wait_for_timeout(600)
         kt('Chờ quản lý duyệt' in await pg.inner_text('#tabLich'), 'lịch: gửi xin xoay gấp → chờ quản lý duyệt')
         await pg.click('#dkChe >> text=Bảng ca'); await pg.wait_for_timeout(500)
@@ -2463,6 +2481,16 @@ async def main():
         pg = await trang(b, '/a/#abcdefgh2345', ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
         await pg.wait_for_timeout(12500)
         kt(await pg.is_visible('#st') and await pg.locator('#st [data-st]').count() == 3 and 'Nếu bạn đồng ý, Mirafilm xin đăng ảnh, video này lên mạng xã hội và dùng để quảng bá tiệm nhé.' in ' '.join((await pg.inner_text('#st')).split()), 'album: thẻ story 3 lựa chọn, đúng câu')
+        # 28/12 (Hào): tiêu đề vừa một dòng, chữ mô tả chạy hết bề ngang thẻ (không ngắt sớm)
+        DONG = "(function(q){var h=document.querySelector(q),c=getComputedStyle(h);return Math.round(h.getBoundingClientRect().height/parseFloat(c.lineHeight))})"   # số dòng
+        DU = "(function(q){var h=document.querySelector(q),r=document.createRange();r.selectNodeContents(h);return h.clientWidth-r.getBoundingClientRect().width})"   # chỗ thừa: phông mỗi máy rộng hẹp khác nhau chút
+        cu = pg.viewport_size
+        for w in (360, 375, 390, 430):
+            await pg.set_viewport_size({'width': w, 'height': 844}); await pg.wait_for_timeout(150)
+            dau = await pg.evaluate("(function(){var n=document.querySelector('#st p').firstChild,r=document.createRange(),y,i=0;for(;i<n.length;i++){r.setStart(n,i);r.setEnd(n,i+1);var b=r.getBoundingClientRect();if(!b.width)continue;if(y==null)y=b.top;else if(b.top>y+8)break}return n.data.slice(0,i).trim().replace(/\\u00a0/g,' ')})()")
+            du = await pg.evaluate(DU + "('#st h2')")
+            kt(await pg.evaluate(DONG + "('#st h2')") == 1 and du >= 6 and (w < 375 or dau == 'Nếu bạn đồng ý, Mirafilm xin đăng ảnh,'), 'album: thẻ story %dpx tiêu đề một dòng, mô tả chạy hết dòng (thừa %.0fpx, %s)' % (w, du, dau))
+        await pg.set_viewport_size(cu)
         kt('Rút lại' not in await pg.inner_text('#st') and 'tối đa' not in await pg.inner_text('#st'), 'album: không có dòng rút lại / giữ tối đa (Hào bỏ 10/12)')
         if LUU_ANH: await (await pg.query_selector('#st')).screenshot(path='/tmp/kiem-thu/story-album-hoi.png')
         await pg.click('#st [data-st="dong_y"]'); await pg.wait_for_timeout(300)

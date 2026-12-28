@@ -87,7 +87,7 @@
         "en": "Tan Dinh Ward (District 1), HCMC"
       },
       "ban_do": "https://maps.app.goo.gl/R5tTfhqhQQ7k7NMP8",
-      "mat_tien": {"anh": "mat-tien-q1", "nhan_ra": {"vi": "Biển đèn rạp phim trên cửa kính", "en": "Cinema marquee above the glass door"}},
+      "mat_tien": {"anh": "mat-tien-q1"},
       "phan_mem": "MirafilmBooth",
       "khai_truong": "2025-08-08",
       "go_live_booth": "2026-12-09 10:48",
@@ -125,7 +125,7 @@
         "en": "Xuan Hoa Ward (District 3), HCMC"
       },
       "ban_do": "https://maps.app.goo.gl/7kqTDypNSYaVk5xR8",
-      "mat_tien": {"anh": "mat-tien-q3", "nhan_ra": {"vi": "Vòm đèn PHOTOBOOTH trên mái", "en": "Lit PHOTOBOOTH arch on the roof"}},
+      "mat_tien": {"anh": "mat-tien-q3"},
       "phan_mem": "MirafilmBooth + Selfbooth",
       "khai_truong": "2026-02-08",
       "go_live_booth": "2026-12-14 11:44",
@@ -167,7 +167,7 @@
         "en": "Cho Lon Ward (District 5), HCMC"
       },
       "ban_do": "https://maps.app.goo.gl/NwVeaCZAJWM5d9t3A",
-      "mat_tien": {"anh": "mat-tien-q5", "nhan_ra": {"vi": "Phía trên cửa hàng GS25", "en": "Upstairs, above the GS25 store"}},
+      "mat_tien": {"anh": "mat-tien-q5"},
       "phan_mem": "Unibooth",
       "khai_truong": "2026-10-11",
       "go_live_booth": "2026-12-07 10:45",

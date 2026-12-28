@@ -12,7 +12,7 @@
   function caHT() { var g = gioNay(); return g < '04:00' ? { ngay: cong(hom(), -1), ca: 'Ca 3' } : { ngay: hom(), ca: g >= '17:30' ? 'Ca 3' : g >= '13:30' ? 'Ca 2' : 'Ca 1' }; }
   function loi(t) { throw new Error(t); }
   // Mốc thưởng mẫu (bản thật máy chủ đọc từ tab Danh mục thưởng)
-  function mocMau(k) { var m = {}; [['A', 3, 0], ['B', 3, 0], ['C', 4, 0], ['D', 4, 0], ['E', 4, 0], ['F', 5, 1], ['Lễ ca 1&2', 6, 1], ['Lễ ca 3', 8, 1]].forEach(function (x) { m[x[0]] = (x[2] ? [60, 100, 150] : [30, 50, 100]).map(function (t, i) { return [Math.round((x[1] + i / 2) * k * 1e6), t * 1000]; }); }); return m; }
+  function mocMau(k) { var m = {}; [['A', 3, 0], ['B', 3, 0], ['C', 4, 0], ['D', 4, 0], ['E', 4, 0], ['F', 5, 1], ['Nghỉ bù ca 1&2', 4.5, 2], ['Nghỉ bù ca 3', 6, 2], ['Lễ ca 1&2', 6, 1], ['Lễ ca 3', 8, 1]].forEach(function (x) { m[x[0]] = [[30, 50, 100], [60, 100, 150], [45, 75, 125]][x[2]].map(function (t, i) { return [Math.round((x[1] + i / 2) * k * 1e6), t * 1000]; }); }); return m; }
   var MOC = { CN1: mocMau(1), CN2: mocMau(1.2), CN3: mocMau(1) };
   var VAI = 'nv'; try { VAI = localStorage.getItem('mfdemo_vai') || 'nv'; } catch (e) { }
   var S = {

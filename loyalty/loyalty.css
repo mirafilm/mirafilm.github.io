@@ -29,7 +29,7 @@
 .ly-xoa .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ly-xoa .pill{height:48px;font-size:14px}
 .pill.do{background:#F08A7E;color:#2A0404}
-.ly-h1{margin:4px 0 0;font:600 30px/36px var(--serif);color:var(--cream);letter-spacing:.01em}
+.ly-h1{margin:4px 0 0;font:600 min(30px,8.4vw)/36px var(--serif);color:var(--cream);letter-spacing:.01em}
 .ly .lead{margin-top:-6px}
 .hdr-title:empty{flex:1}
 @keyframes lyVao{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
