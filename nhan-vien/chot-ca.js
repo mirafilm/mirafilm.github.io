@@ -1,7 +1,7 @@
 // Chốt ca dọc trong app nhân viên (04/12/2026). Máy chủ: btNV ccMo / chiThem / chiXoa / ccGui (api.mirafilm.vn, Worker chot-ca.js).
 // Nháp tự lưu trong máy (localStorage 'mfcc|CN|ngày|ca'); gửi không được vì mất mạng → giữ trong hộp chờ 'mfcc_hop', tự gửi lại khi có mạng.
 (function () {
-  var LECH_TO = false, HOAN = null, DOI_CHI = 0, DA_TAI = 0, A = null, D = null, V = null, KEY = '', CHON = { cn: '', ngay: '', ca: '' }, $ = function (i) { return document.getElementById(i); };
+  var LECH_TO = false, HOAN = null, DOI_CHI = 0, DA_TAI = 0, DANG_CHI = 0, MO_LAN = 0, MO_SAU = [], ANH = '', A = null, D = null, V = null, KEY = '', CHON = { cn: '', ngay: '', ca: '' }, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return (n < 0 ? '−' : '') + Math.abs(Math.round(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function soCua(x) { var s = String(x == null ? '' : x).replace(/\D/g, ''); return s === '' ? '' : +s; }
@@ -95,10 +95,13 @@
   function daCoHoan(d) { return dsHoan(d).length; }
   // vừa thêm hoặc xoá khoản chi: số két trên màn còn là số cũ tới khi tải lại xong, chưa cho gửi chốt ca
   function chiDoi() { DOI_CHI++; mo(); }
+  // thêm hoặc xoá khoản chi: từ lúc bấm tới lúc máy chủ trả lời cũng chưa cho gửi chốt ca
+  function goiChi(lenh, v, hong) { DANG_CHI++; A.nv(lenh, v).then(function () { DANG_CHI--; if (lenh === 'chiThem' && $('ccChiF')) $('ccChiF').removeAttribute('data-k'); chiDoi(); }, function (er) { DANG_CHI--; hong(er); }); }
   function hoanDo() {   // còn khoản hoàn chưa lưu thì chưa cho gửi chốt ca (gửi rồi nhân viên không sửa được nữa)
     if (HOAN && (HOAN.dang || HOAN.so || HOAN.may || HOAN.ly || HOAN.nd)) return 'Khoản hoàn chưa lưu. Bấm Lưu khoản hoàn, hoặc chạm + hoàn tiền khách lần nữa để bỏ.';
-    if (LECH_TO && (V.hoi || {}).hoan === 'co' && !daCoHoan(D)) return 'Bạn chọn có hoàn tiền nhưng chưa ghi khoản nào. Ghi khoản hoàn rồi gửi, hoặc chọn Không.';
+    if (DANG_CHI) return 'Khoản chi đang lưu. Đợi vài giây rồi gửi.';
     if (DOI_CHI !== DA_TAI) { mo(); return 'Khoản chi vừa đổi, app đang tải lại số két. Xem lại số lệch rồi gửi.'; }
+    if (LECH_TO && (V.hoi || {}).hoan === 'co' && !daCoHoan(D)) return 'Bạn chọn có hoàn tiền nhưng chưa ghi khoản nào. Ghi khoản hoàn rồi gửi, hoặc chọn Không.';
     return '';
   }
   function veHoi(chu, coHoan) {
@@ -209,7 +212,14 @@
     gan();
   }
   function khoaHoan(k) { [].forEach.call($('ccHoanF').elements, function (x) { x.disabled = k; }); if ($('ccHoanMo')) $('ccHoanMo').disabled = k; }
-  function ve() { if (D && !D.khoa && V && V.hoi && V.hoi.hoan === 'khong' && daCoHoan(D)) { V.hoi.hoan = 'co'; } return ve2(); }   // ca đã có khoản hoàn thì câu trả lời phải là Có   // 08/12 (Hào): mọi chi nhánh dùng Chốt ca gọn (2 thẻ Tiền mặt / Chuyển khoản)
+  // vẽ lại cả tab thì ô Khoản chi đang gõ dở (và ảnh hoá đơn) phải còn nguyên
+  function chiNhap() { var f = $('ccChiF'); if (!f || !KEY || f.getAttribute('data-k') !== KEY) { ANH = ''; return null; } return { mo: !f.classList.contains('an'), so: $('ccChiSo').value, k: $('ccChiK').value, nd: $('ccChiND').value, bao: $('ccChiBao').textContent }; }
+  function chiLai(c) {
+    var f = $('ccChiF'); if (!f) return; f.setAttribute('data-k', KEY); if (!c) return;
+    f.classList.toggle('an', !c.mo); $('ccChiSo').value = c.so; if (c.k) $('ccChiK').value = c.k; $('ccChiND').value = c.nd; $('ccChiBao').textContent = c.bao; $('ccChiLuu').disabled = DANG_CHI > 0;
+    if (ANH) { $('ccChiXem').src = ANH; $('ccChiXem').classList.remove('an'); }
+  }
+  function ve() { if (D && !D.khoa && V && V.hoi && V.hoi.hoan === 'khong' && daCoHoan(D)) V.hoi.hoan = 'co'; var c = chiNhap(); ve2(); chiLai(c); }   // ca đã có khoản hoàn thì câu trả lời phải là Có   // 08/12 (Hào): mọi chi nhánh dùng Chốt ca gọn (2 thẻ Tiền mặt / Chuyển khoản)
   function gan() {
     var so = { ccNhan: 'nhan', ccDT: 'dtTM', ccPkTM: 'pkTM', ccPkCK: 'pkCK', ccCK: 'ckDoi', ccTay: 'ckTay', ccBG: 'banGiao', ccChu: 'chuLay' };
     Object.keys(so).forEach(function (id) {
@@ -267,7 +277,6 @@
       };
       if (HOAN && HOAN.dang) { khoaHoan(true); $('ccHoanBao').textContent = 'Đang lưu…'; }
     }
-    var ANH = '';
     $('ccChiAnh').onchange = function () {
       var f = this.files && this.files[0]; ANH = ''; $('ccChiXem').classList.add('an'); if (!f) return;
       var img = new Image(), u = URL.createObjectURL(f);
@@ -276,15 +285,15 @@
     };
     $('ccChiSo').oninput = function () { var x = soCua(this.value); this.value = x === '' ? '' : tien(x); };
     $('ccChiF').onsubmit = function (ev) {
-      ev.preventDefault(); $('ccChiLuu').disabled = true; $('ccChiBao').textContent = 'Đang lưu…';
-      A.nv('chiThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua($('ccChiSo').value), khoan: $('ccChiK').value, nd: $('ccChiND').value, anh: ANH })
-        .then(chiDoi, function (er) { $('ccChiBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản chi cần mạng để lưu ảnh, thử lại sau.' : er.message; $('ccChiLuu').disabled = false; });
+      ev.preventDefault(); if (DANG_CHI) return; $('ccChiLuu').disabled = true; $('ccChiBao').textContent = 'Đang lưu…';
+      goiChi('chiThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua($('ccChiSo').value), khoan: $('ccChiK').value, nd: $('ccChiND').value, anh: ANH },
+        function (er) { $('ccChiBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản chi cần mạng để lưu ảnh, thử lại sau.' : er.message; $('ccChiLuu').disabled = false; });
     };
-    [].forEach.call(document.querySelectorAll('[data-xoachi]'), function (b) { b.onclick = function () { window.hai(b, 'Xoá?', function () { b.disabled = true; A.nv('chiXoa', { cn: D.cn, ngay: D.ngay, ca: D.ca, id: +b.getAttribute('data-xoachi') }).then(chiDoi, function (er) { A.bao(er.message); b.disabled = false; }); }); }; });
+    [].forEach.call(document.querySelectorAll('[data-xoachi]'), function (b) { b.onclick = function () { window.hai(b, 'Xoá?', function () { b.disabled = true; goiChi('chiXoa', { cn: D.cn, ngay: D.ngay, ca: D.ca, id: +b.getAttribute('data-xoachi') }, function (er) { A.bao(er.message); b.disabled = false; }); }); }; });
     if ($('ccGui')) $('ccGui').onclick = function () {
       var con = hoanDo(); if (con) { A.bao(con); if ($('ccHoanF')) $(HOAN ? 'ccHoanF' : 'ccHoanMo').scrollIntoView({ block: 'center' }); return; }
       var b = this, x = { cn: D.cn, ngay: D.ngay, ca: D.ca, v: { nv: V.nv, nhan: V.nhan, dtTM: V.dtTM, pkTM: V.pkTM, pkCK: V.pkCK, ckDoi: V.ckDoi, ckTay: D.cn2 && V.ckTay != null ? V.ckTay : '', banGiao: V.banGiao, chuLay: V.chuLay, giaiTrinh: LECH_TO ? ghepGT() : V.giaiTrinh, viec: V.viec } };
-      if (LECH_TO) x.v.hoi = V.hoi;
+      if (LECH_TO) x.v.hoi = Object.assign({}, V.hoi);   // chép riêng: mất mạng thì hộp chờ gửi đúng bản đã xác nhận
       if (b.getAttribute('data-chac') !== '1') { window.hai(b, 'Bấm lần nữa để gửi. Bàn giao ' + tien(n(V.banGiao)), function () { b.click(); }); return; }
       clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…';
       A.nv('ccGui', x).then(function (r) { ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.', true); mo(); window.scrollTo(0, 0); },
@@ -321,9 +330,10 @@
       ve();
     };
     if (!D) tab.innerHTML = '<div class="the"><p class="cai">Đang mở chốt ca…</p></div>';
-    var doi = DOI_CHI;
-    A.nv('ccMo', { cn: cn, ngay: CHON.ngay, ca: CHON.ca }).then(function (d) { DA_TAI = Math.max(DA_TAI, doi); ls(kc, d); dung(d); if (typeof sau === 'function' && !d.khongCo) sau(); },
-      function (er) { var cu = ls(kc); if (mangLoi(er) && cu) { dung(cu); A.bao('Đang mất mạng. Dùng số đã tải lúc trước, nháp vẫn tự lưu.'); } else tab.innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    // nhiều lần tải chồng nhau: chỉ lấy câu trả lời của lần sau cùng, câu cũ về muộn không được đè số két mới. Việc chờ sau khi tải thì dồn cho lần đó
+    var doi = DOI_CHI, lan = ++MO_LAN; if (MO_SAU.kc !== kc) MO_SAU = []; MO_SAU.kc = kc; if (typeof sau === 'function') MO_SAU.push(sau);
+    A.nv('ccMo', { cn: cn, ngay: CHON.ngay, ca: CHON.ca }).then(function (d) { if (lan !== MO_LAN) return; DA_TAI = doi; ls(kc, d); dung(d); var cho = MO_SAU; MO_SAU = []; if (!d.khongCo) cho.forEach(function (f) { f(); }); },
+      function (er) { if (lan !== MO_LAN) return; MO_SAU = []; var cu = ls(kc); if (mangLoi(er) && cu) { dung(cu); A.bao('Đang mất mạng. Dùng số đã tải lúc trước, nháp vẫn tự lưu.'); } else tab.innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
   window.ChotCa = { gan: function (ctx) { A = ctx; }, mo: mo, guiHop: guiHop };
 })();

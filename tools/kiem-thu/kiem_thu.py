@@ -897,6 +897,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
                 await asyncio.sleep(PHIEN_GIA['tre'])
             try:
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
+                cu = PHIEN_GIA.get('giu_cu')   # như giu_lenh nhưng tính câu trả lời ngay rồi mới giữ: câu cũ về muộn
+                if cu and cu[0] in (d.get('args') or []): body = json.loads(json.dumps(body)); await cu[1].wait()
             except ValueError as x:
                 body = {'ok': False, 'err': str(x), **({'can': 'ma2'} if isinstance(x, CanMa) else {})}
             except ConnectionError:   # giả lập mất mạng
@@ -1458,6 +1460,14 @@ async def main():
         chan = 'đang tải lại số két' in await pg.inner_text('#mfToast') and await pg.locator('#ccGui[data-chac="1"]').count() == 0 and PHIEN_GIA.get('cc') is None
         PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(600); await pg.click('#ccGui'); await pg.wait_for_timeout(150)
         kt(chan and await pg.locator('#ccGui[data-chac="1"]').count() == 1, 'chốt ca: vừa lưu khoản hoàn, số két chưa tải lại xong → chưa cho gửi; tải xong thì gửi được'); PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500)
+        # Codex lượt 4: câu trả lời cũ về muộn không đè số két mới; ô khoản chi đang gõ không mất; đang lưu khoản chi thì chưa cho gửi
+        cu = asyncio.Event(); PHIEN_GIA['giu_cu'] = ('ccMo', cu); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(200); PHIEN_GIA.pop('giu_cu')
+        PHIEN_GIA['chi'].append({'id': 97, 'so': 7777, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'gio': '15:20', 'anh': '', 'cuaToi': True}); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); moi = '7.777' in await pg.inner_text('#tabChot'); cu.set(); await pg.wait_for_timeout(400)
+        kt(moi and '7.777' in await pg.inner_text('#tabChot'), 'chốt ca: số két cũ về muộn → không đè số mới'); PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '45000'); await pg.fill('#ccChiND', '2 bình nước'); await pg.click('#ccHoanMo'); await pg.wait_for_timeout(100)
+        con = await pg.locator('#ccChiSo').is_visible() and await pg.input_value('#ccChiSo') == '45.000' and await pg.input_value('#ccChiND') == '2 bình nước'; await pg.click('#ccHoanMo'); so_chi = len(PHIEN_GIA['chi'])
+        PHIEN_GIA['giu_lenh'] = ('chiThem', asyncio.Event()); await pg.click('#ccChiLuu'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(150); chan = 'đang lưu' in await pg.inner_text('#mfToast') and PHIEN_GIA.get('cc') is None
+        PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(700); kt(con and chan and len(PHIEN_GIA['chi']) == so_chi + 1 and await pg.input_value('#ccChiSo') == '', 'chốt ca: mở ô hoàn tiền không mất khoản chi đang gõ; đang lưu khoản chi thì chưa cho gửi; lưu xong ô trống lại'); PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500)
         PHIEN_GIA['chenHoan'] = True; await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(700)
         kt('33.000' in await pg.inner_text('#tabChot') and 'LỆCH' in await pg.inner_text('#mfToast') and await pg.input_value('#ccBG') == '8.200.000', 'chốt ca: máy booth ghi khoản hoàn đúng lúc gửi → báo lệch, tải số két mới, giữ nháp')
         PHIEN_GIA['chi'] = [c for c in PHIEN_GIA['chi'] if c['id'] != 99]; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500)
