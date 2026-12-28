@@ -20,7 +20,7 @@
     var t = p.tt, x = [];
     if (p.giay > 10) return '<span class="sb-k do">PC phòng mất kết nối</span>';
     if (t.tether && !/^(ok|vừa mở lại|giả lập)/.test(t.tether)) x.push('Tether'); if (t.obs && t.obs !== 'ok') x.push('OBS');
-    return x.length ? '<span class="sb-k do">Lỗi ' + x.join(' + ') + '</span>' : '<span class="sb-k">Tether · OBS ổn</span>';
+    return x.length ? '<span class="sb-k do">Lỗi ' + x.join(' + ') + '</span>' : '<span class="sb-k">Tether | OBS ổn</span>';
   }
   function ve() {
     var k = $('thePSB'); if (!k || !D) return;
@@ -31,25 +31,25 @@
       var dong = '<li class="sb-p' + (tt === 'ranh' ? ' ranh' : '') + '"><div class="sb-dau"><b>' + e(String(p.phong).replace(/^The /, '')) + '</b><span class="sb-tt ' + tt + '">' + NHAN[tt] + '</span>' + suc(p) + '</div>';
       if (tt === 'ranh') {
         var cu = t.cuoi;
-        dong += '<div class="cai">' + (cu ? 'Lượt trước: ' + (cu.thu ? 'Test máy' : e(cu.ten)) + ' · ' + (cu.so || 0) + ' ảnh' : 'Chưa có lượt nào từ lúc mở app phòng') + '</div>';
+        dong += '<div class="cai">' + (cu ? 'Lượt trước: ' + (cu.thu ? 'Test máy' : e(cu.ten)) + ' | ' + (cu.so || 0) + ' ảnh' : 'Chưa có lượt nào từ lúc mở app phòng') + '</div>';
         // 14/12 (Hào): Chụp test đủ luồng như photobooth – quầy ghi dòng "TEST <tên>" 0đ, ảnh lên Drive, chọn ảnh, ghép frame, Canva
-        if (p.yc) return dong + '<div class="sb-yc">⏳ Đã gửi yêu cầu Chụp test của ' + e(p.yc.ai) + ' (gói ' + p.yc.goi + '′). Đang chờ app quầy nhận' + (p.yc.giay > 20 ? ': kiểm tra app quầy trên PC admin có đang mở' : '') + '…</div></li>';
-        dong += '<div class="sb-nut">' + nut('test', '📸 Chụp test', MO_TEST === p.may ? 'vang' : '') + '</div>';
+        if (p.yc) return dong + '<div class="sb-yc">Đã gửi yêu cầu Chụp test của ' + e(p.yc.ai) + ' (gói ' + p.yc.goi + '′). Đang chờ app quầy nhận' + (p.yc.giay > 20 ? ': kiểm tra app quầy trên PC admin có đang mở' : '') + '…</div></li>';
+        dong += '<div class="sb-nut">' + nut('test', 'Chụp test', MO_TEST === p.may ? 'vang' : '') + '</div>';
         if (MO_TEST === p.may) dong += '<div class="sb-bu"><p class="cai" style="margin:0 0 6px">Lượt test đi đủ luồng như khách thật: ảnh lên Drive, chọn ảnh, ghép frame, Canva. Ghi sheet tên <b>TEST ' + e(A.NV.ten || '') + '</b>, 0đ, không tính doanh thu. Phòng mở ngay, không khoá. Chọn gói (5′ = 1 combo, 10′ = 2, 15′ = 3):</p><div class="sb-nut">' +
           (D.goi || [{ phut: 5, combo: 1 }, { phut: 10, combo: 2 }, { phut: 15, combo: 3 }]).map(function (g) { return nut('sbTest', g.phut + '′', '', g.phut); }).join('') + '</div></div>';
         return dong + '</li>';
       }
       if (tt === 'cho') {   // 14/12 (Hào): quầy đã thu tiền, màn phòng khoá tới khi nhân viên dẫn khách vào và bấm Mở phòng
-        return dong + '<div class="sb-than"><div class="sb-tin"><div>' + e(t.ten) + '</div><div class="cai">Đã thu tiền · gói ' + t.goi + '′ · màn phòng đang khoá' + (t.cho ? ' · khách đã bấm ' + t.cho + ' ảnh trước khi mở (không tính)' : '') + '</div></div></div>' +
-          '<div class="sb-nut">' + nut('moPhong', '🔓 Mở phòng cho ' + e(t.ten), 'vang sb-mo') + '</div>' +
+        return dong + '<div class="sb-than"><div class="sb-tin"><div>' + e(t.ten) + '</div><div class="cai">Đã thu tiền | gói ' + t.goi + '′ | màn phòng đang khoá' + (t.cho ? ' | khách đã bấm ' + t.cho + ' ảnh trước khi mở (không tính)' : '') + '</div></div></div>' +
+          '<div class="sb-nut">' + nut('moPhong', 'Mở phòng cho ' + e(t.ten), 'vang sb-mo') + '</div>' +
           (p.nk && p.nk.length ? '<div class="sb-nk">' + p.nk.slice(0, 2).map(function (x) { return '<div>' + e(x) + '</div>'; }).join('') + '</div>' : '') + '</li>';
       }
       dong += '<div class="sb-than"><div class="sb-so' + ((tt === 'chay' && c <= 60) || tt === 'het' ? ' do' : '') + (tt === 'thu' ? ' sb-thu' : '') + '" id="sbSo' + m + '">' + so(p) + '</div>' +
-        '<div class="sb-tin"><div>' + (t.thu ? 'Test máy' : e(t.ten)) + '</div><div class="cai">Gói ' + t.goi + '′' + (t.them ? ' + bù ' + t.them + '′' : '') + ' · <b>' + (t.so || 0) + ' ảnh</b></div></div></div>';
+        '<div class="sb-tin"><div>' + (t.thu ? 'Test máy' : e(t.ten)) + '</div><div class="cai">Gói ' + t.goi + '′' + (t.them ? ' + bù ' + t.them + '′' : '') + ' | <b>' + (t.so || 0) + ' ảnh</b></div></div></div>';
       var ds = [];
       if (tt === 'thu') ds.push(nut('chayNgay', 'Chạy giờ ngay', 'vang'));
-      if (tt === 'dung') ds.push(nut('tiepTuc', '▶ Tiếp tục', 'vang'));
-      else if (tt === 'thu' || tt === 'chay') ds.push(nut('tamDung', '⏸ Tạm dừng'));
+      if (tt === 'dung') ds.push(nut('tiepTuc', 'Tiếp tục', 'vang'));
+      else if (tt === 'thu' || tt === 'chay') ds.push(nut('tamDung', 'Tạm dừng'));
       if (tt === 'chay' || tt === 'dung' || tt === 'het') ds.push(nut('bu', '+ Bù giờ'));
       dong += ds.length ? '<div class="sb-nut">' + ds.join('') + '</div>' : '';
       if (MO_BU === p.may) dong += '<div class="sb-bu"><p class="cai" style="margin:0 0 6px">Bù giờ miễn phí khi có sự cố, tối đa ' + (p.tt.bu_toi_da || 5) + ' phút mỗi lượt (quản lý thấy trong nhật ký):</p><div class="sb-nut">' +

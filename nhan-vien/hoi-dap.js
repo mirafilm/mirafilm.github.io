@@ -181,7 +181,7 @@
   function duoi(r) {
     var h = '';
     if (r.tt === 'xong' || (r.tt === 'da_tra' && r.loai !== 'gap')) {
-      h += '<button type="button" class="' + (r.toi_ro ? 'ok' : '') + '" data-ro="' + r.id + '"' + (r.toi_ro ? ' disabled' : '') + '>' + (r.toi_ro ? IC.tick.replace('<svg', '<svg style="width:14px;height:14px"') : '') + 'Rõ rồi' + (r.ro > 1 ? ' · ' + r.ro : '') + '</button>';
+      h += '<button type="button" class="' + (r.toi_ro ? 'ok' : '') + '" data-ro="' + r.id + '"' + (r.toi_ro ? ' disabled' : '') + '>' + (r.toi_ro ? IC.tick.replace('<svg', '<svg style="width:14px;height:14px"') : '') + 'Rõ rồi' + (r.ro > 1 ? ' | ' + r.ro : '') + '</button>';
       if (r.cua_toi && r.vai_tl === 'bot' && r.danh_gia !== 'sai') h += '<button type="button" data-sai="' + r.id + '">Chưa đúng</button>';
     }
     return h ? '<div class="hd-duoi">' + h + '</div>' : '';
@@ -221,12 +221,12 @@
   function dangDoc(c) { return c ? 'Trợ lý đang xem ảnh…' : 'Trợ lý đang đọc Sổ tay…'; }
   function cap(r, rieng) {
     var h = '<div class="hd-mot" id="hdC' + (rieng || '') + r.id + '"><div class="hd-cap' + (r.cua_toi ? ' ban' : '') + '">';
-    h += '<div class="hd-ai">' + (r.cua_toi ? 'Bạn · ' + luc(r.luc) : r.ten ? '<b>' + e(r.ten) + '</b>' + (r.cn ? '<span class="hd-cn">' + e(r.cn) + '</span>' : '') + luc(r.luc) : 'Một bạn đã hỏi') + '</div>';
+    h += '<div class="hd-ai">' + (r.cua_toi ? 'Bạn | ' + luc(r.luc) : r.ten ? '<b>' + e(r.ten) + '</b>' + (r.cn ? '<span class="hd-cn">' + e(r.cn) + '</span>' : '') + luc(r.luc) : 'Một bạn đã hỏi') + '</div>';
     h += hinhHtml(r.hinh) + '<div class="hd-hoi">' + e(r.hoi) + '</div></div>';
     return h + dap(r) + '</div>';
   }
   function capCho(c) {   // câu đang gửi / gửi lỗi (chưa có trên máy chủ)
-    return '<div class="hd-mot" id="hdT' + c.k + '"><div class="hd-cap ban"><div class="hd-ai">Bạn · ' + gio(c.luc) + '</div>' + hinhHtml(c.hinh) + (c.hoi ? '<div class="hd-hoi">' + e(c.hoi) + '</div>' : '') +
+    return '<div class="hd-mot" id="hdT' + c.k + '"><div class="hd-cap ban"><div class="hd-ai">Bạn | ' + gio(c.luc) + '</div>' + hinhHtml(c.hinh) + (c.hoi ? '<div class="hd-hoi">' + e(c.hoi) + '</div>' : '') +
       (c.loi ? '<div class="hd-loi">' + e(c.loi) + '<button type="button" data-lai="' + c.k + '">Gửi lại</button><button type="button" data-xoa="' + c.k + '">Bỏ</button></div></div>'
         : '</div><div class="hd-bot bot"><div class="hd-dang"><span class="hd-cham"><i></i><i></i><i></i></span>' + dangDoc(c.hinh && c.hinh.length) + '</div></div>') + '</div>';
   }
@@ -333,7 +333,7 @@
     if (hay.length) h += '<h3 class="hd-tieu">Hỏi nhiều nhất 30 ngày</h3>' + hay.map(function (r) { return hang(r, r.n); }).join('');
     if (moi.length) h += '<h3 class="hd-tieu">Mới trả lời</h3>' + moi.map(function (r) { return hang(r, 0); }).join('');
     if ((CHUNG.gop || []).length) h += '<h3 class="hd-tieu">Anh Hào trả lời góp ý</h3>' + CHUNG.gop.map(function (g) {
-      return '<div class="hd-hang"><p class="q">' + e(g.tieu_de) + '</p><div class="a">' + chu(g.tra_loi) + '</div><div class="m"><span class="hd-tt hao">Góp ý ẩn danh · ' + e(g.chu_de) + '</span><span>' + ngay(g.luc_tl).toLowerCase() + '</span></div></div>';
+      return '<div class="hd-hang"><p class="q">' + e(g.tieu_de) + '</p><div class="a">' + chu(g.tra_loi) + '</div><div class="m"><span class="hd-tt hao">Góp ý ẩn danh | ' + e(g.chu_de) + '</span><span>' + ngay(g.luc_tl).toLowerCase() + '</span></div></div>';
     }).join('');
     if (!hay.length && !moi.length && !(CHUNG.gop || []).length) h += '<p class="cai" style="text-align:center;margin:20px 0">Chưa có câu nào. Câu đã trả lời xong sẽ hiện ở đây từ hôm sau.</p>';
     h += '<button type="button" class="hd-andanh" data-gopy><span class="hd-tron" aria-hidden="true">' + IC.khoa + '</span><span><b>Góp ý ẩn danh</b><i>Điều bạn ngại nói trực tiếp. App không gửi tên bạn.</i></span>' + IC.toi + '</button>';
