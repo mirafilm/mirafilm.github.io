@@ -19,8 +19,8 @@
     document.head.appendChild(s);
   })();
   function hang(p) {
-    var cho = p.cho ? ' · <span class="nc-cho">đang ghi vào DS nhân viên</span>' : '';
-    return '<div class="nc-ng" data-e="' + e(p.email) + '"><div class="t"><b>' + e(p.ten) + '</b><small>' + e(p.ma) + ' · ' + (p.cn.length ? e(p.cn.join(', ')) : 'chưa có chi nhánh') + cho + '</small></div>' +
+    var cho = p.cho ? ' | <span class="nc-cho">đang ghi vào DS nhân viên</span>' : '';
+    return '<div class="nc-ng" data-e="' + e(p.email) + '"><div class="t"><b>' + e(p.ten) + '</b><small>' + e(p.ma) + ' | ' + (p.cn.length ? e(p.cn.join(', ')) : 'chưa có chi nhánh') + cho + '</small></div>' +
       '<div class="nc-cn">' + ['CN1', 'CN2', 'CN3'].map(function (c) {
         var on = p.cn.indexOf(c) >= 0, duoc = D.qlCN.indexOf(c) >= 0;
         return '<button type="button" data-nut="tu-do" class="' + (on ? 'on' : '') + (duoc ? '' : ' khoa') + '"' + (duoc ? ' data-cn="' + c + '"' : ' tabindex="-1" aria-disabled="true"') + ' aria-pressed="' + on + '">' + c + '</button>';

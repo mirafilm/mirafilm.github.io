@@ -16,42 +16,42 @@
       (nutPhu ? '<div class="kphu">' + nutPhu + '</div>' : '') + '</div>';
   }
   // 22/12: mã 6 ký tự để khách tự dời lịch trên web (SĐT + mã). Chỉ gửi khi khách đọc đúng SĐT đã đặt
-  function maDoi(x) { return x.maDoi ? ' · ' + e(x.sdt) + ' · mã dời ' + e(x.maDoi) : ''; }
+  function maDoi(x) { return x.maDoi ? ' | ' + e(x.sdt) + ' | mã dời ' + e(x.maDoi) : ''; }
   function dongLich(x, p, ql) {
     var chinh = '', phu = '';
     // khách đặt lịch tới: 1 nút "Mời vào" (= khách đến + mời vào phòng). Quá giờ hẹn 30′ chưa mời → máy chủ tự chuyển Vắng.
     if (x.tt === 'da_xn' || x.tt === 'checkin') chinh = x.xh ? '<span class="cai" style="color:var(--cam)">trễ &gt;15′</span>' : '<button class="kn" data-moi="' + e(x.ma) + '" data-p="' + p + '">Mời vào</button>';
     if (ql && (x.tt === 'da_xn' || x.tt === 'khong_den')) phu += '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>';
     if (ql && (x.tt === 'da_xn' || x.tt === 'checkin' || x.tt === 'khong_den')) phu += nut(x.tt === 'da_xn' ? 'Bỏ xác nhận' : 'Hoàn tác đơn', 'boxn', p, x.ma);
-    return dong(e(x.gio), 1, e(x.ten) + ' · đặt lịch ' + x.phut + '′', e(TT[x.tt] || x.tt) + ' · cọc ' + tien(x.tien) + (x.tq ? ' · thu thêm ' + tien(x.tq) : '') + (x.xh ? ' · đã xếp số cuối hàng' : '') + maDoi(x), chinh, phu);
+    return dong(e(x.gio), 1, e(x.ten) + ' | đặt lịch ' + x.phut + '′', e(TT[x.tt] || x.tt) + ' | cọc ' + tien(x.tien) + (x.tq ? ' | thu thêm ' + tien(x.tq) : '') + (x.xh ? ' | đã xếp số cuối hàng' : '') + maDoi(x), chinh, phu);
   }
   function ve() {
     var d = D, ql = !!A.NV.ql && (!A.NV.qlCN || !A.NV.qlCN.length || A.NV.qlCN.indexOf(CN) >= 0), h = '';   // quản lý chỉ ở chi nhánh mình phụ trách (05/12)
-    h += '<div class="hang2" style="margin:2px 0 10px"><span class="cai">Cập nhật ' + String(d.gio).slice(0, 5) + '</span>' +
-      ((ql || A.NV.cn.length > 1) ? '<select id="khCN" style="width:auto;padding:6px 10px">' + (ql ? ['CN1', 'CN2', 'CN3'] : A.NV.cn).map(function (c) { return '<option' + (c === CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' : '') + '</div>';
+    h += '<div class="hang2 kh-dau"><span class="cai">Cập nhật ' + String(d.gio).slice(0, 5) + '</span><button type="button" class="kn2 qr-dau" id="khQRn" aria-label="QR bốc số"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z"/></svg>QR bốc số</button>' +
+      ((ql || A.NV.cn.length > 1) ? '<select id="khCN" style="width:auto;height:36px;padding:0 10px">' + (ql ? ['CN1', 'CN2', 'CN3'] : A.NV.cn).map(function (c) { return '<option' + (c === CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' : '') + '</div>';
     h += '<div class="bao" id="khBao"></div>';
     // 1. cọc
     h += '<div class="hang2"><h2>Cọc đặt lịch hôm nay' + window.hoi('Khách đặt lịch online hôm nay. Lark tự xác nhận cọc khi tiền về; chỉ quản lý sửa khi tiền lệch hoặc khách chuyển trễ.') + '</h2><span class="cai">Lark tự xác nhận</span></div><div class="the" style="padding:4px 16px">';
     h += d.choCK.length ? d.choCK.map(function (x) {
       var tt = x.gy ? '<span style="color:var(--cam)">có CK lúc ' + e(x.gy) + ', chờ quản lý</span>' : x.tt === 'het_han' ? '<span style="color:var(--cam)">hết giữ chỗ</span>' : (ql ? 'chờ tiền về' : '');
       var b = ql ? (x.gy ? nut('Xác nhận', 'xn', 0, x.ma, '', 1) : nut('QL xác nhận', 'xnql', 0, x.ma, '', 0)) : '<span class="cai">' + (x.gy ? 'Đã báo QL' : 'Chờ tiền') + '</span>';
-      return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + e(x.ten), e(x.ma) + ' · cọc ' + tien(x.tien) + (tt ? ' · ' + tt : ''), b, '');
+      return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' | ' + e(x.ten), e(x.ma) + ' | cọc ' + tien(x.tien) + (tt ? ' | ' + tt : ''), b, '');
     }).join('') : '<p class="cai">Không có lịch nào đang chờ tiền.</p>';
     h += '</div>';
     // 2. từng phòng
     h += '<h2 style="margin-top:16px">Từng phòng: đang chụp và tiếp theo</h2>';
     d.phong.forEach(function (p) {
       var dg = p.dangGoi[0], lich = p.lich.filter(function (x) { return x.tt !== 'xong' && x.tt !== 'goi'; });
-      h += '<div class="the"><div class="hang2"><span style="font-weight:500">' + e(p.ten) + '</span><span class="cai" style="color:' + (dg ? 'var(--phu)' : 'var(--xanh)') + '">' + (dg ? 'Đang chụp' + (dg.ra ? ' · xong ~' + e(dg.ra) : '') : 'Trống') + '</span></div>';
+      h += '<div class="the"><div class="hang2"><span style="font-weight:500">' + e(p.ten) + '</span><span class="cai" style="color:' + (dg ? 'var(--phu)' : 'var(--xanh)') + '">' + (dg ? 'Đang chụp' + (dg.ra ? ' | xong ~' + e(dg.ra) : '') : 'Trống') + '</span></div>';
       if (dg) {
         var dl = /^Đặt /.test(dg.nhan);
-        h += dong(e(dl ? dg.nhan.slice(5) : 'Số ' + dg.nhan), dl, 'Đang chụp' + (dl ? ' · đặt lịch' : ''), e(dg.ten) + (dg.vao ? ' · vào ' + e(dg.vao) : '') + (dg.ra ? ' · xong ~' + e(dg.ra) : ''), p.cho.length ? '' : nut('Xong', 'goi', p.p, '', '', 0),
+        h += dong(e(dl ? dg.nhan.slice(5) : 'Số ' + dg.nhan), dl, 'Đang chụp' + (dl ? ' | đặt lịch' : ''), e(dg.ten) + (dg.vao ? ' | vào ' + e(dg.vao) : '') + (dg.ra ? ' | xong ~' + e(dg.ra) : ''), p.cho.length ? '' : nut('Xong', 'goi', p.p, '', '', 0),
           (p.sb && p.sb.length ? p.sb.map(function (n) { return nut(n + '′', 'phut', p.p, dg.ma, n, dg.p === n); }).join('') : '') + nut('Bỏ qua (khách không có mặt)', 'boqua', p.p), 1);
       }
       lich.forEach(function (x) { h += dongLich(x, p.p, ql); });
       p.cho.forEach(function (x, i) {
-        h += dong('Số ' + e(x.nhan), 0, (x.ten ? e(x.ten) : 'Khách'), (x.vao ? 'vào ~' + e(x.vao) + ' · ' : '') + 'bốc ' + e(String(x.bc).slice(0, 5)) + (x.sdt ? ' · ' + e(x.sdt) : ''),
-          i === 0 ? nut(dg ? 'Xong → gọi' : 'Gọi', 'goi', p.p, '', '', 1) : '', i ? nut('Đôn lên đầu', 'don', p.p, x.ma) : '');
+        h += dong('Số ' + e(x.nhan), 0, (x.ten ? e(x.ten) : 'Khách'), (x.vao ? 'vào ~' + e(x.vao) + ' | ' : '') + 'bốc ' + e(String(x.bc).slice(0, 5)) + (x.sdt ? ' | ' + e(x.sdt) : ''),
+          i === 0 ? nut(dg ? 'Xong, gọi tiếp' : 'Gọi', 'goi', p.p, '', '', 1) : '', i ? nut('Đôn lên đầu', 'don', p.p, x.ma) : '');
       });
       p.boQua.forEach(function (x) { h += dong('Số ' + e(x.nhan), 0, 'Đã bỏ qua', e(x.ten || ''), nut('Gọi lại', 'goilai', p.p, x.ma)); });
       if (!dg && !lich.length && !p.cho.length && !p.boQua.length) h += '<p class="cai" style="margin:8px 0 0">Chưa có khách chờ.</p>';
@@ -62,10 +62,10 @@
     var theoNgay = {}; d.sap.forEach(function (x) { (theoNgay[x.ngayNhan] = theoNgay[x.ngayNhan] || []).push(x); });
     h += '<h2 style="margin-top:16px">Đặt lịch các ngày tới' + window.hoi('Khách muốn dời lịch mà mất trang lịch: hỏi SĐT đã đặt, đúng thì gửi khách mã dời. Khách vào mirafilm.vn/dat-lich, tìm bằng SĐT rồi nhập mã.') + '</h2><div class="the" style="padding:4px 16px">' + (Object.keys(theoNgay).length ? Object.keys(theoNgay).map(function (n) {
       var ds = theoNgay[n];
-      return '<div class="kh" data-ngay="' + e(n) + '" style="cursor:pointer"><span class="km">' + e(n) + '</span><div class="kt"><span>' + ds.length + ' lịch đã cọc</span></div><span class="kc cai">' + (NGAY_MO[n] ? 'Thu gọn ▴' : 'Xem ▾') + '</span></div>' +
-        (NGAY_MO[n] ? ds.map(function (x) { return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' · ' + x.phut + '′', e(x.ten) + maDoi(x), ql ? '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>' : ''); }).join('') : '');
+      return '<div class="kh" data-ngay="' + e(n) + '" style="cursor:pointer"><span class="km">' + e(n) + '</span><div class="kt"><span>' + ds.length + ' lịch đã cọc</span></div><span class="kc cai">' + (NGAY_MO[n] ? 'Thu gọn' + MFIC('len', 'sau') : 'Xem' + MFIC('xuong', 'sau')) + '</span></div>' +
+        (NGAY_MO[n] ? ds.map(function (x) { return dong(e(x.gio), 1, e(x.phong.replace(/ \(.*\)/, '')) + ' | ' + x.phut + '′', e(x.ten) + maDoi(x), ql ? '<button class="kn2" data-doi="' + e(x.ma) + '">Dời giờ</button>' : ''); }).join('') : '');
     }).join('') : '<p class="cai">Chưa có lịch đã cọc các ngày tới.</p>') + '</div>';
-    h += '<div class="kht an" id="khHT"></div><button type="button" class="qr-noi" id="khQRn" aria-label="QR bốc số"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z"/></svg>QR bốc số</button>';
+    h += '<div class="kht an" id="khHT"></div>';
     $('segKhach').innerHTML = h; gan(); veHT(); $('khQRn').onclick = qr;
   }
   var HT = null, HT_T = null;   // hoàn tác thao tác vừa bấm (máy chủ giữ 5 phút)
@@ -102,7 +102,7 @@
     var m = $('khModal'); m.classList.remove('an'); m.innerHTML = '<div class="the"><p class="cai">Đang tải…</p></div>';
     var DN = { ngay: '', gio: '' }, dong = function () { m.classList.add('an'); m.innerHTML = ''; tai(); };
     goi('bsDoiInfo', [ma]).then(function (d) {
-      m.innerHTML = '<div class="the"><h2>Dời giờ ' + e(d.ma) + '</h2><p class="cai">' + e(d.ten) + ' · ' + e(d.phong) + ' · đang đặt ' + e(d.gio + ' ' + d.ngayNhan) + '</p><div class="bang-ca" id="dgN">' +
+      m.innerHTML = '<div class="the"><h2>Dời giờ ' + e(d.ma) + '</h2><p class="cai">' + e(d.ten) + ' | ' + e(d.phong) + ' | đang đặt ' + e(d.gio + ' ' + d.ngayNhan) + '</p><div class="bang-ca" id="dgN">' +
         d.ngay.map(function (n) { return '<button class="chip" data-n="' + n.d + '">' + e(n.nhan) + '</button>'; }).join('') + '</div><div id="dgG"></div><div class="bao" id="dgB"></div>' +
         '<div style="display:flex;gap:8px"><button class="kn2" id="dgDong">Đóng</button><button class="kn" id="dgOk" disabled>Dời</button></div></div>';
       $('dgDong').onclick = dong;

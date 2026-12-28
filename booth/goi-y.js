@@ -88,9 +88,9 @@ function veGoiYVe() {
   var el = $('goiY'); if (!el || !GY) return;
   var con = GY.ds.filter(function (x) { return !gyDaAn(x.id); }), an = GY.ds.length - con.length, dau = con.slice(0, GY_THEM ? 99 : 5);
   var dong = function (x) {
-    return '<div class="vgDong vg-' + (x.muc === 'la' ? 'la' : x.muc) + (x.tab ? ' coMo' : '') + '"><div class="vgNd"' + (x.tab ? ' onclick="if(DT_HEP.matches)tab(\'' + x.tab + '\')"' : '') + '><div class="vgTieu">' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + '</span></div>' +
+    return '<div class="vgDong vg-' + (x.muc === 'la' ? 'la' : x.muc) + (x.tab ? ' coMo' : '') + '"><div class="vgNd"' + (x.tab ? ' onclick="if(DT_HEP.matches)tab(\'' + x.tab + '\')"' : '') + '><div class="vgTieu"><i class="vgCham"></i>' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + '</span></div>' +
       '<div class="nho">' + esc(x.nd) + '</div><div class="vgLam">' + esc(x.lam) + '</div></div><div class="vgNut">' + (x.tab ? '<button class="n" onclick="vgMo(\'' + x.tab + '\',\'' + (x.phan || '') + '\')">Mở</button>' : '') +
-      '<button class="n nhat" onclick="gyAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\')" title="Đã làm: ẩn tới hết tuần, tuần sau số liệu vẫn vậy thì hiện lại" aria-label="Đã làm">✓<span class="vgChu"> Đã làm</span></button></div></div>' + pxO('gy', x);   // 23/12 phương án agent soạn (phuong-an.js)
+      '<button class="n nhat" onclick="gyAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\')" title="Đã làm: ẩn tới hết tuần, tuần sau số liệu vẫn vậy thì hiện lại" aria-label="Đã làm">' + MFIC('tick') + '<span class="vgChu">Đã làm</span></button></div></div>' + pxO('gy', x);   // 23/12 phương án agent soạn (phuong-an.js)
   };
   if (!con.length) { el.innerHTML = '<div class="vgOn"><i></i><b>Tuần này chưa có gợi ý mới' + (an ? ' | ' + an + ' việc đã làm' : '') + '</b><span>' + GY.n + ' phiên</span></div>'; return; }
   el.innerHTML = '<div class="the vgHop gyHop"><h3>Gợi ý tuần này<span class="nho vgLuc">' + (an ? an + ' đã làm | ' : '') + 'từ ' + GY.n + ' phiên 4 tuần' + (GY.hv ? ' + ' + GY.hv + ' lượt chạm 14 ngày' : '') + '</span></h3>' + dau.map(dong).join('') +

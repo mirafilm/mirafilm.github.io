@@ -30,7 +30,7 @@
       '.cc2 .dau2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.cc2 .dau2 b{font-size:19px}.cc2 .dau2 span{color:var(--phu);font-size:13px}' +
       '.cc2 .dau3{color:var(--phu);font-size:12.5px;margin-top:2px}.cc2 .cn3{display:flex;border:1px solid var(--vien);border-radius:8px;overflow:hidden}.cc2 .cn3 button{background:none;color:var(--phu);border:0;border-radius:0;padding:4px 10px;font-size:13px;margin:0}.cc2 .cn3 button.on{background:var(--vang);color:#141110;font-weight:600}' +
       '.cc2 .nv2{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cc2 .nv2 .chip{padding:4px 10px;font-size:13px;margin:0}.cc2 .nv2 select{width:auto;padding:4px 8px;font-size:13px}' +
-      '.cc2 h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--vang);margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline}.cc2 h3 span{color:var(--phu);letter-spacing:0;text-transform:none;font-weight:400}' +
+      '.cc2 h3{font-size:14px;font-weight:600;color:var(--vang);margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline}.cc2 h3 span{color:var(--phu);letter-spacing:0;text-transform:none;font-weight:400}' +
       '.cc2 .d{display:grid;grid-template-columns:16px 1fr 128px;align-items:center;gap:8px;min-height:38px;font-size:13.5px;border-bottom:1px solid var(--vien);padding:2px 0}' +
       '.cc2 .d>i{font-style:normal;color:var(--phu);font-weight:700;text-align:center}.cc2 .d small{display:block;color:var(--phu);font-size:11.5px;line-height:1.3}' +
       '.cc2 .d input{box-sizing:border-box;width:128px;height:32px;padding:0 10px;font-size:15px;text-align:right;border-radius:8px;font-variant-numeric:tabular-nums}.cc2 .d .so{box-sizing:border-box;width:128px;padding:0 11px;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}' +
@@ -41,7 +41,7 @@
       '.cc2 .viec2{display:flex;flex-direction:column;font-size:13px}.cc2 .viec2 label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:8px 0;border-bottom:1px solid var(--vien,#2a2522);color:var(--kem);font-size:13px;line-height:1.4}.cc2 .viec2 label:last-child{border-bottom:0}.cc2 .viec2 label b{font-weight:600}.cc2 .viec2 label small{display:block;color:var(--phu);font-size:12px;margin-top:2px}.cc2 .viec2 input{width:auto;margin-top:2px}.cc2 .viec2 .ds{display:block;flex:1}.cc2 .viec2 select{width:100%;margin-top:6px;padding:6px 8px;font-size:13px}.cc2 .viec2 .ccTu{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding:7px 10px;border:1px solid var(--vien,#2a2522);border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}.cc2 .viec2 .ccTu i{font-style:normal;color:var(--phu);font-size:12px;white-space:nowrap}.cc2 .viec2 .ccTu.canh{border-color:var(--cam);color:var(--cam)}' +
       '.cc2 .mg{margin:4px 0 0}.cc2 .mg div{display:grid;grid-template-columns:16px 1fr 128px;gap:8px;font-size:14px;border-bottom:1px dashed var(--vien);padding:4px 0;font-variant-numeric:tabular-nums}.cc2 .mg span{grid-column:2}.cc2 .mg b{box-sizing:border-box;padding:0 11px;text-align:right;color:var(--xanh)}' +
       '.xem2 .mo-ca{background:none;border:1px solid var(--vien);color:var(--vang);padding:2px 6px;border-radius:6px;font-size:12.5px;font-weight:600;margin:0}.xem2 .mo-ca.on{background:var(--vang);color:#141110}' +
-      '.xem2{font-size:13px;padding:10px 12px!important}.xem2 h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--vang);margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}.xem2 h3 span{color:var(--phu);letter-spacing:0;text-transform:none;font-weight:400}.xem2 .seg button{padding:7px;font-size:13px}.xem2 .seg{margin:0 0 8px}.xem2 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.xem2 th,.xem2 td{padding:5px 4px;border-bottom:1px solid var(--vien);text-align:right;white-space:nowrap}.xem2 th:first-child,.xem2 td:first-child{text-align:left;color:var(--phu);white-space:normal}.xem2 th{color:var(--vang);font-weight:600}.xem2 tr.tong td{font-weight:700;color:var(--kem)}.xem2 .ok{color:var(--xanh)}.xem2 .sai{color:var(--cam)}.xem2 .gt{color:var(--phu);font-size:12px;margin:6px 0 0}' +
+      '.xem2{font-size:13px;padding:10px 12px!important}.xem2 h3{font-size:14px;font-weight:600;color:var(--vang);margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}.xem2 h3 span{color:var(--phu);letter-spacing:0;text-transform:none;font-weight:400}.xem2 .seg button{padding:7px;font-size:13px}.xem2 .seg{margin:0 0 8px}.xem2 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.xem2 th,.xem2 td{padding:5px 4px;border-bottom:1px solid var(--vien);text-align:right;white-space:nowrap}.xem2 th:first-child,.xem2 td:first-child{text-align:left;color:var(--phu);white-space:normal}.xem2 th{color:var(--vang);font-weight:600}.xem2 tr.tong td{font-weight:700;color:var(--kem)}.xem2 .ok{color:var(--xanh)}.xem2 .sai{color:var(--cam)}.xem2 .gt{color:var(--phu);font-size:12px;margin:6px 0 0}' +
       '.cc2 .chinh{margin-top:4px;padding:12px;font-size:16px}';
     document.head.appendChild(s);
   }
@@ -95,7 +95,7 @@
     var o = function (id, val) { return '<input id="' + id + '" inputmode="numeric" value="' + (val === '' ? '' : tien(val)) + '" placeholder="0">'; };
     var dong = function (dau, ten, phai, lop) { return '<div class="d' + (lop ? ' ' + lop : '') + '"><i>' + dau + '</i><div>' + ten + '</div>' + phai + '</div>'; };
     var so = function (x) { return '<div class="so">' + tien(x) + '</div>'; };
-    var nut = function (ngay, ca) { var on = ngay === d.ngay && ca === d.ca; return '<button class="chip' + (on ? ' on' : '') + '" data-ngay="' + ngay + '" data-ca="' + ca + '">' + (ngay === d.hienTai.ngay ? '' : thu(ngay) + ' · ') + ca + '</button>'; };
+    var nut = function (ngay, ca) { var on = ngay === d.ngay && ca === d.ca; return '<button class="chip' + (on ? ' on' : '') + '" data-ngay="' + ngay + '" data-ca="' + ca + '">' + (ngay === d.hienTai.ngay ? '' : thu(ngay) + ' | ') + ca + '</button>'; };
     var hqua = new Date(Date.parse(d.hienTai.ngay + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
     var dsCa = QL ? ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c) { return nut(d.hienTai.ngay, c); }).join('') + nut(hqua, 'Ca 3')
       : (d.moCa && d.moCa.length > 1 ? d.moCa.map(function (x) { return '<button class="chip' + (x.ca === d.ca && x.ngay === d.ngay ? ' on' : '') + '" data-ngay="' + x.ngay + '" data-ca="' + x.ca + '" data-cn="' + x.cn + '">' + x.ca + '</button>'; }).join('') : '');
@@ -106,14 +106,14 @@
       (QL ? '<div class="cn3">' + ['CN1', 'CN2', 'CN3'].map(function (c) { return '<button type="button" data-cn2="' + c + '"' + (c === d.cn ? ' class="on"' : '') + '>' + c + '</button>'; }).join('') + '</div>' : '<span>' + e(d.cn) + '</span>') + '</div>' +
       '<div class="dau3">' + thu(d.ngay) + (d.ngay !== d.hienTai.ngay ? ' (hôm qua)' : '') + ' | ' + (d.ghi ? 'đã gửi ' + e(String(d.ghi.sua_luc || d.ghi.luc).slice(11, 16)) + ' | ' + e(d.ghi.sua_boi || d.ghi.ten) : 'chưa gửi, tự lưu nháp') + '</div>' +
       (!QL && d.moCa && d.moCa.length > 1 ? '<div class="nv2">' + d.moCa.map(function (x) { return '<button class="chip' + (x.ca === d.ca && x.ngay === d.ngay ? ' on' : '') + '" data-ngay="' + x.ngay + '" data-ca="' + x.ca + '" data-cn="' + x.cn + '">' + x.ca + '</button>'; }).join('') + '</div>' : '') +
-      '<div class="nv2">' + v.nv.map(function (t, i) { return '<button type="button" class="chip on" data-bo="' + i + '">' + e(t) + (i === 0 ? ' · giữ két' : '') + ' <span class="x">×</span></button>'; }).join('') +
+      '<div class="nv2">' + v.nv.map(function (t, i) { return '<button type="button" class="chip on" data-bo="' + i + '">' + e(t) + (i === 0 ? ' | giữ két' : '') + ' <span class="x">×</span></button>'; }).join('') +
       (v.nv.length < toiDa ? '<select id="ccThem"><option value="">+ Người</option>' + d.dsNV.filter(function (t) { return v.nv.indexOf(t) < 0; }).map(function (t) { return '<option>' + e(t) + '</option>'; }).join('') + '</select>' : '') + '</div></div>';
     if (d.khoa) h += '<div class="bao">Đã gửi chốt ca, chỉ quản lý được sửa.</div>';
     if (hop().some(function (x) { return x.cn === d.cn && x.ngay === d.ngay && x.ca === d.ca; })) h += '<div class="bao">Chưa gửi được vì mất mạng, app tự gửi lại khi có mạng.</div>';
     // TIỀN MẶT – KÉT
     h += '<div class="the"><h3>Tiền mặt | két</h3>' +
-      dong('', 'Nhận két (đếm thật)<small>' + (d.caTruoc == null ? 'ca trước chưa có số' : 'ca trước để lại ' + tien(d.caTruoc) + (v.nhan === '' ? '' : lechNhan ? ' <b class="sai">≠</b>' : ' <b class="ok">✓</b>')) + ((d.chiNgoai || []).length ? '<br>đã trừ chi ngoài ca: ' + d.chiNgoai.map(function (c) { return e(c.khoan) + ' ' + tien(c.so) + ' (' + e(c.nguoi) + ')'; }).join(' | ') : '') + '</small>', o('ccNhan', v.nhan)) +
-      dong('+', 'Tiền mặt từ máy<small>' + (d.mayLuot || d.doiSoat ? 'máy ghi ' + tien(d.mayTM || 0) + ' (' + (d.mayLuot || 0) + ' lượt)' + (d.doiSoat && v.dtTM !== '' ? (quaMay ? ' <b class="sai">lệch ' + tien(lechMay) + '</b>' : ' <b class="ok">✓</b>') : '') : 'đếm hộp tiền máy') + '</small>', o('ccDT', v.dtTM)) +
+      dong('', 'Nhận két (đếm thật)<small>' + (d.caTruoc == null ? 'ca trước chưa có số' : 'ca trước để lại ' + tien(d.caTruoc) + (v.nhan === '' ? '' : lechNhan ? ' <b class="sai">≠</b>' : ' <b class="ok">' + MFIC('tick') + '</b>')) + ((d.chiNgoai || []).length ? '<br>đã trừ chi ngoài ca: ' + d.chiNgoai.map(function (c) { return e(c.khoan) + ' ' + tien(c.so) + ' (' + e(c.nguoi) + ')'; }).join(' | ') : '') + '</small>', o('ccNhan', v.nhan)) +
+      dong('+', 'Tiền mặt từ máy<small>' + (d.mayLuot || d.doiSoat ? 'máy ghi ' + tien(d.mayTM || 0) + ' (' + (d.mayLuot || 0) + ' lượt)' + (d.doiSoat && v.dtTM !== '' ? (quaMay ? ' <b class="sai">lệch ' + tien(lechMay) + '</b>' : ' <b class="ok">' + MFIC('tick') + '</b>') : '') : 'đếm hộp tiền máy') + '</small>', o('ccDT', v.dtTM)) +
       (d.inThemLuot ? dong('+', 'In thêm tại quầy<small>app máy tự ghi, ' + d.inThemLuot + ' lần</small>', so(d.inThemTM || 0), 'auto') : '') +
       (d.cn2 ? dong('+', 'Self-booth tiền mặt<small>tự cộng từ Sheets</small>', so(sbTM), 'auto') : '') +
       dong('+', 'Phụ kiện tiền mặt', o('ccPkTM', v.pkTM)) +
@@ -124,7 +124,7 @@
       '<button class="chinh" id="ccChiLuu">Lưu khoản chi</button><div class="bao" id="ccChiBao"></div></form>' +
       dong('=', 'Két phải còn', so(phaiCon), 'tong') +
       dong('', 'Đếm thật cuối ca', o('ccBG', v.banGiao)) +
-      '<div class="kq ' + (v.banGiao === '' ? '' : lechBG ? 'lech' : 'khop') + '"><span>' + (v.banGiao === '' ? 'Đếm két rồi gõ số thật' : lechBG ? 'LỆCH ' + (n(v.banGiao) > phaiCon ? '+' : '') + tien(n(v.banGiao) - phaiCon) : 'KHỚP KÉT') + '</span><span>' + (v.banGiao === '' ? '' : lechBG ? 'đếm lại / ghi giải trình' : '✓') + '</span></div>' +
+      '<div class="kq ' + (v.banGiao === '' ? '' : lechBG ? 'lech' : 'khop') + '"><span>' + (v.banGiao === '' ? 'Đếm két rồi gõ số thật' : lechBG ? 'Lệch ' + (n(v.banGiao) > phaiCon ? '+' : '') + tien(n(v.banGiao) - phaiCon) : 'Khớp két') + '</span><span>' + (v.banGiao === '' ? '' : lechBG ? 'đếm lại / ghi giải trình' : MFIC('tick')) + '</span></div>' +
       (sbDu && !suaTay && v.banGiao !== '' && !lechBG ? '<div class="bao">Két khớp nhưng ô Khách CK đổi tiền chưa đúng. Có đổi tiền cho khách thì xem ghi chú bên Chuyển khoản trước khi gửi.</div>' : '') +
       (d.ca === 'Ca 3' ? dong('', 'Chủ lấy (bỏ phong bì)<small>để lại ' + tien(n(v.banGiao) - n(v.chuLay)) + (n(v.banGiao) > d.ketGiu ? ' | <button type="button" class="nho" id="ccChuDien">điền ' + tien(n(v.banGiao) - d.ketGiu) + '</button>' : '') + '</small>', o('ccChu', v.chuLay)) : '') +
       (canGT ? '<label for="ccGT">Giải trình (bắt buộc khi ' + (suaTay && ckDoi !== ckMay ? 'lệch hoặc sửa tay' : 'lệch') + ')</label><textarea id="ccGT" maxlength="400" rows="2" placeholder="VD: thối nhầm khách 50k lúc 16:40">' + e(v.giaiTrinh) + '</textarea>' : '') + '</div>';
@@ -135,15 +135,15 @@
         dong('', 'CK khác cần tách<small>' + (L.ds.length ? L.ds.map(function (x) { return (x.gio ? x.gio + ' ' : '') + tien(x.tien) + (x.caNhan ? ' (TK cá nhân)' : ''); }).join(' | ') : 'không có') + '</small>', so(sbCK && tuDien ? L.t : conLai), 'tong') +
         (sbCK && tuDien ? dong('−', 'Self-booth CK<small>theo tab Self-booth (mới)</small>', so(sbCK), 'auto') : '') +
         (sbDu ? '<div class="bao">Self-booth ghi CK nhiều hơn tiền về ' + tien(sbDu) + (suaTay ? '.' : ' nên ô đổi tiền ra 0. Số này chưa đúng, khoan gửi.') + '<span style="display:block;color:var(--phu)">1. Mở tab Self-booth (mới), tìm khách đã cọc mà cột chuyển khoản ghi cả tiền cọc. Chỉ để lại phần thu thêm.<br>2. Khách trả tiền mặt thì chuyển số sang cột tiền mặt.<br>3. Chờ khoảng 10 phút rồi mở lại Chốt ca.' + (suaTay ? '' : '<br>Chưa tìm ra dòng sai thì bấm "sửa" bên dưới, gõ số tiền mặt đã đưa khách và ghi giải trình.') + ' <button type="button" class="nho" id="ccHoi">Hỏi trợ lý</button></span></div>' : '') +
-        (tuDien ? dong('↳', 'Phụ kiện CK', o('ccPkCK', v.pkCK), 'con') +
-          (suaTay ? dong('↳', 'Khách CK đổi tiền<small>sửa tay, máy tính ' + tien(ckMay) + ' <button type="button" class="nho" id="ccTayBo">dùng số máy</button></small>', o('ccTay', v.ckTay), 'con')
-            : dong('↳', 'Khách CK đổi tiền<small>' + (sbCK ? 'phải bằng tiền mặt đã lấy từ két đưa khách' : 'còn lại, trừ vào két') + (sbCK ? ' <button type="button" class="nho" id="ccTayMo">sửa</button>' : '') + '</small>', '<div class="so' + (quaPK ? ' sai' : '') + '">' + tien(ckDoi) + '</div>', 'con auto')) +
+        (tuDien ? dong('', 'Phụ kiện CK', o('ccPkCK', v.pkCK), 'con') +
+          (suaTay ? dong('', 'Khách CK đổi tiền<small>sửa tay, máy tính ' + tien(ckMay) + ' <button type="button" class="nho" id="ccTayBo">dùng số máy</button></small>', o('ccTay', v.ckTay), 'con')
+            : dong('', 'Khách CK đổi tiền<small>' + (sbCK ? 'phải bằng tiền mặt đã lấy từ két đưa khách' : 'còn lại, trừ vào két') + (sbCK ? ' <button type="button" class="nho" id="ccTayMo">sửa</button>' : '') + '</small>', '<div class="so' + (quaPK ? ' sai' : '') + '">' + tien(ckDoi) + '</div>', 'con auto')) +
           (quaTay ? '<div class="bao">Số đổi tiền lớn hơn tổng CK khác. App chỉ tính ' + tien(tranDoi) + '.</div>' : '') +
           (quaPK ? '<div class="bao">Phụ kiện CK lớn hơn phần CK khác. Kiểm lại.</div>' : '')
           // 08/12 (Hào): chi nhánh còn máy Bella/Unibooth – CK máy chưa có mã PTB nên nhân viên tự tách đổi tiền + phụ kiện, phần còn lại là CK máy chụp
-          : dong('↳', 'Khách CK đổi tiền<small>trừ vào két</small>', o('ccCK', v.ckDoi), 'con') +
-          dong('↳', 'Phụ kiện CK', o('ccPkCK', v.pkCK), 'con') +
-          dong('↳', 'Còn lại: CK máy chụp<small>tự tính</small>', '<div class="so' + (quaTach ? ' sai' : '') + '">' + tien(Math.max(0, conLai - ckDoi - pkCK)) + '</div>', 'con auto') +
+          : dong('', 'Khách CK đổi tiền<small>trừ vào két</small>', o('ccCK', v.ckDoi), 'con') +
+          dong('', 'Phụ kiện CK', o('ccPkCK', v.pkCK), 'con') +
+          dong('', 'Còn lại: CK máy chụp<small>tự tính</small>', '<div class="so' + (quaTach ? ' sai' : '') + '">' + tien(Math.max(0, conLai - ckDoi - pkCK)) + '</div>', 'con auto') +
           (quaTach ? '<div class="bao">Đổi tiền + phụ kiện CK lớn hơn phần CK khác. Kiểm lại.</div>' : '')) +
         (!tuDien && d.cn2 && d.sb && d.sb.ck ? '<p class="cai" style="margin:4px 0 0;font-size:12px">Self-booth CK (Sheets): ' + tien(d.sb.ck) + '</p>' : '') +
         '<div class="kq khop"><span>Xuất ' + L.hdN + ' hoá đơn</span><span>' + tien(L.hd) + '</span></div>' +
@@ -158,7 +158,7 @@
       var val = (v.viec || {})[x.c], mo = x.mo ? '<small>' + String(x.mo).split(/\s*[·|]\s*/).map(function (t) { return '– ' + e(t); }).join('<br>') + '</small>' : '';
       // 15/12 (Hào duyệt): ảnh khách máy tự điền từ thẻ đồng ý trên album – không chọn tay, không gửi ảnh vào Zalo
       if (x.tu === 'story') { var t = x.st || {}, vang = t.album > 0 && !t.dongY && !t.khong;
-        return '<label class="ds"><b>ẢNH STORY</b><small>– Mời khách bấm "Đồng ý" cuối album. Không cần gửi ảnh khách vào Zalo.</small>' +
+        return '<label class="ds"><b>Ảnh story</b><small>Mời khách bấm "Đồng ý" cuối album. Không cần gửi ảnh khách vào Zalo.</small>' +
           '<span class="ccTu' + (vang ? ' canh' : '') + '"><span>' + (t.album ? t.album + ' album | ' + t.dongY + ' đồng ý | ' + t.khong + ' không | ' + t.chua + ' chưa trả lời' : 'Chưa có album nào trong ca') + '</span><i>Máy tự điền, không cần chọn</i></span></label>'; }
       return x.loai === 'ds' ? '<label class="ds"><b>' + e(x.ten) + '</b>' + mo + '<select data-viec="' + x.c + '"><option value="">– chọn –</option>' + x.ds.map(function (t) { return '<option' + (val === t ? ' selected' : '') + '>' + e(t) + '</option>'; }).join('') + '</select></label>'
         : '<label><input type="checkbox" data-viec="' + x.c + '"' + (val ? ' checked' : '') + '><span><b>' + e(x.ten) + '</b>' + mo + '</span></label>';
@@ -225,7 +225,7 @@
       if (d.khongCo) {   // chưa tới ca nào của mình theo lịch
         D = null;
         tab.innerHTML = '<h1 style="margin:4px 0 10px">Chốt ca</h1><div class="the"><h2>Chưa tới ca của bạn</h2>' +
-          (d.sap.length ? '<p class="cai" style="margin:0 0 8px">Chốt ca mở từ 30 phút trước giờ ca:</p>' + d.sap.map(function (x) { return '<p class="dau-ca-cn" style="margin:6px 0">' + e(x.ca) + ' · ' + e(x.gio) + ' · ' + e(x.cn) + '</p><p class="cai" style="margin:0">' + thuDai(x.ngay) + (x.tenCN ? ' – ' + e(x.tenCN) : '') + '</p>'; }).join('')
+          (d.sap.length ? '<p class="cai" style="margin:0 0 8px">Chốt ca mở từ 30 phút trước giờ ca:</p>' + d.sap.map(function (x) { return '<p class="dau-ca-cn" style="margin:6px 0">' + e(x.ca) + ' | ' + e(x.gio) + ' | ' + e(x.cn) + '</p><p class="cai" style="margin:0">' + thuDai(x.ngay) + (x.tenCN ? ' – ' + e(x.tenCN) : '') + '</p>'; }).join('')
             : '<p class="cai">Hôm nay bạn không có tên trong lịch xếp ca.</p>') +
           '<p class="cai" style="margin:12px 0 0">Làm thay / xoay gấp ca không có tên? Gửi yêu cầu cho quản lý duyệt. Duyệt xong mới chốt ca được.</p>' +
           '<button class="phu" id="ccXinDoi" style="margin-top:10px">Xin đổi ca / xoay gấp</button></div>';

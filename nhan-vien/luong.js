@@ -39,8 +39,8 @@
   }
   function chiTiet(p, tu, den) {
     var ca = p.dsCa.filter(function (c) { return (!tu || c.d >= tu) && (!den || c.d <= den); }), dc = p.dsDc.filter(function (c) { return (!tu || c.d >= tu) && (!den || c.d <= den); });
-    return '<div class="lg-ct">' + ca.map(function (c) { return '<div><span>' + thu(c.d) + ' · ' + e(c.ca) + ' · ' + c.gio + ' giờ' + (c.thuong ? ' · thưởng ' + tien(c.thuong) : '') + '</span><span>' + tien(c.luong + c.thuong) + '</span></div>'; }).join('') +
-      dc.map(function (c) { return '<div><span>' + thu(c.d) + ' · ' + e(c.nd) + '</span><span>' + (c.tien > 0 ? '+' : '') + tien(c.tien) + '</span></div>'; }).join('') + '</div>';
+    return '<div class="lg-ct">' + ca.map(function (c) { return '<div><span>' + thu(c.d) + ' | ' + e(c.ca) + ' | ' + c.gio + ' giờ' + (c.thuong ? ' | thưởng ' + tien(c.thuong) : '') + '</span><span>' + tien(c.luong + c.thuong) + '</span></div>'; }).join('') +
+      dc.map(function (c) { return '<div><span>' + thu(c.d) + ' | ' + e(c.nd) + '</span><span>' + (c.tien > 0 ? '+' : '') + tien(c.tien) + '</span></div>'; }).join('') + '</div>';
   }
   function ve() {
     var d = D, h = '<div class="bao" id="lgBao"></div>';
@@ -51,8 +51,8 @@
     var S = { tam: 0, ca: 0, gio: 0, du: 0, nv: 0, cd: 0, truoc: 0, cungKy: 0 };
     cns.forEach(function (c) { var x = d.cn[c]; S.tam += x.tam.tong; S.ca += x.tam.ca; S.gio += x.tam.gio; S.du += x.du.nv; S.cd += x.du.baoVe + x.du.keToan; S.truoc += x.truoc.caThang; S.cungKy += x.truoc.cungKy; });
     var pt = S.du ? Math.min(100, S.tam / S.du * 100) : 100, ss = S.truoc ? Math.round((S.du - S.truoc) / S.truoc * 100) : 0;
-    h += '<div class="the lg-hero"><div class="cai">' + (d.dangChay ? 'Lương nhân viên ca tạm tính · ' + thNhan(d.th) : 'Lương nhân viên ca · ' + thNhan(d.th)) + ' · ' + e(cns.join(' + ')) + '</div>' +
-      '<div class="lg-so">' + tien(S.tam) + 'đ</div><div class="cai">' + S.ca + ' ca · ' + S.gio + ' giờ · ' + (d.dangChay ? 'ca đã chốt tới hết ' + thu(d.den) : 'cả tháng') + '</div>' +
+    h += '<div class="the lg-hero"><div class="cai">' + (d.dangChay ? 'Lương nhân viên ca tạm tính | ' + thNhan(d.th) : 'Lương nhân viên ca | ' + thNhan(d.th)) + ' | ' + e(cns.join(' + ')) + '</div>' +
+      '<div class="lg-so">' + tien(S.tam) + 'đ</div><div class="cai">' + S.ca + ' ca | ' + S.gio + ' giờ | ' + (d.dangChay ? 'ca đã chốt tới hết ' + thu(d.den) : 'cả tháng') + '</div>' +
       (d.dangChay ? '<div class="lg-bar"><i style="width:' + pt.toFixed(1) + '%"></i><i style="width:' + (100 - pt).toFixed(1) + '%"></i></div>' +
         '<div class="lg-dp"><span>Dự phóng cả tháng <b>' + tr(S.du) + '</b></span><span class="cai">' + thNhan(thLui(d.th, 1)) + ': ' + tr(S.truoc) + ' (' + (ss >= 0 ? '+' : '') + ss + '%)</span></div>' : '') +
       (cns.length > 1 ? '<div class="lg-cn"><span class="cai">CN</span><span class="cai">' + (d.dangChay ? 'Tạm tính' : 'Cả tháng') + '</span><span class="cai r">' + (d.dangChay ? 'Dự phóng' : '') + '</span>' + cns.map(function (c) { var x = d.cn[c]; return '<span>' + c + '</span><span>' + tien(x.tam.tong) + '</span><span class="r">' + (d.dangChay ? tr(x.du.nv) : '') + '</span>'; }).join('') + '</div>' : '') + '</div>';
@@ -62,14 +62,14 @@
     if (vs.length) {
       var nhom = '';
       h += '<h2>Cần duyệt (' + vs.length + ')</h2><div class="the">' +
-        (khop.length ? '<button class="lg-tat" id="lgTat" style="margin:0 0 4px">Duyệt ' + khop.length + ' người khớp · ' + tien(tongKhop) + '</button><p class="cai" style="margin:0 0 6px">Dòng cam (lương đổi, còn mục đối chiếu công) duyệt riêng từng người.</p>' : '') +
+        (khop.length ? '<button class="lg-tat" id="lgTat" style="margin:0 0 4px">Duyệt ' + khop.length + ' người khớp | ' + tien(tongKhop) + '</button><p class="cai" style="margin:0 0 6px">Dòng cam (lương đổi, còn mục đối chiếu công) duyệt riêng từng người.</p>' : '') +
         vs.map(function (v, i) {
-        var p = v.p, id = 'v' + i, mo = MO[p.ten + p.cn + v.w.tu], n = v.k === 'doi' ? 'Lương đổi sau khi duyệt' : p.cn + ' · tuần ' + v.w.nhan, dau = '';
-        if (n !== nhom) { nhom = n; var cung = vs.filter(function (z) { return (z.k === 'doi' ? 'Lương đổi sau khi duyệt' : z.p.cn + ' · tuần ' + z.w.nhan) === n; });
-          dau = '<div class="lg-nh"><span>' + e(n) + '</span><span>' + cung.length + ' người · ' + tien(cung.reduce(function (s2, z) { return s2 + z.t.tong; }, 0)) + '</span></div>'; }
-        return dau + '<div class="lg-ng"><div class="t"><b>' + e(p.ten) + '</b><small>' + (v.k === 'doi' ? e(p.cn) + ' · tuần ' + e(v.w.nhan) + ' · ' : '') + v.t.ca + ' ca · ' + v.t.gio + ' giờ · <button class="lg-xem" data-mo="' + e(p.ten + p.cn + v.w.tu) + '">' + (mo ? 'ẩn ca' : 'xem ca') + '</button></small></div>' +
+        var p = v.p, id = 'v' + i, mo = MO[p.ten + p.cn + v.w.tu], n = v.k === 'doi' ? 'Lương đổi sau khi duyệt' : p.cn + ' | tuần ' + v.w.nhan, dau = '';
+        if (n !== nhom) { nhom = n; var cung = vs.filter(function (z) { return (z.k === 'doi' ? 'Lương đổi sau khi duyệt' : z.p.cn + ' | tuần ' + z.w.nhan) === n; });
+          dau = '<div class="lg-nh"><span>' + e(n) + '</span><span>' + cung.length + ' người | ' + tien(cung.reduce(function (s2, z) { return s2 + z.t.tong; }, 0)) + '</span></div>'; }
+        return dau + '<div class="lg-ng"><div class="t"><b>' + e(p.ten) + '</b><small>' + (v.k === 'doi' ? e(p.cn) + ' | tuần ' + e(v.w.nhan) + ' | ' : '') + v.t.ca + ' ca | ' + v.t.gio + ' giờ | <button class="lg-xem" data-mo="' + e(p.ten + p.cn + v.w.tu) + '">' + (mo ? 'ẩn ca' : 'xem ca') + '</button></small></div>' +
           '<div class="lg-nut"><div class="s">' + tien(v.t.tong) + '</div><button class="kn" id="' + id + '" data-d="' + i + '">' + (v.k === 'doi' ? 'Duyệt lại' : 'Duyệt') + '</button></div>' +
-          (v.k === 'doi' ? '<p class="doi">' + e(v.t.duyet.boi) + ' đã duyệt ' + tien(v.t.duyet.so) + ' → nay ' + tien(v.t.tong) + ' (' + (v.t.tong > v.t.duyet.so ? '+' : '') + tien(v.t.tong - v.t.duyet.so) + '). Kiểm với nhân viên rồi duyệt lại.</p>' : '') +
+          (v.k === 'doi' ? '<p class="doi">' + e(v.t.duyet.boi) + ' đã duyệt ' + tien(v.t.duyet.so) + ', nay ' + tien(v.t.tong) + ' (' + (v.t.tong > v.t.duyet.so ? '+' : '') + tien(v.t.tong - v.t.duyet.so) + '). Kiểm với nhân viên rồi duyệt lại.</p>' : '') +
           (p.canh ? '<p class="canh">' + e(p.canh) + '. <a href="#" data-dc="1" style="color:var(--vang)">Mở Cần duyệt</a></p>' : '') +
           (mo ? chiTiet(p, v.w.tu, v.w.den) : '') + '</div>';
       }).join('') + '</div>';
@@ -79,12 +79,12 @@
     if (chay) { var tc = 0, nc = 0; d.nguoi.forEach(function (p) { var t = p.tuan[chay.tu]; if (t) { tc += t.tong; nc += t.ca; } });
       h += '<div class="the" style="padding:10px 14px"><div class="hang2"><span>Tuần ' + e(chay.nhan) + ' đang chạy</span><b style="font-weight:600;font-variant-numeric:tabular-nums">' + tien(tc) + '</b></div><p class="cai" style="margin:2px 0 0">' + nc + ' ca đã chốt. Duyệt từ T2 sau khi hết tuần.</p></div>'; }
     // 4. theo người cả tháng
-    h += '<details class="the" id="lgTheo"' + (MO.theo ? ' open' : '') + '><summary style="cursor:pointer;color:var(--vang);font-size:14px">Theo người · ' + thNhan(d.th) + ' (' + d.nguoi.length + ')</summary>' + d.nguoi.map(function (p) {
+    h += '<details class="the" id="lgTheo"' + (MO.theo ? ' open' : '') + '><summary style="cursor:pointer;color:var(--vang);font-size:14px">Theo người | ' + thNhan(d.th) + ' (' + d.nguoi.length + ')</summary>' + d.nguoi.map(function (p) {
       var o = d.tuan.filter(function (w) { return w.tt !== 'sau'; }).map(function (w) { var k = tt(p.tuan[w.tu], w); return '<i class="' + (k === 'chay' ? '' : k) + '" title="' + e(w.nhan) + '"></i>'; }).join(''), mo = MO[p.ten + p.cn + 'th'];
-      return '<div class="lg-ng"><div class="t"><b>' + e(p.ten) + '</b><small>' + e(p.cn) + ' · ' + p.ca + ' ca · ' + p.gio + ' giờ' + (p.thuong ? ' · thưởng ' + tien(p.thuong) : '') + (p.dc ? ' · điều chỉnh ' + (p.dc > 0 ? '+' : '') + tien(p.dc) : '') + ' · ' +
+      return '<div class="lg-ng"><div class="t"><b>' + e(p.ten) + '</b><small>' + e(p.cn) + ' | ' + p.ca + ' ca | ' + p.gio + ' giờ' + (p.thuong ? ' | thưởng ' + tien(p.thuong) : '') + (p.dc ? ' | điều chỉnh ' + (p.dc > 0 ? '+' : '') + tien(p.dc) : '') + ' | ' +
         '<button class="lg-xem" data-mo="' + e(p.ten + p.cn + 'th') + '">' + (mo ? 'ẩn ca' : 'xem ca') + '</button></small></div>' +
         '<div class="s">' + tien(p.tong) + '<small><span class="lg-o">' + o + '</span></small></div>' + (mo ? chiTiet(p) : '') + '</div>';
-    }).join('') + '<p class="cai" style="margin:8px 0 0"><span class="lg-o"><i class="ok"></i></span> đã duyệt · <span class="lg-o"><i class="cho"></i></span> chờ duyệt · <span class="lg-o"><i class="doi"></i></span> lương đổi · <span class="lg-o"><i></i></span> tuần đang chạy. Lương = tên trong chốt ca × đủ giờ ca + thưởng + điều chỉnh công.</p></details>';
+    }).join('') + '<p class="cai" style="margin:8px 0 0"><span class="lg-o"><i class="ok"></i></span> đã duyệt | <span class="lg-o"><i class="cho"></i></span> chờ duyệt | <span class="lg-o"><i class="doi"></i></span> lương đổi | <span class="lg-o"><i></i></span> tuần đang chạy. Lương = tên trong chốt ca × đủ giờ ca + thưởng + điều chỉnh công.</p></details>';
     $('lgNoi').innerHTML = h;
     $('lgTh').onchange = function () { TH = this.value; tai(); };
     if ($('lgCn')) $('lgCn').onchange = function () { CN = this.value; tai(); };

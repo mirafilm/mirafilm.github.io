@@ -1,4 +1,4 @@
-/* global lkKem, $, esc, goi, bao, dangTai, ngay, khoang, thuNgay, chipKy, cauHinh, soDo, ttPhong, AT_KY:writable, AT_CN:writable, AT_PHONG:writable, AT_THU:writable */
+/* global ngGon, lkKem, $, esc, goi, bao, dangTai, ngay, khoang, thuNgay, chipKy, cauHinh, soDo, ttPhong, AT_KY:writable, AT_CN:writable, AT_PHONG:writable, AT_THU:writable */
 // ================= HÀNH VI KHÁCH TRÊN MÀN CẢM ỨNG (12/12/2026, Hào "làm") =================
 // Số thật từ bảng hanh_vi (app MirafilmBooth ghi từ 07/12: mỗi lượt khách 1 dòng, kể cả bỏ ngang; không ảnh, không thông tin khách).
 // Máy chủ gom sẵn (lenh 'hanhVi', chỉ admin): phễu theo màn, bỏ ngang, thời gian mỗi màn, lưới chạm, chạm chết, chạm dồn, theo phòng.
@@ -46,7 +46,7 @@ function veHvMoi() {
     '<select onchange="AT_CN=this.value;AT_PHONG=\'\';veHv()" aria-label="Chi nhánh"><option value="">Mọi CN</option>' + sd.cn.map(function (c) { return '<option value="' + esc(c.ma) + '"' + (c.ma === AT_CN ? ' selected' : '') + '>' + esc(c.ma) + (c.live || AT_THU ? '' : ' (chưa go live)') + '</option>' }).join('') + '</select>' +
     '<select onchange="AT_PHONG=this.value;veHv()" aria-label="Phòng"><option value="">' + (AT_CN ? 'Mọi phòng ' + esc(AT_CN) : 'Phòng') + '</option>' + sd.cn.filter(function (c) { return !AT_CN || c.ma === AT_CN }).map(function (c) { return '<optgroup label="' + esc(c.ma) + '">' + c.phong.map(function (x) { return '<option' + (x === AT_PHONG ? ' selected' : '') + '>' + esc(x) + '</option>' }).join('') + '</optgroup>' }).join('') + '</select>' +
     '<button class="' + (AT_THU ? 'on' : '') + '" onclick="AT_THU=!AT_THU;veHv()">Xem cả dữ liệu thử</button>' + '</div>' +
-    '<p class="nho ghiChu" style="margin:-6px 0 12px">' + esc(HV_KQ.k.tu) + ' → ' + esc(HV_KQ.k.den) + ' · ' + hvSo(n) + ' lượt khách. Mỗi lượt tính từ lúc khách chạm màn chờ tới khi về lại màn chờ, kể cả bỏ ngang. Không tính lượt test của nhân viên và lượt <b>chạm thử rồi đi</b> (chỉ ở màn Chọn máy ảnh ≤ 20 giây, chưa chọn máy' + (kq.thu ? ': ' + hvSo(kq.thu) + ' lượt' : '') + '). ' +
+    '<p class="nho ghiChu" style="margin:-6px 0 12px">' + esc(ngGon(HV_KQ.k.tu)) + ' đến ' + esc(ngGon(HV_KQ.k.den)) + ' | ' + hvSo(n) + ' lượt khách. Mỗi lượt tính từ lúc khách chạm màn chờ tới khi về lại màn chờ, kể cả bỏ ngang. Không tính lượt test của nhân viên và lượt <b>chạm thử rồi đi</b> (chỉ ở màn Chọn máy ảnh ≤ 20 giây, chưa chọn máy' + (kq.thu ? ': ' + hvSo(kq.thu) + ' lượt' : '') + '). ' +
     (AT_THU ? '<b style="color:var(--cam,#E39A3B)">Đang xem cả dữ liệu thử.</b>' : cnLive.length ? 'Chỉ tính từ lúc go live: ' + cnLive.map(function (c) { return esc(c.ma) + ' từ ' + thuNgay(c.live) }).join(' · ') + '.' : '') +
     (kq.cat ? ' <b>Quá nhiều lượt, chỉ tính 5.000 lượt gần nhất.</b>' : '') + '</p>';
   if (!n) { $('hv').innerHTML = h + '<div class="the"><p class="nho">Chưa có lượt khách nào trong khoảng này. App ghi hành vi từ 07/12 (CN3) và 09/12 (CN1).</p></div>'; return; }

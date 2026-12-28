@@ -20,7 +20,7 @@
     var thieu = nay ? 'vq-cho' : 'vq-thieu';   // hôm nay chưa hết ngày → chưa tô đỏ
     if (!x || !x.can) return '<span class="vq-o vq-khong">–</span>';
     if (x.so != null) return '<span class="vq-o ' + (x.xong ? 'vq-ok' : thieu) + '"' + (x.ghi ? ' title="' + e(x.ghi) + '"' : '') + '>' + e(x.so) + '</span>';
-    if (x.tu) return '<span class="vq-o ' + (x.xong ? 'vq-ok' : thieu) + '"' + (x.ghi ? ' title="' + e(x.ghi) + '"' : '') + '>' + (x.xong ? '✓' : nay ? '·' : '!') + '</span>';
+    if (x.tu) return '<span class="vq-o ' + (x.xong ? 'vq-ok' : thieu) + '"' + (x.ghi ? ' title="' + e(x.ghi) + '"' : '') + '>' + (x.xong ? MFIC('tick') : nay ? '·' : '!') + '</span>';
     return '<label class="vq-o"><input type="checkbox" data-key="' + e(x.key) + '"' + (x.xong ? ' checked' : '') + '></label>';
   }
   function ve(d) {
@@ -58,7 +58,7 @@
       var dau = x.m !== nhomTr ? '<p class="vq-nhom vq-nhom-' + x.m + '">' + NHOM[nhomTr = x.m] + '</p>' : '';
       var nhan = x.m === 0 ? thu(x.n).slice(3) : x.m === 1 ? (x.g === '0a' ? 'hết ngày' : /^\d\d:\d\d$/.test(x.g) ? x.g : 'hôm nay') : thu(x.n);
       return dau + '<div class="vq-c"><span class="vq-nh vq-nh-' + x.m + '">' + e(nhan) + '</span><span class="vq-tt"><span>' + e(x.ten) + '</span><small>' + e(x.phu) + '</small></span>' + x.nut + '</div>';
-    }).join('') : '<p class="cai" style="margin:0">✓ Không còn việc nào chờ.</p>') + '</div>';
+    }).join('') : '<p class="cai" style="margin:0">Không còn việc nào chờ.</p>') + '</div>';
     h += '<p class="cai" style="margin:4px 0 2px">' + (d.luc ? 'Cập nhật ' + e(String(d.luc).slice(11, 16)) + ' | ' : '') + 'Tuần ' + e(d.tuanNhan) + ' | chốt tháng ' + e(d.chotThang) + '</p>';
     var mo2 = function (ten, tt, phai) { return '<details class="vq-mo"><summary><span>' + ten + '</span><small' + (phai ? ' class="vq-tre"' : '') + '>' + tt + '</small></summary>'; };
     // chi tiết (thu gọn)
@@ -66,14 +66,14 @@
     if (d.dn) {
       h += mo2('Điện | Nước', (dnNay.length ? dnNay.filter(function (x) { return x.xong; }).length + '/' + dnNay.length + ' đã ghi | ' : '') + 'kỳ tới ' + e(String(d.dn.toi || '').split(' | ')[0])) + '<div class="the">' + dnNay.map(function (x) {
         var xg = x.xong, tre = !xg && x.han < d.hom;
-        return '<div class="vq-t"><span class="vq-o ' + (xg ? 'vq-ok' : tre ? 'vq-thieu' : 'vq-cho') + '">' + (xg ? '✓' : tre ? '!' : '·') + '</span><span class="vq-tt"><span>' + (x.loai === 'nuoc' ? 'Nước ' : 'Điện ') + e(x.cn) + ' | ' + e(x.ten) + '</span>' +
+        return '<div class="vq-t"><span class="vq-o ' + (xg ? 'vq-ok' : tre ? 'vq-thieu' : 'vq-cho') + '">' + (xg ? MFIC('tick') : tre ? '!' : '·') + '</span><span class="vq-tt"><span>' + (x.loai === 'nuoc' ? 'Nước ' : 'Điện ') + e(x.cn) + ' | ' + e(x.ten) + '</span>' +
           (xg ? '<small>' + so(xg.so) + ' ' + e(x.dv) + (x.truoc.ngay !== '–' ? ' | dùng ' + so(xg.so - x.truoc.so) + ' ' + e(x.dv) : '') + ' | ' + (xg.luc === 'sheet' ? 'ghi trên sheet' : e(xg.luc)) + '</small>' : '<small>Kỳ trước ' + so(x.truoc.so) + '</small>') + '</span>' +
           (xg && xg.anh ? '<img class="vq-anh" src="' + e(xg.anh) + '" alt="">' : '<span></span>') + '<button class="kn2" data-dn="' + e(x.key) + '">' + (xg ? 'Sửa' : 'Ghi số') + '</button></div>';
-      }).join('') + (d.dn.gs25 ? '<div class="vq-t"><span class="vq-o vq-ok">✓</span><span class="vq-tt"><span>CN3 | GS25 gửi qua email, không cần ghi</span><small>' + e(d.dn.gs25) + '</small></span><span></span><span></span></div>' : '') +
+      }).join('') + (d.dn.gs25 ? '<div class="vq-t"><span class="vq-o vq-ok">' + MFIC('tick') + '</span><span class="vq-tt"><span>CN3 | GS25 gửi qua email, không cần ghi</span><small>' + e(d.dn.gs25) + '</small></span><span></span><span></span></div>' : '') +
         '<p class="cai" style="margin:6px 0 0">Lịch: điện ngày 1 lúc 10:00 | nước CN1 ngày 11, CN2 ngày 1. Kỳ tới: ' + e(d.dn.toi) + '.</p></div></details>';
     }
     // 1. việc hằng ngày
-    h += mo2('Việc hằng ngày', conSot ? conSot + ' việc ngày trước còn sót' : '✓ không sót', conSot) + '<div class="the vq-bang"><div class="vq-h"><span></span><span>Chốt ca</span><span>Việc ca</span><span>Hoá đơn</span><span>Chi TM</span><span>Đ.chỉnh công</span></div>' + ngay.map(function (r) {
+    h += mo2('Việc hằng ngày', conSot ? conSot + ' việc ngày trước còn sót' : MFIC('tick') + 'không sót', conSot) + '<div class="the vq-bang"><div class="vq-h"><span></span><span>Chốt ca</span><span>Việc ca</span><span>Hoá đơn</span><span>Chi TM</span><span>Đ.chỉnh công</span></div>' + ngay.map(function (r) {
       var nay = r.ngay === d.hom, sot = !nay && ['chot', 'viecCa', 'hd', 'chi', 'cong'].some(function (k) { return r[k] && r[k].can && !r[k].xong; });
       return '<div class="vq-r' + (sot ? ' sot' : '') + (nay ? ' nay' : '') + '"><span class="vq-ng">' + (nay ? 'Hôm nay' : thu(r.ngay).slice(3)) + '<small>' + e(r.cn) + '</small></span>' +
         o(r.chot, 0, 0, nay) + o(r.viecCa, 0, 0, nay) + o(r.hd) + o(r.chi) + o(r.cong, 0, 0, nay) + '</div>' +
@@ -83,16 +83,16 @@
     h += mo2('Chi từ két', '3 ngày gần nhất') + '<div class="the"><button class="kn2" id="vqChiThem" style="padding:4px 10px;font-size:12px;margin-bottom:6px">+ Khoản chi</button><div id="vqChi"><p class="cai" style="margin:0">Đang tải…</p></div></div></details>';
     // 2. giải trình lệch
     var lech = d.lech || [];
-    h += mo2('Giải trình lệch doanh thu', canGT ? canGT + ' ngày chưa ghi lý do' : '✓ đủ', canGT) + '<div class="the">' + (lech.length ? lech.map(function (x, i) {
+    h += mo2('Giải trình lệch doanh thu', canGT ? canGT + ' ngày chưa ghi lý do' : MFIC('tick') + 'đủ', canGT) + '<div class="the">' + (lech.length ? lech.map(function (x, i) {
       return '<div class="vq-lech"><span class="km" style="color:' + (x.lyDo ? 'var(--phu)' : 'var(--cam)') + '">' + tien(x.lech) + '</span><span class="cai" style="line-height:1.25">' + e(x.cn) + '<br>' + thu(x.ngay) + '</span>' +
         (x.lyDo ? '<span class="vq-ly">' + e(x.lyDo) + '</span>' : '<span class="vq-nhap"><input id="vqL' + i + '" placeholder="Lý do lệch" maxlength="150"><button class="kn" data-ly="' + i + '">Lưu</button></span>') + '</div>';
-    }).join('') : '<p class="cai">✓ Không có ngày lệch.</p>') + '</div></details>';
+    }).join('') : '<p class="cai">Không có ngày lệch.</p>') + '</div></details>';
     // 3. việc tuần
     h += mo2('Việc tuần', (d.tuan || []).filter(function (x) { return x.xong; }).length + '/' + (d.tuan || []).length + ' xong' + (tre ? ' | ' + tre + ' trễ' : ''), tre) + '<div class="the">' + (d.tuan || []).map(function (x) {
       var tr = !x.xong && x.han < d.hom;
-      return '<div class="vq-t' + (x.xong ? ' xong' : '') + '">' + (x.tu ? '<span class="vq-o ' + (x.xong ? 'vq-ok' : 'vq-cho') + '">' + (x.xong ? '✓' : '·') + '</span>' : '<label class="vq-o"><input type="checkbox" data-key="' + e(x.key) + '"' + (x.xong ? ' checked' : '') + '></label>') +
+      return '<div class="vq-t' + (x.xong ? ' xong' : '') + '">' + (x.tu ? '<span class="vq-o ' + (x.xong ? 'vq-ok' : 'vq-cho') + '">' + (x.xong ? MFIC('tick') : '·') + '</span>' : '<label class="vq-o"><input type="checkbox" data-key="' + e(x.key) + '"' + (x.xong ? ' checked' : '') + '></label>') +
         '<span class="vq-tt"><span>' + e(x.ten) + (x.tu ? ' ' + TU : '') + '</span>' + (x.mo ? '<small>' + e(x.mo) + '</small>' : '') + '</span>' +
-        '<span class="cai' + (tr ? ' vq-tre' : '') + '">' + (tr ? 'trễ · ' : '') + thu(x.han) + '</span>' + (x.nut ? '<button class="kn2" data-mo="' + e(x.nut[1]) + '">' + e(x.nut[0]) + '</button>' : '<span></span>') + '</div>';
+        '<span class="cai' + (tr ? ' vq-tre' : '') + '">' + (tr ? 'trễ | ' : '') + thu(x.han) + '</span>' + (x.nut ? '<button class="kn2" data-mo="' + e(x.nut[1]) + '">' + e(x.nut[0]) + '</button>' : '<span></span>') + '</div>';
     }).join('') + '</div></details>';
     // 4. kho – 09/12: ảnh nhỏ từng món (dải ảnh món cần đặt; màn Kiểm có ảnh cạnh ô đếm)
     var gyK = d.gyKho || [], gyMoi = gyK.filter(function (x) { return !x.xem; }).length;
@@ -100,19 +100,19 @@
       (gyK.length ? '<div class="the vq-gy">' + gyK.map(function (x) {
         return '<div class="vq-gy1' + (x.xem ? ' xem' : '') + '" id="vqGy' + e(x.id) + '"><div class="cai"><b>' + e(x.ai) + '</b> | ' + e(x.luc) + ' | ' + e(x.loai === 'PK' ? 'Phụ kiện' : 'Tồn kho') + '</div>' +
           '<div class="vq-gy-mon">' + e(x.mon) + (x.cn ? ' <span class="cai">' + e(x.cn) + '</span>' : '') + '</div><div>' + e(x.nd) + '</div>' +
-          (x.xem ? '<div class="cai vq-gy-tl">✓ ' + e(x.nguoiXem) + ' đã xem ' + e(x.lucXem) + (x.tl ? ': ' + e(x.tl) : '') + '</div>'
+          (x.xem ? '<div class="cai vq-gy-tl">' + MFIC('tick') + e(x.nguoiXem) + ' đã xem ' + e(x.lucXem) + (x.tl ? ': ' + e(x.tl) : '') + '</div>'
             : '<textarea id="vqGyT' + e(x.id) + '" rows="2" placeholder="Trả lời anh (không bắt buộc), vd: đã đặt 2 thùng"></textarea><button class="kn" data-gyd="' + e(x.id) + '">Đã xem</button>') + '</div>';
       }).join('') + '</div>' : '') + '<div class="the">' + (d.kho || []).map(function (x) {
       var hon = x.han < d.hom && !x.kiemKy, can = (x.mon || []).filter(function (m) { return m.dat > 0; });
-      return '<div class="vq-k"><span><b>' + e(x.cn) + '</b> ' + e(x.ten) + '</span><span class="cai' + (hon ? ' vq-tre' : '') + '">' + (x.kiemKy ? '✓ kiểm ' + e(x.kiem) : 'hạn ' + thu(x.han)) + '</span>' +
-        '<span class="cai">' + (x.dat ? '✓ ' + e(x.dat) : can.length ? '<span style="color:var(--cam)">cần đặt ' + can.length + ' món</span>' : 'không cần đặt') + '</span>' +
+      return '<div class="vq-k"><span><b>' + e(x.cn) + '</b> ' + e(x.ten) + '</span><span class="cai' + (hon ? ' vq-tre' : '') + '">' + (x.kiemKy ? MFIC('tick') + 'kiểm ' + e(x.kiem) : 'hạn ' + thu(x.han)) + '</span>' +
+        '<span class="cai">' + (x.dat ? MFIC('tick') + e(x.dat) : can.length ? '<span style="color:var(--cam)">cần đặt ' + can.length + ' món</span>' : 'không cần đặt') + '</span>' +
         (x.kiemKy ? (can.length && !x.dat ? '<button class="kn2" data-dat="' + e(x.dKey) + '">Đã đặt</button>' : '<span></span>') : '<button class="kn" data-kiem="' + e(x.key) + '">Kiểm</button>') + '</div>' +
         (can.length && !x.dat ? '<div class="vq-dai" role="button" tabindex="0" data-dh="' + e(x.key) + '" aria-label="Mở link đặt hàng">' + can.slice(0, 6).map(function (m) { return '<span class="vq-mon">' + anh(m) + '<b>' + sl(m.dat) + '</b></span>'; }).join('') + (can.length > 6 ? '<span class="vq-them">+' + (can.length - 6) + '</span>' : '') + '<span class="vq-dai-ten">' + can.map(function (m) { return e(m.ten); }).join(', ') + '</span><span class="vq-dai-mo">Link đặt ›</span></div>' : '');
-    }).join('') + '<p class="cai" style="margin:6px 0 0">Ảnh nhỏ = món cần đặt, số vàng = số lượng, chạm vào để mở link đặt. Bấm Kiểm → đếm từng món cạnh ảnh, app ghi số vào tab Tồn kho / Phụ kiện.</p></div></details>';
+    }).join('') + '<p class="cai" style="margin:6px 0 0">Ảnh nhỏ = món cần đặt, số vàng = số lượng, chạm vào để mở link đặt. Bấm Kiểm rồi đếm từng món cạnh ảnh, app ghi số vào tab Tồn kho / Phụ kiện.</p></div></details>';
     // 5. lịch tuần sau
     var thieuCa = (d.lichSau || []).reduce(function (t, x) { return t + x.thieu; }, 0);
-    h += mo2('Lịch ca tuần ' + e(d.tuanSau), thieuCa ? thieuCa + ' ca thiếu | hạn ' + e(d.hanLich) : '✓ đủ người', thieuCa) + '<div class="the">' + (d.lichSau || []).map(function (x) {
-      return '<div class="vq-k"><span><b>' + e(x.cn) + '</b></span><span class="cai" style="grid-column:span 2;' + (x.thieu ? 'color:var(--cam)' : '') + '">' + (x.thieu ? x.thieu + ' ca chưa đủ người' + (x.ds ? ' · ' + e(x.ds) : '') : '✓ đủ người') + '</span><button class="kn2" data-mo="lich">Bảng ca</button></div>';
+    h += mo2('Lịch ca tuần ' + e(d.tuanSau), thieuCa ? thieuCa + ' ca thiếu | hạn ' + e(d.hanLich) : MFIC('tick') + 'đủ người', thieuCa) + '<div class="the">' + (d.lichSau || []).map(function (x) {
+      return '<div class="vq-k"><span><b>' + e(x.cn) + '</b></span><span class="cai" style="grid-column:span 2;' + (x.thieu ? 'color:var(--cam)' : '') + '">' + (x.thieu ? x.thieu + ' ca chưa đủ người' + (x.ds ? ' | ' + e(x.ds) : '') : MFIC('tick') + 'đủ người') + '</span><button class="kn2" data-mo="lich">Bảng ca</button></div>';
     }).join('') + '<p class="cai" style="margin:6px 0 0">Hạn công bố lịch: ' + e(d.hanLich) + '.</p></div></details>';
     $('vqlNoi').innerHTML = '<div class="bao" id="vqBao"></div>' + h;
     $('vqlDem').textContent = dem[0] + dem[1] || '';

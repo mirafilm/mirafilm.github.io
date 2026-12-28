@@ -3,18 +3,18 @@
 //    Không có việc → 1 dòng xanh. Nút "Mở" đi tới tab xử lý, "✓ Đã xử lý" ẩn tới hết ngày, hôm sau còn lỗi thì hiện lại (16/12 Hào). Chấm đỏ trên menu Tổng quan khi có việc đỏ.
 //  • Hệ thống (trước 23/12 tên Dịch vụ): thêm mục "Việc nền máy chủ" (nhịp tim từng việc cron) + "Bản app máy booth" (máy thử, mở cho tất cả, quay về bản trước).
 // Máy chủ: btQL viecGap → { luc, ds[{id,muc,nhom,tieu,nd,lam,tab}], an, dem{do,cam,vang} } · viecGapAn {id,muc} · dv (+ nen[]) · appXem / appMo / appVe / appMayThu {ds}
-/* global TRONG_KEM, kemChia, moKem, $, esc, goi, bao, tab, TOI, pxO, pxTai, DT_HEP, dvMucTu, htVeDau, KHUNG_BD, mgDat, coTab */
-/* exported veVg, vgAn, vgMo, vgVang, dvNenHtml, dvNenTom, dvApp, dvAppTom, appMo, appVe, appLuuThu, vgMoDuoc */
-var VG = null, VG_VANG = false, APP = null;
+/* global ngGon, TRONG_KEM, kemChia, moKem, $, esc, goi, bao, tab, TOI, pxO, pxTai, DT_HEP, dvMucTu, htVeDau, KHUNG_BD, mgDat, coTab */
+/* exported veVg, vgAn, vgMo, vgThem, dvNenHtml, dvNenTom, dvApp, dvAppTom, appMo, appVe, appLuuThu, vgMoDuoc */
+var VG = null, VG_MO = false, APP = null;
 var VG_MUC = { do: ['Làm ngay', 'do'], cam: ['Trong tuần', 'cam'], vang: ['Nên xem', 'vang'] };
 function vgLoai(x) { return String(x.id || '').split('|')[0].replace(/[^a-z]/gi, ''); }
 function vgMoDuoc(t) { return !!t && (t === 'vp' ? !(TOI && TOI.dh) : coTab(t)); }   // việc ở tab mình không có thì không hiện nút Mở
 function vgDong(x) {
   if (x.tab && !vgMoDuoc(x.tab)) x = Object.assign({}, x, { tab: '' });
-  return '<div class="vgDong vg-' + x.muc + (x.tab ? ' coMo' : '') + '"><div class="vgNd"' + (x.tab ? ' onclick="if(DT_HEP.matches)vgMo(\'' + x.tab + '\',\'' + vgLoai(x) + '\')"' : '') + '><div class="vgTieu">' + esc(x.tieu) + '<span class="vgNhom">' + esc(x.nhom) + '</span></div>' +
-    (x.nd ? '<div class="nho">' + esc(x.nd) + '</div>' : '') + (x.lam ? '<div class="vgLam">' + esc(x.lam.replace('tab Dịch vụ', 'tab Hệ thống')) + '</div>' : '') + '</div>' +
+  return '<div class="vgDong vg-' + x.muc + (x.tab ? ' coMo' : '') + '"><div class="vgNd"' + (x.tab ? ' onclick="if(DT_HEP.matches)vgMo(\'' + x.tab + '\',\'' + vgLoai(x) + '\')"' : '') + '><div class="vgTieu"><i class="vgCham"></i>' + esc(ngGon(x.tieu)) + '<span class="vgNhom">' + esc(x.nhom) + '</span></div>' +
+    (x.nd ? '<div class="nho">' + esc(ngGon(x.nd)) + '</div>' : '') + (x.lam ? '<div class="vgLam">' + esc(ngGon(x.lam).replace('tab Dịch vụ', 'tab Hệ thống')) + '</div>' : '') + '</div>' +
     '<div class="vgNut">' + (x.tab ? '<button class="n" onclick="vgMo(\'' + x.tab + '\',\'' + vgLoai(x) + '\')">Mở</button>' : '') +
-    '<button class="n nhat" onclick="vgAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\',\'' + x.muc + '\')" title="Đã xử lý hôm nay: không báo lại tới hết ngày, mai còn lỗi thì báo tiếp" aria-label="Đã xử lý">✓<span class="vgChu"> Đã xử lý</span></button></div></div>' + pxO('vg', x);   // 23/12 phương án agent soạn (phuong-an.js)
+    '<button class="n nhat" onclick="vgAn(\'' + esc(x.id).replace(/'/g, '\\\'') + '\',\'' + x.muc + '\')" title="Đã xử lý hôm nay: không báo lại tới hết ngày, mai còn lỗi thì báo tiếp" aria-label="Đã xử lý">' + MFIC('tick') + '<span class="vgChu">Đã xử lý</span></button></div></div>' + pxO('vg', x);   // 23/12 phương án agent soạn (phuong-an.js)
 }
 function vgVe(d) {
   VG = d = d || { ds: [], dem: {} }; d.dem = d.dem || {};
@@ -22,11 +22,13 @@ function vgVe(d) {
   var nut = document.querySelector('#nav button[data-gop="tq"]'); if (nut) nut.classList.toggle('coDo', !!d.dem.do);
   var luc = d.luc ? new Date(d.luc + 7 * 3600e3).toISOString().slice(11, 16) : '';
   if (!d.ds.length) { el.innerHTML = '<div class="vgOn" title="Kiểm lúc ' + luc + '"><i></i><b>Không có việc gấp' + (d.an ? ' | ' + d.an + ' đã xử lý hôm nay' : '') + '</b><span>' + luc + '</span></div>'; return; }   // 17/12 (Hào): luôn 1 dòng
-  var gap = d.ds.filter(function (x) { return x.muc !== 'vang' }), vang = d.ds.filter(function (x) { return x.muc === 'vang' });
+  // 28/12 (Hào duyệt): hiện sẵn 2 việc gấp nhất (việc đỏ thì luôn hiện hết), phần còn lại sau "Xem thêm"
+  var xep = ['do', 'cam', 'vang'].reduce(function (r, m) { return r.concat(d.ds.filter(function (x) { return x.muc === m; })); }, []), soDo = xep.filter(function (x) { return x.muc === 'do'; }).length;
+  var dau = xep.slice(0, Math.max(2, soDo)), con = xep.slice(dau.length);
+  var conChu = [['cam', 'trong tuần'], ['vang', 'nên xem']].map(function (m) { var n = con.filter(function (x) { return x.muc === m[0]; }).length; return n ? n + ' việc ' + m[1] : ''; }).filter(Boolean).join(', ');
   var dem = ['do', 'cam', 'vang'].filter(function (m) { return d.dem[m] }).map(function (m) { return '<span class="nhan ' + VG_MUC[m][1] + '">' + d.dem[m] + ' ' + VG_MUC[m][0].toLowerCase() + '</span>' }).join(' ');
   el.innerHTML = '<div class="the vgHop' + (d.dem.do ? ' coDo' : '') + '"><h3>Việc gấp <span class="vgDem">' + dem + '</span><span class="nho vgLuc">' + (d.an ? d.an + ' đã xử lý | ' : '') + luc + '</span></h3>' +
-    gap.map(vgDong).join('') +
-    (vang.length ? (gap.length ? '<button class="vgThem" onclick="vgVang()">' + (VG_VANG ? 'Ẩn' : 'Xem') + ' ' + vang.length + ' việc nên xem</button>' : '') + (VG_VANG || !gap.length ? vang.map(vgDong).join('') : '') : '') + '</div>';
+    (VG_MO ? xep : dau).map(vgDong).join('') + (con.length ? '<button class="vgThem" aria-expanded="' + VG_MO + '" onclick="vgThem()">' + (VG_MO ? 'Thu gọn' : 'Xem thêm ' + conChu) + '</button>' : '') + '</div>';
   pxTai('vg', d.ds, function (x) { return x.muc !== 'vang'; });
 }
 function veVg() {
@@ -35,7 +37,7 @@ function veVg() {
   el.hidden = false; if (!VG) el.innerHTML = '<p class="nho">Đang kiểm việc gấp…</p>';
   goi('viecGap', {}).then(vgVe, function (e) { el.innerHTML = '<div class="vgOn vgLoi"><i></i>Không kiểm được việc gấp: ' + esc(e.message) + '</div>'; });
 }
-function vgVang() { VG_VANG = !VG_VANG; vgVe(VG); }
+function vgThem() { VG_MO = !VG_MO; vgVe(VG); }
 function vgMo(t, loai) { if (t === 'vp') { if (KHUNG_BD && KHUNG_BD.mo('le', 'anh', '/van-phong/')) return; if (TRONG_KEM) { window.open('/van-phong/', '_blank'); return; } location.href = '/van-phong/'; return; } if (kemChia()) { moKem(t, { phan: loai }); return; } if (t === 'dv') dvMucTu(loai); if (t === 'may') mgDat('may', loai === 'cd' ? 'cd' : 'may'); tab(t); }   // 19/12 việc văn phòng mở trang riêng /van-phong/
 function vgAn(id, muc) { bao('Đang lưu…'); goi('viecGapAn', { id: id, muc: muc }).then(function (d) { bao(''); vgVe(d); }, function (e) { bao(e.message) }); }
 

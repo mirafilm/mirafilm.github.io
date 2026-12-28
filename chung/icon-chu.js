@@ -1,0 +1,2 @@
+// 28/12: icon nét dùng trong dòng chữ của app NV và /booth, thay cho ký tự ✓ ✗ ▾ (điện thoại hay vẽ thành emoji). Cỡ, màu theo chữ: CSS .ic ở từng trang
+window.MFIC = function (k, vt) { return '<svg class="ic' + (vt ? ' ' + vt : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + { tick: 'M5 12.5l4.5 4.5L19 7.5', x: 'M6.5 6.5l11 11M17.5 6.5l-11 11', xuong: 'M6 9.5l6 6 6-6', len: 'M6 14.5l6-6 6 6', set: 'M13 3L5 13.5h6L10 21l8-10.5h-6z' }[k] + '"/></svg>'; };
