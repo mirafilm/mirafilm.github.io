@@ -254,7 +254,7 @@ def gia_lap(fn, a):
                     'hoanTac': 'ht-1' if x.get('fn') == 'moiVao' else '',
                     'sap': [{'ma': 'MF1-1205-01', 'ten': 'An', 'sdt': '0900000000', 'maDoi': 'K7P2XM', 'gio': '10:00', 'phut': 10, 'tien': 50000, 'tt': 'da_xn', 'ttNhan': 'Đã cọc', 'gy': '', 'phong': 'The Pop Art', 'ngayNhan': 'T7 05/12'}]}
         if lenh == 'caToi':
-            return {'ten': 'Vân Uyên', 'luc': '13:30 04/12', 'moc': {'CN1': {'A': [[3000000, 30000], [3500000, 50000]], 'B': [[3000000, 30000], [3500000, 50000]], 'F': [[5000000, 60000]]}, 'CN2': {'A': [[3600000, 30000]]}}, 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [{'d': '2026-12-03', 'cn': 'CN1', 'ca': 'Ca 2', 'loai': 'T2-T5', 'gio': 4, 'luong': 100000, 'thuong': 20000}], 'tong': {'ca': 1, 'gio': 4, 'luong': 100000, 'thuong': 20000}}]}
+            return {'ten': 'Vân Uyên', 'luc': '13:30 04/12', 'moc': {'CN1': {'A': [[3000000, 30000], [3500000, 50000]], 'B': [[3000000, 30000], [3500000, 50000]], 'F': [[5000000, 60000]], 'Nghỉ bù ca 1&2': [[4500000, 45000]], 'Nghỉ bù ca 3': [[6000000, 45000]], 'Lễ ca 1&2': [[6000000, 60000]], 'Lễ ca 3': [[8000000, 60000]]}, 'CN2': {'A': [[3600000, 30000]]}}, 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [{'d': '2026-12-03', 'cn': 'CN1', 'ca': 'Ca 2', 'loai': 'T2-T5', 'gio': 4, 'luong': 100000, 'thuong': 20000}], 'tong': {'ca': 1, 'gio': 4, 'luong': 100000, 'thuong': 20000}}]}
         if lenh == 'dsDoi':
             return PHIEN_GIA.setdefault('doi', [])
         if lenh == 'xinDoi':
@@ -1350,6 +1350,7 @@ async def main():
         kt('Thưởng' in t and '20.000' in t and '1 ca đạt mốc' in t, 'lịch: ô Thưởng cả tháng')   # 25/12
         await pg.click('#dkMoc summary'); m = await pg.inner_text('#dkMoc')
         kt('Ca 1, 2' in m and '3,5 tr' in m and '+50.000' in m and 'Ca 3' in m and '3,6 tr' not in m, 'lịch: mốc thưởng gộp ca cùng mốc, chỉ chi nhánh của mình')
+        kt('Nghỉ bù (x2)' in m and '+45.000' in m and 'Lễ (x3)' in m and 'Lễ, nghỉ bù' not in m, 'lịch: mốc thưởng ngày nghỉ bù tách khỏi ngày lễ')   # 28/12
         await pg.click('#xdMo'); await pg.wait_for_timeout(500); await pg.select_option('#xdCa', 'Ca 3'); await pg.fill('#xdLy', 'Chị Thoa nhờ'); await pg.click('#xdGui'); await pg.wait_for_timeout(600)
         kt('Chờ quản lý duyệt' in await pg.inner_text('#tabLich'), 'lịch: gửi xin xoay gấp → chờ quản lý duyệt')
         await pg.click('#dkChe >> text=Bảng ca'); await pg.wait_for_timeout(500)
