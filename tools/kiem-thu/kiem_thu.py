@@ -1035,6 +1035,7 @@ async def main():
         href = await pg.evaluate("(document.querySelector('a.pf')||{}).getAttribute && document.querySelector('a.pf').getAttribute('href')")
         kt(bool(href) and href.startswith('/phong/?cn='), 'bấm phòng ở Đang chiếu → /phong/ (%s)' % href)
         kt(await pg.evaluate("MF.BR.every(b=>{const c=document.querySelector('.rapc[data-cn='+b.id+']');return !!c&&!!c.querySelector('.mt img')&&c.querySelectorAll('a.pf').length===b.rooms.length&&c.querySelector('.nutr a').href===b.map})"), '28/12 mỗi chi nhánh có thẻ mặt tiền, đủ phòng, đúng link chỉ đường')
+        kt(await pg.evaluate("[...document.querySelectorAll('.rapc a.pf')].every(a=>a.getAttribute('aria-label').includes(a.querySelector('.lp').textContent))"), '28/12 trình đọc màn hình vẫn đọc loại phòng')
         kt(await pg.evaluate("[...document.querySelectorAll('.rapc .tp,.rapc .lp,.rapc .nutr a')].every(x=>x.scrollWidth<=x.clientWidth+1)"), '28/12 chữ và nút trong thẻ mặt tiền không tràn')
         await pg.close()
         pg = await trang(b, href)
