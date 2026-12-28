@@ -346,6 +346,7 @@ function docAnh(file, xong, loi) {
 }
 document.addEventListener('change', function (e) {
   var inp = e.target; if (inp.id !== 'up') return;
+  if (khoaGui()) { inp.value = ''; return; }
   var fs = [].slice.call(inp.files || []), con = upToiDa() - nUp();
   var qua = fs.length > con; fs = fs.slice(0, Math.max(0, con)); inp.value = '';
   if (!fs.length) return toast(T('upQua', upToiDa()));
@@ -852,6 +853,7 @@ function zoomHtml() {
 
 // ---------- thao tác ----------
 // 28/12 (Sổ lỗi 2d8074f0): khách gỡ ảnh trong lúc đang gửi → gửi xong trang trắng. Đang gửi thì khoá mọi thao tác sửa khung.
+function guiHet() { S.dangGui = false; var t = $('toast'); if (t) t.remove(); }   // gửi xong hoặc lỗi (kể cả mất mạng): mở khoá, gỡ câu "Đang gửi"
 function khoaGui() { if (!S.dangGui) return false; toast(T('khoaGui')); return true; }
 function dat(i, bo) {
   if (khoaGui()) return;
@@ -881,8 +883,8 @@ function gui() {
   function thang() { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   // 17/12 chọn cùng nhóm: gửi qua máy chủ nhóm (chỉ máy giữ nút gửi được); máy chủ nhóm không trả lời thì gửi thẳng như cũ
   (window.NHOM && NHOM.coThat() ? NHOM.guiIn(body).then(function (r) { return r.as || { ok: false, loi: r.err }; }, thang) : thang())
-    .then(function (r) { S.dangGui = false; var t = $('toast'); if (t) t.remove(); if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; demGui(); if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
-    .catch(function (e) { S.dangGui = false; demCA('guiloi'); ve(); alert(T('chuaGui', loiDich(e.message || e))); });
+    .then(function (r) { guiHet(); if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; S.zoom = null; S.khungLon = S.timMo = false; demGui(); if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
+    .catch(function (e) { guiHet(); demCA('guiloi'); ve(); alert(T('chuaGui', loiDich(e.message || e))); });
 }
 // xem lớn: tải bản nét hơn (1600px) cho tấm đang xem
 function moZoom(i) {

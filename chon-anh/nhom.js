@@ -147,7 +147,7 @@ var NHOM = (function () {
       khoiTao = true;
       if (D.ban && !Object.keys(S.gan).length) { banCu = JSON.stringify(D.ban); theoBan(D.ban); can = true; }
     }
-    if (!laChot() && D.ban && S.anh.length) { var bm = JSON.stringify(D.ban); if (bm !== banCu) { banCu = bm; theoBan(D.ban); can = true; } }
+    if (!laChot() && !S.dangGui && D.ban && S.anh.length) { var bm = JSON.stringify(D.ban); if (bm !== banCu) { banCu = bm; theoBan(D.ban); can = true; } }
     if (laChot()) { var gm = JSON.stringify(D.goiY) + JSON.stringify(D.xin); if (gm !== gyCu) { gyCu = gm; } }
     veDai();
     if (can && (S.anh.length || S.xong)) ve(); else veTim();
@@ -266,7 +266,7 @@ var NHOM = (function () {
       case 'ntendong': x = document.querySelector('.nten'); if (x) x.remove(); return;
       case 'ntenluu': var v = document.getElementById('ntenv').value.trim(); x = document.querySelector('.nten'); if (x) x.remove(); try { localStorage.setItem('ca_ten', v); } catch (e) {} return gui({ t: 'ten', ten: v });
       case 'nxin': xinCho = true; gui({ t: 'xin' }); return ve();
-      case 'nnhuong': return gui({ t: 'nhuong', cho: D.xin.may });
+      case 'nnhuong': if (khoaGui()) return; return gui({ t: 'nhuong', cho: D.xin.may });
       case 'nthoi': return gui({ t: 'thoi' });
       case 'ngybo': var g = goiYDau(); if (g) { gyBo[g.may + g.khung + g.o + g.id] = 1; gui({ t: 'goiyXong', may: g.may, khung: g.khung, o: g.o }); } return veDai();
       case 'ngydung':
