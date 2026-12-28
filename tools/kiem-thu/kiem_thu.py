@@ -1680,12 +1680,15 @@ async def main():
         await pg.click('#stHet'); await pg.click('#stCt .stChon button >> nth=1'); await pg.click('#stCt .stChon button >> nth=5')
         kt((await pg.inner_text('#stTaiNut')) in ('Tải về (4)', 'Lưu vào Ảnh (4)'), 'ảnh story: bỏ chọn 2 tệp → nút "Tải về (4)" / iPhone "Lưu vào Ảnh (4)"')
         await pg.click('#stCt button:text-is("Huỷ")'); await pg.wait_for_timeout(150)
+        # Antigravity 28/12: đăng xuất phải bỏ chi nhánh đang lọc, không thì quản lý 1 chi nhánh vào sau thấy lưới trống; tải lại danh sách giữ chỗ đang cuộn trong chi tiết
+        kt(await pg.evaluate('''async()=>{var c=$('stCt');c.style.maxHeight='120px';c.style.overflowY='auto';ST_CN='CN3';ST_DA=true;stQuen();var r=ST_CN===''&&ST_DA===false&&!$('st').innerHTML;veSt();await new Promise(k=>setTimeout(k,600));return r}'''), 'Ảnh story: đăng xuất bỏ chi nhánh và nút Đã đăng của người trước')
         # đánh dấu: ô đứng yên, có dấu, số trên nút đổi
         await pg.click(o('abcdefgh2345')); await pg.click('#stCt .stNen button >> nth=0'); await pg.wait_for_timeout(500)
         kt(PHIEN_GIA.get('storyKenh') == [{'album': 'abcdefgh2345', 'kenh': 'ig', 'bat': True}], 'Ảnh story: chạm Instagram = đánh dấu ngay (%s)' % PHIEN_GIA.get('storyKenh'))
         kt(await thuTu() == 'cbagh' and await pg.locator(o('abcdefgh2345') + '.mo1 .stTick i').count() == 1 and await pg.get_attribute('#stCt .stNen button >> nth=0', 'aria-pressed') == 'true' and 'Đã đăng 3' in (await pg.inner_text('#stLoc')).replace('\n', ' '), 'Ảnh story: đánh dấu xong ô vẫn ở yên trong lưới, có dấu Instagram')
         await pg.click('#stCt .stNen button >> nth=1'); await pg.wait_for_timeout(400)
         kt(PHIEN_GIA['storyKenh'][-1] == {'album': 'abcdefgh2345', 'kenh': 'tiktok', 'bat': True} and await pg.locator(o('abcdefgh2345') + ' .stTick i').count() == 2, 'Ảnh story: đăng thêm TikTok → 2 dấu')
+        kt(await pg.evaluate("ST_KHO.chu===''"), 'Ảnh story: đánh dấu xong thì lần mở lại tab luôn vẽ theo số mới của máy chủ')
         await pg.click('#stCt button:has-text("Giữ 90 ngày")'); await pg.wait_for_timeout(400)
         kt(PHIEN_GIA.get('storyDeDanh') == {'album': 'abcdefgh2345', 'bat': True} and 'Đang giữ lâu' in await pg.inner_text('#stCt') and '10/03' in await pg.inner_text('#stCt'), 'Ảnh story: giữ ảnh đẹp 90 ngày')
         await pg.click('#stLoc'); await pg.wait_for_timeout(200); kt(await thuTu() == 'agh' and await pg.get_attribute('#stLoc', 'aria-pressed') == 'true' and await pg.locator('#st .o.mo1').count() == 0, 'Ảnh story: bật Đã đăng chỉ còn ảnh đã đăng, không làm mờ (%s)' % await thuTu())
