@@ -100,6 +100,8 @@ def gia_lap(fn, a):
         raise ValueError('Mã dời lịch chưa đúng với số điện thoại này. Mã gồm 6 ký tự, nằm trên trang lịch của bạn.')
     if fn == 'bsThongTin':
         return {'ten': 'CN 169 Đinh Tiên Hoàng, Q1', 'phong': ['The Pop Art - Grunge', 'The Velvet Noir', 'The Elevator']}
+    if fn == 'bsBang' and len(a) > 1 and a[1] == ['VGOI']:   # 28/12 vé đã tới lượt, tên phòng dài
+        return {'ten': 'CN1', 'phong': [{'ten': 'The Pop Art - Grunge', 'dang': '1.24', 'cho': 0}], 've': [{'ma': 'VGOI', 'tt': 'goi', 'nhan': '1.24', 'truoc': 0, 'eta': '', 'phong': 'The Pop Art - Grunge', 'ten': 'Alexandra Nguyen', 'dangGoi': '1.24'}]}
     if fn == 'bsBang':
         return {'ten': 'CN1', 'phong': [{'ten': 'The Pop Art - Grunge', 'dang': '04', 'cho': 3}, {'ten': 'The Velvet Noir', 'dang': '', 'cho': 0},
                                         {'ten': 'The Elevator', 'dang': '12', 'cho': 1}]}
@@ -1197,6 +1199,15 @@ async def main():
             pg = await trang(b, u)
             kt(await pg.locator('.tinh').count() == 0 and await pg.locator('.price .p').count() >= 2 and await pg.evaluate("[...document.querySelectorAll('.gal img')].every(i=>!i.complete||i.naturalWidth>0)") and '/dat-lich/?cn=' in await pg.get_attribute('.acts .gold', 'href') and not pg._loi, 'trang riêng của phòng %s vẽ đủ ảnh, giá, nút đặt %s' % (u, pg._loi))
             await pg.close()
+        TRONG = '''(q) => [...document.querySelectorAll(q)].filter(e => { const r = document.createRange(); r.selectNodeContents(e); const v = e.querySelector(':scope>svg.ln'), le = v ? 13 : 4; if (v) r.setEndBefore(v); const c = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return c.left < b.left + le || c.right > b.right - le; }).map(e => e.innerText).concat(document.documentElement.scrollWidth > innerWidth ? ['trang rộng ' + document.documentElement.scrollWidth] : [])'''
+        for rong in (320, 354, 390):   # 28/12: 354 = iPhone 390 mở trong app TikTok (trang bị phóng to 10%)
+            for lang in ('en', 'vi'):
+                pg = await trang(b, '/phong/the-pop-art-grunge/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.acts .pill')
+                kt(not x and await pg.evaluate("document.querySelector('.hdr-title').offsetHeight < 30"), 'trang phòng %dpx %s: chữ + icon nằm gọn trong nút, tên phòng 1 dòng %s' % (rong, lang, x)); await pg.close()
+                pg = await trang(b, '/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.cta2 .tk')
+                kt(not x, 'trang chủ %dpx %s: 2 nút vé, chữ không chạm viền vé %s' % (rong, lang, x)); await pg.close()
+                pg = await trang(b, '/lay-so/?cn=CN1&k=1234&t=VGOI', kich=(rong, 844), lang=lang); await pg.wait_for_selector('.ve-so'); x = await pg.evaluate(TRONG, '.acts .pill, .ve-so')
+                kt(not x, 'vé số chờ %dpx %s: ĐẾN LƯỢT BẠN, tên phòng, nút báo không bị cắt %s' % (rong, lang, x)); await pg.close()
         for u in [x for x in sm if x.startswith('/chi-nhanh/')]:
             pg = await trang(b, u, kich=(320, 700))
             kt(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth") and await pg.locator('.ph a').count() >= 1 and await pg.locator('footer.mfpl').count() == 1 and not pg._loi, 'trang chi nhánh %s: không tràn 320px, có phòng + chân trang' % u)

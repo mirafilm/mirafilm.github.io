@@ -149,7 +149,7 @@
     }).join('') + '</div>';
     if (S.hoi) h += '<div class="ask" style="margin-top:16px"><b>' + t.leaveQ(E(S.hoiN)) + '</b><span class="small muted">' + t.leaveP + '</span><div class="row2"><button type="button" class="pill line" id="stay">' + t.stay + '</button><button type="button" class="pill red" id="roiok" style="border:1.5px solid #E4776A;background:none;color:#F3A196">' + t.leaveOk + '</button></div></div>';
     if (S.err) h += '<div class="err" style="margin:12px 16px 0">' + E(S.err) + '</div>';
-    h += '<div class="acts" style="padding-bottom:12px"><button type="button" class="pill line" id="am"' + (S.am ? ' disabled' : '') + '>' + (S.am ? t.soundOn : t.sound) + '</button><button type="button" class="pill gold" id="more">' + t.more + '<span class="ic">' + MF.CLAP + '</span></button></div>';
+    h += '<div class="acts" style="padding-bottom:12px"><button type="button" class="pill line" id="am"' + (S.am ? ' disabled' : '') + '>' + (S.am ? t.soundOn : t.sound).replace(/ \| (.+)$/, '<small>$1</small>') + '</button><button type="button" class="pill gold" id="more">' + t.more + '<span class="ic">' + MF.CLAP + '</span></button></div>';
     if (S.d.phong) h += bang(t, S.d);
     draw(h);
   }
