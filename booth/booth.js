@@ -690,6 +690,9 @@ function stLuu(id, ds, xong) {
 }
 // Trình xem toàn màn hình trong /booth (không mở album của khách: không có thẻ đánh giá, không tính lượt mở album)
 var SX = null;
+// ảnh nhỏ làm nền của cả khung, vì ảnh đủ nét chưa tải thì chưa có kích thước; tải xong thì bỏ nền
+function sxNen(u) { return ' style="background:url(' + u + ') center/contain no-repeat"' }
+function sxXong(im) { im.parentNode.style.background = '' }
 function stXem(id, dau) {
   var x = ST_D.d.ds.filter(function (y) { return y.album === id })[0]; if (!x) return;
   var ds = stTepTai(x).filter(function (t) { return !/^ghep/.test(t) }).concat(stTepTai(x).filter(function (t) { return /^ghep/.test(t) }));
@@ -698,10 +701,10 @@ function stXem(id, dau) {
   o.innerHTML = '<div class="sxDau"><button onclick="stDong()" aria-label="Đóng">✕</button><b id="sxSo"></b><button id="sxChon" onclick="stChonXem()">Chọn</button></div>' +
     '<div class="sxDai" id="sxDai" onscroll="stSoXem()">' + ds.map(function (t) {
       var u = esc(ST_D.goc + '/story/' + id + '/' + t), nho = esc(ST_D.goc + '/story/' + id + '/' + stBanNho(x, t));   // ảnh nhỏ đã có sẵn hiện trước, ảnh đủ nét đè lên sau
-      return '<div class="sxO" data-t="' + esc(t) + '">' + (/\.(mp4|mov)$/i.test(t) ? '<video src="' + u + '" controls playsinline preload="metadata"></video>' : '<img src="' + u + '" style="background:url(' + nho + ') center/contain no-repeat" alt="" loading="lazy">') + '</div>';
+      var vd = /\.(mp4|mov)$/i.test(t); return '<div class="sxO" data-t="' + esc(t) + '"' + (vd ? '' : sxNen(nho)) + '>' + (vd ? '<video src="' + u + '" controls playsinline preload="metadata"></video>' : '<img src="' + u + '" onload="sxXong(this)" alt="" loading="lazy">') + '</div>';
     }).join('') + '</div><div class="sxDuoi"><button class="vang" id="sxLuu" onclick="stLuuXem()"></button></div>';
   o.classList.add('mo'); document.body.style.overflow = 'hidden';
-  var i = Math.max(0, ds.indexOf(dau)); requestAnimationFrame(function () { $('sxDai').scrollLeft = i * $('sxDai').clientWidth; stSoXem(); });
+  var i = Math.max(0, ds.indexOf(dau)); requestAnimationFrame(function () { if (!$('sxDai')) return; $('sxDai').scrollLeft = i * $('sxDai').clientWidth; stSoXem(); });
 }
 function stSoXem() {
   if (!SX) return; var d = $('sxDai'), i = Math.round(d.scrollLeft / (d.clientWidth || 1)), t = SX.ds[i]; SX.i = i;
@@ -724,10 +727,10 @@ function phXem(dau) {
   o.innerHTML = '<div class="sxDau"><button onclick="stDong()" aria-label="Đóng">✕</button><b id="sxSo"></b><span style="min-width:44px"></span></div>' +
     '<div class="sxDai" id="sxDai" onscroll="stSoXem()">' + ds.map(function (t) {
       var nho = p.af.indexOf('t-' + t) >= 0 ? SX.url('t-' + t) : '';
-      return '<div class="sxO"><img src="' + esc(SX.url(t)) + '"' + (nho ? ' style="background:url(' + esc(nho) + ') center/contain no-repeat"' : '') + ' alt="" loading="lazy"></div>';
+      return '<div class="sxO"' + (nho ? sxNen(esc(nho)) : '') + '><img src="' + esc(SX.url(t)) + '" onload="sxXong(this)" alt="" loading="lazy"></div>';
     }).join('') + '</div><div class="sxDuoi"><a class="sxNut" id="sxMo" target="_blank" rel="noopener">Mở ảnh cỡ lớn để lưu</a></div>';
   o.classList.add('mo'); document.body.style.overflow = 'hidden';
-  var i = Math.max(0, ds.indexOf(dau)); requestAnimationFrame(function () { $('sxDai').scrollLeft = i * $('sxDai').clientWidth; stSoXem(); });
+  var i = Math.max(0, ds.indexOf(dau)); requestAnimationFrame(function () { if (!$('sxDai')) return; $('sxDai').scrollLeft = i * $('sxDai').clientWidth; stSoXem(); });
 }
 function stDong() { var o = $('stXem'); if (o) { o.classList.remove('mo'); o.innerHTML = ''; } document.body.style.overflow = ''; SX = null; }
 document.addEventListener('keydown', function (e) { if (!SX) return; if (e.key === 'Escape') stDong(); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var d = $('sxDai'); d.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * d.clientWidth, behavior: 'smooth' }); } });
