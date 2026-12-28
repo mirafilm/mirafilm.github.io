@@ -1,10 +1,10 @@
 // Tab Ảnh & khách › Ảnh story (10/12; làm lại 28/12 theo Phiên chụp): lưới dày chia theo ngày, mỗi album 1 ô, chạm mở chi tiết bên cạnh (điện thoại: toàn màn hình).
 // Khách tự bấm trên album /a/: Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi sau | Không.
-// 28/12 (Hào): album nằm yên trong lưới tới hết hạn giữ ảnh. Đánh dấu nền tảng chỉ thêm dấu trên ô, không chuyển mục. Chỉ còn 3 nút Tất cả | Chưa đăng | Đã đăng.
+// 28/12 (Hào): album nằm yên trong lưới tới hết hạn giữ ảnh. Đánh dấu nền tảng chỉ thêm dấu trên ô, không chuyển mục. Một danh sách duy nhất theo ngày, chỉ có nút bật tắt "Đã đăng" (Hào 28/12, 10:16).
 // Khách gửi ảnh chỉnh (có khi chỉ 1–2 tấm): vẫn hiện đủ ảnh gốc, ảnh khách chỉnh xếp đầu, có nhãn (Hào 28/12, 9:39).
 // Máy chủ (may-chu src/story.js): story {tt, cn, gon:1} | storyKenh {album, kenh, bat} | storyDeDanh {album, bat} | storyTT {album, tt: bo_qua|cho}. Trình xem ảnh + tải tệp ở booth.js (stXem, stLuu).
 /* global lkKem, $, esc, goi, bao, CN, TOI, dangTai, mayChu, tenNgay, vuotDong, stTepTai, stNhanLuu, stLuu, stCoChiaSe, stLay, nhoLoi */
-var ST_LOC = 'tat_ca', ST_CN = '', ST_XEP = 'moi', ST_D = null, ST_DS = [], ST_VE = 0, ST_LO = 60, ST_QS = null, ST_CHON = '', ST_TAI = false, ST_TL = false, ST_LUOT = 0, ST_RONG = 1100;   // hẹp hơn thì chi tiết mở kín màn hình như điện thoại (booth.css)
+var ST_DA = false, ST_CN = '', ST_XEP = 'moi', ST_D = null, ST_DS = [], ST_VE = 0, ST_LO = 60, ST_QS = null, ST_CHON = '', ST_TAI = false, ST_TL = false, ST_LUOT = 0, ST_RONG = 1100;   // hẹp hơn thì chi tiết mở kín màn hình như điện thoại (booth.css)
 try { if (localStorage.getItem('mfbooth_st_xep') === 'cu') ST_XEP = 'cu' } catch (e) { }
 var ST_KENH = { ig: 'Instagram', tiktok: 'TikTok', fb: 'Facebook', threads: 'Threads' };
 var ST_ICON = {
@@ -21,7 +21,6 @@ function stTim(id) { return ST_D && ST_D.d.ds.filter(function (y) { return y.alb
 function stDang(x) { return Object.keys(ST_KENH).filter(function (k) { return x.dang && x.dang[k] }) }
 function stChoKhach(x) { return x.chon === 'chinh_sau' && !x.kf.length }
 function stCoDang(x) { return x.tt === 'da_dang' || stDang(x).length > 0 }
-function stChuaDang(x) { return !stCoDang(x) && x.tt !== 'bo_qua' && !stChoKhach(x) }
 function stBay() { var n = new Date(Date.now() + 7 * 3600e3).toISOString(); return n.slice(0, 10) + ' ' + n.slice(11, 19) }   // giờ Việt Nam, như máy chủ ghi
 function stConNgay(x) { return Math.round((Date.parse(x.het) - Date.parse(stBay().slice(0, 10))) / 864e5) }
 function stLuc(x) { return x.ngay ? x.ngay + ' ' + x.gio : String(x.luc || '').slice(0, 16) }
@@ -70,20 +69,14 @@ function stSoLieu(ds, tl) {
     '<p class="nho ghi">Album tính cho mọi người đang vào ca lúc khách chụp, không tính lượt chụp test. Dưới ' + IT + ' album là ít dữ liệu, xếp cuối.</p>';
   return h + '</details>';
 }
-function stNutLoc() {
-  var ds = ST_D.d.ds, n = { tat_ca: ds.length, chua: ds.filter(stChuaDang).length, da: ds.filter(stCoDang).length };
-  return [['tat_ca', 'Tất cả'], ['chua', 'Chưa đăng'], ['da', 'Đã đăng']].map(function (x) {
-    return '<button class="' + (ST_LOC === x[0] ? 'on' : '') + '" aria-pressed="' + (ST_LOC === x[0]) + '" onclick="ST_LOC=\'' + x[0] + '\';veSt2()">' + x[1] + ' <span>' + n[x[0]] + '</span></button>';
-  }).join('');
-}
+function stNutLoc() { return 'Đã đăng <span>' + ST_D.d.ds.filter(stCoDang).length + '</span>' }
 function veSt2() {
   var ds = ST_D.d.ds, op = function (ls, v) { return ls.map(function (x) { return '<option value="' + x[0] + '"' + (v === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') }, dau = ST_XEP === 'cu' ? 1 : -1;
-  ST_DS = ds.filter(ST_LOC === 'chua' ? stChuaDang : ST_LOC === 'da' ? stCoDang : function () { return true }).sort(function (p, q) { return dau * stLuc(p).localeCompare(stLuc(q)) || (p.album < q.album ? -1 : 1) });
+  ST_DS = ds.filter(function (x) { return !ST_DA || stCoDang(x) }).sort(function (p, q) { return dau * stLuc(p).localeCompare(stLuc(q)) || (p.album < q.album ? -1 : 1) });
   ST_VE = Math.min(ST_LO, ST_DS.length); if (ST_DS.indexOf(stTim(ST_CHON)) < 0) ST_CHON = '';
-  $('st').innerHTML = '<h2>Ảnh story</h2><div class="stDauDk"><div class="stLoc" id="stLoc" role="group" aria-label="Lọc ảnh">' + stNutLoc() + '</div>' +
-    '<div class="chip stHaiO"><select aria-label="Chi nhánh" onchange="ST_CN=this.value;veSt()">' + op([['', CN.length > 1 ? 'Tất cả chi nhánh' : CN[0] || '']].concat(CN.length > 1 ? CN.map(function (c) { return [c, c] }) : []), ST_CN) + '</select>' +
-    '<select aria-label="Sắp xếp" onchange="stXep(this.value)">' + op([['moi', 'Mới nhất trước'], ['cu', 'Cũ nhất trước']], ST_XEP) + '</select></div></div>' + stSoLieu(ds, ST_D.d.tl) +
-    '<div class="phBoc"><div class="phDs" id="stDs">' + (stLuoi(0, ST_VE) || '<p class="nho" style="padding:14px 2px">' + (ds.length ? 'Không có ảnh nào ở mục này.' : 'Chưa có khách nào đồng ý cho đăng ảnh.') + '</p>') + (ST_DS.length > ST_VE ? '<div id="stMoc" aria-hidden="true" style="height:1px"></div>' : '') + '</div>' +
+  $('st').innerHTML = '<h2>Ảnh story</h2><div class="chip stHaiO"><select aria-label="Chi nhánh" onchange="ST_CN=this.value;veSt()">' + op([['', CN.length > 1 ? 'Cả tiệm' : CN[0] || '']].concat(CN.length > 1 ? CN.map(function (c) { return [c, c] }) : []), ST_CN) + '</select>' +
+    '<select aria-label="Sắp xếp" onchange="stXep(this.value)">' + op([['moi', 'Mới nhất'], ['cu', 'Cũ nhất']], ST_XEP) + '</select><button id="stLoc" data-nut="tu-do" class="' + (ST_DA ? 'on' : '') + '" aria-pressed="' + ST_DA + '" aria-label="Chỉ xem ảnh đã đăng" onclick="ST_DA=!ST_DA;veSt2()">' + stNutLoc() + '</button></div>' + stSoLieu(ds, ST_D.d.tl) +
+    '<div class="phBoc"><div class="phDs" id="stDs">' + (stLuoi(0, ST_VE) || '<p class="nho" style="padding:14px 2px">' + (ds.length ? 'Chưa có ảnh nào được đánh dấu đã đăng.' : 'Chưa có khách nào đồng ý cho đăng ảnh.') + '</p>') + (ST_DS.length > ST_VE ? '<div id="stMoc" aria-hidden="true" style="height:1px"></div>' : '') + '</div>' +
     '<aside class="phCt the" id="stCt"><p class="nho">Bấm một ảnh để xem cả album và đánh dấu nơi đã đăng.</p></aside></div>';
   stCanh(); if (ST_CHON && innerWidth >= ST_RONG) stMo(ST_CHON);
 }
@@ -102,7 +95,7 @@ function stO(x) {
   var a = stAnhDau(x), dang = stDang(x), con = stConNgay(x), bq = x.tt === 'bo_qua', cho = stChoKhach(x);
   var nhan = bq ? 'Bỏ qua' : cho ? 'Chờ khách gửi' : x.kf.length ? '<b>' + x.kf.length + ' ảnh khách chỉnh</b>' : '';
   var doc = [x.phong, x.gio, stDM(x.ngay), x.cn].concat(dang.length ? ['đã đăng ' + dang.map(function (k) { return ST_KENH[k] }).join(', ')] : ['chưa đăng']).join(', ');
-  return '<button class="o' + (x.album === ST_CHON ? ' on' : '') + (bq || cho ? ' mo2' : '') + '" data-al="' + x.album + '" aria-label="' + esc(doc) + '" onclick="stMo(\'' + x.album + '\')">' +
+  return '<button class="o' + (x.album === ST_CHON ? ' on' : '') + (bq || cho ? ' mo2' : !ST_DA && stCoDang(x) ? ' mo1' : '') + '" data-al="' + x.album + '" aria-label="' + esc(doc) + '" onclick="stMo(\'' + x.album + '\')">' +
     (a ? stImg(x, 'n-' + (stKhach(a) || !x.tep.some(function (f) { return f.t === 't-' + a }) ? a : 't-' + a)) : '<span class="stLoi">' + (x.kf.length ? 'Video khách gửi' : x.chep ? 'Không có ảnh' : 'Đang chép ảnh') + '</span>') +
     '<span class="stDau">' + (x.de_danh || x.dep ? '<i class="sao' + (x.de_danh ? ' day' : '') + '">' + ST_SAO + '</i>' : '') + (nhan ? '<em>' + nhan + '</em>' : '') + '</span>' +
     (dang.length || x.tt === 'da_dang' ? '<span class="stTick">' + (dang.length ? dang.map(function (k) { return '<i>' + stSvg(k) + '</i>' }).join('') : '<i>✓</i>') + '</span>' : '') +
@@ -190,7 +183,7 @@ function stTai() {
   var ds = [].map.call(document.querySelectorAll('#stCt .stChon .on'), function (b) { return b.getAttribute('data-t') }), id = ST_CHON; if (!ds.length) return;
   stLuu(id, ds, function () { ST_TAI = false; if (ST_CHON === id) stCt(stTim(id)); });
 }
-// ---------- đánh dấu: đổi ngay tại chỗ (ô trong lưới + chi tiết + số trên nút lọc), album không rời lưới. Máy chủ báo lỗi thì trả lại như cũ.
+// ---------- đánh dấu: đổi ngay tại chỗ (ô trong lưới + chi tiết + số trên nút Đã đăng), album không rời lưới. Máy chủ báo lỗi thì trả lại như cũ.
 function stCapNhat(x) {
   var o = document.querySelector('#stDs .o[data-al="' + x.album + '"]'); if (o) { var moi = document.createElement('div'); moi.innerHTML = stO(x); stGiuAnh(o, moi); o.replaceWith(moi.firstChild); }
   if (ST_CHON === x.album && $('stCt')) stCt(x);

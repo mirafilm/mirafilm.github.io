@@ -1637,11 +1637,11 @@ async def main():
         kt('Ghi chú: Đặt rèm tháng 1' in t and '1 ảnh khách gửi lỗi' in t, 'Gợi ý nền: mục Sẽ làm có ghi chú + báo ảnh thiếu')
         await pg.select_option('#gn select >> nth=0', 'moi')
         await pg.click('#nav >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Ảnh story")'); await pg.wait_for_timeout(600)   # 10/12 Ảnh story
-        # 28/12 (Hào): xem như Phiên chụp – lưới dày, 3 nút lọc, album đứng yên tới hết hạn, đánh dấu ngay trong chi tiết
+        # 28/12 (Hào): xem như Phiên chụp – lưới dày, một danh sách, album đứng yên tới hết hạn, đánh dấu ngay trong chi tiết
         o = lambda al: '#st .o[data-al="%s"]' % al
         thuTu = lambda: pg.eval_on_selector_all('#st .luoiPh .o', "ds => ds.map(b => b.dataset.al[0]).join('')")
         kt(PHIEN_GIA['story'].get('gon') == 1 and await thuTu() == 'cbagh', 'Ảnh story: lưới mọi album còn hạn, mới nhất trước (%s)' % await thuTu())
-        t = await pg.inner_text('#stLoc'); kt([x for x in t.split() if x.isdigit()] == ['5', '2', '2'], 'Ảnh story: 3 nút Tất cả 5, Chưa đăng 2, Đã đăng 2 (%s)' % t.replace('\n', ' '))
+        t = await pg.inner_text('#stLoc'); kt(' '.join(t.split()) == 'Đã đăng 2' and await pg.get_attribute('#stLoc', 'aria-pressed') == 'false' and await pg.locator('#st .o.mo1').count() == 2, 'Ảnh story: một danh sách duy nhất, nút Đã đăng 2 đang tắt, 2 ô đã đăng mờ nhẹ (%s)' % t.replace('\n', ' '))
         kt(await pg.locator('#st select').count() == 2 and 'Để dành' not in await pg.inner_text('#st .stHaiO'), 'Ảnh story: chỉ còn 2 ô chọn (chi nhánh, sắp xếp)')
         kt('38% khách đồng ý' in await pg.inner_text('#st .stTlO summary'), 'Ảnh story: tỉ lệ đồng ý trong dòng số liệu thu gọn')
         await pg.click('#st .stTlO summary'); await pg.wait_for_timeout(200)
@@ -1680,18 +1680,17 @@ async def main():
         await pg.click('#stHet'); await pg.click('#stCt .stChon button >> nth=1'); await pg.click('#stCt .stChon button >> nth=5')
         kt((await pg.inner_text('#stTaiNut')) in ('Tải về (4)', 'Lưu vào Ảnh (4)'), 'ảnh story: bỏ chọn 2 tệp → nút "Tải về (4)" / iPhone "Lưu vào Ảnh (4)"')
         await pg.click('#stCt button:text-is("Huỷ")'); await pg.wait_for_timeout(150)
-        # đánh dấu ở mục Chưa đăng: ô đứng yên, có dấu, số trên nút đổi
-        await pg.click('#stLoc button:has-text("Chưa đăng")'); await pg.wait_for_timeout(200); kt(await thuTu() == 'ba', 'Ảnh story: Chưa đăng không gồm album chờ khách gửi (%s)' % await thuTu())
+        # đánh dấu: ô đứng yên, có dấu, số trên nút đổi
         await pg.click(o('abcdefgh2345')); await pg.click('#stCt .stNen button >> nth=0'); await pg.wait_for_timeout(500)
         kt(PHIEN_GIA.get('storyKenh') == [{'album': 'abcdefgh2345', 'kenh': 'ig', 'bat': True}], 'Ảnh story: chạm Instagram = đánh dấu ngay (%s)' % PHIEN_GIA.get('storyKenh'))
-        kt(await thuTu() == 'ba' and await pg.locator(o('abcdefgh2345') + ' .stTick i').count() == 1 and await pg.get_attribute('#stCt .stNen button >> nth=0', 'aria-pressed') == 'true' and 'Đã đăng 3' in (await pg.inner_text('#stLoc')).replace('\n', ' '), 'Ảnh story: đánh dấu xong ô vẫn ở yên trong lưới, có dấu Instagram')
+        kt(await thuTu() == 'cbagh' and await pg.locator(o('abcdefgh2345') + '.mo1 .stTick i').count() == 1 and await pg.get_attribute('#stCt .stNen button >> nth=0', 'aria-pressed') == 'true' and 'Đã đăng 3' in (await pg.inner_text('#stLoc')).replace('\n', ' '), 'Ảnh story: đánh dấu xong ô vẫn ở yên trong lưới, có dấu Instagram')
         await pg.click('#stCt .stNen button >> nth=1'); await pg.wait_for_timeout(400)
         kt(PHIEN_GIA['storyKenh'][-1] == {'album': 'abcdefgh2345', 'kenh': 'tiktok', 'bat': True} and await pg.locator(o('abcdefgh2345') + ' .stTick i').count() == 2, 'Ảnh story: đăng thêm TikTok → 2 dấu')
         await pg.click('#stCt button:has-text("Giữ 90 ngày")'); await pg.wait_for_timeout(400)
         kt(PHIEN_GIA.get('storyDeDanh') == {'album': 'abcdefgh2345', 'bat': True} and 'Đang giữ lâu' in await pg.inner_text('#stCt') and '10/03' in await pg.inner_text('#stCt'), 'Ảnh story: giữ ảnh đẹp 90 ngày')
-        await pg.click('#stLoc button:has-text("Đã đăng")'); await pg.wait_for_timeout(200); kt(await thuTu() == 'agh', 'Ảnh story: mục Đã đăng (%s)' % await thuTu())
+        await pg.click('#stLoc'); await pg.wait_for_timeout(200); kt(await thuTu() == 'agh' and await pg.get_attribute('#stLoc', 'aria-pressed') == 'true' and await pg.locator('#st .o.mo1').count() == 0, 'Ảnh story: bật Đã đăng chỉ còn ảnh đã đăng, không làm mờ (%s)' % await thuTu())
         await pg.click(o('gggggggggggg')); t = await pg.inner_text('#stCt'); kt('Hào 10/12' in t and 'Ngọc Anh 10/12' in t, 'Ảnh story: ai đăng nền tảng nào, lúc nào')
-        await pg.click('#stLoc button:has-text("Tất cả")'); await pg.click(o('bbbbbbbbbbbb')); await pg.click('#stCt button:text-is("Bỏ qua")'); await pg.wait_for_timeout(300)
+        await pg.click('#stLoc'); await pg.wait_for_timeout(100); await pg.click(o('bbbbbbbbbbbb')); await pg.click('#stCt button:text-is("Bỏ qua")'); await pg.wait_for_timeout(300)
         kt(PHIEN_GIA['storyTT'] == {'album': 'bbbbbbbbbbbb', 'tt': 'bo_qua'} and await thuTu() == 'cbagh' and 'Bỏ qua' in await pg.inner_text(o('bbbbbbbbbbbb')), 'Ảnh story: Bỏ qua chỉ làm mờ ô, không mất khỏi lưới')
         await pg.evaluate("(()=>{window._goi=goi;goi=()=>Promise.reject(new Error('Mất mạng'));stKenh('gggggggggggg','fb')})()"); await pg.wait_for_timeout(200)
         kt(await pg.locator(o('gggggggggggg') + ' .stTick i').count() == 2, 'Ảnh story: máy chủ báo lỗi → dấu vừa bấm tự gỡ'); await pg.evaluate("goi=window._goi;bao('')")
