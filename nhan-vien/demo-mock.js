@@ -14,6 +14,17 @@
   // Mốc thưởng mẫu (bản thật máy chủ đọc từ tab Danh mục thưởng)
   function mocMau(k) { var m = {}; [['A', 3, 0], ['B', 3, 0], ['C', 4, 0], ['D', 4, 0], ['E', 4, 0], ['F', 5, 1], ['Nghỉ bù ca 1&2', 4.5, 2], ['Nghỉ bù ca 3', 6, 2], ['Lễ ca 1&2', 6, 1], ['Lễ ca 3', 8, 1]].forEach(function (x) { m[x[0]] = [[30, 50, 100], [60, 100, 150], [45, 75, 125]][x[2]].map(function (t, i) { return [Math.round((x[1] + i / 2) * k * 1e6), t * 1000]; }); }); return m; }
   var MOC = { CN1: mocMau(1), CN2: mocMau(1.2), CN3: mocMau(1) };
+  // 29/12 giờ cả năm (gio-nam.js): ?gio=thieu | du | moi | ql | tk (đang tháng 1, có tổng kết năm)
+  var HANG = [[0, 'Khách mời đặc biệt', 'Ít cảnh, nhưng cảnh nào cũng đáng nhớ.'], [200, 'Gương mặt triển vọng', 'Phim sau nhớ chừa chỗ cho tên bạn trên poster.'], [500, 'Vai thứ chính', 'Thiếu bạn là phim không trọn vẹn.'], [900, 'Vai chính', 'Khách tới rạp là thấy bạn.'], [1200, 'Ngôi sao phòng vé', 'Có bạn trong ca là cả ca yên tâm.'], [1600, 'Huyền thoại màn bạc', 'Rạp sáng đèn là có bạn.']].map(function (h) { return { tu: h[0], ten: h[1], loi: h[2] }; });
+  function namMau(nam, thang, th, tn, tk) { return { nam: nam, thang: thang, th: th, tong: th.reduce(function (a, b) { return a + b; }, 0), hang: HANG, tn: tn, tk: tk || null }; }
+  function kyMau(thang, tu, gio, muc) { return { thang: thang, tu: tu, gio: gio, con: Math.max(0, 500 - gio), muc: muc || 1000 }; }
+  var GIO_NAM = {
+    thieu: namMau(2026, 12, [30, 40, 35, 25, 30, 40, 32, 28, 36, 30, 36, 18], { min: 500, cong: 0, d1: '2026-09', d2: '2027-09', ky: kyMau('2027-01', '2026-01', 380), sau: kyMau('2027-07', '2026-07', 180) }),
+    du: namMau(2026, 12, [70, 60, 90, 80, 100, 85, 75, 80, 85, 95, 90, 100], { min: 500, cong: 0, d1: '2026-09', d2: '2027-09', ky: kyMau('2027-01', '2026-01', 1010), sau: null }),
+    moi: namMau(2026, 12, [0, 0, 0, 0, 0, 0, 0, 0, 50, 100, 90, 80], { min: 500, cong: 0, d1: '2027-10', d2: '2028-10', ky: kyMau('2027-10', '2026-10', 270), sau: null }),
+    ql: namMau(2026, 12, [100, 100, 90, 90, 80, 80, 90, 90, 80, 80, 70, 70], null),
+    tk: namMau(2027, 1, [24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], { min: 500, cong: 1000, d1: '2026-09', d2: '2027-09', ky: kyMau('2027-07', '2026-07', 604), sau: null }, { nam: 2026, th: [80, 110, 150, 160, 150, 140, 150, 200, 160, 150, 140, 130], tong: 1720, dau: '2025-08' })
+  };
   var VAI = 'nv'; try { VAI = localStorage.getItem('mfdemo_vai') || 'nv'; } catch (e) { }
   var S = {
     dangNhap: true, ten: VAI === 'ql' ? 'Ngọc Anh' : VAI === 'ql2' ? 'Hoa Trúc' : 'Vân Uyên', ql: VAI === 'ql' || VAI === 'ql2', qlCN: VAI === 'ql' ? ['CN1', 'CN3'] : VAI === 'ql2' ? ['CN2'] : [], dangCa: null,
@@ -315,7 +326,7 @@
         dangCa: [{ ten: 'Bảo Hân', cn: 'CN1', vao: hom() + ' 13:28:00' }, { ten: 'Thế Hùng', cn: 'CN2', vao: hom() + ' 13:31:00' }].concat(S.dangCa ? [{ ten: S.ten, cn: S.dangCa.cn, vao: S.dangCa.vao }] : []),
         ghiQL: S.ghi.filter(function (g) { return g.loai === 'ql' && !g.xong; }), tb: S.tb.filter(function (t) { return !t.xong; }), suCo: S.suCo };
     }
-    if (lenh === 'caToi') return { ten: S.ten, luc: gioNay() + ' ' + hom().slice(8, 10) + '/' + hom().slice(5, 7), moc: MOC, thang: [
+    if (lenh === 'caToi') return { ten: S.ten, nam: GIO_NAM[(/[?&]gio=(\w+)/.exec(location.search) || [])[1]] || GIO_NAM.thieu, luc: gioNay() + ' ' + hom().slice(8, 10) + '/' + hom().slice(5, 7), moc: MOC, thang: [
       { ym: hom().slice(0, 7), nhan: 'Tháng ' + hom().slice(5, 7) + '/' + hom().slice(0, 4), ca: S.caCu.map(function (c, i) { return { d: c.ngay, cn: c.cn, ca: i ? 'Ca 1' : 'Ca 2', loai: 'T2-T5', gio: 4, luong: 100000, thuong: i ? 0 : 20000 }; }), tong: { ca: S.caCu.length, gio: 4 * S.caCu.length, luong: 100000 * S.caCu.length, thuong: 20000 } },
       { ym: 'truoc', nhan: 'Tháng trước', ca: [{ d: cong(hom(), -30), cn: 'CN1', ca: 'Ca 3', loai: 'T6', gio: 6, luong: 150000, thuong: 50000 }], tong: { ca: 1, gio: 6, luong: 150000, thuong: 50000 } }] };
     // 18/12 bản thử tab Lương (luong-mau.js): quản lý xem + duyệt theo tuần, chỉ CN mình phụ trách

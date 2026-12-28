@@ -175,6 +175,13 @@ def kiem(d, goc=None):
     # --- Các số khác phải là số ---
     for k, v in (d.get('luu_anh') or {}).items():
         if not k.startswith('_') and not so_nguyen(v, 1): loi(f'luu_anh.{k}', 'phải là số nguyên ≥ 1')
+    gn = (d.get('app_nv') or {}).get('gio_nam')   # 29/12 giờ cả năm trong app NV
+    if gn is not None:
+        hg = gn.get('hang') or []
+        if not hg or not all(isinstance(h, dict) and so_nguyen(h.get('tu')) and isinstance(h.get('ten'), str) and h['ten'].strip() for h in hg): loi('app_nv.gio_nam.hang', 'mỗi hạng cần "tu" (số giờ) và "ten"')
+        elif hg[0]['tu'] != 0 or any(a['tu'] >= b['tu'] for a, b in zip(hg, hg[1:])): loi('app_nv.gio_nam.hang', 'hạng đầu phải từ 0 giờ, các hạng sau tăng dần')
+        for k in ('tong_ket_tu', 'tong_ket_den'):
+            if gn.get(k) and not re.fullmatch(r'(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])', str(gn[k])): loi(f'app_nv.gio_nam.{k}', 'viết dạng tháng-ngày, ví dụ "01-31"')
     cc = d.get('chot_ca') or {}
     if 'ket_giu_lai' in cc: can_so(cc, 'ket_giu_lai', 'chot_ca', 0)
 

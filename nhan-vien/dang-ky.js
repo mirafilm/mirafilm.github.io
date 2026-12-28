@@ -196,12 +196,13 @@
       h += '<div class="bang-ca">' + CT.thang.map(function (t, i) { return '<button class="chip' + (i === CT_TH ? ' on' : '') + '" data-th="' + i + '">' + e(t.nhan) + '</button>'; }).join('') + '</div>';
       var dat = th.ca.filter(function (c) { return c.thuong; }).length;   // 25/12 (Hào): ô Thưởng cả tháng riêng, Tổng lương đã gồm thưởng
       h += '<div class="kpi" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">' + [['Số ca', th.tong.ca, th.tong.gio + ' giờ'], ['Thưởng', tien(th.tong.thuong), dat ? dat + ' ca đạt mốc' : 'chưa ca nào đạt'], ['Tổng lương', tien(th.tong.luong + th.tong.thuong), 'đã gồm thưởng']].map(function (k) { return '<div class="the" style="margin:0;padding:10px 12px"><div class="cai" style="font-size:12px">' + k[0] + '</div><div style="font-size:18px;font-weight:600">' + k[1] + '</div><div class="cai" style="font-size:11.5px;white-space:nowrap">' + k[2] + '</div></div>'; }).join('') + '</div>';
-      if (!CT_TH) h += veMoc();
+      if (!CT_TH) h += veMoc() + (window.GioNam ? window.GioNam.the(CT.nam, CT.ten || A.NV.ten) : '');   // 29/12 giờ cả năm, thâm niên, tổng kết năm (gio-nam.js)
       h += '<div class="the">' + (th.ca.length ? th.ca.map(function (c) { return '<div class="kd"><span class="km">' + thu(c.d) + '</span><div class="kt"><span>' + e(c.cn) + ' | ' + e(c.ca) + ' | ' + c.gio + ' giờ</span><span class="cai">' + e(c.loai) + (c.thuong ? ' | thưởng ' + tien(c.thuong) : '') + '</span></div><span>' + tien(c.luong) + '</span></div>'; }).join('') : '<p class="cai">Chưa có ca nào trong tháng.</p>') + '</div>';
       h += '<p class="cai">Ước tính theo Chốt ca (người giữ két), chưa gồm điều chỉnh/phụ cấp. Cập nhật lúc ' + e(CT.luc || '') + '.</p>';
     }
     khung(h);
     $('xdMo').onclick = xinDoiForm;
+    if (window.GioNam) window.GioNam.gan();
     if ($('dkMoc')) $('dkMoc').ontoggle = function () { MOC_MO = this.open; };
     ganCheo();
     [].forEach.call(document.querySelectorAll('#dkNoi [data-th]'), function (b) { b.onclick = function () { CT_TH = +b.getAttribute('data-th'); veToi(); }; });

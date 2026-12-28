@@ -381,6 +381,19 @@
   "app_nv": {
     "_ghi_chu": "Trước mo_tu: nhân viên chỉ XEM trong app Mirafilm NV (không vào ca, chốt ca, đăng ký ca, thao tác Lượt khách; Ưu đãi vẫn dùng được). Bỏ trống = mở luôn.",
     "mo_tu": "2026-12-07T00:00:00+07:00",
+    "gio_nam": {
+      "_ghi_chu": "29/12: app NV, Lịch, Ca của tôi. hang = hạng vui theo tổng giờ làm trong năm (tu = từ bao nhiêu giờ), không ảnh hưởng lương. Tổng kết năm trước mở từ tong_ket_tu đến hết tong_ket_den (tháng-ngày); bỏ trống một ô = tắt. Điều kiện lương thâm niên KHÔNG nằm ở đây mà ở tab Thâm niên file Tổng hợp tháng.",
+      "tong_ket_tu": "01-01",
+      "tong_ket_den": "01-31",
+      "hang": [
+        { "tu": 0, "ten": "Khách mời đặc biệt", "loi": "Ít cảnh, nhưng cảnh nào cũng đáng nhớ." },
+        { "tu": 200, "ten": "Gương mặt triển vọng", "loi": "Phim sau nhớ chừa chỗ cho tên bạn trên poster." },
+        { "tu": 500, "ten": "Vai thứ chính", "loi": "Thiếu bạn là phim không trọn vẹn." },
+        { "tu": 900, "ten": "Vai chính", "loi": "Khách tới rạp là thấy bạn." },
+        { "tu": 1200, "ten": "Ngôi sao phòng vé", "loi": "Có bạn trong ca là cả ca yên tâm." },
+        { "tu": 1600, "ten": "Huyền thoại màn bạc", "loi": "Rạp sáng đèn là có bạn." }
+      ]
+    },
     "cham_cong": {
       "_ghi_chu": "10/12 (Hào duyệt): lương tính theo tên trong Chốt ca × đủ giờ ca. du_ca_phut = vào muộn / ra sớm / làm thêm trong số phút này vẫn tính đủ ca (quá thì quản lý xét ở Quản lý › Cần duyệt). noi_ca = gửi chốt ca mà người đó có tên ca liền sau cùng chi nhánh thì app tự Vào ca sau. nhac_vao_phut = sau giờ bắt đầu ca bao nhiêu phút mà chưa Vào ca thì nhắc (0 = tắt). doi_chieu_ngay = số ngày đối chiếu Lịch ↔ Chốt ca ↔ Vào ca.",
       "du_ca_phut": 15,
