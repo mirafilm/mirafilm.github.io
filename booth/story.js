@@ -3,7 +3,7 @@
 // 28/12 (Hào): album nằm yên trong lưới tới hết hạn giữ ảnh. Đánh dấu nền tảng chỉ thêm dấu trên ô, không chuyển mục. Một danh sách duy nhất theo ngày, chỉ có nút bật tắt "Đã đăng" (Hào 28/12, 10:16).
 // Khách gửi ảnh chỉnh (có khi chỉ 1–2 tấm): vẫn hiện đủ ảnh gốc, ảnh khách chỉnh xếp đầu, có nhãn (Hào 28/12, 9:39).
 // Máy chủ (may-chu src/story.js): story {tt, cn, gon:1} | storyKenh {album, kenh, bat} | storyDeDanh {album, bat} | storyTT {album, tt: bo_qua|cho}. Trình xem ảnh + tải tệp ở booth.js (stXem, stLuu).
-/* global lkKem, $, esc, goi, bao, CN, TOI, dangTai, mayChu, tenNgay, vuotDong, stTepTai, stNhanLuu, stLuu, stCoChiaSe, stLay, stDong, stXem, nhoLoi, SX, ST_BLOB:writable */
+/* global lkKem, $, esc, goi, bao, CN, TOI, dangTai, mayChu, tenNgay, vuotDong, stTepTai, stNhanLuu, stLuu, stCoChiaSe, stLay, stDong, stXem, nhoLoi, SX, ST_BLOB:writable, ST_MAT:writable */
 var ST_DA = false, ST_CN = '', ST_XEP = 'moi', ST_D = null, ST_DS = [], ST_VE = 0, ST_LO = 60, ST_QS = null, ST_CHON = '', ST_TAI = false, ST_TL = false, ST_LUOT = 0, ST_RONG = 1100;   // hẹp hơn thì chi tiết mở kín màn hình như điện thoại (booth.css)
 try { if (localStorage.getItem('mfbooth_st_xep') === 'cu') ST_XEP = 'cu' } catch (e) { }
 var ST_KENH = { ig: 'Instagram', tiktok: 'TikTok', fb: 'Facebook', threads: 'Threads' };
@@ -28,13 +28,13 @@ function stLuc(x) { return x.ngay ? x.ngay + ' ' + x.gio : String(x.luc || '').s
 // Mở lại tab trong 10 phút: hiện ngay danh sách đang có, tải số mới phía sau (như Phiên chụp). Đăng xuất thì xoá hết.
 var ST_KHO = { luc: 0, cn: '', chu: '' };
 function stMoTab() { if (ST_D && $('stDs') && ST_KHO.cn === ST_CN && Date.now() - ST_KHO.luc < 600000) veSt(true); else veSt(); }
-function stQuen() { ST_LUOT++; ST_CN = ''; ST_DA = false; ST_D = null; ST_DS = []; ST_CHON = ''; ST_TAI = false; ST_KHO = { luc: 0, cn: '', chu: '' }; ST_BLOB = {}; if (SX) stDong(); $('st').innerHTML = ''; }
+function stQuen() { ST_LUOT++; ST_CN = ''; ST_DA = false; ST_D = null; ST_DS = []; ST_CHON = ''; ST_TAI = false; ST_KHO = { luc: 0, cn: '', chu: '' }; ST_BLOB = {}; ST_MAT = {}; if (SX) stDong(); $('st').innerHTML = ''; }
 function veSt(ngam) {
   var luot = ++ST_LUOT, xong = ST_XONG.length, cn = ST_CN; if (!ngam) dangTai('st');
   ST_BLOB = {};   // tệp tải sẵn từ lần trước: bỏ, lần lưu sau hỏi lại máy chủ (khách có thể vừa rút đồng ý)
   Promise.all([goi('story', { tt: 'tat_ca', cn: ST_CN, ky: 30, gon: 1 }), stGoc()]).then(function (r) {
     if (luot !== ST_LUOT) return;
-    var chu = JSON.stringify([r[0].ds, r[0].tl]); if (ngam && (chu === ST_KHO.chu || !$('stCt'))) return;
+    var chu = JSON.stringify([r[0].ds, r[0].tl, stBay().slice(0, 10)]); if (ngam && (chu === ST_KHO.chu || !$('stCt'))) return;
     var do_ = ngam && ($('st').hidden || ST_TAI || SX || (innerWidth < ST_RONG && $('stCt').classList.contains('mo')) || scrollY > 300);   // đang xem dở: không vẽ lại cả lưới
     if (!do_) ST_KHO = { luc: Date.now(), cn: cn, chu: chu };
     r[0].ds.forEach(function (x) {
@@ -51,11 +51,11 @@ function veSt(ngam) {
 // Đang xem dở mà có số mới: chỉ sửa ô đã đổi và gỡ ngay album không còn được xem (khách rút đồng ý, hết hạn). Album mới thì lần mở lại tab sau mới thêm.
 function stGhep(d, goc) {
   var con = {}, cu = {}, cuDs = {}, bot = false; d.ds.forEach(function (x) { con[x.album] = x }); ST_D.d.ds.forEach(function (x) { cu[x.album] = JSON.stringify(x); cuDs[x.album] = x });
-  ST_D = { d: d, goc: goc }; ST_DS = ST_DS.map(function (x) { return con[x.album] }).filter(Boolean);
+  ST_D = { d: d, goc: goc }; ST_DS = ST_DS.map(function (x) { return con[x.album] }).filter(Boolean); ST_MAT = {};
+  Object.keys(cu).forEach(function (a) { if (con[a]) return; bot = true; ST_MAT[a] = 1; Object.keys(ST_BLOB).forEach(function (k) { if (k.split('/')[0] === a) delete ST_BLOB[k] }) });
   [].forEach.call(document.querySelectorAll('#stDs .o'), function (o) {
     var x = con[o.getAttribute('data-al')], l = o.parentNode; if (x) { if (JSON.stringify(x) !== cu[x.album]) stCapNhat(x); return; }
-    var dau = l.previousElementSibling, y = cuDs[o.getAttribute('data-al')]; o.remove(); ST_VE--; bot = true;
-    if (l.firstElementChild) dau.outerHTML = stNgay(stLuc(y).slice(0, 10)); else { dau.remove(); l.remove(); }
+    o.remove(); ST_VE--; if (!l.firstElementChild) { l.previousElementSibling.remove(); l.remove(); }
   });
   if (ST_CHON && !con[ST_CHON]) {
     if (SX && !SX.ph) stDong();
@@ -63,8 +63,10 @@ function stGhep(d, goc) {
   }
   // đang mở trình xem mà khách gửi thêm ảnh: mở lại đúng tấm đang xem với danh sách mới, giữ các tấm đã chọn
   if (SX && !SX.ph && con[SX.id] && JSON.stringify(stTepTai(con[SX.id])) !== JSON.stringify(stTepTai(cuDs[SX.id]))) { var chon = SX.chon; stXem(SX.id, SX.ds[SX.i || 0]); SX.ds.forEach(function (t) { if (chon[t]) SX.chon[t] = 1 }); }
+  if (bot) [].forEach.call(document.querySelectorAll('#stDs .luoiPh'), function (l) { l.previousElementSibling.outerHTML = stNgay(stLuc(con[l.firstElementChild.getAttribute('data-al')]).slice(0, 10)) });   // số album của ngày, cả album chưa vẽ tới
   if (bot && stTim(ST_CHON)) stCt(stTim(ST_CHON));   // số thứ tự và nút Trước, Sau
-  stSoDang();
+  if ($('stLoc')) $('stLoc').innerHTML = stNutLoc();
+  var tl = document.querySelector('#st .stTlO'); if (tl) tl.outerHTML = stSoLieu(d.ds, d.tl);
 }
 function stTuan(ds) {
   var h = stBay().slice(0, 10), d = new Date(h + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);

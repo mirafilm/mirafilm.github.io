@@ -668,7 +668,7 @@ function stTepTai(x) {
 }
 // 13/12 (Hào): trên iPhone link ảnh lẻ mở thành tệp (phải lưu qua Files) → tải tệp về bằng fetch rồi mở bảng chia sẻ của máy:
 // "Lưu hình ảnh / Lưu video" vào thẳng Photos. Máy không có chia sẻ tệp (máy tính) thì tải về như cũ.
-var ST_BLOB = {};
+var ST_BLOB = {}, ST_MAT = {};   // ST_MAT: album vừa bị gỡ khi đang xem (khách rút đồng ý) → tệp còn chờ tải thì thôi
 function stCoChiaSe() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false } }
 function stNhanLuu(n) { return (stCoChiaSe() ? 'Lưu vào Ảnh' : 'Tải về') + (n > 1 ? ' (' + n + ')' : '') }
 function stLay(id, t) {
@@ -681,7 +681,7 @@ function stLay(id, t) {
 function stLuu(id, ds, xong) {
   if (!stCoChiaSe()) {
     var goc = ST_D.goc, ai = (TOI || {}).email;
-    ds.forEach(function (t, i) { setTimeout(function () { if ((TOI || {}).email !== ai || !ST_D) return; var a = document.createElement('a'); a.href = goc + '/story/' + id + '/' + t + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 700) });
+    ds.forEach(function (t, i) { setTimeout(function () { if ((TOI || {}).email !== ai || ST_MAT[id]) return; var a = document.createElement('a'); a.href = goc + '/story/' + id + '/' + t + '?tai=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 700) });
     bao('Đang tải ' + ds.length + ' tệp…'); if (xong) xong(); return;
   }
   // iPhone chỉ cho mở bảng chia sẻ ngay sau lần chạm: tệp đã tải sẵn thì mở luôn, chưa thì tải xong báo chạm lần nữa
