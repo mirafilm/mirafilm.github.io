@@ -518,7 +518,7 @@ def gia_lap(fn, a):
         if lenh == 'story':
             PHIEN_GIA['story'] = a[2]
             def gonSt(x):   # 28/12: như máy chủ thật – khách đã gửi ảnh chỉnh thì không trả tên ảnh gốc, bỏ ảnh nhỏ t-
-                ten = [f['t'] for f in x['tep']]; lon = [] if x['kf'] else [t for t in ten if not t.startswith('t-')]
+                ten = [f['t'] for f in x['tep']]; lon = [t for t in ten if not t.startswith('t-')]
                 return dict(x, tep=lon, kf=[f['t'] for f in x['kf']], nho=1 if all('t-' + t in ten for t in lon if t.startswith('anh')) else 0)
             return {'dem': {}, 'ds': [gonSt(x) for x in ST_QL if not a[2].get('cn') or x['cn'] == a[2]['cn']], 'cfg': {'de_danh_toi_da': 15, 'de_danh_ngay': 90, 'tu_bo_qua_ngay': 0}, 'tl': {'cn': [{'cn': 'CN1', 'n': 40, 'dy': 18, 'kh': 6}, {'cn': 'CN3', 'n': 25, 'dy': 7, 'kh': 3}],
                     'nv': [{'ten': 'Vy', 'n': 22, 'dy': 13, 'kh': 2}, {'ten': 'Kim Thoa', 'n': 18, 'dy': 4, 'kh': 3}]}}
@@ -1649,12 +1649,19 @@ async def main():
         await pg.click('#st .stTlO summary')
         await pg.select_option('#st select >> nth=1', 'cu'); await pg.wait_for_timeout(200); kt(await thuTu() == 'hgabc', 'Ảnh story: Cũ nhất trước (%s)' % await thuTu())
         await pg.select_option('#st select >> nth=1', 'moi'); await pg.wait_for_timeout(200)
-        # khách đã gửi ảnh chỉnh: chỉ có ảnh đó, không đường nào ra ảnh gốc
-        kt('Khách chỉnh' in await pg.inner_text(o('bbbbbbbbbbbb')) and await pg.get_attribute(o('bbbbbbbbbbbb') + ' img', 'src') and (await pg.get_attribute(o('bbbbbbbbbbbb') + ' img', 'src')).endswith('/k1.jpg'), 'Ảnh story: ô album khách đã gửi ảnh hiện ảnh khách chỉnh')
-        await pg.click(o('bbbbbbbbbbbb')); await pg.wait_for_timeout(200); t = await pg.inner_html('#stCt')
-        kt('Ảnh gốc được khoá' in t and 'anh1.jpg' not in t and 'hieu-ung' not in t and 'data-kt="ph"' not in t, 'Ảnh story: chi tiết album khách đã gửi ảnh không có ảnh gốc, không có link sang Phiên chụp')
-        await pg.click('#stCt button:text-is("Tải về")'); kt(await pg.eval_on_selector_all('#stCt .stChon button', "ds => ds.map(b => b.dataset.t)") == ['k1.jpg', 'k2.jpg', 'k3.mp4'], 'Ảnh story: Tải về chỉ có 3 tệp khách chỉnh')
+        # khách có khi chỉ chỉnh 1–2 ảnh: hiện đủ, ảnh khách chỉnh đứng đầu và có nhãn (Hào 28/12)
+        kt('3 ảnh khách chỉnh' in await pg.inner_text(o('bbbbbbbbbbbb')) and (await pg.get_attribute(o('bbbbbbbbbbbb') + ' img', 'src')).endswith('/n-k1.jpg'), 'Ảnh story: ô album khách đã gửi ảnh hiện ảnh khách chỉnh, bản nhỏ')
+        await pg.click(o('bbbbbbbbbbbb')); await pg.wait_for_timeout(200)
+        kt(await pg.eval_on_selector_all('#stCt .stNhom', 'ds => ds.map(b => b.textContent).join()') == 'Khách đã chỉnh | 3,Ảnh gốc | 3' and await pg.locator('#stCt .stAnh').count() == 6 and await pg.locator('#stCt .stKc').count() == 3 and 'data-kt="ph"' in await pg.inner_html('#stCt'), 'Ảnh story: chi tiết đủ ảnh gốc lẫn ảnh khách chỉnh, chia 2 nhóm, có nhãn')
+        await pg.click('#stCt .stAnh >> nth=0'); await pg.wait_for_timeout(300); a1 = await pg.inner_text('#sxSo'); await pg.evaluate('stDong()')
+        await pg.click('#stCt .stAnh >> nth=3'); await pg.wait_for_timeout(300); a2 = await pg.inner_text('#sxSo'); await pg.evaluate('stDong()'); kt('Khách chỉnh' in a1 and 'Khách chỉnh' not in a2, 'Ảnh story: xem to cũng biết tấm nào khách đã chỉnh (%s, %s)' % (a1, a2))
+        await pg.click('#stCt button:text-is("Tải về")'); kt(await pg.eval_on_selector_all('#stCt .stChon button', "ds => ds.map(b => b.dataset.t)") == ['k1.jpg', 'k2.jpg', 'k3.mp4', 'anh1.jpg', 'anh2.jpg', 'hieu-ung.mp4'], 'Ảnh story: chọn tải được cả ảnh khách chỉnh và ảnh gốc')
+        await pg.click('#stHet'); kt('(6)' in await pg.inner_text('#stTaiNut'), 'Ảnh story: Chọn hết lấy cả 2 nhóm')
         await pg.click('#stCt button:text-is("Huỷ")')
+        nl = await pg.evaluate('''async()=>{var r={},im=document.createElement('img');im.src='/f/abc/n-nho.jpg';r.a=nhoLoi(im)+im.getAttribute('src').slice(-14);r.b=nhoLoi(im);
+          var that=goi,lan=0;goi=(l,a)=>{lan+=l==='story';return that(l,a)};var o1=document.querySelector('#stDs .o');tab('ph');tab('st');r.ngay=document.querySelector('#stDs .o')===o1;await new Promise(k=>setTimeout(k,700));r.giu=document.querySelector('#stDs .o')===o1;r.lan=lan;goi=that;return r}''')
+        kt(nl['a'] == 'true/f/abc/nho.jpg' and nl['b'] is False, 'lưới ảnh: chưa có bản nhỏ thì lấy ảnh cũ, chỉ thử 1 lần (%s)' % nl)
+        kt(nl['ngay'] and nl['giu'] and nl['lan'] == 1, 'Ảnh story: mở lại tab hiện ngay danh sách đang có, tải số mới phía sau (%s)' % nl)
         await pg.click(o('cccccccccccc')); await pg.wait_for_timeout(200); kt('chưa gửi ảnh lên' in await pg.inner_text('#stCt') and 'Chờ khách gửi' in await pg.inner_text(o('cccccccccccc')), 'Ảnh story: album chờ khách gửi ảnh chỉnh ghi rõ')
         # album thường: chi tiết, trình xem, chọn tệp tải
         await pg.click(o('abcdefgh2345')); await pg.wait_for_timeout(200); t = await pg.inner_text('#stCt')
