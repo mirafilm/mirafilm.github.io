@@ -11,7 +11,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://mirafilm.vn/og2.jpg">
 <!-- Trang chi tiết phòng THẬT (30/11/2026): /phong/?cn=CNx&r=<tên phòng>. Toàn bộ ảnh mẫu (cau-hinh/anh-mau.json), giá (cau-hinh/mirafilm.json), nút Đặt phòng này → /dat-lich/?cn=CNx&r=<tên> (chọn sẵn phòng). Bản demo: demo/phong.html -->
 <link rel="stylesheet" href="/chung/mf.css?v=e91aff3d">
-<link rel="stylesheet" href="/chung/cine.css?v=8f9b1d41">
+<link rel="stylesheet" href="/chung/cine.css?v=81b32740">
 <style>
 .top{padding:20px 16px 0}
 .top .ad{display:flex;flex-direction:column;gap:4px;padding-bottom:12px;border-bottom:1px solid rgba(212,169,94,.35)}
@@ -40,7 +40,7 @@
 .acts.cuoi{padding:8px 16px calc(32px + env(safe-area-inset-bottom))}
 .gal.g0{padding-bottom:4px}.gal.g0 .g1{margin-bottom:0}.gal.gsau{padding-top:12px}
 .top .ad .mt{font-size:14px;line-height:20px;color:rgba(233,230,215,.78)}
-.acts .pill{padding:0 18px;gap:12px}.acts .line{flex:0 0 auto}.acts .gold{flex:1;min-width:0}.acts .pill.ico,.acts:not(.cuoi) .pill.ico{padding:0 54px 0 12px}
+.acts .pill{padding:0 18px;gap:12px}.acts .line{flex:0 0 auto}.acts .gold{flex:1;min-width:0}.acts:not(.cuoi) .pill.ico{min-width:0;padding:0 54px 0 12px}.acts.cuoi .pill.ico{flex:0 1 auto;min-width:232px;padding:0 64px 0 28px}
 /* 28/12: 2 nút cạnh nhau co chữ + lề theo bề ngang máy (bản EN "Directions" + "Book this room" dài hơn VI, app TikTok còn phóng to trang 10%) */
 @media (max-width:429px){.acts:not(.cuoi){gap:clamp(8px,2.8vw,12px)}.acts:not(.cuoi) .pill{padding:0 calc(9px + (100vw - 320px)*.1);gap:clamp(6px,2vw,9px);font-size:clamp(13px,4.05vw,16px)}}
 .cine .hdr-title.dai{white-space:nowrap;letter-spacing:.02em;font-size:clamp(14px,4.4vw,17px)}
