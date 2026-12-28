@@ -79,13 +79,15 @@ body.cine.velvet{background:#2A0404 radial-gradient(130% 70% at 50% 0%,#6E1612 0
 .cine.velvet .choice span{font-size:11.5px;line-height:15px;letter-spacing:-.03em;color:rgba(233,230,215,.78);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .cine.velvet .choice.on{background:linear-gradient(160deg,#F3DFAE 0%,#D9B572 45%,#B78A4B 100%);border-color:#F3DFAE;box-shadow:0 0 0 1px rgba(255,230,170,.4),0 0 22px rgba(212,169,94,.45);color:#3A0A06}
 .cine.velvet .choice.on b,.cine.velvet .choice.on span{color:#3A0A06}
-/* Nút bo tròn: vàng ánh kim (chính) / viền vàng (phụ); có thể kèm icon (MF.IC) sau vạch ngăn */
+/* Nút bo tròn: vàng ánh kim (chính) / viền vàng (phụ); thêm class ico + icon MF.IC trong huy hiệu tròn ở mép phải */
 .pill{display:flex;align-items:center;justify-content:center;gap:14px;height:56px;padding:0 24px;border-radius:999px;font:600 16px/1 var(--mono);letter-spacing:.01em;text-decoration:none;border:0;white-space:nowrap;transition:transform .12s ease-out}
 .pill:active{transform:scale(.98)}
 .pill.gold{background:linear-gradient(170deg,#F6E2B4 0%,#E2BE80 40%,#C79A5A 75%,#E6C891 100%);color:#3A0A06;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(122,86,41,.35),0 8px 24px rgba(0,0,0,.35)}
 .pill.line{background:rgba(40,4,4,.35);border:1px solid rgba(212,169,94,.7);color:var(--cream);font-weight:500}
 .pill[disabled]{opacity:.45;cursor:default}
-.pill .ic{display:flex;align-items:center;padding-left:14px;border-left:1px solid rgba(58,10,6,.35);height:28px}
+.pill.ico{position:relative;padding:0 54px 0 12px}
+.pill .ic{position:absolute;right:8px;top:8px;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--velvet,#520A0A);color:#F2E5C6}
+.pill .ic svg{width:19px;height:19px}
 /* Vé khuyết góc + khía hai bên (cắt bằng mask, viền chỉ trong vẽ bằng SVG – xem MF.ve trong demo.js) */
 .vt{position:relative;--r:14px;--k:10px;--ky:50%;
   -webkit-mask:radial-gradient(circle var(--r) at 0 0,#0000 98%,#000),radial-gradient(circle var(--r) at 100% 0,#0000 98%,#000),radial-gradient(circle var(--r) at 0 100%,#0000 98%,#000),radial-gradient(circle var(--r) at 100% 100%,#0000 98%,#000),radial-gradient(circle var(--k) at 0 var(--ky),#0000 98%,#000),radial-gradient(circle var(--k) at 100% var(--ky),#0000 98%,#000);

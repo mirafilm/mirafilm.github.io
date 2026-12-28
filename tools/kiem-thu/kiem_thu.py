@@ -1208,10 +1208,10 @@ async def main():
                 kt(not x, 'trang chủ %dpx %s: 2 nút vé, chữ không chạm viền vé %s' % (rong, lang, x)); await pg.close()
                 pg = await trang(b, '/lay-so/?cn=CN1&k=1234&t=VGOI', kich=(rong, 844), lang=lang); await pg.wait_for_selector('.ve-so'); x = await pg.evaluate(TRONG, '.acts .pill, .ve-so')
                 kt(not x, 'vé số chờ %dpx %s: ĐẾN LƯỢT BẠN, tên phòng, nút báo không bị cắt %s' % (rong, lang, x)); await pg.close()
-        for u, q, k in (('/phong/the-cabin/', '.acts .gold', 'lich'), ('/lay-so/?cn=CN1&k=1234', '#go', 've'), ('/loyalty/#demo', '#go', 'tim')):   # 28/12 icon theo đúng việc
+        for u, q, k in (('/phong/the-cabin/', '.acts .gold', 'lich'), ('/lay-so/?cn=CN1&k=1234', '#go', 've'), ('/loyalty/#demo', '#go', 'tim')):   # 28/12 icon theo đúng việc, nằm trong huy hiệu tròn, chữ không đè huy hiệu
             for lang in ('en', 'vi'):
                 pg = await trang(b, u, kich=(320, 844), lang=lang); await pg.wait_for_selector(q); x = await pg.evaluate(TRONG, q)
-                kt(not x and await pg.evaluate("([q, k]) => { const d = document.createElement('i'); d.innerHTML = MF.IC[k]; return [...document.querySelectorAll(q)].every(e => e.querySelector('.ic').innerHTML === d.innerHTML); }", [q, k]) and not pg._loi, 'nút %s %s: đúng icon "%s", không tràn ở 320px %s %s' % (u, lang, k, x, pg._loi)); await pg.close()
+                kt(not x and await pg.evaluate("([q, k]) => { const d = document.createElement('i'); d.innerHTML = MF.IC[k]; return [...document.querySelectorAll(q)].every(e => { const i = e.querySelector('.ic'), r = document.createRange(), a = i.getBoundingClientRect(), n = e.getBoundingClientRect(); r.selectNodeContents(e); r.setEndBefore(i); return i.innerHTML === d.innerHTML && r.getBoundingClientRect().right <= a.left - 4 && r.getBoundingClientRect().left >= n.left + 8 && a.right <= n.right - 4; }); }", [q, k]) and not pg._loi, 'nút %s %s: đúng icon "%s", không tràn ở 320px %s %s' % (u, lang, k, x, pg._loi)); await pg.close()
         for u in [x for x in sm if x.startswith('/chi-nhanh/')]:
             pg = await trang(b, u, kich=(320, 700))
             kt(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth") and await pg.locator('.ph a').count() >= 1 and await pg.locator('footer.mfpl').count() == 1 and not pg._loi, 'trang chi nhánh %s: không tràn 320px, có phòng + chân trang' % u)
