@@ -51,7 +51,7 @@
     h += '<section class="wall" id="dang-chieu"><div class="sechead"><h2 class="h2c disp">' + t.now + '</h2></div><div class="rapds">' + MF.BR.map(function (b) {
       return '<article class="rapc" id="tiem-' + b.id + '" data-cn="' + b.id + '" aria-label="Mirafilm ' + t.dist + b.so + '">' +
         (b.mt ? '<div class="mt"><img loading="lazy" decoding="async" src="' + MF.img(b.mt.anh, 'm') + '" alt="' + t.front + t.dist + b.so + '"></div>' : '') +
-        '<div class="rn"><h3 class="disp">' + t.dist + b.so + '</h3><p class="dc">' + E(MF.tr(b.addr)) + '</p>' +
+        '<div class="rn"><h3 class="disp">' + t.dist + b.so + '</h3><p class="dc">' + E(MF.tr(b.addr) + ', ' + MF.tr(b.ward).replace(/ \(.*$/, '').replace(/^P\. /, 'Phường ')) + '</p>' +
         '<div class="aps" style="--n:' + b.rooms.length + '">' + b.rooms.map(function (r) {
           var ps = MF.PH[r[0]] || [], ten = r[0].replace(/^The /, ''), loai = E(MF.tr(MF.KIND[r[1]]).replace(/^.*\((.*)\)$/, '$1'));
           return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="' + lRoom(b.id, r[0]) + '" aria-label="' + E(r[0]) + ', ' + loai + ', ' + t.see + '"><span class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0]) + '" alt=""></span><span class="tp disp" translate="no"><i>The</i>' + E(ten) + '</span><span class="lp">' + loai + '</span></a>';
