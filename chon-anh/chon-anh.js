@@ -884,7 +884,7 @@ function gui() {
   // 17/12 chọn cùng nhóm: gửi qua máy chủ nhóm (chỉ máy giữ nút gửi được); máy chủ nhóm không trả lời thì gửi thẳng như cũ
   (window.NHOM && NHOM.coThat() ? NHOM.guiIn(body).then(function (r) { return r.as || { ok: false, loi: r.err }; }, thang) : thang())
     .then(function (r) { guiHet(); if (!r.ok) throw new Error(r.loi); if (r.tong) S.tong = r.tong; S.daGui = Math.max(S.daGui, r.combo); S.xong = r; S.zoom = null; S.khungLon = S.timMo = false; demGui(); if (window.NHOM) NHOM.daGui(r); ve(); theoDoiGhep(); })
-    .catch(function (e) { guiHet(); demCA('guiloi'); ve(); alert(T('chuaGui', loiDich(e.message || e))); });
+    .catch(function (e) { guiHet(); if (window.NHOM) NHOM.dongBo(); demCA('guiloi'); ve(); alert(T('chuaGui', loiDich(e.message || e))); });
 }
 // xem lớn: tải bản nét hơn (1600px) cho tấm đang xem
 function moZoom(i) {
