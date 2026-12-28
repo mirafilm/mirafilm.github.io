@@ -23,7 +23,7 @@
 .price .p{align-self:center}
 .price .cap{grid-column:1/-1;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(42,10,6,.6)}
 .acts{display:flex;gap:12px;padding:24px 16px calc(32px + env(safe-area-inset-bottom))}
-.acts .pill{padding:0 18px;gap:12px}.acts .line{flex:0 0 auto}.acts .gold{flex:1;min-width:0}
+.acts .pill:not(.ico){padding:0 18px;gap:12px}.acts .line{flex:0 0 auto}.acts .gold{flex:1;min-width:0}
 .lb{position:fixed;inset:0;z-index:70;background:rgba(10,2,2,.96);display:flex;flex-direction:column}
 .lb img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;margin:auto}
 .lbtn{width:44px;height:44px;border-radius:999px;border:1px solid rgba(212,169,94,.5);background:rgba(60,8,7,.6);color:#F1E6CC;font-size:22px}
@@ -31,7 +31,7 @@
 </head>
 <body class="cine velvet">
 <div class="wrap" id="app"></div>
-<script src="../chung/mf.js?v=0669a693"></script>
+<script src="../chung/mf.js?v=606e3dff"></script>
 <script>
 (function () {
   var name = MF.q('r') || 'The Reverie';
