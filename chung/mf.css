@@ -85,3 +85,9 @@ code,kbd,samp{font-variant-numeric:slashed-zero}
 #mf-ts p{margin:0}
 #mf-ts.on{box-sizing:border-box;width:min(340px,calc(100% - 16px));padding:12px 0;border-radius:14px;background:#F1EDE2;color:#141110;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #mf-ts.on p{margin-bottom:10px;font-size:15px;line-height:20px}
+/* Ảnh mẫu phóng to (.lb): ảnh nằm trong khung .lbK, chụm/chạm 2 lần chỉ phóng ảnh, không phóng cả trang (mf.js) */
+.lb{touch-action:none;overscroll-behavior:contain}
+.lbK{position:relative;flex:1;min-height:0;overflow:hidden}
+.lbK img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;-webkit-user-select:none;user-select:none;cursor:zoom-in}
+.lbK.zoom img{cursor:grab}
+[data-lb]{touch-action:pan-x pan-y}
