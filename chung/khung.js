@@ -7,9 +7,11 @@ var KHUNG = MF_KHUNG_SB.khung;  // nguồn: cau-hinh/khung-sb.json
   var UP0 = [{ k: 'c1', id: '1Fr0zzHnZna0fOKL70jcTqFSOwzRfA3Pt', low: false }, { k: 'c2', id: '1rxcRwQe8NbjItuAFlj4PVd-LM_Y_H3fw', low: true }];  // ảnh khách tải lên mẫu
   var NAME = {}, ORDER = Object.keys(KHUNG).filter(function (k) { return !KHUNG[k].an; });
   ORDER.forEach(function (k) { NAME[k] = { vi: KHUNG[k].ten, en: KHUNG[k].ten_en || KHUNG[k].ten }; });
-  function mask(sh) {
-    var s = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + SVG[sh][0] + "' preserveAspectRatio='none'><path d='" + SVG[sh][1] + "'/></svg>";
-    var u = 'url(data:image/svg+xml,' + encodeURIComponent(s).replace(/'/g, '%27') + ')';
+  function mask(sh, xoay) {
+    var h = SVG[sh][0].split(' ').map(Number), d = "<path d='" + SVG[sh][1] + "'/>";
+    if (xoay) { d = "<g transform='translate(" + -h[1] + ' ' + (h[0] + h[2]) + ") rotate(-90)'>" + d + '</g>'; h = [0, 0, h[3], h[2]]; }   // ô in nằm ngang: hình ghi theo chiều ảnh, xoay -90° theo trang
+    var s = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + h.join(' ') + "' preserveAspectRatio='none'>" + d + '</svg>';
+    var u = 'url(data:image/svg+xml,' + encodeURIComponent(s).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + ')';
     return '-webkit-mask:' + u + ' center/100% 100% no-repeat;mask:' + u + ' center/100% 100% no-repeat;';
   }
   // ảnh 3:2; crop = { x, y: tâm (0..1), z: phóng (>=1) }
@@ -37,11 +39,11 @@ var KHUNG = MF_KHUNG_SB.khung;  // nguồn: cau-hinh/khung-sb.json
     h += '<img src="../chon-anh/' + K.bg + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">';
     K.o.forEach(function (r, j) {
       var v = st.gan[j], has = v !== undefined, w = r[2] * k, hh = r[3] * k;
-      var shape = r[4] !== 'r' ? mask(r[4]) : '';
+      var shape = r[4] !== 'r' ? mask(r[4], r[5]) : '';
       var low = has && isLow(d, v), on = opt.act === j;
       h += '<button type="button" data-slot="' + j + '" aria-label="' + (MF.L === 'vi' ? 'Ô ' : 'Slot ') + String(j + 1).padStart(2, '0') + '" style="position:absolute;padding:0;border:0;overflow:visible;background:transparent;left:' + (r[0] * k).toFixed(1) + 'px;top:' + (r[1] * k).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + hh.toFixed(1) + 'px">';
       h += '<span style="position:absolute;inset:0;overflow:hidden;background:rgba(20,17,16,.35);' + shape + '">';
-      if (has) h += '<img src="' + window.MFK.src(d, v) + '" alt="" style="' + place(w, hh, st.crop[j]) + (st.bw ? 'filter:grayscale(1) contrast(.95) brightness(1.03);' : '') + '">';
+      if (has) h += (r[5] ? '<span style="position:absolute;overflow:hidden;left:50%;top:50%;width:' + hh + 'px;height:' + w + 'px;transform:translate(-50%,-50%) rotate(-90deg)">' : '') + '<img src="' + window.MFK.src(d, v) + '" alt="" style="' + place(r[5] ? hh : w, r[5] ? w : hh, st.crop[j]) + (st.bw ? 'filter:grayscale(1) contrast(.95) brightness(1.03);' : '') + '">' + (r[5] ? '</span>' : '');
       else h += '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#F7F5EE;font-size:' + Math.max(9, Math.round(13 * W / 358)) + 'px;font-weight:500">' + String(j + 1).padStart(2, '0') + '</span>';
       h += '</span>';
       var ring = on ? '#D4A95E' : low ? '#F08A7E' : !has ? 'rgba(247,245,238,.8)' : '';
@@ -59,7 +61,7 @@ var KHUNG = MF_KHUNG_SB.khung;  // nguồn: cau-hinh/khung-sb.json
     var c = Object.assign({ x: .5, y: .5, z: 1 }, st.crop[j] || {});
     var ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;z-index:80;background:#141110;color:#F1EDE2;display:flex;flex-direction:column';
-    var maxW = Math.min(window.innerWidth, 480) - 32, maxH = window.innerHeight - 220, ar = r[2] / r[3];
+    var maxW = Math.min(window.innerWidth, 480) - 32, maxH = window.innerHeight - 220, ar = r[5] ? r[3] / r[2] : r[2] / r[3];
     var W = Math.min(maxW, maxH * ar), H = W / ar;
     ov.innerHTML = '<div class="row" style="padding:16px 16px 8px;max-width:480px;width:100%;margin:0 auto"><span style="font-size:18px;font-weight:500">' + (MF.L === 'vi' ? 'Ô ' : 'Slot ') + String(j + 1).padStart(2, '0') + ' · ' + (MF.L === 'vi' ? 'tấm #' : 'photo #') + label(v) + '</span><button type="button" data-x aria-label="Close" style="border:0;background:transparent;color:inherit;font-size:28px;line-height:1">×</button></div>' +
       '<div style="flex:1;display:flex;align-items:center;justify-content:center"><div id="ebox" style="position:relative;width:' + W + 'px;height:' + H + 'px;overflow:hidden;touch-action:none;background:#2A2421;' + (r[4] !== 'r' ? '' : '') + '"><img id="eimg" src="' + window.MFK.src(d, v, true) + '" alt="" draggable="false" style="user-select:none;-webkit-user-drag:none">' +

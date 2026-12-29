@@ -36,8 +36,8 @@
 <div class="wrap" id="app"></div>
 <input type="file" id="file" accept="image/*" multiple class="hidden">
 <script src="../chung/mf.js?v=b5edfc2b"></script>
-<script src="../chung/khung-sb.js?v=333fc1b4"></script>
-<script src="../chung/khung.js?v=0c892306"></script>
+<script src="../chung/khung-sb.js?v=612faee5"></script>
+<script src="../chung/khung.js?v=8ede5a2f"></script>
 <script>
 (function () {
   var d = MFK.load(), view = null, placed = null;
@@ -47,13 +47,13 @@
       guide: 'Bạn muốn tự chỉnh ảnh bằng app bên ngoài (Xingtu/Meitu/...)? Bấm vào ảnh, tải về máy, chỉnh xong thì upload lên lại nhé',
       upload: 'Tải ảnh đã chỉnh lên', edited: 'Đã chỉnh', low: 'Ảnh nhỏ', dl: function (n) { return 'Tải ' + n + ' ảnh'; }, check: 'Kiểm tra trước khi in', left: function (n) { return 'Còn ' + n + ' ô trống'; },
       put: function (s) { return 'Đặt vào Ô ' + s; }, remove: function (s) { return 'Bỏ khỏi Ô ' + s; }, save: 'Tải về máy', del: 'Xoá ảnh này', added: function (n) { return 'Đã thêm ' + n + ' ảnh đã chỉnh.'; },
-      placedMsg: function (p, s) { return 'Đã đặt tấm #' + p + ' vào Ô ' + s; }, adjust: 'Chỉnh vị trí', dlDemo: 'Bản demo: trên trang thật, điện thoại sẽ mở bảng chia sẻ để lưu các ảnh đã thả tim.', full9: 'Đã đủ 9 ảnh tải lên', lowWarn: 'Ảnh này kích thước nhỏ, in ra có thể không nét.' },
+      placedMsg: function (p, s) { return 'Đã đặt tấm #' + p + ' vào Ô ' + s; }, adjust: 'Chỉnh vị trí', dlDemo: 'Bản demo: trên trang thật, điện thoại sẽ mở bảng chia sẻ để lưu các ảnh đã thả tim.', full9: 'Đã đủ 12 ảnh tải lên', lowWarn: 'Ảnh này kích thước nhỏ, in ra có thể không nét.' },
     en: { title: 'Choose photos & frame', big: 'View large frame', slot: 'Slot', empty: 'empty', photo: 'photo #', color: 'Color', bw: 'B&W',
       yours: function (n) { return 'Your photos · ' + n; }, tap: 'Tap a photo to zoom in',
       guide: 'Want to edit in another app (Xingtu/Meitu/...)? Tap a photo, save it to your phone, edit it, then upload it back',
       upload: 'Upload edited photos', edited: 'Edited', low: 'Low res', dl: function (n) { return 'Download ' + n; }, check: 'Check before printing', left: function (n) { return n + (n === 1 ? ' slot left' : ' slots left'); },
       put: function (s) { return 'Put in slot ' + s; }, remove: function (s) { return 'Remove from slot ' + s; }, save: 'Save to phone', del: 'Delete this photo', added: function (n) { return n + ' edited photo' + (n > 1 ? 's' : '') + ' added.'; },
-      placedMsg: function (p, s) { return 'Photo #' + p + ' put in slot ' + s; }, adjust: 'Adjust', dlDemo: 'Demo: on the real page your phone opens the share sheet to save the hearted photos.', full9: 'You have uploaded 9 photos', lowWarn: 'This photo is small and may print blurry.' }
+      placedMsg: function (p, s) { return 'Photo #' + p + ' put in slot ' + s; }, adjust: 'Adjust', dlDemo: 'Demo: on the real page your phone opens the share sheet to save the hearted photos.', full9: 'You have uploaded 12 photos', lowWarn: 'This photo is small and may print blurry.' }
   };
   var ic = {
     l: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -80,7 +80,7 @@
       '<div class="toggle"><button type="button" data-bw="0" class="' + (!s.bw ? 'on' : '') + '">' + t.color + '</button><button type="button" data-bw="1" class="' + (s.bw ? 'on' : '') + '">' + t.bw + '</button></div></div></div>';
     h += '<div style="padding:16px;display:flex;flex-direction:column;gap:12px"><div class="row"><span style="font-weight:500">' + t.yours(all.length) + '</span><span class="xs muted">' + t.tap + '</span></div>' +
       '<p class="small" style="margin:0;padding:12px 16px;border-radius:10px;background:var(--card);border:1px solid #2A2421;color:#E9E6D7">' + t.guide + '</p><div class="grid">' +
-      '<div class="ph"><button type="button" class="uptile" id="upbtn">' + ic.up + t.upload + '<span class="xs muted" style="font-weight:400">' + d.up.length + '/9</span></button></div>' +
+      '<div class="ph"><button type="button" class="uptile" id="upbtn">' + ic.up + t.upload + '<span class="xs muted" style="font-weight:400">' + d.up.length + '/12</span></button></div>' +
       all.map(function (v) {
         var j = slotOf(v), low = MFK.isLow(d, v), mine = typeof v === 'string', lv = d.loved.indexOf(v) >= 0;
         return '<div class="ph"><button type="button" class="pic' + (low ? ' low' : j >= 0 ? ' used' : '') + '" data-open="' + v + '"><img loading="lazy" src="' + MFK.src(d, v) + '" alt="#' + MFK.label(v) + '"></button>' +
@@ -125,14 +125,14 @@
     else if (b.dataset.unplace !== undefined) { delete s.gan[+b.dataset.unplace]; s.act = +b.dataset.unplace; }
     else if (b.dataset.del !== undefined) { var del = b.dataset.del; d.up = d.up.filter(function (u) { return u.k !== del; }); MFK.ORDER.forEach(function (k) { var g = d.by[k].gan; for (var jj in g) if (g[jj] === del) delete g[jj]; }); d.loved = d.loved.filter(function (x) { return x !== del; }); view = null; }
     else if (b.dataset.adjust !== undefined) { placed = null; MFK.editor(d, d.k, +b.dataset.adjust, render); MFK.save(d); return; }
-    else if (b.id === 'upbtn') { if (d.up.length >= 9) MF.toast(T[MF.L].full9); else document.getElementById('file').click(); return; }
+    else if (b.id === 'upbtn') { if (d.up.length >= 12) MF.toast(T[MF.L].full9); else document.getElementById('file').click(); return; }
     else if (b.id === 'dl') { MF.toast(T[MF.L].dlDemo); return; }
     else return;
     MFK.save(d); render();
   });
   // Bản demo: ảnh khách chọn chỉ hiện trên máy, không tải lên đâu cả
   document.getElementById('file').addEventListener('change', function () {
-    var files = [].slice.call(this.files, 0, 9 - d.up.length), done = 0, added = 0;
+    var files = [].slice.call(this.files, 0, 12 - d.up.length), done = 0, added = 0;
     if (!files.length) return;
     files.forEach(function (f) {
       var url = URL.createObjectURL(f), im = new Image();
