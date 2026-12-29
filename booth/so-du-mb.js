@@ -12,7 +12,7 @@ var MB_MO = false, PB_MO = '', PB_GUI = null;
     '.pbLuoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:4px 28px;align-items:start}.pbCN{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}.pbCN b{font-variant-numeric:tabular-nums}.pbCN small{display:block;color:var(--phu);font-size:13px}' +
     '.pbD{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 6px;align-items:center;padding:4px 0;border-top:1px solid var(--vien);font-size:14px}.pbD .t{min-width:0}.pbD .t b{display:block;font-weight:600;font-variant-numeric:tabular-nums}.pbD .t small{color:var(--phu);font-size:12px}.pbD button.n{padding:0 10px;font-size:13px;white-space:nowrap}.pbD button.phuN{background:none;border-color:transparent;color:var(--phu)}' +
     '.pbD .mbForm{grid-column:1/-1;margin:4px 0 8px;padding-top:0;border:0}.pbD .mbForm label:first-child{flex:1 1 100%}.pbD .mbForm label{flex:1 1 120px}.pbDa{margin-top:12px}.pbDa summary{cursor:pointer;color:var(--phu);font-size:13px;line-height:44px}' +
-    '#dtn .pbNut{width:100%;margin-top:12px}@media (min-width:821px){#dtn .pbNut{width:auto}}#dtn .pbNut.phuN{background:none;border-color:transparent;color:var(--phu)}.pbTuan{margin-top:20px;padding-top:16px;border-top:1px solid var(--vien)}.pbDa .pbTuan:first-of-type{margin-top:0}.pbTuan summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer;list-style:none}.pbTong{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid var(--vien)}.pbTong b{font-size:20px;color:var(--vang);font-variant-numeric:tabular-nums;white-space:nowrap}.pbTuan summary::-webkit-details-marker{display:none}.pbTuan summary b{font-variant-numeric:tabular-nums}.pbTuan summary small{display:block;color:var(--phu);font-size:13px}.pbTuan summary small.cam{color:var(--do)}.pbTuan summary>b:last-child::after{content:"";display:inline-block;width:7px;height:7px;margin:0 3px 3px 12px;border:solid var(--phu);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.pbTuan details[open]>summary>b:last-child::after{transform:rotate(225deg);margin-bottom:0}' +
+    '.pbLech{margin-top:14px;font-size:14px}.pbLech p{margin:4px 0 0}#dtn .pbNut{width:100%;margin-top:12px}@media (min-width:821px){#dtn .pbNut{width:auto}}#dtn .pbNut.phuN{background:none;border-color:transparent;color:var(--phu)}.pbTuan{margin-top:20px;padding-top:16px;border-top:1px solid var(--vien)}.pbDa .pbTuan:first-of-type{margin-top:0}.pbTuan summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer;list-style:none}.pbTong{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid var(--vien)}.pbTong b{font-size:20px;color:var(--vang);font-variant-numeric:tabular-nums;white-space:nowrap}.pbTuan summary::-webkit-details-marker{display:none}.pbTuan summary b{font-variant-numeric:tabular-nums}.pbTuan summary small{display:block;color:var(--phu);font-size:13px}.pbTuan summary small.cam{color:var(--do)}.pbTuan summary>b:last-child::after{content:"";display:inline-block;width:7px;height:7px;margin:0 3px 3px 12px;border:solid var(--phu);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.pbTuan details[open]>summary>b:last-child::after{transform:rotate(225deg);margin-bottom:0}' +
     '@media (min-width:821px){#dtn>.tcSo.ba{gap:12px;padding:0}#dtn>.tcSo.ba>.the{margin:0;padding:12px 16px;border:1px solid var(--vien)}}#dtn .pbThe{margin-bottom:16px}@media (max-width:820px){.pbLuoi{grid-template-columns:1fr;gap:14px}.mg .pbThe{background:none;border:0;box-shadow:none;padding:0;margin:0!important}}';
   document.head.appendChild(s);
 })();
@@ -80,6 +80,8 @@ function pbNhom(ds, cns, m, dong) {   // mỗi chi nhánh một dòng, bấm m�
 function pbNopVe(p, cns) {
   var h = '<section class="pbTuan"><div class="tcTieu">Đã nhận, chưa nộp ngân hàng <span>' + (p.da.length ? p.da.length + ' phong bì' : 'không còn phong bì nào') + '</span></div>';
   if (p.da.length) h += pbNhom(p.da, cns, 'da', function (x) { return pbDaD(x); }) + (mbXem() ? '' : '<button class="n pbNut" onclick="pbNop()">Đã nộp ngân hàng</button>');
+  // sổ sửa số hoặc bỏ tick sau khi đã nộp: không cộng vào tổng nào, chỉ báo để đối chiếu
+  if (p.lech && p.lech.length) h += '<div class="pbLech"><b>Đã nộp nhưng sổ ghi khác</b>' + p.lech.map(function (x) { return '<p>' + x.cn + ' | ' + pbTen(x) + ': đã nộp ' + tien(x.nop) + ', <span class="cam">' + (x.bo ? 'sổ đã bỏ tick' + (x.so !== x.nop ? ' và ghi ' + tien(x.so) : '') : 'sổ đang ghi ' + tien(x.so)) + '</span></p>'; }).join('') + '</div>';
   h += '</section>';
   if (p.nop.length) h += '<details class="pbDa" data-m="nop"><summary>Các lần nộp trước</summary>' + p.nop.map(function (r, i) {
     var ds = r.ds.map(function (x) { return { cn: x[0], ngay: x[1], ca: x[2], so: x[3] }; });
@@ -87,13 +89,14 @@ function pbNopVe(p, cns) {
       (i || mbXem() ? '' : '<button class="n phuN pbNut" onclick="pbNopBo(' + r.id + ')">Bỏ lần nộp này</button>') + '</section>'; }).join('') + '</details>';
   return h;
 }
+function pbMoi(p) { DTN_D.pb = p; if (DTN_D.tm) DTN_D.tm.phongBi = p.tong; }
 function pbNop() {   // gửi đúng các phong bì đang hiện kèm số tiền, máy chủ thấy khác thì từ chối
   var ds = DTN_D.pb.da.map(function (x) { return { cn: x.cn, ngay: x.ngay, ca: x.ca, so: pbSo(x) }; });
   return xepHang(function () { return tcLay('tcPBNop', { ds: ds }); }).then(function (r) {
-    DTN_D.pb = r.pb; mbVe(); window.MF_NUT.toast('Đã ghi nộp ' + r.n + ' phong bì | ' + tien(r.tong), { loai: 'ok', hoanTac: function () { return pbNopBo(r.id); } });
+    pbMoi(r.pb); mbVe(); window.MF_NUT.toast('Đã ghi nộp ' + r.n + ' phong bì | ' + tien(r.tong), { loai: 'ok', hoanTac: function () { return pbNopBo(r.id); } });
   }, mbLoi);
 }
-function pbNopBo(id) { return xepHang(function () { return tcLay('tcPBNopBo', { id: id }); }).then(function (r) { DTN_D.pb = r.pb; mbVe(); window.MF_NUT.toast('Đã bỏ lần nộp', { loai: 'ok' }); }, mbLoi); }
+function pbNopBo(id) { return xepHang(function () { return tcLay('tcPBNopBo', { id: id }); }).then(function (r) { pbMoi(r.pb); mbVe(); window.MF_NUT.toast('Đã bỏ lần nộp', { loai: 'ok' }); }, mbLoi); }
 function pbThe(d) {
   var p = d.pb, cns = ['CN1', 'CN2', 'CN3'], h = '<div class="the pbThe"><div class="tcTieu">Phong bì chưa nhận <span>' + (p.cho.length ? p.cho.length + ' phong bì, ' + tien(p.tong) : 'đã nhận hết') + '</span></div>';
   h += '<div class="pbLuoi">' + cns.map(function (cn) {
@@ -112,7 +115,7 @@ function pbGui(a, chu) {   // từng lượt một: bấm nhanh nhiều phong b�
     return tcLay('tcPBNhan', { ds: a.ds, nhan: a.nhan, dem: a.dem, ghi: a.ghi });
   }).then(function (r) {
     if (!r) return;
-    DTN_D.pb = r.pb; if (DTN_D.tm) DTN_D.tm.phongBi = r.pb.tong; if (!r.pb.cho.some(function (x) { return pbK(x) === PB_MO; })) PB_MO = ''; mbVe();
+    pbMoi(r.pb); if (!r.pb.cho.some(function (x) { return pbK(x) === PB_MO; })) PB_MO = ''; mbVe();
     window.MF_NUT.toast(chu(r), { loai: 'ok', hoanTac: a.nhan ? function () { return pbGui({ ds: a.ds, nhan: 0 }, function () { return 'Đã bỏ tick'; }); } : null });
   }).catch(mbLoi);
 }
