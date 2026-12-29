@@ -580,6 +580,8 @@ html,body{overscroll-behavior-y:none}
 @media (max-width:600px){.dvNgDs{grid-template-columns:1fr;gap:10px}.dvNut{padding:0 12px}}
 /* 16/12 Việc gấp (viec-gap.js) – Tổng quan admin + Hệ thống › Bản app */
 #viecGap{margin-bottom:4px}
+#gvNhanh{display:block;min-height:44px;margin-bottom:12px;padding:10px 14px;border:1px solid var(--vien);border-radius:12px;background:rgba(0,0,0,.28);color:var(--phu);font-size:16px;line-height:22px;text-decoration:none}#gvNhanh[hidden]{display:none}
+@media (min-width:1001px){#gvNhanh{display:none}}
 .vgHop{padding:14px 16px}
 .vgHop h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}.vgDem{display:inline-flex;gap:6px;font:500 12px system-ui,sans-serif}.vgLuc{margin-left:auto;font-weight:400}
 .vgDong{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--vien)}
