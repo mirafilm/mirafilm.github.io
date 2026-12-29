@@ -2466,7 +2466,15 @@ async def main():
                     await pg.evaluate("document.getElementById('photo').click()"); await pg.wait_for_timeout(500)
                     kt(await pg.evaluate("document.getElementById('xem').classList.contains('on')") == hong, 'album 2 dải: chạm tấm in %s' % ('mở được trình xem dải đầu' if hong else 'đang ghép đôi thì đứng yên như cũ'))
                 await pg.close()
-        finally: PHIEN_GIA.pop('album', None)
+            # dải thứ 2 có tên trong album lúc dải đầu còn đang tải (mạng chậm)
+            for hong in (False, True):
+                PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'ghep.jpg']}; PHIEN_GIA['tre_ghep'] = 5
+                pg = await trang(b, '/a/#abcdefgh2345', init="HTMLCanvasElement.prototype.toBlob=(function(tb){return function(f,k,q){return k==='image/png'?setTimeout(f,0,null):tb.call(this,f,k,q)}})(HTMLCanvasElement.prototype.toBlob);" if hong else None)
+                som = await pg.evaluate("document.getElementById('photo').naturalWidth"); PHIEN_GIA['album']['tep'].append('ghep-2.jpg')
+                try: await pg.wait_for_function("(h)=>{var i=document.getElementById('photo');return document.getElementById('luuGhep').getAttribute('aria-disabled')==='false'&&i.naturalWidth>0&&i.classList.contains('hai')===h}", arg=not hong, timeout=25000); mo = True
+                except Exception: mo = False
+                kt(som == 0 and mo and not pg._loi, 'album: dải 2 tới lúc dải đầu đang tải%s, ảnh vẫn hiện và nút LƯU ẢNH bật %s' % (' (máy không ghép được)' if hong else '', pg._loi)); await pg.close()
+        finally: PHIEN_GIA.pop('album', None); PHIEN_GIA.pop('tre_ghep', None)
 
         print('Trang tải ảnh – thẻ góp ý, khách thân thiết hiện ngay (27/12)')
         PHIEN_GIA['tre_ghep'] = 5; PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'anh2.jpg']}   # máy booth chưa gửi xong ảnh ghép

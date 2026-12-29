@@ -584,7 +584,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (daIn && (!hai || daiHai)) return;
     var dangChay = daIn; daIn = true; daiHai = !!hai;
     var img = $('photo');
-    img.onload = function () { $('cho').textContent = ''; $('cho').classList.remove('nv'); if (dangChay) return; (img.decode ? img.decode() : Promise.resolve()).catch(function () { }).then(function () { sanSang = true; if (raf && !daXong) return; if (daXong && dangSom) xong(); else chay(); }); };
+    img.onload = function () { $('cho').textContent = ''; $('cho').classList.remove('nv'); if (sanSang) return; /* 29/12: dải 2 tới lúc dải đầu chưa hiện thì vẫn phải chạy tiếp, không đứng chờ */ (img.decode ? img.decode() : Promise.resolve()).catch(function () { }).then(function () { sanSang = true; if (raf && !daXong) return; if (daXong && dangSom) xong(); else chay(); }); };
     img.onerror = function () { if (!dangChay) daIn = false; };
     var mot = function () { napGhep('ghep.jpg').then(function (g) { img.classList.toggle('gon', !!g.gon); img.src = g.nho; }, function () { img.src = f('ghep.jpg'); }); };   // .gon = bản hiển thị: chặn nhấn giữ lưu nhầm, chạm vào mở bản gốc
     if (!hai) { mot(); return; }
