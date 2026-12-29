@@ -47,6 +47,7 @@
     if (window.QRCode) ve2(); else { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = ve2; s.onerror = function () { if ($('stQR')) $('stQR').textContent = url; }; document.head.appendChild(s); }
   }
   window.StoryCa = {
+    qr: qr,
     gan: function (a) { A = a; },
     tai: function (cn) {
       if (!A || !cn) return; CN = cn;

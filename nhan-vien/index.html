@@ -344,9 +344,22 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 #tabDuyet .kd > span:last-child:empty { display: none; } #tabDuyet .kd.cc3 > span { text-align: left; }
 .dc-sua label { display: grid; grid-template-columns: 84px auto auto; justify-content: start; gap: 8px; width: 100%; } .dc-sua input[type=time], .dc-sua input[type=number] { width: 124px; height: 44px; }
 .the > .tb-m:last-child, #xdCheoDS .yc:last-child { padding-bottom: 0; }
+/* 30/12 Tìm phiên chụp, tạo mã (quản lý) */
+.tp-tim { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 8px; } .tp-tim input, .tp-ngay input, .tp-loc select { margin: 0; height: 44px; width: 100%; min-width: 0; box-sizing: border-box; } .tp-tim .kn { min-height: 44px; }
+.tp-ngay { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; margin-top: 8px; } .tp-ngay .kn2 { min-height: 44px; padding: 0; font-size: 20px; } .tp-ngay .kn2:disabled { opacity: .4; }
+.tp-loc { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 8px; } .tp-loc:empty { display: none; }
+.tp-o { border-top: 1px solid var(--vien); } .tp-ds .hang2 { margin-bottom: 8px; }
+.tp-d { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 8px 0; background: none; border: 0; color: var(--kem); text-align: left; font: inherit; }
+.tp-d img, .tp-k { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #2A2421; display: block; }
+.tp-g b { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; } .tp-g small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--phu); } .tp-d .sc { margin: 0; max-width: 112px; white-space: normal; text-align: center; }
+.tp-ct { padding: 4px 0 14px; } .tp-ct img { display: block; max-width: 100%; max-height: 320px; margin: 0 auto 12px; border-radius: 8px; }
+.tp-ct dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 6px 10px; margin: 0 0 12px; font-size: 13.5px; line-height: 1.4; } .tp-ct dt { color: var(--phu); } .tp-ct dd { margin: 0; overflow-wrap: anywhere; }
+.tp-nut { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .tp-nut > * { min-height: 44px; padding: 6px 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.ok-nho { margin: 8px 0 12px; font-size: 13px; color: var(--xanh); }
+.tm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; margin: 12px 0 14px; padding: 12px; border: 1px solid var(--vien); border-radius: 12px; } .tm label { display: grid; gap: 4px; font-size: 12px; color: var(--phu); min-width: 0; } .tm input, .tm select { margin: 0; height: 44px; width: 100%; min-width: 0; box-sizing: border-box; } .tm .r2 { grid-column: 1 / -1; } .tm .chinh { margin: 0; }
 </style>
 <link rel="stylesheet" href="gio-nam.css?v=4073a9ce">
-<link rel="stylesheet" href="/chung/thanh-noi.css?v=671b44b9"><link rel="stylesheet" href="quan-ly.css?v=2e2ce07d">
+<link rel="stylesheet" href="/chung/thanh-noi.css?v=671b44b9"><link rel="stylesheet" href="quan-ly.css?v=0217a00d">
 </head>
 <body>
 <div class="khung">
@@ -428,9 +441,11 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     <div id="tabHoiDap" class="an"></div>
     <div id="tabUuDai" class="an"></div>
     <div id="tabTB" class="an"></div>
+    <div id="tabPhien" class="an"></div>
     <div id="tabThem" class="an">
     <div class="the an" id="theViTri"><h2>Vị trí chi nhánh (cho Vào ca)</h2><div class="cai" id="vtTT" style="margin:0 0 8px"></div><div class="luoi" id="vtNut"></div><div class="bao" id="vtBao"></div></div>
     <div class="the an" id="theNvCN"><div class="hang2"><h2>Nhân viên theo chi nhánh</h2><button class="kn2" type="button" id="nNvCN" style="margin-left:auto">Mở</button></div><div id="ncNoi" class="an"></div></div>
+    <div class="the an" id="thePhien"><div class="hang2"><h2>Tìm phiên chụp</h2><button class="kn2" type="button" id="nPhien" style="margin-left:auto">Mở</button></div></div>
     <div class="the" id="theLichThem"><div class="hang2"><h2>Lịch ca, đăng ký ca</h2><button class="kn2" type="button" id="nLichThem" style="margin-left:auto">Mở</button></div></div>
     <div class="the" id="theTBThem"><div class="hang2"><h2>Bảng thông báo</h2><span class="cai" id="tbThem" style="margin-left:auto"></span><button class="kn2" type="button" id="nTBThem">Mở</button></div></div>
     <div class="the an" id="theSoTayQL"><div class="hang2"><h2>Sổ tay</h2><button class="kn2" type="button" id="nSoTayQL" style="margin-left:auto">Mở</button></div></div>
@@ -464,16 +479,16 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 <script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=408fda81"></script>
 <script src="khach.js?v=e3ae10e6"></script>
 <script src="gio-nam.js?v=3d0b7916"></script><script src="dang-ky.js?v=22c10a60"></script>
-<script src="duyet.js?v=1415f73c"></script>
+<script src="duyet.js?v=b06c469e"></script>
 <script src="viec-ql.js?v=b0ef901a"></script><script src="luong.js?v=c2008320"></script><script src="chi-ket.js?v=9d45b720"></script>
 <script src="so-tay.js?v=73b31737"></script>
 <script src="hoi-dap.js?v=895ad8b2"></script>
-<script src="/chung/tra-khach-quen.js?v=19a6111b"></script><script src="uu-dai.js?v=50104d5e"></script>
-<script src="story.js?v=bf4d3b9d"></script>
+<script src="/chung/tra-khach-quen.js?v=19a6111b"></script><script src="uu-dai.js?v=9955b858"></script>
+<script src="story.js?v=cf8964ec"></script>
 <script src="phong-sb.js?v=f0f953be"></script>
 <script src="thong-bao.js?v=6f8370d1"></script>
 <script src="/chung/giu-day.js?v=fbbeab59"></script><script>giuThanhDay(document.getElementById('thanh'));</script>
-<script src="nv-cn.js?v=7733ab1c"></script>
+<script src="tim-phien.js?v=f25fd754"></script><script src="nv-cn.js?v=7733ab1c"></script>
 <script>
 (function () {
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
@@ -524,8 +539,8 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   }
   function chonTab(t) {
     if (window.DEM) { DEM.dem('tab_' + t); demTabChot(t); }
-    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabHoiDap', 'tabUuDai', 'tabThem', 'tabTB'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
-    [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t || (t === 'tabSoTay' && b.getAttribute('data-t') === 'tabHoiDap') || ((t === 'tabLich' || t === 'tabTB') && b.getAttribute('data-t') === 'tabThem')); });   // 21/12: Sổ tay mở từ Hỏi đáp; Lịch, Bảng thông báo nằm trong Thêm
+    ['tabCa', 'tabChot', 'tabLich', 'tabDuyet', 'tabSoTay', 'tabHoiDap', 'tabUuDai', 'tabThem', 'tabTB', 'tabPhien'].forEach(function (x) { $(x).classList.toggle('an', x !== t); });
+    [].forEach.call(document.querySelectorAll('#thanh button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t || (t === 'tabSoTay' && b.getAttribute('data-t') === 'tabHoiDap') || ((t === 'tabLich' || t === 'tabTB' || t === 'tabPhien') && b.getAttribute('data-t') === 'tabThem')); });   // 21/12: Sổ tay mở từ Hỏi đáp; Lịch, Bảng thông báo nằm trong Thêm
     if (t === 'tabChot') window.ChotCa.mo();
     if (t === 'tabLich') window.DangKy.mo();
     if (t === 'tabDuyet') { window.ViecQL.mo(); window.Duyet.mo(); window.LuongQL.mo(); }
@@ -533,6 +548,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     if (t === 'tabHoiDap') window.HoiDap.mo(); else window.HoiDap.dung();
     if (t === 'tabUuDai') window.UuDai.mo();
     if (t === 'tabTB') window.ThongBao.tai();
+    if (t === 'tabPhien') window.TimPhien.mo();
     if (t === 'tabCa' && !$('segKhach').classList.contains('an')) window.Khach.mo(); else window.Khach.dung();
     window.scrollTo(0, 0);
   }
@@ -540,6 +556,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   window.chonTabNV = chonTab;
   [].forEach.call(document.querySelectorAll('#segQL button'), function (b) { b.onclick = function () { [].forEach.call(document.querySelectorAll('#segQL button'), function (x) { x.classList.toggle('on', x === b); $(x.getAttribute('data-q')).classList.toggle('an', x !== b); }); }; });   // 09/12: Quản lý = Việc quản lý | Cần duyệt
   $('nSoTayQL').onclick = function () { chonTab('tabSoTay'); };
+  $('nPhien').onclick = function () { chonTab('tabPhien'); };   // 30/12 quản lý tìm phiên, album khách
   $('nLichThem').onclick = function () { chonTab('tabLich'); };   // 21/12 (Hào): Lịch vào Thêm, chỗ ở thanh đáy cho Hỏi đáp
   window.MoTB = function () { chonTab('tabTB'); };   // 15/12 Bảng thông báo: chuông đầu app, Thêm › Bảng thông báo
   $('nChuong').onclick = $('nTBThem').onclick = window.MoTB;
@@ -552,7 +569,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
   function moKhachCN(cn) { window.Khach.dat(cn); chonTab('tabCa'); chonSeg('segKhach'); }
 
-  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); if (window.DEM && NV) DEM.gui(); NV = null; if (window.UuDai) window.UuDai.dong(); clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
+  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); if (window.DEM && NV) DEM.gui(); NV = null; if (window.UuDai) window.UuDai.dong(); if (window.TimPhien) window.TimPhien.dong(); clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
 
   // Vào ca: theo lịch (máy chủ kiểm) + GPS trong 150 m quanh tiệm (quản lý ghim vị trí ở Thêm). Ra ca lệch giờ hết ca > 15′ → ghi lý do.
   function layViTri() {
@@ -765,7 +782,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
     window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.LuongQL.gan({ nv: nv, NV: d }); document.body.classList.toggle('ql-pc', !!d.ql); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
-    $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.HoiDap.gan({ API: API, nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
+    $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); $('thePhien').classList.toggle('an', !d.ql); window.TimPhien.gan({ nv: nv, NV: d, API: API }); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.HoiDap.gan({ API: API, nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
       $('fMK').classList.remove('an'); $('ls').innerHTML = ''; return;

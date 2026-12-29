@@ -1,11 +1,12 @@
 // Tab Ưu đãi (04/12): Mã giảm giá (cấp từ kho chung – quản lý tạo ở /booth/ › Mã ưu đãi) · KM chờ (khách có sẵn khuyến mãi tại tiệm).
-// Máy chủ: btNV udMa / layMa / traMa / kmTim / kmDung / kmBoDung / kmThem.
+// Máy chủ: btNV udMa / udTao (quản lý) / layMa / traMa / kmTim / kmDung / kmBoDung / kmThem.
 (function () {
   var A = null, SEG = 'ma', CN = '', GIA = 0, KQ = null, T = null, Q = '', DV = 'Photobooth', KIEU = 'pt', $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function k(n) { return (n / 1000) + 'k'; }
   function tien(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
   function dsCN() { var dc = A.NV.dangCa && A.NV.dangCa.cn; if (dc && !A.NV.ql) return [dc]; return A.NV.ql ? ['CN1', 'CN2', 'CN3'] : (A.NV.cn || []); }   // 13/12 (Hào): đang trong ca thì cấp mã cho đúng chi nhánh của ca, khỏi bấm nhầm
+  function lyChu(t) { return String(t || '').replace(/^KM chờ/, 'Khuyến mãi chờ'); }   // tên lý do lưu ở máy chủ giữ nguyên, chỉ đổi chữ hiện
   function giam(r) { return (r.pt ? r.pt + '%' : tien(r.tien)); }
   function sdtDep(s) { s = String(s || ''); return s.length === 10 ? s.slice(0, 4) + ' ' + s.slice(4, 7) + ' ' + s.slice(7) : s; }
   function khung(h) { $('tabUuDai').innerHTML = h; }
@@ -29,6 +30,28 @@
   }
 
   // ---------- Mã giảm giá ----------
+  // 30/12 (Hào): quản lý tạo mã ngay ở đây, khỏi sang /booth. Kho mã chung 3 chi nhánh.
+  var TAO = false, TAO_XONG = '';
+  function namSau() { var x = new Date(Date.now() + 7 * 36e5); x.setUTCFullYear(x.getUTCFullYear() + 1); return x.toISOString().slice(0, 10); }
+  function formTao() {
+    var op = ''; for (var g = 10; g <= 120; g += 10) op += '<option value="' + g + '000"' + (g * 1000 === (GIA || 50000) ? ' selected' : '') + '>' + g + '.000đ</option>';
+    return '<div class="tm"><label>Mệnh giá<select id="tmGia">' + op + '</select></label><label>Số lượng<input id="tmSl" inputmode="numeric" maxlength="3" value="20"></label><label class="r2">Hết hạn<input id="tmHet" type="date" value="' + namSau() + '"></label>' +
+      '<p class="cai r2" style="margin:0">Mã vào kho chung của 3 chi nhánh. Các em lấy từng mã theo lý do như cũ.</p><button type="button" class="chinh r2" id="tmLuu">Tạo mã</button><div class="bao r2" id="tmBao" style="margin:0"></div></div>';
+  }
+  function ganTao() {
+    if (!$('udTao')) return;
+    $('udTao').onclick = function () { TAO = !TAO; TAO_XONG = ''; veMa(); };
+    if (!$('tmLuu')) return;
+    $('tmLuu').onclick = function () {
+      var b = this, a = { gia: +$('tmGia').value, sl: Math.round(Number($('tmSl').value)) || 0, het: $('tmHet').value };
+      if (a.sl < 1 || a.sl > 200) { $('tmBao').textContent = 'Mỗi lần tạo từ 1 đến 200 mã'; return; }
+      $('tmBao').textContent = '';
+      window.hai(b, 'Bấm lần nữa để tạo ' + a.sl + ' mã ' + k(a.gia), function () {
+        b.disabled = true;
+        A.nv('udTao', a).then(function (r) { TAO = false; TAO_XONG = 'Đã thêm ' + r.sl + ' mã ' + k(r.gia) + ' vào kho.'; return taiMa(); }, function (er) { b.disabled = false; $('tmBao').textContent = er.message; });
+      });
+    };
+  }
   function veMa() {
     var d = D, h = dau();
     if (!d) { khung(h + '<p class="cai">Đang tải…</p>'); ganDau(); return; }
@@ -36,15 +59,15 @@
       '<div class="dong-ho" style="letter-spacing:6px;font-size:44px" id="udMaMoi">' + e(KQ.ma) + '</div>' +
       '<p class="cai" style="margin:0 0 10px">Dùng 1 lần' + (KQ.het ? ' | hết hạn ' + e(KQ.het.split('-').reverse().join('/')) : '') + ' | còn ' + KQ.con + ' mã ' + k(KQ.gia) + '</p>' +
       '<button class="phu" type="button" id="udChep">Chép mã</button></div>';
-    h += '<div class="the"><h2>Mệnh giá' + window.hoi('Chọn mệnh giá mã cần cấp cho khách. Số “còn” là mã chưa ai lấy; sắp hết thì app tự báo quản lý tạo thêm.') + '</h2>';
-    if (!d.gia.length) h += '<p class="bao">Kho chưa có mã nào. Báo quản lý tạo ở mirafilm.vn/booth, mục Mã ưu đãi.</p>';
+    h += '<div class="the"><div class="hang2"><h2>Mệnh giá' + window.hoi('Chọn mệnh giá mã cần cấp cho khách. Số “còn” là mã chưa ai lấy. Sắp hết thì app tự báo quản lý tạo thêm.') + '</h2>' + (A.NV.ql ? '<button type="button" class="kn2" id="udTao" aria-expanded="' + TAO + '">' + (TAO ? 'Đóng' : '+ Tạo mã') + '</button>' : '') + '</div>' + (A.NV.ql && TAO ? formTao() : '') + (TAO_XONG ? '<p class="ok-nho" role="status">' + e(TAO_XONG) + '</p>' : '');
+    if (!d.gia.length) h += '<p class="bao">Kho chưa có mã nào. ' + (A.NV.ql ? 'Bấm Tạo mã để thêm.' : 'Báo quản lý tạo thêm.') + '</p>';
     else h += '<div class="luoi" style="grid-template-columns:repeat(auto-fit,minmax(88px,1fr))">' + d.gia.map(function (g) {
       var it = g.con <= (g.nguong != null ? g.nguong : d.nguong);
       return '<button type="button" class="kn2" data-gia="' + g.gia + '" style="padding:12px 6px;font-size:17px;font-weight:600;' + (g.gia === GIA ? 'border-color:var(--vang);color:var(--vang)' : '') + '">' + k(g.gia) +
         '<div style="font-size:12px;font-weight:400;margin-top:3px;color:' + (it ? 'var(--cam)' : 'var(--phu)') + '">còn ' + g.con + '</div></button>';
     }).join('') + '</div>';
     var L = lyDs(), l = L.filter(function (x) { return x.id === LY; })[0] || L[0] || {};
-    h += '</div><div class="the"><h2>Lý do cấp mã' + window.hoi('Bắt buộc. Quản lý soát mã cấp ra theo lý do. Lấy nhầm thì bấm Trả lại trong 30 phút.') + '</h2><select id="udLy">' + L.map(function (x) { return '<option value="' + x.id + '"' + (x.id === l.id ? ' selected' : '') + '>' + e(x.ten) + (x.toiDa ? ' (tới ' + k(x.toiDa) + ')' : '') + '</option>'; }).join('') + '</select>' +
+    h += '</div><div class="the"><h2>Lý do cấp mã' + window.hoi('Bắt buộc. Quản lý soát mã cấp ra theo lý do. Lấy nhầm thì bấm Trả lại trong 30 phút.') + '</h2><select id="udLy">' + L.map(function (x) { return '<option value="' + x.id + '"' + (x.id === l.id ? ' selected' : '') + '>' + e(lyChu(x.ten)) + (x.toiDa ? ' (tới ' + k(x.toiDa) + ')' : '') + '</option>'; }).join('') + '</select>' +
       '<input id="udLyGhi" placeholder="' + (l.ghi ? 'Bắt buộc: tên khách, lỗi gì…' : 'Ghi thêm nếu cần') + '" style="margin-top:8px" maxlength="90">' +
       '<button class="chinh" type="button" id="udLay"' + (GIA ? '' : ' disabled') + '>' + (GIA ? 'Lấy mã ' + k(GIA) + ' cho ' + e(CN) : 'Chọn mệnh giá ở trên') + '</button><div class="bao" id="udBao"></div>' +
       '</div>';
@@ -54,13 +77,14 @@
       var dung = r.tt === 'Đã dùng';
       return '<div class="kh" style="display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--vien)">' +
         '<div style="font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:1px;font-variant-numeric:slashed-zero">' + e(r.ma) + '<div class="cai" style="letter-spacing:0">' + k(r.gia) + ' | ' + e(r.cn) + '</div></div>' +
-        '<div style="min-width:0;font-size:13.5px;line-height:1.4"><div style="overflow:hidden;text-overflow:ellipsis">' + e(r.ly) + '</div><div class="cai">' + e(String(r.luc).slice(11, 16)) + ' ' + e(String(r.luc).slice(8, 10) + '/' + String(r.luc).slice(5, 7)) + (A.NV.ql ? ' | ' + e(r.boi) : '') + ' | ' +
+        '<div style="min-width:0;font-size:13.5px;line-height:1.4"><div style="overflow:hidden;text-overflow:ellipsis">' + e(lyChu(r.ly)) + '</div><div class="cai">' + e(String(r.luc).slice(11, 16)) + ' ' + e(String(r.luc).slice(8, 10) + '/' + String(r.luc).slice(5, 7)) + (A.NV.ql ? ' | ' + e(r.boi) : '') + ' | ' +
         (dung ? '<span style="color:var(--xanh)">đã dùng' + (r.may ? ' ở ' + e(r.may) : '') + '</span>' : 'chưa dùng') + '</div></div>' +
         (!dung && (r.cuaToi || A.NV.ql) ? '<button class="kn2" type="button" data-tra="' + e(r.ma) + '">Trả lại</button>' : '<span></span>') + '</div>';
     }).join('');
     h += '</div>';
     khung(h); ganDau();
     [].forEach.call(document.querySelectorAll('#tabUuDai [data-gia]'), function (b) { b.onclick = function () { GIA = +b.getAttribute('data-gia'); KQ = null; veMa(); }; });
+    ganTao();
     if ($('udChep')) $('udChep').onclick = function () { try { navigator.clipboard.writeText(KQ.ma); $('udChep').textContent = 'Đã chép'; } catch (x) { } };
     $('udLy').onchange = function () { LY = +this.value; GHI = $('udLyGhi').value; veMa(); };
     $('udLyGhi').value = GHI; $('udLyGhi').oninput = function () { GHI = this.value; };

@@ -22,7 +22,7 @@
     // 18/12 Đổi chéo 2 chi nhánh: mỗi quản lý duyệt nửa chi nhánh mình; đủ 2 duyệt mới đổi lịch
     var cheo = (d.cheo || []).filter(function (x) { return x.tt === 'cho_ql' || x.tt === 'cho_b'; }), cheoDem = cheo.filter(function (x) { return x.duyetA || x.duyetB; }).length;
     var nuaCheo = function (x, s, coNut, id) {
-      return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0"><div><b style="font-weight:600">' + e(s.cn) + '</b> | ' + thuR(s.ngay) + ' | ' + e(s.ca) + ' <span class="cai">' + gioCa(s.gio) + '</span>' +
+      return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0"><div><b style="font-weight:600">' + e(s.cn) + '</b> | ' + thuR(s.ngay) + ' | ' + e(s.ca) + ' <span class="cai" style="display:block">' + gioCa(s.gio) + '</span>' +
         '<div class="cai" style="font-size:12.5px">' + e(s.ten) + ' nghỉ, ' + e(s === x.a ? x.b.ten : x.a.ten) + ' vào làm</div></div>' +
         (s.duyet ? '<span class="cai" style="color:var(--xanh)">' + MFIC('tick') + e(s.duyet) + '</span>' : coNut ? '<span class="cai" style="color:var(--vang)">Bạn duyệt</span>' : '<span class="cai">Chờ quản lý ' + e(s.cn) + '</span>') + '</div>';
     };
