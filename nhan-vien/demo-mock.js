@@ -14,6 +14,17 @@
   // Mốc thưởng mẫu (bản thật máy chủ đọc từ tab Danh mục thưởng)
   function mocMau(k) { var m = {}; [['A', 3, 0], ['B', 3, 0], ['C', 4, 0], ['D', 4, 0], ['E', 4, 0], ['F', 5, 1], ['Nghỉ bù ca 1&2', 4.5, 2], ['Nghỉ bù ca 3', 6, 2], ['Lễ ca 1&2', 6, 1], ['Lễ ca 3', 8, 1]].forEach(function (x) { m[x[0]] = [[30, 50, 100], [60, 100, 150], [45, 75, 125]][x[2]].map(function (t, i) { return [Math.round((x[1] + i / 2) * k * 1e6), t * 1000]; }); }); return m; }
   var MOC = { CN1: mocMau(1), CN2: mocMau(1.2), CN3: mocMau(1) };
+  // 29/12 giờ cả năm (gio-nam.js), số bịa: ?gio=thieu | du | moi | ql | t1 (sang tháng 1, thiếu giờ) | t1du (tháng 1, đang được cộng)
+  function kyMau(thang, tu, gio, qua) { return { thang: thang, tu: tu, gio: gio, con: Math.max(0, 500 - gio), muc: 1000, qua: !!qua }; }
+  function namMau(nam, tong, ky, truoc, cong) { return { nam: nam, tong: tong, truoc: truoc ? { nam: nam - 1, tong: truoc } : null, tn: ky ? { min: 500, cong: cong || 0, ky: ky } : null }; }
+  var GIO_NAM = {
+    thieu: namMau(2026, 380, [kyMau('2027-01', '2026-01', 380), kyMau('2027-07', '2026-07', 180)]),
+    du: namMau(2026, 1010, [kyMau('2027-01', '2026-01', 1010), kyMau('2027-07', '2026-07', 525)]),
+    moi: namMau(2026, 320, [kyMau('2027-10', '2026-10', 270)]),
+    ql: namMau(2026, 1020, null),
+    t1: namMau(2027, 24, [kyMau('2027-01', '2026-01', 380, true), kyMau('2027-07', '2026-07', 204), kyMau('2028-01', '2027-01', 24)], 380),
+    t1du: namMau(2027, 24, [kyMau('2027-01', '2026-01', 1010, true), kyMau('2027-07', '2026-07', 549), kyMau('2028-01', '2027-01', 24)], 1010, 1000)
+  };
   var VAI = 'nv'; try { VAI = localStorage.getItem('mfdemo_vai') || 'nv'; } catch (e) { }
   var S = {
     dangNhap: true, ten: VAI === 'ql' ? 'Ngọc Anh' : VAI === 'ql2' ? 'Hoa Trúc' : 'Vân Uyên', ql: VAI === 'ql' || VAI === 'ql2', qlCN: VAI === 'ql' ? ['CN1', 'CN3'] : VAI === 'ql2' ? ['CN2'] : [], dangCa: null,
@@ -315,7 +326,7 @@
         dangCa: [{ ten: 'Bảo Hân', cn: 'CN1', vao: hom() + ' 13:28:00' }, { ten: 'Thế Hùng', cn: 'CN2', vao: hom() + ' 13:31:00' }].concat(S.dangCa ? [{ ten: S.ten, cn: S.dangCa.cn, vao: S.dangCa.vao }] : []),
         ghiQL: S.ghi.filter(function (g) { return g.loai === 'ql' && !g.xong; }), tb: S.tb.filter(function (t) { return !t.xong; }), suCo: S.suCo };
     }
-    if (lenh === 'caToi') return { ten: S.ten, luc: gioNay() + ' ' + hom().slice(8, 10) + '/' + hom().slice(5, 7), moc: MOC, thang: [
+    if (lenh === 'caToi') return { ten: S.ten, nam: GIO_NAM[(/[?&]gio=(\w+)/.exec(location.search) || [])[1]] || GIO_NAM.thieu, luc: gioNay() + ' ' + hom().slice(8, 10) + '/' + hom().slice(5, 7), moc: MOC, thang: [
       { ym: hom().slice(0, 7), nhan: 'Tháng ' + hom().slice(5, 7) + '/' + hom().slice(0, 4), ca: S.caCu.map(function (c, i) { return { d: c.ngay, cn: c.cn, ca: i ? 'Ca 1' : 'Ca 2', loai: 'T2-T5', gio: 4, luong: 100000, thuong: i ? 0 : 20000 }; }), tong: { ca: S.caCu.length, gio: 4 * S.caCu.length, luong: 100000 * S.caCu.length, thuong: 20000 } },
       { ym: 'truoc', nhan: 'Tháng trước', ca: [{ d: cong(hom(), -30), cn: 'CN1', ca: 'Ca 3', loai: 'T6', gio: 6, luong: 150000, thuong: 50000 }], tong: { ca: 1, gio: 6, luong: 150000, thuong: 50000 } }] };
     // 18/12 bản thử tab Lương (luong-mau.js): quản lý xem + duyệt theo tuần, chỉ CN mình phụ trách
