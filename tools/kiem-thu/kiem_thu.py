@@ -21,6 +21,8 @@ XEM = {'ma': 'MF1-1201-01', 'tt': 'da_xn', 'ttNhan': 'Đã xác nhận', 'tenCN'
        'duocDoi': True, 'hanGiu': '', 'ngoaiGio': False, 'moLuc': '', 'noiDung': 'CN1COC120201', 'goi': '', 'gia': '80.000đ', 'qr': '', 'qrData': '', 'maDoi': 'K7P2XM'}
 
 
+GIO_NAM = {'nam': 2027, 'tong': 24, 'truoc': {'nam': 2026, 'tong': 1380}, 'tn': {'min': 500, 'cong': 1000, 'ky': [
+    {'thang': '2027-01', 'tu': '2026-01', 'gio': 1380, 'con': 0, 'muc': 1000, 'qua': True}, {'thang': '2027-07', 'tu': '2026-07', 'gio': 180, 'con': 320, 'muc': 1000}]}}
 PHIEN_GIA = {'tok': ''}
 DL_GIA = {}   # 25/12 đặt lịch: 'mat' = mất mạng, 've' = tiền cọc đã về, 'goi' = số lần hỏi dlXem
 def khoGyMau(ds=False):   # 18/12 góp ý kho dùng chung /booth (khoGy) và app NV (viecQL › gyKho)
@@ -256,7 +258,7 @@ def gia_lap(fn, a):
                     'hoanTac': 'ht-1' if x.get('fn') == 'moiVao' else '',
                     'sap': [{'ma': 'MF1-1205-01', 'ten': 'An', 'sdt': '0900000000', 'maDoi': 'K7P2XM', 'gio': '10:00', 'phut': 10, 'tien': 50000, 'tt': 'da_xn', 'ttNhan': 'Đã cọc', 'gy': '', 'phong': 'The Pop Art', 'ngayNhan': 'T7 05/12'}]}
         if lenh == 'caToi':
-            return {'ten': 'Vân Uyên', 'luc': '13:30 04/12', 'moc': {'CN1': {'A': [[3000000, 30000], [3500000, 50000]], 'B': [[3000000, 30000], [3500000, 50000]], 'F': [[5000000, 60000]], 'Nghỉ bù ca 1&2': [[4500000, 45000]], 'Nghỉ bù ca 3': [[6000000, 45000]], 'Lễ ca 1&2': [[6000000, 60000]], 'Lễ ca 3': [[8000000, 60000]]}, 'CN2': {'A': [[3600000, 30000]]}}, 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [{'d': '2026-12-03', 'cn': 'CN1', 'ca': 'Ca 2', 'loai': 'T2-T5', 'gio': 4, 'luong': 100000, 'thuong': 20000}], 'tong': {'ca': 1, 'gio': 4, 'luong': 100000, 'thuong': 20000}}]}
+            return {'nam': GIO_NAM, 'ten': 'Vân Uyên', 'luc': '13:30 04/12', 'moc': {'CN1': {'A': [[3000000, 30000], [3500000, 50000]], 'B': [[3000000, 30000], [3500000, 50000]], 'F': [[5000000, 60000]], 'Nghỉ bù ca 1&2': [[4500000, 45000]], 'Nghỉ bù ca 3': [[6000000, 45000]], 'Lễ ca 1&2': [[6000000, 60000]], 'Lễ ca 3': [[8000000, 60000]]}, 'CN2': {'A': [[3600000, 30000]]}}, 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [{'d': '2026-12-03', 'cn': 'CN1', 'ca': 'Ca 2', 'loai': 'T2-T5', 'gio': 4, 'luong': 100000, 'thuong': 20000}], 'tong': {'ca': 1, 'gio': 4, 'luong': 100000, 'thuong': 20000}}]}
         if lenh == 'dsDoi':
             return PHIEN_GIA.setdefault('doi', [])
         if lenh == 'xinDoi':
@@ -1442,6 +1444,9 @@ async def main():
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nLichThem'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#tabLich'); kt('Tháng 12/2026' in t and '120.000' in t and 'Đổi ca / xoay gấp' in t, 'lịch: Ca của tôi – ca + lương ước tính')
         kt('Thưởng' in t and '20.000' in t and '1 ca đạt mốc' in t, 'lịch: ô Thưởng cả tháng')   # 25/12
+        g = await pg.inner_text('.gn')   # 29/12 giờ cả năm + thâm niên từng đợt
+        kt('Giờ làm năm 2027' in g and '24 giờ' in g and 'Cả năm 2026 bạn làm 1.380 giờ' in g, 'lịch: giờ làm năm nay + cả năm trước')
+        kt('Đợt 01/01/2027, đã xét' in g and 'Đủ giờ, được cộng 1.000đ mỗi giờ' in g and 'Đợt 01/07/2027' in g and '180 / 500 giờ' in g and 'Còn 320 giờ nữa là đủ' in g and 'từ tháng 7/2026 đến hết tháng 6/2027' in g, 'lịch: tiến độ thâm niên theo từng đợt xét')
         await pg.click('#dkMoc summary'); m = await pg.inner_text('#dkMoc')
         kt('Ca 1, 2' in m and '3,5 tr' in m and '+50.000' in m and 'Ca 3' in m and '3,6 tr' not in m, 'lịch: mốc thưởng gộp ca cùng mốc, chỉ chi nhánh của mình')
         kt('Nghỉ bù (x2)' in m and '+45.000' in m and 'Lễ (x3)' in m and 'Lễ, nghỉ bù' not in m, 'lịch: mốc thưởng ngày nghỉ bù tách khỏi ngày lễ')   # 28/12
