@@ -1,4 +1,4 @@
-// Tab Ảnh & khách › Ảnh story (10/12; làm lại 28/12 theo Phiên chụp): lưới dày chia theo ngày, mỗi album 1 ô, chạm mở chi tiết bên cạnh (điện thoại: toàn màn hình).
+// Tab Ảnh & khách › Ảnh story (10/12; làm lại 28/12 theo Phiên chụp): lưới dày chia theo ngày, mỗi album 1 ô, chạm mở chi tiết bên cạnh (điện thoại: toàn màn hình). 29/12: thêm lọc theo phòng.
 // Khách tự bấm trên album /a/: Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi sau | Không.
 // 28/12 (Hào): album nằm yên trong lưới tới hết hạn giữ ảnh. Đánh dấu nền tảng chỉ thêm dấu trên ô, không chuyển mục. Một danh sách duy nhất theo ngày, chỉ có nút bật tắt "Đã đăng" (Hào 28/12, 10:16).
 // Khách gửi ảnh chỉnh (có khi chỉ 1–2 tấm): vẫn hiện đủ ảnh gốc, ảnh khách chỉnh xếp đầu, có nhãn (Hào 28/12, 9:39).
