@@ -1,0 +1,7 @@
+/* 29/12 Giờ làm cả năm + tiến độ thâm niên từng đợt (gio-nam.js) */
+.gn h2 { margin: 0; } .gn p { margin: 6px 0 0; } .gn .hang2 { flex-wrap: wrap; align-items: baseline; }
+.gn-to, .gn-so { font-size: 14px; color: var(--phu); font-variant-numeric: tabular-nums; } .gn-to b { font-size: 28px; line-height: 1.15; font-weight: 600; color: var(--kem); } .gn-so b { font-size: 16px; font-weight: 600; color: var(--kem); }
+.gn-tn { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--vien); } .gn-dc { font-size: 14px; color: var(--xanh); }
+.gn-dot { margin-top: 12px; } .gn-dot + .gn-dot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--vien); } .gn-ngay { font-size: 15px; font-weight: 600; }
+.gn-thanh { height: 6px; border-radius: 3px; background: var(--vien); overflow: hidden; margin-top: 8px; } .gn-thanh i { display: block; height: 100%; border-radius: 3px; background: var(--kem); } .gn-dot.du .gn-thanh i { background: var(--xanh); }
+.gn-cau { font-size: 15px; } .gn-cau b { font-weight: 600; } .gn .gn-cuoi { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--vien); }

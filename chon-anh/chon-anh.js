@@ -1,5 +1,6 @@
 /* global NHOM */
-/* Trang chọn ảnh ghép khung self-booth (mirafilm.vn/chon-anh/#<mã thư mục>). Tách khỏi index.html 30/11/2026. */
+/* Trang chọn ảnh ghép khung self-booth (mirafilm.vn/chon-anh/#<mã thư mục>). Tách khỏi index.html 30/11/2026.
+   29/12: đang gửi in thì khoá mọi thao tác đổi khung, xem khoaGui() và guiHet(). */
 var API = 'https://script.google.com/macros/s/AKfycbxl8dBI77yUPkthdDzZ2yw2Yepv1GX-y65FakG1LxUPD45cmOd0tEZO6x-6FVJELPCtPg/exec';
 var SVG = MF_KHUNG_SB.svg;  // hình ô tim / đặc biệt – nguồn: cau-hinh/khung-sb.json
 // ô theo khung Canva 576x768: x, y, w, h, hình (r/h/s), xoay (1 = ảnh nằm ngang trong khung)
