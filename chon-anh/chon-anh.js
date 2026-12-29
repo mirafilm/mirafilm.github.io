@@ -485,17 +485,19 @@ function boTach() {
   return dTach;
 }
 function lonMay(id) {   // bản lớn qua máy chủ: tách nền và tìm mặt cùng cần một tấm thì chỉ tải một lần
-  if (!S.lonCho[id]) S.lonCho[id] = goi('a=anh&f=' + encodeURIComponent(S.f) + '&s=1200&ids=' + id).then(function (r) { var u = r.anh && r.anh[id]; if (u && !S.lon[id]) S.lon[id] = u; if (!u) delete S.lonCho[id]; return u; }, function (e) { delete S.lonCho[id]; throw e; });
+  if (S.lonCho[id]) return S.lonCho[id];
+  var p = goi('a=anh&f=' + encodeURIComponent(S.f) + '&s=1200&ids=' + id).then(function (r) { var u = p.u = r.anh && r.anh[id]; if (u && !S.lon[id]) S.lon[id] = u; if (!u) delete S.lonCho[id]; return u; }, function (e) { delete S.lonCho[id]; throw e; });
+  S.lonCho[id] = p;
   return S.lonCho[id];
 }
-function quenLon(id) { if (S.lonCho[id]) { delete S.lonCho[id]; delete S.lon[id]; } }   // ảnh máy chủ trả về bị hỏng: lần thử sau tải lại
+function quenLon(id, u) { if (S.lonCho[id] && S.lonCho[id].u === u) delete S.lonCho[id]; if (S.lon[id] === u) delete S.lon[id]; }   // ảnh máy chủ trả về bị hỏng: lần thử sau tải lại
 function tachNen(id) {
   if (S.tach[id] !== undefined || S.tachCho[id]) return;
   S.tachCho[id] = 1;
   // ảnh lấy thẳng từ Drive thì trình duyệt không cho đọc điểm ảnh: phải dùng bản máy chủ trả về (data:)
   var sach = [S.lon[id], S.img[id]].filter(function (u) { return u && (S.demo || /^(data|blob):/.test(u)); })[0];
   var lay = sach ? Promise.resolve(sach) : lonMay(id).then(function (u) { if (!u) throw new Error('không lấy được ảnh'); return u; });
-  Promise.all([boTach(), lay.then(function (u) { return new Promise(function (ok, loi) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function (e) { quenLon(id); loi(e); }; im.src = u; }); })]).then(function (x) {
+  Promise.all([boTach(), lay.then(function (u) { return new Promise(function (ok, loi) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function (e) { quenLon(id, u); loi(e); }; im.src = u; }); })]).then(function (x) {
     var im = x[1], k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
     var cv = document.createElement('canvas'), g = cv.getContext('2d');
     cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
@@ -558,7 +560,7 @@ function matCho(id) {
     lonMay(id).then(function (u) { return u || S.img[id]; });
   Promise.all([boDoMat(), lay]).then(function (x) {
     return new Promise(function (ok, loi) {
-      var im = new Image(); im.onload = function () { try { ok(timMat(x[0], im)); } catch (e) { loi(e); } }; im.onerror = function (e) { quenLon(id); loi(e); }; im.src = x[1];
+      var im = new Image(); im.onload = function () { try { ok(timMat(x[0], im)); } catch (e) { loi(e); } }; im.onerror = function (e) { quenLon(id, x[1]); loi(e); }; im.src = x[1];
     });
   }).then(function (m) { S.mat[id] = m; }).catch(function (e) {
     console.log('[mat]', e); S.matLoi = (S.matLoi || 0) + 1;
