@@ -1274,6 +1274,18 @@ async def main():
             for lang in ('en', 'vi'):
                 pg = await trang(b, u, kich=(320, 844), lang=lang); await pg.wait_for_selector(q); x = await pg.evaluate(TRONG, q)
                 kt(not x and await pg.evaluate("([q, k]) => { const d = document.createElement('i'); d.innerHTML = MF.IC[k]; return [...document.querySelectorAll(q)].every(e => { const i = e.querySelector('.ic'), r = document.createRange(), a = i.getBoundingClientRect(), n = e.getBoundingClientRect(); r.selectNodeContents(e); r.setEndBefore(i); return i.innerHTML === d.innerHTML && r.getBoundingClientRect().right <= a.left - 4 && r.getBoundingClientRect().left >= n.left + 8 && a.right <= n.right - 4; }); }", [q, k]) and not pg._loi, 'nút %s %s: đúng icon "%s", không tràn ở 320px %s %s' % (u, lang, k, x, pg._loi)); await pg.close()
+        for rong in (320, 390):   # 30/12 /loyalty/: chưa nhập số vẫn thấy lộ trình quà (không tô vạch), logo đầy đủ; có số thì vạch nhích theo lượt
+            pg = await trang(b, '/loyalty/#demo', kich=(rong, 844)); await pg.wait_for_selector('.ly-lo')
+            MOC = "[[...document.querySelectorAll('.ly-bar b')].map(e=>e.textContent+(e.className?'*':'')).join(' '), document.querySelector('.ly-bar i').style.width]"
+            d = await pg.evaluate(MOC); await pg.click('[data-bang="sb"]'); d += await pg.evaluate(MOC); await pg.click('[data-bang="pb"]')
+            kt(d == ['3 5 10 15 20', '0%', '3 5 7 10', '0%'] and await pg.locator('.ly-lo .ly-ds li').count() == 5, '/loyalty/ %dpx chưa nhập số: đủ mốc quà, không tô vạch %s' % (rong, d))
+            kt(await pg.evaluate("(function(){var i=document.querySelector('.ly-logo img');return i.naturalWidth>0&&document.documentElement.scrollWidth<=innerWidth})()"), '/loyalty/ %dpx: logo đầy đủ hiện được, không tràn ngang' % rong)
+            await pg.fill('#sdt', '0901234567'); await pg.click('#go'); await pg.wait_for_selector('.top2'); d = await pg.evaluate(MOC)
+            kt(d == ['3* 5* 10 15 20', '48%'] and await pg.locator('.ly-lo').count() == 0, '/loyalty/ %dpx có 7 lượt: tô tới giữa mốc 5 và 10 %s' % (rong, d))
+            LE = "[...document.querySelectorAll('.ly-ds .q')].filter(e=>{const t=e.firstChild,r=document.createRange(),d={};let p=0;for(const w of t.data.split(/[ \u00a0]/)){r.setStart(t,p);r.setEnd(t,p+w.length);const y=Math.round(r.getBoundingClientRect().top);d[y]=(d[y]||0)+1;p+=w.length+1}const v=Object.values(d);return v.length>1&&v[v.length-1]<2}).map(e=>e.textContent)"
+            d = await pg.evaluate(LE); await pg.click('[data-bang="sb"]'); d += await pg.evaluate(LE); kt(not d, '/loyalty/ %dpx: tên quà không rớt một từ xuống dòng %s' % (rong, d))
+            await pg.fill('#sdt', '0901234560'); await pg.click('#go'); await pg.wait_for_selector('.ly-lo')
+            kt(not pg._loi, '/loyalty/ %dpx: số chưa có lượt vẫn thấy lộ trình, không lỗi JS %s' % (rong, pg._loi)); await pg.close()
         for u in [x for x in sm if x.startswith('/chi-nhanh/')]:
             pg = await trang(b, u, kich=(320, 700))
             kt(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth") and await pg.locator('.ph a').count() >= 1 and await pg.locator('footer.mfpl').count() == 1 and not pg._loi, 'trang chi nhánh %s: không tràn 320px, có phòng + chân trang' % u)
