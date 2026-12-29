@@ -1,5 +1,5 @@
 // 27/12 (Hào): tra 1 số khách hàng thân thiết: mấy lượt, còn quà gì, hôm nay tích mấy lượt. Dùng chung cho app NV (Ưu đãi › Thân thiết) và /booth (Khách thân thiết).
-// Máy chủ: lệnh kqTra { sdt } (btNV / btQL). Chỉ đọc. Quà áp ở màn Payment của booth hoặc ô SĐT khách ở app quầy CN2.
+// Máy chủ: lệnh kqTra { sdt } (btNV / btQL). Chỉ đọc. Quà áp ở màn Payment của booth hoặc ô số điện thoại khách ở app quầy CN2.
 (function () {
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
@@ -17,7 +17,7 @@
     }).join('') + '</div>';
     h += '<h3 class="tkqH">Quà dùng được</h3>';
     h += con.length ? con.map(function (q) { return '<div class="tkqQua"><b>' + e(tenQua(q)) + '</b><span>' + LOAI[q.loai] + ', hạn ' + ngay(q.het) + '</span></div>'; }).join('') +
-      '<p class="tkqNho">Khách nhập SĐT này ở màn Payment rồi bấm Dùng quà' + (con.some(function (q) { return q.loai === 'sb'; }) ? ' (self-booth: ô SĐT khách ở app quầy)' : '') + '. Chưa muốn dùng thì bấm Để lần sau, lượt khác nhập lại số là có.</p>' +
+      '<p class="tkqNho">Khách nhập số này ở màn Payment rồi bấm Dùng quà' + (con.some(function (q) { return q.loai === 'sb'; }) ? ' (self-booth: ô số điện thoại khách ở app quầy)' : '') + '. Chưa muốn dùng thì bấm Để lần sau, lượt khác nhập lại số là có.</p>' +
       (con.some(function (q) { return q.ma === 'in_them'; }) ? '<p class="tkqNho">Quà in thêm chỉ trừ tiền khi khách chọn in thêm tấm. Chưa chọn thì bấm Quay lại, thêm tấm rồi nhập lại số.</p>' : '')
       : '<p class="tkqNho">Chưa có quà nào dùng được.</p>';
     if (d.homNay >= d.toiDa) h += '<p class="tkqBao">Hôm nay số này đã tích đủ ' + d.toiDa + ' lượt, lượt chụp tiếp theo hôm nay không tích thêm.' + (con.length ? ' Quà vẫn dùng được.' : '') + '</p>';

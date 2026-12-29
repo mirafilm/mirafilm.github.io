@@ -1,6 +1,6 @@
 /* 30/12: app NV mở rộng trên máy tính, chỉ tài khoản quản lý (body.ql-pc, từ 1024px). Điện thoại giữ nguyên. */
 .thanh#thanh button.chi-pc{display:none}
-@media (max-width:359px){.seg.tuan button{min-width:0;padding:7px 1px;white-space:normal}.seg.tuan button span{font-size:11px}.seg.tuan{gap:2px}}
+@media (max-width:359px){.seg.tuan button{min-width:0;padding:7px 1px;white-space:normal}.seg.tuan{gap:2px}.seg.tuan:has(button:nth-child(4)){grid-template-columns:1fr 1fr!important}}
 
 @media (min-width:1024px){
   /* thanh nút sang trái */
@@ -22,7 +22,6 @@
   body.ql-pc #vqlNoi>.vq-cl{grid-column:1;grid-row:3/span 12}
   body.ql-pc .vq-kpi b{font-size:22px}body.ql-pc .vq-kpi span{font-size:12px}
   body.ql-pc .vq-tt{font-size:14.5px}body.ql-pc .vq-tt small,body.ql-pc .vq-nh,body.ql-pc .vq-h span,body.ql-pc .vq-ng small{font-size:12px}
-  body.ql-pc .vq-c{grid-template-columns:76px minmax(0,1fr) auto}
   /* Cần duyệt, Lương: thẻ xếp 2 cột */
   body.ql-pc #dyNoi:not(.an),body.ql-pc #lgNoi:not(.an){columns:2;column-gap:24px}
   body.ql-pc #dyNoi h2,body.ql-pc #lgNoi h2{break-after:avoid}

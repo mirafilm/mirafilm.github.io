@@ -10,7 +10,7 @@
   function sdtDep(s) { s = String(s || ''); return s.length === 10 ? s.slice(0, 4) + ' ' + s.slice(4, 7) + ' ' + s.slice(7) : s; }
   function khung(h) { $('tabUuDai').innerHTML = h; }
   function dau() {
-    var c = dsCN(), h = '<h1 style="margin:4px 0 10px">Ưu đãi</h1><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px"><button type="button" data-ud="ma" class="' + (SEG === 'ma' ? 'on' : '') + '">Mã giảm giá</button><button type="button" data-ud="km" class="' + (SEG === 'km' ? 'on' : '') + '">KM chờ</button><button type="button" data-ud="tt" class="' + (SEG === 'tt' ? 'on' : '') + '">Thân thiết</button></div>';
+    var c = dsCN(), h = '<h1 style="margin:4px 0 10px">Ưu đãi</h1><div class="seg" style="grid-template-columns:1fr 1.25fr 1fr;margin-bottom:12px"><button type="button" data-ud="ma" class="' + (SEG === 'ma' ? 'on' : '') + '">Mã giảm giá</button><button type="button" data-ud="km" class="' + (SEG === 'km' ? 'on' : '') + '">Khuyến mãi chờ</button><button type="button" data-ud="tt" class="' + (SEG === 'tt' ? 'on' : '') + '">Thân thiết</button></div>';
     if (c.length > 1 && SEG !== 'tt') h += '<div class="seg" style="grid-template-columns:repeat(' + c.length + ',1fr);margin-bottom:12px">' + c.map(function (x) { return '<button type="button" data-cn="' + x + '" class="' + (x === CN ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>';
     return h;
   }
@@ -37,15 +37,15 @@
       '<p class="cai" style="margin:0 0 10px">Dùng 1 lần' + (KQ.het ? ' | hết hạn ' + e(KQ.het.split('-').reverse().join('/')) : '') + ' | còn ' + KQ.con + ' mã ' + k(KQ.gia) + '</p>' +
       '<button class="phu" type="button" id="udChep">Chép mã</button></div>';
     h += '<div class="the"><h2>Mệnh giá' + window.hoi('Chọn mệnh giá mã cần cấp cho khách. Số “còn” là mã chưa ai lấy; sắp hết thì app tự báo quản lý tạo thêm.') + '</h2>';
-    if (!d.gia.length) h += '<p class="bao">Kho chưa có mã nào. Báo quản lý tạo ở mirafilm.vn/booth/ › Mã ưu đãi.</p>';
+    if (!d.gia.length) h += '<p class="bao">Kho chưa có mã nào. Báo quản lý tạo ở mirafilm.vn/booth, mục Mã ưu đãi.</p>';
     else h += '<div class="luoi" style="grid-template-columns:repeat(auto-fit,minmax(88px,1fr))">' + d.gia.map(function (g) {
       var it = g.con <= (g.nguong != null ? g.nguong : d.nguong);
       return '<button type="button" class="kn2" data-gia="' + g.gia + '" style="padding:12px 6px;font-size:17px;font-weight:600;' + (g.gia === GIA ? 'border-color:var(--vang);color:var(--vang)' : '') + '">' + k(g.gia) +
-        '<div style="font-size:11.5px;font-weight:400;margin-top:3px;color:' + (it ? 'var(--cam)' : 'var(--phu)') + '">còn ' + g.con + '</div></button>';
+        '<div style="font-size:12px;font-weight:400;margin-top:3px;color:' + (it ? 'var(--cam)' : 'var(--phu)') + '">còn ' + g.con + '</div></button>';
     }).join('') + '</div>';
     var L = lyDs(), l = L.filter(function (x) { return x.id === LY; })[0] || L[0] || {};
     h += '</div><div class="the"><h2>Lý do cấp mã' + window.hoi('Bắt buộc. Quản lý soát mã cấp ra theo lý do. Lấy nhầm thì bấm Trả lại trong 30 phút.') + '</h2><select id="udLy">' + L.map(function (x) { return '<option value="' + x.id + '"' + (x.id === l.id ? ' selected' : '') + '>' + e(x.ten) + (x.toiDa ? ' (tới ' + k(x.toiDa) + ')' : '') + '</option>'; }).join('') + '</select>' +
-      '<input id="udLyGhi" placeholder="' + (l.ghi ? 'Bắt buộc ghi thêm (tên khách, SĐT, lỗi gì…)' : 'Ghi thêm nếu cần (tên khách, phòng…)') + '" style="margin-top:8px" maxlength="90">' +
+      '<input id="udLyGhi" placeholder="' + (l.ghi ? 'Bắt buộc: tên khách, lỗi gì…' : 'Ghi thêm nếu cần') + '" style="margin-top:8px" maxlength="90">' +
       '<button class="chinh" type="button" id="udLay"' + (GIA ? '' : ' disabled') + '>' + (GIA ? 'Lấy mã ' + k(GIA) + ' cho ' + e(CN) : 'Chọn mệnh giá ở trên') + '</button><div class="bao" id="udBao"></div>' +
       '</div>';
     h += '<div class="the"><div class="hang2"><h2>Mã ' + (A.NV.ql ? 'đã cấp' : 'mình đã lấy') + ' (7 ngày)</h2></div>';
@@ -83,8 +83,8 @@
   // ---------- KM chờ ----------
   var KM = null, THEM = false;
   function veKm() {
-    var h = dau() + '<div class="the"><h2>Tìm khách KM chờ' + window.hoi('Khách có sẵn khuyến mãi tại tiệm (review, voucher, bù lượt…). Tìm theo SĐT hoặc tên; áp dụng xong bấm Đã dùng. Khách mới được tặng KM thì bấm + Thêm khách.') + '</h2><input id="kmQ" type="search" placeholder="Tìm SĐT (vài số cuối) hoặc tên khách" value="' + e(Q) + '" autocomplete="off"><div class="hang2" style="margin-top:8px"><span class="cai" id="kmDem">' +
-      (KM ? (Q ? KM.ds.length + ' kết quả' : KM.chua + ' khách còn KM chưa dùng | đang hiện ' + KM.ds.length + ' mới nhất') : '') + '</span><button class="kn2" type="button" id="kmMoThem">+ Thêm khách</button></div></div>';
+    var h = dau() + '<div class="the"><h2>Tìm khách có khuyến mãi chờ' + window.hoi('Khách có sẵn khuyến mãi tại tiệm (review, voucher, bù lượt…). Tìm theo số điện thoại hoặc tên; áp dụng xong bấm Đã dùng. Khách mới được tặng thì bấm + Thêm khách.') + '</h2><input id="kmQ" type="search" placeholder="Tên hoặc vài số cuối điện thoại" value="' + e(Q) + '" autocomplete="off"><div class="hang2" style="margin-top:8px"><span class="cai" id="kmDem">' +
+      (KM ? (Q ? KM.ds.length + ' kết quả' : KM.chua + ' khách còn khuyến mãi | hiện ' + KM.ds.length + ' mới nhất') : '') + '</span><button class="kn2" type="button" id="kmMoThem">+ Thêm khách</button></div></div>';
     if (THEM) h += formThem();
     h += '<div id="kmDs">' + dsKm() + '</div>';
     khung(h); ganDau();
@@ -94,7 +94,7 @@
   }
   function dsKm() {
     if (!KM) return '<p class="cai">Đang tải…</p>';
-    if (!KM.ds.length) return '<div class="the"><p class="cai">' + (Q ? 'Không tìm thấy khách này trong KM chờ.' : 'Chưa có khách nào còn KM.') + '</p></div>';
+    if (!KM.ds.length) return '<div class="the"><p class="cai">' + (Q ? 'Không tìm thấy khách này.' : 'Chưa có khách nào còn khuyến mãi.') + '</p></div>';
     return '<div class="the" style="padding:4px 16px">' + KM.ds.map(function (r) {
       return '<div style="padding:12px 0;border-top:1px solid var(--vien)" class="kmd">' +
         '<div class="hang2"><div style="min-width:0"><b style="font-weight:600;font-size:16px">' + e(r.ten || '(không tên)') + '</b><div class="cai" style="font-variant-numeric:tabular-nums">' + e(sdtDep(r.sdt)) + (r.moi ? ' | mới thêm' : '') + '</div></div>' +
@@ -115,17 +115,17 @@
   }
   function capNhat(r) { KM.ds = KM.ds.map(function (x) { return x.id === r.id ? r : x; }); KM.chua += r.dung ? -1 : 1; $('kmDs').innerHTML = dsKm(); ganDs(); }
   function formThem() {
-    return '<div class="the" style="border-color:var(--vang)"><h2>Thêm khách KM chờ</h2>' +
-      '<input id="kmTen" placeholder="Tên khách" maxlength="60"><input id="kmSdt" placeholder="SĐT (10 số)" inputmode="tel" maxlength="13" style="margin-top:8px">' +
+    return '<div class="the" style="border-color:var(--vang)"><h2>Thêm khách có khuyến mãi</h2>' +
+      '<input id="kmTen" placeholder="Tên khách" maxlength="60"><input id="kmSdt" placeholder="Số điện thoại (10 số)" inputmode="tel" maxlength="13" style="margin-top:8px">' +
       '<p class="cai" style="margin:10px 0 6px">Dịch vụ</p><div class="seg" style="grid-template-columns:repeat(3,1fr)">' + ['Photobooth', 'Self-booth', 'Bất kì'].map(function (x) { return '<button type="button" data-dv="' + x + '" class="' + (x === DV ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>' +
       '<p class="cai" style="margin:10px 0 6px">Giảm</p><div class="seg" style="margin-bottom:8px"><button type="button" data-kieu="pt" class="' + (KIEU === 'pt' ? 'on' : '') + '">Theo %</button><button type="button" data-kieu="tien" class="' + (KIEU === 'tien' ? 'on' : '') + '">Số tiền</button></div>' +
-      '<input id="kmGiam" inputmode="numeric" placeholder="' + (KIEU === 'pt' ? 'VD: 100 hoặc 50 (%)' : 'VD: 20000 (đồng)') + '">' +
-      '<input id="kmGhi" placeholder="Ghi chú: Ảnh lớn / Ảnh nhỏ / 2 lượt chụp / 5p SB…" maxlength="120" style="margin-top:8px">' +
+      '<input id="kmGiam" inputmode="numeric" placeholder="' + (KIEU === 'pt' ? 'Ví dụ: 100 hoặc 50 (%)' : 'Ví dụ: 20000 (đồng)') + '">' +
+      '<input id="kmGhi" placeholder="Ghi chú: ảnh lớn, 2 lượt chụp…" maxlength="120" style="margin-top:8px">' +
       '<button class="chinh" type="button" id="kmLuu">Lưu khách</button><div class="bao" id="kmBao"></div></div>';
   }
   function ganThem() {
     [].forEach.call(document.querySelectorAll('#tabUuDai [data-dv]'), function (b) { b.onclick = function () { DV = b.getAttribute('data-dv'); [].forEach.call(document.querySelectorAll('#tabUuDai [data-dv]'), function (x) { x.classList.toggle('on', x === b); }); }; });
-    [].forEach.call(document.querySelectorAll('#tabUuDai [data-kieu]'), function (b) { b.onclick = function () { KIEU = b.getAttribute('data-kieu'); [].forEach.call(document.querySelectorAll('#tabUuDai [data-kieu]'), function (x) { x.classList.toggle('on', x === b); }); $('kmGiam').placeholder = KIEU === 'pt' ? 'VD: 100 hoặc 50 (%)' : 'VD: 20000 (đồng)'; }; });
+    [].forEach.call(document.querySelectorAll('#tabUuDai [data-kieu]'), function (b) { b.onclick = function () { KIEU = b.getAttribute('data-kieu'); [].forEach.call(document.querySelectorAll('#tabUuDai [data-kieu]'), function (x) { x.classList.toggle('on', x === b); }); $('kmGiam').placeholder = KIEU === 'pt' ? 'Ví dụ: 100 hoặc 50 (%)' : 'Ví dụ: 20000 (đồng)'; }; });
     $('kmLuu').onclick = function () {
       var b = this, g = Number(String($('kmGiam').value).replace(/\D/g, '')) || 0, a = { ten: $('kmTen').value, sdt: $('kmSdt').value, dv: DV, ghi: $('kmGhi').value, pt: KIEU === 'pt' ? g : 0, tien: KIEU === 'tien' ? g : 0 };
       b.disabled = true; $('kmBao').textContent = '';
@@ -133,7 +133,7 @@
     };
   }
   function timKm() {
-    return A.nv('kmTim', { q: Q }).then(function (d) { KM = d; if ($('kmDs')) { $('kmDs').innerHTML = dsKm(); ganDs(); $('kmDem').textContent = Q ? d.ds.length + ' kết quả' : d.chua + ' khách còn KM chưa dùng | đang hiện ' + d.ds.length + ' mới nhất'; } },
+    return A.nv('kmTim', { q: Q }).then(function (d) { KM = d; if ($('kmDs')) { $('kmDs').innerHTML = dsKm(); ganDs(); $('kmDem').textContent = Q ? d.ds.length + ' kết quả' : d.chua + ' khách còn khuyến mãi | hiện ' + d.ds.length + ' mới nhất'; } },
       function (er) { if ($('kmDs')) $('kmDs').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
 
