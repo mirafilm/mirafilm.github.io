@@ -222,8 +222,7 @@ def gia_lap(fn, a):
             return {'hom': '2026-12-04', 'luc': '2026-12-04T10:05:00', 'tuanNhan': '30/11 – 06/12', 'kyKho': 'T2 14/12', 'chotThang': '31/12', 'tuanSau': '07/12 – 13/12', 'hanLich': 'T5 03/12',
                     'ngay': [{'ngay': '2026-12-03', 'cn': 'CN3', 'chot': {'can': True, 'so': '3/3', 'xong': True}, 'viecCa': {'can': True, 'so': '2/3', 'xong': False}, 'hd': {'can': True, 'key': 'N|40|9', 'xong': False}, 'chi': {'can': False}, 'cong': {'can': True, 'key': 'N|40|10', 'xong': True}, 'ghi': 'Việc ca: Ca 1 (Uyên): Mở tiệm'}],
                     'lech': [{'key': 'S|CN3|30|Ngọc Anh', 'ngay': '2026-12-02', 'cn': 'CN3', 'lech': -40000, 'lyDo': ''}],
-                    'tuan': [{'key': 'T|9|10', 'han': '2026-12-03', 'ten': 'Phân ca & công bố lịch', 'xong': False, 'nut': ['Bảng ca', 'lich']},
-                             {'key': 'ST|CN1', 'han': '2026-12-06', 'ten': 'Đăng story ảnh khách CN1', 'mo': 'Tuần này đã đăng 1/3 | 4 ảnh chờ', 'tu': True, 'xong': False, 'nut': ['Mở', 'story']}],
+                    'tuan': [{'key': 'T|9|10', 'han': '2026-12-03', 'ten': 'Phân ca & công bố lịch', 'xong': False, 'nut': ['Bảng ca', 'lich']}],
                     'kho': [{'key': 'PK|CN3', 'loai': 'PK', 'cn': 'CN3', 'ten': 'Phụ kiện', 'nhanMin': 'chuẩn', 'kiemKy': False, 'kiem': '', 'han': '2026-12-31', 'dKey': 'K|DP|CN3', 'dat': '',
                              'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai', 'link': ['https://vn.shp.ee/a', 'https://vn.shp.ee/b'], 'ncc': ''}, {'dong': 8, 'ten': 'Film DNP 4x6', 'dvt': 'Thùng', 'nhom': 'GIẤY IN', 'ton': 1, 'min': 2, 'dat': 1, 'anh': '', 'hv': 'xap'}, {'dong': 9, 'ten': 'Pin', 'dvt': 'Cục', 'nhom': 'GIẤY IN', 'ton': 4, 'min': '–', 'dat': 0, 'anh': '', 'hv': 'hop'}]}],
                     'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}],
@@ -1684,10 +1683,10 @@ async def main():
         await pg.fill('#vqGyT2', 'Dạ em nhắc ca tối nay'); await pg.click('#vqlNoi [data-gyd="2"]'); await pg.wait_for_timeout(600)
         t = await pg.evaluate("document.getElementById('vqlNoi').textContent")
         kt('Góp ý kho: Mắt kính' not in t and 'Ngọc Anh đã xem 18/12 11:20: Dạ em nhắc ca tối nay' in t, 'quản lý: bấm Đã xem + trả lời → hết việc cần làm')
-        kt('Đăng story ảnh khách CN1' in t and 'Tổng hợp ảnh khách' not in t, 'quản lý: việc tuần Đăng story ảnh khách thay Tổng hợp ảnh khách (15/12)')
+        kt('Phân ca & công bố lịch' in t and 'story' not in t.lower(), 'quản lý: việc tuần không còn đăng story ảnh khách (29/12)')
         cl = await pg.inner_text('#vqlNoi .vq-cl')   # 14/12 (Hào): danh sách Cần làm theo độ gấp ở đầu, mục chi tiết thu gọn
         kt(cl.strip().startswith('Trễ hạn') and 'Giải trình lệch' in cl and 'Hoá đơn CN3' in cl and await pg.locator('#vqlNoi details[open]').count() == 0, 'quản lý: Cần làm – trễ hạn trước hôm nay, chi tiết thu gọn')
-        if LUU_ANH: await pg.locator('#vqlNoi .vq-cl').screenshot(path='/tmp/kiem-thu/story-viec-ql.png')
+        if LUU_ANH: await pg.locator('#vqlNoi .vq-cl').screenshot(path='/tmp/kiem-thu/viec-ql.png')
         await pg.click('#vqlNoi input[data-key="N|40|9"]'); await pg.wait_for_timeout(400)
         await pg.click('#vqlNoi [data-lyo="0"]'); await pg.wait_for_timeout(200); await pg.fill('#vqLyNd', 'Thối nhầm 40k'); await pg.click('#vqLyLuu'); await pg.wait_for_timeout(400)
         await pg.click('#vqlNoi details:has-text("Kho | Phụ kiện") summary')
