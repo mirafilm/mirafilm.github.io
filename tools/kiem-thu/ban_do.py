@@ -42,13 +42,14 @@ def gia_lap(lenh, a):
         KHO['tick'][a['id']] = a['kq']
     moi = None
     if lenh == 'bdGiao':
+        if KHO.get('giao_hong') and a.get('khoa'): KHO['khoa_hong'] = a['khoa']
         if KHO.get('giao_hong'): raise ValueError('Máy chủ thử lỗi')
-        moi = a.get('id') or 'giao-%d' % len(KHO['giao']); KHO['giao'] = [x for x in KHO['giao'] if x['id'] != moi]
+        moi = a.get('id') or 'giao-' + a['khoa']; KHO['khoa'] = KHO.get('khoa', []) + [a.get('khoa')]; KHO['giao'] = [x for x in KHO['giao'] if x['id'] != moi]
         if not a.get('rut'): KHO['giao'].append({'id': moi, 'ten': a['mo'][:80], 'mo': a['mo'] if len(a['mo']) > 80 else '', 'tt': 'cho' if a['ai'] == 'anh' else 'yc', 'cua': a['ai'], 'giao': 1, 'nut': a['nut'], 'ah': [], 'can': '', 'ke': '', 'ma': 0, 'link': [], 'han': a['han']})
     viec += [dict(x, luc=int(time.time() * 1000)) for x in KHO['giao']]
     for x in viec:
         if KHO['tick'].get(x['id']): x.update(tt='lam', anh={'kq': KHO['tick'][x['id']], 'luc': int(time.time() * 1000)})
-    d = {'viec': viec, 'ghim': KHO['ghim']}
+    d = {'viec': viec, 'ghim': KHO['ghim'], 'vpHong': bool(KHO.get('vp_hong'))}
     if moi: d['moi'] = moi
     return dict(d, dl=doc('BD_DL', DL)) if lenh == 'bdXem' else d
 
@@ -144,6 +145,7 @@ async def giao(b, K, mo, xong):
         await pg.evaluate("window.__o=document.querySelector('.giao textarea');__bd.veGiu()"); kt(await pg.evaluate("document.activeElement===document.querySelector('.giao input')||document.querySelector('.giao').contains(document.activeElement)") and await pg.input_value(T) == 'Xem lại chốt ca CN2 tuần này', 'số mới về trong lúc đang gõ: không mất chữ, không mất con trỏ')
         KHO['giao_hong'] = True; await pg.click(N('Giao việc')); await pg.wait_for_timeout(500); kt('Chưa giao được' in await pg.inner_text('body') and await pg.input_value(T) == 'Xem lại chốt ca CN2 tuần này' and await pg.is_enabled(N('Giao việc')), 'giao hỏng: báo rõ, chữ còn nguyên'); KHO['giao_hong'] = False
         await pg.click(N('Giao việc')); await pg.wait_for_timeout(500); g = KHO['giao']; s = await pg.inner_text('#ben')
+        kt(g[0]['id'] == 'giao-' + KHO['khoa_hong'] and len(KHO['khoa_hong']) == 16, 'gửi lại sau khi hỏng: cùng khoá, máy chủ không tạo hai việc')
         kt(len(g) == 1 and g[0]['nut'] == ['cc'] and g[0]['han'] == '2020-01-02' and 'Mới giao' in s and 'Trễ' in s and 'Claude nhận khoảng' in s and 'tt-yc' in await pg.get_attribute(O('cc'), 'class'), 'giao việc: lưu lên máy chủ, sáng ô trên bản đồ, nói lúc nào Claude nhận')
         await K['chup'](pg, 'bd-giao-xong-lap', False); await pg.click(N('Sửa')); kt(await pg.input_value(T) == 'Xem lại chốt ca CN2 tuần này' and await pg.is_visible(N('Lưu')), 'sửa việc vừa giao: chữ cũ nằm sẵn trong ô')
         await pg.click('.giao [data-ai=anh]'); await pg.click(N('Lưu')); await pg.wait_for_timeout(500); kt(len(KHO['giao']) == 1 and KHO['giao'][0]['tt'] == 'cho' and await pg.is_visible(N('Tôi làm xong')), 'đổi sang tôi tự làm: vào Chờ anh, không thêm việc thứ hai')
@@ -152,6 +154,14 @@ async def giao(b, K, mo, xong):
         await pg.evaluate("__bd.mo('lg','anh')"); await pg.wait_for_timeout(1200); await pg.click(N('Giao việc ở đây')); kt(await pg.input_value('.giao select') == 'lg' and await pg.evaluate("document.activeElement===document.querySelector('.giao textarea')"), 'đang làm việc: Giao việc ở đây chọn sẵn phần đang mở')
         await pg.keyboard.type('Xem lại kho giấy'); kt(await pg.input_value('.giao select') == 'lg', 'đã chọn phần thì gõ chữ không đổi'); t = await pg.evaluate(TRAN); kt(SACH(t), 'ô giao ở cột trái không tràn %s' % t); await K['chup'](pg, 'bd-giao-cot-trai', False)
         await pg.click(N('Giao việc')); await pg.wait_for_timeout(500); kt(await pg.evaluate('__bd.L.id') == 'lg' and 'Xem lại kho giấy' in await pg.inner_text('#ben') and not await pg.is_visible('.giao'), 'giao xong vẫn ở màn đang làm, việc hiện ở cột trái'); await xong(pg, 'giao việc')
+    # 30/12 soát độc lập: đang sửa việc A mà bỏ ngang thì việc gõ sau không được đè lên A
+    KHO['giao'] = []; pg = await mo('/booth/ban-do/', (390, 844)); T = '.giao textarea'; D = lambda t: '#ben .ds button:has-text("%s")' % t
+    await pg.click(T); await pg.keyboard.type('Việc A có trước'); await pg.click(N('Giao việc')); await pg.wait_for_timeout(500)
+    await pg.click(D('Việc A có trước')); await pg.click(N('Sửa')); await pg.fill(T, ''); await pg.wait_for_timeout(200); kt(await pg.is_visible(N('Lưu')) and 'Đang sửa việc đã giao' in await pg.inner_text('.giao'), 'đang sửa mà xoá hết chữ: ô vẫn nói rõ là đang sửa')
+    await pg.click(D('Việc mẫu <b>một</b>')); await pg.wait_for_timeout(300); await pg.click('#ve'); await pg.wait_for_timeout(300); await pg.click(T); await pg.keyboard.type('Việc B gõ sau'); await pg.click(N('Giao việc')); await pg.wait_for_timeout(500)
+    kt(sorted(x['ten'] for x in KHO['giao']) == ['Việc A có trước', 'Việc B gõ sau'], 'bỏ sửa A rồi giao B: còn đủ hai việc %s' % [x['ten'] for x in KHO['giao']])
+    await pg.click(D('Việc A có trước')); await pg.click(N('Sửa')); await pg.click('#ve'); await pg.wait_for_timeout(400); kt(pg.url.endswith('/ban-do/') and await pg.input_value(T) == '' and not await pg.is_visible('.giao-them'), 'điện thoại: Quay lại khi đang sửa → về danh sách')
+    KHO['vp_hong'] = True; await pg.reload(); await pg.wait_for_timeout(1300); t = await pg.evaluate(TRAN); kt('Chưa đọc được việc của Văn phòng' in await pg.inner_text('#ben') and SACH(t), 'Văn phòng hỏng: danh sách nói rõ đang thiếu'); KHO['vp_hong'] = False; await xong(pg, 'sửa việc trên điện thoại')
     KHO['giao'] = []
 
 
