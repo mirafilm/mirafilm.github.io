@@ -7,7 +7,7 @@
   var T = {
     vi: { title: 'Khách hàng thân thiết', h1: '<span class="nw">Khách hàng thân thiết</span>', lead: 'Xem số lượt đã tích và quà của bạn.', phone: 'Số điện thoại', hint: 'Số đã lưu ở máy chụp, album hoặc quầy.', bad: 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.', go: 'Kiểm tra',
       num: function (s) { return 'Số ••• ' + s; }, luot: ' lượt', pb: 'Photobooth', sb: 'Selfbooth', gift: function (n) { return n > 1 ? 'Bạn có ' + n + ' quà chưa dùng' : 'Bạn có 1 quà chưa dùng'; }, noGift: 'Chưa có quà', han: function (d) { return 'Dùng tới ' + d; },
-      how: { pb: 'Ở màn Thanh toán của máy chụp, chọn tab <span class="nw">Khách hàng thân thiết</span> rồi nhập số này.', sb: 'Báo số này ở quầy khi thanh toán gói Selfbooth.' },
+      how: { pb: 'Ở màn Thanh toán của máy chụp, chọn tab <span class="nw">Khách hàng thân thiết</span> rồi nhập số điện thoại của bạn.', sb: 'Báo số điện thoại của bạn ở quầy khi thanh toán gói Selfbooth.' },
       next: function (n, m, q) { return '<span class="nw">Còn ' + n + ' lượt nữa tới mốc ' + m + ':</span> <span class="nw">' + q.charAt(0).toLowerCase() + q.slice(1) + '.</span>'; },
       vong: function (v) { return 'Vòng ' + v; }, used: 'Đã dùng', wait: 'Chưa dùng', het: 'Hết hạn', left: function (n) { return 'Còn ' + n + ' lượt'; },
       none: 'Số này chưa có lượt nào', noneP: '<span class="nw">Sau buổi chụp tới, quét QR album</span> <span class="nw">hoặc nhập số ở màn Thanh toán</span> <span class="nw">để tích lượt đầu tiên.</span>',
@@ -15,7 +15,7 @@
       daXoa: 'Đã xoá số khỏi chương trình.', lo: 'Lộ trình quà tặng', loP: 'Chụp đủ số lượt dưới đây là có quà.', loA: 'Các mốc có quà: lượt ', home: 'Về trang chủ Mirafilm', cs: 'Chính sách', loiMang: 'Chưa kết nối được. Thử lại sau ít phút.' },
     en: { title: 'Loyalty Program', h1: 'Loyalty Program', lead: 'See your visits and rewards.', phone: 'Phone number', hint: 'The number you saved at the booth, in your album or at the counter.', bad: 'Phone numbers have 10 digits and start with 0.', go: 'Check',
       num: function (s) { return 'Number ••• ' + s; }, luot: ' visits', pb: 'Photobooth', sb: 'Selfbooth', gift: function (n) { return n > 1 ? 'You have ' + n + ' unused rewards' : 'You have 1 unused reward'; }, noGift: 'No reward yet', han: function (d) { return 'Valid until ' + d; },
-      how: { pb: 'On the booth Payment screen, pick the Loyalty Program tab and enter this number.', sb: 'Give this number at the counter when you pay for Selfbooth.' },
+      how: { pb: 'On the booth Payment screen, pick the Loyalty Program tab and enter your phone number.', sb: 'Give your phone number at the counter when you pay for Selfbooth.' },
       next: function (n, m, q) { return '<span class="nw">' + n + ' more ' + (n === 1 ? 'visit' : 'visits') + ' to milestone ' + m + ':</span> <span class="nw">' + q.charAt(0).toLowerCase() + q.slice(1) + '.</span>'; },
       vong: function (v) { return 'Round ' + v; }, used: 'Used', wait: 'Unused', het: 'Expired', left: function (n) { return n + ' to go'; },
       none: 'No visits on this number yet', noneP: 'After your next session, scan the album QR or enter your number on the Payment screen.',
