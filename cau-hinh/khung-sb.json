@@ -4,7 +4,7 @@
   "Toạ độ theo khung Canva 576×768: [x, y, w, h, hình (r = chữ nhật, h = tim, s = hình đặc biệt), xoay (1 = ảnh nằm ngang trong ô)].",
   "canva_mau = id thiết kế mẫu Canva PC admin dùng tự điền; canva_o = tên ô trong mẫu Canva theo ĐÚNG thứ tự ô ở 'o'.",
   "Từ 23/12 web, PC admin (khung_sb.py) và Apps Script Chon anh cùng đọc file này: thêm khung chỉ cần thêm 1 mục ở 'khung' + ảnh nền trong chon-anh/. Lấy số bằng tools/khung-sb-tu-canva.py.",
-  "ten / ten_en = tên hiện cho khách; an: true = tạm ẩn khỏi hàng chọn (xem thử bằng ?khung=<id>); tren = ảnh trong suốt (PNG hoặc WebP) cả tấm in đè lên ảnh khách; tach_nen: true = chờ nhân viên tách nền rồi mới gửi album, vung_tach = vùng [x, y, w, h] PC admin so để biết đã tách nền (thiếu = vùng chữ bìa Tạp chí); hình ô xoay ngang ghi theo chiều ảnh, trang tự xoay.",
+  "ten / ten_en = tên hiện cho khách; an: true = tạm ẩn khỏi hàng chọn (xem thử bằng ?khung=<id>); tren = ảnh trong suốt (PNG hoặc WebP) cả tấm in đè lên ảnh khách; tach_nen: true = chờ nhân viên tách nền rồi mới gửi album, vung_tach = vùng [x, y, w, h] PC admin so để biết đã tách nền (thiếu = vùng chữ bìa Tạp chí), mau_nen = màu nền khung lộ ra trong vùng đó sau khi tách [đỏ, lục, lam]; hình ô xoay ngang ghi theo chiều ảnh, trang tự xoay.",
   "manh = khung nhỏ cắt trong album /a/, vien = phần trong viền ngoài (PC admin bỏ viền trước khi gửi album, đọc thẳng từ đây); đo lại từ bản xuất Canva khi đổi khung (21/12).", "Đổi khung trong Canva -> sửa file này, đẩy lên; tools/phien-ban.py tự tạo chung/khung-sb.js cho trang chọn ảnh + trang demo.",
   "chu = chữ in sẵn trên khung (để khách tránh chữ đè mặt); svg = hình ô tim / đặc biệt.",
   "phim = dải film vẽ đè lên khung (Tạp chí, 30/11, lấy từ mẫu Canva): [x, y, w, h, màu nền, màu chữ, [các ô nằm trong dải]]. Ô bìa Tạp chí: trang chọn ảnh tách nền người trên điện thoại khách để người đè lên chữ MIRAFILM (chỉ là bản xem trước).",
@@ -16,6 +16,7 @@
    "ten_en": "Fairy Tale",
    "tach_nen": true,
    "vung_tach": [3.2, 136.36, 231.35, 322.86],
+   "mau_nen": [125, 67, 70],
    "bg": "khung_cotich.webp",
    "tren": "khung_cotich_tren.webp",
    "o": [

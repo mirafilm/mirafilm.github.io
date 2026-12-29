@@ -1350,6 +1350,14 @@ async def main():
         kt(await pg.evaluate("document.querySelector('.slot .ph').getAttribute('src') === S.tach.anh1 && /transparent/.test(document.querySelector('.slot .in').getAttribute('style'))"), 'ô chân dung: tách xong thì hiện người trên nền khung')
         await pg.evaluate("S.tach.anh1 = ''; ve(); 0")
         kt(await pg.evaluate("document.querySelector('.slot .ph').getAttribute('src') === S.img.anh1"), 'tách nền lỗi thì giữ ảnh thường')
+        kt(await pg.evaluate("(S.khung = 'tapchi', S.ganK = { valentine: { gan: { 0: 1 }, act: 0 } }, dsKhung().join())") == 'cotich,valentine,tapchi,bao', 'Valentine đang ghép dở: đổi khung khác vẫn còn nút quay lại')
+        await pg.evaluate("S.khung = 'cotich'; S.ganK = {}; ve(); 0")
+        # ảnh hiện thẳng từ Drive: tách nền phải lấy bản data: của máy chủ, hỏng thì thử lại
+        tn = await pg.evaluate("""(async function () { var g = window.goi, q = [], b = boTach; S.img.anh2 = 'https://drive.google.com/thumbnail?id=anh2'; S.lon = {};
+          window.goi = function (x) { q.push(x); return Promise.resolve({ anh: { anh2: S.tach.anh1 || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' } }); };
+          window.boTach = function () { return Promise.resolve({ segment: function (cv) { return { confidenceMasks: [{ width: cv.width, height: cv.height, getAsFloat32Array: function () { return new Float32Array(cv.width * cv.height).fill(1); } }] }; } }); };
+          tachNen('anh2'); await new Promise(function (r) { setTimeout(r, 500); }); window.goi = g; window.boTach = b; return [q.length, /a=anh/.test(q[0] || ''), /^data:image.png/.test(S.tach.anh2 || '')]; })()""")
+        kt(tn == [1, True, True], 'ảnh từ Drive: tách nền dùng bản máy chủ trả về → %s' % tn)
         await pg.evaluate("ceMo(0); 0"); await pg.wait_for_timeout(100)
         kt('tách nền' in await pg.locator('.ce .f').inner_text() and not pg._loi, 'màn chỉnh ô chân dung báo trước sẽ tách nền %s' % pg._loi); await pg.close()
 

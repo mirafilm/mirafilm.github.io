@@ -123,6 +123,7 @@ var NHOM = (function () {
     return { khung: S.khung, gan: gan, bw: S.bw, cat: S.cat, xong: !!S.xong };
   }
   function theoBan(b) {   // máy không giữ nút: khung trên máy = khung của máy chốt
+    if (!KHUNG[b.khung]) return;   // trang mở từ trước khi có khung này: giữ nguyên khung đang xem, không làm hỏng trang
     var vt = {}; S.anh.forEach(function (a, i) { vt[a.id] = i; });
     S.khung = b.khung; S.bw = !!b.bw; S.cat = b.cat || {}; S.gan = {};
     Object.keys(b.gan || {}).forEach(function (o) { if (vt[b.gan[o]] !== undefined) S.gan[o] = vt[b.gan[o]]; });

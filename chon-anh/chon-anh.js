@@ -16,7 +16,7 @@ function chuKhungHtml(o, ox, oy, k) {  // ox, oy = góc trên trái của vùng 
     return '<span class="gt" style="' + p + 'width:' + d.w * k + 'px;font-size:' + d.f * k + 'px;text-align:' + (d.a || 'left') + ';' + (d.st || '') + '">' + d.t + '</span>';
   }).join('');
 }
-var S = { b2: false, buoc: 1, khay: 'tim', xl: {}, tach: {}, tachCho: {}, tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
+var S = { b2: false, buoc: 1, khay: 'tim', xl: {}, tach: {}, tachCho: {}, tachLoi: {}, tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
 var NN = (function () { try { var v = localStorage.getItem('mf_lang'); if (v) return v; } catch (e) {} var q = /[?&]lang=(vi|en)/.exec(location.search); if (q) return q[1]; return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; })();
 var TX = {
   vi: { tieude: 'Chọn ảnh ghép khung', o: 'Ô ', tam: 'tấm #', chuaco: 'chưa có ảnh', ngang: ' | nằm ngang',
@@ -64,7 +64,7 @@ function loiDich(m) { if (NN === 'vi') return m; for (var i = 0; i < LOI_EN.leng
 function tenKhung(k) { var K = KHUNG[k]; return K ? (NN === 'vi' ? K.ten : K.ten_en || K.ten) : k; }
 var XEM_KHUNG = (/[?&]khung=([a-z0-9_]+)/.exec(location.search) || [])[1] || '';
 if (KHUNG[XEM_KHUNG]) S.khung = XEM_KHUNG; else if (KHUNG[S.khung].an) S.khung = Object.keys(KHUNG).filter(function (k) { return !KHUNG[k].an; })[0] || S.khung;
-function dsKhung() { return Object.keys(KHUNG).filter(function (k) { return !KHUNG[k].an || k === XEM_KHUNG || k === S.khung; }); }
+function dsKhung() { return Object.keys(KHUNG).filter(function (k) { var g = S.ganK[k]; return !KHUNG[k].an || k === XEM_KHUNG || k === S.khung || !!(g && Object.keys(g.gan || {}).length); }); }   // khung ẩn mà khách đã đặt ảnh dở thì còn nút để quay lại
 function chonKhungHtml() {
   var ds = dsKhung();
   return '<div class="seg' + (ds.length > 3 ? ' nhieu' : '') + '"' + (ds.length > 3 ? '' : ' style="grid-template-columns:repeat(' + ds.length + ',minmax(0,1fr))"') + '>' +
@@ -481,8 +481,10 @@ function boTach() {
 function tachNen(id) {
   if (S.tach[id] !== undefined || S.tachCho[id]) return;
   S.tachCho[id] = 1;
-  var u0 = S.lon[id] || S.img[id];
-  Promise.all([boTach(), new Promise(function (ok, loi) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = loi; im.src = u0; })]).then(function (x) {
+  // ảnh lấy thẳng từ Drive thì trình duyệt không cho đọc điểm ảnh: phải dùng bản máy chủ trả về (data:)
+  var sach = [S.lon[id], S.img[id]].filter(function (u) { return u && (S.demo || /^(data|blob):/.test(u)); })[0];
+  var lay = sach ? Promise.resolve(sach) : goi('a=anh&f=' + encodeURIComponent(S.f) + '&s=1200&ids=' + id).then(function (r) { var u = r.anh && r.anh[id]; if (!u) throw new Error('không lấy được ảnh'); return u; });
+  Promise.all([boTach(), lay.then(function (u) { return new Promise(function (ok, loi) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = loi; im.src = u; }); })]).then(function (x) {
     var im = x[1], k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
     var cv = document.createElement('canvas'), g = cv.getContext('2d');
     cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
@@ -493,7 +495,11 @@ function tachNen(id) {
     if (m.width !== cv.width) throw new Error('mask ' + m.width + 'x' + m.height);
     g.putImageData(d, 0, 0); kq.close && kq.close();
     S.tach[id] = cv.toDataURL('image/png');
-  }).catch(function (e) { console.log('[tach]', e); S.tach[id] = ''; }).then(function () { delete S.tachCho[id]; if (!S.ce) veSau(); });
+    delete S.tachCho[id];
+  }).catch(function (e) {   // lỗi mạng: thử lại 2 lần, vẫn hỏng thì giữ ảnh thường
+    console.log('[tach]', e); S.tachLoi[id] = (S.tachLoi[id] || 0) + 1;
+    if (S.tachLoi[id] < 3) setTimeout(function () { delete S.tachCho[id]; tachNen(id); }, 3000); else { S.tach[id] = ''; delete S.tachCho[id]; }
+  }).then(function () { if (!S.ce) veSau(); });
 }
 
 // ---- nhận diện khuôn mặt (bản thử: chạy trên điện thoại; bản thật sẽ để PC admin làm sẵn) ----
