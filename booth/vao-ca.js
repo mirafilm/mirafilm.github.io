@@ -1,4 +1,5 @@
 /* global moiNhat, lkKem, $, esc, goi, dangTai, bao, thuNgay, cong, ngay */
+// 30/12: đổi số phiên bản, vì bộ nhớ đệm giữ bản cũ ở địa chỉ mới.
 // 17/12 (Hào): tab Vào ca cũ là 1 danh sách dài. Giờ: Vào ca = ai đang trong ca ở 3 CN + đúng giờ 4 tuần (+ nhật ký thu gọn);
 // Lịch tuần (tuần này / tuần sau đã chốt, ai làm ca nào) nằm ngay trong tab Vào ca (18/12, Hào gộp). Số liệu: lệnh vaoCaTQ (may-chu src/vao-ca.js).
 var VC_D = {}, LT_CUON = 0, LT_TUAN = '', LT_XEM = 'ngay', LT_CN = '';
