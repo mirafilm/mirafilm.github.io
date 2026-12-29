@@ -37,6 +37,7 @@ img{display:block}
 .seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
 .choice{min-height:56px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;text-align:center}
 .choice b{font-size:17px;line-height:22px;font-weight:500;color:var(--velvet)}
+.choice em{font:600 11px/14px var(--mono);letter-spacing:-.02em;white-space:nowrap;opacity:.8}
 .choice span{font-size:12px;line-height:16px;white-space:nowrap}
 .choice.on{background:var(--velvet);border-color:var(--velvet);color:var(--on-velvet)}
 .choice.on b{color:var(--marquee)}

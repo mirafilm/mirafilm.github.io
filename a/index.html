@@ -576,14 +576,15 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       var w = a[0].naturalWidth, h = a[0].naturalHeight, khe = Math.round(w * .06), c = document.createElement('canvas');
       c.width = w * 2 + khe; c.height = h; var g = c.getContext('2d');
       g.drawImage(a[0], 0, 0, w, h); g.drawImage(a[1], w + khe, 0, w, h);
-      return new Promise(function (ok) { c.toBlob(function (b) { ok(URL.createObjectURL(b)); }, 'image/png'); });
+      // 29/12: iPhone thiếu bộ nhớ thì toBlob trả null → báo hỏng để inRa hiện dải đầu, không đứng chờ mãi
+      return new Promise(function (ok, loi) { c.toBlob(function (b) { c.width = c.height = 0; if (b) ok(URL.createObjectURL(b)); else loi(new Error('ghep hai dai')); }, 'image/png'); });
     });
   }
   function inRa(hai) {
     if (daIn && (!hai || daiHai)) return;
     var dangChay = daIn; daIn = true; daiHai = !!hai;
     var img = $('photo');
-    img.onload = function () { $('cho').textContent = ''; $('cho').classList.remove('nv'); if (dangChay) return; (img.decode ? img.decode() : Promise.resolve()).catch(function () { }).then(function () { sanSang = true; if (raf && !daXong) return; if (daXong && dangSom) xong(); else chay(); }); };
+    img.onload = function () { $('cho').textContent = ''; $('cho').classList.remove('nv'); if (sanSang) return; /* 29/12: dải 2 tới lúc dải đầu chưa hiện thì vẫn phải chạy tiếp, không đứng chờ */ (img.decode ? img.decode() : Promise.resolve()).catch(function () { }).then(function () { sanSang = true; if (raf && !daXong) return; if (daXong && dangSom) xong(); else chay(); }); };
     img.onerror = function () { if (!dangChay) daIn = false; };
     var mot = function () { napGhep('ghep.jpg').then(function (g) { img.classList.toggle('gon', !!g.gon); img.src = g.nho; }, function () { img.src = f('ghep.jpg'); }); };   // .gon = bản hiển thị: chặn nhấn giữ lưu nhầm, chạm vào mở bản gốc
     if (!hai) { mot(); return; }
@@ -714,7 +715,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (a) { e.preventDefault(); moXem([].indexOf.call($('anhs').querySelectorAll('.anh'), a)); }
     else if (g && coGhep()) { e.preventDefault(); moXem(0, true); }
   }, { passive: false });
-  function coGhep() { var im = $('photo'); return A && !daiHai && im.complete && im.naturalWidth && A.file.some(function (x) { return x.t === 'ghep.jpg'; }); }
+  function coGhep() { var im = $('photo'); return A && !im.classList.contains('hai') && im.complete && im.naturalWidth && A.file.some(function (x) { return x.t === 'ghep.jpg'; }); }
   $('photo').addEventListener('click', function () { if (coGhep()) moXem(0, true); });
   // lưới: chặn menu nhấn giữ (Android "Tải ảnh xuống") – ảnh lưới chỉ là bản nhỏ
   $('anhs').addEventListener('contextmenu', function (e) { if (e.target.tagName === 'IMG') e.preventDefault(); });

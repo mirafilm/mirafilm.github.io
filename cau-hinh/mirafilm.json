@@ -51,8 +51,11 @@
     "combo_ngan": { "vi": "1 combo = 1 tấm ảnh ghép khung hoàn chỉnh", "en": "1 print set = 1 finished framed print" }
   },
   "anh_dai_dien_phong": {
-    "_ghi_chu": "Ảnh trên thẻ phòng ở /dat-lich/ (id ảnh trong cau-hinh/anh-mau.json). Phòng không ghi ở đây: lấy ảnh ngang đầu tiên; chỉ có ảnh dọc thì hiện 2 ảnh dọc cạnh nhau (16/12/2026, Hào: ảnh dọc bị cắt)",
-    "The Elevator": "11MJ6M4sncRYPBUidtyhwzRvs51g4iQLG"
+    "_ghi_chu": "Ảnh trên thẻ phòng ở /dat-lich/ (id ảnh trong cau-hinh/anh-mau.json). Phòng không ghi ở đây: lấy ảnh ngang đầu tiên; chỉ có ảnh dọc thì hiện 2 ảnh dọc cạnh nhau (16/12/2026, Hào: ảnh dọc bị cắt). VD: \"The Elevator\": \"<id ảnh>\""
+  },
+  "canh_anh_poster": {
+    "_ghi_chu": "Poster phòng nhỏ ở trang chủ cắt dọc giữa ảnh. Ảnh nào người đứng lệch thì ghi id ảnh: 0 = lấy mép trái, 100 = mép phải (29/12/2026)",
+    "1JYmWsp9ugE2CtCB9nLfKERiOuQssP0Tn": 0
   },
   "loai_phong": {
     "pb": {
@@ -84,7 +87,7 @@
       },
       "phuong": {
         "vi": "P. Tân Định (Q1), TP HCM",
-        "en": "Tan Dinh Ward (District 1), HCMC"
+        "en": "Tan Dinh Ward (District 1), HCM City"
       },
       "ban_do": "https://maps.app.goo.gl/R5tTfhqhQQ7k7NMP8",
       "mat_tien": {"anh": "mat-tien-q1"},
@@ -122,7 +125,7 @@
       },
       "phuong": {
         "vi": "P. Xuân Hòa (Q3), TP HCM",
-        "en": "Xuan Hoa Ward (District 3), HCMC"
+        "en": "Xuan Hoa Ward (District 3), HCM City"
       },
       "ban_do": "https://maps.app.goo.gl/7kqTDypNSYaVk5xR8",
       "mat_tien": {"anh": "mat-tien-q3"},
@@ -164,7 +167,7 @@
       },
       "phuong": {
         "vi": "P. Chợ Lớn (Q5), TP HCM",
-        "en": "Cho Lon Ward (District 5), HCMC"
+        "en": "Cho Lon Ward (District 5), HCM City"
       },
       "ban_do": "https://maps.app.goo.gl/NwVeaCZAJWM5d9t3A",
       "mat_tien": {"anh": "mat-tien-q5"},
