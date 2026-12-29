@@ -1,4 +1,5 @@
 // Tab Lịch: Ca của tôi (ca + lương ước tính, xin đổi ca / xoay gấp) · Bảng ca (cả tuần của chi nhánh, tự làm mới 15 giây).
+// 30/12: đổi số phiên bản, vì bộ nhớ đệm giữ bản cũ ở địa chỉ mới.
 // 06/12 (Hào): Bảng ca là chỗ đăng ký + xếp ca – chạm 1 ô ca mở bảng thao tác: nhân viên đăng ký / bỏ / xin xoay gấp / làm thay; quản lý xếp người (chỉ CN mình phụ trách, CN khác chỉ xem).
 // Máy chủ: btNV 'dk' {fn: dkThongTin3 | dkTuan3 | dkBam | dkQL | dkGhi} → Durable Object (tên = tài khoản, PIN máy chủ tự điền);
 //          btNV 'caToi' (Apps Script dkCaToi) · 'xinDoi' / 'dsDoi' (doi-ca.js).
