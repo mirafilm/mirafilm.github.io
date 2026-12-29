@@ -1757,6 +1757,12 @@ async def main():
         await pg.select_option('#st select >> nth=0', ''); await pg.wait_for_timeout(500); kt(await thuTu() == 'cbagh' and PHIEN_GIA['story'].get('cn') == '', 'Ảnh story: về Cả tiệm đủ mọi phòng')
         kt(await pg.evaluate("(()=>{var c=CN;CN=['CN3'];var d=document.createElement('select');d.innerHTML=stChonPhong();CN=c;return [].map.call(d.options,o=>o.text).join()})()") == 'Cả CN3,Marquee,Cabin,Spotlight', 'Ảnh story: quản lý 1 chi nhánh thấy các phòng của mình')
         await pg.evaluate('goi=_goi;0')
+        # Codex 29/12: đang chọn ảnh tải về mà đổi phòng → thôi chế độ tải; phòng hết ảnh lúc tải ngầm → ô chọn bỏ phòng đó, giữ phòng đang chọn
+        cx = await pg.evaluate('''async()=>{var r={},that=goi,cho=()=>new Promise(k=>setTimeout(k,500)),op=()=>[...document.querySelector('#st select').options].map(o=>o.value);
+          stMo('cccccccccccc');ST_TAI=true;stDoiPhong('The Marquee');r.tai=ST_TAI;r.chon=ST_CHON;
+          ST_TAI=true;goi=(l,a)=>l!=='story'?that(l,a):that(l,a).then(d=>(d=JSON.parse(JSON.stringify(d)),d.ds=d.ds.filter(x=>x.phong!=='The Spotlight'),d));
+          veSt(true);await cho();r.op=op().indexOf('The Spotlight')<0;r.giu=document.querySelector('#st select').value;goi=that;ST_TAI=false;stDoiPhong('');veSt();await cho();r.lai=op().indexOf('The Spotlight')>0;return r}''')
+        kt(cx == {'tai': False, 'chon': '', 'op': True, 'giu': 'The Marquee', 'lai': True}, 'Ảnh story: đổi phòng thôi chế độ tải, phòng hết ảnh rời ô chọn (%s)' % cx)
         # khách có khi chỉ chỉnh 1–2 ảnh: hiện đủ, ảnh khách chỉnh đứng đầu và có nhãn (Hào 28/12)
         kt('3 ảnh khách chỉnh' in await pg.inner_text(o('bbbbbbbbbbbb')) and (await pg.get_attribute(o('bbbbbbbbbbbb') + ' img', 'src')).endswith('/n-k1.jpg'), 'Ảnh story: ô album khách đã gửi ảnh hiện ảnh khách chỉnh, bản nhỏ')
         await pg.click(o('bbbbbbbbbbbb')); await pg.wait_for_timeout(200)
@@ -2394,7 +2400,8 @@ async def main():
         await pg.click('#navDuoi >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Ảnh story")'); await pg.wait_for_timeout(600); await chup(pg, 'booth-story-dt')
         kt(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Ảnh story: điện thoại không vuốt ngang')
         # 29/12: tên phòng dài nhất vẫn đọc hết trong ô chọn ở 390px
-        kt(await pg.evaluate("(()=>{var s=document.querySelector('#st select'),c=getComputedStyle(s),x=document.createElement('canvas').getContext('2d');x.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;return x.measureText('Velvet Noir').width+parseFloat(c.paddingLeft)+22<=s.clientWidth})()"), 'Ảnh story: điện thoại đọc đủ tên phòng trong ô chọn')
+        await pg.evaluate("cauHinh().then(c=>{window.CH_KT=[].concat(...c.chi_nhanh.map(x=>x.phong.map(p=>p.ten)))})")
+        kt(await pg.evaluate("(()=>{var s=document.querySelector('#st select'),c=getComputedStyle(s),x=document.createElement('canvas').getContext('2d');x.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;return Math.max(...CH_KT.map(p=>x.measureText(stTenGon(p)).width))+parseFloat(c.paddingLeft)+22<=s.clientWidth})()"), 'Ảnh story: điện thoại đọc đủ tên phòng trong ô chọn')
         await pg.click('#st .o >> nth=2'); await pg.wait_for_timeout(300); await chup(pg, 'booth-story-ct-dt', False)
         kt(await pg.evaluate("getComputedStyle($('stCt')).position") == 'fixed' and await pg.evaluate("$('stCt').scrollWidth <= $('stCt').clientWidth"), 'Ảnh story: điện thoại – chi tiết mở toàn màn hình, không tràn ngang')
         await pg.click('#stCt button:text-is("Sau")'); await pg.wait_for_timeout(150); kt('4 / 5' in await pg.inner_text('#stCt .stDieu'), 'Ảnh story: nút Sau sang album kế')

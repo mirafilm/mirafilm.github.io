@@ -66,6 +66,8 @@ function stGhep(d, goc) {
   if (SX && !SX.ph && con[SX.id] && JSON.stringify(stTepTai(con[SX.id])) !== JSON.stringify(stTepTai(cuDs[SX.id]))) { var chon = SX.chon; stXem(SX.id, SX.ds[SX.i || 0]); SX.ds.forEach(function (t) { if (chon[t]) SX.chon[t] = 1 }); }
   if (bot) [].forEach.call(document.querySelectorAll('#stDs .luoiPh'), function (l) { l.previousElementSibling.outerHTML = stNgay(stLuc(con[l.firstElementChild.getAttribute('data-al')]).slice(0, 10)) });   // số album của ngày, cả album chưa vẽ tới
   if (bot && stTim(ST_CHON)) stCt(stTim(ST_CHON));   // số thứ tự và nút Trước, Sau
+  var sp = document.querySelector('#st .stHaiO select'), moi = document.createElement('select'), gt = function (s) { return [].map.call(s.options, function (o) { return o.value }).join('|') };
+  moi.innerHTML = stChonPhong(); if (sp && gt(sp) !== gt(moi)) sp.innerHTML = moi.innerHTML;   // phòng vừa hết ảnh hoặc mới có ảnh
   if ($('stLoc')) $('stLoc').innerHTML = stNutLoc();
   var tl = document.querySelector('#st .stTlO'); if (tl) tl.outerHTML = stSoLieu(stLocPh(), d.tl);
 }
@@ -101,12 +103,13 @@ function stNhoPhong(ds, cn) {   // phòng nào có ảnh story, thuộc chi nhá
   Object.keys(cu).forEach(function (p) { if (p === ST_PH || (cn && cu[p] !== cn)) ST_PHG[p] = cu[p] });
   ds.forEach(function (x) { if (x.phong) ST_PHG[x.phong] = x.cn });
 }
+function stTenGon(p) { return p.replace(/^The /, '').replace(/ - .*$/, '') }   // ô trên điện thoại hẹp: "The Pop Art - Grunge" → "Pop Art", tên đủ nằm ở dòng số liệu
 function stChonPhong() {
   var nhieu = CN.length > 1, nay = ST_PH || (ST_CN ? 'cn:' + ST_CN : ''), tt = ST_SD.tt;
   var o = function (v, t) { return '<option value="' + esc(v) + '"' + (v === nay ? ' selected' : '') + '>' + esc(t) + '</option>' };
   return o('', nhieu ? 'Cả tiệm' : 'Cả ' + (CN[0] || 'tiệm')) + CN.map(function (c) {
     var ph = Object.keys(ST_PHG).filter(function (p) { return ST_PHG[p] === c }).sort(function (p, q) { return (p in tt ? tt[p] : 999) - (q in tt ? tt[q] : 999) || p.localeCompare(q) });
-    var dc = (ST_SD.cn.filter(function (x) { return x.ma === c })[0] || {}).dc, ds = (nhieu ? o('cn:' + c, 'Cả ' + c) : '') + ph.map(function (p) { return o(p, p.replace(/^The /, '')) }).join('');   // ô trên điện thoại hẹp: bỏ chữ The để đọc được hết tên phòng
+    var dc = (ST_SD.cn.filter(function (x) { return x.ma === c })[0] || {}).dc, ds = (nhieu ? o('cn:' + c, 'Cả ' + c) : '') + ph.map(function (p) { return o(p, stTenGon(p)) }).join('');
     return ds && '<optgroup label="' + esc(c + (dc ? ' · ' + dc : '')) + '">' + ds + '</optgroup>';
   }).join('');
 }
@@ -119,7 +122,7 @@ function stNutLoc() { return 'Đã đăng <span>' + stLocPh().filter(stCoDang).l
 function veSt2() {
   var ds = stLocPh(), op = function (ls, v) { return ls.map(function (x) { return '<option value="' + x[0] + '"' + (v === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') }, dau = ST_XEP === 'cu' ? 1 : -1;
   ST_DS = ds.filter(function (x) { return !ST_DA || stCoDang(x) }).sort(function (p, q) { return dau * stLuc(p).localeCompare(stLuc(q)) || (p.album < q.album ? -1 : 1) });
-  ST_VE = Math.min(ST_LO, ST_DS.length); if (ST_DS.indexOf(stTim(ST_CHON)) < 0) ST_CHON = '';
+  ST_VE = Math.min(ST_LO, ST_DS.length); if (ST_DS.indexOf(stTim(ST_CHON)) < 0) { ST_CHON = ''; ST_TAI = false; }
   var cuon = $('stCt') && ST_CHON ? $('stCt').scrollTop : 0;
   $('st').innerHTML = '<h2>Ảnh story</h2><div class="chip stHaiO"><select aria-label="Chi nhánh, phòng" onchange="stDoiPhong(this.value)">' + stChonPhong() + '</select>' +
     '<select aria-label="Sắp xếp" onchange="stXep(this.value)">' + op([['moi', 'Mới nhất'], ['cu', 'Cũ nhất']], ST_XEP) + '</select><button id="stLoc" data-nut="tu-do" class="' + (ST_DA ? 'on' : '') + '" aria-pressed="' + ST_DA + '" aria-label="Chỉ xem ảnh đã đăng" onclick="ST_DA=!ST_DA;veSt2()">' + stNutLoc() + '</button></div>' + stSoLieu(ds, ST_D.d.tl) +
