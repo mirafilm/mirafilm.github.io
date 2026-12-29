@@ -3,9 +3,10 @@
 
 Không dò bằng mắt: số lấy thẳng từ bố cục Canva (công cụ read-design của Canva, open_transaction=true, rồi huỷ transaction).
 
-  python3 tools/khung-sb-tu-canva.py --bo-cuc bo-cuc.json --anh xuat.png --id tet --ten "Tết" --ra /tmp/tet [--lop-tren lop.png]
+  python3 tools/khung-sb-tu-canva.py --bo-cuc bo-cuc.json --anh xuat.png --id tet --ten "Tết" --ra /tmp/tet [--lop-tren lop.png] [--nen-trong nen.png]
   python3 tools/khung-sb-tu-canva.py --bo-cuc bo-cuc.json --so-voi bao      # so với khung đang dùng trong cau-hinh/khung-sb.json
 
+nen.png = bản xuất đã xoá hết ảnh mẫu (cần khi ô ảnh sẽ tách nền: sau lưng khách là nền khung, không phải màu xám).
 bo-cuc.json = kết quả read-design (có design_content). KHÔNG tự sửa cau-hinh/khung-sb.json: chỉ in/ghi bản đề xuất để người duyệt.
 Mẫu Canva cần có: trang tỉ lệ 3:4; mỗi ô ảnh gắn nhãn dữ liệu (Autofill); mỗi khung nhỏ là 1 nhóm (Group);
 đường cắt là các đường kẻ thẳng (line) – có đường cắt thì mép khung nhỏ khớp chính xác hơn.
@@ -47,9 +48,30 @@ def chi_net_thang(d):
     return not re.search(r'[CcSsQqTtAa]', d)
 
 
+def cung(x, y, rx, ry, xoay, lon, chieu, x1, y1):
+    """Nét cung (A) của SVG -> các điểm trên cung (công thức đổi đầu mút -> tâm của chuẩn SVG)."""
+    rx, ry = abs(rx), abs(ry)
+    if not rx or not ry or (x, y) == (x1, y1):
+        return [(x1, y1)]
+    f = math.radians(xoay); c, s = math.cos(f), math.sin(f)
+    dx, dy = (x - x1) / 2, (y - y1) / 2
+    px, py = c * dx + s * dy, c * dy - s * dx
+    k = max(1.0, math.sqrt((px / rx) ** 2 + (py / ry) ** 2)); rx, ry = rx * k, ry * k
+    m = (rx * py) ** 2 + (ry * px) ** 2
+    q = math.sqrt(max(0.0, (rx * ry) ** 2 / m - 1)) * (-1 if bool(lon) == bool(chieu) else 1)
+    qx, qy = q * rx * py / ry, -q * ry * px / rx
+    cx, cy = c * qx - s * qy + (x + x1) / 2, s * qx + c * qy + (y + y1) / 2
+    a0, a1 = math.atan2((py - qy) / ry, (px - qx) / rx), math.atan2((-py - qy) / ry, (-px - qx) / rx)
+    d = (a1 - a0) % (2 * math.pi)
+    if not chieu: d -= 2 * math.pi
+    n = max(2, math.ceil(abs(d) / 0.12))
+    g = [a0 + d * i / n for i in range(1, n + 1)]
+    return [(cx + c * rx * math.cos(a) - s * ry * math.sin(a), cy + s * rx * math.cos(a) + c * ry * math.sin(a)) for a in g[:-1]] + [(x1, y1)]
+
+
 def lam_phang(d):
-    """Path SVG (M L H V C S Z, tuyệt đối/tương đối) -> các vòng điểm, để tô ô hình đặc biệt."""
-    so_can = {'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'S': 4, 'Z': 0}
+    """Path SVG (M L H V C S A Z, tuyệt đối/tương đối) -> các vòng điểm, để tô ô hình đặc biệt."""
+    so_can = {'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'S': 4, 'A': 7, 'Z': 0}
     vong, x, y, dk = [], 0.0, 0.0, None
     for c, so in re.findall(r'([A-Za-z])([^A-Za-z]*)', d):
         n = [float(v) for v in re.findall(r'-?(?:\d+\.?\d*|\.\d+)', so)]
@@ -61,6 +83,10 @@ def lam_phang(d):
             continue
         for i in range(0, len(n), so_can[C]):
             v = n[i:i + so_can[C]]
+            if C == 'A':
+                xc, yc = v[5] + (x if tuong_doi else 0), v[6] + (y if tuong_doi else 0)
+                vong[-1] += cung(x, y, *v[:5], xc, yc); dk = None; x, y = xc, yc
+                continue
             if tuong_doi:
                 v = [a + ((y if C == 'V' else x) if so_can[C] == 1 else (x, y)[t % 2]) for t, a in enumerate(v)]
             if C == 'M' and i == 0:
@@ -78,6 +104,20 @@ def lam_phang(d):
             if C not in 'CS': dk = None
             x, y = vong[-1][-1]
     return vong
+
+
+def da_giac(e, d):
+    """Hình 1 nét thẳng không phải chữ nhật (vd. bát giác): (viewBox, path) đã giãn kiểu 9 mảnh của Canva; chữ nhật -> None."""
+    v, n = e['viewBox'], e.get('nineSlice') or {}
+    g = [p for vong in lam_phang(d) for p in vong]
+    if all(min(x - v['left'], v['left'] + v['width'] - x) < 0.01 and min(y - v['top'], v['top'] + v['height'] - y) < 0.01 for x, y in g):
+        return None
+    if n:   # góc giữ nguyên cỡ, chỉ phần giữa giãn
+        s, c = n['sliceBox'], n['resizeCenter']
+        gian = lambda t, dau, dai, moi: t if t <= dau else t + moi - dai if t >= dau + dai else dau + (t - dau) * moi / dai
+        g = [(gian(x, s['left'], s['width'], c['width']), gian(y, s['top'], s['height'], c['height'])) for x, y in g]
+        v = dict(v, width=round(v['width'] + c['width'] - s['width'], 2), height=round(v['height'] + c['height'] - s['height'], 2))
+    return v, 'M' + 'L'.join(f'{x:.2f} {y:.2f}'.replace('.00', '') for x, y in g) + 'Z'
 
 
 def hop_path(d):
@@ -143,6 +183,8 @@ def doc(bo_cuc):
                 hinh = (e['viewBox'], d)
             elif d and len(e['paths']) > 1:
                 b = hop_con(e, hop_path(d))
+            elif d:
+                hinh = da_giac(e, d)
             if q not in (0, 270):
                 canh_bao.append(f'Ô "{nhan}" xoay {q}°: trang chọn ảnh mới hỗ trợ đứng thẳng và xoay ngang (-90°)')
             o.append({'nhan': nhan, 'b': [v * k for v in b], 'xoay': q == 270, 'hinh': hinh, 'z': thu_tu, 'e': e, 'cha': cha})
@@ -312,14 +354,15 @@ def tia_mep(muc, khung, anh, nen):
             r[0:4] = [h[0] / 2, h[1] / 2, (h[2] - h[0]) / 2, (h[3] - h[1]) / 2]
 
 
-def lam_anh(muc, svg, anh, lop_tren, ra, id_):
+def lam_anh(muc, svg, anh, lop_tren, ra, id_, trong=None):
     """Ảnh nền web (che ảnh mẫu trong ô), ảnh nhỏ chọn khung, tấm kiểm tra có đánh số ô + viền khung nhỏ."""
     from PIL import Image, ImageDraw, ImageFont
     im = Image.open(anh).convert('RGB')
     s = im.width / W
     nen = im.copy()
     ve = ImageDraw.Draw(nen)
-    for r in muc['o']:
+    if trong: nen.paste(Image.open(trong).convert('RGB').resize(im.size, Image.LANCZOS))   # bản xuất đã bỏ hết ảnh mẫu: không phải che ô
+    for r in ([] if trong else muc['o']):
         h = [r[0] * s, r[1] * s, (r[0] + r[2]) * s, (r[1] + r[3]) * s]
         if r[4] == 'r':
             ve.rectangle(h, fill='#d9d6d0')
@@ -327,12 +370,14 @@ def lam_anh(muc, svg, anh, lop_tren, ra, id_):
             hop_v, d = svg.get(r[4]) or json.load(open(os.path.join(GOC, 'cau-hinh', 'khung-sb.json'), encoding='utf-8'))['svg'][r[4]]
             vx, vy, vw, vh = (float(v) for v in hop_v.split())
             for vong in lam_phang(d):
-                ve.polygon([((x - vx) / vw * (h[2] - h[0]) + h[0], (y - vy) / vh * (h[3] - h[1]) + h[1]) for x, y in vong], fill='#d9d6d0')
+                tl = [((x - vx) / vw, (y - vy) / vh) for x, y in vong]
+                if len(r) > 5: tl = [(y, 1 - x) for x, y in tl]   # ô xoay ngang (-90°): path theo chiều ảnh, xoay theo trang
+                ve.polygon([(x * (h[2] - h[0]) + h[0], y * (h[3] - h[1]) + h[1]) for x, y in tl], fill='#d9d6d0')
     os.makedirs(ra, exist_ok=True)
     if lop_tren:
         lt = Image.open(lop_tren).convert('RGBA').resize(im.size, Image.LANCZOS)
         nen.paste(lt, (0, 0), lt)
-        lt.resize((1152, 1536), Image.LANCZOS).save(os.path.join(ra, f'khung_{id_}_tren.png'), optimize=True)
+        lt.resize((1152, 1536), Image.LANCZOS).quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(os.path.join(ra, f'khung_{id_}_tren.png'), optimize=True)
     nen.resize((1152, 1536), Image.LANCZOS).save(os.path.join(ra, muc['bg']), quality=82, optimize=True)
     nen.resize((288, 384), Image.LANCZOS).save(os.path.join(ra, f'khung_{id_}_nho.jpg'), quality=80, optimize=True)
     kt = im.resize((1152, 1536), Image.LANCZOS); ve = ImageDraw.Draw(kt)
@@ -353,7 +398,7 @@ def lam_anh(muc, svg, anh, lop_tren, ra, id_):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--bo-cuc', required=True); p.add_argument('--anh'); p.add_argument('--lop-tren')
+    p.add_argument('--bo-cuc', required=True); p.add_argument('--anh'); p.add_argument('--lop-tren'); p.add_argument('--nen-trong')
     p.add_argument('--id', default='moi'); p.add_argument('--ten', default=''); p.add_argument('--ten-en', default=''); p.add_argument('--ra'); p.add_argument('--so-voi')
     a = p.parse_args()
     if not re.fullmatch(r'[a-z0-9_]{2,20}', a.id):
@@ -373,7 +418,7 @@ def main():
     if a.ra:
         os.makedirs(a.ra, exist_ok=True)
         json.dump({'khung': {a.id: muc}, 'svg': svg, 'lop_de': kq['de']}, open(os.path.join(a.ra, 'de-xuat.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        if a.anh: lam_anh(muc, svg, a.anh, a.lop_tren, a.ra, a.id)
+        if a.anh: lam_anh(muc, svg, a.anh, a.lop_tren, a.ra, a.id, a.nen_trong)
 
 
 if __name__ == '__main__':

@@ -315,6 +315,12 @@
     "hai_buoc": true,
     "khung": [
       {
+        "id": "cotich",
+        "vi": "Cổ tích",
+        "en": "Fairy Tale",
+        "o": 10
+      },
+      {
         "id": "tapchi",
         "vi": "Tạp chí",
         "en": "Magazine",
@@ -325,16 +331,10 @@
         "vi": "Báo",
         "en": "Newspaper",
         "o": 9
-      },
-      {
-        "id": "valentine",
-        "vi": "Valentine",
-        "en": "Valentine",
-        "o": 9
       }
     ],
     "trang_den": "cả tấm, không theo từng ảnh",
-    "tai_len_toi_da_moi_combo": 9,
+    "tai_len_toi_da_moi_combo": 10,
     "anh_nho_canh_px": 1200,
     "anh_lon_canh_px": 3000
   },
@@ -407,7 +407,7 @@
     "doi_soat_cn": ["CN1", "CN2", "CN3"]
   },
   "khung_anh": {
-    "_ghi_chu": "Ảnh xem trước ở /khung/pb/<kho>-<số 2 chữ số>.jpg và /khung/sb/<anh>. Self-booth: ảnh bộ khung (B&W = Tạp chí, Icon = Báo, Valentine). Thêm khung mới: thả ảnh vào thư mục rồi cập nhật danh sách.",
+    "_ghi_chu": "Ảnh xem trước ở /khung/pb/<kho>-<số 2 chữ số>.jpg và /khung/sb/<anh>. Self-booth: ảnh bộ khung (B&W = Tạp chí, Icon = Báo, cotich = Cổ tích). Thêm khung mới: thả ảnh vào thư mục rồi cập nhật danh sách.",
     "photobooth": [
       {
         "kho": "2x6",
@@ -440,9 +440,9 @@
         "o": 9
       },
       {
-        "anh": "set-valentine.jpg",
-        "khung": "valentine",
-        "o": 9
+        "anh": "set-cotich.jpg",
+        "khung": "cotich",
+        "o": 10
       }
     ]
   },

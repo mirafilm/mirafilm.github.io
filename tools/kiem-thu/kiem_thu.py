@@ -1334,6 +1334,25 @@ async def main():
         kt(await pg.evaluate("DEM.ds[0]") == '{"t":"ca","k":{"xemlai":1}}', 'khách mở lại sau khi gửi đủ: chỉ tính mở lại')
         await pg.evaluate("DEM.ds.length=0; DEM.bat(false); DEM.dem('lai'); DEM.gui()"); kt(await pg.evaluate("DEM.ds.length") == 0, 'tắt trong mirafilm.json thì không gửi'); kt(not pg._loi, 'đếm: không lỗi JS %s' % pg._loi); await pg.close()
 
+        print('Chọn ảnh: khung Cổ tích thay Valentine')   # 29/12
+        pg = await trang(b, '/chon-anh/#thuMucThu123456')
+        await pg.route('https://script.google.com/**', moGia); await pg.route('**/chon-chung*', lambda r: r.abort())
+        await pg.reload(); await pg.wait_for_timeout(1200); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
+        nut = "[...document.querySelectorAll('[data-khung]')].map(e => e.dataset.khung).join()"
+        kt(await pg.evaluate(nut) == 'cotich,tapchi,bao' and await pg.evaluate("S.khung") == 'cotich', 'chọn ảnh: Cổ tích đứng đầu, không còn nút Valentine')
+        kt(await pg.evaluate("[S.khung = 'valentine', ve(), 0][2]") == 0 and 'valentine' in await pg.evaluate(nut) and await pg.locator('.slot').count() == 9, 'lượt cũ đang dùng Valentine vẫn mở và đổi ảnh được')
+        kt(await pg.evaluate("(function () { var o = KHUNG.cotich.o; return o.length === 10 && KHUNG.cotich.canva_o.length === 10 && Object.keys(KHUNG).every(function (k) { return KHUNG[k].o.every(function (r) { return r[4] === 'r' || SVG[r[4]]; }); }); })()"), 'khung Cổ tích đủ 10 ô, hình ô nào cũng có nét vẽ')
+        # ô in nằm ngang có hình riêng: mặt nạ phải tải được (ngoặc trong địa chỉ làm hỏng url) và xoay theo trang
+        mk = await pg.evaluate("""(async function () { var d = document.createElement('i'); d.setAttribute('style', mask('cotich_giay', 1)); var m = d.style.webkitMaskImage || d.style.maskImage || '';
+          var im = new Image(); im.src = m.replace(/^url\\(["']?|["']?\\)$/g, ''); await im.decode(); return [!!m, decodeURIComponent(im.src).indexOf("viewBox='0 0 158.4 187'") > 0]; })()""")
+        kt(mk == [True, True], 'ô trang sách xé: mặt nạ tải được, xoay đúng chiều → %s' % mk)
+        await pg.evaluate("S.khung = 'cotich'; S.gan = { 0: 0 }; S.tach.anh1 = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; S.img.anh1 = S.tach.anh1 + '#goc'; ve(); 0")
+        kt(await pg.evaluate("document.querySelector('.slot .ph').getAttribute('src') === S.tach.anh1 && /transparent/.test(document.querySelector('.slot .in').getAttribute('style'))"), 'ô chân dung: tách xong thì hiện người trên nền khung')
+        await pg.evaluate("S.tach.anh1 = ''; ve(); 0")
+        kt(await pg.evaluate("document.querySelector('.slot .ph').getAttribute('src') === S.img.anh1"), 'tách nền lỗi thì giữ ảnh thường')
+        await pg.evaluate("ceMo(0); 0"); await pg.wait_for_timeout(100)
+        kt('tách nền' in await pg.locator('.ce .f').inner_text() and not pg._loi, 'màn chỉnh ô chân dung báo trước sẽ tách nền %s' % pg._loi); await pg.close()
+
         print('Chọn ảnh: khoá khung khi đang gửi')   # 28/12 Sổ lỗi: gỡ ảnh lúc đang gửi → màn Đã nhận trắng trang
         pg = await trang(b, '/chon-anh/#thuMucThu123456')
         async def moCham(route):
