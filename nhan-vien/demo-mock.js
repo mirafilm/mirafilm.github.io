@@ -176,7 +176,7 @@
     var trung = [];   // 06/12: trùng giờ ở 2 chi nhánh (như máy chủ: tl = 'do' khi đã xếp cả 2, 'vang' khi còn đăng ký)
     cns.CN1.ngay.forEach(function (n0, i) { [0, 1, 2].forEach(function (c) { var gap = {}; ['CN1', 'CN2', 'CN3'].forEach(function (cn) { cns[cn].ngay[i].ca[c].ds.forEach(function (x) { if (x.tt !== 'ĐỔI/NGHỈ') (gap[x.ten] = gap[x.ten] || []).push([cn, x]); }); });
       Object.keys(gap).forEach(function (t) { var g = gap[t]; if (g.length < 2) return; var muc = g.every(function (y) { return y[1].tt !== 'ĐK'; }) ? 'do' : 'vang'; g.forEach(function (y) { y[1].tl = muc; }); trung.push({ ten: t, ngay: n0.nhan, ca: 'Ca ' + (c + 1), o: g.map(function (y) { return y[0] + ' (' + y[1].tt + ')'; }).join(' + '), muc: muc }); }); }); });
-    return { tuan: tuan, tt: tuan >= '2027-02-01' && tuan <= '2027-02-08' ? 'ĐANG MỞ đăng ký Tết – hạn 22:00 thứ Bảy 02/01' : tuan > hom() ? 'ĐANG MỞ, hạn 22:00 thứ Tư' : 'Tuần này', mo: true, conHan: true, cns: cns, trung: trung };
+    return { tuan: tuan, tt: tuan >= '2027-02-01' && tuan <= '2027-02-08' ? 'ĐANG MỞ đăng ký Tết – hạn 22:00 thứ Hai 04/01' : tuan > hom() ? 'ĐANG MỞ, hạn 22:00 thứ Tư' : 'Tuần này', mo: true, conHan: true, cns: cns, trung: trung };
   }
   function dkTim(r) { for (var k in S.dk) if (/\|\d+$/.test(k) && +k.split('|')[1] === r) return k.split('|')[0]; return ''; }
   var NGHI_TET = { '2027-02-04': 'Nghỉ Tết (28 Tết)', '2027-02-05': 'Nghỉ Tết (29 Tết)', '2027-02-06': 'Nghỉ Tết (mùng 1)' };   // 22/12: đợt đăng ký sớm (mirafilm.json › dang_ky_ca)
