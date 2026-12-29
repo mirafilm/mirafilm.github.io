@@ -7,6 +7,7 @@
    - chỉ máy chốt đổi khung, màu/trắng đen, chỉnh vị trí và bấm Gửi in. Máy khác bấm "Xin gửi in" → máy chốt bấm Nhường;
      máy chốt rời trang quá 30 giây thì máy xin được nhận luôn.
    Một mình 1 máy thì trang chạy y như cũ (chỉ thêm nút nhỏ "Mời bạn cùng chọn").
+   29/12: máy chốt đang gửi thì chưa đổi khung theo nhóm, gửi xong hoặc lỗi mới dongBo().
    Đường truyền: bản demo (#demo...nhom) đồng bộ giữa các tab cùng trình duyệt qua localStorage + 2 bạn giả lập.
    Bản thật: Worker api.mirafilm.vn/chon-chung (chưa làm) – bật bằng cau-hinh/mirafilm.json › chon_anh_sb.nhom = true. */
 var NHOM = (function () {
