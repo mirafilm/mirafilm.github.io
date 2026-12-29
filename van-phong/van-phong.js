@@ -1,4 +1,5 @@
 /* global MF_2LOP, veBan, veCanh, NV_TEN, DH:writable, taiDH, veViec, hopChoDuyet, viecDH, viecTrongPhong, veTc */
+// 30/12: đổi số phiên bản, vì bộ nhớ đệm giữ bản cũ ở địa chỉ mới.
 // 27/12: đổi số phiên bản, vì bộ nhớ đệm giữ bản cũ ở địa chỉ mới.
 // 19/12 (Hào: "giao diện văn phòng tách bạch khỏi /booth, vì còn HCNS, Minh Phú, pháp lý, hợp đồng") – trang mirafilm.vn/van-phong/.
 // Chỉ admin. Cùng phiên đăng nhập với /booth (cookie httpOnly của api.mirafilm.vn), cùng máy chủ: btQL vpDS / vpSua / vpBo / vpDocLai / vpGui / vpCai.
@@ -297,6 +298,12 @@ function dmy(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
 function trieu(n) { return (Math.round((Number(n) || 0) / 1e5) / 10).toLocaleString('vi-VN') + 'tr'; }
 function soPT(p) { return p == null ? '<span class="nho">–</span>' : '<span class="' + (p < 0 ? 'cam' : 'la') + '">' + (p > 0 ? '+' : '') + p + '%</span>'; }
 var MUC_TEN = { do: ['Có việc đang vướng', 'do'], cam: ['Có việc cần xem', 'cam'], xanh: ['Mọi thứ ổn', 'la'] };
+function donDs(tieu, ds) {
+  var TEN = { '3ca': '3 ca trong ngày', cach: 'Ca 1 và Ca 3', mot: '2 ca liền, một mình' };
+  return '<p style="margin:14px 0 8px">' + tieu + ': ' + (ds.length ? ds.length + ' lần' : 'không có') + '</p>' + (ds.length ? '<div class="vpDs">' + ds.map(function (x) {
+    return '<div class="vpViec m-' + (x.loai === '3ca' ? 'do' : 'cam') + '"><b>' + esc(x.ten) + ' | ' + (TEN[x.loai] || '') + '</b><span class="nho">' + dmy(x.ngay) + ' | ' + x.cas.map(function (c) { return esc(c.ca + ' ' + c.cn); }).join(', ') + '</span>' +
+      '<span class="nho">' + (x.ranh.length ? 'Đã đăng ký, có thể thay: ' + x.ranh.map(function (r) { return esc(r.ten + ' (' + r.ca + ' ' + r.cn + ')'); }).join(', ') : 'Không có bạn nào khác đăng ký phù hợp') + '</span></div>'; }).join('') + '</div>' : '');
+}
 function veBt() {
   var h = '<div class="vpDau"><h2>Bản tin sáng</h2>';
   if (BT && BT.ngay && BT.ngay.length > 1) h += '<select aria-label="Ngày" onchange="chonBT(this.value)">' + BT.ngay.map(function (d) { return '<option value="' + d + '"' + (BT.bt && BT.bt.ngay === d ? ' selected' : '') + '>' + dmy(d) + '/' + d.slice(0, 4) + '</option>' }).join('') + '</select>';
@@ -321,6 +328,10 @@ function veBt() {
         (g.ly.length || g.ghi ? '<span>' + g.ly.map(esc).concat(g.ghi ? ['“' + esc(g.ghi) + '”'] : []).join('<br>') + '</span>' : '') +
         '<span class="nho">Chụp ' + esc(g.luc.slice(11, 16)) + ' ' + dmy(g.luc) + (g.nv.length ? ' | Trong ca: ' + esc(g.nv.join(', ')) : '') + '</span></div>' }).join('') + '</div>' + (b.gop.on + b.gop.chua > b.gop.ds.length ? '<p class="nho">Còn ' + (b.gop.on + b.gop.chua - b.gop.ds.length) + ' góp ý nữa, xem ở Booth.</p>' : '') : b.gop.n ? '<p class="nho">Không có góp ý Ổn hay Chưa tốt.</p>' : '') +
     (b.gop.n && b.ngay === new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) ? '<div class="vpNut" style="margin-top:12px"><button class="n" onclick="location.href=\'/booth/#gy-qua\'">Xem ở Booth</button></div>' : '') + '</div>';
+  // 30/12 (Hào): sáng thứ Hai có thêm xếp ca dồn theo quản lý (máy chủ src/ca-don.js), ngày khác không có mục này
+  if (b.don) h += '<div class="the"><h3>Xếp ca dồn</h3><table class="vpBang"><thead><tr><th>Quản lý</th><th class="r">Tuần trước</th><th class="r">4 tuần</th></tr></thead><tbody>' +
+    b.don.ql.map(function (q) { return '<tr><td>' + esc(q.ten || 'Chưa có quản lý') + ' <span class="nho">' + esc(q.cn.join(', ')) + '</span></td><td class="r' + (q.n ? ' cam' : '') + '">' + q.n + '</td><td class="r">' + q.n4 + '</td></tr>'; }).join('') + '</tbody></table>' +
+    donDs('Tuần này đã xếp, còn sửa được', b.don.nay) + donDs('Tuần trước ' + dmy(b.don.tu) + ' đến ' + dmy(b.don.den), b.don.truoc) + '</div>';
   h += '<div class="the"><h3>Hạn trong 7 ngày</h3>' + ((b.han || []).length ? '<div class="vpDs">' + b.han.map(function (x) { return '<div class="vpViec m-' + (x.con <= 1 ? 'do' : x.con <= 3 ? 'cam' : 'vang') + '"><b>' + esc(x.ten) + '</b><span class="nho">' + (x.con < 0 ? 'Quá hạn ' + -x.con + ' ngày' : x.con === 0 ? 'Hôm nay' : 'Còn ' + x.con + ' ngày') + ' · ' + dmy(x.ngay) + '</span></div>' }).join('') + '</div>' : '<p class="nho">Không có hạn nào.</p>') + '</div>';
   var v = b.vp || {};
   if (b.vp) h += '<div class="the"><h3>Văn phòng</h3><p>' + (v.moi || 0) + ' chứng từ mới hôm qua · ' + (v.can_xem || 0) + ' chờ anh xác nhận' + (v.cho_gui ? ' · ' + v.cho_gui + ' người gửi lạ' : '') + (v.loi ? ' · ' + v.loi + ' đọc lỗi' : '') + '</p><p class="nho">Tiền API agent tháng này: $' + (Number(v.usd) || 0).toFixed(2) + ' / $' + (v.ngan_sach || 10) + '</p></div>';
