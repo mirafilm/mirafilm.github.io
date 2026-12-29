@@ -39,7 +39,7 @@ var NHOM = (function () {
     if (!v || !/^[a-z0-9]{4,12}$/.test(v)) { v = Math.random().toString(36).slice(2, 8); try { if (kho) kho.setItem('ca_may', v); } catch (e) {} }
     return v;
   })();
-  var daHoiTen = false, D = null, bat = false, that = false, DU = false, khoiTao = false, TOI_DA = 6, tp = null, banCu = '', banHen = null, timCu = '', gyBo = {}, xinCho = false, timerChao = null;
+  var daHoiTen = false, D = null, bat = false, that = false, DU = false, khoiTao = false, TOI_DA = 6, tp = null, banCu = '', banLa = '', banHen = null, timCu = '', gyBo = {}, xinCho = false, timerChao = null;
 
   // ---------- luật chung (máy chủ thật chạy đúng hàm này) ----------
   function songMay(d, id, now) { return !!(d.may[id] && now - d.may[id].luc < ONLINE); }
@@ -123,7 +123,7 @@ var NHOM = (function () {
     return { khung: S.khung, gan: gan, bw: S.bw, cat: S.cat, xong: !!S.xong };
   }
   function theoBan(b) {   // máy không giữ nút: khung trên máy = khung của máy chốt
-    if (!KHUNG[b.khung]) return;   // trang mở từ trước khi có khung này: giữ nguyên khung đang xem, không làm hỏng trang
+    if (!KHUNG[b.khung]) { banLa = JSON.stringify(banTuS()); return; }   // trang mở từ trước khi có khung này: giữ nguyên khung đang xem, không làm hỏng trang
     var vt = {}; S.anh.forEach(function (a, i) { vt[a.id] = i; });
     S.khung = b.khung; S.bw = !!b.bw; S.cat = b.cat || {}; S.gan = {};
     Object.keys(b.gan || {}).forEach(function (o) { if (vt[b.gan[o]] !== undefined) S.gan[o] = vt[b.gan[o]]; });
@@ -237,6 +237,7 @@ var NHOM = (function () {
     if (!laChot()) [].forEach.call(document.querySelectorAll('.msg [data-k="combo"]'), function (x) { x.style.display = 'none'; });   // combo tiếp theo do máy chốt mở
     if (laChot() && D && khoiTao && !DU) {
       var b = JSON.stringify(banTuS());
+      if (D.ban && D.ban.khung && !KHUNG[D.ban.khung] && b === banLa) return;   // nhóm đang ghép khung máy này chưa có: chưa tự chỉnh gì thì không đè khung của nhóm
       if (b !== banCu) { banCu = b; clearTimeout(banHen); banHen = setTimeout(function () { gui({ t: 'ban', ban: JSON.parse(banCu) }); }, 250); }
     }
   }

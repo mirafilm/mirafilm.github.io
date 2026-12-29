@@ -74,8 +74,12 @@ def lam_phang(d):
     so_can = {'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'S': 4, 'A': 7, 'Z': 0}
     vong, x, y, dk = [], 0.0, 0.0, None
     for c, so in re.findall(r'([A-Za-z])([^A-Za-z]*)', d):
-        n = [float(v) for v in re.findall(r'-?(?:\d+\.?\d*|\.\d+)', so)]
+        SO = r'-?(?:\d+\.?\d*|\.\d+)'
         C, tuong_doi = c.upper(), c.islower()
+        if C == 'A':   # 2 cờ của cung là 1 chữ số, có thể viết dính vào số sau (vd. "0 1032 64")
+            n = [float(v) for bo in re.findall(rf'({SO})[\s,]*({SO})[\s,]*({SO})[\s,]*([01])[\s,]*([01])[\s,]*({SO})[\s,]*({SO})', so) for v in bo]
+        else:
+            n = [float(v) for v in re.findall(SO, so)]
         if C not in so_can:
             raise SystemExit(f'Hình ô dùng nét "{c}" chưa hỗ trợ')
         if C == 'Z':
@@ -110,7 +114,7 @@ def da_giac(e, d):
     """Hình 1 nét thẳng không phải chữ nhật (vd. bát giác): (viewBox, path) đã giãn kiểu 9 mảnh của Canva; chữ nhật -> None."""
     v, n = e['viewBox'], e.get('nineSlice') or {}
     g = [p for vong in lam_phang(d) for p in vong]
-    if all(min(x - v['left'], v['left'] + v['width'] - x) < 0.01 and min(y - v['top'], v['top'] + v['height'] - y) < 0.01 for x, y in g):
+    if all(min(x - v['left'], v['left'] + v['width'] - x) < 0.01 and min(y - v['top'], v['top'] + v['height'] - y) < 0.01 for x, y in g) and len({(round(x), round(y)) for x, y in g}) == 4 and all(abs(a[0] - b[0]) < 0.01 or abs(a[1] - b[1]) < 0.01 for a, b in zip(g, g[1:] + g[:1])):
         return None
     if n:   # góc giữ nguyên cỡ, chỉ phần giữa giãn
         s, c = n['sliceBox'], n['resizeCenter']

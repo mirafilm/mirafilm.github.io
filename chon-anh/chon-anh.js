@@ -16,7 +16,7 @@ function chuKhungHtml(o, ox, oy, k) {  // ox, oy = góc trên trái của vùng 
     return '<span class="gt" style="' + p + 'width:' + d.w * k + 'px;font-size:' + d.f * k + 'px;text-align:' + (d.a || 'left') + ';' + (d.st || '') + '">' + d.t + '</span>';
   }).join('');
 }
-var S = { b2: false, buoc: 1, khay: 'tim', xl: {}, tach: {}, tachCho: {}, tachLoi: {}, tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
+var S = { b2: false, buoc: 1, khay: 'tim', xl: {}, tach: {}, tachCho: {}, tachLoi: {}, tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, lonCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
 var NN = (function () { try { var v = localStorage.getItem('mf_lang'); if (v) return v; } catch (e) {} var q = /[?&]lang=(vi|en)/.exec(location.search); if (q) return q[1]; return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; })();
 var TX = {
   vi: { tieude: 'Chọn ảnh ghép khung', o: 'Ô ', tam: 'tấm #', chuaco: 'chưa có ảnh', ngang: ' | nằm ngang',
@@ -290,7 +290,7 @@ function demo() {
 // ---------- ảnh khách tự chỉnh (Xingtu, Meitu…) rồi tải lên lại để ghép khung ----------
 // Máy chủ "Chon anh": POST a=tailen lưu vào "<thư mục khách>/Ảnh khách chỉnh/Chinh_NN.jpg", a=xoaup bỏ ảnh tải nhầm; a=mo trả thêm r.up.
 // PC admin (chon_anh_worker) tự lấy ảnh Chinh_NN.jpg khi ghép Canva.
-var UP_MOI_COMBO = 9, UP_NHO = 1200, UP_CANH = 3000;   // cạnh ngắn < 1200px -> cảnh báo in không nét; ảnh lớn thu về cạnh dài 3000px
+var UP_MOI_COMBO = 12, UP_NHO = 1200, UP_CANH = 3000;   // cạnh ngắn < 1200px -> cảnh báo in không nét; ảnh lớn thu về cạnh dài 3000px
 // 04/12: ba số trên đọc từ cau-hinh/mirafilm.json › chon_anh_sb (một quy tắc – một chỗ); số trên chỉ là dự phòng khi không tải được
 fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
   var c = j.chon_anh_sb || {};
@@ -478,23 +478,27 @@ function boTach() {
   }).catch(function (e) { dTach = null; throw e; });
   return dTach;
 }
+function lonMay(id) {   // bản lớn qua máy chủ: tách nền và tìm mặt cùng cần một tấm thì chỉ tải một lần
+  if (!S.lonCho[id]) S.lonCho[id] = goi('a=anh&f=' + encodeURIComponent(S.f) + '&s=1200&ids=' + id).then(function (r) { var u = r.anh && r.anh[id]; if (u && !S.lon[id]) S.lon[id] = u; if (!u) delete S.lonCho[id]; return u; }, function (e) { delete S.lonCho[id]; throw e; });
+  return S.lonCho[id];
+}
 function tachNen(id) {
   if (S.tach[id] !== undefined || S.tachCho[id]) return;
   S.tachCho[id] = 1;
   // ảnh lấy thẳng từ Drive thì trình duyệt không cho đọc điểm ảnh: phải dùng bản máy chủ trả về (data:)
   var sach = [S.lon[id], S.img[id]].filter(function (u) { return u && (S.demo || /^(data|blob):/.test(u)); })[0];
-  var lay = sach ? Promise.resolve(sach) : goi('a=anh&f=' + encodeURIComponent(S.f) + '&s=1200&ids=' + id).then(function (r) { var u = r.anh && r.anh[id]; if (!u) throw new Error('không lấy được ảnh'); return u; });
+  var lay = sach ? Promise.resolve(sach) : lonMay(id).then(function (u) { if (!u) throw new Error('không lấy được ảnh'); return u; });
   Promise.all([boTach(), lay.then(function (u) { return new Promise(function (ok, loi) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = loi; im.src = u; }); })]).then(function (x) {
     var im = x[1], k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
     var cv = document.createElement('canvas'), g = cv.getContext('2d');
     cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
     g.drawImage(im, 0, 0, cv.width, cv.height);
     var kq = x[0].segment(cv), ms = kq.confidenceMasks, m = ms[ms.length - 1], a = m.getAsFloat32Array();
-    var d = g.getImageData(0, 0, cv.width, cv.height), n = Math.min(a.length, cv.width * cv.height);
-    for (var i = 0; i < n; i++) { var t = (a[i] - 0.35) / 0.3; d.data[i * 4 + 3] = t <= 0 ? 0 : t >= 1 ? 255 : Math.round(t * 255); }
+    var d = g.getImageData(0, 0, cv.width, cv.height), n = Math.min(a.length, cv.width * cv.height), nguoi = 0;
+    for (var i = 0; i < n; i++) { var t = (a[i] - 0.35) / 0.3; if (t > 0.5) nguoi++; d.data[i * 4 + 3] = t <= 0 ? 0 : t >= 1 ? 255 : Math.round(t * 255); }
     if (m.width !== cv.width) throw new Error('mask ' + m.width + 'x' + m.height);
     g.putImageData(d, 0, 0); kq.close && kq.close();
-    S.tach[id] = cv.toDataURL('image/png');
+    S.tach[id] = nguoi > n * 0.01 ? cv.toDataURL('image/png') : '';   // không thấy người nào: giữ ảnh thường, đừng để ô trống
     delete S.tachCho[id];
   }).catch(function (e) {   // lỗi mạng: thử lại 2 lần, vẫn hỏng thì giữ ảnh thường
     console.log('[tach]', e); S.tachLoi[id] = (S.tachLoi[id] || 0) + 1;
@@ -544,7 +548,7 @@ function matCho(id) {
   if (S.mat[id] !== undefined || S.matCho[id]) return;
   S.matCho[id] = 1;
   var lay = S.demo ? Promise.resolve(S.img[id]) :
-    goi('a=anh&f=' + encodeURIComponent(S.f) + '&s=1200&ids=' + id).then(function (r) { var u = r.anh && r.anh[id]; if (u && !S.lon[id]) S.lon[id] = u; return u || S.img[id]; });
+    lonMay(id).then(function (u) { return u || S.img[id]; });
   Promise.all([boDoMat(), lay]).then(function (x) {
     return new Promise(function (ok, loi) {
       var im = new Image(); im.onload = function () { try { ok(timMat(x[0], im)); } catch (e) { loi(e); } }; im.onerror = loi; im.src = x[1];
@@ -579,7 +583,10 @@ function ceHtml() {
     '<div class="cwin" style="' + (sh ? mask(r[4]) : '') + '"><div class="cimg" id="cef"><img alt="" src="' + u + '"></div></div>' +
     (function () {  // chữ trên khung đè lên ảnh: hiện đúng chỗ để khách tránh đè mặt
       var g = '', kk = k[0] / r[2], K = KHUNG[S.khung];
-      if (r[5]) return '';
+      if (r[5]) {   // ô nằm ngang: xoay lớp in đè theo chiều ảnh đang chỉnh
+        var kn = k[0] / r[3], rw = r[2] * kn, rh = r[3] * kn;
+        return K.tren ? '<div class="gl" style="z-index:2"><div style="position:absolute;overflow:hidden;left:50%;top:50%;width:' + rw + 'px;height:' + rh + 'px;transform:translate(-50%,-50%) rotate(90deg)">' + trenHtml(K, r[0], r[1], kn) + '</div></div>' : '';
+      }
       if (K.chu && o === 0) g += '<img class="gchu" alt="" src="chu_mirafilm.png" style="left:' + (K.chu[0] - r[0]) * kk + 'px;top:' + (K.chu[1] - r[1]) * kk + 'px;width:' + K.chu[2] * kk + 'px;height:' + K.chu[3] * kk + 'px">';
       g += chuKhungHtml(o, r[0], r[1], kk) + (K.tren ? '<div style="position:absolute;inset:0;overflow:hidden">' + trenHtml(K, r[0], r[1], kk) + '</div>' : '');
       return g ? '<div class="gl" style="z-index:2">' + g + '</div>' : '';
@@ -641,8 +648,8 @@ function oHtml(r, i, k, on, big) {
   return '<' + tag + ' class="slot' + (on ? ' on' : '') + (sh ? ' sh' : '') + (gi !== undefined && S.anh[gi] && S.anh[gi].nho ? ' nho' : '') + '" style="' + st + '"' + (big ? '' : ' data-o="' + i + '" aria-label="Chọn ' + oTen(i) + '"') + '>' +
     '<span class="in' + (sh ? '' : ' r') + '" style="font-size:' + (big ? 11 : 9) + 'px;' + (sh ? mask(r[4], r[5]) : '') + (nguoi ? 'background:transparent;' + (on ? '' : 'border-color:transparent;') : '') + '">' + inner + '</span></' + tag + '>';
 }
-// Khung có ô chân dung tách nền (tach_nen, vd. Cổ tích): người đứng thẳng trên nền khung, tách xong mới bỏ phông; tách lỗi thì giữ ảnh thường
-function laTach(i) { var K = KHUNG[S.khung]; return i === 0 && !!K.tach_nen && !K.chu; }
+// Khung có ô chân dung tách nền (tach_nen, vd. Cổ tích; o_tach = số thứ tự ô, thiếu = ô đầu): người đứng thẳng trên nền khung, tách xong mới bỏ phông; tách lỗi thì giữ ảnh thường
+function laTach(i) { var K = KHUNG[S.khung]; return i === (K.o_tach || 0) && !!K.tach_nen && !K.chu; }
 // Ảnh người đã tách nền (ô bìa khung Tạp chí) – đặt đúng vị trí/cỡ như ảnh trong ô, nằm trên chữ MIRAFILM
 function tachHtml(r, i, k) {
   var gi = S.gan[i], a = S.anh[gi], u = a && S.tach[a.id];
@@ -670,7 +677,7 @@ function frameHtml(w, big) {
   var K = KHUNG[S.khung], k = w / 576, co0 = K.chu && S.gan[0] !== undefined;
   var h = '<div class="frame' + (S.bw ? ' bw' : '') + '" data-w="' + w + '" data-big="' + (big ? 1 : 0) + '" style="width:' + w + 'px;height:' + w * 4 / 3 + 'px;background-image:url(' + K.bg + ');' + (big ? 'align-self:center' : '') + '">';
   if (co0) { h += '<i style="position:absolute;left:' + 4 * k + 'px;top:' + 3 * k + 'px;width:' + 316 * k + 'px;height:' + 36 * k + 'px;background:#141414"></i>'; tachNen(S.anh[S.gan[0]].id); }
-  if (laTach(0) && S.gan[0] !== undefined) tachNen(S.anh[S.gan[0]].id);
+  var ot = K.o_tach || 0; if (laTach(ot) && S.gan[ot] !== undefined) tachNen(S.anh[S.gan[ot]].id);
   K.o.forEach(function (r, i) { h += oHtml(r, i, k, !big && i === S.act, big); });
   h += phimHtml(K, k) + trenHtml(K, 0, 0, k);
   // Chữ MIRAFILM nằm TRÊN ảnh bìa, người (đã tách nền) đè lên chữ – giống bản in
