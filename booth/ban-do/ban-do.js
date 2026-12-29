@@ -299,7 +299,7 @@ async function guiGiao() {
   const mo = gvMo.value.trim(); if (mo.length < 4) { window.MF_NUT.bao('Gõ việc cần làm trước đã', false); gvMo.focus(); return; } if (gvGui.disabled) return;
   const a = { mo, nut: [gvNut.value], han: gvHan.value, ai: GV.ai, ...(GV.id ? { id: GV.id } : {}) }; gvGui.disabled = true; gvGui.textContent = 'Đang gửi…';
   try { const d = await goi('bdGiao', a); nhanViec(d); const sua = !!GV.id; xoaGiao(); if (L.id) ve(); else moCV(d.moi);
-    window.MF_NUT.toast(sua ? 'Đã lưu' : a.ai === 'anh' ? 'Đã thêm vào Chờ anh' : 'Đã giao, Claude nhận khoảng ' + luotToi(), { loai: 'ok', hoanTac: sua ? null : () => rutViec({ id: d.moi }) }); }
+    window.MF_NUT.toast(sua ? 'Đã lưu' : a.ai === 'anh' ? 'Đã thêm vào Chờ anh' : 'Đã giao cho Claude', { loai: 'ok', hoanTac: sua ? null : () => rutViec({ id: d.moi }) }); }
   catch (l) { hongViec('Chưa giao được: ')(l); }   // chữ anh gõ còn nguyên trong ô
   finally { gvGui.disabled = false; veGiao(); }
 }
