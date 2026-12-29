@@ -1,4 +1,4 @@
-// 29/12 (Hào) Lịch › Ca của tôi: thẻ Giờ làm cả năm + tiến độ lương thâm niên theo từng đợt xét (không hạng, không tổng kết năm).
+// 29/12 (Hào) Lịch › Ca của tôi: thẻ Giờ làm cả năm + tiến độ lương thâm niên theo từng đợt xét. Không hạng, không tổng kết năm.
 // Số do máy chủ tính (caToi › nam, may-chu cloudflare/src/gio-nam.js). Chỉ để xem, không ảnh hưởng lương. nam trống = ẩn thẻ.
 (function () {
   function so(n) { var p = String(Math.round((Number(n) || 0) * 10) / 10).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : ''); }
