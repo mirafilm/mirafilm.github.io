@@ -135,7 +135,7 @@ def trang_chu(d, goc):
     n = '<h1>%s</h1><p>%s</p><p>%s</p>' % (E(d['ten']), E(d['tieu_de']), E(d['mo_ta']))
     n += '<h2>Phòng chụp</h2>'
     for b in d['cn']:
-        n += '<h3><a href="%s">Quận %d, %s</a></h3>' % (b['url'], b['so'], E(b['dia_chi']))
+        n += '<h3><a href="%s">Quận %d, TP HCM</a></h3><p>%s</p>' % (b['url'], b['so'], E(b['dia_chi']))
         n += ul('<a href="%s">%s</a>: %s. %s. Từ %s' % (p['url'], E(p['ten']), E(p['ten_loai']), E(p['mo_ta'].replace(' | ', ', ')), tien(min(x for _, x in bang_gia(d, p['loai'])))) for p in b['phong'])
     n += '<h2>Giá chụp</h2>' + khoi_gia(d, ('pb', 'oh', 'sb'))
     n += '<h2>Địa chỉ</h2>' + ul('%s, %s. <a href="%s">Chỉ đường</a>' % (E(b['dia_chi']), E(b['phuong']), E(b['ban_do'])) for b in d['cn'])
@@ -173,13 +173,13 @@ def dau_de(s, tieu, mo, url, anh):
 
 def trang_phong(d, b, p, goc):
     gia = ', '.join('%s %s' % (t, tien(n)) for t, n in bang_gia(d, p['loai']))
-    mo = '%s tại %s, Quận %d TP HCM. %s. Giá: %s.' % (p['ten_loai'].replace(' | ', ' '), b['dia_chi'], b['so'], p['mo_ta'].replace(' | ', ', '), gia)
-    s = dau_de(goc, '%s – %s Quận %d' % (p['ten'], d['ten'], b['so']), mo, p['url'], '/anh/%s.jpg' % p['anh'][0] if p['anh'] else '/og2.jpg')
+    mo = '%s tại %s, Quận %d, TP HCM. %s. Giá: %s.' % (p['ten_loai'].replace(' | ', ' '), b['dia_chi'], b['so'], p['mo_ta'].replace(' | ', ', '), gia)
+    s = dau_de(goc, '%s – %s Quận %d, TP HCM' % (p['ten'], d['ten'], b['so']), mo, p['url'], '/anh/%s.jpg' % p['anh'][0] if p['anh'] else '/og2.jpg')
     n = '<h1>%s</h1><p>%s. %s.</p>' % (E(p['ten']), E(p['ten_loai']), E(p['mo_ta'].replace(' | ', ', ')))
     n += '<p>%s, %s. <a href="%s">Chỉ đường</a></p>' % (E(b['dia_chi']), E(b['phuong']), E(b['ban_do']))
     if p['anh']: n += '<p><img src="/anh/%s_s.webp" alt="Ảnh mẫu phòng %s" loading="lazy"></p>' % (p['anh'][0], E(p['ten']))
     n += '<h2>Giá chụp</h2>' + khoi_gia(d, (p['loai'],)) + '<h2>Giờ mở cửa</h2>' + ul('%s: %s' % x for x in cau_gio(d))
-    n += '<p><a href="/dat-lich/">Đặt lịch</a> | <a href="%s">%s Quận %d</a></p>' % (b['url'], E(d['ten']), b['so'])
+    n += '<p><a href="/dat-lich/">Đặt lịch</a> | <a href="%s">%s Quận %d, TP HCM</a></p>' % (b['url'], E(d['ten']), b['so'])
     ten = json.dumps({'cn': b['cn'], 'r': p['ten']}, ensure_ascii=False).replace('<', '\\u003c')
     s = gan(s, '<script>window.MF_PHONG=%s</script>' % ten + ld([ld_cn(d, b), ld_phong(d, b, p)]), n)
     return s.replace('<!doctype html>', '<!doctype html>\n' + DAU, 1)
@@ -188,7 +188,7 @@ def trang_phong(d, b, p, goc):
 def trang_cn(d, b, goc):
     """Trang chi nhánh: dùng lại CSS + chân trang của phong/index.html, bỏ hết JavaScript."""
     loai = [k for k in ('pb', 'oh', 'sb') if any(p['loai'] == k for p in b['phong'])]
-    ten = '%s Quận %d' % (d['ten'], b['so'])
+    ten = '%s Quận %d, TP HCM' % (d['ten'], b['so'])
     css = re.findall(r'<link rel="stylesheet" href="/chung/(?:mf|cine)\.css[^"]*">', goc)
     ct = re.search(r'<!--tinh:css-->(.*?)<!--/tinh:css-->', goc, re.S).group(1) + '\0' + re.search(r'<!--tinh:chan-trang-->(.*?)<!--/tinh:chan-trang-->', goc, re.S).group(1)
     ct_css, ct_ft = ct.split('\0')

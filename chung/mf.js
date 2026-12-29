@@ -5,7 +5,14 @@
   // Chi nhánh, phòng, giá, giờ… đọc từ ../cau-hinh/mirafilm.json (nguồn duy nhất). Không gõ lại ở đây.
   var CFG = null, BR = [], KIND = {}, VERT = {}, waiting = [];
   // Mã quận: tiếng Việt 'Q1', tiếng Anh 'D1' (District) – đổi theo ngôn ngữ đang chọn
-  function quan(o) { Object.defineProperty(o, 'd', { get: function () { return L === 'en' ? 'D' + o.so : o.q; } }); return o; }
+  // 29/12: kèm thành phố cho khách ở xa. dtp = 'Q1, TP HCM' | 'D1, HCM City', ten = 'Quận 1, TP HCM' | 'District 1, HCM City'
+  function tp() { return L === 'en' ? 'HCM City' : 'TP HCM'; }
+  function quan(o) {
+    Object.defineProperty(o, 'd', { get: function () { return L === 'en' ? 'D' + o.so : o.q; } });
+    Object.defineProperty(o, 'dtp', { get: function () { return o.d + ', ' + tp(); } });
+    Object.defineProperty(o, 'ten', { get: function () { return (L === 'en' ? 'District ' : 'Quận ') + o.so + ', ' + tp(); } });
+    return o;
+  }
   function nap(c) {
     CFG = c; KIND = c.loai_phong;
     c.chi_nhanh.forEach(function (b) {
@@ -213,7 +220,7 @@
   function page(fn) { renderFn = fn; document.documentElement.lang = L; ready(fn); }
   function toast(msg) { var t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 2600); }
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
-  window.MF = { api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, IC: IC, CLAP: IC.lich /* cho trang cũ còn trong bộ nhớ đệm */, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang, lienHe: lienHe };
+  window.MF = { tp: tp, api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, IC: IC, CLAP: IC.lich /* cho trang cũ còn trong bộ nhớ đệm */, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang, lienHe: lienHe };
   function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.json(); }); }
   // 06/12: trang có data-nhanh (trang chủ, Phòng) vẽ ngay từ bản cấu hình đã lưu trong phiên (sessionStorage), rồi vẫn tải bản mới;
   // bản mới khác thì vẽ lại. Nhờ vậy trang hiện ngay khi chuyển trang và hiệu ứng ảnh phòng nối được giữa 2 trang.
