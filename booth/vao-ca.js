@@ -1,4 +1,5 @@
 /* global moiNhat, lkKem, $, esc, goi, dangTai, bao, thuNgay, cong, ngay */
+// 30/12: đổi số phiên bản, vì bộ nhớ đệm giữ bản cũ ở địa chỉ mới.
 // 17/12 (Hào): tab Vào ca cũ là 1 danh sách dài. Giờ: Vào ca = ai đang trong ca ở 3 CN + đúng giờ 4 tuần (+ nhật ký thu gọn);
 // Lịch tuần (tuần này / tuần sau đã chốt, ai làm ca nào) nằm ngay trong tab Vào ca (18/12, Hào gộp). Số liệu: lệnh vaoCaTQ (may-chu src/vao-ca.js).
 var VC_D = {}, LT_CUON = 0, LT_TUAN = '', LT_XEM = 'ngay', LT_CN = '';
@@ -62,6 +63,20 @@ function ltThe(x) {
   return '<div class="ltThe"><span class="ltTn' + (x.st === 'khong' ? ' vang' : '') + '" style="' + st + '">' + esc(x.ten) + '</span>' + (x.tt === 'XOAY GẤP' ? '<i class="xoay">xoay</i>' : '') + gc + '</div>';
 }
 function ltTuan(n) { var d = VC_D.nay && VC_D.nay.d; LT_TUAN = n === 0 || !d ? '' : cong(d.tuanNay, 7 * n); veLt(); }
+// 30/12 (Hào) xếp ca dồn: 3 ca trong ngày, Ca 1 + Ca 3, 2 ca liền mà một mình. d.don do máy chủ tính (may-chu src/ca-don.js); máy chủ cũ chưa có thì ẩn thẻ
+var DON_TEN = { '3ca': '3 ca trong ngày', cach: 'Ca 1 và Ca 3', mot: '2 ca liền, một mình' };
+function ltDon(d) {
+  var o = d.don; if (!o) return '';
+  var h = '<div class="the vcDon"><h3>Xếp ca dồn</h3><table class="bangDg tdtSo"><tr><th>Quản lý</th><th class="r">Tuần đang xem</th><th class="r">4 tuần trước</th></tr>' + o.ql.map(function (q, i) {
+    var q4 = o.ql4 && o.ql4[i];
+    return '<tr><td>' + esc(q.ten || 'Chưa có quản lý') + ' <small class="nho">' + esc(q.cn.join(', ')) + '</small></td><td class="r">' + (q.n ? '<span class="nhan cam">' + q.n + '</span>' : '0') + '</td><td class="r">' + (q4 ? q4.n : '–') + '</td></tr>';
+  }).join('') + '</table>';
+  h += o.ds.length ? o.ds.map(function (x) {
+    return '<div class="vcNg"><span>' + esc(x.ten) + '<small class="nho">' + esc(thuNgay(x.ngay)) + ' | ' + x.cas.map(function (c) { return esc(c.ca + ' ' + c.cn); }).join(', ') + '</small>' +
+      '<small class="nho">' + (x.ranh.length ? 'Đã đăng ký, có thể thay: ' + x.ranh.map(function (r) { return esc(r.ten + ' (' + r.ca + ' ' + r.cn + ')'); }).join(', ') : 'Không có bạn nào khác đăng ký phù hợp') + '</small></span><span class="nhan ' + (x.loai === '3ca' ? 'do' : 'cam') + '">' + (DON_TEN[x.loai] || '') + '</span></div>';
+  }).join('') : '<p class="nho">Tuần này không có ai bị xếp dồn.</p>';
+  return h + '<p class="nho ghi">Tính cả 3 ca trong ngày, Ca 1 và Ca 3 cùng ngày, và 2 ca liền mà cả 2 ca chỉ có một người. Người làm ở 2 chi nhánh được tính cho cả hai quản lý.</p></div>';
+}
 function veLt() {
   var k = $('ltKhoi'); if (!k) return; k.style.opacity = '.55';
   moiNhat('lt', vcTai(LT_TUAN)).then(function (d) {
@@ -102,6 +117,7 @@ function veLt() {
       }).join('') + '</table></div>';
     }
     h += '<p class="nho ghi">Lịch lấy từ Bảng ca (người được XẾP / XOAY GẤP). Mỗi người 1 màu, viền gạch = mới đăng ký. Ca đã qua chỉ ghi khi có chuyện: +phút = vào muộn, không bấm = không bấm Vào ca. Ô viền vàng = ca đang chạy.</p>';
+    h += ltDon(d);
     k.innerHTML = h; k.style.opacity = ''; if (LT_CUON) { LT_CUON = 0; k.scrollIntoView({ block: 'start' }); }
   }, function (e) { k.style.opacity = ''; bao(e.message) });
 }
