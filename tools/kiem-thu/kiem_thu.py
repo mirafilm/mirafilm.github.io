@@ -1356,8 +1356,8 @@ async def main():
         tn = await pg.evaluate("""(async function () { var g = window.goi, q = [], b = boTach; S.img.anh2 = 'https://drive.google.com/thumbnail?id=anh2'; S.lon = {};
           window.goi = function (x) { q.push(x); return Promise.resolve({ anh: { anh2: S.tach.anh1 || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' } }); };
           window.boTach = function () { return Promise.resolve({ segment: function (cv) { return { confidenceMasks: [{ width: cv.width, height: cv.height, getAsFloat32Array: function () { return new Float32Array(cv.width * cv.height).fill(1); } }] }; } }); };
-          tachNen('anh2'); await new Promise(function (r) { setTimeout(r, 500); }); window.goi = g; window.boTach = b; return [q.length, /a=anh/.test(q[0] || ''), /^data:image.png/.test(S.tach.anh2 || '')]; })()""")
-        kt(tn == [1, True, True], 'ảnh từ Drive: tách nền dùng bản máy chủ trả về → %s' % tn)
+          tachNen('anh2'); await new Promise(function (r) { setTimeout(r, 500); }); window.goi = g; window.boTach = b; return [q.filter(function (x) { return /a=anh&.*s=1200&ids=anh2$/.test(x); }).length === 1, /^data:image.png/.test(S.tach.anh2 || ''), q]; })()""")
+        kt(tn[:2] == [True, True], 'ảnh từ Drive: tách nền dùng bản máy chủ trả về → %s' % tn)
         await pg.evaluate("ceMo(0); 0"); await pg.wait_for_timeout(100)
         kt('tách nền' in await pg.locator('.ce .f').inner_text() and not pg._loi, 'màn chỉnh ô chân dung báo trước sẽ tách nền %s' % pg._loi); await pg.close()
 
