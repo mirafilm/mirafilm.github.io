@@ -2451,6 +2451,23 @@ async def main():
         kt(await pg.evaluate("document.getElementById('photo').style.transform") in ('translateY(0%)', 'translateY(0)') and await pg.get_attribute('#luuGhep', 'aria-disabled') == 'false', 'tải ảnh: ảnh ghép về → nhả ảnh tiếp, xong bật LƯU ẢNH')
         kt(not pg._loi, 'tải ảnh chậm không lỗi JS %s' % pg._loi); await pg.close(); PHIEN_GIA.pop('tre_ghep', None)
 
+        print('Trang tải ảnh – 2 dải khác nhau, iPhone không ghép được (29/12)')
+        PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'ghep.jpg', 'ghep-2.jpg']}
+        try:
+            for hong in (False, True):   # Safari thiếu bộ nhớ: toBlob gọi lại với null, không báo lỗi
+                pg = await trang(b, '/a/#abcdefgh2345', init="var _tb=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(f,k,q){if(k==='image/png'){window.__hong=1;return setTimeout(f,0,null)}return _tb.call(this,f,k,q)};" if hong else None)
+                try: await pg.wait_for_function("document.getElementById('luuGhep').getAttribute('aria-disabled')==='false'", timeout=25000); mo = True
+                except Exception: mo = False
+                hien = await pg.evaluate("(function(){var i=document.getElementById('photo');return {co:i.naturalWidth>0,hai:i.classList.contains('hai'),hong:!!window.__hong}})()")
+                kt(mo and hien == {'co': True, 'hai': not hong, 'hong': hong} and not pg._loi, 'album 2 dải, %s, nút LƯU ẢNH bật %s %s' % ('máy không ghép được: hiện dải đầu' if hong else 'máy ghép được: hiện cả 2 dải', hien, pg._loi))
+                if mo:
+                    tai = []; pg.on('download', lambda d: tai.append(d.suggested_filename)); await pg.click('#luuGhep'); await pg.wait_for_timeout(3000)
+                    kt(len(tai) == 2 and any('ghep-2.jpg' in t for t in tai), 'album 2 dải%s: LƯU ẢNH lưu đủ 2 dải %s' % (' (không ghép được)' if hong else '', tai))
+                    await pg.evaluate("document.getElementById('photo').click()"); await pg.wait_for_timeout(500)
+                    kt(await pg.evaluate("document.getElementById('xem').classList.contains('on')") == hong, 'album 2 dải: chạm tấm in %s' % ('mở được trình xem dải đầu' if hong else 'đang ghép đôi thì đứng yên như cũ'))
+                await pg.close()
+        finally: PHIEN_GIA.pop('album', None)
+
         print('Trang tải ảnh – thẻ góp ý, khách thân thiết hiện ngay (27/12)')
         PHIEN_GIA['tre_ghep'] = 5; PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'anh2.jpg']}   # máy booth chưa gửi xong ảnh ghép
         THE = ("window.__t={};(function c(){['kq','st','gy','gn','day'].forEach(function(i){var e=document.getElementById(i);if(e&&!__t[i]&&e.offsetHeight>40)__t[i]=Math.round(performance.now())});requestAnimationFrame(c)})();")
