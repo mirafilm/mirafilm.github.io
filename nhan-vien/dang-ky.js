@@ -111,7 +111,8 @@
   function dangXem() { return !document.hidden && $('tabLich') && !$('tabLich').classList.contains('an'); }
   // ---- Bảng thao tác 1 ô ca (06/12): quản lý xếp người · nhân viên đăng ký / bỏ / xin xoay gấp / làm thay
   var BAN = false;   // đang gõ lý do / đang gửi → tạm không tự làm mới
-  function dongO() { MO = null; BAN = false; var o = $('dkO'); if (o) o.remove(); [].forEach.call(document.querySelectorAll('#dkNoi td.mo'), function (x) { x.classList.remove('mo'); }); }
+  var CHO = null;   // cảnh báo xếp ca dồn đang chờ quản lý chọn {cn, r, ten, tt, ok}; bảng vẽ lại thì hiện lại
+  function dongO() { MO = null; BAN = false; CHO = null; var o = $('dkO'); if (o) o.remove(); [].forEach.call(document.querySelectorAll('#dkNoi td.mo'), function (x) { x.classList.remove('mo'); }); }
   function baoO(t, ok) { var b = $('dkOBao'); if (b) { b.textContent = t || ''; b.style.color = ok ? 'var(--xanh)' : 'var(--cam)'; } }
   // 30/12 (Hào) cảnh báo xếp ca dồn, không chặn: 3 ca trong ngày, Ca 1 + Ca 3 (đi lại nhiều), 2 ca liền mà một mình (không ai trông tiệm để nghỉ 30′).
   // Cùng quy tắc với máy chủ (may-chu src/ca-don.js, báo cáo tuần). Đổi ở đây thì đổi cả bên đó.
@@ -172,20 +173,23 @@
     o.lastChild.innerHTML = h;
     $('dkODong').onclick = dongO;
     var lam = function (p, ok) { BAN = true; [].forEach.call(o.querySelectorAll('button,select,input'), function (b) { b.disabled = true; }); baoO('Đang lưu…', true); p.then(function (d) { BAN = false; if (d && d.cns) { D = d; ve(); } else veO(); baoO(ok || 'Đã lưu.', true); }, function (er) { BAN = false; veO(); baoO(er.message); }); };
-    var gui = function (ten, tt, ok) { lam(dk('dkQL', [CN, c.r, ten, tt], true), ok); };
+    var gui = function (ten, tt, ok) { CHO = null; lam(dk('dkQL', [CN, c.r, ten, tt], true), ok); };
     var xep = function (ten, tt, ok) {
       var x = daXep(tt) && xetDon(ten, n.d, ci), k = $('dkOCanh');
       if (!x) return gui(ten, tt, ok);
-      BAN = true;   // đang chờ quản lý chọn: không tự làm mới đè mất cảnh báo
+      CHO = { cn: CN, r: c.r, ten: ten, tt: tt, ok: ok }; BAN = true;   // đang chờ quản lý chọn: không tự làm mới đè mất cảnh báo
       baoO('');
       k.innerHTML = '<b>' + e(x.tieu) + '</b><p>' + e(x.nd) + '</p>' + (x.thay.length ? '<p>Bạn khác đã đăng ký ca này:</p>' : '<p>Chưa có bạn nào khác đăng ký ca này mà phù hợp.</p>') +
         '<div class="oca-nut">' + x.thay.map(function (t) { return '<button type="button" class="kn2" data-thay="' + e(t) + '">Xếp ' + e(t) + '</button>'; }).join('') + '</div>' +
         '<div class="oca-nut"><button type="button" class="kn2" id="dkOThoi">Không xếp</button><button type="button" class="kn2" id="dkOVan">Vẫn xếp ' + e(ten) + '</button></div>';
       k.hidden = false; k.scrollIntoView({ block: 'nearest' });
       [].forEach.call(k.querySelectorAll('[data-thay]'), function (b) { b.onclick = function () { var t = b.getAttribute('data-thay'); xep(t, tt, 'Đã xếp ' + t + '.'); }; });
-      $('dkOThoi').onclick = function () { BAN = false; veO(); };
+      $('dkOThoi').onclick = function () { BAN = false; CHO = null; veO(); };
       $('dkOVan').onclick = function () { gui(ten, tt, 'Đã xếp ' + ten + '.'); };
     };
+    if (CHO) {   // lịch mới về làm bảng vẽ lại giữa lúc chờ: còn dồn thì hiện lại cảnh báo, hết dồn thì thôi, không tự lưu
+      if (ql && CHO.cn === CN && CHO.r === c.r && xetDon(CHO.ten, n.d, ci)) xep(CHO.ten, CHO.tt, CHO.ok); else { CHO = null; BAN = false; }
+    }
     [].forEach.call(o.querySelectorAll('[data-tt]'), function (b) { b.onclick = function () { xep(b.getAttribute('data-ten2'), b.getAttribute('data-tt')); }; });
     if ($('dkOThem')) $('dkOThem').onchange = function () { var v = this.value; if (v) xep(v, 'XẾP', 'Đã xếp ' + v + '.'); };
     [].forEach.call(o.querySelectorAll('[data-bam]'), function (b) { b.onclick = function () { lam(dk('dkBam', [CN, c.r]), 'Đã cập nhật đăng ký.'); }; });

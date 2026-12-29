@@ -1750,6 +1750,7 @@ async def main():
         n0 = len(dem()); await pg.click('#dkNoi td[data-o="7"]'); await pg.wait_for_timeout(200); await pg.select_option('#dkOThem', 'Vân Uyên'); await pg.wait_for_timeout(300)
         t = await pg.inner_text('#dkOCanh'); kt(len(dem()) == n0 and 'Vân Uyên sẽ làm Ca 1 và Ca 3' in t and 'Xếp Thu Tâm' in t, 'xếp ca dồn: Ca 1 + Ca 3 → cảnh báo trước khi lưu, gợi ý bạn đã đăng ký %r' % t)
         await chup(pg, 'nv-xep-don', False)
+        await pg.evaluate("window.DangKy.mo()"); await pg.wait_for_timeout(500); kt(len(dem()) == n0 and 'Vân Uyên sẽ làm Ca 1 và Ca 3' in await pg.inner_text('#dkOCanh'), 'xếp ca dồn: lịch tải lại giữa lúc chờ → cảnh báo vẫn còn, không tự lưu')
         await pg.click('#dkOThoi'); await pg.wait_for_timeout(200); kt(len(dem()) == n0 and not await pg.is_visible('#dkOCanh') and await pg.input_value('#dkOThem') == '', 'xếp ca dồn: Không xếp → không lưu')
         await pg.select_option('#dkOThem', 'Vân Uyên'); await pg.click('#dkOCanh [data-thay="Thu Tâm"]'); await pg.wait_for_timeout(400)
         kt(dem()[-1] == ['dkQL', 'CN1', 7, 'Thu Tâm', 'XẾP', True] and len(dem()) == n0 + 1, 'xếp ca dồn: chạm bạn gợi ý → xếp bạn đó')
