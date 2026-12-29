@@ -1052,6 +1052,14 @@ async def main():
         kt(await pg.evaluate("[...document.querySelectorAll('.rapc a.pf')].every(a=>a.getAttribute('aria-label').includes(a.querySelector('.lp').textContent))"), '28/12 trình đọc màn hình vẫn đọc loại phòng')
         kt(await pg.evaluate("(()=>{const d=[...document.querySelectorAll('.rapc .dc')];return d.map(x=>x.textContent).join('|')==='169 Đinh Tiên Hoàng, Phường Tân Định|270F Võ Thị Sáu, Phường Xuân Hòa|706 Nguyễn Trãi, Phường Chợ Lớn'&&d.every(x=>x.scrollWidth<=x.clientWidth&&x.offsetHeight<30)})()"), '28/12 địa chỉ kèm phường nằm gọn 1 dòng')
         kt(await pg.evaluate("[...document.querySelectorAll('.rapc .tp,.rapc .lp,.rapc .nutr a')].every(x=>x.scrollWidth<=x.clientWidth+1)"), '28/12 chữ và nút trong thẻ mặt tiền không tràn')
+        kt(await pg.evaluate("[...document.querySelectorAll('.rapc h3')].map(x=>x.textContent).join('|')") == 'Quận 1, TP HCM|Quận 3, TP HCM|Quận 5, TP HCM', '29/12 tên quận kèm TP HCM')
+        await pg.evaluate("document.querySelector('.aps').scrollIntoView({block:'center',behavior:'instant'})"); await pg.wait_for_timeout(300)
+        ANH_CU = "[...document.querySelectorAll('.aps')].map(h=>[...h.querySelectorAll('.pf')].map(a=>a.dataset.i+':'+a.querySelectorAll('.ph img').length+':'+a.querySelector('.ph img:last-child').getAttribute('src')))"
+        a0 = await pg.evaluate(ANH_CU); await pg.wait_for_timeout(5600); a1 = await pg.evaluate(ANH_CU)
+        kt(all(x.startswith('0:1:') and y.startswith('1:1:') and x[4:] != y[4:] for x, y in zip(a0[0], a1[0])), '29/12 ảnh mẫu tự đổi sau 4 giây, ảnh cũ được gỡ %s' % a1[0])
+        kt(a0[-1] == a1[-1], '29/12 hàng poster ngoài màn hình không chạy, không tải thêm ảnh')
+        await pg.evaluate("MF.setLang('en')"); await pg.wait_for_timeout(400)
+        kt(await pg.evaluate("MF.L==='en'&&document.querySelector('.rapc h3').textContent") == 'District 1, HCM City', '29/12 tiếng Anh: District 1, HCM City')
         await pg.close()
         pg = await trang(b, href)
         kt(await pg.evaluate("document.querySelectorAll('.gal img').length") >= 1, 'trang phòng có ảnh mẫu')
@@ -1744,6 +1752,25 @@ async def main():
         await pg.click('#st .stTlO summary')
         await pg.select_option('#st select >> nth=1', 'cu'); await pg.wait_for_timeout(200); kt(await thuTu() == 'hgabc', 'Ảnh story: Cũ nhất trước (%s)' % await thuTu())
         await pg.select_option('#st select >> nth=1', 'moi'); await pg.wait_for_timeout(200)
+        # 29/12 (Hào): lọc theo phòng – 1 ô chọn gom theo chi nhánh, lọc tại chỗ không tải lại; sang phòng của chi nhánh khác thì tải đúng chi nhánh đó
+        opSt = lambda: pg.eval_on_selector_all('#st select >> nth=0 >> option', "ds => ds.map(b => b.value).join()")
+        kt(await opSt() == ',cn:CN1,cn:CN2,cn:CN3,The Marquee,The Cabin,The Spotlight', 'Ảnh story: ô chọn có Cả tiệm, từng chi nhánh, từng phòng có ảnh (%s)' % await opSt())
+        await pg.evaluate("window._goi=goi;window._lan=0;goi=(l,a)=>{_lan+=l==='story';return _goi(l,a)};0")
+        await pg.select_option('#st select >> nth=0', 'The Cabin'); await pg.wait_for_timeout(200)
+        kt(await thuTu() == 'cg' and await pg.evaluate('_lan') == 0 and ' '.join((await pg.inner_text('#stLoc')).split()) == 'Đã đăng 1' and 'The Cabin' in await pg.inner_text('#st .stTlO summary') and '38%' not in await pg.inner_text('#st .stTlO summary') and '| 2 album' in await pg.inner_text('#st .ngayPh'), 'Ảnh story: chọn The Cabin chỉ còn album phòng đó, số đếm theo phòng, không tải lại (%s)' % await thuTu())
+        await pg.click('#stLoc'); await pg.wait_for_timeout(200); kt(await thuTu() == 'g', 'Ảnh story: lọc phòng cùng nút Đã đăng (%s)' % await thuTu()); await pg.click('#stLoc')
+        await pg.select_option('#st select >> nth=0', 'The Spotlight'); await pg.click('#stLoc'); await pg.wait_for_timeout(200); kt('The Spotlight: chưa có ảnh nào' in await pg.inner_text('#stDs'), 'Ảnh story: phòng chưa đăng ảnh nào thì nói rõ tên phòng'); await pg.click('#stLoc')
+        await pg.select_option('#st select >> nth=0', 'cn:CN1'); await pg.wait_for_timeout(500); kt(PHIEN_GIA['story'].get('cn') == 'CN1' and await thuTu() == '' and 'The Cabin' in await opSt(), 'Ảnh story: xem Cả CN1 vẫn chọn được phòng của CN3')
+        await pg.select_option('#st select >> nth=0', 'The Cabin'); await pg.wait_for_timeout(500); kt(PHIEN_GIA['story'].get('cn') == 'CN3' and await thuTu() == 'cg' and await pg.input_value('#st select >> nth=0') == 'The Cabin', 'Ảnh story: từ CN1 sang phòng CN3 thì tải đúng chi nhánh')
+        await pg.select_option('#st select >> nth=0', ''); await pg.wait_for_timeout(500); kt(await thuTu() == 'cbagh' and PHIEN_GIA['story'].get('cn') == '', 'Ảnh story: về Cả tiệm đủ mọi phòng')
+        kt(await pg.evaluate("(()=>{var c=CN;CN=['CN3'];var d=document.createElement('select');d.innerHTML=stChonPhong();CN=c;return [].map.call(d.options,o=>o.text).join()})()") == 'Cả CN3,Marquee,Cabin,Spotlight', 'Ảnh story: quản lý 1 chi nhánh thấy các phòng của mình')
+        await pg.evaluate('goi=_goi;0')
+        # Codex 29/12: đang chọn ảnh tải về mà đổi phòng → thôi chế độ tải; phòng hết ảnh lúc tải ngầm → ô chọn bỏ phòng đó, giữ phòng đang chọn
+        cx = await pg.evaluate('''async()=>{var r={},that=goi,cho=()=>new Promise(k=>setTimeout(k,500)),op=()=>[...document.querySelector('#st select').options].map(o=>o.value);
+          stMo('cccccccccccc');ST_TAI=true;stDoiPhong('The Marquee');r.tai=ST_TAI;r.chon=ST_CHON;
+          ST_TAI=true;goi=(l,a)=>l!=='story'?that(l,a):that(l,a).then(d=>(d=JSON.parse(JSON.stringify(d)),d.ds=d.ds.filter(x=>x.phong!=='The Spotlight'),d));
+          veSt(true);await cho();r.op=op().indexOf('The Spotlight')<0;r.giu=document.querySelector('#st select').value;goi=that;ST_TAI=false;stDoiPhong('');veSt();await cho();r.lai=op().indexOf('The Spotlight')>0;return r}''')
+        kt(cx == {'tai': False, 'chon': '', 'op': True, 'giu': 'The Marquee', 'lai': True}, 'Ảnh story: đổi phòng thôi chế độ tải, phòng hết ảnh rời ô chọn (%s)' % cx)
         # khách có khi chỉ chỉnh 1–2 ảnh: hiện đủ, ảnh khách chỉnh đứng đầu và có nhãn (Hào 28/12)
         kt('3 ảnh khách chỉnh' in await pg.inner_text(o('bbbbbbbbbbbb')) and (await pg.get_attribute(o('bbbbbbbbbbbb') + ' img', 'src')).endswith('/n-k1.jpg'), 'Ảnh story: ô album khách đã gửi ảnh hiện ảnh khách chỉnh, bản nhỏ')
         await pg.click(o('bbbbbbbbbbbb')); await pg.wait_for_timeout(200)
@@ -1788,7 +1815,7 @@ async def main():
         kt((await pg.inner_text('#stTaiNut')) in ('Tải về (4)', 'Lưu vào Ảnh (4)'), 'ảnh story: bỏ chọn 2 tệp → nút "Tải về (4)" / iPhone "Lưu vào Ảnh (4)"')
         await pg.click('#stCt button:text-is("Huỷ")'); await pg.wait_for_timeout(150)
         # Antigravity 28/12: đăng xuất phải bỏ chi nhánh đang lọc, không thì quản lý 1 chi nhánh vào sau thấy lưới trống; tải lại danh sách giữ chỗ đang cuộn trong chi tiết
-        kt(await pg.evaluate('''async()=>{var c=$('stCt');c.style.maxHeight='120px';c.style.overflowY='auto';ST_CN='CN3';ST_DA=true;stQuen();var r=ST_CN===''&&ST_DA===false&&!$('st').innerHTML;veSt();await new Promise(k=>setTimeout(k,600));return r}'''), 'Ảnh story: đăng xuất bỏ chi nhánh và nút Đã đăng của người trước')
+        kt(await pg.evaluate('''async()=>{var c=$('stCt');c.style.maxHeight='120px';c.style.overflowY='auto';ST_CN='CN3';ST_PH='The Cabin';ST_DA=true;stQuen();var r=ST_CN===''&&ST_PH===''&&!Object.keys(ST_PHG).length&&ST_DA===false&&!$('st').innerHTML;veSt();await new Promise(k=>setTimeout(k,600));return r}'''), 'Ảnh story: đăng xuất bỏ chi nhánh và nút Đã đăng của người trước')
         # đánh dấu: ô đứng yên, có dấu, số trên nút đổi
         await pg.click(o('abcdefgh2345')); await pg.click('#stCt .stNen button >> nth=0'); await pg.wait_for_timeout(500)
         kt(PHIEN_GIA.get('storyKenh') == [{'album': 'abcdefgh2345', 'kenh': 'ig', 'bat': True}], 'Ảnh story: chạm Instagram = đánh dấu ngay (%s)' % PHIEN_GIA.get('storyKenh'))
@@ -2380,6 +2407,9 @@ async def main():
         await pg.click('#navDuoi >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Analytics")'); await pg.wait_for_timeout(600); await chup(pg, 'booth-at-dt')
         await pg.click('#navDuoi >> text=Ảnh & khách'); await pg.click('#gopThanh .gopCuon button:text-is("Ảnh story")'); await pg.wait_for_timeout(600); await chup(pg, 'booth-story-dt')
         kt(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Ảnh story: điện thoại không vuốt ngang')
+        # 29/12: tên phòng dài nhất vẫn đọc hết trong ô chọn ở 390px
+        await pg.evaluate("cauHinh().then(c=>{window.CH_KT=[].concat(...c.chi_nhanh.map(x=>x.phong.map(p=>p.ten)))})")
+        kt(await pg.evaluate("(()=>{var s=document.querySelector('#st select'),c=getComputedStyle(s),x=document.createElement('canvas').getContext('2d');x.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;return Math.max(...CH_KT.map(p=>x.measureText(stTenGon(p)).width))+parseFloat(c.paddingLeft)+22<=s.clientWidth})()"), 'Ảnh story: điện thoại đọc đủ tên phòng trong ô chọn')
         await pg.click('#st .o >> nth=2'); await pg.wait_for_timeout(300); await chup(pg, 'booth-story-ct-dt', False)
         kt(await pg.evaluate("getComputedStyle($('stCt')).position") == 'fixed' and await pg.evaluate("$('stCt').scrollWidth <= $('stCt').clientWidth"), 'Ảnh story: điện thoại – chi tiết mở toàn màn hình, không tràn ngang')
         await pg.click('#stCt button:text-is("Sau")'); await pg.wait_for_timeout(150); kt('4 / 5' in await pg.inner_text('#stCt .stDieu'), 'Ảnh story: nút Sau sang album kế')
@@ -2450,6 +2480,31 @@ async def main():
         await pg.wait_for_timeout(9000)
         kt(await pg.evaluate("document.getElementById('photo').style.transform") in ('translateY(0%)', 'translateY(0)') and await pg.get_attribute('#luuGhep', 'aria-disabled') == 'false', 'tải ảnh: ảnh ghép về → nhả ảnh tiếp, xong bật LƯU ẢNH')
         kt(not pg._loi, 'tải ảnh chậm không lỗi JS %s' % pg._loi); await pg.close(); PHIEN_GIA.pop('tre_ghep', None)
+
+        print('Trang tải ảnh – 2 dải khác nhau, iPhone không ghép được (29/12)')
+        PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'ghep.jpg', 'ghep-2.jpg']}
+        try:
+            for hong in (False, True):   # Safari thiếu bộ nhớ: toBlob gọi lại với null, không báo lỗi
+                pg = await trang(b, '/a/#abcdefgh2345', init="var _tb=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(f,k,q){if(k==='image/png'){window.__hong=1;return setTimeout(f,0,null)}return _tb.call(this,f,k,q)};" if hong else None)
+                try: await pg.wait_for_function("document.getElementById('luuGhep').getAttribute('aria-disabled')==='false'", timeout=25000); mo = True
+                except Exception: mo = False
+                hien = await pg.evaluate("(function(){var i=document.getElementById('photo');return {co:i.naturalWidth>0,hai:i.classList.contains('hai'),hong:!!window.__hong}})()")
+                kt(mo and hien == {'co': True, 'hai': not hong, 'hong': hong} and not pg._loi, 'album 2 dải, %s, nút LƯU ẢNH bật %s %s' % ('máy không ghép được: hiện dải đầu' if hong else 'máy ghép được: hiện cả 2 dải', hien, pg._loi))
+                if mo:
+                    tai = []; pg.on('download', lambda d: tai.append(d.suggested_filename)); await pg.click('#luuGhep'); await pg.wait_for_timeout(3000)
+                    kt(len(tai) == 2 and any('ghep-2.jpg' in t for t in tai), 'album 2 dải%s: LƯU ẢNH lưu đủ 2 dải %s' % (' (không ghép được)' if hong else '', tai))
+                    await pg.evaluate("document.getElementById('photo').click()"); await pg.wait_for_timeout(500)
+                    kt(await pg.evaluate("document.getElementById('xem').classList.contains('on')") == hong, 'album 2 dải: chạm tấm in %s' % ('mở được trình xem dải đầu' if hong else 'đang ghép đôi thì đứng yên như cũ'))
+                await pg.close()
+            # dải thứ 2 có tên trong album lúc dải đầu còn đang tải (mạng chậm)
+            for hong in (False, True):
+                PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'ghep.jpg']}; PHIEN_GIA['tre_ghep'] = 5
+                pg = await trang(b, '/a/#abcdefgh2345', init="HTMLCanvasElement.prototype.toBlob=(function(tb){return function(f,k,q){return k==='image/png'?setTimeout(f,0,null):tb.call(this,f,k,q)}})(HTMLCanvasElement.prototype.toBlob);" if hong else None)
+                som = await pg.evaluate("document.getElementById('photo').naturalWidth"); PHIEN_GIA['album']['tep'].append('ghep-2.jpg')
+                try: await pg.wait_for_function("(h)=>{var i=document.getElementById('photo');return document.getElementById('luuGhep').getAttribute('aria-disabled')==='false'&&i.naturalWidth>0&&i.classList.contains('hai')===h}", arg=not hong, timeout=25000); mo = True
+                except Exception: mo = False
+                kt(som == 0 and mo and not pg._loi, 'album: dải 2 tới lúc dải đầu đang tải%s, ảnh vẫn hiện và nút LƯU ẢNH bật %s' % (' (máy không ghép được)' if hong else '', pg._loi)); await pg.close()
+        finally: PHIEN_GIA.pop('album', None); PHIEN_GIA.pop('tre_ghep', None)
 
         print('Trang tải ảnh – thẻ góp ý, khách thân thiết hiện ngay (27/12)')
         PHIEN_GIA['tre_ghep'] = 5; PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'anh2.jpg']}   # máy booth chưa gửi xong ảnh ghép

@@ -108,7 +108,7 @@
   function veForm(t) {
     var b = br(), info = S.info, d = S.d, h = head(t.title);
     h += '<div style="padding:20px 16px 8px;display:flex;flex-direction:column;gap:14px">' + (MAS.length ? '<button type="button" class="lnk" id="back" style="align-self:flex-start;padding:0">' + t.back + '</button>' : '') + '<p class="small muted" style="margin:0">' + t.lead + '</p>' +
-      '<h2 class="lbl">' + t.s0 + '</h2><div class="seg">' + MF.BR.map(function (x) { return '<button type="button" class="choice' + (x.cn === S.cn ? ' on' : '') + '" aria-pressed="' + (x.cn === S.cn) + '" data-cn="' + x.cn + '"><b>' + x.d + '</b><span>' + E(MF.tr(x.street)) + '</span></button>'; }).join('') + '</div>';
+      '<h2 class="lbl">' + t.s0 + '</h2><div class="seg">' + MF.BR.map(function (x) { return '<button type="button" class="choice' + (x.cn === S.cn ? ' on' : '') + '" aria-pressed="' + (x.cn === S.cn) + '" data-cn="' + x.cn + '"><b>' + x.d + '</b><em>' + MF.tp() + '</em><span>' + E(MF.tr(x.street)) + '</span></button>'; }).join('') + '</div>';
     if (!S.cn) { draw(h + '<div class="small muted">' + t.pickBr + '</div></div>'); return; }
     h += '<h2 class="lbl" style="margin-top:6px">' + t.code + '</h2><div class="otp" id="otp"><i></i><i></i><i></i><i></i><input id="ma" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="' + t.code + '" aria-describedby="ma-h" value="' + E(S.k) + '"></div><span class="xs muted" id="ma-h" style="margin-top:-6px">' + t.codeH + '</span>';
     h += '<h2 class="lbl" style="margin-top:6px">' + t.room + '</h2>';
@@ -141,7 +141,7 @@
       if (v.tt === 'cho') { right = '<div class="ah">' + t.ahead(v.truoc) + '</div>' + (v.eta ? '<div class="eta">' + t.eta + '<b>~ ' + E(v.eta) + '</b></div>' : ''); act = '<button type="button" data-roi="' + E(v.ma) + '" data-nhan="' + E(v.nhan) + '">' + t.leave + '</button>'; }
       else if (v.tt === 'goi') { cls = ' den'; right = '<div class="ah">' + t.turn + '</div><div class="eta">' + t.turnP + '<b>' + E(goc(v.phong)) + '</b></div>'; }
       else { right = '<div class="ah" style="font-size:19px">' + (t.done[v.tt] || v.tt) + '</div>'; if (v.tt !== 'boqua') act = '<button type="button" data-an="' + E(v.ma) + '">' + t.hide + '</button>'; }
-      return '<div class="tk vt' + cls + '"><div class="in"><span class="ad">' + E(b ? MF.tr(b.addr) + ', ' + MF.tr(b.ward).replace(/, (TP HCM|HCMC)$/, '') : (S.d.ten || '')) + '</span><h1 class="nm">' + E(goc(v.phong)) + '</h1></div>' +
+      return '<div class="tk vt' + cls + '"><div class="in"><span class="ad">' + E(b ? MF.tr(b.addr) + ', ' + MF.tr(b.ward) : (S.d.ten || '')) + '</span><h1 class="nm">' + E(goc(v.phong)) + '</h1></div>' +
         '<div class="ve-so"><div><div class="lab">' + t.yours + '</div><div class="no">' + E(v.nhan) + '</div></div><span class="vl"></span><div>' + right + '</div></div>' +
         '<p class="note">' + t.keep + '</p><div class="cut" data-khia></div>' +
         '<div class="meta"><div><div class="k">' + t.name2 + '</div><div class="v">' + E(v.ten || S.ten) + '</div></div><div><div class="k">' + t.now2 + '</div><div class="v">' + (v.dangGoi ? E(v.dangGoi) : '–') + '</div></div><div><div class="k">' + t.phone2 + '</div><div class="v">' + (sdt ? '•••• ' + E(sdt.slice(-4)) : '–') + '</div></div></div>' +
