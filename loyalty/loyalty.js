@@ -24,6 +24,7 @@
   };
   function so(s) { s = String(s || '').replace(/\D/g, ''); if (/^84\d{9}$/.test(s)) s = '0' + s.slice(2); return /^0\d{9}$/.test(s) ? s : ''; }
   function ten(m) { var x = m && m.ten; return x ? (x[MF.L] || x.vi || '') : ''; }
+  function tenG(m) { return E(ten(m)).replace(/(\+ .*|\S+ \S+)$/, function (c) { return c.replace(/ /g, '\u00a0'); }); }   // giữ liền cụm cuối ("miễn phí", "+ 1 móc khoá"): không rớt một từ xuống dòng dưới
   function ngay(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; }
   function moTa(m) { var x = m && m.mo_ta; return x ? (x[MF.L] || x.vi || '') : ''; }
   // Thanh lộ trình: các mốc cách đều như máy booth, vạch vàng nhích theo lượt giữa hai mốc. n = null: chưa tra số, không tô
@@ -39,7 +40,7 @@
     var c = (MF.CFG && MF.CFG.loyalty) || {}, ds = c['moc_' + S.bang] || [];
     if (!c.bat || !ds.length) return '';
     return '<section class="ly-kq ly-lo"><h2>' + t.lo + '</h2><p class="small muted" style="margin:-8px 0 0">' + t.loP + '</p>' + tab(t) + thanh(ds, null, t.loA + ds.map(function (m) { return m.luot; }).join(', ')) +
-      '<ul class="ly-ds">' + ds.map(function (m) { return '<li><span class="m">' + m.luot + '</span><span class="q">' + E(ten(m)) + (moTa(m) ? '<small>' + E(moTa(m)) + '</small>' : '') + '</span></li>'; }).join('') + '</ul></section>';
+      '<ul class="ly-ds">' + ds.map(function (m) { return '<li><span class="m">' + m.luot + '</span><span class="q">' + tenG(m) + (moTa(m) ? '<small>' + E(moTa(m)) + '</small>' : '') + '</span></li>'; }).join('') + '</ul></section>';
   }
   function ket(t) {
     var b = S.bang, x = S.d[b], ds = x.moc || [], max = ds.length ? ds[ds.length - 1].luot : 1, n = x.n_vong;
@@ -47,7 +48,7 @@
     var li = ds.map(function (m) {
       var q = qua.filter(function (z) { return z.moc === m.luot && z.vong === x.vong; })[0], c = '', s;
       if (q && q.dung) { c = 'xong'; s = t.used; } else if (q && q.qua_han) { c = 'xong'; s = t.het; } else if (q) { c = 'cho'; s = t.wait; } else s = m.luot > n ? t.left(m.luot - n) : t.used;
-      return '<li class="' + c + '"><span class="m">' + m.luot + '</span><span class="q">' + E(ten(m)) + '</span><span class="c">' + s + '</span></li>';
+      return '<li class="' + c + '"><span class="m">' + m.luot + '</span><span class="q">' + tenG(m) + '</span><span class="c">' + s + '</span></li>';
     }).join('');
     var mq = function (q) { return ds.filter(function (m) { return m.luot === q.moc; })[0]; };
     var hop = con.length ? '<h3>' + t.gift(con.length) + '</h3>' + con.map(function (q) { var m = mq(q) || {}; return '<div class="ly-qua"><div class="ten">' + E(ten(m)) + '</div>' + (m.mo_ta ? '<div class="han">' + E(m.mo_ta[MF.L] || m.mo_ta.vi) + '</div>' : '') + '<div class="han">' + t.han(ngay(q.het)) + '</div><div class="cach">' + t.how[b] + '</div></div>'; }).join('') : '<h3>' + t.noGift + '</h3>';

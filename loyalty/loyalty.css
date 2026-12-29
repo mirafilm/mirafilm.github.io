@@ -45,3 +45,4 @@
 .ly-kq p,.ly-chan,.ly-qua .cach,.ly .lead{text-wrap:pretty}
 .ly-chan{text-wrap:balance}
 @media (max-width:360px){.ly-tab button{font-size:12px}.ly-ds li{font-size:12.5px;gap:8px}.ly-ds .c{font-size:11px;padding:2px 7px}}
+@media (max-width:360px){.ly-qua .nw{white-space:normal}}

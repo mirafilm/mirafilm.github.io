@@ -1278,6 +1278,8 @@ async def main():
             kt(await pg.evaluate("(function(){var i=document.querySelector('.ly-logo img');return i.naturalWidth>0&&document.documentElement.scrollWidth<=innerWidth})()"), '/loyalty/ %dpx: logo đầy đủ hiện được, không tràn ngang' % rong)
             await pg.fill('#sdt', '0901234567'); await pg.click('#go'); await pg.wait_for_selector('.top2'); d = await pg.evaluate(MOC)
             kt(d == ['3* 5* 10 15 20', '48%'] and await pg.locator('.ly-lo').count() == 0, '/loyalty/ %dpx có 7 lượt: tô tới giữa mốc 5 và 10 %s' % (rong, d))
+            LE = "[...document.querySelectorAll('.ly-ds .q')].filter(e=>{const t=e.firstChild,r=document.createRange(),d={};let p=0;for(const w of t.data.split(/[ \u00a0]/)){r.setStart(t,p);r.setEnd(t,p+w.length);const y=Math.round(r.getBoundingClientRect().top);d[y]=(d[y]||0)+1;p+=w.length+1}const v=Object.values(d);return v.length>1&&v[v.length-1]<2}).map(e=>e.textContent)"
+            d = await pg.evaluate(LE); await pg.click('[data-bang="sb"]'); d += await pg.evaluate(LE); kt(not d, '/loyalty/ %dpx: tên quà không rớt một từ xuống dòng %s' % (rong, d))
             await pg.fill('#sdt', '0901234560'); await pg.click('#go'); await pg.wait_for_selector('.ly-lo')
             kt(not pg._loi, '/loyalty/ %dpx: số chưa có lượt vẫn thấy lộ trình, không lỗi JS %s' % (rong, pg._loi)); await pg.close()
         for u in [x for x in sm if x.startswith('/chi-nhanh/')]:
