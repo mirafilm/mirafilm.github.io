@@ -191,7 +191,7 @@ aside h2.sau{margin-top:1.8rem}
 .giao-them{display:none;padding:.2rem .5rem .4rem}.giao.mo .giao-them{display:grid;gap:.65rem}.giao .hangNut{margin:0}.giao p{margin:0}
 .giao-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.5rem}.giao-o label span{display:block;font-size:.86rem;color:var(--phu);margin-bottom:.2rem}
 .giao-o select,.giao-o input{width:100%;height:2.5rem;background:var(--lom);color:var(--kem);border:1px solid var(--vien);border-radius:.5rem;padding:0 .55rem;font:inherit}
-.giao .che button{flex:1;padding:.4rem .5rem}.giao .chinh:disabled{opacity:.6}
+.giao .che{flex-wrap:wrap}.giao .che button{flex:1 0 auto;padding:.4rem .3rem}.giao .chinh:disabled{opacity:.6}
 .nut-giao{margin:.2rem 0 .6rem}.app.lam .nut-giao{width:100%;margin-top:.5rem}.loi-giao{white-space:pre-wrap;border-left:2px solid var(--vang);padding-left:.7rem}
 .han{font-weight:600}.han.do{color:var(--do)}.han.cam{color:var(--cam)}
 @media(max-width:1000px),(pointer:coarse){.giao textarea,.giao-o select,.giao-o input{font-size:max(1rem,16px);min-height:2.75rem}.giao .che button,.giao .hangNut button,.nut-giao{min-height:2.75rem}.giao .che{width:auto}}
