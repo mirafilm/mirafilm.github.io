@@ -846,6 +846,7 @@ html.khoaCuon{overflow:hidden}
 .vcNg .nhan{white-space:nowrap;font-variant-numeric:tabular-nums}.vcToi{margin:10px 0 0}
 .bangDg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.bangDg th{font-weight:500;font-size:12px;color:var(--phu);text-align:left;padding:6px;border-bottom:1px solid var(--vien)}
 .bangDg td{padding:9px 6px;border-bottom:1px solid var(--vien);font-size:14px}.bangDg .r{text-align:right}.bangDg tr.coGan{cursor:pointer}.bangDg tr.vcGan td{padding-top:0;border-bottom:1px solid var(--vien);line-height:1.5}
+.vcDon .vcNg{align-items:flex-start}.vcDon .vcNg small{display:block;margin-top:2px;line-height:1.45}.vcDon .bangDg{margin-bottom:6px}
 .vcNk summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.vcNk summary::-webkit-details-marker{display:none}.vcNk summary h3{margin:0}
 .vcNk summary::after{content:"Xem";color:var(--phu);font-size:13px}.vcNk[open] summary::after{content:"Thu gọn"}.vcNk .bangVc{padding:0;margin-top:8px}
 .ltLoc{align-items:center}.chonNhom{display:inline-flex;border:1px solid var(--vien);border-radius:999px;padding:3px;gap:2px}

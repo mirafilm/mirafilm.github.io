@@ -213,7 +213,7 @@ def gia_lap(fn, a):
             if x.get('fn') == 'dkThongTin3':
                 return {'nv': [{'ten': 'Vân Uyên', 'cns': ['CN1', 'CN3']}, {'ten': 'Thu Tâm', 'cns': ['CN1']}], 'tuan': [{'d': '2026-11-30', 'nhan': 'Tuần này · 30/11–06/12'}, {'d': '2026-12-07', 'nhan': 'Tuần sau · 07/12–13/12'}], 'ten': {'CN1': 'CN 169 Đinh Tiên Hoàng, Q1', 'CN2': 'CN 270F Võ Thị Sáu, Q3', 'CN3': 'CN 706 Nguyễn Trãi, Q5'}}
             ds = [{'ten': 'Thu Tâm', 'tt': 'ĐK'}] + ([{'ten': 'Vân Uyên', 'tt': 'XẾP' if any(c[0] == 'dkQL' for c in PHIEN_GIA['dk']) else 'ĐK'}] if any(c[0] in ('dkBam', 'dkQL') for c in PHIEN_GIA['dk']) else [])
-            ca = lambda r, i: {'r': r, 'ca': 'Ca %d' % i, 'gio': ['09:30 - 13:30', '13:30 - 17:30', '17:30 - 22:30'][i - 1], 'dm': 2, 'ds': ds if r == 5 else [], 'gc': ''}
+            ca = lambda r, i: {'r': r, 'ca': 'Ca %d' % i, 'gio': ['09:30 - 13:30', '13:30 - 17:30', '17:30 - 22:30'][i - 1], 'dm': 2, 'ds': ds if r == 5 else [{'ten': 'Thu Tâm', 'tt': 'ĐK'}] if r == 7 and any(c[0] == 'dkQL' for c in PHIEN_GIA['dk']) else [], 'gc': ''}
             ng = [{'d': '2026-12-0%d' % (7 + k), 'nhan': 'T%d 0%d/12' % (k + 2, 7 + k), 'qua': False, 'ca': [ca(5 + k * 3, 1), ca(6 + k * 3, 2), ca(7 + k * 3, 3)], 'le': {'ten': 'Lễ thử', 'loai': 'Lễ'} if k else None} for k in range(2)]
             cg = lambda r, i, g: dict(ca(r, i), gio=g)   # 07/12: T7–CN Ca 1 từ 08:30, Ca 3 tới 23:30 (Bảng ca)
             ng += [{'d': '2026-12-%d' % (12 + k), 'nhan': ['T7 12/12', 'CN 13/12'][k], 'qua': False, 'ca': [cg(30 + k * 3, 1, '08:30 - 13:30'), cg(31 + k * 3, 2, '13:30 - 17:30'), cg(32 + k * 3, 3, '17:30 - 23:30')], 'le': None} for k in range(2)]
@@ -560,7 +560,10 @@ def gia_lap(fn, a):
                     {'id': 1, 'cn': 'CN3', 'ngay': '2026-12-01', 'ca': 'Ca 1', 'so': 434000, 'khoan': 'Mua hàng Shopee', 'nd': 'Bọc ảnh', 'nguoi': 'Hoa Trúc', 'anh': '', 'luc': ''}]
         if lenh == 'vaoCaTQ':   # 17/12 Vào ca gọn + Lịch tuần – sinh bằng tongHopVaoCa của máy chủ (bây giờ = T5 17/12 19:05)
             M = json.load(open(os.path.join(GOC, 'tools', 'kiem-thu', 'vao-ca-mau.json'), encoding='utf-8'))
-            return M.get((a[2] or {}).get('tuan') or '2026-12-14', M['2026-12-14'])
+            don = {'ds': [{'ngay': '2026-12-16', 'ten': 'Thu <b>Tâm</b>', 'loai': '3ca', 'cas': [{'ca': 'Ca 1', 'cn': 'CN1'}, {'ca': 'Ca 2', 'cn': 'CN1'}, {'ca': 'Ca 3', 'cn': 'CN3'}], 'ranh': [{'ten': 'Vân Uyên', 'ca': 'Ca 3', 'cn': 'CN3'}]},
+                          {'ngay': '2026-12-18', 'ten': 'Kim Thoa', 'loai': 'cach', 'cas': [{'ca': 'Ca 1', 'cn': 'CN1'}, {'ca': 'Ca 3', 'cn': 'CN1'}], 'ranh': []}],
+                   'ql': [{'ten': 'Quản lý A', 'cn': ['CN1', 'CN3'], 'n': 2}, {'ten': 'Quản lý B', 'cn': ['CN2'], 'n': 0}], 'ql4': [{'ten': 'Quản lý A', 'n': 7}, {'ten': 'Quản lý B', 'n': 3}]}   # 30/12 xếp ca dồn (may-chu src/ca-don.js)
+            return dict(M.get((a[2] or {}).get('tuan') or '2026-12-14', M['2026-12-14']), **({} if (a[2] or {}).get('tuan') else {'don': don}))
         if lenh == 'chamCong':
             return [{'id': 2, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-04', 'vao': '2026-12-04 09:58:00', 'ra': '', 'ghi': ''},
                     {'id': 1, 'email': 'nv@x', 'ten': 'Vân Uyên', 'cn': 'CN3', 'ngay': '2026-12-03', 'vao': '2026-12-03 10:00:00', 'ra': '2026-12-03 15:00:00', 'ghi': ''}]
@@ -837,7 +840,8 @@ VP_DH = {   # đúng dạng máy chủ trả cho vai điều hành (cloudflare/s
              'cai': {'nguoi_gui': [], 'dia_chi': {}, 'vp': [{'k': 'mirafilm', 'ten': 'Mirafilm'}]}, 'thu_muc': [], 'loai': ['Hợp đồng'], 'tai': None, 'toi_da_mb': 20},
     'dhDS': {'hom': '2026-12-27', 'tuan': None, 'phong': {k: k for k in ('gd', 'hc', 'hd', 'ns', 'kt', 'tc', 'vh', 'it', 'mk', 'lt')}, 'du_an': [], 'chi_dao': [],
              'viec': [{'id': 1, 'tieu': 'Việc mẫu', 'nd': '', 'phong': 'vh', 'phoi_hop': [], 'han': '', 'muc': 'M2', 'tt': 'mo', 'ghi_chu': '', 'du_an': 0, 'tre': 0}]},
-    'vpBanTin': {'ngay': ['2026-12-27'], 'bt': {'ngay': '2026-12-27', 'hq': '2026-12-26', 'luc': 1798333200, 'muc': 'xanh', 'dt': {'cn': [], 'hq': 1000000, 'tt': 0, 'pt': None, 'ngay_tt': '2026-12-19'}, 'thang': {'nay': 1, 'truoc': 1, 'pt': 0, 'tu': '2026-12-01', 'den': '2026-12-26', 'tu_tt': '2026-11-01', 'den_tt': '2026-11-26'}, 'loi': [], 'viec': [], 'han': [], 'gop': None, 'tom': 'Hôm qua 1tr'}},
+    'vpBanTin': {'ngay': ['2026-12-27'], 'bt': {'ngay': '2026-12-27', 'hq': '2026-12-26', 'luc': 1798333200, 'muc': 'xanh', 'dt': {'cn': [], 'hq': 1000000, 'tt': 0, 'pt': None, 'ngay_tt': '2026-12-19'}, 'thang': {'nay': 1, 'truoc': 1, 'pt': 0, 'tu': '2026-12-01', 'den': '2026-12-26', 'tu_tt': '2026-11-01', 'den_tt': '2026-11-26'}, 'loi': [], 'viec': [], 'han': [], 'gop': None, 'tom': 'Hôm qua 1tr',
+        'don': {'tu': '2026-12-21', 'den': '2026-12-27', 'truoc': [{'ngay': '2026-12-22', 'ten': 'Kim Thoa', 'loai': '3ca', 'cas': [{'ca': 'Ca 1', 'cn': 'CN1'}, {'ca': 'Ca 2', 'cn': 'CN1'}, {'ca': 'Ca 3', 'cn': 'CN1'}], 'ranh': [{'ten': 'Thu Tâm', 'ca': 'Ca 3', 'cn': 'CN1'}]}], 'nay': [], 'ql': [{'ten': 'Quản lý A', 'cn': ['CN1', 'CN3'], 'n': 1, 'n4': 7}]}}},
     'vpTaiChinh': None,
 }
 async def kiem_dieu_hanh(b):   # 25/12 vai điều hành: làm việc vận hành như admin, không có Cấu hình, Bản đồ, Văn phòng
@@ -871,6 +875,7 @@ async def kiem_dieu_hanh(b):   # 25/12 vai điều hành: làm việc vận hàn
     for t in ('hn', 'bt', 'viec', 'so', 'hop', 'han', 'cai', 'phong:gd', 'phong:it', 'phong:tc', 'phong:hd'):
         await pg.evaluate("tab('%s')" % t); await pg.wait_for_timeout(120); chu += await pg.evaluate("document.body.textContent")
     kt('Hợp đồng mẫu' in chu and 'Việc mẫu' in chu and not re.search('Minh Phú|Người gửi được tin|Địa chỉ nhận riêng|Agent làm gì|Thông báo trên điện thoại', chu), 'điều hành: Văn phòng không nhắc Minh Phú, không có cài đặt hộp nhận')
+    kt(all(x in chu for x in ('Xếp ca dồn', 'Kim Thoa | 3 ca trong ngày', 'có thể thay: Thu Tâm (Ca 3 CN1)', 'Tuần này đã xếp, còn sửa được: không có')), 'Bản tin sáng thứ Hai: mục Xếp ca dồn theo quản lý')
     await pg.evaluate("moSua(1)"); kt(await pg.is_visible('#sua.mo') and 'Không phải của Minh Phú' not in await pg.inner_text('#suaTam'), 'điều hành: mở được chứng từ, không có nút gỡ dấu')
     kt('Đọc lại' not in await pg.inner_text('#suaTam'), 'điều hành: chứng từ đã xếp xong không có nút Đọc lại')
     nut = await pg.evaluate("(function () { LA_DH = false; D.ds[0].can_soi = 1; moSua(1); var a = document.querySelector('#suaTam').innerText; D.ds[0].can_soi = 2; moSua(1); var b = document.querySelector('#suaTam').innerText; D.ds[0].can_soi = 0; moSua(1); var c = document.querySelector('#suaTam').innerText; LA_DH = true; return [a, b, c] })()")
@@ -1741,6 +1746,18 @@ async def main():
         await pg.select_option('#dkOThem', 'Vân Uyên'); await pg.wait_for_timeout(500)
         kt(['dkQL', 'CN1', 5, 'Vân Uyên', 'XẾP', True] in PHIEN_GIA['dk'] and await pg.locator('#tabLich .tn:has-text("Vân Uyên") svg.ic').count() >= 1, 'quản lý: chạm ô ca → xếp người vào ca')
         await pg.click('#dkODong'); await pg.wait_for_timeout(200)
+        # 30/12 cảnh báo xếp ca dồn: Vân Uyên đã xếp Ca 1, xếp thêm Ca 3 → hỏi lại, chưa gửi máy chủ
+        dem = lambda: [c for c in PHIEN_GIA['dk'] if c[0] == 'dkQL']
+        n0 = len(dem()); await pg.click('#dkNoi td[data-o="7"]'); await pg.wait_for_timeout(200); await pg.select_option('#dkOThem', 'Vân Uyên'); await pg.wait_for_timeout(300)
+        t = await pg.inner_text('#dkOCanh'); kt(len(dem()) == n0 and 'Vân Uyên sẽ làm Ca 1 và Ca 3' in t and 'Xếp Thu Tâm' in t, 'xếp ca dồn: Ca 1 + Ca 3 → cảnh báo trước khi lưu, gợi ý bạn đã đăng ký %r' % t)
+        await chup(pg, 'nv-xep-don', False)
+        await pg.click('#dkOThoi'); await pg.wait_for_timeout(200); kt(len(dem()) == n0 and not await pg.is_visible('#dkOCanh') and await pg.input_value('#dkOThem') == '', 'xếp ca dồn: Không xếp → không lưu')
+        await pg.select_option('#dkOThem', 'Vân Uyên'); await pg.click('#dkOCanh [data-thay="Thu Tâm"]'); await pg.wait_for_timeout(400)
+        kt(dem()[-1] == ['dkQL', 'CN1', 7, 'Thu Tâm', 'XẾP', True] and len(dem()) == n0 + 1, 'xếp ca dồn: chạm bạn gợi ý → xếp bạn đó')
+        await pg.select_option('#dkOThem', 'Vân Uyên'); await pg.click('#dkOVan'); await pg.wait_for_timeout(400)
+        kt(dem()[-1] == ['dkQL', 'CN1', 7, 'Vân Uyên', 'XẾP', True], 'xếp ca dồn: Vẫn xếp → lưu bình thường'); await pg.click('#dkODong'); await pg.wait_for_timeout(150)
+        n0 = len(dem()); await pg.click('#dkNoi td[data-o="6"]'); await pg.wait_for_timeout(200); await pg.select_option('#dkOThem', 'Vân Uyên'); await pg.wait_for_timeout(400)
+        kt(len(dem()) == n0 + 1, 'xếp ca dồn: 2 ca cạnh nhau (Ca 1 + Ca 2, định mức 2 người) → không hỏi'); await pg.click('#dkODong'); await pg.wait_for_timeout(150)
         await pg.click('#thanh >> text=Thêm'); await pg.wait_for_timeout(300)
         t = await pg.inner_text('#theDay'); kt('Thông báo trên điện thoại' in t and ('sự cố' in t or 'Đã chặn' in t), 'quản lý: mục thông báo đẩy (Chromium thử tự chặn → báo cách cho phép lại)')
         kt(await pg.locator('#nSoTay:visible').count() == 0 and await pg.locator('#theSoTayQL:visible').count() == 1, 'quản lý: Sổ tay nằm trong Thêm')
@@ -2327,8 +2344,9 @@ async def main():
         await chup(pg, 'booth-vao-ca')
         t = await pg.inner_text('#ltKhoi'); kt('T2 14/12' in t and 'Ca 3' in t and 'CN3' in t and await pg.locator('#ltKhoi table.ltLuoi').count() >= 1, 'quản trị booth: Vào ca › Lịch tuần – lưới như Bảng ca')
         await chup(pg, 'booth-lich-tuan')
+        t = await pg.inner_text('#ltKhoi .vcDon'); kt('Quản lý A' in t and '7' in t and '3 ca trong ngày' in t and 'Thu <b>Tâm</b>' in t and 'có thể thay: Vân Uyên (Ca 3 CN3)' in t and 'Không có bạn nào khác' in t, 'Ca làm › Xếp ca dồn: đếm theo quản lý, bạn có thể thay %r' % t[:200])
         await pg.click('#ltKhoi >> text=Tuần sau'); await pg.wait_for_timeout(400)
-        kt('T2 21/12' in await pg.inner_text('#ltKhoi'), 'quản trị booth: Lịch tuần › Tuần sau')
+        kt('T2 21/12' in await pg.inner_text('#ltKhoi') and await pg.locator('.vcDon').count() == 0, 'quản trị booth: Lịch tuần › Tuần sau (máy chủ chưa có số xếp ca dồn → ẩn thẻ)')
         await pg.click('#ltKhoi >> text=Tuần này'); await pg.click('#ltKhoi >> text=Theo người'); await pg.wait_for_timeout(400)
         kt(await pg.locator('table.ltNguoi tr').count() > 10, 'quản trị booth: Lịch tuần › Theo người'); await chup(pg, 'booth-lich-tuan-nguoi')
         await pg.click('#nav >> text=Tổng quan'); await pg.click('#gopThanh .gopCuon button:text-is("Hoá đơn chi")'); await pg.wait_for_timeout(500)
