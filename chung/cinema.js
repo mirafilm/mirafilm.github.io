@@ -54,7 +54,7 @@
         '<div class="rn"><h3 class="disp">' + b.ten + '</h3><p class="dc">' + E(MF.tr(b.addr) + ', ' + MF.tr(b.ward).replace(/ \(.*$/, '').replace(/^P\. /, 'Phường ')) + '</p>' +
         '<div class="aps" style="--n:' + b.rooms.length + '">' + b.rooms.map(function (r) {
           var ps = MF.PH[r[0]] || [], ten = r[0].replace(/^The /, ''), loai = E(MF.tr(MF.KIND[r[1]]).replace(/^.*\((.*)\)$/, '$1'));
-          return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="' + lRoom(b.id, r[0]) + '" aria-label="' + E(r[0]) + ', ' + loai + ', ' + t.see + '"><span class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0]) + '" alt=""></span><span class="tp disp" translate="no"><i>The</i>' + E(ten) + '</span><span class="lp">' + loai + '</span></a>';
+          return '<a class="pf" data-r="' + E(r[0]) + '" data-i="0" href="' + lRoom(b.id, r[0]) + '" aria-label="' + E(r[0]) + ', ' + loai + ', ' + t.see + '"><span class="ph"><img class="on" loading="lazy" decoding="async" src="' + MF.img(ps[0]) + '" alt="" style="object-position:' + canh(ps[0]) + '"></span><span class="tp disp" translate="no"><i>The</i>' + E(ten) + '</span><span class="lp">' + loai + '</span></a>';
         }).join('') + '</div>' +
         '<div class="nutr"><a class="pill line" target="_blank" rel="noopener" href="' + b.map + '">' + pin + t.dir + '</a><a class="pill gold" href="' + lDat(b.id) + '">' + t.book + '</a></div></div></article>';
     }).join('') + '</div></section>';
@@ -100,10 +100,11 @@
     }, { threshold: .3 });
     [].forEach.call(hang, function (x) { ioAnh.observe(x); });
   }
+  function canh(id) { var x = (MF.CFG.canh_anh_poster || {})[id]; return (x === undefined ? 50 : x) + '% 25%'; }
   function doiAnh(a) {
     var ds = MF.PH[a.getAttribute('data-r')] || [], o = a.querySelector('.ph'); if (ds.length < 2 || a._tai) return;
     var i = (+a.getAttribute('data-i') + 1) % ds.length, im = new Image();
-    a._tai = true; im.alt = ''; im.decoding = 'async';
+    a._tai = true; im.alt = ''; im.style.objectPosition = canh(ds[i]); im.decoding = 'async';
     var xong = function () { a._tai = false; a.setAttribute('data-i', i); };   // ảnh hỏng cũng tính là đã qua, lượt sau thử ảnh kế
     im.onload = function () { xong(); o.appendChild(im); setTimeout(function () { while (o.children.length > 1) o.removeChild(o.firstChild); }, 900); };
     im.onerror = xong; im.src = MF.img(ds[i]);

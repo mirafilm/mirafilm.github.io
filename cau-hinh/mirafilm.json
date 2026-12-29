@@ -51,8 +51,11 @@
     "combo_ngan": { "vi": "1 combo = 1 tấm ảnh ghép khung hoàn chỉnh", "en": "1 print set = 1 finished framed print" }
   },
   "anh_dai_dien_phong": {
-    "_ghi_chu": "Ảnh trên thẻ phòng ở /dat-lich/ (id ảnh trong cau-hinh/anh-mau.json). Phòng không ghi ở đây: lấy ảnh ngang đầu tiên; chỉ có ảnh dọc thì hiện 2 ảnh dọc cạnh nhau (16/12/2026, Hào: ảnh dọc bị cắt)",
-    "The Elevator": "11MJ6M4sncRYPBUidtyhwzRvs51g4iQLG"
+    "_ghi_chu": "Ảnh trên thẻ phòng ở /dat-lich/ (id ảnh trong cau-hinh/anh-mau.json). Phòng không ghi ở đây: lấy ảnh ngang đầu tiên; chỉ có ảnh dọc thì hiện 2 ảnh dọc cạnh nhau (16/12/2026, Hào: ảnh dọc bị cắt). VD: \"The Elevator\": \"<id ảnh>\""
+  },
+  "canh_anh_poster": {
+    "_ghi_chu": "Poster phòng nhỏ ở trang chủ cắt dọc giữa ảnh. Ảnh nào người đứng lệch thì ghi id ảnh: 0 = lấy mép trái, 100 = mép phải (29/12/2026)",
+    "1JYmWsp9ugE2CtCB9nLfKERiOuQssP0Tn": 0
   },
   "loai_phong": {
     "pb": {
