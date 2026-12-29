@@ -18,11 +18,12 @@ DL = {'TANG': [{'id': 'viec', 'ten': 'Việc', 'mang': [{'id': 'A', 'ten': 'Khá
       'GOI': [['pb', 'Gợi ý mẫu', 'Lý do mẫu.']], 'BANG': [['chốt ca', 'cc'], ['kho', 'sheets']], 'PHONG_VP': {'kt': 'le'}}
 VIEC = [{'id': 'mau-1', 'ten': 'Việc mẫu <b>một</b>', 'tt': 'cho', 'nut': ['lg'], 'ah': [{'n': 'ds', 'vi': 'Vì sao mẫu'}], 'can': 'Xem bản nháp mẫu', 'ke': '', 'ma': 1, 'link': [{'t': 'Bản nháp', 'u': 'https://github.com/mirafilm'}]},
         {'id': 'mau-2', 'ten': 'Việc mẫu hai', 'tt': 'lam', 'nut': ['app_booth'], 'ah': [], 'can': '', 'ke': 'Bước tiếp mẫu', 'ma': 1, 'link': []}]
-SO = {'viec_gap': {'ds': [{'muc': 'do', 'nhom': 'Máy booth', 'tieu': 'The Cabin mất kết nối', 'noi_dung': 'Lần cuối 16:20', 'viec_can_lam': 'Gọi CN3 kiểm mạng'}, {'muc': 'cam', 'nhom': 'Chốt ca', 'tieu': 'Ca 1 CN2 chưa chốt', 'noi_dung': '', 'viec_can_lam': 'Nhắn ca'}]},
+SO = {'viec_gap': {'ds': [{'muc': 'do', 'nhom': 'Máy booth', 'tieu': 'The Cabin mất kết nối', 'noi_dung': 'Lần cuối 16:20', 'viec_can_lam': 'Gọi CN3 kiểm mạng'}, {'muc': 'cam', 'nhom': 'Chốt ca', 'tieu': 'Ca 1 CN2 chưa chốt', 'noi_dung': '', 'viec_can_lam': 'Nhắn ca'},
+      {'muc': 'vang', 'nhom': 'Văn phòng', 'tieu': '3 chứng từ cần anh xác nhận', 'noi_dung': '', 'viec_can_lam': 'Mở trang Văn phòng › Cần xem', 'mo_tab': 'vp'}]},
       'so_loi': {'ds': [{'k': 'a' * 16, 'nguon': 'booth', 'muc': 'cam', 'tieu': 'Card đồ hoạ treo', 'n': 2, 'cuoi': '2026-12-24 10:12:00', 'may': {'The Velvet Noir (CN1)': 2}, 'tt': 'moi', 'dx_tt': 'cho'}]},
       'bao_cao_may': {'ds': [{'phong': 'The Velvet Noir', 'bc': {'luot': 12}}, {'phong': 'The Drama', 'bc': {'vang': 1, 'luot': 4}}]},
       'ban_tin_sang': {'ban_tin': {'hq': '2026-12-23', 'dt': {'hq': 12300000, 'pt': 8, 'cn': [{'cn': 'CN1', 'hq': 5100000}, {'cn': 'CN2', 'hq': 3400000}, {'cn': 'CN3', 'hq': 3800000}]}}}, 'han_sap_toi': {'ds': []}, 'viec_van_phong': {'viec_mo': []}, 'lech_tien': {'so_ca_lech': 0, 'ca': []}}
-KHO = {'tick': {}, 'ghim': [], 'hong': [], 'goi': []}
+KHO = {'giao': [], 'tick': {}, 'ghim': [], 'hong': [], 'goi': []}
 
 
 def doc(k, mac):
@@ -39,13 +40,21 @@ def gia_lap(lenh, a):
     if lenh == 'bdTick':
         if KHO.get('tick_hong'): raise ValueError('Việc này vừa được dọn khỏi bản đồ')
         KHO['tick'][a['id']] = a['kq']
+    moi = None
+    if lenh == 'bdGiao':
+        if KHO.get('giao_hong') and a.get('khoa'): KHO['khoa_hong'] = a['khoa']
+        if KHO.get('giao_hong'): raise ValueError('Máy chủ thử lỗi')
+        moi = a.get('id') or 'giao-' + a['khoa']; KHO['khoa'] = KHO.get('khoa', []) + [a.get('khoa')]; KHO['giao'] = [x for x in KHO['giao'] if x['id'] != moi]
+        if not a.get('rut'): KHO['giao'].append({'id': moi, 'ten': a['mo'][:80], 'mo': a['mo'] if len(a['mo']) > 80 else '', 'tt': 'cho' if a['ai'] == 'anh' else 'yc', 'cua': a['ai'], 'giao': 1, 'nut': a['nut'], 'ah': [], 'can': '', 'ke': '', 'ma': 0, 'link': [], 'han': a['han']})
+    viec += [dict(x, luc=int(time.time() * 1000)) for x in KHO['giao']]
     for x in viec:
         if KHO['tick'].get(x['id']): x.update(tt='lam', anh={'kq': KHO['tick'][x['id']], 'luc': int(time.time() * 1000)})
-    d = {'viec': viec, 'ghim': KHO['ghim']}
+    d = {'viec': viec, 'ghim': KHO['ghim'], 'vpHong': bool(KHO.get('vp_hong'))}
+    if moi: d['moi'] = moi
     return dict(d, dl=doc('BD_DL', DL)) if lenh == 'bdXem' else d
 
 
-TRAN = """()=>({ngang:document.documentElement.scrollWidth-innerWidth,cat:[...document.querySelectorAll('header button,header h1,.lv-dau *:not(.lv-man),#ben button,#ben h2,#ben summary,.giua,.app:not(.lam) .nut')].filter(x=>x.offsetParent&&x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).display!=='inline').map(x=>x.textContent.slice(0,40)),
+TRAN = """()=>({ngang:document.documentElement.scrollWidth-innerWidth,cat:[...document.querySelectorAll('header button,header h1,.lv-dau *:not(.lv-man),#ben button,#ben h2,#ben select,#ben summary,.giua,.app:not(.lam) .nut')].filter(x=>x.offsetParent&&x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).display!=='inline').map(x=>x.textContent.slice(0,40)),
  khung:[...document.querySelectorAll('#khung iframe.hien')].filter(f=>f.contentDocument).map(f=>f.contentDocument.documentElement.scrollWidth-f.clientWidth)})"""
 SACH = lambda t: t['ngang'] <= 0 and not t['cat'] and all(x <= 1 for x in t['khung'])
 
@@ -120,6 +129,42 @@ async def rieng(b, K, mo, xong):
     kt(await pg.is_visible('#ds') and not await pg.query_selector('#kemVe'), 'điện thoại: bấm nút → về Đối soát ca'); await xong(pg, 'điện thoại kèm')
 
 
+async def giao(b, K, mo, xong):
+    """30/12 (Hào): giao việc và Chờ anh nằm chung một danh sách trên bản đồ."""
+    kt = K['kt']; N = lambda t: '#ben button:text-is("%s")' % t; O = lambda k: '.nut[data-id="%s"]' % k
+    for ten, kich in (('lap', (1366, 768)), ('ipad', (1180, 820)), ('dt', (390, 844)), ('dt-nho', (320, 640))):
+        KHO['giao'] = []; pg = await mo('/booth/ban-do/', kich); T = '.giao textarea'
+        s = await pg.inner_text('#ben'); kt(s.count('3 chứng từ cần anh xác nhận') == 1 and '3 chứng từ' in await pg.inner_text('[data-g=v-cho]') and ('Máy chủ báo' in s) == (kich[0] > 1000), '%s: chứng từ cần xác nhận nằm trong Chờ anh, không lặp; điện thoại không có Máy chủ báo' % ten)
+        kt(await pg.is_visible('#bd') == (kich[0] > 1000), '%s: chỉ màn rộng có bản đồ' % ten)
+        kt(not await pg.is_visible('.giao-them'), '%s: ô giao việc gọn khi chưa gõ' % ten)
+        await pg.click(T); await pg.keyboard.type('Xem lại chốt ca CN2 tuần này'); kt(await pg.input_value('.giao select') == 'cc', '%s: tự đoán đúng phần của việc' % ten)
+        kt(not await pg.is_visible('.giao input'), '%s: hạn gập sẵn' % ten); await pg.click(N('Thêm hạn')); await pg.fill('.giao input[type=date]', '2020-01-02'); t = await pg.evaluate(TRAN); kt(SACH(t), '%s: ô giao việc không tràn %s' % (ten, t)); await K['chup'](pg, 'bd-giao-%s' % ten, False)
+        nho = await pg.evaluate("[...document.querySelectorAll('.giao button,.giao select,.giao input')].filter(x=>x.offsetParent&&x.getBoundingClientRect().height<43).map(x=>x.textContent.slice(0,20))"); kt(ten == 'lap' or ten == 'ipad' or not nho, '%s: vùng bấm đủ to %s' % (ten, nho))
+        if ten != 'lap':
+            await pg.click(N('Giao việc')); await pg.wait_for_timeout(500); t = await pg.evaluate(TRAN); kt(SACH(t) and 'Mới giao' in await pg.inner_text('#ben'), '%s: giao xong thấy việc mới, không tràn %s' % (ten, t)); kt(await pg.evaluate("(()=>{const c=document.querySelector('#mfToast .nw').getBoundingClientRect(),n=document.querySelector('#mfToast button').getBoundingClientRect();return c.right<=n.left&&n.right<=innerWidth})()"), '%s: câu báo không đè nút Hoàn tác' % ten); await K['chup'](pg, 'bd-giao-xong-%s' % ten, False); await xong(pg, 'giao ' + ten); continue
+        await pg.evaluate("window.__o=document.querySelector('.giao textarea');__bd.veGiu()"); kt(await pg.evaluate("document.activeElement===document.querySelector('.giao input')||document.querySelector('.giao').contains(document.activeElement)") and await pg.input_value(T) == 'Xem lại chốt ca CN2 tuần này', 'số mới về trong lúc đang gõ: không mất chữ, không mất con trỏ')
+        KHO['giao_hong'] = True; await pg.click(N('Giao việc')); await pg.wait_for_timeout(500); kt('Chưa giao được' in await pg.inner_text('body') and await pg.input_value(T) == 'Xem lại chốt ca CN2 tuần này' and await pg.is_enabled(N('Giao việc')), 'giao hỏng: báo rõ, chữ còn nguyên'); KHO['giao_hong'] = False
+        await pg.click(N('Giao việc')); await pg.wait_for_timeout(500); g = KHO['giao']; s = await pg.inner_text('#ben')
+        kt(g[0]['id'] == 'giao-' + KHO['khoa_hong'] and len(KHO['khoa_hong']) == 16, 'gửi lại sau khi hỏng: cùng khoá, máy chủ không tạo hai việc')
+        kt(len(g) == 1 and g[0]['nut'] == ['cc'] and g[0]['han'] == '2020-01-02' and 'Mới giao' in s and 'Trễ' in s and 'Claude nhận khoảng' in s and 'tt-yc' in await pg.get_attribute(O('cc'), 'class'), 'giao việc: lưu lên máy chủ, sáng ô trên bản đồ, nói lúc nào Claude nhận')
+        await K['chup'](pg, 'bd-giao-xong-lap', False); await pg.click(N('Sửa')); kt(await pg.input_value(T) == 'Xem lại chốt ca CN2 tuần này' and await pg.is_visible(N('Lưu')), 'sửa việc vừa giao: chữ cũ nằm sẵn trong ô')
+        await pg.click('.giao [data-ai=anh]'); await pg.click(N('Lưu')); await pg.wait_for_timeout(500); kt(len(KHO['giao']) == 1 and KHO['giao'][0]['tt'] == 'cho' and await pg.is_visible(N('Tôi làm xong')), 'đổi sang tôi tự làm: vào Chờ anh, không thêm việc thứ hai')
+        await pg.click('#ben .dan button'); await pg.fill(T, 'Việc rút lại <i>x</i>'); await pg.click(N('Giao việc')); await pg.wait_for_timeout(400); kt(await pg.locator('#ben i').count() == 0, 'chữ lạ hiện nguyên văn'); await pg.click(N('Rút lại')); await pg.wait_for_timeout(400); kt(len(KHO['giao']) == 1, 'rút lại việc vừa giao')
+        await pg.click('#ben .ds button:has-text("3 chứng từ")'); await pg.wait_for_timeout(1200); kt('/van-phong/#so' in await pg.evaluate('location.origin+__bd.L.u'), 'bấm dòng chứng từ → mở thẳng chỗ xác nhận')
+        await pg.evaluate("__bd.mo('lg','anh')"); await pg.wait_for_timeout(1200); await pg.click(N('Giao việc ở đây')); kt(await pg.input_value('.giao select') == 'lg' and await pg.evaluate("document.activeElement===document.querySelector('.giao textarea')"), 'đang làm việc: Giao việc ở đây chọn sẵn phần đang mở')
+        await pg.keyboard.type('Xem lại kho giấy'); kt(await pg.input_value('.giao select') == 'lg', 'đã chọn phần thì gõ chữ không đổi'); t = await pg.evaluate(TRAN); kt(SACH(t), 'ô giao ở cột trái không tràn %s' % t); await K['chup'](pg, 'bd-giao-cot-trai', False)
+        await pg.click(N('Giao việc')); await pg.wait_for_timeout(500); kt(await pg.evaluate('__bd.L.id') == 'lg' and 'Xem lại kho giấy' in await pg.inner_text('#ben') and not await pg.is_visible('.giao'), 'giao xong vẫn ở màn đang làm, việc hiện ở cột trái'); await xong(pg, 'giao việc')
+    # 30/12 soát độc lập: đang sửa việc A mà bỏ ngang thì việc gõ sau không được đè lên A
+    KHO['giao'] = []; pg = await mo('/booth/ban-do/', (390, 844)); T = '.giao textarea'; D = lambda t: '#ben .ds button:has-text("%s")' % t
+    await pg.click(T); await pg.keyboard.type('Việc A có trước'); await pg.click(N('Giao việc')); await pg.wait_for_timeout(500)
+    await pg.click(D('Việc A có trước')); await pg.click(N('Sửa')); await pg.fill(T, ''); await pg.wait_for_timeout(200); kt(await pg.is_visible(N('Lưu')) and 'Đang sửa việc đã giao' in await pg.inner_text('.giao'), 'đang sửa mà xoá hết chữ: ô vẫn nói rõ là đang sửa')
+    await pg.click(D('Việc mẫu <b>một</b>')); await pg.wait_for_timeout(300); await pg.click('#ve'); await pg.wait_for_timeout(300); await pg.click(T); await pg.keyboard.type('Việc B gõ sau'); await pg.click(N('Giao việc')); await pg.wait_for_timeout(500)
+    kt(sorted(x['ten'] for x in KHO['giao']) == ['Việc A có trước', 'Việc B gõ sau'], 'bỏ sửa A rồi giao B: còn đủ hai việc %s' % [x['ten'] for x in KHO['giao']])
+    await pg.click(D('Việc A có trước')); await pg.click(N('Sửa')); await pg.click('#ve'); await pg.wait_for_timeout(400); kt(pg.url.endswith('/ban-do/') and await pg.input_value(T) == '' and not await pg.is_visible('.giao-them'), 'điện thoại: Quay lại khi đang sửa → về danh sách')
+    KHO['vp_hong'] = True; await pg.reload(); await pg.wait_for_timeout(1300); t = await pg.evaluate(TRAN); kt('Chưa đọc được việc của Văn phòng' in await pg.inner_text('#ben') and SACH(t), 'Văn phòng hỏng: danh sách nói rõ đang thiếu'); KHO['vp_hong'] = False; await xong(pg, 'sửa việc trên điện thoại')
+    KHO['giao'] = []
+
+
 async def thu(b, K):
     kt, trang, P = K['kt'], K['trang'], K['PHIEN_GIA']; P['ban_do'] = True
     O = lambda k: '.nut[data-id="%s"]' % k
@@ -147,11 +192,15 @@ async def thu(b, K):
     await pg.reload(); await pg.wait_for_timeout(1000); kt('ban-do' not in pg.url, 'tải lại /booth thì ở lại /booth')
     await pg.click('#nav button:text-is("Bản đồ")'); await pg.wait_for_timeout(1300); kt(pg.url.endswith('/booth/ban-do/'), 'menu /booth có nút Bản đồ'); await xong(pg, 'mở đầu')
     pg = await mo('/booth/', (390, 844)); kt('ban-do' not in pg.url and await pg.is_visible('#tq'), 'điện thoại: /booth vẫn mở Tổng quan')
-    await pg.click('#navDuoi button:has-text("Thêm")'); await pg.click('#themDs button:has-text("Bản đồ")'); await pg.wait_for_timeout(1300); t = await pg.evaluate(TRAN); kt(pg.url.endswith('/booth/ban-do/') and SACH(t), 'điện thoại: Thêm › Bản đồ mở được, không tràn %s' % t)
-    o = await pg.locator('#ben button:text-is("Xong")').bounding_box(); kt(o and o['height'] >= 44 and o['x'] + o['width'] <= 390, 'điện thoại: nút tick Xong đủ to để chạm %s' % o)
-    await pg.click(O('lg')); await pg.wait_for_timeout(1500); t = await pg.evaluate(TRAN); kt(SACH(t) and await pg.is_visible('#khung iframe.hien'), 'điện thoại: màn làm việc không tràn %s' % t); await K['chup'](pg, 'bd-dt-lam', False); await xong(pg, 'điện thoại')
+    await pg.click('#navDuoi button:has-text("Thêm")'); await pg.click('#themDs button:has-text("Giao việc")'); await pg.wait_for_timeout(1300); t = await pg.evaluate(TRAN); kt(pg.url.endswith('/booth/ban-do/') and SACH(t) and not await pg.is_visible('#bd') and not await pg.is_visible('#che') and not await pg.is_visible('#so') and await pg.inner_text('h1') == 'Việc', '30/12 điện thoại: Thêm › Giao việc mở trang Việc, không có bản đồ, không tràn %s' % t)
+    o = await pg.locator('#ben .tick').bounding_box(); kt(o and o['width'] >= 44 and o['height'] >= 44 and o['x'] + o['width'] <= 390, 'điện thoại: nút tick Xong đủ to để chạm %s' % o)
+    await pg.click('#ben .ds button:has-text("Việc mẫu <b>một</b>")'); await pg.wait_for_timeout(300); t = await pg.evaluate(TRAN); kt(SACH(t) and await pg.is_visible('#ben button:text-is("Tôi làm xong")') and not await pg.is_visible('.giao'), 'điện thoại: chi tiết việc không tràn %s' % t); await K['chup'](pg, 'bd-dt-viec', False)
+    await pg.click('#ve'); await pg.wait_for_timeout(300); kt(await pg.is_visible('.giao') and pg.url.endswith('/ban-do/'), 'điện thoại: Quay lại → danh sách'); await pg.click('#ben .ds button:has-text("Việc mẫu <b>một</b>")'); await pg.go_back(); await pg.wait_for_timeout(300); kt(await pg.is_visible('.giao') and pg.url.endswith('/ban-do/'), 'điện thoại: vuốt lùi từ chi tiết cũng về danh sách')
+    kt(len(pg.frames) == 1 and await pg.evaluate('__bd.H.ds===null'), 'điện thoại: không tải khung hay số của bản đồ'); await pg.set_viewport_size({'width': 1180, 'height': 820}); await pg.wait_for_timeout(500); kt(await pg.is_visible(O('lg')), 'xoay iPad ngang → hiện bản đồ'); await pg.click(O('lg')); await pg.wait_for_timeout(600); await pg.set_viewport_size({'width': 820, 'height': 1180}); await pg.wait_for_timeout(500); kt(await pg.is_visible('.giao') and not await pg.is_visible('#lam'), 'xoay iPad dọc → về danh sách việc'); await pg.set_viewport_size({'width': 390, 'height': 844})
+    await pg.click('#ve'); await pg.wait_for_timeout(1300); kt(pg.url.endswith('/booth/') and await pg.is_visible('#gvNhanh'), 'điện thoại: Quay lại từ danh sách → /booth, Tổng quan có ô Giao một việc'); await pg.click('#gvNhanh'); await pg.wait_for_timeout(1300); kt(await pg.evaluate("document.activeElement===document.querySelector('.giao textarea')"), 'điện thoại: bấm ô đó → gõ được ngay'); await xong(pg, 'điện thoại')
+    pg = await mo('/booth/', (390, 844), 'tok-ql'); kt(not await pg.is_visible('#gvNhanh') and 'Giao việc' not in await pg.inner_text('#themDs'), 'quản lý không có chỗ giao việc'); await xong(pg, 'quản lý điện thoại')
 
-    await rieng(b, K, mo, xong)
+    await rieng(b, K, mo, xong); await giao(b, K, mo, xong)
     # làm việc
     for ten, kich in (('tv', (1920, 1080)), ('lap', (1366, 768)), ('ipad', (1180, 820))):
         KHO['ghim'] = []; pg = await mo('/booth/ban-do/', kich); t = await pg.evaluate(TRAN); kt(SACH(t), '%s: toàn cảnh không tràn chữ %s' % (ten, t)); await K['chup'](pg, 'bd-%s-toan' % ten, False)
@@ -192,10 +241,10 @@ async def thu(b, K):
         s = await pg.evaluate('__bd.chuChoClaude()'); kt('mã ô lg' in s and 'Việc mẫu <b>một</b> | Chờ anh | Cần anh: Xem bản nháp mẫu' in s and s.rstrip().endswith('Anh muốn:') and await pg.locator('#ben b b').count() == 0 and '<b>một</b>' in await pg.inner_text('#ben'), 'Chép cho Claude: có mục, việc, chỗ ghi thêm; chữ lạ hiện nguyên văn')
         # 25/12 Hào tự tick việc Chờ anh: hoàn tác được, bỏ việc được, máy chủ từ chối thì trả lại như cũ
         N = lambda t: '#ben button:text-is("%s")' % t
-        kt(await pg.locator(N('Xong')).count() == 1, 'tick: chỉ việc Chờ anh có nút Xong'); await pg.click(N('Xong')); await pg.wait_for_timeout(400)
-        kt(KHO['tick'] == {'mau-1': 'xong'} and 'Anh báo đã làm xong' in await pg.inner_text('#ben') and await pg.locator(N('Xong')).count() == 0, 'tick Xong: rời Chờ anh, ghi lên máy chủ'); s = await pg.evaluate('__bd.chuChoClaude()'); kt('Anh báo đã làm xong' in s, 'Chép cho Claude: có dấu tick')
-        await K['chup'](pg, 'bd-tick-xong', False); await pg.click('button:text-is("Hoàn tác")'); await pg.wait_for_timeout(400); kt(KHO['tick'] == {'mau-1': ''} and await pg.locator(N('Xong')).count() == 1, 'tick: Hoàn tác về Chờ anh')
-        KHO['tick_hong'] = True; await pg.click(N('Xong')); await pg.wait_for_timeout(500); kt(await pg.locator(N('Xong')).count() == 1 and 'Chưa đổi được' in await pg.inner_text('body'), 'tick: máy chủ từ chối thì việc vẫn Chờ anh và báo rõ'); KHO['tick_hong'] = False
+        kt(await pg.locator('#ben .tick').count() == 1, 'tick: chỉ việc Chờ anh có ô tick'); await pg.click('#ben .tick'); await pg.wait_for_timeout(400)
+        kt(KHO['tick'] == {'mau-1': 'xong'} and 'Anh báo đã làm xong' in await pg.inner_text('#ben') and await pg.locator('#ben .tick').count() == 0, 'tick Xong: rời Chờ anh, ghi lên máy chủ'); s = await pg.evaluate('__bd.chuChoClaude()'); kt('Anh báo đã làm xong' in s, 'Chép cho Claude: có dấu tick')
+        await K['chup'](pg, 'bd-tick-xong', False); await pg.click('button:text-is("Hoàn tác")'); await pg.wait_for_timeout(400); kt(KHO['tick'] == {'mau-1': ''} and await pg.locator('#ben .tick').count() == 1, 'tick: Hoàn tác về Chờ anh')
+        KHO['tick_hong'] = True; await pg.click('#ben .tick'); await pg.wait_for_timeout(500); kt(await pg.locator('#ben .tick').count() == 1 and 'Chưa đổi được' in await pg.inner_text('body'), 'tick: máy chủ từ chối thì việc vẫn Chờ anh và báo rõ'); KHO['tick_hong'] = False
         await pg.click('#ben .ds button:has-text("Việc mẫu <b>một</b>")'); await pg.wait_for_timeout(300); kt(await pg.is_visible(N('Tôi làm xong')), 'tick: chi tiết việc có hai nút'); await K['chup'](pg, 'bd-tick-chi-tiet', False)
         await pg.click(N('Bỏ việc này')); await pg.wait_for_timeout(400); kt(KHO['tick'] == {'mau-1': 'bo'} and 'Anh bỏ việc này' in await pg.inner_text('#ben') and await pg.is_visible(N('Hoàn tác')), 'tick: Bỏ việc này'); await K['chup'](pg, 'bd-tick-bo', False)
         await pg.click(N('Hoàn tác')); await pg.wait_for_timeout(400); kt(await pg.is_visible(N('Tôi làm xong')), 'tick: Hoàn tác trong chi tiết'); KHO['tick'] = {}
