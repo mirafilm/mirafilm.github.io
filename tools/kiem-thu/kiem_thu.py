@@ -1280,6 +1280,27 @@ async def main():
         kt(await pg.evaluate("DEM.ds[0]") == '{"t":"ca","k":{"xemlai":1}}', 'khách mở lại sau khi gửi đủ: chỉ tính mở lại')
         await pg.evaluate("DEM.ds.length=0; DEM.bat(false); DEM.dem('lai'); DEM.gui()"); kt(await pg.evaluate("DEM.ds.length") == 0, 'tắt trong mirafilm.json thì không gửi'); kt(not pg._loi, 'đếm: không lỗi JS %s' % pg._loi); await pg.close()
 
+        print('Chọn ảnh: khoá khung khi đang gửi')   # 28/12 Sổ lỗi: gỡ ảnh lúc đang gửi → màn Đã nhận trắng trang
+        pg = await trang(b, '/chon-anh/#thuMucThu123456')
+        async def moCham(route):
+            if route.request.method == 'POST': await asyncio.sleep(1.5)
+            await moGia(route)
+        await pg.route('https://script.google.com/**', moCham); await pg.route('**/chon-chung*', lambda r: r.abort())
+        await pg.reload(); await pg.wait_for_timeout(1500); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
+        await pg.evaluate("KHUNG[S.khung].o.forEach(function (_, i) { S.act = i; dat(i); }); 0"); truoc = await pg.evaluate("JSON.stringify([S.khung, S.bw, S.gan, S.xl])")
+        await pg.click('[data-k="gui"]'); await pg.wait_for_timeout(200); await pg.click('[data-k="guithat"]'); await pg.wait_for_timeout(200)
+        kt(await pg.evaluate("S.dangGui") is True, 'chọn ảnh: đang gửi')
+        await pg.evaluate("dat(S.gan[0], true); oXoay(0); ceMo(0); ['[data-khung]:not(.on)', '[data-k=td]', '[data-k=mau]'].forEach(function (c) { var e = document.querySelector(c); if (e) e.click(); }); 0")
+        nh = await pg.evaluate("(function () { var n = 0, f = window.fetch; window.fetch = function (u, o) { if (o && /nhuong|tailen/.test(String(o.body))) n++; return f.apply(this, arguments); }; var b = document.createElement('button'); b.dataset.k = 'nnhuong'; document.body.appendChild(b); var loi = 0, h = function () { loi++; }; window.addEventListener('error', h); b.click(); window.removeEventListener('error', h); b.remove(); var i = document.createElement('input'); i.id = 'up'; document.body.appendChild(i); i.dispatchEvent(new Event('change', { bubbles: true })); i.remove(); window.fetch = f; S.zoom = 2; return [n, loi, S.anh.length, document.getElementById('toast').textContent]; })()")
+        kt(nh[:3] == [0, 0, 12] and 'gửi' in nh[3], 'đang gửi: không nhường nút, không tải thêm ảnh → %s' % nh)
+        mau = await pg.evaluate("['td', 'mau'].map(function (k) { var c = S.bw, e = document.createElement('button'); S.bw = k === 'mau'; e.dataset.k = k; document.body.appendChild(e); e.click(); e.remove(); var ok = S.bw === (k === 'mau'); S.bw = c; return ok; })")
+        kt(mau == [True, True], 'đang gửi: khoá đổi màu cả hai chiều → %s' % mau)
+        kt(await pg.evaluate("JSON.stringify([S.khung, S.bw, S.gan, S.xl])") == truoc and await pg.evaluate("!S.ce && !!document.getElementById('toast')"), 'đang gửi: gỡ, xoay, đổi khung, đổi màu đều bị khoá, có câu báo')
+        await pg.wait_for_timeout(2200)
+        kt(await pg.locator('.msg .box > div').count() == await pg.evaluate("KHUNG[S.khung].o.length") and await pg.locator('#toast').count() == 0, 'gửi xong: màn Đã nhận đủ ô, câu báo tự mất'); kt(await pg.evaluate('S.zoom === null'), 'gửi xong: ảnh đang xem lớn không giữ lại')
+        await pg.evaluate("delete S.gan[0]; ve(); 0")
+        kt(await pg.locator('.msg .box > div').count() == await pg.evaluate("KHUNG[S.khung].o.length - 1") and not pg._loi, 'màn Đã nhận thiếu 1 ảnh vẫn hiện, không trắng trang %s' % pg._loi); await pg.close()
+
         print('Nhân viên + đăng ký ca (chỉ mở trang)')
         for u in ('/nv.html?view=nv&cn=CN1', '/ca.html?view=ca'):
             pg = await trang(b, u, kich=(1280, 800))
