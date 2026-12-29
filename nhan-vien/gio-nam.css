@@ -1,4 +1,4 @@
-/* 29/12 Giờ làm cả năm + tiến độ thâm niên từng đợt (gio-nam.js) */
+/* 29/12 Giờ làm cả năm + tiến độ lương thâm niên theo từng đợt xét (gio-nam.js) */
 .gn h2 { margin: 0; } .gn p { margin: 6px 0 0; } .gn .hang2 { flex-wrap: wrap; align-items: baseline; }
 .gn-to, .gn-so { font-size: 14px; color: var(--phu); font-variant-numeric: tabular-nums; } .gn-to b { font-size: 28px; line-height: 1.15; font-weight: 600; color: var(--kem); } .gn-so b { font-size: 16px; font-weight: 600; color: var(--kem); }
 .gn-tn { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--vien); } .gn-dc { font-size: 14px; color: var(--xanh); }
