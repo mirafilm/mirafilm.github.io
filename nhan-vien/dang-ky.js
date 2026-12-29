@@ -187,8 +187,9 @@
       $('dkOThoi').onclick = function () { BAN = false; CHO = null; veO(); };
       $('dkOVan').onclick = function () { gui(ten, tt, 'Đã xếp ' + ten + '.'); };
     };
-    if (CHO) {   // lịch mới về làm bảng vẽ lại giữa lúc chờ: còn dồn thì hiện lại cảnh báo, hết dồn thì thôi, không tự lưu
-      if (ql && CHO.cn === CN && CHO.r === c.r && xetDon(CHO.ten, n.d, ci)) xep(CHO.ten, CHO.tt, CHO.ok); else { CHO = null; BAN = false; }
+    if (CHO) {   // lịch mới về làm bảng vẽ lại giữa lúc chờ: còn dồn thì hiện lại cảnh báo, hết dồn thì ẩn, không tự lưu
+      if (!ql || CHO.cn !== CN || CHO.r !== c.r) CHO = null;
+      if (CHO && xetDon(CHO.ten, n.d, ci)) xep(CHO.ten, CHO.tt, CHO.ok); else BAN = false;   // giữ CHO: bản lịch nhớ sẵn trong máy có thể cũ, bản mới về ngay sau đó
     }
     [].forEach.call(o.querySelectorAll('[data-tt]'), function (b) { b.onclick = function () { xep(b.getAttribute('data-ten2'), b.getAttribute('data-tt')); }; });
     if ($('dkOThem')) $('dkOThem').onchange = function () { var v = this.value; if (v) xep(v, 'XẾP', 'Đã xếp ' + v + '.'); };
