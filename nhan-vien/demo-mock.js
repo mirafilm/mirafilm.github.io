@@ -14,16 +14,16 @@
   // Mốc thưởng mẫu (bản thật máy chủ đọc từ tab Danh mục thưởng)
   function mocMau(k) { var m = {}; [['A', 3, 0], ['B', 3, 0], ['C', 4, 0], ['D', 4, 0], ['E', 4, 0], ['F', 5, 1], ['Nghỉ bù ca 1&2', 4.5, 2], ['Nghỉ bù ca 3', 6, 2], ['Lễ ca 1&2', 6, 1], ['Lễ ca 3', 8, 1]].forEach(function (x) { m[x[0]] = [[30, 50, 100], [60, 100, 150], [45, 75, 125]][x[2]].map(function (t, i) { return [Math.round((x[1] + i / 2) * k * 1e6), t * 1000]; }); }); return m; }
   var MOC = { CN1: mocMau(1), CN2: mocMau(1.2), CN3: mocMau(1) };
-  // 29/12 giờ cả năm (gio-nam.js): ?gio=thieu | du | moi | ql | tk (đang tháng 1, có tổng kết năm)
-  var HANG = [[0, 'Khách mời đặc biệt', 'Ít cảnh, nhưng cảnh nào cũng đáng nhớ.'], [200, 'Gương mặt triển vọng', 'Phim sau nhớ chừa chỗ cho tên bạn trên poster.'], [500, 'Vai thứ chính', 'Thiếu bạn là phim không trọn vẹn.'], [900, 'Vai chính', 'Khách tới rạp là thấy bạn.'], [1200, 'Ngôi sao phòng vé', 'Có bạn trong ca là cả ca yên tâm.'], [1600, 'Huyền thoại màn bạc', 'Rạp sáng đèn là có bạn.']].map(function (h) { return { tu: h[0], ten: h[1], loi: h[2] }; });
-  function namMau(nam, thang, th, tn, tk) { return { nam: nam, thang: thang, th: th, tong: th.reduce(function (a, b) { return a + b; }, 0), hang: HANG, tn: tn, tk: tk || null }; }
-  function kyMau(thang, tu, gio, muc) { return { thang: thang, tu: tu, gio: gio, con: Math.max(0, 500 - gio), muc: muc || 1000 }; }
+  // 29/12 giờ cả năm (gio-nam.js), số bịa: ?gio=thieu | du | moi | ql | t1 (sang tháng 1, thiếu giờ) | t1du (tháng 1, đang được cộng)
+  function kyMau(thang, tu, gio, qua) { return { thang: thang, tu: tu, gio: gio, con: Math.max(0, 500 - gio), muc: 1000, qua: !!qua }; }
+  function namMau(nam, tong, ky, truoc, cong) { return { nam: nam, tong: tong, truoc: truoc ? { nam: nam - 1, tong: truoc } : null, tn: ky ? { min: 500, cong: cong || 0, ky: ky } : null }; }
   var GIO_NAM = {
-    thieu: namMau(2026, 12, [30, 40, 35, 25, 30, 40, 32, 28, 36, 30, 36, 18], { min: 500, cong: 0, d1: '2026-09', d2: '2027-09', ky: kyMau('2027-01', '2026-01', 380), sau: kyMau('2027-07', '2026-07', 180) }),
-    du: namMau(2026, 12, [70, 60, 90, 80, 100, 85, 75, 80, 85, 95, 90, 100], { min: 500, cong: 0, d1: '2026-09', d2: '2027-09', ky: kyMau('2027-01', '2026-01', 1010), sau: null }),
-    moi: namMau(2026, 12, [0, 0, 0, 0, 0, 0, 0, 0, 50, 100, 90, 80], { min: 500, cong: 0, d1: '2027-10', d2: '2028-10', ky: kyMau('2027-10', '2026-10', 270), sau: null }),
-    ql: namMau(2026, 12, [100, 100, 90, 90, 80, 80, 90, 90, 80, 80, 70, 70], null),
-    tk: namMau(2027, 1, [24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], { min: 500, cong: 1000, d1: '2026-09', d2: '2027-09', ky: kyMau('2027-07', '2026-07', 604), sau: null }, { nam: 2026, th: [80, 110, 150, 160, 150, 140, 150, 200, 160, 150, 140, 130], tong: 1720, dau: '2025-08' })
+    thieu: namMau(2026, 380, [kyMau('2027-01', '2026-01', 380), kyMau('2027-07', '2026-07', 180)]),
+    du: namMau(2026, 1010, [kyMau('2027-01', '2026-01', 1010), kyMau('2027-07', '2026-07', 525)]),
+    moi: namMau(2026, 320, [kyMau('2027-10', '2026-10', 270)]),
+    ql: namMau(2026, 1020, null),
+    t1: namMau(2027, 24, [kyMau('2027-01', '2026-01', 380, true), kyMau('2027-07', '2026-07', 204), kyMau('2028-01', '2027-01', 24)], 380),
+    t1du: namMau(2027, 24, [kyMau('2027-01', '2026-01', 1010, true), kyMau('2027-07', '2026-07', 549), kyMau('2028-01', '2027-01', 24)], 1010, 1000)
   };
   var VAI = 'nv'; try { VAI = localStorage.getItem('mfdemo_vai') || 'nv'; } catch (e) { }
   var S = {

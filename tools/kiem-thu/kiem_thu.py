@@ -21,10 +21,8 @@ XEM = {'ma': 'MF1-1201-01', 'tt': 'da_xn', 'ttNhan': 'Đã xác nhận', 'tenCN'
        'duocDoi': True, 'hanGiu': '', 'ngoaiGio': False, 'moLuc': '', 'noiDung': 'CN1COC120201', 'goi': '', 'gia': '80.000đ', 'qr': '', 'qrData': '', 'maDoi': 'K7P2XM'}
 
 
-GIO_NAM = {'nam': 2026, 'thang': 12, 'th': [30, 40, 35, 25, 30, 40, 32, 28, 36, 30, 36, 18], 'tong': 380,
-           'hang': [{'tu': 0, 'ten': 'Khách mời đặc biệt', 'loi': ''}, {'tu': 200, 'ten': 'Gương mặt triển vọng', 'loi': ''}, {'tu': 500, 'ten': 'Vai thứ chính', 'loi': ''}, {'tu': 1600, 'ten': 'Huyền thoại màn bạc', 'loi': 'Rạp sáng đèn là có bạn.'}],
-           'tn': {'min': 500, 'cong': 0, 'd1': '2026-09', 'd2': '2027-09', 'muc': [1000, 2000], 'ky': {'thang': '2027-01', 'tu': '2026-01', 'gio': 380, 'con': 120, 'muc': 1000}, 'sau': {'thang': '2027-07', 'tu': '2026-07', 'gio': 180, 'con': 320, 'muc': 1000}},
-           'tk': {'nam': 2026, 'th': [0, 100, 150, 160, 150, 140, 150, 200, 160, 150, 140, 150], 'tong': 1650, 'dau': '2026-02'}}
+GIO_NAM = {'nam': 2027, 'tong': 24, 'truoc': {'nam': 2026, 'tong': 1380}, 'tn': {'min': 500, 'cong': 1000, 'ky': [
+    {'thang': '2027-01', 'tu': '2026-01', 'gio': 1380, 'con': 0, 'muc': 1000, 'qua': True}, {'thang': '2027-07', 'tu': '2026-07', 'gio': 180, 'con': 320, 'muc': 1000}]}}
 PHIEN_GIA = {'tok': ''}
 DL_GIA = {}   # 25/12 đặt lịch: 'mat' = mất mạng, 've' = tiền cọc đã về, 'goi' = số lần hỏi dlXem
 def khoGyMau(ds=False):   # 18/12 góp ý kho dùng chung /booth (khoGy) và app NV (viecQL › gyKho)
@@ -1381,14 +1379,9 @@ async def main():
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nLichThem'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#tabLich'); kt('Tháng 12/2026' in t and '120.000' in t and 'Đổi ca / xoay gấp' in t, 'lịch: Ca của tôi – ca + lương ước tính')
         kt('Thưởng' in t and '20.000' in t and '1 ca đạt mốc' in t, 'lịch: ô Thưởng cả tháng')   # 25/12
-        g = await pg.inner_text('.gn')   # 29/12 giờ cả năm + thâm niên + tổng kết năm
-        kt('380' in g and 'Gương mặt triển vọng' in g and 'Còn 120 giờ nữa lên hạng Vai thứ chính' in g and 'Còn 120 giờ nữa là đủ' in g and 'Xét ngày 01/01/2027' in g and '01/07/2027' in g and 'còn 320 giờ' in g, 'lịch: giờ cả năm, hạng, còn bao nhiêu giờ để đủ thâm niên')
-        await pg.click('#gnCT summary'); kt(await pg.locator('#gnCT .gn-cot > div').count() == 12 and 'không ảnh hưởng lương' in await pg.inner_text('#gnCT'), 'lịch: giờ từng tháng + các hạng')
-        await pg.click('#gnTK'); m = await pg.inner_text('#gnMan'); await pg.click('#gnMan .tk-nd', position={'x': 300, 'y': 200}); m2 = await pg.inner_text('#gnMan')
-        kt('của Vân Uyên' in m and '1.650' in m2 and '825 bộ phim' in m2, 'tổng kết năm: chạm để qua màn')
-        for _ in range(3): await pg.click('#gnMan [data-b="1"]')
-        m = await pg.inner_text('#gnMan'); kt('Huyền thoại màn bạc' in m and 'từ tháng 2/2026' in m and 'Xong' in m, 'tổng kết năm: màn cuối có hạng + lời cảm ơn')
-        await pg.keyboard.press('Escape'); kt(await pg.locator('#gnMan').count() == 0, 'tổng kết năm: đóng được')
+        g = await pg.inner_text('.gn')   # 29/12 giờ cả năm + thâm niên từng đợt
+        kt('Giờ làm năm 2027' in g and '24 giờ' in g and 'Cả năm 2026 bạn làm 1.380 giờ' in g, 'lịch: giờ làm năm nay + cả năm trước')
+        kt('Đợt 01/01/2027, đã xét' in g and 'Đủ giờ, được cộng 1.000đ mỗi giờ' in g and 'Đợt 01/07/2027' in g and '180 / 500 giờ' in g and 'Còn 320 giờ nữa là đủ' in g and 'từ tháng 7/2026 đến hết tháng 6/2027' in g, 'lịch: tiến độ thâm niên theo từng đợt xét')
         await pg.click('#dkMoc summary'); m = await pg.inner_text('#dkMoc')
         kt('Ca 1, 2' in m and '3,5 tr' in m and '+50.000' in m and 'Ca 3' in m and '3,6 tr' not in m, 'lịch: mốc thưởng gộp ca cùng mốc, chỉ chi nhánh của mình')
         kt('Nghỉ bù (x2)' in m and '+45.000' in m and 'Lễ (x3)' in m and 'Lễ, nghỉ bù' not in m, 'lịch: mốc thưởng ngày nghỉ bù tách khỏi ngày lễ')   # 28/12
