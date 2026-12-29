@@ -1,4 +1,4 @@
-/* global NN, S, KHUNG, dat, esc, oTen, src, toast, ve */   // khai báo trong chon-anh.js (nạp sau, dùng chung trang)
+/* global NN, S, KHUNG, dat, esc, khoaGui, oTen, src, toast, ve */   // khai báo trong chon-anh.js (nạp sau, dùng chung trang)
 /* Chọn ảnh cùng nhóm (17/12/2026 – bản demo).
    Nhiều điện thoại cùng mở 1 link chọn ảnh (cùng quét QR trên màn phòng, hoặc quét mã "Mời bạn" trên máy bạn mình):
    - ai cũng xem ảnh, phóng to, thả tim; tim của cả nhóm hiện chung trên từng tấm (chấm màu theo người);
@@ -129,6 +129,11 @@ var NHOM = (function () {
     if (b.xong && D.gui) { S.daGui = Math.max(S.daGui, D.gui.combo); S.xong = { combo: D.gui.combo, tong: D.gui.tong }; } else S.xong = null;
     S.ce = null; S.xem = false;
   }
+  function dongBo() {   // máy không giữ nút theo khung của nhóm; đang gửi thì hoãn, gửi lỗi xong trang gọi lại
+    if (!D || laChot() || S.dangGui || !D.ban || !S.anh.length) return false;
+    var bm = JSON.stringify(D.ban); if (bm === banCu) return false;
+    banCu = bm; theoBan(D.ban); return true;
+  }
   var chotCu = null, gyCu = '', mayCu = {};
   function nhan(d) {
     var cu = D; D = d;
@@ -147,7 +152,7 @@ var NHOM = (function () {
       khoiTao = true;
       if (D.ban && !Object.keys(S.gan).length) { banCu = JSON.stringify(D.ban); theoBan(D.ban); can = true; }
     }
-    if (!laChot() && D.ban && S.anh.length) { var bm = JSON.stringify(D.ban); if (bm !== banCu) { banCu = bm; theoBan(D.ban); can = true; } }
+    if (dongBo()) can = true;
     if (laChot()) { var gm = JSON.stringify(D.goiY) + JSON.stringify(D.xin); if (gm !== gyCu) { gyCu = gm; } }
     veDai();
     if (can && (S.anh.length || S.xong)) ve(); else veTim();
@@ -266,10 +271,11 @@ var NHOM = (function () {
       case 'ntendong': x = document.querySelector('.nten'); if (x) x.remove(); return;
       case 'ntenluu': var v = document.getElementById('ntenv').value.trim(); x = document.querySelector('.nten'); if (x) x.remove(); try { localStorage.setItem('ca_ten', v); } catch (e) {} return gui({ t: 'ten', ten: v });
       case 'nxin': xinCho = true; gui({ t: 'xin' }); return ve();
-      case 'nnhuong': return gui({ t: 'nhuong', cho: D.xin.may });
+      case 'nnhuong': if (khoaGui()) return; return gui({ t: 'nhuong', cho: D.xin.may });
       case 'nthoi': return gui({ t: 'thoi' });
       case 'ngybo': var g = goiYDau(); if (g) { gyBo[g.may + g.khung + g.o + g.id] = 1; gui({ t: 'goiyXong', may: g.may, khung: g.khung, o: g.o }); } return veDai();
       case 'ngydung':
+        if (khoaGui()) return;   // 28/12: đang gửi thì giữ gợi ý lại, gửi xong mới dùng
         var g2 = goiYDau(); if (!g2) return;
         var vt = -1; S.anh.forEach(function (a, k) { if (a.id === g2.id) vt = k; });
         gui({ t: 'goiyXong', may: g2.may, khung: g2.khung, o: g2.o });
@@ -306,6 +312,6 @@ var NHOM = (function () {
     setTimeout(function () { op({ t: 'goiy', khung: S.khung, o: 1, id: 'd7', so: '07' }, minh); }, 8000);
     setTimeout(function () { op({ t: 'goiy', khung: S.khung, o: 2, id: 'd3', so: '03' }, linh); }, 11000);
   }
-  return { batDau: batDau, sauVe: sauVe, chan: chan, nutDat: nutDat, footHtml: footHtml, timHtml: timHtml, daGui: daGui, tim: function (id, on) { if (bat) gui({ t: 'tim', id: id, on: on ? 1 : 0 }); },
+  return { batDau: batDau, sauVe: sauVe, dongBo: dongBo, chan: chan, nutDat: nutDat, footHtml: footHtml, timHtml: timHtml, daGui: daGui, tim: function (id, on) { if (bat) gui({ t: 'tim', id: id, on: on ? 1 : 0 }); },
     co: function () { return bat; }, laChinh: laChot, coThat: function () { return bat && that; }, guiIn: function (b) { return tp.guiIn(b); }, apDung: apDung, _me: function () { return me; } };
 })();
