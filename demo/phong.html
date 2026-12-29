@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#140202">
 <title>Mirafilm – Demo chi tiết phòng</title>
-<link rel="stylesheet" href="../chung/mf.css?v=e475a443">
+<link rel="stylesheet" href="../chung/mf.css?v=f538fd1e">
 <link rel="stylesheet" href="../chung/cine.css?v=81b32740">
 <style>
 .top{padding:20px 16px 0}
@@ -25,13 +25,12 @@
 .acts{display:flex;gap:12px;padding:24px 16px calc(32px + env(safe-area-inset-bottom))}
 .acts .pill:not(.ico){padding:0 18px;gap:12px}.acts .line{flex:0 0 auto}.acts .gold{flex:1;min-width:0}
 .lb{position:fixed;inset:0;z-index:70;background:rgba(10,2,2,.96);display:flex;flex-direction:column}
-.lb img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;margin:auto}
 .lbtn{width:44px;height:44px;border-radius:999px;border:1px solid rgba(212,169,94,.5);background:rgba(60,8,7,.6);color:#F1E6CC;font-size:22px}
 </style>
 </head>
 <body class="cine velvet">
 <div class="wrap" id="app"></div>
-<script src="../chung/mf.js?v=8fc2bad5"></script>
+<script src="../chung/mf.js?v=b5edfc2b"></script>
 <script>
 (function () {
   var name = MF.q('r') || 'The Reverie';
@@ -50,7 +49,7 @@
     var rows = kind === 'sb' ? MF.R.goi().map(function (p) { return [p.phut + t.min + '<small>' + t.cb(p.combo) + '</small>', MF.money(p.gia)]; }) : [[t.small + ' 5×15 cm', MF.money(G[kind].nho)], [t.large + ' 10×15 cm', MF.money(G[kind].lon)]];
     h += '<div class="price paper scal">' + (kind === 'sb' ? '<div class="cap">' + t.unlimited + '</div>' : '') + rows.map(function (r) { return '<span class="l">' + r[0] + '</span><span class="p">' + r[1] + '</span>'; }).join('') + '</div>';
     h += '<div class="acts"><a class="pill line" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="pill gold ico" href="dat-lich.html?cn=' + br.id + '&r=' + encodeURIComponent(name) + '">' + t.book + '<span class="ic">' + MF.IC.lich + '</span></a></div>';
-    if (LB >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(name) + ' · ' + (LB + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="Close">×</button></div><img src="' + MF.img(ph[LB], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="prev">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="next">›</button></div></div>';
+    if (LB >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(name) + ' · ' + (LB + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="Close">×</button></div><div class="lbK"><img src="' + MF.img(ph[LB], true) + '" alt="" draggable="false"></div><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="prev">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="next">›</button></div></div>';
     document.getElementById('app').innerHTML = h;
   }
   document.addEventListener('click', function (e) {

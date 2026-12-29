@@ -51,9 +51,66 @@
     if (!document.querySelector('.lb')) return;
     if (e.key === 'Escape') bam('[data-lbx]'); else if (e.key === 'ArrowLeft') bam('[data-lbs="-1"]'); else if (e.key === 'ArrowRight') bam('[data-lbs="1"]');
   });
-  var vx = null;
-  document.addEventListener('touchstart', function (e) { vx = e.target.closest && e.target.closest('.lb img') ? e.touches[0].clientX : null; }, { passive: true });
-  document.addEventListener('touchend', function (e) { if (vx === null) return; var dx = e.changedTouches[0].clientX - vx; vx = null; if (Math.abs(dx) > 40) bam(dx > 0 ? '[data-lbs="-1"]' : '[data-lbs="1"]'); }, { passive: true });
+  // 29/12 (Hào): ảnh mẫu phóng ngay trong khung .lbK như trình xem Phiên chụp ở /booth (booth/vuot.js):
+  // chụm 2 ngón, chạm 2 lần (máy tính: bấm đúp) để phóng/thu, đang phóng thì 1 ngón kéo ảnh, cỡ thường thì vuốt ngang chuyển ảnh
+  var Z = { im: null, s: 1, x: 0, y: 0 }, G = null, cham = { t: 0, x: 0, y: 0 };
+  function khungLb() { var r = Z.im.parentNode.getBoundingClientRect(); return { w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }
+  function datZ(s, x, y, troi) {
+    Z.s = s; Z.x = x; Z.y = y;
+    Z.im.style.transition = troi && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'transform .25s ease' : 'none';
+    Z.im.style.transform = s === 1 ? '' : 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    Z.im.parentNode.classList.toggle('zoom', s > 1.01);
+  }
+  function zoom(s, x, y, troi) {   // giữ mép ảnh không rời mép khung
+    var K = khungLb(), mx, my; s = Math.max(1, Math.min(5, s));
+    mx = Math.max(0, (Z.im.offsetWidth * s - K.w) / 2); my = Math.max(0, (Z.im.offsetHeight * s - K.h) / 2);
+    datZ(s, Math.max(-mx, Math.min(mx, x)), Math.max(-my, Math.min(my, y)), troi);
+  }
+  function anhLb(e) {   // ảnh đang xem; ảnh khác thì tính lại từ cỡ thường
+    var k = e.target.closest && e.target.closest('.lbK'), im = k && k.querySelector('img');
+    if (im && im !== Z.im) Z = { im: im, s: 1, x: 0, y: 0 };
+    return im;
+  }
+  function phongThu(x, y) { var K = khungLb(); if (Z.s > 1.01) zoom(1, 0, 0, true); else zoom(2.5, -1.5 * (x - K.cx), -1.5 * (y - K.cy), true); }
+  function giua(tc, K) { return { d: Math.hypot(tc[0].clientX - tc[1].clientX, tc[0].clientY - tc[1].clientY) || 1, x: (tc[0].clientX + tc[1].clientX) / 2 - K.cx, y: (tc[0].clientY + tc[1].clientY) / 2 - K.cy }; }
+  function motNgon(t, moi) { G = { k: 1, x0: t.clientX, y0: t.clientY, tx: Z.x, ty: Z.y, t0: Date.now(), moi: moi, di: !moi }; }
+  document.addEventListener('touchstart', function (e) {
+    G = null; var tc = e.touches;
+    if (!anhLb(e)) {   // chụm lên ảnh nhỏ: mở trình xem thay vì phóng cả trang
+      var b = tc.length === 2 && !document.querySelector('.lb') && e.target.closest && e.target.closest('[data-lb]'); if (b) b.click();
+      return;
+    }
+    if (tc.length < 2) { motNgon(tc[0], true); return; }
+    var g = giua(tc, khungLb()); G = { k: 2, d0: g.d, s0: Z.s, ux: (g.x - Z.x) / Z.s, uy: (g.y - Z.y) / Z.s };
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!G || !Z.im.isConnected) return; var tc = e.touches;
+    if (G.k === 2) { if (tc.length < 2) return; var g = giua(tc, khungLb()), s = Math.max(.85, Math.min(5, G.s0 * g.d / G.d0)); datZ(s, g.x - G.ux * s, g.y - G.uy * s); return; }   // điểm giữa 2 ngón đứng yên trên ảnh
+    var dx = tc[0].clientX - G.x0, dy = tc[0].clientY - G.y0; if (Math.hypot(dx, dy) > 8) G.di = true;
+    if (Z.s > 1.01) zoom(Z.s, G.tx + dx, G.ty + dy);
+  }, { passive: true });
+  function veKhung() { zoom(Z.s < 1.05 ? 1 : Z.s, Z.x, Z.y, true); }
+  document.addEventListener('touchend', function (e) {
+    if (!G || !Z.im.isConnected) { G = null; return; } var g = G, tc = e.touches; G = null;
+    if (tc.length === 1) { motNgon(tc[0], false); return; }   // nhấc 1 ngón: ngón còn lại kéo tiếp
+    if (tc.length) return;
+    if (g.k === 2 || !g.moi) { veKhung(); return; }
+    var t = e.changedTouches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0;
+    if (Z.s <= 1.01 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { bam(dx > 0 ? '[data-lbs="-1"]' : '[data-lbs="1"]'); return; }
+    if (g.di || Date.now() - g.t0 > 300) return;
+    if (Date.now() - cham.t < 320 && Math.hypot(g.x0 - cham.x, g.y0 - cham.y) < 40) { cham.t = 0; if (e.cancelable) e.preventDefault(); phongThu(g.x0, g.y0); return; }   // chặn để máy không bắn thêm dblclick
+    cham = { t: Date.now(), x: g.x0, y: g.y0 };
+  }, { passive: false });
+  document.addEventListener('touchcancel', function () { if (G && Z.im.isConnected) veKhung(); G = null; });
+  // Máy tính: bấm đúp phóng/thu, giữ chuột kéo ảnh
+  var chuot = null;
+  document.addEventListener('dblclick', function (e) { if (anhLb(e)) phongThu(e.clientX, e.clientY); });
+  document.addEventListener('mousedown', function (e) { chuot = anhLb(e) && Z.s > 1.01 ? { x: e.clientX - Z.x, y: e.clientY - Z.y } : null; });
+  document.addEventListener('mousemove', function (e) { if (!chuot) return; if (!e.buttons || !Z.im.isConnected) { chuot = null; return; } zoom(Z.s, e.clientX - chuot.x, e.clientY - chuot.y); });
+  document.addEventListener('mouseup', function () { chuot = null; });
+  addEventListener('resize', function () { if (Z.im && Z.im.isConnected && Z.s !== 1) zoom(1, 0, 0); });
+  // Safari iPhone: không phóng cả trang khi đang xem ảnh hoặc chụm lên ảnh nhỏ
+  ['gesturestart', 'gesturechange'].forEach(function (k) { document.addEventListener(k, function (e) { if (document.querySelector('.lb') || e.target.closest && e.target.closest('[data-lb]')) e.preventDefault(); }); });
   function ready(f) { if (CFG) f(); else waiting.push(f); }
   function lang() { var p = (location.search.match(/[?&]lang=(vi|en)/) || [])[1]; if (p) { try { localStorage.setItem('mf_lang', p); } catch (e) {} return p; } try { var v = localStorage.getItem('mf_lang'); if (v === 'vi' || v === 'en') return v; } catch (e) {} return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; }
   var L = lang(), renderFn = null;

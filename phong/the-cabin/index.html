@@ -11,7 +11,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Mirafilm Photobooth"><meta property="og:title" content="The Cabin – Mirafilm Photobooth Quận 5, TP HCM"><meta property="og:description" content="Photobooth tại 706 Nguyễn Trãi, Quận 5, TP HCM. Chụp góc ngang, in 2 tấm. Giá: 2 tấm nhỏ 5×15 cm 80.000đ, 2 tấm lớn 10×15 cm 110.000đ."><meta property="og:url" content="https://mirafilm.vn/phong/the-cabin/"><meta property="og:image" content="https://mirafilm.vn/anh/1veGmlMczVsU8bbzITLdZ8I2tVBzAS6uS.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://mirafilm.vn/anh/1veGmlMczVsU8bbzITLdZ8I2tVBzAS6uS.jpg">
 <!-- Trang chi tiết phòng THẬT (30/11/2026): /phong/?cn=CNx&r=<tên phòng>. Toàn bộ ảnh mẫu (cau-hinh/anh-mau.json), giá (cau-hinh/mirafilm.json), nút Đặt phòng này → /dat-lich/?cn=CNx&r=<tên> (chọn sẵn phòng). Bản demo: demo/phong.html -->
-<link rel="stylesheet" href="/chung/mf.css?v=e475a443">
+<link rel="stylesheet" href="/chung/mf.css?v=f538fd1e">
 <link rel="stylesheet" href="/chung/cine.css?v=81b32740">
 <style>
 .top{padding:20px 16px 0}
@@ -47,7 +47,6 @@
 .cine .hdr-title.dai{white-space:nowrap;letter-spacing:.02em;font-size:clamp(14px,4.4vw,17px)}
 @media (max-width:339px){.price{padding:18px 20px;column-gap:12px}.price .p{padding-left:14px}}
 .lb{position:fixed;inset:0;z-index:70;background:rgba(10,2,2,.96);display:flex;flex-direction:column}
-.lb img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;margin:auto}
 .lbtn{width:44px;height:44px;border-radius:999px;border:1px solid rgba(212,169,94,.5);background:rgba(60,8,7,.6);color:#F1E6CC;font-size:22px}
 </style>
 <link rel="stylesheet" href="/chung/may-tinh.css?v=3827dc1c">
@@ -57,7 +56,7 @@
 </head>
 <body class="cine velvet trang-phong">
 <div class="wrap" id="app"><!--may:nd--><div class="tinh"><h1>The Cabin</h1><p>Photobooth. Chụp góc ngang, in 2 tấm.</p><p>706 Nguyễn Trãi, P. Chợ Lớn (Q5), TP HCM. <a href="https://maps.app.goo.gl/NwVeaCZAJWM5d9t3A">Chỉ đường</a></p><p><img src="/anh/1veGmlMczVsU8bbzITLdZ8I2tVBzAS6uS_s.webp" alt="Ảnh mẫu phòng The Cabin" loading="lazy"></p><h2>Giá chụp</h2><h3>Photobooth</h3><ul><li>2 tấm nhỏ 5×15 cm: 80.000đ</li><li>2 tấm lớn 10×15 cm: 110.000đ</li></ul><p>In thêm (Photobooth): 2 tấm nhỏ 40.000đ, 1 tấm lớn 40.000đ.</p><h2>Giờ mở cửa</h2><ul><li>Thứ 2 đến Thứ 5: 10:00 – 22:00</li><li>Thứ 6: 10:00 – 23:00</li><li>Thứ 7, Chủ nhật: 9:00 – 23:00</li></ul><p><a href="/dat-lich/">Đặt lịch</a> | <a href="/chi-nhanh/quan-5/">Mirafilm Photobooth Quận 5, TP HCM</a></p></div><!--/may:nd--></div>
-<script src="/chung/mf.js?v=8fc2bad5" data-nhanh></script>
+<script src="/chung/mf.js?v=b5edfc2b" data-nhanh></script>
 <script>
 (function () {
   var P = window.MF_PHONG || {}, name = MF.q('r') || P.r || '', cnQ = MF.q('cn') || P.cn || '';  // MF_PHONG: trang riêng từng phòng /phong/<tên>/ (tools/tinh-noi-dung.py)
@@ -96,10 +95,10 @@
     // 10/12 (góp ý Impeccable): giá + nút đặt ngay dưới ảnh đầu (trước nằm sau cả loạt ảnh, ~1.500 px); cuối trang lặp 1 nút đặt
     h += '<div class="gal g0">' + (ph.length ? '<div class="g1">' + o(ph[0], 0) + '</div>' : '') + '</div>' + GIA + '<div class="gal gsau">' + (con.length ? '<div class="gm">' + cot.map(function (c) { return '<div class="cot">' + c.map(function (x) { return o(x.id, x.i); }).join('') + '</div>'; }).join('') + '</div>' : '') + (cuoi ? '<div class="g1 gc">' + o(cuoi.id, cuoi.i) + '</div>' : '') + '</div>';
     if (con.length) h += '<div class="acts cuoi"><a class="pill gold ico" href="' + dat + '">' + t.book + '<span class="ic">' + MF.IC.lich + '</span></a></div>';
-    if (LB >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(name) + ' | ' + (LB + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + (MF.L === 'vi' ? 'Đóng' : 'Close') + '">×</button></div><img src="' + MF.img(ph[LB], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (MF.L === 'vi' ? 'Ảnh trước' : 'Previous photo') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (MF.L === 'vi' ? 'Ảnh sau' : 'Next photo') + '">›</button></div></div>';
+    if (LB >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(name) + ' | ' + (LB + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + (MF.L === 'vi' ? 'Đóng' : 'Close') + '">×</button></div><div class="lbK"><img src="' + MF.img(ph[LB], true) + '" alt="" draggable="false"></div><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (MF.L === 'vi' ? 'Ảnh trước' : 'Previous photo') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (MF.L === 'vi' ? 'Ảnh sau' : 'Next photo') + '">›</button></div></div>';
     document.getElementById('app').innerHTML = h; var td = document.querySelector('.hdr-title'); if (td && name.length > 16) td.classList.add('dai');
     ph.slice(1).forEach(function (id) {
-      if (id in TL) return; TL[id] = 0; var im = new Image(), xong = function () { clearTimeout(VE); VE = setTimeout(function () { if (ph.slice(1).every(function (x) { return TL[x]; })) render(); }, 60); };
+      if (id in TL) return; TL[id] = 0; var im = new Image(), xong = function () { clearTimeout(VE); VE = setTimeout(function () { if (LB < 0 && ph.slice(1).every(function (x) { return TL[x]; })) render(); }, 60); };
       im.onload = function () { TL[id] = im.naturalHeight / im.naturalWidth; xong(); };
       im.onerror = function () { TL[id] = 0.75; xong(); }; im.src = MF.img(id, 'm');
     });
