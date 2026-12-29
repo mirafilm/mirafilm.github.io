@@ -273,13 +273,6 @@ def gia_lap(fn, a):
             UD = PHIEN_GIA.setdefault('ud', {'con': {50000: 12, 70000: 9}, 'da': []}); PHIEN_GIA['udTao'] = a[2]
             if a[2]['gia'] == 120000: raise ValueError('Tạo mã quá nhiều lần. Đợi 10 phút')
             UD['con'][a[2]['gia']] = UD['con'].get(a[2]['gia'], 0) + a[2]['sl']; return {'gia': a[2]['gia'], 'sl': a[2]['sl'], 'het': a[2]['het']}
-        if lenh == 'qlPhien':   # 30/12 Thêm › Tìm phiên chụp
-            PHIEN_GIA.setdefault('qlPhien', []).append(a[2]); x = a[2]
-            goc = {'loai': 'pb', 'khung': 'Khung Tết', 'kieu': 'Đen trắng', 'kho': 'lon', 'sl': 2, 'tt': 'Chuyển khoản', 'tien': 160000, 'ghi': '', 'nv': '', 'khach': '', 'al': 'abcdefgh2345', 'anh': 'ghep.jpg', 'het': False, 'cn': 'CN3', 'phong': 'The Marquee'}
-            ds = [dict(goc, id='p%d' % i, luc='2026-12-05 %02d:%02d:00' % (21 - i // 4, 55 - i % 4 * 13)) for i in range(34)]
-            ds[1].update(tt='Tiền mặt', kho='nho', sl=1, phong='The Spotlight', kieu='Màu phim'); ds[2].update(cn='CN1', phong='Velvet Noir', tt='Mã 100%', tien=0, ghi='Mã 480001 <b>x</b>'); ds[3].update(cn='CN1', phong='The Elevator', tt='Chụp bù', tien=0, al='', anh='', het=True, nv='Vân Uyên')
-            if x.get('tim'): return {'ngay': '', 'ds': ds[2:3] if 'abcdefgh2345' in x['tim'].lower() else []}
-            return {'ngay': x['ngay'], 'ds': ds if x['ngay'] == HOM_VN() else []}
         if lenh == 'layMa':
             UD = PHIEN_GIA.setdefault('ud', {'con': {50000: 12, 70000: 9}, 'da': []})
             if a[2].get('lyId'):   # 13/12: lý do theo danh sách quản trị
@@ -958,7 +951,6 @@ UA_IP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.
 UA_AND = 'Mozilla/5.0 (Linux; Android 15; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'
 
 
-def HOM_VN(): return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).strftime('%Y-%m-%d')
 
 
 async def kiem_giu_doc(b):   # 30/12 app NV, /booth trên điện thoại chỉ dùng màn hình dọc (chung/giu-doc.js)
@@ -1826,7 +1818,7 @@ async def main():
         kt(await pg.locator('#segKhach:visible').count() == 1 and PHIEN_GIA.get('khachCN') == 'CN3' and await pg.locator('#khCN').input_value() == 'CN3', 'quản lý: mở /nhan-vien/#khach-CN3 → Lượt khách CN3 (%s)' % PHIEN_GIA.get('khachCN'))
         await chup(pg, 'quan-ly-coc-thong-bao')
         kt(not pg._loi, 'quản lý app không lỗi JS %s' % pg._loi); await pg.close()
-        # 30/12 (Hào): quản lý làm hết trong app NV – tạo mã ưu đãi, tìm phiên chụp
+        # 30/12 (Hào): quản lý làm hết trong app NV – tạo mã ưu đãi
         pg = await trang(b, '/nhan-vien/', kich=(390, 844)); await pg.wait_for_timeout(900)
         await pg.click('#nUuDai') if await pg.locator('#nUuDai').count() else await pg.evaluate("chonTabNV('tabUuDai')")
         await pg.wait_for_timeout(500); await pg.click('#udTao'); await pg.select_option('#tmGia', '30000'); await pg.fill('#tmSl', '500'); await pg.click('#tmLuu'); await pg.wait_for_timeout(200)
@@ -1836,26 +1828,15 @@ async def main():
         kt(not PHIEN_GIA.get('udTao') and '25 mã 30k' in await pg.inner_text('#tmLuu'), 'tạo mã: phải bấm 2 lần')
         await pg.click('#tmLuu'); await pg.wait_for_timeout(600); t = await pg.inner_text('#tabUuDai')
         kt(PHIEN_GIA['udTao']['gia'] == 30000 and PHIEN_GIA['udTao']['sl'] == 25 and re.match(r'20\d\d-', PHIEN_GIA['udTao']['het']) and 'Đã thêm 25 mã 30k' in t and re.search(r'30k\s+còn 25', t), 'tạo mã: vào kho, thấy ngay ở mệnh giá')
-        await pg.evaluate("chonTabNV('tabThem')"); await pg.click('#nPhien'); await pg.wait_for_timeout(600); t = await pg.inner_text('#tpDs')
-        kt(PHIEN_GIA['qlPhien'][-1] == {'ngay': HOM_VN()} and '34 phiên' in t and await pg.locator('.tp-d').count() == 30 and 'Xem thêm 4 phiên' in t and await pg.locator('#tpSa').is_disabled(), 'tìm phiên: mở ra là hôm nay, vẽ 30 phiên đầu')
-        await chup(pg, 'nv-tim-phien', False)
-        await pg.click('#tpThem'); kt(await pg.locator('.tp-d').count() == 34, 'tìm phiên: xem thêm')
-        await pg.select_option('#tpCn', 'CN1'); t = await pg.inner_text('#tpDs'); kt('2 phiên' in t and 'Marquee' not in t and 'Velvet Noir' in t, 'tìm phiên: lọc chi nhánh')
-        await pg.click('.tp-d >> nth=0'); t = await pg.inner_text('.tp-ct'); kt('Mã 480001 <b>x</b>' in t and 'Mở album' in t and await pg.get_attribute('.tp-nut a', 'href') == 'https://mirafilm.vn/a/#abcdefgh2345', 'tìm phiên: chi tiết, link album, ghi chú không chạy HTML')
-        await pg.click('.tp-d >> nth=1'); t = await pg.inner_text('.tp-ct'); kt('đã hết hạn' in t and await pg.locator('.tp-nut').count() == 0, 'tìm phiên: album hết hạn không có nút mở')
-        await pg.fill('#tpTim', 'https://mirafilm.vn/a/#abcdefgh2345'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(600)
-        kt(PHIEN_GIA['qlPhien'][-1] == {'tim': 'https://mirafilm.vn/a/#abcdefgh2345'} and await pg.locator('.tp-ct').count() == 1, 'tìm phiên: dán link album → mở thẳng phiên'); await chup(pg, 'nv-tim-album', False)
-        await pg.click('.tp-nut [data-qr]'); await pg.wait_for_timeout(300); kt(await pg.locator('.st-qr').count() == 1, 'tìm phiên: QR album cho khách quét'); await pg.click('.st-qr')
-        await pg.fill('#tpTim', 'zzzzzzzzzzzz'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500); kt('Không thấy album này' in await pg.inner_text('#tpDs'), 'tìm phiên: không có thì nói rõ')
-        await pg.click('#tpTr'); await pg.wait_for_timeout(500); kt(PHIEN_GIA['qlPhien'][-1].get('ngay', '9') < HOM_VN() and 'Chưa có phiên nào' in await pg.inner_text('#tpDs') and await pg.input_value('#tpTim') == '', 'tìm phiên: lùi 1 ngày, bỏ ô tìm')
-        kt(not pg._loi, 'tạo mã, tìm phiên không lỗi JS %s' % pg._loi); await pg.close()
+        kt(not pg._loi, 'tạo mã không lỗi JS %s' % pg._loi); await pg.close()
         # 30/12 (Hào): quản lý mở trên máy tính có bố cục rộng, nhân viên giữ khung điện thoại; mọi tab không tràn ngang, không cắt chữ
         KHUNG = "(()=>{var n=document.getElementById('thanh').getBoundingClientRect(),k=document.querySelector('.khung').getBoundingClientRect();return [n.width,n.height,k.width].map(Math.round)})()"
         TRAN = "document.documentElement.scrollWidth - innerWidth"
-        CAT = "[...document.querySelectorAll('button, .the, .tn, .kn, .kn2, small, h2')].filter(e=>e.offsetParent&&!e.closest('.tb-m, .vq-dai')&&getComputedStyle(e).textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent.slice(0,30))"
+        # .vq-c: anh Hào muốn mỗi việc một dòng, bấm vào mới xem đủ (30/12)
+        CAT = "[...document.querySelectorAll('button, .the, .tn, .kn, .kn2, small, h2')].filter(e=>e.offsetParent&&!e.closest('.tb-m, .vq-dai, .vq-c')&&getComputedStyle(e).textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent.slice(0,30))"
         for w, h in ((1280, 800), (390, 844), (320, 640)):
             pg = await trang(b, '/nhan-vien/', kich=(w, h)); await pg.wait_for_timeout(900); n = await pg.evaluate(KHUNG); xau = []
-            for tab in ('tabCa', 'tabChot', 'tabHoiDap', 'tabDuyet', 'tabLich', 'tabUuDai', 'tabThem', 'tabTB', 'tabPhien', 'tabSoTay'):
+            for tab in ('tabCa', 'tabChot', 'tabHoiDap', 'tabDuyet', 'tabLich', 'tabUuDai', 'tabThem', 'tabTB', 'tabSoTay'):
                 await pg.evaluate("t=>chonTabNV(t)", tab); await pg.wait_for_timeout(450)
                 for m in (('vqlNoi', 'dyNoi', 'lgNoi') if tab == 'tabDuyet' else ('',)):
                     if m: await pg.click('#segQL [data-q=%s]' % m); await pg.wait_for_timeout(400)
@@ -1865,7 +1846,7 @@ async def main():
             kt(not xau, 'quản lý %dpx: mọi tab không tràn ngang, không cắt chữ %s' % (w, xau)); kt(not pg._loi, 'quản lý %dpx: không lỗi JS %s' % (w, pg._loi)); await pg.close()
         PHIEN_GIA['ql'] = False
         pg = await trang(b, '/nhan-vien/', kich=(1280, 800)); await pg.wait_for_timeout(900); n = await pg.evaluate(KHUNG)
-        kt(n[2] < 700 and not await pg.evaluate("document.body.classList.contains('ql-pc')") and await pg.locator('#thePhien.an, #udTao').count() == 1, 'nhân viên trên máy tính: giữ khung như cũ %s' % n); await pg.close()
+        kt(n[2] < 700 and not await pg.evaluate("document.body.classList.contains('ql-pc')") and await pg.locator('#udTao').count() == 0, 'nhân viên trên máy tính: giữ khung như cũ %s' % n); await pg.close()
         PHIEN_GIA['tok'] = ''
 
         print('Quản trị booth')
