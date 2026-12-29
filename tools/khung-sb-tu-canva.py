@@ -113,15 +113,16 @@ def lam_phang(d):
 def da_giac(e, d):
     """Hình 1 nét thẳng không phải chữ nhật (vd. bát giác): (viewBox, path) đã giãn kiểu 9 mảnh của Canva; chữ nhật -> None."""
     v, n = e['viewBox'], e.get('nineSlice') or {}
-    g = [p for vong in lam_phang(d) for p in vong]
-    if all(min(x - v['left'], v['left'] + v['width'] - x) < 0.01 and min(y - v['top'], v['top'] + v['height'] - y) < 0.01 for x, y in g) and len({(round(x), round(y)) for x, y in g}) == 4 and all(abs(a[0] - b[0]) < 0.01 or abs(a[1] - b[1]) < 0.01 for a, b in zip(g, g[1:] + g[:1])):
+    cac = lam_phang(d)
+    g = [p for vong in cac for p in vong]
+    if len(cac) == 1 and all(min(x - v['left'], v['left'] + v['width'] - x) < 0.01 and min(y - v['top'], v['top'] + v['height'] - y) < 0.01 for x, y in g) and len({(round(x), round(y)) for x, y in g}) == 4 and all(abs(a[0] - b[0]) < 0.01 or abs(a[1] - b[1]) < 0.01 for a, b in zip(g, g[1:] + g[:1])):
         return None
     if n:   # góc giữ nguyên cỡ, chỉ phần giữa giãn
         s, c = n['sliceBox'], n['resizeCenter']
         gian = lambda t, dau, dai, moi: t if t <= dau else t + moi - dai if t >= dau + dai else dau + (t - dau) * moi / dai
-        g = [(gian(x, s['left'], s['width'], c['width']), gian(y, s['top'], s['height'], c['height'])) for x, y in g]
+        cac = [[(gian(x, s['left'], s['width'], c['width']), gian(y, s['top'], s['height'], c['height'])) for x, y in vong] for vong in cac]
         v = dict(v, width=round(v['width'] + c['width'] - s['width'], 2), height=round(v['height'] + c['height'] - s['height'], 2))
-    return v, 'M' + 'L'.join(f'{x:.2f} {y:.2f}'.replace('.00', '') for x, y in g) + 'Z'
+    return v, ''.join('M' + 'L'.join(f'{x:.2f} {y:.2f}'.replace('.00', '') for x, y in vong) + 'Z' for vong in cac)
 
 
 def hop_path(d):
