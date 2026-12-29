@@ -133,7 +133,7 @@
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-kiem]'), function (b) { b.onclick = function () { moKiem(b.getAttribute('data-kiem')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-dh]'), function (b) { b.onclick = function () { moDat(b.getAttribute('data-dh')); }; b.onkeydown = function (ev) { if (ev.key === 'Enter') moDat(b.getAttribute('data-dh')); }; });
     [].forEach.call(document.querySelectorAll('#vqlNoi [data-mo]'), function (b) { b.onclick = function () { var m = b.getAttribute('data-mo');
-      if (m === 'lich') window.chonTabNV('tabLich'); else if (m === 'story') window.open('/booth/#story', '_blank'); else $('vqBao').textContent = m === 'kho' ? 'Bản thử: màn kiểm kho làm ở bước 2.' : ''; }; });
+      if (m === 'lich') window.chonTabNV('tabLich'); else $('vqBao').textContent = m === 'kho' ? 'Bản thử: màn kiểm kho làm ở bước 2.' : ''; }; });
   }
   // danh sách chi từ két 3 ngày (mọi khoản: nhân viên ghi trong chốt ca + quản lý / admin), xoá được
   function veChi() {
