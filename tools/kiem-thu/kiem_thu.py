@@ -886,8 +886,8 @@ async def kiem_dieu_hanh(b):   # 25/12 vai điều hành: làm việc vận hàn
     kt(await pg.is_visible('#vo') and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), 'điều hành: Văn phòng 320px không tràn ngang'); await pg.close()
     PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
 
-async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
-    pg = await (b.new_page(viewport={'width': kich[0], 'height': kich[1]}, user_agent=ua) if ua else b.new_page(viewport={'width': kich[0], 'height': kich[1]}))
+async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None, di_dong=False):   # di_dong: giả lập cảm ứng + hướng máy như điện thoại
+    pg = await (b.new_page(viewport={'width': kich[0], 'height': kich[1]}, user_agent=ua, is_mobile=di_dong, has_touch=di_dong) if ua else b.new_page(viewport={'width': kich[0], 'height': kich[1]}))
     if init: await pg.add_init_script(init)
     pg._loi = []
     pg._req = []
@@ -941,6 +941,30 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
     await pg.wait_for_timeout(1200)
     if duong == '/booth/' and not PHIEN_GIA.get('ban_do'): await pg.evaluate('window.sangBanDo=null')   # 24/12: các bài thử cũ ở lại /booth; việc mở Bản đồ trước thử riêng ở ban_do.py
     return pg
+
+
+UA_IP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+UA_AND = 'Mozilla/5.0 (Linux; Android 15; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'
+
+
+async def kiem_giu_doc(b):   # 30/12 app NV, /booth trên điện thoại chỉ dùng màn hình dọc (chung/giu-doc.js)
+    print('Điện thoại chỉ dùng màn hình dọc')
+    CHE = "(function(){var c=document.getElementById('xoayDoc');if(!c||c.hidden)return false;var r=c.getBoundingClientRect();return r.width>=innerWidth&&r.height>=innerHeight&&c.contains(document.elementFromPoint(innerWidth/2,innerHeight-30))})()"
+    for ten, ua in (('iPhone', UA_IP), ('Android', UA_AND)):
+        for duong, o in (('/nhan-vien/', '#em'), ('/booth/', '#dnEmail')):
+            pg = await trang(b, duong, ua=ua, di_dong=True); co = await pg.evaluate(CHE); await pg.fill(o, 'dang go do')
+            await pg.set_viewport_size({'width': 390, 'height': 340}); await pg.evaluate("Object.defineProperty(screen.orientation,'type',{configurable:true,get:function(){return 'portrait-primary'}}); dispatchEvent(new Event('resize'))"); await pg.wait_for_timeout(150)
+            kt(not co and not await pg.evaluate(CHE), '%s %s: máy dọc, cả khi mở bàn phím, không hiện lời nhắc' % (ten, duong))
+            await pg.evaluate("delete screen.orientation.type"); await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.wait_for_timeout(300)
+            kt(await pg.evaluate(CHE) and 'Xoay dọc' in await pg.inner_text('#xoayDoc'), '%s %s: xoay ngang thì nhắc xoay dọc, che kín trang' % (ten, duong)); await chup(pg, 'giu-doc-%s-%s' % (ten, duong.strip('/')), False)
+            await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
+            kt(not await pg.evaluate(CHE) and await pg.input_value(o) == 'dang go do' and not pg._loi, '%s %s: xoay dọc lại thì hết nhắc, chữ đang gõ còn nguyên %s' % (ten, duong, pg._loi)); await pg.close()
+    for ten, ua, kich in (('iPad', UA_IP.replace('iPhone; CPU iPhone OS', 'iPad; CPU OS'), (1180, 820)), ('máy tính bảng Android', UA_AND.replace(' Mobile', ''), (1280, 800)), ('máy tính', None, (1280, 600))):
+        for duong in ('/nhan-vien/', '/booth/'):
+            pg = await trang(b, duong, kich=kich, ua=ua, di_dong=bool(ua))
+            kt(not await pg.locator('#xoayDoc').count(), '%s nằm ngang: %s dùng như cũ' % (ten, duong)); await pg.close()
+    pg = await trang(b, '/booth/ban-do/', kich=(844, 390), ua=UA_IP, di_dong=True)
+    kt('/booth/' in pg.url and await pg.evaluate(CHE), 'Bản đồ trên iPhone mở lúc đang ngang: có lời nhắc ngay'); await pg.close()
 
 
 async def moMuc(pg, tab, k):   # 24/12 mục thu gọn (booth/muc-gon.js): mở 1 mục như bấm vào dòng
@@ -1034,6 +1058,7 @@ async def main():
         b = await p.chromium.launch()
 
         await chongSpam(b)
+        await kiem_giu_doc(b)
         print('Trang chủ')
         for lang in ('vi', 'en'):
             pg = await trang(b, '/', lang=lang)
