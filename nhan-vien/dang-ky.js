@@ -111,8 +111,28 @@
   function dangXem() { return !document.hidden && $('tabLich') && !$('tabLich').classList.contains('an'); }
   // ---- Bảng thao tác 1 ô ca (06/12): quản lý xếp người · nhân viên đăng ký / bỏ / xin xoay gấp / làm thay
   var BAN = false;   // đang gõ lý do / đang gửi → tạm không tự làm mới
-  function dongO() { MO = null; BAN = false; var o = $('dkO'); if (o) o.remove(); [].forEach.call(document.querySelectorAll('#dkNoi td.mo'), function (x) { x.classList.remove('mo'); }); }
+  var CHO = null;   // cảnh báo xếp ca dồn đang chờ quản lý chọn {cn, r, ten, tt, ok}; bảng vẽ lại thì hiện lại
+  function dongO() { MO = null; BAN = false; CHO = null; var o = $('dkO'); if (o) o.remove(); [].forEach.call(document.querySelectorAll('#dkNoi td.mo'), function (x) { x.classList.remove('mo'); }); }
   function baoO(t, ok) { var b = $('dkOBao'); if (b) { b.textContent = t || ''; b.style.color = ok ? 'var(--xanh)' : 'var(--cam)'; } }
+  // 30/12 (Hào) cảnh báo xếp ca dồn, không chặn: 3 ca trong ngày, Ca 1 + Ca 3 (đi lại nhiều), 2 ca liền mà một mình (không ai trông tiệm để nghỉ 30′).
+  // Cùng quy tắc với máy chủ (may-chu src/ca-don.js, báo cáo tuần). Đổi ở đây thì đổi cả bên đó.
+  function daXep(tt) { return tt === 'XẾP' || tt === 'XOAY GẤP'; }
+  function oNgay(cn, d, i) { var n = ((D.cns[cn] || {}).ngay || []).filter(function (x) { return x.d === d; })[0]; return n && n.ca[i]; }
+  function caTrongNgay(ten, d) {   // [cn Ca 1, cn Ca 2, cn Ca 3] đã xếp của 1 người, gộp 3 chi nhánh
+    return [0, 1, 2].map(function (i) { return ['CN1', 'CN2', 'CN3'].filter(function (cn) { var c = oNgay(cn, d, i); return c && c.ds.some(function (x) { return x.ten === ten && daXep(x.tt); }); })[0] || ''; });
+  }
+  function loaiDon(s) { return s[0] && s[2] ? (s[1] ? '3ca' : 'cach') : ''; }
+  // xếp `ten` vào ca thứ i của CN đang mở thì thành gì → null hoặc {tieu, nd, thay: [tên bạn đã đăng ký ca này, xếp vào vẫn ổn]}
+  function xetDon(ten, d, i) {
+    var s = caTrongNgay(ten, d); if (s[i] === CN) return null;   // đã xếp sẵn ở ô này (đổi Xếp ↔ Xoay gấp): không hỏi lại
+    s[i] = CN;
+    var loai = loaiDon(s), so = [0, 1, 2].filter(function (k) { return s[k]; });
+    if (!loai && so.length === 2 && so.every(function (k) { var c = oNgay(s[k], d, k), n = c.ds.filter(function (x) { return daXep(x.tt) && x.ten !== ten; }).length + 1; return Math.max(n, c.dm) === 1; })) loai = 'mot';
+    if (!loai) return null;
+    return { tieu: ten + (loai === '3ca' ? ' sẽ làm 3 ca trong ngày' : loai === 'cach' ? ' sẽ làm Ca 1 và Ca 3' : ' sẽ làm một mình cả ' + so.map(function (k) { return 'Ca ' + (k + 1); }).join(' và ')),
+      nd: loai === '3ca' ? 'Mỗi bạn tối đa 2 ca một ngày, 2 ca cạnh nhau.' : loai === 'cach' ? 'Trống Ca 2 ở giữa, bạn ấy phải đi lại nhiều. Nên xếp 2 ca cạnh nhau.' : 'Không có ai trông tiệm để bạn ấy nghỉ 30 phút.',
+      thay: oNgay(CN, d, i).ds.filter(function (x) { if (x.tt !== 'ĐK' || x.ten === ten) return false; var t = caTrongNgay(x.ten, d); if (t[i]) return false; t[i] = CN; return !loaiDon(t); }).map(function (x) { return x.ten; }) };
+  }
   function veO() {
     var o = $('dkO');
     if (!MO || MO.cn !== CN || CHE !== 'chung' || !dangXem()) { if (o) o.remove(); return; }
@@ -123,9 +143,13 @@
     var oCN = {};   // ai đang có ca trùng giờ ở chi nhánh khác
     ['CN1', 'CN2', 'CN3'].forEach(function (k) { if (k === CN) return; var nn = ((D.cns[k] || {}).ngay || []).filter(function (x) { return x.d === n.d; })[0], cc = nn && nn.ca[ci]; if (cc) cc.ds.forEach(function (x) { if (x.tt !== 'ĐỔI/NGHỈ') oCN[x.ten] = k; }); });
     var h = '<div class="oca-dau"><div><b>' + e(CN) + ' | ' + e(n.nhan) + ' | ' + e(c.ca) + '</b><div class="cai">' + e(c.gio) + ' | ' + co + '/' + c.dm + ' người' + (co < c.dm ? ' | <b style="color:var(--cam)">còn thiếu</b>' : '') + '</div>' + (n.le ? '<div class="cai" style="color:var(--vang)">' + e(n.le.ten || n.le.loai) + ', ' + heSo(n.le) + ' lương giờ</div>' : '') + '</div><button type="button" class="kn2" id="dkODong">Đóng</button></div>';
+    var caKhac = function (ten) {   // các ca khác bạn này đã được xếp trong ngày
+      var s = caTrongNgay(ten, n.d), k = [0, 1, 2].filter(function (i) { return i !== ci && s[i]; });
+      return k.length ? ' <span class="cai">đã xếp ' + k.map(function (i) { return 'Ca ' + (i + 1) + (s[i] === CN ? '' : ' ' + s[i]); }).join(', ') + '</span>' : '';
+    };
     if (ql) {
       h += c.ds.length ? c.ds.map(function (x) {
-        return '<div class="oca-ng"><div>' + the(x, '') + (oCN[x.ten] ? ' <span class="cai" style="color:var(--cam)">cũng ở ' + oCN[x.ten] + '</span>' : '') + '</div><div class="oca-nut">' +
+        return '<div class="oca-ng"><div>' + the(x, '') + (oCN[x.ten] ? ' <span class="cai" style="color:var(--cam)">cũng ở ' + oCN[x.ten] + '</span>' : '') + caKhac(x.ten) + '</div><div class="oca-nut">' +
           [['XẾP', 'Xếp'], ['XOAY GẤP', 'Xoay gấp'], ['ĐK', 'Chỉ ĐK'], ['ĐỔI/NGHỈ', 'Đổi/nghỉ'], ['', 'Gỡ']].map(function (k) { return '<button type="button" class="kn2' + (k[0] && x.tt === k[0] ? ' on' : '') + '" data-tt="' + k[0] + '" data-ten2="' + e(x.ten) + '">' + k[1] + '</button>'; }).join('') + '</div></div>';
       }).join('') : '<p class="cai">Chưa có ai đăng ký ca này.</p>';
       var dsNV = ((D.cns[CN] || {}).nv || []).filter(function (t) { return !c.ds.some(function (x) { return x.ten === t; }); });
@@ -143,13 +167,32 @@
           '<input id="dkOLy" maxlength="200" placeholder="Lý do, VD: chị Thoa bận việc gia đình" style="margin-top:6px"><button type="button" class="kn" id="dkOGui" style="width:100%;padding:12px;margin-top:8px">Gửi quản lý duyệt</button></div>';
       }
     }
+    if (ql) h += '<div id="dkOCanh" class="oca-canh" role="alert" hidden></div>';
     h += '<p class="cai" id="dkOBao" style="margin:8px 0 0;min-height:1em"></p>';
     if (!o) { o = document.createElement('div'); o.id = 'dkO'; o.className = 'oca'; o.innerHTML = '<div class="oca-nen"></div><div class="oca-the"></div>'; document.body.appendChild(o); o.firstChild.onclick = dongO; }
     o.lastChild.innerHTML = h;
     $('dkODong').onclick = dongO;
     var lam = function (p, ok) { BAN = true; [].forEach.call(o.querySelectorAll('button,select,input'), function (b) { b.disabled = true; }); baoO('Đang lưu…', true); p.then(function (d) { BAN = false; if (d && d.cns) { D = d; ve(); } else veO(); baoO(ok || 'Đã lưu.', true); }, function (er) { BAN = false; veO(); baoO(er.message); }); };
-    [].forEach.call(o.querySelectorAll('[data-tt]'), function (b) { b.onclick = function () { lam(dk('dkQL', [CN, c.r, b.getAttribute('data-ten2'), b.getAttribute('data-tt')], true)); }; });
-    if ($('dkOThem')) $('dkOThem').onchange = function () { var v = this.value; if (v) lam(dk('dkQL', [CN, c.r, v, 'XẾP'], true), 'Đã xếp ' + v + '.'); };
+    var gui = function (ten, tt, ok) { CHO = null; lam(dk('dkQL', [CN, c.r, ten, tt], true), ok); };
+    var xep = function (ten, tt, ok) {
+      var x = daXep(tt) && xetDon(ten, n.d, ci), k = $('dkOCanh');
+      if (!x) return gui(ten, tt, ok);
+      CHO = { cn: CN, r: c.r, ten: ten, tt: tt, ok: ok }; BAN = true;   // đang chờ quản lý chọn: không tự làm mới đè mất cảnh báo
+      baoO('');
+      k.innerHTML = '<b>' + e(x.tieu) + '</b><p>' + e(x.nd) + '</p>' + (x.thay.length ? '<p>Bạn khác đã đăng ký ca này:</p>' : '<p>Chưa có bạn nào khác đăng ký ca này mà phù hợp.</p>') +
+        '<div class="oca-nut">' + x.thay.map(function (t) { return '<button type="button" class="kn2" data-thay="' + e(t) + '">Xếp ' + e(t) + '</button>'; }).join('') + '</div>' +
+        '<div class="oca-nut"><button type="button" class="kn2" id="dkOThoi">Không xếp</button><button type="button" class="kn2" id="dkOVan">Vẫn xếp ' + e(ten) + '</button></div>';
+      k.hidden = false; k.scrollIntoView({ block: 'nearest' });
+      [].forEach.call(k.querySelectorAll('[data-thay]'), function (b) { b.onclick = function () { var t = b.getAttribute('data-thay'); xep(t, tt, 'Đã xếp ' + t + '.'); }; });
+      $('dkOThoi').onclick = function () { BAN = false; CHO = null; veO(); };
+      $('dkOVan').onclick = function () { gui(ten, tt, 'Đã xếp ' + ten + '.'); };
+    };
+    if (CHO) {   // lịch mới về làm bảng vẽ lại giữa lúc chờ: còn dồn thì hiện lại cảnh báo, hết dồn thì ẩn, không tự lưu
+      if (!ql || CHO.cn !== CN || CHO.r !== c.r) CHO = null;
+      if (CHO && xetDon(CHO.ten, n.d, ci)) xep(CHO.ten, CHO.tt, CHO.ok); else BAN = false;   // giữ CHO: bản lịch nhớ sẵn trong máy có thể cũ, bản mới về ngay sau đó
+    }
+    [].forEach.call(o.querySelectorAll('[data-tt]'), function (b) { b.onclick = function () { xep(b.getAttribute('data-ten2'), b.getAttribute('data-tt')); }; });
+    if ($('dkOThem')) $('dkOThem').onchange = function () { var v = this.value; if (v) xep(v, 'XẾP', 'Đã xếp ' + v + '.'); };
     [].forEach.call(o.querySelectorAll('[data-bam]'), function (b) { b.onclick = function () { lam(dk('dkBam', [CN, c.r]), 'Đã cập nhật đăng ký.'); }; });
     var loai = 'xoay';
     [].forEach.call(o.querySelectorAll('#dkOLoai button'), function (b) { b.onclick = function () { loai = b.getAttribute('data-l'); [].forEach.call(o.querySelectorAll('#dkOLoai button'), function (x) { x.classList.toggle('on', x === b); }); $('dkOThayK').classList.toggle('an', loai !== 'doi'); }; });
