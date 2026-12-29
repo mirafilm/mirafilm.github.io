@@ -81,17 +81,19 @@
     ['CN1', 1, 1300000, 1], ['CN1', 5, 2650000, 1], ['CN2', 2, 720000, 1], ['CN2', 6, 1880000, 1], ['CN3', 4, 3300000, 1], ['CN3', 6, 5120000, 1], ['CN1', -1, 1450000, 1], ['CN3', -2, 2700000, 1]]
     .map(function (x) { return { cn: x[0], ngay: new Date(Date.UTC(2026, 11, x[1])).toISOString().slice(0, 10), ca: 'Ca 3', so: x[2], dem: null, nhan: !!x[3], ghi: '' }; });
   var NOP = [{ id: 1, luc: '2026-12-07 10:20:00', tong: 4150000, ds: [['CN1', '2026-11-29', 'Ca 3', 1450000], ['CN3', '2026-11-28', 'Ca 3', 2700000]] }];
+  var nopId = 1;
   function tcPBNop(a) {
     var da = pbXem().da, khop = a.ds.length && a.ds.length === da.length && a.ds.every(function (x) { return da.some(function (y) { return y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca && (y.dem != null ? y.dem : y.so) === x.so; }); });
     if (!khop) throw new Error('Danh sách phong bì vừa đổi, tải lại trang rồi bấm lại');   // như máy chủ
-    var t = a.ds.reduce(function (s, x) { return s + x.so; }, 0), id = NOP.length + 1; NOP.unshift({ id: id, luc: HOM + ' 15:30:00', tong: t, ds: a.ds.map(function (x) { return [x.cn, x.ngay, x.ca, x.so]; }) }); return { pb: pbXem(), id: id, n: a.ds.length, tong: t };
+    var t = a.ds.reduce(function (s, x) { return s + x.so; }, 0), id = ++nopId; NOP.unshift({ id: id, luc: HOM + ' 15:30:00', tong: t, ds: a.ds.map(function (x) { return [x.cn, x.ngay, x.ca, x.so]; }) }); return { pb: pbXem(), id: id, n: a.ds.length, tong: t };
   }
-  function tcPBNopBo(a) { NOP = NOP.filter(function (x) { return x.id !== a.id; }); return { pb: pbXem() }; }
+  function tcPBNopBo(a) { if (!NOP.length || NOP[0].id !== a.id) throw new Error('Lần nộp này không bỏ được nữa, tải lại trang'); NOP = NOP.filter(function (x) { return x.id !== a.id; }); return { pb: pbXem() }; }
   function pbXem() { var c = PB.filter(function (x) { return !x.nhan; }); return { tong: c.reduce(function (s, x) { return s + x.so; }, 0), cho: c, da: PB.filter(function (x) { return x.nhan && !NOP.some(function (n) { return n.ds.some(function (y) { return y[0] === x.cn && y[1] === x.ngay; }); }); }), nop: NOP.slice(), lech: [] }; }
   function tcMBSoDu(a) { var t = dongTien().ngay.filter(function (x) { return x.d === HOM; })[0].du; MB.ds.unshift({ id: ++MB.id, so: a.so, luc: HOM + ' 14:05:00', tinh: Math.round(t) }); var d = dongTien(); d.vua = { id: MB.id, so: a.so, tinh: Math.round(t), lech: a.so - Math.round(t) }; return d; }
   function tcMBBo(a) { MB.ds = MB.ds.filter(function (x) { return x.id !== a.id; }); return dongTien(); }
   function tcPBNhan(a) {
     var c = PB.filter(function (x) { return a.ds.some(function (y) { return y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca; }); }), t = c.reduce(function (s, x) { return s + x.so; }, 0);
+    if (!a.nhan && !c.every(function (x) { return pbXem().da.indexOf(x) >= 0; })) throw new Error('Phong bì này đã nộp ngân hàng, bỏ lần nộp đó trước rồi mới bỏ tick');
     c.forEach(function (x) { x.nhan = !!a.nhan; x.dem = a.nhan && a.dem != null && a.dem !== x.so ? a.dem : null; x.ghi = a.nhan && a.ghi || ''; });
     return { pb: pbXem(), nhan: a.nhan, n: c.length, tong: t, lech: a.dem != null ? a.dem - t : 0 };
   }

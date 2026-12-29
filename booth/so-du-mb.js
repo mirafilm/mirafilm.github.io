@@ -80,8 +80,8 @@ function pbNhom(ds, cns, m, dong) {   // mỗi chi nhánh một dòng, bấm m�
 function pbNopVe(p, cns) {
   var h = '<section class="pbTuan"><div class="tcTieu">Đã nhận, chưa nộp ngân hàng <span>' + (p.da.length ? p.da.length + ' phong bì' : 'không còn phong bì nào') + '</span></div>';
   if (p.da.length) h += pbNhom(p.da, cns, 'da', function (x) { return pbDaD(x); }) + (mbXem() ? '' : '<button class="n pbNut" onclick="pbNop()">Đã nộp ngân hàng</button>');
-  // sổ sửa số hoặc bỏ tick sau khi đã nộp: không cộng vào tổng nào, chỉ báo để đối chiếu
-  if (p.lech && p.lech.length) h += '<div class="pbLech"><b>Đã nộp nhưng sổ ghi khác</b>' + p.lech.map(function (x) { return '<p>' + x.cn + ' | ' + pbTen(x) + ': đã nộp ' + tien(x.nop) + ', <span class="cam">' + (x.bo ? 'sổ đã bỏ tick' + (x.so !== x.nop ? ' và ghi ' + tien(x.so) : '') : 'sổ đang ghi ' + tien(x.so)) + '</span></p>'; }).join('') + '</div>';
+  // sổ sửa số hoặc bỏ tick sau khi đã nhận: tiền thật không đổi theo, chỉ báo để đối chiếu
+  if (p.lech && p.lech.length) h += '<div class="pbLech"><b>Sổ ghi khác số đã nhận</b>' + p.lech.map(function (x) { return '<p>' + x.cn + ' | ' + pbTen(x) + ': đã ' + (x.nop ? 'nộp ' : 'nhận ') + tien(x.nhan) + ', <span class="cam">' + (x.bo ? 'sổ đã bỏ tick' + (x.so !== x.nhan ? ' và ghi ' + tien(x.so) : '') : 'sổ đang ghi ' + tien(x.so)) + '</span></p>'; }).join('') + '</div>';
   h += '</section>';
   if (p.nop.length) h += '<details class="pbDa" data-m="nop"><summary>Các lần nộp trước</summary>' + p.nop.map(function (r, i) {
     var ds = r.ds.map(function (x) { return { cn: x[0], ngay: x[1], ca: x[2], so: x[3] }; });
