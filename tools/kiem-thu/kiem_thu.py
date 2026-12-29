@@ -990,6 +990,39 @@ async def chongSpam(b):   # 26/12: ô Turnstile giả. Mã chỉ có khi khách 
     kt(ts[:1] == ['MA-TRE'], '/loyalty/: mã về sau 3 giây vẫn dùng được, không bị ô kế tiếp xoá mất %s' % ts); await pg.close()
 
 
+async def phongAnhMau(b):   # 29/12: ảnh mẫu phóng trong khung như Phiên chụp ở /booth; cử chỉ chạm thật qua CDP
+    TT = "(()=>{const k=document.querySelector('.lbK');if(!k)return null;const i=k.querySelector('img'),m=new DOMMatrix(getComputedStyle(i).transform),a=k.getBoundingClientRect(),r=i.getBoundingClientRect(),n=[...document.querySelectorAll('.lb .lbtn')].map(x=>x.getBoundingClientRect());return {s:+m.a.toFixed(2),x:Math.round(m.e),y:Math.round(m.f),so:document.querySelector('.lb .row span').textContent.split('| ').pop(),cx:a.left+a.width/2,cy:a.top+a.height/2,trong:r.left>=a.left-1&&r.right<=a.right+1&&r.top>=a.top-1&&r.bottom<=a.bottom+1,cat:getComputedStyle(k).overflow==='hidden',nut:n.length===3&&n.every(x=>x.left>=0&&x.top>=0&&x.right<=innerWidth&&x.bottom<=innerHeight),trang:visualViewport.scale}})()"
+    async def mot(ten, u, mo=()):
+        pg = await trang(b, u); cdp = await pg.context.new_cdp_session(pg)
+        async def cham(*buoc):   # mỗi bước là danh sách điểm chạm; [] là nhấc hết tay
+            truoc = 0
+            for d in buoc:
+                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd' if len(d) < truoc else 'touchStart' if len(d) > truoc else 'touchMove', 'touchPoints': [{'x': x, 'y': y, 'id': k} for k, (x, y) in enumerate(d)]}); truoc = len(d)
+            await pg.wait_for_timeout(330)
+        for m in mo: await pg.click(m, timeout=5000)
+        await pg.wait_for_selector('[data-lb]', timeout=5000)
+        await pg.evaluate("document.querySelector('[data-lb]').scrollIntoView({block:'center',behavior:'instant'})"); r = await pg.evaluate("(r=>[r.left+r.width/2,r.top+r.height/2])(document.querySelector('[data-lb]').getBoundingClientRect())")
+        await cham([(r[0] - 30, r[1]), (r[0] + 30, r[1])], []); z = await pg.evaluate(TT)
+        kt(z and z['so'].startswith('1/') and z['s'] == 1 and z['trong'] and z['cat'] and z['nut'], '29/12 ảnh mẫu %s: chụm lên ảnh nhỏ thì mở trình xem, ảnh vừa khung %s' % (ten, z))
+        if not z: return await pg.close()
+        x, y = z['cx'], z['cy']
+        await cham([(x - 40, y), (x + 40, y)], [(x - 80, y), (x + 80, y)], [(x - 120, y), (x + 120, y)], []); z = await pg.evaluate(TT)
+        kt(z['s'] == 3 and z['nut'] and z['trang'] == 1, '29/12 ảnh mẫu %s: chụm phóng 3 lần trong khung, trang và nút đứng yên %s' % (ten, z))
+        await cham([(x, y)], [(x - 60, y)], [(x - 100, y)], []); z2 = await pg.evaluate(TT)
+        kt(z2['x'] == z['x'] - 100 and z2['so'] == z['so'], '29/12 ảnh mẫu %s: đang phóng thì 1 ngón kéo ảnh, không nhảy ảnh khác %s' % (ten, z2))
+        await pg.click('[data-lbs="1"]'); z = await pg.evaluate(TT)
+        kt(z['s'] == 1 and z['so'].startswith('2/'), '29/12 ảnh mẫu %s: sang ảnh khác thì về cỡ thường %s' % (ten, z))
+        await cham([(x, y)], [(x - 50, y)], [(x - 90, y)], []); z = await pg.evaluate(TT); kt(z['so'].startswith('3/'), '29/12 ảnh mẫu %s: cỡ thường thì vuốt ngang chuyển ảnh %s' % (ten, z))
+        for muc in (2.5, 1):   # chạm 2 lần: phóng, rồi thu
+            for _ in range(2): await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x + 20, 'y': y}]}); await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+            await pg.wait_for_timeout(500); z = await pg.evaluate(TT); kt(z['s'] == muc and z['so'].startswith('3/'), '29/12 ảnh mẫu %s: chạm 2 lần → %s lần %s' % (ten, muc, z))
+        await pg.mouse.dblclick(x, y); await pg.wait_for_timeout(330); z = await pg.evaluate(TT); kt(z['s'] == 2.5, '29/12 ảnh mẫu %s: máy tính bấm đúp phóng 2,5 lần %s' % (ten, z))
+        if ten == 'lấy số':   # bảng số tự làm mới mỗi 12 giây không được làm mất chỗ đang xem
+            await pg.wait_for_timeout(12500); z = await pg.evaluate(TT); kt(z and z['s'] == 2.5, '29/12 ảnh mẫu lấy số: bảng số làm mới, ảnh vẫn đang phóng %s' % z)
+        await pg.keyboard.press('Escape'); kt(not await pg.evaluate("document.querySelector('.lb')") and not pg._loi, '29/12 ảnh mẫu %s: Esc đóng, không lỗi JS %s' % (ten, pg._loi)); await pg.close()
+    await asyncio.gather(mot('phòng', '/phong/the-elevator/'), mot('đặt lịch', '/dat-lich/?cn=CN1', ('[data-p="1"]', '#smt')), mot('lấy số', '/lay-so/?cn=CN1&k=1234', ('[data-p="1"]',)))
+
+
 async def main():
     from playwright.async_api import async_playwright
     srv = chay_may_chu()
@@ -1077,6 +1110,9 @@ async def main():
         pg = await trang(b, '/dat-lich/?cn=CN1&r=The%20Velvet%20Noir')
         kt(await pg.evaluate("!!document.querySelector('[data-p=\"2\"].on')"), 'đặt lịch ?r= chọn sẵn đúng phòng')
         await pg.close()
+
+        print('Phóng ảnh mẫu')
+        await phongAnhMau(b)
 
         print('Xem lịch + dời lịch')
         pg = await trang(b, '/dat-lich/?cn=CN1&t=THU')

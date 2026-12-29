@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#140202">
 <title>Mirafilm – Demo lấy số thứ tự</title>
-<link rel="stylesheet" href="../chung/mf.css?v=e475a443">
+<link rel="stylesheet" href="../chung/mf.css?v=f538fd1e">
 <link rel="stylesheet" href="../chung/cine.css?v=81b32740">
 <style>
 .fld{display:flex;flex-direction:column;gap:6px}
@@ -20,7 +20,6 @@
 .gal button{flex:0 0 auto;padding:0;border:0;background:var(--sunk);border-radius:10px;overflow:hidden}
 .gal img{height:180px;width:auto;display:block}
 .lb{position:fixed;inset:0;z-index:70;background:rgba(10,8,8,.95);display:flex;flex-direction:column}
-.lb img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;margin:auto}
 .lbtn{width:40px;height:40px;border-radius:999px;border:0;background:rgba(247,245,238,.15);color:#F7F5EE;font-size:22px}
 .rm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .rm button{min-height:64px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -30,7 +29,7 @@
 </head>
 <body class="cine">
 <div class="wrap" id="app"></div>
-<script src="../chung/mf.js?v=8fc2bad5"></script>
+<script src="../chung/mf.js?v=b5edfc2b"></script>
 <script>
 (function () {
   // Theo bsLaySo trên máy chủ: cần mã quầy 4 số (hiện tại quầy), chọn phòng, tên ≥ 2 ký tự, SĐT 10 số bắt đầu bằng 0
@@ -52,7 +51,7 @@
     h += '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" value="' + E(S.sdt) + '"></label>';
     if (S.err) h += '<div class="small" style="color:#A3261B">' + S.err + '</div>';
     h += '<button type="button" class="btn btn-primary" id="go">' + t.go + '</button><span class="xs muted">' + t.look + '</span><span class="xs" style="padding:8px 10px;border-radius:8px;background:#F6E7C5;color:#5A4210">' + t.demo + '</span></div>';
-    if (S.lb >= 0) { var ph = MF.PH[S.room] || []; h += '<div class="lb"><div class="row" style="padding:16px;color:#F7F5EE"><span>' + E(S.room) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx>×</button></div><img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1">‹</button><button type="button" class="lbtn" data-lbs="1">›</button></div></div>'; }
+    if (S.lb >= 0) { var ph = MF.PH[S.room] || []; h += '<div class="lb"><div class="row" style="padding:16px;color:#F7F5EE"><span>' + E(S.room) + ' · ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx>×</button></div><div class="lbK"><img src="' + MF.img(ph[S.lb], true) + '" alt="" draggable="false"></div><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1">‹</button><button type="button" class="lbtn" data-lbs="1">›</button></div></div>'; }
     document.getElementById('app').innerHTML = h; paint();
   }
   function paint() { var inp = document.getElementById('ma'); if (!inp) return; var v = inp.value.replace(/\D/g, '').slice(0, 4); inp.value = v; S.ma = v; var c = document.querySelectorAll('#otp i'), f = document.activeElement === inp; for (var i = 0; i < 4; i++) { c[i].textContent = v[i] || ''; c[i].className = f && i === Math.min(v.length, 3) ? 'cur' : ''; } }

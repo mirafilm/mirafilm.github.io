@@ -50,7 +50,7 @@
     taiBang();
   }
   function taiBang() {
-    var cn = S.cn; api('bsBang', [cn, []], function (d) { if (S.st === 'form' && S.cn === cn && !d.loi) { S.d = d; if (dangGo()) capNhatCho(); else render(); } }, function () {});
+    var cn = S.cn; api('bsBang', [cn, []], function (d) { if (S.st === 'form' && S.cn === cn && !d.loi) { S.d = d; if (dangGo() || S.lb >= 0) capNhatCho(); else render(); } }, function () {});
     clearTimeout(TIMER); TIMER = setTimeout(function () { if (S.st === 'form') taiBang(); }, 12000);
   }
   // 10/12 (góp ý Impeccable): đang gõ tên / SĐT / mã thì chỉ sửa số người chờ tại chỗ – vẽ lại cả trang làm iPhone đóng bàn phím giữa chừng
@@ -128,7 +128,7 @@
       (S.err && info ? '<div class="err" role="alert">' + E(S.err) + '</div>' : '') +
       '<button type="button" class="pill gold ico" id="go"' + (S.busy || !info ? ' disabled' : '') + '>' + (S.busy ? t.getting : t.go) + '<span class="ic">' + MF.IC.ve + '</span></button><span class="xs muted">' + t.many + '</span></div>';
     h += '<div class="pane" style="margin:16px 16px 28px"><h3>' + t.have + '</h3><span class="xs muted">' + t.haveP + '</span><div class="row2"><input id="tim" type="tel" inputmode="numeric" maxlength="11" value="' + E(S.tim) + '"><button type="button" class="pill line" id="find" style="height:44px;padding:0 16px">' + t.find + '</button></div>' + (S.timErr ? '<span class="err">' + E(S.timErr) + '</span>' : '') + '</div>';
-    if (S.lb >= 0 && P && ph[S.lb]) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(goc(P)) + ' | ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + t.close + '" style="font-size:24px">×</button></div><img src="' + MF.img(ph[S.lb], true) + '" alt=""><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (en() ? 'Previous photo' : 'Ảnh trước') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (en() ? 'Next photo' : 'Ảnh sau') + '">›</button></div></div>';
+    if (S.lb >= 0 && P && ph[S.lb]) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(goc(P)) + ' | ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + t.close + '" style="font-size:24px">×</button></div><div class="lbK"><img src="' + MF.img(ph[S.lb], true) + '" alt="" draggable="false"></div><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (en() ? 'Previous photo' : 'Ảnh trước') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (en() ? 'Next photo' : 'Ảnh sau') + '">›</button></div></div>';
     var gx = document.getElementById('gal'), keep = gx ? gx.scrollLeft : 0; draw(h); var g2 = document.getElementById('gal'); if (g2 && S._keep) g2.scrollLeft = keep; S._keep = false;
   }
   function bang(t, d) { return '<div style="padding:0 16px 32px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.board + '</h2><div class="bang">' + d.phong.map(function (p) { return '<div><span>' + E(goc(p.ten)) + '</span><b>' + (p.dang ? E(p.dang) : '–') + '</b><small>' + t.waiting(p.cho || 0) + '</small></div>'; }).join('') + '</div><span class="xs muted">' + t.auto(gio()) + '</span></div>'; }
