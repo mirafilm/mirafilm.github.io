@@ -1027,8 +1027,9 @@ document.addEventListener('click', function (e) {
     if (Date.now() - S.chonLuc < 400) return;   // chạm đúp nút Chọn khung: lần chạm sau không rơi vào thẻ bên dưới
     if (khoaGui() || window.NHOM && NHOM.chan('sua')) return;
     if (b.dataset.mau !== S.khung) { if (daChon()) demCA('doikhung'); doiKhung(b.dataset.mau); }
-    S.daChonK = true; S.chonK = false; return ve();
+    S.daChonK = true; S.chonK = false; S.mauLuc = Date.now(); return ve();
   }
+  if (Date.now() - S.mauLuc < 400 && (b.dataset.dat || b.dataset.o || b.dataset.k === 'mau' || b.dataset.k === 'td')) return;   // chạm đúp thẻ khung: lần chạm sau không đặt nhầm ảnh, không đổi màu
   if (b.dataset.khung) {  // đổi khung: giữ lại ảnh đã chọn của từng khung, bấm nhầm quay lại vẫn còn
     if (b.dataset.khung === S.khung) return;
     if (khoaGui() || window.NHOM && NHOM.chan('sua')) return;
