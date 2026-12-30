@@ -177,7 +177,7 @@ def gia_lap(fn, a):
             return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1'], 'ql': False, 'dangCa': None, 'phaiDoi': False, 'moTu': 1796576400000, 'caMo': [],
                     'caToi': {'cn': 'CN1', 'ngay': '2026-12-07', 'ca': 'Ca 1', 'gio': '09:30 – 13:30', 'mo': 1796608800000}}
         if lenh == 'vao':
-            return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'ql': PHIEN_GIA.get('ql', False), 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True),
+            return {'email': PHIEN_GIA.get('emNV', 'nv@mirafilm.vn'), 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'ql': PHIEN_GIA.get('ql', False), 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True),
                     'caMo': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}, {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}]}
         if lenh == 'doiMK':
             PHIEN_GIA['phaiDoi'] = False; return {'tok': 'tok-nv', 'vai': 'nv'}
@@ -1605,6 +1605,19 @@ async def main():
         if LUU_ANH: await pg.locator('#tabChot .the:has(#ccBG)').screenshot(path='/tmp/kiem-thu/chot-ca-hoi.png')
         await pg.fill('#ccGT', 'Thối nhầm khách 50k lúc 16:40')
         kt(await pg.locator('#ccGui:not([disabled])').count() == 1, 'chốt ca: ghi giải trình → mở Gửi')
+        ten = await pg.evaluate("[...document.querySelectorAll('#tabChot [data-bo]')].map(b => b.firstChild.textContent.split(' | ')[0].trim())")
+        for _ in ten: await pg.locator('#tabChot [data-bo]').first.click(); await pg.wait_for_timeout(80)
+        await pg.fill('#ccGT', 'Thối nhầm khách 50k lúc 16:40 ạ'); kt(await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: gõ giải trình mà chưa có người trong ca → nút Gửi vẫn khoá')
+        for x in ten: await pg.select_option('#ccThem', x); await pg.wait_for_timeout(80)
+        await pg.fill('#ccGT', 'Thối nhầm khách 50k lúc 16:40'); kt(len(ten) > 0 and await pg.locator('#ccGui:not([disabled])').count() == 1, 'chốt ca: đủ người lại → mở Gửi')
+        # đăng xuất: người khác vào cùng ca không thấy khoản hoàn, khoản chi gõ dở; đúng người đó vào lại thì còn
+        async def vao_lai(em):
+            await pg.evaluate("document.getElementById('nThoat').click()"); await pg.wait_for_selector('#fDN', state='visible'); PHIEN_GIA['emNV'] = em
+            await pg.fill('#em', 'NV01'); await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(700); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
+        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '70000'); await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '45000')
+        await vao_lai('nv@mirafilm.vn'); kt(await pg.locator('#ccHoanF').is_visible() and await pg.input_value('#ccHoanSo') == '70.000', 'chốt ca: đúng người đó đăng nhập lại → khoản hoàn gõ dở vẫn còn')
+        await vao_lai('khac@example.test'); kt(await pg.locator('#ccHoanMo').count() == 1 and not await pg.locator('#ccHoanF').is_visible() and await pg.input_value('#ccHoanSo') == '' and await pg.input_value('#ccChiSo') == '', 'chốt ca: người khác đăng nhập → không còn khoản hoàn, khoản chi người trước gõ dở')
+        await vao_lai('nv@mirafilm.vn'); PHIEN_GIA.pop('emNV')
         await pg.click('#thanh >> text=Ca'); await pg.evaluate("document.getElementById('tabChot').innerHTML=''"); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
         kt(await pg.input_value('#ccBG') == '8.200.000' and 'mfcc|CN1|2026-12-04|Ca 2' in await pg.evaluate('Object.keys(localStorage).join()'), 'chốt ca: nháp tự lưu trong máy (mở lại vẫn còn)')
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))

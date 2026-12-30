@@ -85,6 +85,7 @@
   // 28/12 (Hào chọn): lệch quá mức cho phép → hỏi lần lượt 4 chỗ hay sai rồi mới ghi lý do. "Chưa rõ" vẫn gửi được, máy chủ báo quản lý ngay.
   var LY_LECH = ['Thối nhầm tiền', 'Khách dùng cọc', 'Hoàn tiền khách', 'Nhập sót', 'Ca trước lệch', 'Chưa rõ'];
   function duHoi(h) { return !!(h && h.dem && h.hoan && h.coc && h.pk && h.ly); }
+  function thieu(v) { return v.nhan === '' || v.banGiao === '' || !v.nv.length; }   // chưa có người trong ca, nhận két hoặc đếm thật
   function duGT(lechTo) { var t = String(V.giaiTrinh || '').trim(), h = V.hoi || {}; return lechTo ? duHoi(h) && (h.ly === 'Chưa rõ' || t.length >= 4) : t.length >= 8; }
   function ghepGT() {   // câu gửi đi (Sheets, tab Duyệt đọc thẳng câu này)
     var h = V.hoi || {}, t = String(V.giaiTrinh || '').trim();
@@ -126,7 +127,7 @@
     var lechMay = d.doiSoat && v.dtTM !== '' ? n(v.dtTM) - (d.mayTM || 0) : 0, quaMay = Math.abs(lechMay) > (d.lechToiDa || 10000);
     var lechNhan = v.nhan !== '' && d.caTruoc != null && n(v.nhan) !== d.caTruoc, lechBG = v.banGiao !== '' && n(v.banGiao) !== phaiCon;
     var tol = d.lechToiDa || 10000, saiNhan = lechNhan ? n(v.nhan) - d.caTruoc : 0, saiBG = lechBG ? n(v.banGiao) - phaiCon : 0, lechTo = v.banGiao !== '' && v.nhan !== '' && (Math.abs(saiBG) > tol || Math.abs(saiNhan) > tol || quaMay); LECH_TO = lechTo;
-    var canGT = lechNhan || lechBG || quaMay || (suaTay && ckDoi !== ckMay), chuaDu = v.nhan === '' || v.banGiao === '' || !v.nv.length, khoa = chuaDu || (canGT && !duGT(lechTo));
+    var canGT = lechNhan || lechBG || quaMay || (suaTay && ckDoi !== ckMay), chuaDu = thieu(v), khoa = chuaDu || (canGT && !duGT(lechTo));
     var o = function (id, val) { return '<input id="' + id + '" inputmode="numeric" value="' + (val === '' ? '' : tien(val)) + '" placeholder="0">'; };
     var dong = function (dau, ten, phai, lop) { return '<div class="d' + (lop ? ' ' + lop : '') + '"><i>' + dau + '</i><div>' + ten + '</div>' + phai + '</div>'; };
     var so = function (x) { return '<div class="so">' + tien(x) + '</div>'; };
@@ -230,7 +231,7 @@
     if ($('ccTayMo')) $('ccTayMo').onclick = function () { V.ckTay = 0; luuNhap(); ve(); if ($('ccTay')) { $('ccTay').focus(); $('ccTay').select(); } };
     if ($('ccHoi')) $('ccHoi').onclick = function () { window.chonTabNV('tabHoiDap'); };
     if ($('ccTayBo')) $('ccTayBo').onclick = function () { V.ckTay = ''; luuNhap(); ve(); };
-    if ($('ccGT')) $('ccGT').oninput = function () { V.giaiTrinh = this.value; luuNhap(); var b = $('ccGui'); if (b) b.disabled = !duGT(LECH_TO); };
+    if ($('ccGT')) $('ccGT').oninput = function () { V.giaiTrinh = this.value; luuNhap(); var b = $('ccGui'); if (b) b.disabled = thieu(V) || !duGT(LECH_TO); };
     [].forEach.call(document.querySelectorAll('[data-hoi]'), function (b) { b.onclick = function () {
       var k = b.getAttribute('data-hoi'), gt = b.getAttribute('data-gt'); V.hoi = V.hoi || {};
       if (k === 'pk' && gt === 'khong') { delete V.hoi.pk; luuNhap(); ve(); $('ccPkTM').focus(); $('ccPkTM').scrollIntoView({ block: 'center' }); return; }
@@ -335,5 +336,6 @@
     A.nv('ccMo', { cn: cn, ngay: CHON.ngay, ca: CHON.ca }).then(function (d) { if (lan !== MO_LAN) return; DA_TAI = doi; ls(kc, d); dung(d); var cho = MO_SAU; MO_SAU = []; if (!d.khongCo) cho.forEach(function (f) { f(); }); },
       function (er) { if (lan !== MO_LAN) return; MO_SAU = []; var cu = ls(kc); if (mangLoi(er) && cu) { dung(cu); A.bao('Đang mất mạng. Dùng số đã tải lúc trước, nháp vẫn tự lưu.'); } else tab.innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
-  window.ChotCa = { gan: function (ctx) { A = ctx; }, mo: mo, guiHop: guiHop };
+  window.ChotCa = { gan: function (ctx) { if (A && A.NV.email !== ctx.NV.email) { HOAN = null; $('tabChot').innerHTML = ''; } A = ctx; },   // người khác đăng nhập: bỏ khoản hoàn, khoản chi người trước gõ dở
+    mo: mo, guiHop: guiHop };
 })();
