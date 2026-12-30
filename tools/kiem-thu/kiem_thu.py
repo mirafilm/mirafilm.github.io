@@ -1404,7 +1404,7 @@ async def main():
             for nn in ('vi', 'en'):
                 await pg.evaluate("doiNN('%s'); ve(); 0" % nn); await pg.wait_for_timeout(100)
                 kt(await pg.evaluate("[].every.call(document.querySelectorAll('.b2top, .b2top *'), function (b) { return !b.clientWidth || b.scrollWidth <= b.clientWidth + 1; }) && document.querySelector('.dk').offsetHeight >= 40"), 'hàng tên khung không tràn (%s, %d px)' % (nn, w))
-                kt(await pg.evaluate("(S.chonK = true, ve(), [].every.call(document.querySelectorAll('[data-mau]'), function (b) { var t = b.querySelector('b').getBoundingClientRect(), n = b.querySelector('small').getBoundingClientRect(); return b.offsetWidth >= 130 && t.right <= n.left && n.right <= b.getBoundingClientRect().right + 1 && b.querySelector('b').scrollWidth <= b.querySelector('b').clientWidth + 1; }))"), 'lưới khung: tên và số ô không đè nhau (%s, %d px)' % (nn, w))
+                kt(await pg.evaluate("(S.chonK = true, ve(), [].every.call(document.querySelectorAll('[data-mau]'), function (b) { var t = b.querySelector('b').getBoundingClientRect(), n = b.querySelector('small').getBoundingClientRect(); return b.offsetWidth >= 130 && (t.right <= n.left || t.bottom <= n.top + 1) && n.right <= b.getBoundingClientRect().right + 1 && b.querySelector('b').scrollWidth <= b.querySelector('b').clientWidth + 1; }))"), 'lưới khung: tên và số ô không đè nhau (%s, %d px)' % (nn, w))
                 await pg.evaluate("S.chonK = false; ve(); 0")
         for w, h in ((390, 844), (390, 700), (375, 667)):
             await pg.set_viewport_size({'width': w, 'height': h}); await pg.evaluate("ve(); 0"); await pg.wait_for_timeout(100)
