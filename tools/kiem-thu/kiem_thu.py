@@ -1370,7 +1370,7 @@ async def main():
         await pg.route('https://script.google.com/**', moGia); await pg.route('**/chon-chung*', lambda r: r.abort())
         await pg.reload(); await pg.wait_for_timeout(1200); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
         nut = "[...document.querySelectorAll('[data-khung]')].map(e => e.dataset.khung).join()"
-        kt(await pg.evaluate(nut) == 'cotich,tet,tapchi,bao' and await pg.evaluate("S.khung") == 'cotich', 'chọn ảnh: 4 khung Cổ tích, Tết, Tạp chí, Báo; không còn nút Valentine')
+        kt(await pg.evaluate(nut) == 'cotich,tapchi,bao' and await pg.evaluate("S.khung") == 'cotich', 'chọn ảnh: 3 khung Cổ tích, Tạp chí, Báo; Tết và Valentine đang ẩn')
         kt(await pg.evaluate("[S.khung = 'valentine', ve(), 0][2]") == 0 and 'valentine' in await pg.evaluate(nut) and await pg.locator('.slot').count() == 9, 'lượt cũ đang dùng Valentine vẫn mở và đổi ảnh được')
         kt(await pg.evaluate("(function () { var o = KHUNG.cotich.o; return o.length === 10 && KHUNG.cotich.canva_o.length === 10 && Object.keys(KHUNG).every(function (k) { return KHUNG[k].o.every(function (r) { return r[4] === 'r' || SVG[r[4]]; }); }); })()"), 'khung Cổ tích đủ 10 ô, hình ô nào cũng có nét vẽ')
         # ô in nằm ngang có hình riêng: mặt nạ phải tải được (ngoặc trong địa chỉ làm hỏng url) và xoay theo trang
@@ -1381,7 +1381,7 @@ async def main():
         kt(await pg.evaluate("document.querySelector('.slot .ph').getAttribute('src') === S.tach.anh1 && /transparent/.test(document.querySelector('.slot .in').getAttribute('style'))"), 'ô chân dung: tách xong thì hiện người trên nền khung')
         await pg.evaluate("S.tach.anh1 = ''; ve(); 0")
         kt(await pg.evaluate("document.querySelector('.slot .ph').getAttribute('src') === S.img.anh1"), 'tách nền lỗi thì giữ ảnh thường')
-        kt(await pg.evaluate("(S.khung = 'tapchi', S.ganK = { valentine: { gan: { 0: 1 }, act: 0 } }, dsKhung().join())") == 'cotich,tet,valentine,tapchi,bao', 'Valentine đang ghép dở: đổi khung khác vẫn còn nút quay lại')
+        kt(await pg.evaluate("(S.khung = 'tapchi', S.ganK = { valentine: { gan: { 0: 1 }, act: 0 } }, dsKhung().join())") == 'cotich,valentine,tapchi,bao', 'Valentine đang ghép dở: đổi khung khác vẫn còn nút quay lại')
         await pg.evaluate("S.khung = 'cotich'; S.ganK = {}; ve(); 0")
         # ảnh hiện thẳng từ Drive: tách nền phải lấy bản data: của máy chủ, hỏng thì thử lại
         tn = await pg.evaluate("""(async function () { var g = window.goi, q = [], b = boTach; S.img.anh2 = 'https://drive.google.com/thumbnail?id=anh2'; S.lon = {};
