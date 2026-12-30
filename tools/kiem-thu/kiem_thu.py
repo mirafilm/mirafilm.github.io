@@ -12,7 +12,7 @@ import ban_do
 import asyncio, datetime, functools, time, http.server, json, os, re, socketserver, sys, threading
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CONG = 8765
+CONG = int(os.environ.get('CONG', 8765))   # đổi cổng để chạy 2 lượt (giờ VN, TZ=UTC) cùng lúc
 LUU_ANH = '--anh' in sys.argv
 NGAY = [{'d': '2026-12-01', 'nhan': 'Hôm nay · T3 01/12'}, {'d': '2026-12-02', 'nhan': 'Ngày mai · T4 02/12'}, {'d': '2026-12-03', 'nhan': 'T5 03/12'}]
 GIO = ['10:00', '10:10', '11:50', '13:00', '16:40', '17:00', '18:30', '21:00']
@@ -1343,7 +1343,7 @@ async def main():
         await pg.click('[data-tim]'); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
         await pg.click('[data-k="b1"]'); await pg.wait_for_timeout(200); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
         await pg.wait_for_timeout(420); await pg.click('[data-mau]'); await pg.wait_for_timeout(420)
-        await pg.evaluate("KHUNG[S.khung].o.forEach(function (_, i) { S.act = i; dat(i); }); oXoay(0); 0")
+        await pg.evaluate("KHUNG[S.khung].o.forEach(function (_, i) { S.act = i; dat(i); }); ceMo(0); ceXoay(); ceDong(true); 0")
         await pg.click('[data-k="gui"]'); await pg.wait_for_timeout(300); await pg.click('[data-k="guithat"]'); await pg.wait_for_timeout(900)
         await pg.evaluate("DEM.gui()"); ds = await pg.evaluate("DEM.ds"); k = json.loads(ds[0])['k'] if ds else {}
         kt(len(ds) == 1 and all(k.get(x) == 1 for x in ('mo', 'tim', 'ghep', 'lai', 'xoay', 'xem', 'gui', 't1_0', 't2_0')) and 'ban' not in k, 'đếm trang chọn ảnh: đủ từng bước, mỗi lượt 1 lần → %s' % ds)
@@ -1419,6 +1419,42 @@ async def main():
             kt(await pg.evaluate("document.querySelector('.khay .kt').getBoundingClientRect().bottom <= document.querySelector('.foot').getBoundingClientRect().top + 1 && document.querySelector('.khay .kt').offsetHeight >= 80"), 'khay ảnh hiện trọn tấm, cao từ 80 px (%dx%d)' % (w, h))
         await pg.evaluate("doiNN('vi'); S.khung = 'cotich'; S.gan = { 0: 0 }; ceMo(0); 0"); await pg.wait_for_timeout(100)
         kt('tách nền' in await pg.locator('.ce .f').inner_text() and not pg._loi, 'màn chỉnh ô chân dung báo trước sẽ tách nền %s' % pg._loi); await pg.close()
+
+        print('Chọn ảnh: chạm ô là chỉnh, khoá phóng trang, lưu ảnh gốc')   # 31/12
+        IP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'
+        CHIA = "window._chia=[];navigator.canShare=()=>true;navigator.share=d=>{_chia.push(d.files.map(f=>f.name+'|'+f.size));return Promise.resolve()}"
+        pg = await trang(b, '/chon-anh/#demo2buoc3tet', ua=IP, di_dong=True, init=CHIA); await pg.wait_for_timeout(700)
+        kt(await pg.evaluate("['.list','.tile','.grid'].every(q=>getComputedStyle(document.querySelector(q)).touchAction=='pan-x pan-y')"), 'khoá phóng trang: vùng cuộn và ô ảnh đều chỉ cho cuộn')
+        kt(await pg.evaluate("(q=>!document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})))('.tile img')"), 'lưới ảnh: nhấn giữ không ra bảng lưu bản xem trước')
+        await pg.tap('.tile[data-anh="1"]'); await pg.wait_for_timeout(300); await pg.tap('.zluu'); await pg.wait_for_timeout(600)
+        kt(await pg.evaluate("_chia.length==1&&/^mirafilm-Mau_02\\.jpg\\|\\d{4,}$/.test(_chia[0][0])") and '#demo2' in pg.url, 'Lưu ảnh trên iPhone: mở bảng chia sẻ đúng 1 tấm, không rời trang %s' % await pg.evaluate("_chia"))
+        await pg.evaluate("S.zoom=null;S.daChonK=true;S.buoc=2;S.act=11;dat(1);0"); await pg.wait_for_timeout(200)
+        await pg.tap('[data-o="11"]'); await pg.wait_for_timeout(500)
+        kt(await pg.locator('.ce .cexl button').count() == 4 and await pg.locator('.otool').count() == 0, 'chạm 1 lần vào ô có ảnh: vào thẳng màn chỉnh, đủ Xoay, Lật, Đổi ảnh, Bỏ ảnh')
+        await pg.tap('[data-k="cexoay"]'); await pg.tap('[data-k="cedong"]')
+        kt(await pg.evaluate("!S.ce&&!S.xl['tet|11']&&S.gan[11]===1&&S.act===0"), 'đóng bằng dấu X: ô về như cũ, trỏ sang ô trống kế tiếp')
+        await pg.tap('[data-o="11"]'); await pg.wait_for_timeout(500); await pg.tap('[data-k="cexoay"]'); await pg.tap('[data-k="cexong"]')
+        kt(await pg.evaluate("S.xl['tet|11'].r") == 90, 'bấm Xong: giữ góc xoay')
+        await pg.tap('[data-o="11"]'); await pg.wait_for_timeout(500); await pg.tap('[data-k="cedoi"]'); await pg.tap('.kt[data-dat="2"]')
+        kt(await pg.evaluate("S.gan[11]===2&&Object.keys(S.gan).length===1"), 'Đổi ảnh: chạm khay là thay đúng ô đó')
+        await pg.tap('[data-o="11"]'); await pg.wait_for_timeout(500); await pg.tap('[data-k="cebo"]')
+        kt(await pg.evaluate("S.gan[11]===undefined&&S.act===11"), 'Bỏ ảnh: ô trống lại')
+        await pg.evaluate("S.tach.d2='';dat(1);0"); t1 = await pg.inner_text('.tachn'); await pg.evaluate("S.tach.d2=S.img.d2;ve();0"); t2 = await pg.inner_text('.tachn')
+        kt('Nhân viên sẽ xoá phông' in t1 and 'bản xem thử' in t2, 'ô xoá phông: có câu báo bản xem thử, nhân viên chỉnh lại')
+        kt(not pg._loi, 'chạm ô chỉnh ảnh không lỗi JS %s' % pg._loi); await pg.close()
+        pg = await trang(b, '/chon-anh/#thuMucThu123456', ua=IP, di_dong=True, init=CHIA.replace('return Promise.resolve()', "return _chia.length<2?Promise.reject(new DOMException('x','NotAllowedError')):Promise.resolve()"))
+        await pg.route('https://script.google.com/**', moGia); await pg.route('**/chon-chung*', lambda r: r.abort())
+        goc_gia = []
+        async def gocGia(route):
+            goc_gia.append(route.request.url)
+            if route.request.url.endswith('=d'): return await route.fulfill(status=403, body='x', headers={'Access-Control-Allow-Origin': '*'})
+            await route.fulfill(status=200, content_type='application/octet-stream', body=b'x' * 50000, headers={'Access-Control-Allow-Origin': '*'})
+        await pg.route('https://lh3.googleusercontent.com/**', gocGia)
+        await pg.reload(); await pg.wait_for_timeout(1500); await pg.evaluate("moZoom(0)"); await pg.tap('.zluu'); await pg.wait_for_timeout(500)
+        kt(await pg.inner_text('.zluu') == 'Bấm để lưu' and len(goc_gia) == 2, 'Lưu ảnh: nguồn 1 hỏng thì lấy nguồn 2; tải lâu quá thì nút đổi thành Bấm để lưu')
+        await pg.tap('.zluu'); await pg.wait_for_timeout(300)
+        kt(await pg.evaluate("_chia.length==2&&_chia[1][0]=='mirafilm-DSCF1.jpg|50000'") and len(goc_gia) == 2 and await pg.inner_text('.zluu') == 'Lưu ảnh', 'Lưu ảnh: bấm lại là lưu ngay, không tải lại')
+        await pg.close()
 
         print('Chọn ảnh: khoá khung khi đang gửi')   # 28/12 Sổ lỗi: gỡ ảnh lúc đang gửi → màn Đã nhận trắng trang
         pg = await trang(b, '/chon-anh/#thuMucThu123456')
