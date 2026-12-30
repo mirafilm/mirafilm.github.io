@@ -1,4 +1,4 @@
-/* global NN, S, KHUNG, dat, esc, khoaGui, oTen, src, toast, ve */   // khai báo trong chon-anh.js (nạp sau, dùng chung trang)
+/* global NN, S, KHUNG, ceDong, dat, esc, khoaGui, oTen, src, toast, ve */   // khai báo trong chon-anh.js (nạp sau, dùng chung trang)
 /* Chọn ảnh cùng nhóm (17/12/2026 – bản demo).
    Nhiều điện thoại cùng mở 1 link chọn ảnh (cùng quét QR trên màn phòng, hoặc quét mã "Mời bạn" trên máy bạn mình):
    - ai cũng xem ảnh, phóng to, thả tim; tim của cả nhóm hiện chung trên từng tấm (chấm màu theo người);
@@ -120,12 +120,14 @@ var NHOM = (function () {
   function mauMay(id) { var m = D && D.may[id]; return MAU[m ? m.mau : 0]; }
   function banTuS() {
     var gan = {}; Object.keys(S.gan).forEach(function (o) { var a = S.anh[S.gan[o]]; if (a) gan[o] = a.id; });
-    return { khung: S.khung, gan: gan, bw: S.bw, cat: S.cat, xong: !!S.xong };
+    // góc xoay, lật đi cùng vùng cắt: máy nhận nút Gửi in phải gửi đúng ảnh đã chỉnh. Đang chỉnh dở thì lấy bản trước khi mở
+    function truocKhiMo(d, cu) { if (!S.ce) return d; var k = S.khung + '|' + S.ce.o, m = Object.assign({}, d); if (cu) m[k] = cu; else delete m[k]; return m; }
+    return { khung: S.khung, gan: gan, bw: S.bw, cat: truocKhiMo(S.cat, S.ce && S.ce.cu[0]), xl: truocKhiMo(S.xl, S.ce && S.ce.cu[1]), xong: !!S.xong };
   }
   function theoBan(b) {   // máy không giữ nút: khung trên máy = khung của máy chốt
     if (!KHUNG[b.khung]) { banLa = JSON.stringify(banTuS()); return; }   // trang mở từ trước khi có khung này: giữ nguyên khung đang xem, không làm hỏng trang
     var vt = {}; S.anh.forEach(function (a, i) { vt[a.id] = i; });
-    S.khung = b.khung; S.bw = !!b.bw; S.cat = b.cat || {}; S.gan = {};
+    S.khung = b.khung; S.bw = !!b.bw; S.cat = b.cat || {}; S.xl = b.xl || {}; S.gan = {};
     Object.keys(b.gan || {}).forEach(function (o) { if (vt[b.gan[o]] !== undefined) S.gan[o] = vt[b.gan[o]]; });
     if (S.act >= KHUNG[S.khung].o.length) S.act = 0;
     if (b.xong && D.gui) { S.daGui = Math.max(S.daGui, D.gui.combo); S.xong = { combo: D.gui.combo, tong: D.gui.tong }; } else S.xong = null;
@@ -145,6 +147,7 @@ var NHOM = (function () {
         if (chotCu !== null && chotCu !== D.chot && D.chot === me && nOnline() > 1) toast(esc(TN('nhanNut')));
     if (cu && cu.gui && D.gui && D.gui.luc !== cu.gui.luc && D.gui.may !== me) toast(esc(TN('daGuiN', tenMay(D.gui.may), D.gui.combo)));
     var can = chotCu !== D.chot;   // đổi máy giữ nút: vẽ lại chân trang, nút đặt ảnh
+    if (can && S.ce && chotCu === me && !laChot()) ceDong();   // vừa mất nút Gửi in: màn chỉnh đóng lại, khung theo máy mới
     chotCu = D.chot;
     if (D.xin && D.xin.may === me) xinCho = true; else if (!D.xin || D.chot === me) xinCho = false;
     // tim của tôi = tim trong nhóm
