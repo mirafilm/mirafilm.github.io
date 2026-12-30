@@ -104,7 +104,7 @@
     }; });
   }
   function alertNho(t) { var p = document.createElement('p'); p.className = 'bao'; p.textContent = t; $('tabUuDai').insertBefore(p, $('tabUuDai').children[1] || null); setTimeout(function () { p.remove(); }, 6000); }
-  function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; if (SEG !== 'ma') return; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan || SEG !== 'ma') return; khung(dau() + '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'); ganDau(); }); }   // 05/12: hiện mã lần trước ngay
+  function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; if (SEG !== 'ma') return; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan || SEG !== 'ma') return; khung(dau() + '<div id="udLoi"></div>'); ganDau(); window.loiTai($('udLoi'), er, taiMa); }); }   // 05/12: hiện mã lần trước ngay
 
   // ---------- KM chờ ----------
   var KM = null, THEM = false;
@@ -160,7 +160,7 @@
   }
   function timKm() {
     return A.nv('kmTim', { q: Q }).then(function (d) { KM = d; if ($('kmDs')) { $('kmDs').innerHTML = dsKm(); ganDs(); $('kmDem').textContent = Q ? d.ds.length + ' kết quả' : d.chua + ' khách còn khuyến mãi | hiện ' + d.ds.length + ' mới nhất'; } },
-      function (er) { if ($('kmDs')) $('kmDs').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+      function (er) { if ($('kmDs')) window.loiTai($('kmDs'), er, timKm); });
   }
 
   function mo() {

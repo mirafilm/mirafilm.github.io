@@ -47,15 +47,9 @@
     var cns = Object.keys(d.cn), cnDs = (A.NV.qlCN && A.NV.qlCN.length ? A.NV.qlCN : cns);
     h += '<div class="lg-loc"><select id="lgTh">' + [0, 1, 2].map(function (n) { var t = thLui(d.hom.slice(0, 7), n); return '<option value="' + t + '"' + (t === d.th ? ' selected' : '') + '>' + thNhan(t) + '</option>'; }).join('') + '</select>' +
       (cnDs.length > 1 ? '<select id="lgCn"><option value="">' + 'Cả ' + cnDs.length + ' chi nhánh' + '</option>' + cnDs.map(function (c) { return '<option' + (c === CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' : '') + '</div>';
-    // 1. tổng + dự phóng
     var S = { tam: 0, ca: 0, gio: 0, du: 0, nv: 0, cd: 0, truoc: 0, cungKy: 0 };
     cns.forEach(function (c) { var x = d.cn[c]; S.tam += x.tam.tong; S.ca += x.tam.ca; S.gio += x.tam.gio; S.du += x.du.nv; S.cd += x.du.baoVe + x.du.keToan; S.truoc += x.truoc.caThang; S.cungKy += x.truoc.cungKy; });
     var pt = S.du ? Math.min(100, S.tam / S.du * 100) : 100, ss = S.truoc ? Math.round((S.du - S.truoc) / S.truoc * 100) : 0;
-    h += '<div class="the lg-hero"><div class="cai">' + (d.dangChay ? 'Lương nhân viên ca tạm tính | ' + thNhan(d.th) : 'Lương nhân viên ca | ' + thNhan(d.th)) + '</div>' +
-      '<div class="lg-so">' + tien(S.tam) + 'đ</div><div class="cai">' + S.ca + ' ca | ' + tien(S.gio) + ' giờ | ' + (d.dangChay ? 'ca đã chốt tới hết ' + thu(d.den) : 'cả tháng') + '</div>' +
-      (d.dangChay ? '<div class="lg-bar"><i style="width:' + pt.toFixed(1) + '%"></i><i style="width:' + (100 - pt).toFixed(1) + '%"></i></div>' +
-        '<div class="lg-dp"><span>Dự phóng cả tháng <b>' + tr(S.du) + '</b></span><span class="cai">' + thNhan(thLui(d.th, 1)) + ': ' + tr(S.truoc) + ' (' + (ss >= 0 ? '+' : '') + ss + '%)</span></div>' : '') +
-      (cns.length > 1 ? '<div class="lg-cn"><span class="cai">Chi nhánh</span><span class="cai r">' + (d.dangChay ? 'Tạm tính' : 'Cả tháng') + '</span><span class="cai r">' + (d.dangChay ? 'Dự phóng' : '') + '</span>' + cns.map(function (c) { var x = d.cn[c]; return '<span>' + c + '</span><span class="r">' + tien(x.tam.tong) + '</span><span class="r">' + (d.dangChay ? tr(x.du.nv) : '') + '</span>'; }).join('') + '</div>' : '') + '</div>';
     // 2. cần duyệt
     var vs = viec(d), khop = vs.filter(function (v) { return v.k === 'cho' && !v.p.canh; }), tongKhop = khop.reduce(function (s, v) { return s + v.t.tong; }, 0);
     $('lgDem').textContent = vs.length || '';
@@ -78,6 +72,12 @@
     var chay = d.tuan.filter(function (w) { return w.tt === 'chay'; })[0];
     if (chay) { var tc = 0, nc = 0; d.nguoi.forEach(function (p) { var t = p.tuan[chay.tu]; if (t) { tc += t.tong; nc += t.ca; } });
       h += '<div class="the" style="padding:10px 14px"><div class="hang2"><span>Tuần ' + e(chay.nhan) + ' đang chạy</span><b style="font-weight:600;font-variant-numeric:tabular-nums">' + tien(tc) + '</b></div><p class="cai" style="margin:2px 0 0">' + nc + ' ca đã chốt. Duyệt từ thứ Hai, sau khi hết tuần.</p></div>'; }
+    // 1. tổng + dự phóng: 30/12 để dưới phần duyệt, việc phải làm lên trước
+    h += '<div class="the lg-hero"><div class="cai">' + (d.dangChay ? 'Lương nhân viên ca tạm tính | ' + thNhan(d.th) : 'Lương nhân viên ca | ' + thNhan(d.th)) + '</div>' +
+      '<div class="lg-so">' + tien(S.tam) + 'đ</div><div class="cai">' + S.ca + ' ca | ' + tien(S.gio) + ' giờ | ' + (d.dangChay ? 'ca đã chốt tới hết ' + thu(d.den) : 'cả tháng') + '</div>' +
+      (d.dangChay ? '<div class="lg-bar"><i style="width:' + pt.toFixed(1) + '%"></i><i style="width:' + (100 - pt).toFixed(1) + '%"></i></div>' +
+        '<div class="lg-dp"><span>Dự phóng cả tháng <b>' + tr(S.du) + '</b></span><span class="cai">' + thNhan(thLui(d.th, 1)) + ': ' + tr(S.truoc) + ' (' + (ss >= 0 ? '+' : '') + ss + '%)</span></div>' : '') +
+      (cns.length > 1 ? '<div class="lg-cn"><span class="cai">Chi nhánh</span><span class="cai r">' + (d.dangChay ? 'Tạm tính' : 'Cả tháng') + '</span><span class="cai r">' + (d.dangChay ? 'Dự phóng' : '') + '</span>' + cns.map(function (c) { var x = d.cn[c]; return '<span>' + c + '</span><span class="r">' + tien(x.tam.tong) + '</span><span class="r">' + (d.dangChay ? tr(x.du.nv) : '') + '</span>'; }).join('') + '</div>' : '') + '</div>';
     // 4. theo người cả tháng
     h += '<details class="the" id="lgTheo"' + (MO.theo ? ' open' : '') + '><summary style="cursor:pointer;color:var(--vang);font-size:14px"><span>Theo người, ' + thNhan(d.th).toLowerCase() + ' (' + d.nguoi.length + ')</span></summary>' + d.nguoi.map(function (p) {
       var o = d.tuan.filter(function (w) { return w.tt !== 'sau'; }).map(function (w) { var k = tt(p.tuan[w.tu], w); return '<i class="' + (k === 'chay' ? '' : k) + '" title="' + e(w.nhan) + '"></i>'; }).join(''), mo = MO[p.ten + p.cn + 'th'];

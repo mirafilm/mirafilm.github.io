@@ -264,7 +264,7 @@
   function mo() {
     if (!A || !A.NV || !A.NV.ql) return;
     if (!$('vqlNoi').innerHTML) $('vqlNoi').innerHTML = '<p class="cai">Đang tải…</p>';
-    A.nho('viecQL', {}, function (d) { ve(d); }).catch(function (er) { if (!D) $('vqlNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    A.nho('viecQL', {}, function (d) { ve(d); }).catch(function (er) { if (!D) window.loiTai($('vqlNoi'), er, function () { window.ViecQL.mo(); }); });
   }
   window.ViecQL = { gan: function (ctx) { A = ctx; }, mo: mo };
 })();
