@@ -627,7 +627,9 @@ def gia_lap(fn, a):
         if lenh == 'caChot':   # 17/12: ca đã chốt → Tổng quan dùng số chốt ca (CN1 Ca 3 hôm qua: 500k tiền mặt, máy không có phiên)
             import datetime as _d
             hq = (_d.datetime.now() - _d.timedelta(days=1)).strftime('%Y-%m-%d'); mai = _d.datetime.now().strftime('%Y-%m-%d')
-            return [{'cn': 'CN1', 'ngay': hq, 'ca': 'Ca 3', 'tu': hq + ' 17:30:00', 'den': mai + ' 04:00:00', 'tm': 500000, 'ck': 0}]
+            if PHIEN_GIA.get('caHong'): raise ValueError('Máy chủ thử lỗi')
+            them = [c for c in PHIEN_GIA.get('caThem', []) if (_d.date.fromisoformat(a[2]['tu']) - _d.timedelta(days=1)).isoformat() <= c['ngay'] <= a[2]['den']]   # máy chủ thật cũng trả thêm ca của ngày trước 'tu'
+            return them + [{'cn': 'CN1', 'ngay': hq, 'ca': 'Ca 3', 'tu': hq + ' 17:30:00', 'den': mai + ' 04:00:00', 'tm': 500000, 'ck': 0}]
         if lenh == 'doiSoat':
             return {'nguong': 10000, 'doiSoatCn': ['CN1'], 'ds': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Kim Thoa', 'mayTM': 1450000, 'mayLuot': 15, 'ck': 220000, 'inThemTM': 40000, 'inThemCK': 0, 'pk': 50000, 'dtTM': 1410000, 'dtChot': 1720000, 'lech': -40000, 'giaiTrinh': 'Khách đổi tiền, két thiếu 40k', 'doiSoat': True, 'luc': '', 'sua': ''},
                                                                    {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Ngọc Giàu', 'mayTM': 600000, 'mayLuot': 6, 'ck': 0, 'inThemTM': 0, 'inThemCK': 0, 'pk': 0, 'dtTM': 2100000, 'dtChot': 2100000, 'lech': 1500000, 'giaiTrinh': '', 'doiSoat': False, 'luc': '', 'sua': ''}]}
