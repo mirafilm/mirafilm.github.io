@@ -1112,7 +1112,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       thu: function (t, n) { var c = KQT.vi.chao(t) + 'đây là lượt thứ ' + n; return c.charAt(0).toUpperCase() + c.slice(1); }, du: function (t, n) { var c = KQT.vi.chao(t) + 'bạn vừa đủ ' + n + ' lượt'; return c.charAt(0).toUpperCase() + c.slice(1); },
       luot: function (n) { return n + ' lượt'; }, moc: 'Mốc ', qua: 'Quà: ', dung: { pb: 'Dùng ở màn Thanh toán', sb: 'Báo số này ở quầy' }, toi: 'tới ',
       lanSau: { pb: '<span class="nw">Lần sau, gõ số này ở màn Thanh toán</span> <span class="nw">để tích lượt ngay.</span>', sb: '<span class="nw">Lần sau, báo số này ở quầy</span> <span class="nw">để tích lượt ngay.</span>' },
-      doi: 'Không phải số của bạn? Đổi số', da: function (s) { return 'Lượt chụp này đã được tích cho số ••• ' + s + '.'; }, hetNgay: 'Số này đã tích đủ lượt hôm nay, lượt này chưa được tích.', xem: 'Xem lượt và quà' },
+      doi: 'Không phải số của bạn? Đổi số', da: function (s) { return 'Lượt chụp này đã được tích cho số ••• ' + s + '.'; }, hetNgay: function (n) { return 'Số này đã tích đủ lượt hôm nay, lượt này không được tích.' + (n ? ' Mỗi số tích tối đa ' + n + '&nbsp;lượt một&nbsp;ngày.' : ''); }, xem: 'Xem lượt và quà' },
     en: { t: 'Loyalty Program', p: function (q) { return '<span class="nw">Enter your number to collect this visit.</span>' + (q ? ' <span class="nw">At ' + q.luot + ' visits: ' + q.ten.charAt(0).toLowerCase() + q.ten.slice(1) + '.</span>' : ''); },
       pMoi: '<span class="nw">This number is new to the program.</span> <span class="nw">Add your name so we know you.</span>', sdt: 'Phone number', ten: 'Your name', tich: 'COLLECT VISIT', luu: 'SAVE AND COLLECT',
       dy: 'I agree that Mirafilm keeps this name and phone number to count my visits and give rewards.', cs: 'Policy', nho: '<span class="nw">Only used to count visits and give rewards.</span> <span class="nw">No marketing messages</span>',
@@ -1121,16 +1121,16 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       thu: function (t, n) { return KQT.en.chao(t) + (t ? 'this' : 'This') + ' is visit ' + n; }, du: function (t, n) { return KQT.en.chao(t) + (t ? 'you' : 'You') + ' just reached ' + n + ' visits'; },
       luot: function (n) { return n + (n === 1 ? ' visit' : ' visits'); }, moc: 'At ', qua: 'Reward: ', dung: { pb: 'Use it on the booth Payment screen', sb: 'Give this number at the counter' }, toi: 'until ',
       lanSau: { pb: 'Next time, enter this number on the booth Payment screen to collect right away.', sb: 'Next time, give this number at the counter to collect right away.' },
-      doi: 'Not your number? Change it', da: function (s) { return 'This visit was collected for ••• ' + s + '.'; }, hetNgay: 'This number reached today\'s limit, so this visit was not collected.', xem: 'See visits and rewards' }
+      doi: 'Not your number? Change it', da: function (s) { return 'This visit was collected for ••• ' + s + '.'; }, hetNgay: function (n) { return 'This number reached today\'s limit, so this visit was not collected.' + (n ? ' Up to ' + n + '&nbsp;visits a day per number.' : ''); }, xem: 'See visits and rewards' }
   };
   function kqMoc(loai) { var m = KQC && KQC['moc_' + loai]; return Array.isArray(m) && m.length ? m : []; }
   function kqTen(q) { var x = q && q.ten; return x ? (x[L] || x.vi || '') : ''; }
-  function kqTien(loai, n) {   // thanh tien do toi moc ke tiep trong vong
+  function kqTien(loai, n) {   // thanh tien do toi moc ke tiep trong vong, tinh tu dau vong (vua dat moc van thay da di duoc)
     var ds = kqMoc(loai); if (!ds.length) return '';
     var V = +(KQC['vong_' + loai]) || ds[ds.length - 1].luot, r = V > 0 ? ((n - 1) % V) + 1 : n;
-    var t = ds.filter(function (x) { return x.luot > r; })[0], a = ds.filter(function (x) { return x.luot <= r; }).pop(), tu = a ? a.luot : 0;
-    if (!t) { t = ds[0]; r = 0; tu = 0; }
-    return '<div class="so"><span>' + KQT[L].luot(n) + '</span><span>' + KQT[L].moc + t.luot + ': <b>' + kqTen(t) + '</b></span></div><div class="bar"><i style="width:' + Math.round(Math.max(0, r - tu) / (t.luot - tu) * 100) + '%"></i></div>';
+    var t = ds.filter(function (x) { return x.luot > r; })[0];
+    if (!t) { t = ds[0]; r = 0; }
+    return '<div class="so"><span>' + KQT[L].luot(n) + '</span><span>' + KQT[L].moc + t.luot + ': <b>' + kqTen(t) + '</b></span></div><div class="bar"><i style="width:' + Math.round(r / t.luot * 100) + '%"></i></div>';
   }
   function kqNgay(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; }
   function kqDoc() { try { return localStorage.getItem('mf_kq_sdt') || ''; } catch (e) { return ''; } }
@@ -1145,7 +1145,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (!k.hidden && k.dataset.m === mk) return;
     k.dataset.m = mk; k.hidden = false;
     var r = KQ.kq;
-    if (r && r.het_ngay) { k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p style="margin:0">' + t.hetNgay + '</p>'; return; }
+    if (r && r.het_ngay) { k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p style="margin:0">' + t.hetNgay(+KQC.toi_da_ngay || 0) + '</p>'; return; }
     if (r && !r.da) {
       var q = r.qua_moi, ds = kqMoc(loai), mq = q && ds.filter(function (m) { return m.luot === q.moc; })[0];
       var h = ok + (KQ.tu ? t.okTu(r.sdt3) : t.ok) + '</div><h2 id="kqT">' + es(q ? t.du(r.ten, q.moc) : t.thu(r.ten, r.n)) + '</h2>' + kqTien(loai, r.n);

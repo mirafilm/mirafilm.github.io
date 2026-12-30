@@ -2725,6 +2725,17 @@ async def main():
             await pg.fill('#kqSdt', '0901234567'); await pg.click('#kq [data-kq=gui]'); await pg.wait_for_timeout(400)
             kt(cau_kq in await pg.inner_text('#kq .thuN') and cau_gy in await pg.inner_text('#gy .thuN') and not any('btKq' in x for x in gui) and await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'album lượt test (%s): thẻ có ghi chú, bấm Tích lượt không gửi gì' % ngon)
             await pg.close()
+        # 30/12: vừa đạt mốc 3 thì thanh tiến độ tính từ đầu vòng (3/5 = 60%), không về 0; đủ lượt trong ngày thì nói rõ tối đa mấy lượt
+        PHIEN_GIA['album']['kq'] = {'loai': 'pb', 'da': ''}
+        for ngon, tra, js, dung in (('vi', {'sdt3': '567', 'ten': 'Như', 'n': 3, 'qua_moi': {'moc': 3, 'het': '2027-02-28'}}, "document.querySelector('#kq .bar i').style.width", '60%'),
+                                    ('vi', {'sdt3': '567', 'ten': '', 'n': 3, 'het_ngay': True}, "document.getElementById('kq').innerText.replace(/\\s+/g,' ')", 'tối đa 3 lượt một ngày'),
+                                    ('en', {'sdt3': '567', 'ten': '', 'n': 3, 'het_ngay': True}, "document.getElementById('kq').innerText.replace(/\\s+/g,' ')", 'Up to 3 visits a day')):
+            pg = await trang(b, '/a/#abcdefgh2345', lang=ngon, kich=(320, 900))
+            async def tra_kq(r):   # đợi xong mới sang vòng sau nên `tra` luôn đúng
+                await (r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'ok': True, 'd': tra})) if 'btKq' in (r.request.post_data or '') else r.fallback())
+            await pg.route('**/*', tra_kq); await pg.wait_for_selector('#kqSdt', timeout=8000)
+            await pg.fill('#kqSdt', '0901234567'); await pg.click('#kq [data-kq=gui]'); await pg.wait_for_selector('#kqSdt', state='detached', timeout=8000)
+            t = await pg.evaluate(js); kt(dung in t and await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'album thân thiết (%s): %s | %s' % (ngon, dung, t)); await pg.close()
         PHIEN_GIA.pop('album'); PHIEN_GIA.pop('tre_ghep')
 
         print('Trang tải ảnh – iPhone (bảng Lưu ảnh)')
