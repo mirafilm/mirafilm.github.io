@@ -31,6 +31,10 @@ body{display:flex;flex-direction:column}
 .loi i{color:var(--vang)}
 .phu{color:var(--phu);margin-top:1.8vh}
 .vach{width:6vw;height:2px;background:var(--vang);margin:2.2vh auto 0;opacity:.8}
+/* 30/12: khách đã vào phòng, câu dặn phải đọc được từ xa */
+.phu.doi{font-size:1.9vw;line-height:1.5;color:var(--kem)}
+.phu.doi span{display:block}
+.phu.doi span+span{font-size:.62em;margin-top:.5em;color:var(--phu)}
 /* 14/12 Hào: màn phòng LG 27MR400-B (1920×1080) dựng DỌC → 1080×1920: lưới 2×2 ảnh dọc + chữ phía dưới */
 @media (max-aspect-ratio:1/1){
   .khung{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:1.6vw;padding:3vw 4vw 0}
@@ -39,6 +43,7 @@ body{display:flex;flex-direction:column}
   .loi{font-size:8.6vw;margin-top:2vh}
   .phu{margin-top:2.4vh}
   .phu span{display:block}
+  .phu.doi{font-size:4.2vw}
   .vach{width:14vw;margin-top:2.6vh}
 }
 </style>
@@ -59,7 +64,8 @@ body{display:flex;flex-direction:column}
   $('phong').textContent = PHONG ? PHONG + ' | Mirafilm' : 'Mirafilm';
   if (TEN) {
     $('loi').innerHTML = 'Chào <i>' + e(TEN) + '</i>,<br>phòng đã sẵn sàng'
-    $('phu').innerHTML = '<span>Đợi nhân viên mở phòng rồi bắt đầu chụp nhé</span><span>Your room is ready | please wait for staff</span>';
+    $('phu').className = 'phu doi';
+    $('phu').innerHTML = '<span>Đợi nhân viên mở phòng<br>rồi bắt đầu chụp nhé</span><span>Your room is ready | please wait for staff</span>';
   } else {
     $('loi').innerHTML = 'Phòng đang chờ<br><i>vị khách tiếp theo</i>'
     $('phu').innerHTML = '<span>Mời bạn ra quầy để nhận phòng</span><span>Please check in at the counter</span>';

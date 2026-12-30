@@ -1312,6 +1312,16 @@ async def main():
             await chup(pg, 'chon-anh-' + lang); await pg.close()
 
         print('Đếm thao tác ẩn danh (chung/dem.js)')   # 23/12
+        # 30/12 TV phòng self-booth: màn QR nhắc ra quầy (chỉ khi có mã), câu đợi mở phòng to hơn dòng phụ thường
+        for u, co in (('/chon-anh/qr.html#thuMucThu123456', True), ('/chon-anh/qr.html?cho=1', False), ('/chon-anh/qr.html?test=1', False), ('/chon-anh/qr.html?loi=1', False)):
+            pg = await trang(b, u); await pg.set_viewport_size({'width': 1080, 'height': 1920}); await pg.wait_for_timeout(200)
+            kt(await pg.is_visible('#quay') == co and await pg.evaluate("document.getElementById('w').scrollHeight <= innerHeight"), 'TV hết giờ %s: %s câu nhắc ra quầy, không tràn' % (u, 'có' if co else 'không có'))
+            await pg.close()
+        co_chu = []
+        for u in ('/selfbooth/man-cho.html?phong=The%20Prologue', '/selfbooth/man-cho.html?phong=The%20Prologue&ten=Ng%E1%BB%8Dc%20Anh'):
+            pg = await trang(b, u); await pg.set_viewport_size({'width': 1080, 'height': 1920}); await pg.wait_for_timeout(200)
+            co_chu.append(await pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#phu span')).fontSize)")); await pg.close()
+        kt(co_chu[1] > co_chu[0] * 1.5, 'TV chờ: câu đợi nhân viên mở phòng to hơn hẳn (%.0f so với %.0f px)' % (co_chu[1], co_chu[0]))
         pg = await trang(b, '/chon-anh/#thuMucThu123456')
         async def moGia(route):
             q = route.request; a = {'ok': True, 'ten': '1. Thùy Dương', 'tong': 1, 'daGui': PHIEN_GIA.get('demGui', 0), 'tuoi': 999, 'lan': [], 'up': [], 'anh': [{'id': 'anh%d' % i, 'ten': 'DSCF%d.JPG' % i, 'so': str(i)} for i in range(1, 13)]}

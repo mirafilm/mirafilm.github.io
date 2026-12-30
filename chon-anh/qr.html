@@ -23,7 +23,7 @@ h1 small{display:block;font-weight:400;font-size:5vmin;letter-spacing:0;opacity:
 .xoay{width:34%;aspect-ratio:1;border-radius:50%;border:1.6vmin solid rgba(233,230,215,.18);border-top-color:var(--the);animation:xoay 1s linear infinite}
 @keyframes xoay{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.xoay{animation-duration:3s}}
-.an{display:none}
+.an,.cap[hidden]{display:none}
 @media (orientation:landscape){.w{gap:2.6vh;padding:4vh}.logo{height:6vh;margin-bottom:2vh}h1{font-size:8.5vh;margin-bottom:2vh}h1 small{font-size:3.8vh;margin-top:2.2vh}.logo{margin-bottom:3vh}
 .qr{width:40vh;padding:2.6vh;border-radius:2vh}.cap{font-size:3.4vh}.cap small{font-size:2.8vh}.xoay{border-width:1.2vh}}
 </style>
@@ -34,6 +34,7 @@ h1 small{display:block;font-weight:400;font-size:5vmin;letter-spacing:0;opacity:
   <h1>Hết giờ<small>Time’s up</small></h1>
   <div class="qr" id="qr"></div>
   <div class="cap" id="cap">Quét để chọn ảnh in &amp; tải ảnh gốc<small>Scan to choose your prints &amp; download originals</small></div>
+  <div class="cap quay" id="quay" hidden>Chọn xong, bạn ra quầy nhận ảnh nhé<small>Then pick up your prints at the counter</small></div>
 </div>
 <script src="qrcode.min.js"></script>
 <script>
@@ -57,6 +58,7 @@ h1 small{display:block;font-weight:400;font-size:5vmin;letter-spacing:0;opacity:
   var al = (/[?&]a=([a-z0-9]{12})(?:&|$)/i.exec(location.search) || [])[1];   // 19/12: mã album /a/ của lượt
   var url = 'https://mirafilm.vn/chon-anh/?qr=1' + (al ? '&a=' + al.toLowerCase() : '') + '#' + fid;
   var q = qrcode(0, 'M'); q.addData(url); q.make();
+  document.getElementById('quay').hidden = false;   // 30/12: chỉ nhắc ra quầy khi đã có mã QR
   var n = q.getModuleCount(), p = '';
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) p += 'M' + c + ' ' + r + 'h1v1h-1z';
   document.getElementById('qr').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n +
