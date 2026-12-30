@@ -1,7 +1,7 @@
 // Chốt ca dọc trong app nhân viên (04/12/2026). Máy chủ: btNV ccMo / chiThem / chiXoa / ccGui (api.mirafilm.vn, Worker chot-ca.js).
 // Nháp tự lưu trong máy (localStorage 'mfcc|CN|ngày|ca'); gửi không được vì mất mạng → giữ trong hộp chờ 'mfcc_hop', tự gửi lại khi có mạng.
 (function () {
-  var LECH_TO = false, HOAN = null, DOI_CHI = 0, DA_TAI = 0, DANG_CHI = 0, MO_LAN = 0, MO_SAU = [], ANH = '', ANH_LAN = 0, A = null, D = null, V = null, KEY = '', CHON = { cn: '', ngay: '', ca: '' }, $ = function (i) { return document.getElementById(i); };
+  var LECH_TO = false, HOAN = null, DOI_CHI = 0, DA_TAI = 0, DANG_CHI = 0, DANG_HOAN = 0, LUOT = 0, MO_LAN = 0, MO_SAU = [], ANH = '', ANH_LAN = 0, A = null, D = null, V = null, KEY = '', CHON = { cn: '', ngay: '', ca: '' }, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return (n < 0 ? '−' : '') + Math.abs(Math.round(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function soCua(x) { var s = String(x == null ? '' : x).replace(/\D/g, ''); return s === '' ? '' : +s; }
@@ -98,9 +98,14 @@
   // vừa thêm hoặc xoá khoản chi: số két trên màn còn là số cũ tới khi tải lại xong, chưa cho gửi chốt ca
   function chiDoi() { DOI_CHI++; mo(); }
   // thêm hoặc xoá khoản chi: từ lúc bấm tới lúc máy chủ trả lời cũng chưa cho gửi chốt ca
-  function goiChi(lenh, v, hong) { DANG_CHI++; A.nv(lenh, v).then(function () { DANG_CHI--; if (lenh === 'chiThem' && $('ccChiF')) $('ccChiF').removeAttribute('data-k'); chiDoi(); }, function (er) { DANG_CHI--; if ($('ccChiLuu')) $('ccChiLuu').disabled = DANG_CHI > 0; hong(er); }); }
+  function goiChi(lenh, v, hong) {
+    var luot = LUOT; DANG_CHI++;   // LUOT đổi = người khác đã đăng nhập: ô chi và câu báo trên màn không còn là của người gửi
+    A.nv(lenh, v).then(function () { DANG_CHI--; if ($('ccChiLuu')) $('ccChiLuu').disabled = DANG_CHI > 0; if (luot === LUOT && lenh === 'chiThem' && $('ccChiF')) $('ccChiF').removeAttribute('data-k'); chiDoi(); },
+      function (er) { DANG_CHI--; if ($('ccChiLuu')) $('ccChiLuu').disabled = DANG_CHI > 0; if (luot === LUOT) hong(er); else DOI_CHI++; });
+  }
   function hoanDo() {   // còn khoản hoàn chưa lưu thì chưa cho gửi chốt ca (gửi rồi nhân viên không sửa được nữa)
     if (HOAN && (HOAN.dang || HOAN.so || HOAN.may || HOAN.ly || HOAN.nd)) return 'Khoản hoàn chưa lưu. Bấm Lưu khoản hoàn, hoặc chạm + hoàn tiền khách lần nữa để bỏ.';
+    if (DANG_HOAN) return 'Khoản hoàn đang lưu. Đợi vài giây rồi gửi.';   // cả khi người gửi khoản đó đã đăng xuất
     if (DANG_CHI) return 'Khoản chi đang lưu. Đợi vài giây rồi gửi.';
     if (DOI_CHI !== DA_TAI) { mo(); return 'Khoản chi vừa đổi, app đang tải lại số két. Xem lại số lệch rồi gửi.'; }
     if (LECH_TO && (V.hoi || {}).hoan === 'co' && !daCoHoan(D)) return 'Bạn chọn có hoàn tiền nhưng chưa ghi khoản nào. Ghi khoản hoàn rồi gửi, hoặc chọn Không.';
@@ -264,8 +269,8 @@
       $('ccHoanF').onsubmit = function (ev) {
         ev.preventDefault(); if (HOAN && HOAN.dang) return;
         var truoc = dsHoan(D), h = HOAN = HOAN || {}; h.dang = true; khoaHoan(true); $('ccHoanBao').textContent = 'Đang lưu…';   // khoá ô tới khi máy chủ trả lời: câu trả lời chỉ nói về đúng khoản này
-        A.nv('hoanThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua(h.so), may: h.may || '', ly: h.ly || '', nd: h.nd || '', chac: h.trung ? h.trungId : 0 }).then(function (r) {
-          if (HOAN !== h) { if (!r || !r.trung) DOI_CHI++; return; }   // đã sang ca khác hoặc người khác đăng nhập: lần gửi tới phải tải lại số két trước
+        DANG_HOAN++; A.nv('hoanThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua(h.so), may: h.may || '', ly: h.ly || '', nd: h.nd || '', chac: h.trung ? h.trungId : 0 }).then(function (r) {
+          DANG_HOAN--; if (HOAN !== h) { DOI_CHI++; return; }   // đã sang ca khác hoặc người khác đăng nhập: lần gửi tới phải tải lại số két trước
           if (!r || !r.trung) { HOAN = null; chiDoi(); return; }
           // có rồi (máy booth hoặc bạn khác vừa ghi): tải lại số mới trước, hết lệch thì thôi, đừng mời ghi thêm
           h.dang = false;   // tải lại mà mất mạng thì ô vẫn mở ra, còn nguyên chữ đã gõ
@@ -275,7 +280,7 @@
             HOAN.trungId = r.id || 0;   // xác nhận đúng khoản này: có khoản mới hơn (kể cả khoản vừa lưu mà mất mạng) thì máy chủ hỏi lại
             HOAN.trung = 'Đã có khoản hoàn cùng số tiền ở máy này lúc ' + r.gio + ' (' + r.nguoi + (r.ca && r.ca !== D.ca ? ', tính vào ' + r.ca : '') + '). Hoàn trên máy booth thì máy tự ghi, không cần ghi lại.'; ve();
           });
-        }, function (er) { if (HOAN !== h) return; h.dang = false; khoaHoan(false); $('ccHoanBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản hoàn cần mạng để lưu, thử lại sau.' : er.message; });
+        }, function (er) { DANG_HOAN--; if (HOAN !== h) { DOI_CHI++; return; } h.dang = false; khoaHoan(false); $('ccHoanBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản hoàn cần mạng để lưu, thử lại sau.' : er.message; });
       };
       if (HOAN && HOAN.dang) { khoaHoan(true); $('ccHoanBao').textContent = 'Đang lưu…'; }
     }
@@ -337,6 +342,6 @@
     A.nv('ccMo', { cn: cn, ngay: CHON.ngay, ca: CHON.ca }).then(function (d) { if (lan !== MO_LAN) return; DA_TAI = doi; ls(kc, d); dung(d); var cho = MO_SAU; MO_SAU = []; if (!d.khongCo) cho.forEach(function (f) { f(); }); },
       function (er) { if (lan !== MO_LAN) return; MO_SAU = []; var cu = ls(kc); if (mangLoi(er) && cu) { dung(cu); A.bao('Đang mất mạng. Dùng số đã tải lúc trước, nháp vẫn tự lưu.'); } else tab.innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
-  window.ChotCa = { gan: function (ctx) { if (A && A.NV.email !== ctx.NV.email) { HOAN = null; $('tabChot').innerHTML = DANG_MO; } A = ctx; },   // người khác đăng nhập: bỏ khoản hoàn, khoản chi người trước gõ dở
+  window.ChotCa = { gan: function (ctx) { if (A && A.NV.email !== ctx.NV.email) { HOAN = null; LUOT++; $('tabChot').innerHTML = DANG_MO; } A = ctx; },   // người khác đăng nhập: bỏ khoản hoàn, khoản chi người trước gõ dở
     mo: mo, guiHop: guiHop };
 })();

@@ -324,6 +324,7 @@ def gia_lap(fn, a):
         if lenh == 'ccXem':   # 08/12: bảng xem lại hôm nay / hôm qua
             return {'cn': 'CN1', 'dsCN': ['CN1'], 'ngay': ['2026-12-04', '2026-12-03'], 'ds': [{'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Thu Tâm'], 'nhan': 8000000, 'dtTM': 300000, 'pkTM': 0, 'ckDoi': 0, 'chi': 0, 'phaiCon': 8300000, 'banGiao': 8300000, 'lech': 0, 'chuLay': 0, 'ckBooth': 90000, 'pkCK': 0, 'giaiTrinh': '', 'luc': '13:31', 'boi': 'Thu Tâm'}]}
         if lenh == 'chiThem':
+            if PHIEN_GIA.pop('chiHong', None): raise ConnectionError()
             PHIEN_GIA['chi'].append({'id': len(PHIEN_GIA['chi']) + 1, 'so': a[2]['so'], 'khoan': a[2]['khoan'], 'nd': a[2]['nd'], 'nguoi': 'Vân Uyên', 'gio': '15:02', 'anh': '', 'cuaToi': True}); return {'id': 1}
         if lenh == 'hoanThem':   # 28/12: hoàn tiền mặt cho khách, trùng số tiền + máy thì hỏi lại
             tr = [c for c in PHIEN_GIA['chi'] if c.get('hoan') and c['so'] == a[2]['so'] and c['khoan'] == 'Hoàn ' + a[2]['may']]
@@ -1619,12 +1620,26 @@ async def main():
         await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '70000'); await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '45000')
         await vao_lai('nv@mirafilm.vn'); kt(await pg.locator('#ccHoanF').is_visible() and await pg.input_value('#ccHoanSo') == '70.000', 'chốt ca: đúng người đó đăng nhập lại → khoản hoàn gõ dở vẫn còn')
         await vao_lai('khac@example.test'); kt(await pg.locator('#ccHoanMo').count() == 1 and not await pg.locator('#ccHoanF').is_visible() and await pg.input_value('#ccHoanSo') == '' and await pg.input_value('#ccChiSo') == '', 'chốt ca: người khác đăng nhập → không còn khoản hoàn, khoản chi người trước gõ dở')
-        # khoản hoàn đang gửi lúc đổi người: người sau bấm Gửi thì app tải lại số két trước, không gửi với số cũ
-        await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '70000'); await pg.select_option('#ccHoanMay', 'The Velvet Noir'); await pg.select_option('#ccHoanLy', 'Khách không đợi được'); so_chi = len(PHIEN_GIA['chi'])
-        PHIEN_GIA['giu_lenh'] = ('hoanThem', asyncio.Event()); await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(200); await vao_lai('nv@mirafilm.vn')
-        PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(500); await pg.evaluate("document.getElementById('ccGui').disabled = false; document.getElementById('ccGui').click()"); await pg.wait_for_timeout(500)
-        kt(len(PHIEN_GIA['chi']) == so_chi + 1 and 'vừa đổi' in await pg.inner_text('#mfToast') and PHIEN_GIA.get('cc') is None and '70.000' in await pg.inner_text('#tabChot'), 'chốt ca: khoản hoàn lưu xong sau khi đổi người → tải lại số két rồi mới cho gửi')
-        PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); PHIEN_GIA.pop('emNV')
+        # khoản hoàn đang gửi lúc đổi người: chưa lưu xong thì người sau chưa gửi được; lưu xong thì app tải lại số két trước, không gửi với số cũ
+        async def bam_gui(): await pg.evaluate("document.getElementById('mfToast').textContent = ''; document.getElementById('ccGui').disabled = false; document.getElementById('ccGui').click()"); await pg.wait_for_timeout(500); return await pg.inner_text('#mfToast')
+        async def ghi_hoan(em):
+            await pg.click('#ccHoanMo'); await pg.fill('#ccHoanSo', '70000'); await pg.select_option('#ccHoanMay', 'The Velvet Noir'); await pg.select_option('#ccHoanLy', 'Khách không đợi được')
+            PHIEN_GIA['giu_lenh'] = ('hoanThem', asyncio.Event()); await pg.click('#ccHoanLuu'); await pg.wait_for_timeout(200); await vao_lai(em)
+        so_chi = len(PHIEN_GIA['chi']); await ghi_hoan('nv@mirafilm.vn')
+        kt('Khoản hoàn đang lưu' in await bam_gui() and PHIEN_GIA.get('cc') is None, 'chốt ca: khoản hoàn người trước còn đang lưu → người sau chưa gửi được')
+        PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(500); bao = await bam_gui()
+        kt(len(PHIEN_GIA['chi']) == so_chi + 1 and 'vừa đổi' in bao and PHIEN_GIA.get('cc') is None and '70.000' in await pg.inner_text('#tabChot'), 'chốt ca: khoản hoàn lưu xong sau khi đổi người → tải lại số két rồi mới cho gửi')
+        PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        # máy booth ghi đúng khoản đó sau khi người sau đã tải số két: máy chủ trả "trùng" cho người trước, người sau vẫn phải tải lại
+        await ghi_hoan('khac@example.test'); PHIEN_GIA['chi'].append({'id': 96, 'so': 70000, 'khoan': 'Hoàn The Velvet Noir', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '15:16', 'anh': '', 'cuaToi': False})
+        PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(500); bao = await bam_gui()
+        kt('vừa đổi' in bao and PHIEN_GIA.get('cc') is None and '70.000' in await pg.inner_text('#tabChot'), 'chốt ca: khoản hoàn trùng với máy booth, câu trả lời về sau khi đổi người → vẫn tải lại số két')
+        PHIEN_GIA['chi'].pop(); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        # khoản chi của người trước lưu hỏng sau khi đổi người: không báo lỗi lên ô của người sau, không lỗi JS
+        await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '45000'); PHIEN_GIA['chiHong'] = True; PHIEN_GIA['giu_lenh'] = ('chiThem', asyncio.Event()); await pg.click('#ccChiLuu'); await pg.wait_for_timeout(200); await vao_lai('nv@mirafilm.vn')
+        await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '12000'); PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(500)
+        kt(await pg.inner_text('#ccChiBao') == '' and await pg.input_value('#ccChiSo') == '12.000' and await pg.locator('#ccChiLuu:not([disabled])').count() == 1 and not pg._loi, 'chốt ca: khoản chi người trước lưu hỏng → không đụng ô chi của người sau %s' % pg._loi)
+        await pg.click('#ccChiMo'); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); PHIEN_GIA.pop('emNV')
         await pg.click('#thanh >> text=Ca'); await pg.evaluate("document.getElementById('tabChot').innerHTML=''"); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
         kt(await pg.input_value('#ccBG') == '8.200.000' and 'mfcc|CN1|2026-12-04|Ca 2' in await pg.evaluate('Object.keys(localStorage).join()'), 'chốt ca: nháp tự lưu trong máy (mở lại vẫn còn)')
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
