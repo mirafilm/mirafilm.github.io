@@ -372,7 +372,7 @@ def gia_lap(fn, a):
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
-        if lenh in ('bdXem', 'bdViec', 'bdSo', 'bdGhim', 'bdTick', 'bdGiao'):   # 24/12 Bản đồ /booth/ban-do/ (chỉ admin)
+        if lenh in ('bdXem', 'bdViec', 'bdSo', 'bdNay', 'vpSua', 'bdGhim', 'bdTick', 'bdGiao'):   # 24/12 Bản đồ /booth/ban-do/ (chỉ admin)
             if a[0] != 'tok-admin': raise ValueError('Tài khoản không có quyền này' if a[0] else 'Phiên đăng nhập đã hết – đăng nhập lại')
             return ban_do.gia_lap(lenh, a[2] or {})
         if lenh in ('viecGap', 'viecGapAn'):   # 16/12 /booth › Tổng quan: Việc gấp (admin) – dữ liệu mẫu
@@ -681,6 +681,9 @@ def gia_lap(fn, a):
                                                               {'album': 'cuqua1234567', 'luc': '2026-10-01 12:00:00', 'cn': 'CN3', 'phong': 'The Spotlight', 'luc_chup': '2026-10-01 11:00:00', 'muc': 3, 'ly': [], 'ghi': '', 'nv': []}]}
         if lenh == 'phien':
             import datetime as _d
+            tu, den = (a[2] or {}).get('tu') or '', (a[2] or {}).get('den') or ''; lui = (_d.date.today() - _d.date.fromisoformat(den[:10])).days if den else 0
+            if lui >= 7 and lui % 7 in (0, 1) and (_d.date.fromisoformat(den[:10]) - _d.date.fromisoformat(tu[:10])).days == 1:   # 30/12 số so sánh: hỏi riêng từng ngày cùng thứ
+                return [{'luc': den[:10] + ' 00:05:00', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'nho', 'sl': 2, 'to': 1, 'khung': '2x6', 'kieu': '', 'tam': 100000, 'giam': 0, 'ma': '', 'tm': 100000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'C|' + den, 'al': '', 'af': [], 'mo': 0}]
             nay = _d.datetime.now(); hq = nay - _d.timedelta(days=1); f = lambda t, h: t.replace(hour=h, minute=5).strftime('%Y-%m-%d %H:%M:%S')   # 09/12: phiên hôm qua lúc 07:05 – ngoài khung biểu đồ 8h–23h nên bài 'Theo giờ trống' không phụ thuộc ngày go live
             moi = [{'luc': f(nay, 11), 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'nho', 'sl': 2, 'to': 1, 'khung': '2x6', 'kieu': 'Canon R100', 'tam': 80000, 'giam': 0, 'ma': '', 'tm': 80000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'A|1', 'al': 'zzzzzzzzzzz1', 'af': ['nho.jpg'], 'mo': 0},
                    {'luc': f(nay, 11), 'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': '4x6', 'kieu': 'Canon R100', 'tam': 130000, 'giam': 20000, 'ma': '1', 'tm': 0, 'ck': 110000, 'tt': 'CK', 'ghi': '', 'id': 'B|1', 'al': 'zzzzzzzzzzz2', 'af': ['nho.jpg'], 'mo': 0},

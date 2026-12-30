@@ -1,4 +1,4 @@
-/* exported laMay, gom, soDo, ghepTq */
+/* exported laMay, gom, soDo, ghepTq, taiCungThu, chuCungThu, gomTB */
 // 25/12: phần tính doanh thu trong ngày, tách khỏi booth.js để Tổng quan và dãy số đầu trang Bản đồ (/booth/ban-do/) luôn ra cùng một số.
 function laMay(p) { return !/^(In (thêm|lại)|Test|Chụp bù|Hoàn tiền|Chưa in)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
 function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0, them: 0, ca: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; if (p.them) { r.them += (p.tm || 0) + (p.ck || 0); r.ca += p.ca ? 1 : 0; return; } r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
@@ -29,3 +29,20 @@ function ghepTq(phien, sd, ca) {
   var ds = phien.filter(function (p) { var cn = p.cn = p.cn || sd.phongCn[p.phong] || '', l = live[cn]; return laMay(p) && l && p.luc >= l; });
   return ds.concat(caChotDs(ds, ca)).sort(function (x, y) { return x.luc < y.luc ? -1 : 1 });
 }
+// 30/12 (Hào): so với CÙNG THỨ của tối đa 4 tuần trước, bỏ ngày lễ (mirafilm.json › van_phong.tai_chinh). So hôm qua thì thứ Hai luôn đỏ, so đúng tuần trước thì tuần sau Noel luôn đỏ. Máy chủ tính bản tin y hệt: may-chu src/ngay-thuong.js
+function luiNgay(s, n) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] - n)).toISOString().slice(0, 10); }
+function laNgayKhac(cfg, n) { var t = ((cfg || {}).van_phong || {}).tai_chinh || {}; return (t.ngay_le || []).indexOf(n) >= 0 || (t.dong_cua || []).indexOf(n) >= 0 || !!(t.ngay_dac_biet || {})[n.slice(5)] || (t.tet_mo || []).some(function (x) { return n >= x[0] && n <= x[1]; }); }
+function cungThu(cfg, n) {   // chỉ lấy ngày mọi chi nhánh đã chạy app trọn ngày: trước đó không có giờ của từng lượt nên không so được cùng giờ
+  var live = (cfg.chi_nhanh || []).reduce(function (m, c) { var l = (c.go_live_booth || '').slice(0, 10); return l > m ? l : m; }, ''), r = [];
+  for (var i = 1; i <= 8 && r.length < 4; i++) { var d = luiNgay(n, 7 * i); if (d <= live) break; if (!laNgayKhac(cfg, d)) r.push(d); } return r;
+}
+var CUNG_THU = {};   // mỗi ngày chỉ tải một lần: số của ngày cũ không đổi nữa
+function taiCungThu(goi, cfg, n) {
+  if (CUNG_THU[n]) return CUNG_THU[n]; var ng = cungThu(cfg, n); if (!ng.length) return Promise.resolve({ ngay: [], ds: [] });
+  return (CUNG_THU[n] = Promise.all(ng.map(function (d) { return goi('phien', { tu: luiNgay(d, 1), den: d, gon: 1 }); }).concat([goi('caChot', { tu: luiNgay(ng[ng.length - 1], 1), den: ng[0] })])).then(function (r) {
+    var ca = r.pop(), ds = ghepTq([].concat.apply([], r), soDo(cfg), ca).filter(function (p) { return ng.indexOf(p.luc.slice(0, 10)) >= 0; });
+    var co = ng.filter(function (d) { return ds.some(function (p) { return p.luc.slice(0, 10) === d; }); }); return { ngay: co, ds: ds };
+  }, function (e) { delete CUNG_THU[n]; throw e; }));
+}
+function chuCungThu(ng) { if (!ng.length) return ''; if (ng.length === 1) return ng[0].slice(8) + '/' + ng[0].slice(5, 7); return ng.length + ' ' + ['Chủ Nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'][new Date(ng[0] + 'T00:00:00Z').getUTCDay()] + ' trước'; }
+function gomTB(ds, n) { var r = gom(ds); if (n > 1) Object.keys(r).forEach(function (k) { r[k] = Math.round(r[k] / n); }); return r; }   // trung bình một ngày

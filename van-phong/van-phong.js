@@ -304,6 +304,7 @@ function donDs(tieu, ds) {
     return '<div class="vpViec m-' + (x.loai === '3ca' ? 'do' : 'cam') + '"><b>' + esc(x.ten) + ' | ' + (TEN[x.loai] || '') + '</b><span class="nho">' + dmy(x.ngay) + ' | ' + x.cas.map(function (c) { return esc(c.ca + ' ' + c.cn); }).join(', ') + '</span>' +
       '<span class="nho">' + (x.ranh.length ? 'Đã đăng ký, có thể thay: ' + x.ranh.map(function (r) { return esc(r.ten + ' (' + r.ca + ' ' + r.cn + ')'); }).join(', ') : 'Không có bạn nào khác đăng ký phù hợp') + '</span></div>'; }).join('') + '</div>' : '');
 }
+function chuSoBT(dt) { var n = dt.so_ngay || []; return n.length > 1 ? n.length + ' ngày cùng thứ (' + n.map(dmy).join(', ') + ')' : dmy(dt.ngay_tt); }   // 30/12 máy chủ bỏ ngày lễ
 function veBt() {
   var h = '<div class="vpDau"><h2>Bản tin sáng</h2>';
   if (BT && BT.ngay && BT.ngay.length > 1) h += '<select aria-label="Ngày" onchange="chonBT(this.value)">' + BT.ngay.map(function (d) { return '<option value="' + d + '"' + (BT.bt && BT.bt.ngay === d ? ' selected' : '') + '>' + dmy(d) + '/' + d.slice(0, 4) + '</option>' }).join('') + '</select>';
@@ -313,8 +314,8 @@ function veBt() {
   var m = MUC_TEN[b.muc] || MUC_TEN.xanh, lap = new Date(b.luc * 1000 + 7 * 3600e3).toISOString();
   h += '<p class="nho">Số liệu ngày ' + dmy(b.hq) + ' · lập lúc ' + lap.slice(11, 16) + ' ' + dmy(lap.slice(0, 10)) + ' <span class="nhan ' + m[1] + '">' + m[0] + '</span></p>';
   // doanh thu
-  h += '<div class="the"><h3>Doanh thu hôm qua</h3><div class="vpSoLon">' + trieu(b.dt.hq) + ' <small>' + soPT(b.dt.pt) + ' so ' + dmy(b.dt.ngay_tt) + '</small></div>' +
-    '<table class="vpBang"><thead><tr><th>Chi nhánh</th><th class="r">' + dmy(b.hq) + '</th><th class="r">' + dmy(b.dt.ngay_tt) + '</th><th class="r">±</th><th class="r">Ca chốt</th></tr></thead><tbody>' +
+  h += '<div class="the"><h3>Doanh thu hôm qua</h3><div class="vpSoLon">' + trieu(b.dt.hq) + ' <small>' + soPT(b.dt.pt) + ' so ' + chuSoBT(b.dt) + '</small></div>' +
+    '<table class="vpBang"><thead><tr><th>Chi nhánh</th><th class="r">' + dmy(b.hq) + '</th><th class="r">' + ((b.dt.so_ngay || []).length > 1 ? 'Ngày cùng thứ' : dmy(b.dt.ngay_tt)) + '</th><th class="r">±</th><th class="r">Ca chốt</th></tr></thead><tbody>' +
     b.dt.cn.map(function (x) { return '<tr><td>' + x.cn + '</td><td class="r">' + trieu(x.hq) + '</td><td class="r nho">' + trieu(x.tt) + '</td><td class="r">' + soPT(x.pt) + '</td><td class="r' + (x.ca < 3 && (x.hq || x.tt) ? ' cam' : '') + '">' + x.ca + '/3</td></tr>' }).join('') + '</tbody></table>' +
     '<p class="nho">Theo Chốt ca: tiền mặt + chuyển khoản, gồm phụ kiện, in thêm, self-booth.</p></div>';
   h += '<div class="the"><h3>Luỹ kế tháng ' + b.thang.tu.slice(5, 7) + '</h3><div class="vpSoLon">' + trieu(b.thang.nay) + ' <small>' + soPT(b.thang.pt) + ' so ' + dmy(b.thang.tu_tt) + '–' + dmy(b.thang.den_tt) + ' (' + trieu(b.thang.truoc) + ')</small></div></div>';

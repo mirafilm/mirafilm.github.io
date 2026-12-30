@@ -198,6 +198,7 @@ table.ph tr.dong{cursor:pointer}table.ph tr.dong.on{background:var(--lom)}@media
 header{background:#140202;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:calc(12px + env(safe-area-inset-top))}   /* đầu trang đặc: không lộ chữ cuộn phía sau (logo, Đăng xuất bị mờ) */
 .locTq{display:flex;flex-wrap:wrap;gap:0 18px;align-items:flex-start}.locTq .chip{margin-bottom:12px}
 .tqLuoi>div{min-width:0}
+.bdTq .dang{opacity:.5}.bdTq .dang path,.bdTq .dang rect{stroke:#E9E6D7;stroke-width:1;stroke-dasharray:3 3}
 .bdTq .nhanCot{font:600 11px system-ui,sans-serif;fill:#E9E6D7}
 .bangMay th .tongCn{color:var(--chu);margin-left:6px}
 .bangMay td.r,.bangMay th.r{padding-left:16px}.bangMay td{padding:10px 4px}
