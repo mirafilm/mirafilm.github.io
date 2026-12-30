@@ -427,50 +427,55 @@ function taiHet() { luuAnh(dsTim()); }
 // Android, máy tính: tải thẳng, không mở trang Google. Zalo, Instagram… không cho cả hai cách: hiện bản nét để nhấn giữ.
 var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 var TRONG_APP = /; wv\)|FBAN|FBAV|Instagram|Zalo|Line\//i.test(navigator.userAgent);
-var GOC = {}, GOC_TT = [];   // mã ảnh -> { p, file, pc, huy }; giữ 3 tấm gần nhất cho nhẹ máy
+var TREO_MS = 20000, GOC = {}, GOC_TT = [];   // mã ảnh -> { p, file, pc, huy }; giữ 3 tấm gần nhất cho nhẹ máy
 function layGoc(a) {
   if (GOC[a.id]) return GOC[a.id].p;
-  var o = GOC[a.id] = { pc: 0, huy: window.AbortController ? new AbortController() : null };
+  var o = GOC[a.id] = { pc: 0, huy: null };
   GOC_TT.push(a.id);
   for (var k = 0; GOC_TT.length > 3 && k < GOC_TT.length - 1;) { if (GOC[GOC_TT[k]] && GOC[GOC_TT[k]].giu) k++; else boGoc(GOC_TT[k]); }
   o.p = taiGoc(a, o).then(function (b) { return (o.file = new File([b], tenGoc(a), { type: 'image/jpeg' })); });
   o.p.then(function () { nutLuuVe(a.id); }, function () { if (GOC[a.id] === o) boGoc(a.id); nutLuuVe(a.id); });
   return o.p;
 }
-function boGoc(id) { var o = GOC[id]; delete GOC[id]; GOC_TT = GOC_TT.filter(function (x) { return x !== id; }); if (o && !o.file && o.huy) o.huy.abort(); }
+function boGoc(id) { var o = GOC[id]; delete GOC[id]; GOC_TT = GOC_TT.filter(function (x) { return x !== id; }); if (o && !o.file && o.huy) o.huy.abort(); if (o && o.url) URL.revokeObjectURL(o.url); }
 function tenGoc(a) { return 'mirafilm-' + String(a.ten || a.id).replace(/\.[a-z0-9]+$/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w-]+/g, '-') + '.jpg'; }
 function taiGoc(a, o) {
   var u = S.demo ? [S.img[a.id]] : urlGoc(a);
   return taiTep(u[0], a, o).catch(function (e) { if (!u[1] || e.name === 'AbortError') throw e; return taiTep(u[1], a, o); });
 }
-function taiTep(u, a, o) {
-  return fetch(u, { referrerPolicy: 'no-referrer', signal: o.huy ? o.huy.signal : undefined }).then(function (x) {
+function taiTep(u, a, o) {   // 20 giây không nhận thêm gì thì coi như mạng treo, chuyển sang cách khác
+  var h = o.huy = window.AbortController ? new AbortController() : null, hen, hong, treo = new Promise(function (_, tu) { hong = tu; });
+  function dem() { clearTimeout(hen); hen = setTimeout(function () { hong(new Error('mạng treo')); if (h) h.abort(); }, TREO_MS); }
+  dem();
+  var tai = fetch(u, { referrerPolicy: 'no-referrer', signal: h ? h.signal : undefined }).then(function (x) {
     if (!x.ok || !/^(image\/|application\/octet-stream)/.test(x.headers.get('Content-Type') || '')) throw new Error('ảnh gốc ' + x.status);
-    var tong = +x.headers.get('Content-Length') || 0; if (!tong || !x.body || !x.body.getReader) return x.blob();
-    var doc = x.body.getReader(), manh = [], co = 0;
+    var tong = +x.headers.get('Content-Length') || 0; if (!x.body || !x.body.getReader) { clearTimeout(hen); return x.blob(); }
+    var doc = x.body.getReader(), manh = [], co = 0; dem();
     return doc.read().then(function nhan(m) {
       if (m.done) return new Blob(manh, { type: 'image/jpeg' });
-      manh.push(m.value); co += m.value.length; var pc = Math.min(99, Math.floor(co / tong * 100)); if (pc !== o.pc) { o.pc = pc; nutLuuVe(a.id); }
+      dem(); manh.push(m.value); co += m.value.length; var pc = tong ? Math.min(99, Math.floor(co / tong * 100)) : 0; if (pc !== o.pc) { o.pc = pc; nutLuuVe(a.id); }
       return doc.read().then(nhan);
     });
   });
+  return Promise.race([tai, treo]).then(function (b) { clearTimeout(hen); return b; }, function (e) { clearTimeout(hen); throw e; });
 }
 function nutLuuChu(id) { var o = GOC[id]; return o && o.bam ? (o.file ? T('luuBam') : T('luuDang') + (o.pc ? ' ' + o.pc + '%' : '…')) : T('luuAnh'); }
 function nutLuuVe(id) { [].forEach.call(document.querySelectorAll('[data-luu]'), function (n) { if (n.dataset.luu === id) { var c = n.querySelector('span') || n; c.textContent = nutLuuChu(id); } }); }
 function xuongMay(f) { var u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
+function gocSrc(id) { var o = GOC[id]; return o && o.file ? o.url || (o.url = URL.createObjectURL(o.file)) : 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w4000'; }
 function giuDeLuu(a) {   // không có bảng chia sẻ: thay bản nét vào màn xem lớn và cho nhấn giữ
-  var i = S.anh.indexOf(a), im = S.zoom === i && zImg(); if (!im) return toast(T('luuLoi'));
-  var o = GOC[a.id]; im.classList.add('full'); im.src = o && o.file ? URL.createObjectURL(o.file) : 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(a.id) + '&sz=w4000';
+  if (S.zoom !== S.anh.indexOf(a)) return toast(T('luuLoi'));
+  S.zoomGoc = a.id; var im = zImg(); if (im) { im.classList.add('full'); im.src = gocSrc(a.id); } else ve();
   toast(T('luuGiu'));
 }
 function luuAnh(ds) {
   if (!ds.length) return;
   function quen() { ds.forEach(function (a) { if (GOC[a.id]) { GOC[a.id].bam = GOC[a.id].giu = false; nutLuuVe(a.id); } }); }
-  function dua(fs) {
+  function dua(fs, ngay) {   // ngay = gọi thẳng trong lần bấm
     if (IOS) {
       if (!navigator.canShare || !navigator.canShare({ files: fs })) { quen(); return giuDeLuu(ds[0]); }
       return navigator.share({ files: fs }).then(quen, function (e) {
-        if (e && e.name === 'NotAllowedError') return ds.forEach(function (a) { nutLuuVe(a.id); });   // tải lâu quá, hết hiệu lực lần bấm: nút đổi thành Bấm để lưu
+        if (e && e.name === 'NotAllowedError' && ngay !== true) return ds.forEach(function (a) { nutLuuVe(a.id); });   // tải lâu quá, hết hiệu lực lần bấm: nút đổi thành Bấm để lưu
         quen(); if (!e || e.name !== 'AbortError') giuDeLuu(ds[0]);
       });
     }
@@ -479,9 +484,9 @@ function luuAnh(ds) {
     toast(T(/Android/i.test(navigator.userAgent) ? 'luuXongA' : 'luuXong'));
   }
   var san = ds.map(function (a) { return GOC[a.id] && GOC[a.id].file; });
-  if (san.every(Boolean)) return dua(san);   // gọi bảng chia sẻ ngay trong lần bấm
+  if (san.every(Boolean)) return dua(san, true);   // gọi bảng chia sẻ ngay trong lần bấm
   if (ds.every(function (a) { return GOC[a.id] && GOC[a.id].bam; })) return;   // đang tải rồi
-  Promise.all(ds.map(function (a) { var p = layGoc(a), o = GOC[a.id]; o.bam = o.giu = true; nutLuuVe(a.id); return p; })).then(dua, function () { quen(); if (IOS || TRONG_APP) giuDeLuu(ds[0]); else toast(T('luuLoi')); });
+  Promise.all(ds.map(function (a) { var p = layGoc(a), o = GOC[a.id]; o.bam = o.giu = true; nutLuuVe(a.id); return p; })).then(dua, function () { quen(); if (IOS || TRONG_APP || /Android/i.test(navigator.userAgent)) giuDeLuu(ds[0]); else toast(T('luuLoi')); });
 }
 
 // ---------- vị trí ảnh trong ô (zoom / dời / tự căn theo mặt) ----------
@@ -923,7 +928,7 @@ function b2Html(d, tong) {
   var cao = innerHeight >= 780 ? 104 : innerHeight >= 680 ? 92 : 80;   // khay ảnh hiện trọn tấm, khung lớn nhường chỗ
   var W = Math.round(Math.min(innerWidth - 32, 460, Math.max(innerHeight - (KHUNG[S.khung].tach_nen ? 22 : 0) < 680 ? 216 : 240, (innerHeight - (document.querySelector('#nhom .na') ? 336 : 290) - (KHUNG[S.khung].tach_nen ? 22 : 0) - cao) * 0.75)));
   var h = '<div class="b2w"><div class="b2top"><button class="lui" data-k="b1" aria-label="' + T('veB1') + '">' + ic('lui') + '<span>' + T('veB1') + '</span></button>' + hangKhungHtml() + '</div><div class="b2m"><div class="b2f" style="width:' + W + 'px">' + frameHtml(W) + '</div></div>';
-  h += '<div class="b2o"><b>' + oTen(S.act) + '<small>' + (cur !== undefined ? T('tamH') + esc(S.anh[cur].so) : T('chuaco')) + '</small></b><span>' + (cur !== undefined ? S.doi === S.act ? T('doiKhay') : T('chamO1') : T('datVao')) + '</span></div>' + tachNote() + '<div class="b2k"><div class="kh"><div class="seg ks"><button data-k="khaytim" class="' + (S.khay === 'tim' ? 'on' : '') + '">' + T('khayTim', dsTim().length) + '</button><button data-k="khayhet" class="' + (S.khay !== 'tim' ? 'on' : '') + '">' + T('khayHet', S.anh.length) + '</button></div>' +
+  h += '<div class="b2o"><b>' + oTen(S.act) + '<small>' + (cur !== undefined ? T('tamH') + esc(S.anh[cur].so) : T('chuaco')) + '</small></b><span>' + (cur !== undefined ? S.doi === S.act || theoMayChinh() ? T('doiKhay') : T('chamO1') : T('datVao')) + '</span></div>' + tachNote() + '<div class="b2k"><div class="kh"><div class="seg ks"><button data-k="khaytim" class="' + (S.khay === 'tim' ? 'on' : '') + '">' + T('khayTim', dsTim().length) + '</button><button data-k="khayhet" class="' + (S.khay !== 'tim' ? 'on' : '') + '">' + T('khayHet', S.anh.length) + '</button></div>' +
     '<div class="seg km"><button data-k="mau" class="' + (!S.bw ? 'on' : '') + '">' + T('mau') + '</button><button data-k="td" class="' + (S.bw ? 'on' : '') + '">' + T('td') + '</button></div></div><div class="khay" style="--cao:' + cao + 'px">';
   var dg = {}; Object.keys(S.gan).forEach(function (o) { if (+o < tong) dg[S.gan[o]] = +o; });
   if (!ds.length) h += '<p class="trong">' + T('khayTrong') + '</p>';
@@ -959,7 +964,7 @@ function zoomHtml() {
   return '<div class="zoom"><div class="h"><span style="font-size:15px;font-weight:500">' + T('tamH') + esc(a.so) + ' | ' + (i + 1) + '/' + S.anh.length + '</span>' +
     (a.cho ? '' : a.up ? '<button class="tv xoa" data-k="xoaup">' + T('xoaUp') + '</button>' : S.b2 ? '' : '<button class="tv" data-luu="' + esc(a.id) + '">' + esc(nutLuuChu(a.id)) + '</button>') +
     '<button data-k="dong" aria-label="' + T('dong') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-    '<div class="m"><div class="zimg" id="zimg">' + (src(i) ? '<img alt="" data-k="phong" src="' + (S.lon[a.id] || src(i)) + '">' : '<div style="width:320px;height:213px"></div>') + '</div>' +
+    '<div class="m"><div class="zimg" id="zimg">' + (src(i) || S.zoomGoc === a.id ? '<img alt="" data-k="phong"' + (S.zoomGoc === a.id ? ' class="full"' : '') + ' src="' + (S.zoomGoc === a.id ? gocSrc(a.id) : S.lon[a.id] || src(i)) + '">' : '<div style="width:320px;height:213px"></div>') + '</div>' +
     '<button class="ar" style="left:4px" data-k="ztruoc" aria-label="' + T('tTruoc') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>' +
     '<button class="ar" style="right:4px" data-k="zsau" aria-label="' + T('tSau') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
     (S.b2 ? '<div class="f"><span>' + (a.nho ? T('nhoCanh') + '\n' : '') + T('timGoiY') + '</span><div class="zhai' + (a.up || a.cho ? ' mot' : '') + '">' + (a.up || a.cho ? '' : '<button class="btn ghost zluu" data-luu="' + esc(a.id) + '">' + ic('luu') + '<span>' + esc(nutLuuChu(a.id)) + '</span></button>') + '<button class="btn ztim' + (S.tim[a.id] ? ' on' : '') + '" data-k="ztim"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>' + (S.tim[a.id] ? T('boTimZ') : T('timZ')) + '</button></div></div></div>' :
@@ -1002,8 +1007,9 @@ function gui() {
     .catch(function (e) { guiHet(); if (window.NHOM) NHOM.dongBo(); demCA('guiloi'); ve(); alert(T('chuaGui', loiDich(e.message || e))); });
 }
 // xem lớn: tải bản nét hơn (1600px) cho tấm đang xem
+function thoiTai() { clearTimeout(S.gocHen); S.zoomGoc = null; var a = S.anh[S.zoom], o = a && GOC[a.id]; if (o && !o.bam && !o.file) boGoc(a.id); }   // rời tấm đang xem: thôi tải dở nếu khách chưa bấm Lưu
 function moZoom(i) {
-  var truoc = S.anh[S.zoom]; if (truoc && S.zoom !== i && GOC[truoc.id] && !GOC[truoc.id].bam && !GOC[truoc.id].file) boGoc(truoc.id);   // lướt qua: thôi tải dở
+  if (S.zoom !== i) thoiTai();
   S.zoom = i; Z = { s: 1, x: 0, y: 0 }; ve();
   var a = S.anh[i];
   clearTimeout(S.gocHen); if (IOS && a && !a.up && !a.cho) S.gocHen = setTimeout(function () { if (S.zoom === i) layGoc(a).catch(function () {}); }, 1500);
@@ -1014,12 +1020,12 @@ function moZoom(i) {
   im.onload = function () {
     if (im.naturalWidth < 700) return;
     S.lon[a.id] = u;
-    if (S.zoom === i) { var im0 = zImg(); if (im0) { im0.src = u; } }
+    if (S.zoom === i) { var im0 = zImg(); if (im0 && S.zoomGoc !== a.id) im0.src = u; }
   };
   im.onerror = function () { // trình duyệt trong app (Instagram...) chặn ảnh Drive -> lấy bản 1200px qua máy chủ
     goi('a=anh&f=' + encodeURIComponent(S.f) + '&s=1200&ids=' + a.id).then(function (r) {
       var b = r.anh && r.anh[a.id]; if (!b) return;
-      S.lon[a.id] = b; if (S.zoom === i) { var im0 = zImg(); if (im0) im0.src = b; }
+      S.lon[a.id] = b; if (S.zoom === i) { var im0 = zImg(); if (im0 && S.zoomGoc !== a.id) im0.src = b; }
     }).catch(function () {});
   };
   im.src = u;
@@ -1115,7 +1121,7 @@ document.addEventListener('click', function (e) {
     case 'sau': S.act = (S.act + 1) % tong; return ve();
     case 'mau': if (khoaGui() || window.NHOM && NHOM.chan('sua')) return; S.bw = false; return ve();
     case 'td': if (khoaGui() || window.NHOM && NHOM.chan('sua')) return; S.bw = true; demCA('td'); return ve();
-    case 'dong': S.zoom = null; S.phong = false; return ve();
+    case 'dong': if (S.zoom !== null) thoiTai(); S.zoom = null; S.phong = false; return ve();
     case 'khunglon': S.khungLon = true; return ve();
     case 'dongkhung': S.khungLon = false; return ve();
     case 'phong': return phongTo(e);

@@ -1454,7 +1454,19 @@ async def main():
         kt(await pg.inner_text('.zluu') == 'Bấm để lưu' and len(goc_gia) == 2, 'Lưu ảnh: nguồn 1 hỏng thì lấy nguồn 2; tải lâu quá thì nút đổi thành Bấm để lưu')
         await pg.tap('.zluu'); await pg.wait_for_timeout(300)
         kt(await pg.evaluate("_chia.length==2&&_chia[1][0]=='mirafilm-DSCF1.jpg|50000'") and len(goc_gia) == 2 and await pg.inner_text('.zluu') == 'Lưu ảnh', 'Lưu ảnh: bấm lại là lưu ngay, không tải lại')
-        await pg.close()
+        # soát độc lập 31/12: máy từ chối bảng chia sẻ thì hiện bản nét; vẽ lại vẫn là bản nét; mạng treo thì tự thôi; xoay đi cùng khung khi đổi máy giữ nút
+        await pg.evaluate("navigator.share=()=>Promise.reject(new DOMException('x','NotAllowedError'));0"); await pg.tap('.zluu'); await pg.wait_for_timeout(300)
+        kt(await pg.evaluate("(ve(), document.querySelector('#zimg img.full').src.indexOf('blob:') === 0)"), 'Lưu ảnh: bảng chia sẻ bị chặn thì hiện bản nét để nhấn giữ, vẽ lại vẫn còn')
+        await pg.evaluate("TREO_MS=300;window.fetch=function(u,o){return new Promise(function(_,x){o.signal.addEventListener('abort',function(){x(new DOMException('x','AbortError'))})})};moZoom(1);0")
+        await pg.tap('.zluu'); await pg.wait_for_timeout(1000)
+        kt(await pg.inner_text('.zluu') == 'Lưu ảnh' and await pg.locator('#zimg img.full').count() == 1, 'Lưu ảnh: mạng treo thì tự chuyển sang bản nét để nhấn giữ')
+        await pg.evaluate("S.zoom = null; ve(); 0"); await pg.close()
+        pg = await trang(b, '/chon-anh/#demo2nhom'); await pg.wait_for_timeout(500)
+        xl = await pg.evaluate("""(async function () { S.daChonK = true; S.buoc = 2; S.act = 0; dat(1); ceMo(0); ceXoay(); ceDong(true); await new Promise(function (r) { setTimeout(r, 900); });
+          var k = 'ca_nhom_' + S.f, d = JSON.parse(localStorage.getItem(k)), o = S.khung + '|0', r1 = d.ban.xl[o].r; ceMo(0); ceXoay(); await new Promise(function (r) { setTimeout(r, 900); });
+          var r2 = JSON.parse(localStorage.getItem(k)).ban.xl[o].r; d = JSON.parse(localStorage.getItem(k)); d.v++; d.may.ban2 = Object.assign({}, d.may[NHOM._me()], { so: 9, luc: Date.now() }); d.chot = 'ban2'; d.ban.xl[o].r = 270;
+          window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(d) })); return [r1, r2, !!S.ce, S.xl[o].r]; })()""")
+        kt(xl == [90, 90, False, 270], 'nhóm: góc xoay đi cùng khung, mất nút Gửi in thì màn chỉnh đóng → %s' % xl); await pg.close()
 
         print('Chọn ảnh: khoá khung khi đang gửi')   # 28/12 Sổ lỗi: gỡ ảnh lúc đang gửi → màn Đã nhận trắng trang
         pg = await trang(b, '/chon-anh/#thuMucThu123456')
