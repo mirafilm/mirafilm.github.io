@@ -1,5 +1,5 @@
 // Tab Ưu đãi (04/12): Mã giảm giá (cấp từ kho chung – quản lý tạo ở /booth/ › Mã ưu đãi) · KM chờ (khách có sẵn khuyến mãi tại tiệm).
-// Máy chủ: btNV udMa / udTao (quản lý) / layMa / traMa / kmTim / kmDung / kmBoDung / kmThem.
+// Máy chủ: btNV udMa / udTao (quản lý) / layMa / traMa / udSuaLy (quản lý) / kmTim / kmLay / kmDung / kmBoDung / kmThem / kmGan / kmSua (quản lý).
 (function () {
   var A = null, SEG = 'ma', CN = '', GIA = 0, KQ = null, T = null, Q = '', DV = 'Photobooth', KIEU = 'pt', $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -19,7 +19,7 @@
     [].forEach.call(document.querySelectorAll('#tabUuDai [data-ud]'), function (b) { b.onclick = function () { SEG = b.getAttribute('data-ud'); KQ = null; mo(); }; });
     [].forEach.call(document.querySelectorAll('#tabUuDai [data-cn]'), function (b) { b.onclick = function () { CN = b.getAttribute('data-cn'); ve(); }; });
   }
-  var D = null, LY = 0, GHI = '';
+  var D = null, LY = 0, GHI = '', HOI = null, SUA = null, BAO = '';   // HOI: máy chủ hỏi lại lý do; SUA: mã quản lý đang sửa lý do
   function lyDs() { return D.lyDo2 || D.lyDo.map(function (t) { return { id: 0, ten: t, toiDa: 0, ghi: t === 'Khác' ? 1 : 0 }; }); }   // 13/12: lý do quản trị sửa ở /booth/
   function ve() { if (SEG === 'ma') veMa(); else if (SEG === 'tt') veTt(); else veKm(); }
   // ---------- Khách thân thiết (27/12): tra lượt + quà của 1 số, chỉ xem (chung/tra-khach-quen.js) ----------
@@ -57,6 +57,10 @@
   function veMa() {
     var d = D, h = dau();
     if (!d) { khung(h + '<p class="cai">Đang tải…</p>'); ganDau(); return; }
+    var xem = d.da.filter(function (x) { return x.nghi; });
+    if (xem.length) h += '<div class="the" id="udXem" style="border-color:var(--vang)"><h2>Xem lại lý do (' + xem.length + ')' + window.hoi('Phần ghi thêm không khớp lý do nhân viên chọn. Sửa ở đây thì thống kê ở /booth đúng theo.') + '</h2>' + xem.slice(0, 2).map(function (x) {
+      return '<div class="ud-xem"><div><b>' + e(x.ma) + '</b> <span class="cai">' + k(x.gia) + ' | ' + e(x.cn) + ' | ' + e(x.boi) + ' | ' + gio(x.luc) + '</span></div><div>' + e(lyChu(x.ly)) + '</div>' +
+        '<div class="ud-2"><button type="button" class="kn" data-doi="' + e(x.ma) + '">Đổi thành ' + e(lyChu(x.nghi.ten)) + '</button><button type="button" class="kn2" data-dung-ly="' + e(x.ma) + '">Giữ nguyên</button></div></div>'; }).join('') + (xem.length > 2 ? '<p class="cai" style="margin:0">Xử lý xong thì hiện tiếp ' + (xem.length - 2) + ' mã.</p>' : '') + '</div>';
     if (KQ) h += '<div class="the" style="border-color:var(--vang);text-align:center"><p class="cai" style="margin:0">Mã ' + k(KQ.gia) + ' | đưa khách nhập ở màn thanh toán máy booth</p>' +
       '<div class="dong-ho" style="letter-spacing:6px;font-size:44px" id="udMaMoi">' + e(KQ.ma) + '</div>' +
       '<p class="cai" style="margin:0 0 10px">Dùng 1 lần' + (KQ.het ? ' | hết hạn ' + e(KQ.het.split('-').reverse().join('/')) : '') + ' | còn ' + KQ.con + ' mã ' + k(KQ.gia) + '</p>' +
@@ -68,54 +72,81 @@
       return '<button type="button" class="kn2" data-gia="' + g.gia + '" style="padding:12px 6px;font-size:17px;font-weight:600;' + (g.gia === GIA ? 'border-color:var(--vang);color:var(--vang)' : '') + '">' + k(g.gia) +
         '<div style="font-size:12px;font-weight:400;margin-top:3px;color:' + (it ? 'var(--cam)' : 'var(--phu)') + '">còn ' + g.con + '</div></button>';
     }).join('') + '</div>';
-    var L = lyDs(), l = L.filter(function (x) { return x.id === LY; })[0] || L[0] || {};
-    h += '</div><div class="the"><h2>Lý do cấp mã' + window.hoi('Bắt buộc. Quản lý soát mã cấp ra theo lý do. Lấy nhầm thì bấm Trả lại trong 30 phút.') + '</h2><select id="udLy">' + L.map(function (x) { return '<option value="' + x.id + '"' + (x.id === l.id ? ' selected' : '') + '>' + e(lyChu(x.ten)) + (x.toiDa ? ' (tới ' + k(x.toiDa) + ')' : '') + '</option>'; }).join('') + '</select>' +
-      '<input id="udLyGhi" placeholder="' + (l.ghi ? 'Bắt buộc: tên khách, lỗi gì…' : 'Ghi thêm nếu cần') + '" style="margin-top:8px" maxlength="90">' +
-      '<button class="chinh" type="button" id="udLay"' + (GIA ? '' : ' disabled') + '>' + (GIA ? 'Lấy mã ' + k(GIA) + ' cho ' + e(CN) : 'Chọn mệnh giá ở trên') + '</button><div class="bao" id="udBao"></div>' +
-      '</div>';
+    // 30/12 (Hào): không chọn sẵn lý do nào, mỗi lý do có 1 dòng giải thích. Trước đây "Máy lỗi" chọn sẵn nên hay bị ghi nhầm
+    var L = lyDs(), l = L.filter(function (x) { return x.id === LY; })[0], laKm = l && /^KM chờ/.test(l.ten);
+    h += '</div><div class="the"><h2>Lý do cấp mã' + window.hoi('Bắt buộc. Quản lý soát mã cấp ra theo lý do. Lấy nhầm thì bấm Trả lại trong 30 phút.') + '</h2>' + chonLy(L, LY, 'udLyDs', 'data-ly') +
+      (laKm ? '<p class="cai" style="margin:12px 0 0">Tìm khách rồi bấm Sử dụng để lấy mã. App tự ghi lý do và trừ lượt.</p><button class="chinh" type="button" id="udSangKm">Mở Khuyến mãi chờ</button>'
+        : (l ? '<input id="udLyGhi" aria-label="Ghi thêm" placeholder="' + (l.ghi ? 'Bắt buộc: tên khách, vì sao tặng…' : 'Tên khách, phòng, lỗi gì…') + '" style="margin-top:8px" maxlength="90">' : '') +
+          (HOI ? '<div class="ud-hoi" role="alert"><p>' + (HOI.hoi === 'ly' ? 'Bạn ghi “' + e(GHI.trim()) + '” thì lý do đúng là <b>' + e(lyChu(HOI.ten)) + '</b>.' : '<b>' + e(HOI.ten) + '</b> đang có trong Khuyến mãi chờ. Lấy mã ở đó thì app tự trừ lượt.') + '</p><div class="ud-2"><button type="button" class="kn" id="udDoi">' + (HOI.hoi === 'ly' ? 'Đổi rồi lấy mã' : 'Mở khách này') + '</button><button type="button" class="kn2" id="udGiu">' + (HOI.hoi === 'ly' ? 'Giữ ' + e(lyChu(l && l.ten)) : 'Không phải khách đó') + '</button></div></div>'
+            : '<button class="chinh" type="button" id="udLay"' + (GIA && l ? '' : ' disabled') + '>' + (!GIA ? 'Chọn mệnh giá ở trên' : !l ? 'Chọn lý do' : 'Lấy mã ' + k(GIA) + ' cho ' + e(CN)) + '</button>')) + '<div class="bao" id="udBao" role="alert">' + e(BAO) + '</div></div>';
     h += '<div class="the"><div class="hang2"><h2>Mã ' + (A.NV.ql ? 'đã cấp' : 'mình đã lấy') + ' (7 ngày)</h2></div>';
     if (!d.da.length) h += '<p class="cai">Chưa có.</p>';
     else h += d.da.map(function (r) {
       var dung = r.tt === 'Đã dùng';
-      return '<div class="kh" style="display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--vien)">' +
-        '<div style="font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:1px;font-variant-numeric:slashed-zero">' + e(r.ma) + '<div class="cai" style="letter-spacing:0">' + k(r.gia) + ' | ' + e(r.cn) + '</div></div>' +
-        '<div style="min-width:0;font-size:13.5px;line-height:1.4"><div style="overflow:hidden;text-overflow:ellipsis">' + e(lyChu(r.ly)) + '</div><div class="cai">' + e(String(r.luc).slice(11, 16)) + ' ' + e(String(r.luc).slice(8, 10) + '/' + String(r.luc).slice(5, 7)) + (A.NV.ql ? ' | ' + e(r.boi) : '') + ' | ' +
-        (dung ? '<span style="color:var(--xanh)">đã dùng' + (r.may ? ' ở ' + e(r.may) : '') + '</span>' : 'chưa dùng') + '</div></div>' +
-        (!dung && (r.cuaToi || A.NV.ql) ? '<button class="kn2" type="button" data-tra="' + e(r.ma) + '">Trả lại</button>' : '<span></span>') + '</div>';
+      return '<div class="kh ud-ma"><div class="ud-so">' + e(r.ma) + '<div class="cai">' + k(r.gia) + ' | ' + e(r.cn) + '</div></div>' +
+        '<div style="min-width:0;font-size:13.5px;line-height:1.4"><div style="overflow:hidden;text-overflow:ellipsis">' + e(lyChu(r.ly)) + '</div><div class="cai">' + gio(r.luc) + (A.NV.ql ? ' | ' + e(r.boi) : '') + ' | ' +
+        (dung ? '<span class="cum" style="color:var(--xanh)">đã dùng' + (r.phong || r.may ? ' ở ' + e(r.phong || r.may) : '') + '</span>' : '<span class="cum">chưa dùng</span>') + '</div>' + (r.lyCu ? '<div class="cai">Đã sửa. Trước là: ' + e(lyChu(r.lyCu)) + '</div>' : '') + '</div>' +
+        '<div class="ud-nut">' + (!dung && (r.cuaToi || A.NV.ql) ? '<button class="kn2" type="button" data-tra="' + e(r.ma) + '">Trả lại</button>' : '') + (r.sua ? '<button class="kn2" type="button" data-sua="' + e(r.ma) + '" aria-expanded="' + !!(SUA && SUA.ma === r.ma) + '">Sửa lý do</button>' : '') + '</div>' +
+        (SUA && SUA.ma === r.ma ? '<div class="ud-sua">' + chonLy(L, SUA.ly, 'suaLyDs', 'data-sly') + '<input id="suaGhi" aria-label="Ghi thêm" maxlength="90" placeholder="Ghi thêm" value="' + e(SUA.ghi) + '" style="margin-top:8px"><div class="bao" id="suaBao" role="alert"></div><div class="ud-2"><button type="button" class="kn" id="suaLuu">Lưu lý do</button><button type="button" class="kn2" id="suaHuy">Huỷ</button></div></div>' : '') + '</div>';
     }).join('');
     h += '</div>';
     khung(h); ganDau();
-    [].forEach.call(document.querySelectorAll('#tabUuDai [data-gia]'), function (b) { b.onclick = function () { GIA = +b.getAttribute('data-gia'); KQ = null; veMa(); }; });
+    [].forEach.call(document.querySelectorAll('#tabUuDai [data-gia]'), function (b) { b.onclick = function () { GIA = +b.getAttribute('data-gia'); KQ = HOI = null; BAO = ''; veMa(); }; });
     ganTao();
     if ($('udChep')) $('udChep').onclick = function () { try { navigator.clipboard.writeText(KQ.ma); $('udChep').textContent = 'Đã chép'; } catch (x) { } };
-    $('udLy').onchange = function () { LY = +this.value; GHI = $('udLyGhi').value; veMa(); };
-    $('udLyGhi').value = GHI; $('udLyGhi').oninput = function () { GHI = this.value; };
-    $('udLay').onclick = function () {
-      var b = this, ghi = $('udLyGhi').value.trim(), id = +$('udLy').value, x = L.filter(function (y) { return y.id === id; })[0] || {};
-      if (x.ghi && ghi.length < 2) { $('udBao').textContent = 'Lý do "' + x.ten + '": ghi thêm vào ô bên trên'; return; }
-      if (x.toiDa && GIA > x.toiDa) { $('udBao').textContent = 'Lý do "' + x.ten + '" chỉ cấp mã tới ' + k(x.toiDa); return; }
-      window.hai(b, 'Bấm lần nữa để lấy mã ' + k(GIA), function () {
-        b.disabled = true;
-        A.nv('layMa', x.id ? { cn: CN, gia: GIA, lyId: x.id, ghi: ghi } : { cn: CN, gia: GIA, ly: x.ten + (ghi ? ' – ' + ghi : '') }).then(function (r) { KQ = r; GHI = ''; return taiMa(); }, function (er) { b.disabled = false; $('udBao').textContent = er.message; });
-      });
+    moi('[data-ly]', function (b) { b.onclick = function () { LY = +b.getAttribute('data-ly'); HOI = null; BAO = ''; veMa(); var o = $('udLyGhi'); if (o) o.focus(); }; });
+    if ($('udLyGhi')) { $('udLyGhi').value = GHI; $('udLyGhi').oninput = function () { GHI = this.value; if (HOI) { HOI = null; veMa(); var o = $('udLyGhi'); o.focus(); o.setSelectionRange(o.value.length, o.value.length); } }; }
+    if ($('udSangKm')) $('udSangKm').onclick = function () { SEG = 'km'; Q = ''; mo(); };
+    var lay = function (hoi) {
+      var ghi = GHI.trim(); BAO = '';
+      return A.nv('layMa', l.id ? { cn: CN, gia: GIA, lyId: l.id, ghi: ghi, hoi: hoi } : { cn: CN, gia: GIA, ly: l.ten + (ghi ? ' – ' + ghi : '') }).then(function (r) {
+        if (r.hoi) { HOI = r; if (SEG === 'ma') veMa(); return; }
+        KQ = r; GHI = ''; LY = 0; HOI = null; return taiMa();
+      }, function (er) { HOI = null; BAO = er.message; if (SEG === 'ma') veMa(); });
     };
+    if ($('udLay')) $('udLay').onclick = function () {
+      var b = this, ghi = GHI.trim();
+      if (l.ghi && ghi.length < 2) { $('udBao').textContent = 'Lý do "' + lyChu(l.ten) + '": ghi thêm vào ô bên trên'; return; }
+      if (l.toiDa && GIA > l.toiDa) { $('udBao').textContent = 'Lý do "' + lyChu(l.ten) + '" chỉ cấp mã tới ' + k(l.toiDa); return; }
+      window.hai(b, 'Bấm lần nữa để lấy mã ' + k(GIA), function () { b.disabled = true; lay(1); });
+    };
+    if ($('udDoi')) $('udDoi').onclick = function () {
+      if (HOI.hoi === 'km') { Q = HOI.q; HOI = null; SEG = 'km'; mo(); return; }
+      LY = HOI.lyId; l = L.filter(function (x) { return x.id === LY; })[0]; this.disabled = $('udGiu').disabled = true; lay(0);
+    };
+    if ($('udGiu')) $('udGiu').onclick = function () { this.disabled = $('udDoi').disabled = true; lay(0); };
+    var tachGhi = function (ly) { var i = String(ly).indexOf(' – '); return i < 0 ? '' : ly.slice(i + 3); }, maCua = function (m) { return d.da.filter(function (x) { return x.ma === m; })[0]; };
+    var suaLy = function (b, a, loi) { b.disabled = true; A.nv('udSuaLy', a).then(function (r) { SUA = null; return taiMa().then(function () { alertNho(a.dung ? 'Đã giữ lý do cũ.' : 'Đã sửa lý do mã ' + r.ma + '.' + (r.tich ? ' Lượt này đã tích cho khách thân thiết số cuối ' + r.tich + ', app không tự trừ.' : ''), 1); }); }, function (er) { b.disabled = false; loi(er.message); }); };
+    moi('[data-doi]', function (b) { b.onclick = function () { var x = maCua(b.getAttribute('data-doi')); suaLy(b, { ma: x.ma, lyId: x.nghi.id, ghi: tachGhi(x.ly) }, alertNho); }; });
+    moi('[data-dung-ly]', function (b) { b.onclick = function () { suaLy(b, { ma: b.getAttribute('data-dung-ly'), dung: 1 }, alertNho); }; });
+    moi('[data-sua]', function (b) { b.onclick = function () { var x = maCua(b.getAttribute('data-sua')); SUA = SUA && SUA.ma === x.ma ? null : { ma: x.ma, ly: x.lyId, ghi: tachGhi(x.ly) }; veMa(); }; });
+    moi('[data-sly]', function (b) { b.onclick = function () { SUA.ly = +b.getAttribute('data-sly'); veMa(); }; });
+    if ($('suaGhi')) { $('suaGhi').oninput = function () { SUA.ghi = this.value; }; $('suaHuy').onclick = function () { SUA = null; veMa(); }; $('suaLuu').onclick = function () { suaLy(this, { ma: SUA.ma, lyId: SUA.ly, ghi: SUA.ghi }, function (t) { $('suaBao').textContent = t; }); }; }
     [].forEach.call(document.querySelectorAll('#tabUuDai [data-tra]'), function (b) { b.onclick = function () {
       window.hai(b, 'Trả lại?', function () { A.nv('traMa', { ma: b.getAttribute('data-tra') }).then(function () { KQ = null; taiMa(); }, function (er) { alertNho(er.message); }); });
     }; });
   }
-  function alertNho(t) { var p = document.createElement('p'); p.className = 'bao'; p.textContent = t; $('tabUuDai').insertBefore(p, $('tabUuDai').children[1] || null); setTimeout(function () { p.remove(); }, 6000); }
+  function moi(o, f) { [].forEach.call(document.querySelectorAll('#tabUuDai ' + o), f); }
+  function gio(l) { l = String(l || ''); return e(l.slice(11, 16) + ' ' + l.slice(8, 10) + '/' + l.slice(5, 7)); }
+  function chonLy(L, dang, id, thuoc) {   // danh sách lý do bấm chọn, dùng chung: lấy mã, sửa lý do, thêm khách
+    return '<div class="ud-ly" id="' + id + '" role="radiogroup" aria-label="Lý do">' + L.map(function (x) { var on = x.id === dang; return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" ' + thuoc + '="' + x.id + '"><b>' + e(lyChu(x.ten)) + (x.toiDa ? ' (tới ' + k(x.toiDa) + ')' : '') + '</b>' + (x.mo ? '<span>' + e(x.mo) + '</span>' : '') + '</button>'; }).join('') + '</div>';
+  }
+  function alertNho(t, ok) { var p = document.createElement('p'); p.className = 'bao' + (ok ? ' ok' : ''); p.setAttribute('role', 'status'); p.textContent = t; $('tabUuDai').insertBefore(p, $('tabUuDai').children[1] || null); setTimeout(function () { p.remove(); }, 6000); }
   function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; if (SEG !== 'ma') return; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan || SEG !== 'ma') return; khung(dau() + '<div id="udLoi"></div>'); ganDau(); window.loiTai($('udLoi'), er, taiMa); }); }   // 05/12: hiện mã lần trước ngay
 
   // ---------- KM chờ ----------
-  var KM = null, THEM = false;
+  var KM = null, THEM = false, MO = null, LUOT_MOI = 1, LY_MOI = 0;   // MO: khách đang mở để dùng { id, n, gia, luot, noi, boQua, xong, sua }
   function veKm() {
-    var h = dau() + '<div class="the"><h2>Tìm khách có khuyến mãi chờ' + window.hoi('Khách có sẵn khuyến mãi tại tiệm (review, voucher, bù lượt…). Tìm theo số điện thoại hoặc tên; áp dụng xong bấm Đã dùng. Khách mới được tặng thì bấm + Thêm khách.') + '</h2><input id="kmQ" type="search" placeholder="Tên hoặc vài số cuối điện thoại" value="' + e(Q) + '" autocomplete="off"><div class="hang2" style="margin-top:8px"><span class="cai" id="kmDem">' +
+    var h = dau() + '<div class="the"><h2>Tìm khách có khuyến mãi chờ' + window.hoi('Khách có sẵn khuyến mãi tại tiệm (review, voucher, bù lượt…). Tìm theo số điện thoại hoặc tên rồi bấm Sử dụng để lấy mã, app tự trừ lượt. Khách có nhiều lượt thì dùng hết trong 1 lần đến. Khách mới được tặng thì bấm + Thêm khách.') + '</h2><input id="kmQ" type="search" placeholder="Tên hoặc vài số cuối điện thoại" value="' + e(Q) + '" autocomplete="off"><div class="hang2" style="margin-top:8px"><span class="cai" id="kmDem">' +
       (KM ? (Q ? KM.ds.length + ' kết quả' : KM.chua + ' khách còn khuyến mãi | hiện ' + KM.ds.length + ' mới nhất') : '') + '</span><button class="kn2" type="button" id="kmMoThem">+ Thêm khách</button></div></div>';
     if (THEM) h += formThem();
     h += '<div id="kmDs">' + dsKm() + '</div>';
     khung(h); ganDau();
-    var o = $('kmQ'); o.oninput = function () { Q = o.value; clearTimeout(T); T = setTimeout(timKm, 350); };
-    $('kmMoThem').onclick = function () { THEM = !THEM; veKm(); if (THEM) $('kmTen').focus(); };
+    var o = $('kmQ'); o.oninput = function () { Q = o.value; clearTimeout(T); T = setTimeout(timKm, 350); MO = null; };
+    $('kmMoThem').onclick = function () {
+      if (THEM || D) { THEM = !THEM; veKm(); if (THEM) $('kmTen').focus(); return; }
+      var b = this; b.disabled = true; A.nho('udMa', {}, function (d) { var dau = !D; D = d; if (dau && SEG === 'km') { THEM = true; veKm(); $('kmTen').focus(); } }).catch(function (er) { b.disabled = false; alertNho(er.message); });   // cần danh sách lý do
+    };
     ganDs(); if (THEM) ganThem();
   }
   function dsKm() {
@@ -127,39 +158,89 @@
         '<span class="tag" style="border-color:var(--vang);color:var(--vang);white-space:nowrap">' + e(r.dv) + ' | ' + e(giam(r)) + '</span></div>' +
         (r.ghi ? '<div style="font-size:13.5px;margin-top:4px;color:var(--kem)">' + e(r.ghi) + '</div>' : '') +
         '<div class="hang2" style="margin-top:8px;align-items:center">' + (r.dung
-          ? '<span style="font-size:13.5px;color:var(--phu)">' + MFIC('tick') + 'Đã dùng ' + e(r.ngay) + (r.cn ? ' | ' + e(r.cn) : '') + (r.boi ? ' (' + e(r.boi) + ')' : '') + '</span><button class="kn2" type="button" data-bo="' + r.id + '">Bỏ đánh dấu</button>'
-          : '<span style="font-size:13.5px;color:var(--xanh)">Chưa dùng, áp dụng được</span><button class="kn" type="button" data-dung="' + r.id + '">Đã dùng ở ' + e(CN) + '</button>') + '</div></div>';
+          ? '<span style="font-size:13.5px;color:var(--phu)">' + MFIC('tick') + 'Đã dùng ' + (r.luot > 1 ? r.da + '/' + r.luot + ' lượt, ' : '') + e(r.ngay) + (r.cn ? ' | ' + e(r.cn) : '') + (r.boi ? ' (' + e(r.boi) + ')' : '') + '</span>' + (r.ma && r.ma.length && !(r.da < r.luot) ? '' : '<button class="kn2" type="button" data-bo="' + r.id + '">Bỏ đánh dấu</button>')
+          : '<span style="font-size:13.5px;color:var(--xanh)">' + (r.luot ? 'Còn ' + r.con + '/' + r.luot + ' lượt' : 'Chưa dùng') + '</span><button class="' + (MO && MO.id === r.id ? 'kn2' : 'kn') + '" type="button" data-mo="' + r.id + '" aria-expanded="' + !!(MO && MO.id === r.id) + '">' + (MO && MO.id === r.id ? 'Đóng' : 'Sử dụng') + '</button>') + '</div>' + (MO && MO.id === r.id ? oDung(r) : '') + '</div>';
     }).join('') + '</div>';
   }
-  function ganDs() {
-    [].forEach.call(document.querySelectorAll('#tabUuDai [data-dung]'), function (b) { b.onclick = function () {
-      window.hai(b, 'Xác nhận khách dùng', function () { b.disabled = true; A.nv('kmDung', { id: +b.getAttribute('data-dung'), cn: CN }).then(capNhat, function (er) { b.disabled = false; alertNho(er.message); }); });
-    }; });
-    [].forEach.call(document.querySelectorAll('#tabUuDai [data-bo]'), function (b) { b.onclick = function () {
-      window.hai(b, 'Bỏ dấu đã dùng?', function () { A.nv('kmBoDung', { id: +b.getAttribute('data-bo') }).then(capNhat, function (er) { alertNho(er.message); }); });
-    }; });
+  // 30/12 (Hào): dùng khuyến mãi = lấy mã ngay tại đây, theo mệnh giá và số lượt còn của khách. App tự ghi lý do, tự trừ lượt
+  function lyTang(giu) { return lyDs().filter(function (x) { return x.id === giu || !/^KM chờ/.test(x.ten); }); }   // vì sao khách được tặng: "KM chờ" không phải là lý do
+  function tangGiam(ten, v, max, nhan) { return '<div class="ud-tg"><span>' + nhan + '</span><div><button type="button" class="kn2" data-tg="' + ten + '" data-b="-1" aria-label="Bớt"' + (v <= 1 ? ' disabled' : '') + '>−</button><b aria-live="polite">' + v + '</b><button type="button" class="kn2" data-tg="' + ten + '" data-b="1" aria-label="Thêm"' + (v >= max ? ' disabled' : '') + '>+</button></div></div>'; }
+  function tran(r) { return A.NV.ql ? 50 : r.goiY || 1; }   // khách cũ chưa ghi số lượt: nhân viên theo số trong ghi chú, quản lý đặt được cao hơn
+  function conCua(r) { return r.luot ? r.con : Math.max(0, MO.luot - r.da); }
+  function oDung(r) {
+    var h = '<div class="ud-dung">';
+    if (MO.xong && MO.xong.length) h += '<div class="ud-xong' + (r.dung ? ' het' : '') + '"><p class="cai">Đưa khách nhập ở màn Thanh toán của máy chụp. Mỗi mã 1 lượt.</p>' + MO.xong.map(function (m) { return '<div class="ud-tg"><span class="ud-to">' + e(m.ma) + '</span><div><span class="cai">' + k(m.gia) + '</span><button type="button" class="kn2" data-chep="' + e(m.ma) + '">Chép mã</button></div></div>'; }).join('') + '</div>';
+    if (r.dung) return h + '</div>';
+    if (MO.sua) h += '';
+    else if (!r.luot && tran(r) > 1) h += tangGiam('luot', MO.luot, tran(r), 'Số lượt được tặng') + '<p class="cai">' + (r.goiY ? 'Theo ghi chú: ' + r.goiY + ' lượt. Xem lại rồi bấm tiếp.' : 'Ghi chú không ghi số lượt.') + '</p>';
+    else if (!r.luot) h += '<p class="cai">Ghi chú không ghi số lượt nên tính 1 lượt. Nhiều hơn thì nhờ quản lý sửa.</p>';
+    if (r.cu.length && !MO.boQua) return h + '<div class="ud-hoi"><p>Đã có <b>' + r.cu.length + ' mã</b> ghi tên ' + e(r.ten) + ' mà chưa trừ lượt:</p><p class="cai">' + r.cu.map(function (m) { return '<span class="cum">' + e(m.ma) + ' (' + k(m.gia) + ', ' + gio(m.luc) + ', ' + e(m.boi) + ')</span>'; }).join('<br>') + '</p><div class="ud-2"><button type="button" class="kn" id="kmGan"' + (Math.min(r.cu.length, conCua(r)) ? '' : ' disabled') + '>Đúng, trừ ' + Math.min(r.cu.length, conCua(r)) + ' lượt</button><button type="button" class="kn2" id="kmKhac">Của khách khác</button></div></div><div class="bao" id="kmDBao" role="alert"></div></div>';
+    var con = conCua(r), sb = noi(r) === 'sb'; if (MO.n > con) MO.n = Math.max(1, con);
+    if (r.dv === 'Bất kì' && CN === 'CN2') h += '<div class="seg" style="margin-top:10px"><button type="button" data-noi="pb" class="' + (sb ? '' : 'on') + '">Máy chụp</button><button type="button" data-noi="sb" class="' + (sb ? 'on' : '') + '">Quầy self-booth</button></div>';
+    if (sb) h += '<p class="cai" style="margin-top:10px">Self-booth không cần mã. Giảm giá ở app quầy, rồi trừ lượt ở đây.</p>';
+    else if (!D) h += '<p class="cai" style="margin-top:10px">Đang tải mệnh giá…</p>';
+    else if (!D.gia.length) h += '<p class="bao">Kho chưa có mã nào. Báo quản lý tạo thêm.</p>';
+    else h += '<p class="cai" style="margin:10px 0 6px">Mệnh giá' + (r.tien ? ' (khách được giảm ' + tien(r.tien) + ')' : r.pt && r.pt < 100 ? ' (khách được giảm ' + r.pt + '% giá phòng)' : '') + '</p><div class="luoi" style="grid-template-columns:repeat(auto-fit,minmax(72px,1fr))">' + D.gia.map(function (g) { return '<button type="button" class="kn2 ud-gia' + (g.gia === MO.gia ? ' on' : '') + '" data-kg="' + g.gia + '" aria-pressed="' + (g.gia === MO.gia) + '">' + k(g.gia) + '<span>còn ' + g.con + '</span></button>'; }).join('') + '</div>';
+    if (con > 1) h += tangGiam('n', MO.n, con, sb ? 'Khách dùng mấy lượt?' : 'Lấy mấy mã?');
+    h += '<button type="button" class="chinh" id="kmLay"' + (sb || MO.gia ? '' : ' disabled') + '>' + (sb ? 'Trừ ' + MO.n + ' lượt ở quầy ' + e(CN) : MO.gia ? 'Lấy ' + MO.n + ' mã ' + k(MO.gia) + ' cho ' + e(CN) : 'Chọn mệnh giá') + '</button><div class="bao" id="kmDBao" role="alert"></div>' + (sb ? '' : '<p class="cai">Lý do tự ghi: ' + e(lyChu(r.ly)) + '</p>');
+    if (r.ma.length && !(MO.xong && MO.xong.length)) h += '<p class="cai">Mã đã lấy: ' + r.ma.map(function (m) { return '<span class="cum">' + e(m.ma) + ' (' + k(m.gia) + ', ' + (m.tt === 'Đã dùng' ? 'đã dùng' : 'chưa dùng') + ')</span>'; }).join(', ') + '. Lấy nhầm thì trả lại ở mục Mã giảm giá.</p>';
+    h += '<div class="ud-2"><button type="button" class="kn2" id="kmXong">Không dùng nữa</button>' + (A.NV.ql ? '<button type="button" class="kn2" id="kmSua" aria-expanded="' + !!MO.sua + '">Sửa số lượt, lý do</button>' : '') + '</div>';
+    if (A.NV.ql && MO.sua) h += '<div class="ud-sua">' + tangGiam('sua', MO.sua.luot, 50, 'Số lượt được tặng') + (D ? chonLy(lyTang(MO.sua.ly), MO.sua.ly, 'kmSuaLy', 'data-kly') : '') + '<button type="button" class="kn" id="kmSuaLuu" style="margin-top:10px">Lưu</button></div>';
+    return h + '</div>';
   }
-  function capNhat(r) { KM.ds = KM.ds.map(function (x) { return x.id === r.id ? r : x; }); KM.chua += r.dung ? -1 : 1; $('kmDs').innerHTML = dsKm(); ganDs(); }
+  function noi(r) { return r.dv === 'Self-booth' ? 'sb' : r.dv === 'Photobooth' || CN !== 'CN2' ? 'pb' : MO.noi; }
+  function khach(id) { return KM.ds.filter(function (x) { return x.id === id; })[0]; }
+  function veDs() { if ($('kmDs')) { $('kmDs').innerHTML = dsKm(); ganDs(); } }
+  function ganDs() {
+    moi('[data-mo]', function (b) { b.onclick = function () {
+      var r = khach(+b.getAttribute('data-mo')); if (MO && MO.id === r.id) MO = null;
+      else { MO = { id: r.id, n: 1, luot: r.goiY || 1, noi: 'pb', gia: D && r.tien && D.gia.some(function (g) { return g.gia === r.tien; }) ? r.tien : 0 }; if (!D) A.nho('udMa', {}, function (d) { D = d; if (SEG === 'km') veDs(); }).catch(function (er) { if ($('kmDBao')) $('kmDBao').textContent = er.message; }); }
+      veDs();
+    }; });
+    moi('[data-bo]', function (b) { b.onclick = function () { window.hai(b, 'Bỏ dấu đã dùng?', function () { A.nv('kmBoDung', { id: +b.getAttribute('data-bo') }).then(capNhat, function (er) { alertNho(er.message); }); }); }; });
+    if (!MO || !KM) return;
+    var r = khach(MO.id); if (!r) return;
+    moi('[data-chep]', function (b) { b.onclick = function () { try { navigator.clipboard.writeText(b.getAttribute('data-chep')); b.textContent = 'Đã chép'; } catch (x) { } }; });
+    moi('#kmDs [data-tg]', function (b) { b.onclick = function () { var t = b.getAttribute('data-tg'), c = +b.getAttribute('data-b'); if (t === 'sua') MO.sua.luot = Math.max(1, Math.min(50, MO.sua.luot + c)); else MO[t] = Math.max(1, MO[t] + c); veDs(); }; });
+    moi('[data-kg]', function (b) { b.onclick = function () { MO.gia = +b.getAttribute('data-kg'); veDs(); }; });
+    moi('[data-noi]', function (b) { b.onclick = function () { MO.noi = b.getAttribute('data-noi'); veDs(); }; });
+    moi('[data-kly]', function (b) { b.onclick = function () { MO.sua.ly = +b.getAttribute('data-kly'); veDs(); }; });
+    var hong = function (b) { return function (er) { b.disabled = false; if ($('kmDBao')) $('kmDBao').textContent = er.message; }; }, L = function (a) { if (!r.luot) a.luot = MO.luot; a.id = r.id; a.cn = CN; return a; };
+    var giu = function (x) { if (MO) { MO.n = 1; MO.sua = null; } capNhat(x); };
+    if ($('kmLay')) $('kmLay').onclick = function () { var b = this, sb = noi(r) === 'sb';
+      window.hai(b, sb ? 'Bấm lần nữa để trừ ' + MO.n + ' lượt' : 'Bấm lần nữa để lấy ' + MO.n + ' mã ' + k(MO.gia), function () { b.disabled = true;
+        if (sb) { A.nv('kmDung', L({ n: MO.n })).then(giu, hong(b)); return; }
+        var gia = MO.gia; A.nv('kmLay', L({ gia: gia, n: MO.n })).then(function (x) { D.gia.forEach(function (g) { if (g.gia === gia) g.con = x.con; }); if (MO) MO.xong = x.ds.concat(MO.xong || []); giu(x.km); }, hong(b)); }); };
+    if ($('kmGan')) $('kmGan').onclick = function () { this.disabled = true; A.nv('kmGan', L({ ds: r.cu.slice(0, conCua(r)).map(function (m) { return m.ma; }) })).then(giu, hong(this)); };
+    if ($('kmKhac')) $('kmKhac').onclick = function () { MO.boQua = true; veDs(); };
+    if ($('kmXong')) $('kmXong').onclick = function () { var b = this; window.hai(b, 'Đánh dấu Đã dùng?', function () { b.disabled = true; A.nv('kmDung', { id: r.id, cn: CN }).then(giu, hong(b)); }); };
+    if ($('kmSua')) $('kmSua').onclick = function () { MO.sua = MO.sua ? null : { luot: r.luot || MO.luot, ly: r.lyId }; veDs(); };
+    if ($('kmSuaLuu')) $('kmSuaLuu').onclick = function () { this.disabled = true; A.nv('kmSua', { id: r.id, luot: MO.sua.luot, lyId: MO.sua.ly }).then(giu, hong(this)); };
+  }
+  function capNhat(r) { var cu = khach(r.id); KM.ds = KM.ds.map(function (x) { return x.id === r.id ? r : x; }); if (cu && cu.dung !== r.dung) KM.chua += r.dung ? -1 : 1; if (r.dung && MO && MO.id === r.id && !(MO.xong && MO.xong.length)) MO = null; veDs(); }
   function formThem() {
     return '<div class="the" style="border-color:var(--vang)"><h2>Thêm khách có khuyến mãi</h2>' +
-      '<input id="kmTen" placeholder="Tên khách" maxlength="60"><input id="kmSdt" placeholder="Số điện thoại (10 số)" inputmode="tel" maxlength="13" style="margin-top:8px">' +
+      '<input id="kmTen" placeholder="Tên khách" maxlength="60"><input id="kmSdt" placeholder="Số điện thoại (10 số)" inputmode="tel" maxlength="13" style="margin-top:8px">' + tangGiam('moi', LUOT_MOI, 50, 'Số lượt được tặng') + (D ? '<p class="cai" style="margin:10px 0 6px">Vì sao được tặng</p>' + chonLy(lyTang(), LY_MOI, 'kmLyDs', 'data-mly') : '') +
       '<p class="cai" style="margin:10px 0 6px">Dịch vụ</p><div class="seg" style="grid-template-columns:repeat(3,1fr)">' + ['Photobooth', 'Self-booth', 'Bất kì'].map(function (x) { return '<button type="button" data-dv="' + x + '" class="' + (x === DV ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>' +
       '<p class="cai" style="margin:10px 0 6px">Giảm</p><div class="seg" style="margin-bottom:8px"><button type="button" data-kieu="pt" class="' + (KIEU === 'pt' ? 'on' : '') + '">Theo %</button><button type="button" data-kieu="tien" class="' + (KIEU === 'tien' ? 'on' : '') + '">Số tiền</button></div>' +
       '<input id="kmGiam" inputmode="numeric" placeholder="' + (KIEU === 'pt' ? 'Ví dụ: 100 hoặc 50 (%)' : 'Ví dụ: 20000 (đồng)') + '">' +
-      '<input id="kmGhi" placeholder="Ghi chú: ảnh lớn, 2 lượt chụp…" maxlength="120" style="margin-top:8px">' +
+      '<input id="kmGhi" placeholder="Ghi chú: ảnh lớn, tên kênh…" maxlength="120" style="margin-top:8px">' +
       '<button class="chinh" type="button" id="kmLuu">Lưu khách</button><div class="bao" id="kmBao"></div></div>';
   }
   function ganThem() {
+    moi('[data-tg="moi"]', function (b) { b.onclick = function () { LUOT_MOI = Math.max(1, Math.min(50, LUOT_MOI + +b.getAttribute('data-b'))); var o = b.parentNode; o.querySelector('b').textContent = LUOT_MOI; o.firstChild.disabled = LUOT_MOI <= 1; o.lastChild.disabled = LUOT_MOI >= 50; }; });
+    moi('[data-mly]', function (b) { b.onclick = function () { LY_MOI = +b.getAttribute('data-mly'); $('kmBao').textContent = ''; moi('[data-mly]', function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); }; });
     [].forEach.call(document.querySelectorAll('#tabUuDai [data-dv]'), function (b) { b.onclick = function () { DV = b.getAttribute('data-dv'); [].forEach.call(document.querySelectorAll('#tabUuDai [data-dv]'), function (x) { x.classList.toggle('on', x === b); }); }; });
     [].forEach.call(document.querySelectorAll('#tabUuDai [data-kieu]'), function (b) { b.onclick = function () { KIEU = b.getAttribute('data-kieu'); [].forEach.call(document.querySelectorAll('#tabUuDai [data-kieu]'), function (x) { x.classList.toggle('on', x === b); }); $('kmGiam').placeholder = KIEU === 'pt' ? 'Ví dụ: 100 hoặc 50 (%)' : 'Ví dụ: 20000 (đồng)'; }; });
     $('kmLuu').onclick = function () {
-      var b = this, g = Number(String($('kmGiam').value).replace(/\D/g, '')) || 0, a = { ten: $('kmTen').value, sdt: $('kmSdt').value, dv: DV, ghi: $('kmGhi').value, pt: KIEU === 'pt' ? g : 0, tien: KIEU === 'tien' ? g : 0 };
+      var b = this, g = Number(String($('kmGiam').value).replace(/\D/g, '')) || 0, a = { ten: $('kmTen').value, sdt: $('kmSdt').value, dv: DV, ghi: $('kmGhi').value, pt: KIEU === 'pt' ? g : 0, tien: KIEU === 'tien' ? g : 0, luot: LUOT_MOI, lyId: LY_MOI };
+      if (D && !LY_MOI) { $('kmBao').textContent = 'Chọn vì sao khách được tặng'; return; }
       b.disabled = true; $('kmBao').textContent = '';
-      A.nv('kmThem', a).then(function (r) { THEM = false; Q = r.sdt; KM = null; if (SEG === 'km') { veKm(); timKm(); } }, function (er) { b.disabled = false; $('kmBao').textContent = er.message; });
+      A.nv('kmThem', a).then(function (r) { THEM = false; LUOT_MOI = 1; LY_MOI = 0; Q = r.sdt; KM = null; if (SEG === 'km') { veKm(); timKm(); } }, function (er) { b.disabled = false; $('kmBao').textContent = er.message; });
     };
   }
   function timKm() {
-    return A.nv('kmTim', { q: Q }).then(function (d) { KM = d; if ($('kmDs')) { $('kmDs').innerHTML = dsKm(); ganDs(); $('kmDem').textContent = Q ? d.ds.length + ' kết quả' : d.chua + ' khách còn khuyến mãi | hiện ' + d.ds.length + ' mới nhất'; } },
+    return A.nv('kmTim', { q: Q }).then(function (d) { KM = d; if (MO && !khach(MO.id)) MO = null; if ($('kmDs')) { $('kmDs').innerHTML = dsKm(); ganDs(); $('kmDem').textContent = Q ? d.ds.length + ' kết quả' : d.chua + ' khách còn khuyến mãi | hiện ' + d.ds.length + ' mới nhất'; } },
       function (er) { if ($('kmDs')) window.loiTai($('kmDs'), er, timKm); });
   }
 
@@ -170,5 +251,5 @@
     else if (SEG === 'tt') veTt();
     else { veKm(); timKm(); }
   }
-  window.UuDai = { gan: function (ctx) { if (A && A.NV && ctx.NV && A.NV.email !== ctx.NV.email) window.UuDai.dong(); A = ctx; }, mo: mo, dong: function () { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); if (SEG === 'tt') khung(''); }, chon: function (s) { SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
+  window.UuDai = { gan: function (ctx) { if (A && A.NV && ctx.NV && A.NV.email !== ctx.NV.email) { window.UuDai.dong(); D = KM = MO = SUA = HOI = KQ = null; } A = ctx; }, mo: mo, dong: function () { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); if (SEG === 'tt') khung(''); }, chon: function (s) { SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = HOI = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
 })();

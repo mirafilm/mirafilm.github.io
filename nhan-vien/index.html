@@ -345,6 +345,15 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 .ra-hang { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--vien); } .ra-hang .kn2 { min-height: 44px; padding: 8px 16px; font-size: 14px; }
 /* 30/12 Tạo mã ưu đãi (quản lý) */
 .ok-nho { margin: 8px 0 12px; font-size: 13px; color: var(--xanh); }
+.ud-ly { display: grid; gap: 6px; } .ud-ly button { display: grid; gap: 1px; text-align: left; padding: 9px 12px; background: transparent; border: 1px solid var(--vien); border-radius: 10px; color: var(--kem); } .ud-ly b { font-size: 14px; font-weight: 600; } .ud-ly span { font-size: 12px; font-weight: 400; color: var(--phu); line-height: 1.35; } .ud-ly .on { border-color: var(--vang); box-shadow: inset 0 0 0 1px var(--vang); } .ud-ly .on b { color: var(--vang); }
+.ud-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; } .ud-2 button { min-height: 44px; white-space: normal; line-height: 1.25; }
+.ud-hoi { margin-top: 12px; padding: 12px; border: 1px solid var(--vang); border-radius: 12px; font-size: 14px; line-height: 1.45; } .ud-hoi p { margin: 0; } .ud-hoi p + p { margin-top: 6px; }
+.ud-ma { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--vien); } .ud-so { font-family: ui-monospace, Menlo, monospace; font-size: 17px; letter-spacing: 1px; font-variant-numeric: slashed-zero; } .ud-so .cai { letter-spacing: 0; } .ud-nut { display: grid; gap: 6px; } .ud-sua { grid-column: 1 / -1; padding: 12px; border: 1px solid var(--vien); border-radius: 12px; } .ud-dung .ud-sua { margin-top: 10px; }
+.ud-xem { padding: 10px 0; border-top: 1px solid var(--vien); font-size: 14px; line-height: 1.45; } .ud-xem b { font-family: ui-monospace, Menlo, monospace; font-variant-numeric: slashed-zero; }
+.ud-dung { margin-top: 10px; padding: 12px; background: #141110; border: 1px solid var(--vien); border-radius: 12px; } .ud-dung > p { margin: 6px 0 0; } .ud-dung > :first-child { margin-top: 0 !important; } .ud-dung .ud-2 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } .ud-sua > .ud-tg:first-child { margin: 0 0 10px; }
+.ud-tg { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; } .ud-tg > div { display: flex; align-items: center; gap: 10px; flex: none; } .ud-tg b { min-width: 24px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; } .ud-tg [data-tg] { width: 44px; height: 44px; padding: 0; font-size: 20px; }
+.ud-gia { min-height: 52px; font-size: 16px; font-weight: 600; } .ud-gia span { display: block; font-size: 12px; font-weight: 400; color: var(--phu); } .ud-gia.on { border-color: var(--vang); color: var(--vang); box-shadow: inset 0 0 0 1px var(--vang); }
+.ud-xong { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--vien); } .ud-xong.het { padding: 0; margin: 0; border: 0; } .ud-xong p { margin: 0; } .ud-to { font-family: ui-monospace, Menlo, monospace; font-size: 28px; letter-spacing: 3px; color: var(--vang); font-variant-numeric: slashed-zero; } .cum { white-space: nowrap; }
 .tm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; margin: 12px 0 14px; padding: 12px; border: 1px solid var(--vien); border-radius: 12px; } .tm label { display: grid; gap: 4px; font-size: 12px; color: var(--phu); min-width: 0; } .tm input, .tm select { margin: 0; height: 44px; width: 100%; min-width: 0; box-sizing: border-box; } .tm .r2 { grid-column: 1 / -1; } .tm .chinh { margin: 0; }
 </style>
 <link rel="stylesheet" href="gio-nam.css?v=4073a9ce">
@@ -473,7 +482,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 <script src="viec-ql.js?v=f2c2b5aa"></script><script src="luong.js?v=d28bd772"></script><script src="chi-ket.js?v=9d45b720"></script>
 <script src="so-tay.js?v=ffd9f388"></script>
 <script src="hoi-dap.js?v=595a6c95"></script>
-<script src="/chung/tra-khach-quen.js?v=19a6111b"></script><script src="uu-dai.js?v=c00fbab6"></script>
+<script src="/chung/tra-khach-quen.js?v=19a6111b"></script><script src="uu-dai.js?v=ec1ca407"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=f0f953be"></script>
 <script src="thong-bao.js?v=0959d4c2"></script>
@@ -523,7 +532,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   window.thoiHai = function (b) { if (b.getAttribute('data-chac') !== '1') return; b.removeAttribute('data-chac'); b.classList.remove('chac'); clearTimeout(b._t); b.innerHTML = b._cu; };   // đổi nội dung sau lần bấm đầu thì phải bấm lại từ đầu
   // 23/12 (Hào duyệt): đếm thao tác ẩn danh (chung/dem.js) – tổng cả 3 chi nhánh theo tuần, không gửi ai làm; quản lý và admin không đếm. Bật: mirafilm.json › dem_thao_tac.app_nv
   // KHÔNG thêm vào DEM_VIEC: góp ý ẩn danh, chuyện riêng, mật khẩu, việc quản lý.
-  var DEM_VIEC = ['vaoCa', 'raCa', 'ccGui', 'chiThem', 'hoanThem', 'ghiChu', 'baoSuCo', 'dk', 'xinDoi', 'xinCheo', 'cheoTraLoi', 'layMa', 'traMa', 'kmDung', 'hdHoi', 'sbLenh'], ccTu = null, ccTong = 0;
+  var DEM_VIEC = ['vaoCa', 'raCa', 'ccGui', 'chiThem', 'hoanThem', 'ghiChu', 'baoSuCo', 'dk', 'xinDoi', 'xinCheo', 'cheoTraLoi', 'layMa', 'traMa', 'kmLay', 'kmDung', 'hdHoi', 'sbLenh'], ccTu = null, ccTong = 0;
   function demTabChot(t) { if (!window.DEM) return; if (ccTu !== null) { ccTong += DEM.giay() - ccTu; ccTu = null; } if (t === 'tabChot') ccTu = DEM.giay(); }
   function demViec(kq, lenh, a) {
     if (!window.DEM || DEM_VIEC.indexOf(lenh) < 0 || (lenh === 'dk' && a.fn !== 'dkBam')) return;   // 'dk' còn là lệnh đọc lịch, tự hỏi lại mỗi 15 giây: chỉ đếm lúc bấm ô ca
