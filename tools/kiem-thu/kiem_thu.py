@@ -1910,11 +1910,13 @@ async def main():
         kt(await pg.locator('#segKhach:visible').count() == 1 and PHIEN_GIA.get('khachCN') == 'CN3' and await pg.locator('#khCN').input_value() == 'CN3', 'quản lý: mở /nhan-vien/#khach-CN3 → Lượt khách CN3 (%s)' % PHIEN_GIA.get('khachCN'))
         await chup(pg, 'quan-ly-coc-thong-bao')
         kt(not pg._loi, 'quản lý app không lỗi JS %s' % pg._loi); await pg.close()
-        # 30/12 (Hào): quản lý làm hết trong app NV – tạo mã ưu đãi
-        pg = await trang(b, '/nhan-vien/', kich=(390, 844)); await pg.wait_for_timeout(900)
+        # 30/12 (Hào): quản lý làm hết trong app NV – tạo mã ưu đãi. Giữ hẹn 3 giây (đọc cấu hình nền) để cho chạy đúng lúc vừa bấm nút
+        pg = await trang(b, '/nhan-vien/', kich=(390, 844), init="{const s=window.setTimeout;window.HEN3=[];window.setTimeout=(f,t,...a)=>t===3000?(HEN3.push(f),0):s(f,t,...a)}"); await pg.wait_for_timeout(900)
         await pg.click('#nUuDai') if await pg.locator('#nUuDai').count() else await pg.evaluate("chonTabNV('tabUuDai')")
         await pg.wait_for_timeout(500); await pg.click('#udTao'); await pg.select_option('#tmGia', '30000'); await pg.fill('#tmSl', '500'); await pg.click('#tmLuu'); await pg.wait_for_timeout(200)
         kt('từ 1 đến 200' in await pg.inner_text('#tmBao') and not PHIEN_GIA.get('udTao'), 'tạo mã: quá 200 mã thì báo, không gửi')
+        async def cham(route): await asyncio.sleep(1.5); await route.continue_()
+        await pg.route('**/cau-hinh/mirafilm.json*', cham); await pg.click('#tmLuu'); kt(await pg.evaluate("HEN3.forEach(f=>f()),HEN3.length") > 0 and await pg.get_attribute('#tmLuu', 'aria-busy') is None, 'việc đọc cấu hình nền không khoá nút vừa bấm')
         await chup(pg, 'nv-tao-ma', False)
         await pg.fill('#tmSl', '25'); await pg.click('#tmLuu'); await pg.wait_for_timeout(200)
         kt(not PHIEN_GIA.get('udTao') and '25 mã 30k' in await pg.inner_text('#tmLuu'), 'tạo mã: phải bấm 2 lần')
