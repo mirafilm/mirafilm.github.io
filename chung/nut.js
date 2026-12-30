@@ -24,7 +24,7 @@
     'color:#E9E6D7;font:500 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);' +
     'transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:transform .24s cubic-bezier(.23,1,.32,1),opacity .2s}' +
     '#mfToast.mo{transform:translate(-50%,0);opacity:1;pointer-events:auto}' +
-    '#mfToast .ic{flex:none;width:18px;height:18px}#mfToast .chu{flex:1;min-width:0;text-wrap:pretty}#mfToast .nw{white-space:nowrap}' +
+    '#mfToast .ic{flex:none;width:18px;height:18px}#mfToast .chu{flex:1;min-width:0;text-wrap:pretty}#mfToast .nw{display:inline-block;max-width:100%;white-space:normal}' +
     '#mfToast.ok .ic{color:#6FBF7E}#mfToast.loi .ic{color:#F08A7E}#mfToast.tin .ic{display:none}' +
     '#mfToast button{flex:none;height:32px;padding:0 12px;border-radius:8px;border:1px solid rgba(233,230,215,.28);background:transparent;color:inherit;font:600 13px system-ui,-apple-system,sans-serif;cursor:pointer}' +
     '#mfToast button:active{scale:.96}' +
