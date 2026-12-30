@@ -206,11 +206,11 @@
     moi('[data-noi]', function (b) { b.onclick = function () { MO.noi = b.getAttribute('data-noi'); veDs(); }; });
     moi('[data-kly]', function (b) { b.onclick = function () { MO.sua.ly = +b.getAttribute('data-kly'); veDs(); }; });
     var hong = function (b) { return function (er) { b.disabled = false; if ($('kmDBao')) $('kmDBao').textContent = er.message; }; }, L = function (a) { if (!r.luot) a.luot = MO.luot; a.id = r.id; a.cn = CN; return a; };
-    var giu = function (x) { if (MO) { MO.n = 1; MO.sua = null; } capNhat(x); };
+    var giu = function (x) { if (MO && MO.id === r.id) { MO.n = 1; MO.sua = null; } capNhat(x); };
     if ($('kmLay')) $('kmLay').onclick = function () { var b = this, sb = noi(r) === 'sb';
       window.hai(b, sb ? 'Bấm lần nữa để trừ ' + MO.n + ' lượt' : 'Bấm lần nữa để lấy ' + MO.n + ' mã ' + k(MO.gia), function () { b.disabled = true;
         if (sb) { A.nv('kmDung', L({ n: MO.n })).then(giu, hong(b)); return; }
-        var gia = MO.gia; A.nv('kmLay', L({ gia: gia, n: MO.n })).then(function (x) { D.gia.forEach(function (g) { if (g.gia === gia) g.con = x.con; }); if (MO) MO.xong = x.ds.concat(MO.xong || []); giu(x.km); }, hong(b)); }); };
+        var gia = MO.gia; A.nv('kmLay', L({ gia: gia, n: MO.n })).then(function (x) { D.gia.forEach(function (g) { if (g.gia === gia) g.con = x.con; }); if (MO && MO.id === r.id) MO.xong = x.ds.concat(MO.xong || []); giu(x.km); }, hong(b)); }); };
     if ($('kmGan')) $('kmGan').onclick = function () { this.disabled = true; A.nv('kmGan', L({ ds: r.cu.slice(0, conCua(r)).map(function (m) { return m.ma; }) })).then(giu, hong(this)); };
     if ($('kmKhac')) $('kmKhac').onclick = function () { MO.boQua = true; veDs(); };
     if ($('kmXong')) $('kmXong').onclick = function () { var b = this; window.hai(b, 'Đánh dấu Đã dùng?', function () { b.disabled = true; A.nv('kmDung', { id: r.id, cn: CN }).then(giu, hong(b)); }); };
