@@ -48,14 +48,16 @@
     document.head.appendChild(s);
   }
   // 08/12 (Hào): xem lại bảng chốt ca hôm nay + hôm qua của chi nhánh (chỉ xem) – cột Ca 1 | Ca 2 | Ca 3
-  var XEM = { ngay: 0, d: null, cn: '' };
+  var XEM = { ngay: 0, d: null, cn: '', theo: '', lan: 0 };   // cn: chi nhánh chọn riêng trong bảng Xem lại; theo: chi nhánh phiếu đang mở, đổi phiếu thì bảng theo phiếu
   function veXem(tai) { try { veXem0(tai); } catch (er) { var o = $('ccXemO'); if (o) o.innerHTML = ''; } }   // lỗi bảng xem lại không được làm hỏng màn chốt ca
   function veXem0(tai) {
     var o = $('ccXemO'); if (!o) return;
-    var cn = (D && D.cn) || XEM.cn;
+    if (D && D.cn !== XEM.theo) { XEM.theo = D.cn; XEM.cn = ''; }
+    var cn = XEM.cn || (D && D.cn);
     if (!XEM.d || tai || (cn && XEM.d.cn !== cn && XEM.d.dsCN.indexOf(cn) >= 0)) {
       o.innerHTML = '<h3>Xem lại chốt ca</h3><p class="cai" style="margin:0">Đang tải…</p>';
-      A.nv('ccXem', { cn: cn }).then(function (x) { if (!x || !x.ngay || !x.ds) { o.innerHTML = ''; return; } XEM.d = x; veXem(); }, function (er) { o.innerHTML = '<h3>Xem lại chốt ca</h3><p class="cai" style="margin:0">' + e(er.message) + '</p>'; });
+      var lan = ++XEM.lan;
+      A.nv('ccXem', { cn: cn }).then(function (x) { if (lan !== XEM.lan) return; if (!x || !x.ngay || !x.ds) { o.innerHTML = ''; return; } XEM.d = x; veXem(); }, function (er) { if (lan !== XEM.lan) return; o = $('ccXemO') || o; o.innerHTML = '<h3>Xem lại chốt ca</h3><p class="cai" style="margin:0 0 8px">' + e(er.message) + '</p><button type="button" class="nho" id="ccXemLai">Thử lại</button>'; o.querySelector('#ccXemLai').onclick = function () { veXem(true); }; });
       return;
     }
     var x = XEM.d, ng = x.ngay[XEM.ngay], CA3 = ['Ca 1', 'Ca 2', 'Ca 3'], r = {};
@@ -81,7 +83,7 @@
     o.innerHTML = h;
     [].forEach.call(o.querySelectorAll('[data-xn]'), function (b) { b.onclick = function () { XEM.ngay = +b.getAttribute('data-xn'); veXem(); }; });
     [].forEach.call(o.querySelectorAll('[data-mca]'), function (b) { b.onclick = function () { CHON.cn = x.cn; CHON.ngay = ng; CHON.ca = b.getAttribute('data-mca'); mo(); window.scrollTo(0, 0); }; });
-    [].forEach.call(o.querySelectorAll('[data-xcn]'), function (b) { b.onclick = function () { XEM.cn = b.getAttribute('data-xcn'); A.nv('ccXem', { cn: XEM.cn }).then(function (y) { XEM.d = y; veXem(); }); }; });
+    [].forEach.call(o.querySelectorAll('[data-xcn]'), function (b) { b.onclick = function () { XEM.cn = b.getAttribute('data-xcn'); veXem(); }; });
   }
   // 28/12 (Hào chọn): lệch quá mức cho phép → hỏi lần lượt 4 chỗ hay sai rồi mới ghi lý do. "Chưa rõ" vẫn gửi được, máy chủ báo quản lý ngay.
   var LY_LECH = ['Thối nhầm tiền', 'Khách dùng cọc', 'Hoàn tiền khách', 'Nhập sót', 'Ca trước lệch', 'Chưa rõ'];

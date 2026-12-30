@@ -28,7 +28,7 @@
     bo: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',
     khoa: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
   };
-  var CSS = '#tabHoiDap{--hd-the2:#252020;--hd-ok:#6FBF7E;--hd-xanh:#8FB6D9}' +
+  var CSS = '#tabHoiDap button:focus-visible{outline:2px solid var(--vang);outline-offset:2px}#tabHoiDap{--hd-the2:#252020;--hd-ok:#6FBF7E;--hd-xanh:#8FB6D9}' +
     '#tabHoiDap svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}' +
     '.hd-dau{display:flex;align-items:center;gap:8px;margin:4px 0 10px}.hd-dau h1{flex:1;margin:0;font-size:22px;line-height:1.2}.hd-dau h1 span{display:block;font-size:12px;font-weight:400;color:var(--phu);margin-top:2px;letter-spacing:0}' +
     '.hd-tron{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:10px;background:var(--the);border:1px solid var(--vien);display:grid;place-items:center;color:var(--kem);cursor:pointer}' +

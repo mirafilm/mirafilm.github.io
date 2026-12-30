@@ -26,7 +26,7 @@
         '<div class="cai" style="font-size:12.5px">' + e(s.ten) + ' nghỉ, ' + e(s === x.a ? x.b.ten : x.a.ten) + ' vào làm</div></div>' +
         (s.duyet ? '<span class="cai" style="color:var(--xanh)">' + MFIC('tick') + e(s.duyet) + '</span>' : coNut ? '<span class="cai" style="color:var(--vang)">Bạn duyệt</span>' : '<span class="cai">Chờ quản lý ' + e(s.cn) + '</span>') + '</div>';
     };
-    if (cheo.length) h += tieu('Đổi chéo chi nhánh', cheo.length) + '<div class="the" style="border-color:var(--vang)">' + cheo.map(function (x) {
+    if (cheo.length) h += (cheoDem ? tieu('Đổi chéo chi nhánh', cheoDem) : '<h2 class="dy-tieu">Đổi chéo chi nhánh<span>chờ bên kia</span></h2>') + '<div class="the" style="border-color:var(--vang)">' + cheo.map(function (x) {
       var minh = x.duyetA || x.duyetB;
       return '<div class="dy-m" style="padding:12px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(x.a.ten) + ' đổi với ' + e(x.b.ten) + '</b><span class="cai">' + e(x.luc.slice(11, 16)) + '</span></div>' +
         (x.ly_do ? '<p class="cai" style="margin:2px 0 0">' + e(x.ly_do) + '</p>' : '') + nuaCheo(x, x.a, x.duyetA) + nuaCheo(x, x.b, x.duyetB) +
@@ -152,7 +152,17 @@
     if (!$('dyNoi').innerHTML) $('dyNoi').innerHTML = '<p class="cai">Đang tải…</p>';
     var cu = A.nhoDoc && A.nhoDoc('duyet'), sCu = '';   // 05/12: hiện ngay danh sách lần trước, rồi thay bằng số mới
     if (cu) { cu.doi = A.nhoDoc('dsDoi') || []; cu.gio = A.nhoDoc('dsGio') || []; cu.dc = A.nhoDoc('doiChieu') || []; cu.cheo = A.nhoDoc('cheoDS'); if (!Array.isArray(cu.cheo)) cu.cheo = []; sCu = JSON.stringify(cu); ve(cu); }
-    Promise.all([A.nho('duyet'), A.nho('dsDoi').catch(function () { return []; }), A.nho('dsGio').catch(function () { return []; }), A.nho('doiChieu').catch(function () { return []; }), A.nho('cheoDS').catch(function () { return []; })]).then(function (r) { r[0].doi = r[1]; r[0].gio = r[2]; r[0].dc = r[3]; r[0].cheo = Array.isArray(r[4]) ? r[4] : []; if (JSON.stringify(r[0]) !== sCu) ve(r[0]); }, function (er) { if (!cu) $('dyNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    // phần nào tải hỏng thì giữ số lần trước và nói rõ, không để trống như đã hết việc
+    var loi = [], phu = function (lenh, ten) { return A.nho(lenh).then(function (x) { return Array.isArray(x) ? x : []; }, function () { loi.push(ten); var c = A.nhoDoc && A.nhoDoc(lenh); return Array.isArray(c) ? c : []; }); };
+    Promise.all([A.nho('duyet'), phu('dsDoi', 'đổi ca'), phu('dsGio', 'giờ làm'), phu('doiChieu', 'đối chiếu công'), phu('cheoDS', 'đổi chéo')]).then(function (r) {
+      r[0].doi = r[1]; r[0].gio = r[2]; r[0].dc = r[3]; r[0].cheo = r[4];
+      if (JSON.stringify(r[0]) !== sCu || $('dyLai')) ve(r[0]);
+      if (loi.length) baoLai('Chưa tải được ' + loi.join(', ') + '. Danh sách bên dưới có thể thiếu.');
+    }, function (er) { if (!cu) $('dyNoi').innerHTML = '<div class="bao" id="dyBao"></div>'; baoLai(er.message); });
+  }
+  function baoLai(t) {
+    var b = $('dyBao'); if (!b) return;
+    b.innerHTML = e(t) + ' <button type="button" class="kn2" id="dyLai">Thử lại</button>'; $('dyLai').onclick = function () { this.disabled = true; mo(); };
   }
   window.Duyet = { gan: function (ctx) { A = ctx; }, mo: mo };
 })();

@@ -31,24 +31,26 @@
 
   // ---------- Mã giảm giá ----------
   // 30/12 (Hào): quản lý tạo mã ngay ở đây, khỏi sang /booth. Kho mã chung 3 chi nhánh.
-  var TAO = false, TAO_XONG = '';
+  var TAO = false, TAO_XONG = '', DANG = false, TAO_LOI = '', TM = null;   // DANG, TM giữ ngoài thẻ: tab tự vẽ lại lúc đang gửi cũng không bấm tạo được lần hai, không mất số đang gõ
   function namSau() { var x = new Date(Date.now() + 7 * 36e5); x.setUTCFullYear(x.getUTCFullYear() + 1); return x.toISOString().slice(0, 10); }
   function formTao() {
-    var op = ''; for (var g = 10; g <= 120; g += 10) op += '<option value="' + g + '000"' + (g * 1000 === (GIA || 50000) ? ' selected' : '') + '>' + g + '.000đ</option>';
-    return '<div class="tm"><label>Mệnh giá<select id="tmGia">' + op + '</select></label><label>Số lượng<input id="tmSl" inputmode="numeric" maxlength="3" value="20"></label><label class="r2">Hết hạn<input id="tmHet" type="date" value="' + namSau() + '"></label>' +
-      '<p class="cai r2" style="margin:0">Mã vào kho chung của 3 chi nhánh. Các em lấy từng mã theo lý do như cũ.</p><button type="button" class="chinh r2" id="tmLuu">Tạo mã</button><div class="bao r2" id="tmBao" style="margin:0"></div></div>';
+    var op = ''; for (var g = 10; g <= 120; g += 10) op += '<option value="' + g + '000"' + (g * 1000 === (TM ? TM.gia : GIA || 50000) ? ' selected' : '') + '>' + g + '.000đ</option>';
+    return '<div class="tm"><label>Mệnh giá<select id="tmGia">' + op + '</select></label><label>Số lượng<input id="tmSl" inputmode="numeric" maxlength="3" value="' + e(TM ? TM.sl : 20) + '"></label><label class="r2">Hết hạn<input id="tmHet" type="date" value="' + e(TM ? TM.het : namSau()) + '"></label>' +
+      '<p class="cai r2" style="margin:0">Mã vào kho chung của 3 chi nhánh. Các em lấy từng mã theo lý do như cũ.</p><button type="button" class="chinh r2" id="tmLuu"' + (DANG ? ' disabled>Đang tạo…' : '>Tạo mã') + '</button><div class="bao r2" id="tmBao" role="alert" style="margin:0">' + e(TAO_LOI) + '</div></div>';
   }
   function ganTao() {
     if (!$('udTao')) return;
-    $('udTao').onclick = function () { TAO = !TAO; TAO_XONG = ''; veMa(); };
+    $('udTao').onclick = function () { TAO = !TAO; TAO_XONG = TAO_LOI = ''; if (!DANG) TM = null; veMa(); };
     if (!$('tmLuu')) return;
+    ['tmGia', 'tmSl', 'tmHet'].forEach(function (i) { $(i).disabled = DANG; $(i).oninput = $(i).onchange = function () { TM = { gia: +$('tmGia').value, sl: $('tmSl').value, het: $('tmHet').value }; window.thoiHai($('tmLuu')); }; });
     $('tmLuu').onclick = function () {
+      if (DANG) return;
       var b = this, a = { gia: +$('tmGia').value, sl: Math.round(Number($('tmSl').value)) || 0, het: $('tmHet').value };
       if (a.sl < 1 || a.sl > 200) { $('tmBao').textContent = 'Mỗi lần tạo từ 1 đến 200 mã'; return; }
-      $('tmBao').textContent = '';
+      $('tmBao').textContent = TAO_LOI = '';
       window.hai(b, 'Bấm lần nữa để tạo ' + a.sl + ' mã ' + k(a.gia), function () {
-        b.disabled = true;
-        A.nv('udTao', a).then(function (r) { TAO = false; TAO_XONG = 'Đã thêm ' + r.sl + ' mã ' + k(r.gia) + ' vào kho.'; return taiMa(); }, function (er) { b.disabled = false; $('tmBao').textContent = er.message; });
+        DANG = true; TM = { gia: a.gia, sl: a.sl, het: a.het }; veMa();
+        A.nv('udTao', a).then(function (r) { DANG = TAO = false; TM = null; TAO_XONG = 'Đã thêm ' + r.sl + ' mã ' + k(r.gia) + ' vào kho.'; return taiMa(); }, function (er) { DANG = false; TAO_LOI = er.message; if (SEG === 'ma') veMa(); });
       });
     };
   }

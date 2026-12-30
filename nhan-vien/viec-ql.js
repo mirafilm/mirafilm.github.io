@@ -159,7 +159,7 @@
       (k.mon || []).map(function (m, i) { so[i] = Number(m.ton) || 0; var dn = m.nhom !== nhom ? '<p class="vq-nhom">' + e(nhom = m.nhom) + '</p>' : '';
         return dn + '<div class="vq-dem-r"><button class="vq-chup" data-chup="' + i + '" aria-label="Ảnh ' + e(m.ten) + '">' + anh(m) + '</button><span class="vq-tt"><span>' + e(m.ten) + '</span><small>' + e(k.nhanMin || 'tối thiểu') + ' ' + e(sl(m.min)) + ' ' + e(m.dvt) + '<span class="vq-truoc" id="vqT' + i + '"></span></small></span>' +
           '<span class="vq-sl"><button data-tr="' + i + '" aria-label="Bớt 1">−</button><input id="vqS' + i + '" data-so="' + i + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="Số ' + e(m.ten) + '" class="' + (typeof m.min === 'number' && so[i] < m.min ? 'thieu' : '') + '" value="' + sl(so[i]) + '"><button data-co="' + i + '" aria-label="Thêm 1">+</button></span></div>'; }).join('') +
-      '<button class="chinh" id="vqXongKiem">Xong kiểm</button>';
+      '<p class="bao" id="vqKiemBao" role="alert" style="margin:8px 0"></p><button class="chinh" id="vqXongKiem">Xong kiểm</button>';
     o.lastChild.innerHTML = h; $('vqDong').onclick = function () { o.remove(); };
     // 15/12: quản lý gõ thẳng số (0,5 được), − / + vẫn còn để chỉnh 1 đơn vị. Số khác lần kiểm trước thì hiện "trước X" dưới ô.
     var goc = (k.mon || []).map(function (m) { return Number(m.ton) || 0; });
@@ -179,8 +179,8 @@
       b.onblur = function () { var n = doc(b.value); dat(i, n == null ? so[i] : n); };
       b.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); if (oSo[j + 1]) oSo[j + 1].focus(); else b.blur(); } };
     });
-    [].forEach.call(o.querySelectorAll('[data-chup]'), function (b) { b.onclick = function () { $('vqBao').textContent = 'Ảnh lấy từ cột Hình ảnh tab Phụ kiện (sheet Tổng hợp tuần). Món chưa có ảnh: dán ảnh vào ô đó, app tự cập nhật trong ngày.'; }; });
-    $('vqXongKiem').onclick = function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.disabled = true; A.nv('vqlKiem', { loai: k.loai, cn: k.cn, so: (function () { var g = {}; (k.mon || []).forEach(function (m, i) { g[m.dong] = so[i]; }); return g; })() }).then(function () { o.remove(); mo(); }, function (er) { $('vqBao').textContent = er.message; }); };
+    [].forEach.call(o.querySelectorAll('[data-chup]'), function (b) { b.onclick = function () { $('vqKiemBao').textContent = 'Ảnh lấy từ cột Hình ảnh tab Phụ kiện (sheet Tổng hợp tuần). Món chưa có ảnh: dán ảnh vào ô đó, app tự cập nhật trong ngày.'; }; });
+    $('vqXongKiem').onclick = function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); var b = this; b.disabled = true; $('vqKiemBao').textContent = ''; A.nv('vqlKiem', { loai: k.loai, cn: k.cn, so: (function () { var g = {}; (k.mon || []).forEach(function (m, i) { g[m.dong] = so[i]; }); return g; })() }).then(function () { o.remove(); mo(); }, function (er) { b.disabled = false; if ($('vqKiemBao')) $('vqKiemBao').textContent = er.message; }); };
   }
   window.vqMoKiem = moKiem;
   // 15/12 (Hào): màn Đặt hàng – món cần đặt kèm link mua lấy từ sheet (Tồn kho cột "Link mua hàng", Phụ kiện cột "Link đặt"); quản lý dán link mới thì app ghi ngược vào ô đó
