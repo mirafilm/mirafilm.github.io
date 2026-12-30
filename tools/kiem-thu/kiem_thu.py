@@ -1444,11 +1444,11 @@ async def main():
         kt(not pg._loi, 'chạm ô chỉnh ảnh không lỗi JS %s' % pg._loi); await pg.close()
         pg = await trang(b, '/chon-anh/#thuMucThu123456', ua=IP, di_dong=True, init=CHIA.replace('return Promise.resolve()', "return _chia.length<2?Promise.reject(new DOMException('x','NotAllowedError')):Promise.resolve()"))
         await pg.route('https://script.google.com/**', moGia); await pg.route('**/chon-chung*', lambda r: r.abort())
-        goc_gia = []
+        goc_gia = []; ANH_GIA = __import__('base64').b64decode('R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==').ljust(50000, b'\0')   # ảnh thật 1 điểm, độn cho đủ 50.000 byte
         async def gocGia(route):
             goc_gia.append(route.request.url)
             if route.request.url.endswith('=d'): return await route.fulfill(status=403, body='x', headers={'Access-Control-Allow-Origin': '*'})
-            await route.fulfill(status=200, content_type='application/octet-stream', body=b'x' * 50000, headers={'Access-Control-Allow-Origin': '*'})
+            await route.fulfill(status=200, content_type='application/octet-stream', body=ANH_GIA, headers={'Access-Control-Allow-Origin': '*'})
         await pg.route('https://lh3.googleusercontent.com/**', gocGia)
         await pg.reload(); await pg.wait_for_timeout(1500); await pg.evaluate("moZoom(0)"); await pg.tap('.zluu'); await pg.wait_for_timeout(500)
         kt(await pg.inner_text('.zluu') == 'Bấm để lưu' and len(goc_gia) == 2, 'Lưu ảnh: nguồn 1 hỏng thì lấy nguồn 2; tải lâu quá thì nút đổi thành Bấm để lưu')
@@ -1458,8 +1458,8 @@ async def main():
         await pg.evaluate("navigator.share=()=>Promise.reject(new DOMException('x','NotAllowedError'));0"); await pg.tap('.zluu'); await pg.wait_for_timeout(300)
         kt(await pg.evaluate("(ve(), document.querySelector('#zimg img.full').src.indexOf('blob:') === 0)"), 'Lưu ảnh: bảng chia sẻ bị chặn thì hiện bản nét để nhấn giữ, vẽ lại vẫn còn')
         await pg.evaluate("TREO_MS=300;window.fetch=function(u,o){return new Promise(function(_,x){o.signal.addEventListener('abort',function(){x(new DOMException('x','AbortError'))})})};moZoom(1);0")
-        await pg.tap('.zluu'); await pg.wait_for_timeout(1000)
-        kt(await pg.inner_text('.zluu') == 'Lưu ảnh' and await pg.locator('#zimg img.full').count() == 1, 'Lưu ảnh: mạng treo thì tự chuyển sang bản nét để nhấn giữ')
+        await pg.evaluate("window._t=[];window.toast=function(x){_t.push(x)};0"); await pg.tap('.zluu'); await pg.wait_for_timeout(1000)
+        kt(await pg.inner_text('.zluu') == 'Lưu ảnh' and await pg.evaluate("_t.length === 2 && /^Nhấn giữ/.test(_t[0]) && !document.querySelector('#zimg img.full')"), 'Lưu ảnh: mạng treo thì tự chuyển sang bản nét; bản nét cũng hỏng thì báo lỗi, trả lại ảnh đang xem')
         await pg.evaluate("S.zoom = null; ve(); 0"); await pg.close()
         pg = await trang(b, '/chon-anh/#demo2nhom'); await pg.wait_for_timeout(500)
         xl = await pg.evaluate("""(async function () { S.daChonK = true; S.buoc = 2; S.act = 0; dat(1); ceMo(0); ceXoay(); S.ce.z = 1.5; S.ce.tay = true; ceDong(true); await new Promise(function (r) { setTimeout(r, 900); });

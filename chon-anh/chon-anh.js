@@ -464,8 +464,11 @@ function nutLuuVe(id) { [].forEach.call(document.querySelectorAll('[data-luu]'),
 function xuongMay(f) { var u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
 function gocSrc(id) { var o = GOC[id]; return o && o.file ? o.url || (o.url = URL.createObjectURL(o.file)) : 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w4000'; }
 function giuDeLuu(a) {   // không có bảng chia sẻ: thay bản nét vào màn xem lớn và cho nhấn giữ
-  if (S.zoom !== S.anh.indexOf(a)) return toast(T('luuLoi'));
-  S.zoomGoc = a.id; var im = zImg(); if (im) { im.classList.add('full'); im.src = gocSrc(a.id); } else ve();
+  var i = S.anh.indexOf(a); if (S.timMo && S.zoom === null) { S.timMo = false; moZoom(i); }   // bấm từ bảng ảnh đã tim: mở ảnh lên mới nhấn giữ được
+  if (S.zoom !== i) return toast(T('luuLoi'));
+  S.zoomGoc = a.id; var im = zImg(); if (!im) { ve(); im = zImg(); }
+  im.onerror = function () { im.onerror = null; if (S.zoomGoc !== a.id) return; S.zoomGoc = null; ve(); toast(T('luuLoi')); };   // trình duyệt chặn cả bản nét: trả lại ảnh đang xem
+  im.classList.add('full'); im.src = gocSrc(a.id);
   toast(T('luuGiu'));
 }
 function luuAnh(ds) {
@@ -1007,7 +1010,7 @@ function gui() {
     .catch(function (e) { guiHet(); if (window.NHOM) NHOM.dongBo(); demCA('guiloi'); ve(); alert(T('chuaGui', loiDich(e.message || e))); });
 }
 // xem lớn: tải bản nét hơn (1600px) cho tấm đang xem
-function thoiTai() { clearTimeout(S.gocHen); S.zoomGoc = null; var a = S.anh[S.zoom], o = a && GOC[a.id]; if (o && !o.bam && !o.file) boGoc(a.id); }   // rời tấm đang xem: thôi tải dở nếu khách chưa bấm Lưu
+function thoiTai() { clearTimeout(S.gocHen); S.zoomGoc = null; var a = S.anh[S.zoom], o = a && GOC[a.id]; if (o && o.file) { o.bam = o.giu = false; } else if (o && !o.bam) boGoc(a.id); }   // rời tấm đang xem: thôi tải dở nếu khách chưa bấm Lưu
 function moZoom(i) {
   if (S.zoom !== i) thoiTai();
   S.zoom = i; Z = { s: 1, x: 0, y: 0 }; ve();
