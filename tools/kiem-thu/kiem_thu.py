@@ -1638,8 +1638,11 @@ async def main():
         # khoản chi của người trước lưu hỏng sau khi đổi người: không báo lỗi lên ô của người sau, không lỗi JS
         await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '45000'); PHIEN_GIA['chiHong'] = True; PHIEN_GIA['giu_lenh'] = ('chiThem', asyncio.Event()); await pg.click('#ccChiLuu'); await pg.wait_for_timeout(200); await vao_lai('nv@mirafilm.vn')
         await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '12000'); PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(500)
-        kt(await pg.inner_text('#ccChiBao') == '' and await pg.input_value('#ccChiSo') == '12.000' and await pg.locator('#ccChiLuu:not([disabled])').count() == 1 and not pg._loi, 'chốt ca: khoản chi người trước lưu hỏng → không đụng ô chi của người sau %s' % pg._loi)
-        await pg.click('#ccChiMo'); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); PHIEN_GIA.pop('emNV')
+        kt(await pg.inner_text('#ccChiBao') == '' and await pg.input_value('#ccChiSo') == '12.000' and await pg.locator('#ccChiLuu:not([disabled])').count() == 1 and 'có thể chưa lưu' in await pg.inner_text('#mfToast') and not pg._loi, 'chốt ca: khoản chi người trước lưu hỏng → có báo, không đụng ô chi của người sau %s' % pg._loi)
+        # lưu khoản chi xong mà số két mới chưa về: chạm Lưu lần nữa không ghi hai khoản
+        so_chi = len(PHIEN_GIA['chi']); PHIEN_GIA['giu_lenh'] = ('ccMo', asyncio.Event()); await pg.click('#ccChiLuu'); await pg.wait_for_timeout(400); await pg.evaluate("document.getElementById('ccChiLuu').click()"); await pg.wait_for_timeout(300)
+        PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(500); kt(len(PHIEN_GIA['chi']) == so_chi + 1 and await pg.input_value('#ccChiSo') == '', 'chốt ca: chạm Lưu khoản chi hai lần lúc số két chưa về → chỉ ghi một khoản')
+        PHIEN_GIA['chi'] = PHIEN_GIA['chi'][:so_chi]; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); PHIEN_GIA.pop('emNV')
         await pg.click('#thanh >> text=Ca'); await pg.evaluate("document.getElementById('tabChot').innerHTML=''"); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
         kt(await pg.input_value('#ccBG') == '8.200.000' and 'mfcc|CN1|2026-12-04|Ca 2' in await pg.evaluate('Object.keys(localStorage).join()'), 'chốt ca: nháp tự lưu trong máy (mở lại vẫn còn)')
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))

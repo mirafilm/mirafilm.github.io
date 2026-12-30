@@ -98,10 +98,15 @@
   // vừa thêm hoặc xoá khoản chi: số két trên màn còn là số cũ tới khi tải lại xong, chưa cho gửi chốt ca
   function chiDoi() { DOI_CHI++; mo(); }
   // thêm hoặc xoá khoản chi: từ lúc bấm tới lúc máy chủ trả lời cũng chưa cho gửi chốt ca
+  function hongTruoc() { DOI_CHI++; A.bao('Có khoản chi hoặc hoàn gửi lúc nãy có thể chưa lưu. Xem lại danh sách khoản chi.'); }   // gửi hỏng sau khi đã đổi người hoặc đổi ca
   function goiChi(lenh, v, hong) {
     var luot = LUOT; DANG_CHI++;   // LUOT đổi = người khác đã đăng nhập: ô chi và câu báo trên màn không còn là của người gửi
-    A.nv(lenh, v).then(function () { DANG_CHI--; if ($('ccChiLuu')) $('ccChiLuu').disabled = DANG_CHI > 0; if (luot === LUOT && lenh === 'chiThem' && $('ccChiF')) $('ccChiF').removeAttribute('data-k'); chiDoi(); },
-      function (er) { DANG_CHI--; if ($('ccChiLuu')) $('ccChiLuu').disabled = DANG_CHI > 0; if (luot === LUOT) hong(er); else DOI_CHI++; });
+    A.nv(lenh, v).then(function () {
+      DANG_CHI--;   // cùng người: nút Lưu vẫn khoá tới khi vẽ lại, mở sớm thì chạm lần nữa ghi hai khoản
+      if (luot !== LUOT) { if ($('ccChiLuu')) $('ccChiLuu').disabled = DANG_CHI > 0; } else if (lenh === 'chiThem' && $('ccChiF')) $('ccChiF').removeAttribute('data-k');
+      chiDoi();
+    },
+      function (er) { DANG_CHI--; if ($('ccChiLuu')) $('ccChiLuu').disabled = DANG_CHI > 0; if (luot === LUOT) hong(er); else hongTruoc(); });
   }
   function hoanDo() {   // còn khoản hoàn chưa lưu thì chưa cho gửi chốt ca (gửi rồi nhân viên không sửa được nữa)
     if (HOAN && (HOAN.dang || HOAN.so || HOAN.may || HOAN.ly || HOAN.nd)) return 'Khoản hoàn chưa lưu. Bấm Lưu khoản hoàn, hoặc chạm + hoàn tiền khách lần nữa để bỏ.';
@@ -280,7 +285,7 @@
             HOAN.trungId = r.id || 0;   // xác nhận đúng khoản này: có khoản mới hơn (kể cả khoản vừa lưu mà mất mạng) thì máy chủ hỏi lại
             HOAN.trung = 'Đã có khoản hoàn cùng số tiền ở máy này lúc ' + r.gio + ' (' + r.nguoi + (r.ca && r.ca !== D.ca ? ', tính vào ' + r.ca : '') + '). Hoàn trên máy booth thì máy tự ghi, không cần ghi lại.'; ve();
           });
-        }, function (er) { DANG_HOAN--; if (HOAN !== h) { DOI_CHI++; return; } h.dang = false; khoaHoan(false); $('ccHoanBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản hoàn cần mạng để lưu, thử lại sau.' : er.message; });
+        }, function (er) { DANG_HOAN--; if (HOAN !== h) { hongTruoc(); return; } h.dang = false; khoaHoan(false); $('ccHoanBao').textContent = mangLoi(er) ? 'Mất mạng. Khoản hoàn cần mạng để lưu, thử lại sau.' : er.message; });
       };
       if (HOAN && HOAN.dang) { khoaHoan(true); $('ccHoanBao').textContent = 'Đang lưu…'; }
     }
