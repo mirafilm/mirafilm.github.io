@@ -101,7 +101,7 @@ function maTheoDoiVe() {
 function maGhi(ly) { var i = String(ly).indexOf(' – '); return i < 0 ? '' : ly.slice(i + 3); }
 function maSuaLy(b, a) {
   b.disabled = true;
-  return goi('maSuaLy', a).then(function (r) { bao(a.dung ? 'Đã giữ lý do cũ' : 'Đã sửa lý do mã ' + r.ma + (r.tich ? '. Lượt này đã tích cho khách thân thiết số cuối ' + r.tich + ', app không tự trừ' : ''), true); if (MA_PHAN === 'td') maTheoDoi(); else maTai(); }, function (e) { b.disabled = false; bao(e.message); });
+  return goi('maSuaLy', a).then(function (r) { bao(a.dung ? 'Đã giữ lý do cũ' : 'Đã sửa lý do mã ' + r.ma + (r.tich ? '. Lượt này đã tích cho khách thân thiết số cuối ' + r.tich + ', app không tự trừ' : ''), true); if (MA_PHAN === 'td') maTheoDoi(); else if (MA_PHAN === 'ds') maTai(); }, function (e) { b.disabled = false; bao(e.message); });
 }
 function maDoiNhanh(b) { var x = MA_D.ds.filter(function (y) { return y.ma === b.dataset.ma; })[0]; maSuaLy(b, { ma: x.ma, lyId: x.nghi.id, ghi: maGhi(x.ly) }); }
 function maMoSua(b) {   // Danh sách mã › Sửa lý do: ô chọn ngay trong dòng
