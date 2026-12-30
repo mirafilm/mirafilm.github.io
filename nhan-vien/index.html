@@ -465,7 +465,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   <button data-t="tabUuDai" id="nUuDai" data-dong="lac"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
-<script src="/chung/nut.js?v=9f10b5fc"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
+<script src="/chung/nut.js?v=f9ce79b2"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
 <script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=881f22e1"></script>
 <script src="khach.js?v=d7c3e84f"></script>
 <script src="gio-nam.js?v=3d0b7916"></script><script src="dang-ky.js?v=fd01e738"></script>
@@ -532,7 +532,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   }
   if (window.DEM) {
     DEM.batDau('nv', function () { return !!NV && !NV.ql && !NV.admin && !NV.chiXem && !XEM; }); DEM.buoc('mo');
-    if (!window.MF_DEMO) setTimeout(function () { fetch('/cau-hinh/mirafilm.json').then(function (r) { return r.json(); }).then(function (j) { DEM.bat(j.dem_thao_tac && j.dem_thao_tac.app_nv); }).catch(function () { }); }, 3000);
+    if (!window.MF_DEMO) setTimeout(function () { fetch('/cau-hinh/mirafilm.json', { nen: true }).then(function (r) { return r.json(); }).then(function (j) { DEM.bat(j.dem_thao_tac && j.dem_thao_tac.app_nv); }).catch(function () { }); }, 3000);
   }
   function chonTab(t) {
     if (window.DEM) { DEM.dem('tab_' + t); demTabChot(t); }
