@@ -865,7 +865,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // Chi hien khi API tra A.bat_gy hoac #demo.
   // Moi album gop y 1 lan (localStorage + khoa duy nhat phia may chu, A.gy). Gui: POST {fn:'btGopY', args:[{album, muc, ly, ghi}]}.
   var LY_PB = [['nv', ['cho', 'hd', 'td']], ['ht', ['may', 'in', 'al']]], LY_SB = [['nv', ['cho', 'hd', 'td']], ['ht', ['may', 'phong', 'mau']]];   // 15/12 16h Hào: bộ SB mới, 'mau' = màu ảnh, phông nền
-  var GY = { muc: 0, ly: {}, ghi: '' }, GY_XONG = false, LA_THU = false;   // LA_THU: album của lượt chụp test, đã biết thì giữ tới khi đóng trang
+  var GY = { muc: 0, ly: {}, ghi: '' }, GY_XONG = false, LA_THU = '';   // LA_THU = 'pb' | 'sb': album của lượt chụp test, đã biết thì giữ tới khi đóng trang
  
   try { GY_XONG = !DEMO && localStorage.getItem('mf_gy_' + ID) === '1'; } catch (e) { }
   var iconMat = function (i) { return '<svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10.5" cy="12" r="1.6" fill="currentColor"/><circle cx="19.5" cy="12" r="1.6" fill="currentColor"/><path d="' + ['M9.5 21q5.5-4.5 11 0', 'M9.5 19.5h11', 'M9 17.5q6 6 12 0'][i] + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'; };
@@ -876,7 +876,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (A.gy_sb) t = Object.assign({}, t, { gyNhom: Object.assign({}, t.gyNhom, t.sb.gyNhom), gyLyD: Object.assign({}, t.gyLyD, t.sb.gyLyD), gyOnD: Object.assign({}, t.gyOnD, t.sb.gyOnD), gyTotD: Object.assign({}, t.gyTotD, t.sb.gyTotD) });
     if (A.gy) GY_XONG = true;
     var es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var mk = [L, GY_XONG, GY.muc, !!A.gy_sb].join('|');
+    var mk = [L, GY_XONG, GY.muc, !!A.gy_sb, !!LA_THU].join('|');
     if (!k.hidden && k.dataset.m === mk) return;   // 27/12: thẻ hiện từ lúc ảnh còn đang gửi lên, trang vẽ lại nhiều lần → không làm mất chữ khách đang gõ
     k.dataset.m = mk; k.hidden = false;
     if (GY_XONG) { k.className = 'gy xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg><h2 id="gyT">' + t.gyCam + '</h2><p class="phu" style="margin:0">' + t.gyCam2 + '</p>'; return; }
@@ -1143,7 +1143,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     var loai = x.loai === 'sb' ? 'sb' : 'pb', ok = '<div class="ok">' + iconOk;
     if (!KQ.kq && !x.da && !KQ.thu && !DEMO && !x.thu) { var nho = kqDoc(); KQ.thu = true; if (nho) { dangTich(k, t); kqGui({ sdt: nho, tu: 1 }, true); return; } }
     if (KQ.dang && !KQ.kq) { if (k.hidden) dangTich(k, t); return; }
-    var mk = L + '|' + KQ.buoc + '|' + (KQ.kq ? JSON.stringify(KQ.kq) : '') + '|' + x.da;
+    var mk = L + '|' + KQ.buoc + '|' + (KQ.kq ? JSON.stringify(KQ.kq) : '') + '|' + x.da + '|' + !!x.thu;
     if (!k.hidden && k.dataset.m === mk) return;
     k.dataset.m = mk; k.hidden = false;
     var r = KQ.kq;
@@ -1220,7 +1220,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       // khách vừa đổi lựa chọn trong lúc đang hỏi: câu trả lời này có thể là bản cũ → giữ lựa chọn trên máy, lần hỏi sau lấy lại
       if (A && (ST.dang || ST_LUOT !== bs)) j.d.st = A.st;
       if (A && KQ_LUOT !== bk && j.d.kq) j.d.kq = A.kq || j.d.kq;
-      A = j.d; if (A.kq && A.kq.thu) LA_THU = true; else if (LA_THU) A.kq = { loai: A.gy_sb ? 'sb' : 'pb', da: '', thu: true }; VIEN = A.vien && A.vien.mau ? A.vien : null;
+      A = j.d; if (A.kq && A.kq.thu) LA_THU = A.kq.loai || 'pb'; else if (LA_THU) A.kq = { loai: LA_THU, da: '', thu: true }; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       giuCho(function () { veKQ(); veST(); veGY(); veGN(); });   // lần hỏi trước có thẻ chưa đọc được thì lần này hiện
       if (TAM.mo && !TAM.xong && !ST.dang && stCua().chon) { dongTam(); veST(); }   // người khác cùng link album vừa trả lời: cất tấm, không hỏi đè

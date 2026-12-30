@@ -2726,6 +2726,14 @@ async def main():
             await pg.click('#gy [data-muc="3"]'); await pg.click('#gyGui'); await pg.wait_for_selector('#gy.xong', timeout=5000); gui = await pg.evaluate('window.__gui')
             kt(not any('btGopY' in x for x in gui) and not await pg.evaluate("localStorage.getItem('mf_gy_abcdefgh2345')"), 'album lượt test (%s): gửi góp ý thử không gửi lên máy chủ' % ngon)
             await pg.close()
+        # Codex 30/12: lần tải sau mới biết là lượt test → thẻ vẽ lại có ghi chú; lần sau nữa thiếu cờ thì vẫn giữ là test, đúng loại self-booth
+        PHIEN_GIA['album'] = {'tep': ['anh1.jpg'], 'phong': 'The Drama', 'kq': {'loai': 'sb', 'da': ''}}
+        pg = await trang(b, '/a/#abcdefgh2345'); await pg.wait_for_selector('#kqSdt', timeout=8000); truoc = await pg.locator('.thuN').count()
+        PHIEN_GIA['album']['kq'] = {'loai': 'sb', 'da': '', 'thu': True}
+        await pg.wait_for_selector('#kq .thuN', timeout=20000); giua = await pg.locator('.thuN').count(); PHIEN_GIA['album'].pop('kq')
+        async with pg.expect_response(lambda r: '/album/' in r.url, timeout=20000): pass
+        await pg.wait_for_timeout(400)
+        kt(truoc == 0 and giua == 2 and await pg.locator('.thuN').count() == 2, 'album: biết là lượt test ở lần tải sau thì thẻ đổi theo và giữ nguyên %s %s' % (truoc, giua)); await pg.close()
         # 30/12: vừa đạt mốc 3 thì thanh tiến độ tính từ đầu vòng (3/5 = 60%), không về 0; đủ lượt trong ngày thì nói rõ tối đa mấy lượt
         PHIEN_GIA['album']['kq'] = {'loai': 'pb', 'da': ''}
         for ngon, tra, js, dung in (('vi', {'sdt3': '567', 'ten': 'Như', 'n': 3, 'qua_moi': {'moc': 3, 'het': '2027-02-28'}}, "document.querySelector('#kq .bar i').style.width", '60%'),
