@@ -85,6 +85,7 @@
   // 28/12 (Hào chọn): lệch quá mức cho phép → hỏi lần lượt 4 chỗ hay sai rồi mới ghi lý do. "Chưa rõ" vẫn gửi được, máy chủ báo quản lý ngay.
   var LY_LECH = ['Thối nhầm tiền', 'Khách dùng cọc', 'Hoàn tiền khách', 'Nhập sót', 'Ca trước lệch', 'Chưa rõ'];
   function duHoi(h) { return !!(h && h.dem && h.hoan && h.coc && h.pk && h.ly); }
+  var DANG_MO = '<div class="the"><p class="cai">Đang mở chốt ca…</p></div>';
   function thieu(v) { return v.nhan === '' || v.banGiao === '' || !v.nv.length; }   // chưa có người trong ca, nhận két hoặc đếm thật
   function duGT(lechTo) { var t = String(V.giaiTrinh || '').trim(), h = V.hoi || {}; return lechTo ? duHoi(h) && (h.ly === 'Chưa rõ' || t.length >= 4) : t.length >= 8; }
   function ghepGT() {   // câu gửi đi (Sheets, tab Duyệt đọc thẳng câu này)
@@ -264,7 +265,7 @@
         ev.preventDefault(); if (HOAN && HOAN.dang) return;
         var truoc = dsHoan(D), h = HOAN = HOAN || {}; h.dang = true; khoaHoan(true); $('ccHoanBao').textContent = 'Đang lưu…';   // khoá ô tới khi máy chủ trả lời: câu trả lời chỉ nói về đúng khoản này
         A.nv('hoanThem', { cn: D.cn, ngay: D.ngay, ca: D.ca, so: soCua(h.so), may: h.may || '', ly: h.ly || '', nd: h.nd || '', chac: h.trung ? h.trungId : 0 }).then(function (r) {
-          if (HOAN !== h) return;   // đã sang ca khác
+          if (HOAN !== h) { if (!r || !r.trung) DOI_CHI++; return; }   // đã sang ca khác hoặc người khác đăng nhập: lần gửi tới phải tải lại số két trước
           if (!r || !r.trung) { HOAN = null; chiDoi(); return; }
           // có rồi (máy booth hoặc bạn khác vừa ghi): tải lại số mới trước, hết lệch thì thôi, đừng mời ghi thêm
           h.dang = false;   // tải lại mà mất mạng thì ô vẫn mở ra, còn nguyên chữ đã gõ
@@ -330,12 +331,12 @@
         : { nv: (A.NV.ql && d.dangCa.indexOf(A.NV.ten) < 0 ? d.dangCa.slice() : [A.NV.ten].concat(d.dangCa.filter(function (t) { return t !== A.NV.ten; }))).slice(0, d.cn2 ? 4 : 2), nhan: '', dtTM: '', pkTM: '', pkCK: '', ckDoi: '', ck2: 1, banGiao: '', chuLay: '', giaiTrinh: '', hoi: {}, viec: {} });
       ve();
     };
-    if (!D) tab.innerHTML = '<div class="the"><p class="cai">Đang mở chốt ca…</p></div>';
+    if (!D) tab.innerHTML = DANG_MO;
     // nhiều lần tải chồng nhau: chỉ lấy câu trả lời của lần sau cùng, câu cũ về muộn không được đè số két mới. Việc chờ sau khi tải thì dồn cho lần đó
     var doi = DOI_CHI, lan = ++MO_LAN; if (MO_SAU.kc !== kc) MO_SAU = []; MO_SAU.kc = kc; if (typeof sau === 'function') MO_SAU.push(sau);
     A.nv('ccMo', { cn: cn, ngay: CHON.ngay, ca: CHON.ca }).then(function (d) { if (lan !== MO_LAN) return; DA_TAI = doi; ls(kc, d); dung(d); var cho = MO_SAU; MO_SAU = []; if (!d.khongCo) cho.forEach(function (f) { f(); }); },
       function (er) { if (lan !== MO_LAN) return; MO_SAU = []; var cu = ls(kc); if (mangLoi(er) && cu) { dung(cu); A.bao('Đang mất mạng. Dùng số đã tải lúc trước, nháp vẫn tự lưu.'); } else tab.innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
   }
-  window.ChotCa = { gan: function (ctx) { if (A && A.NV.email !== ctx.NV.email) { HOAN = null; $('tabChot').innerHTML = ''; } A = ctx; },   // người khác đăng nhập: bỏ khoản hoàn, khoản chi người trước gõ dở
+  window.ChotCa = { gan: function (ctx) { if (A && A.NV.email !== ctx.NV.email) { HOAN = null; $('tabChot').innerHTML = DANG_MO; } A = ctx; },   // người khác đăng nhập: bỏ khoản hoàn, khoản chi người trước gõ dở
     mo: mo, guiHop: guiHop };
 })();
