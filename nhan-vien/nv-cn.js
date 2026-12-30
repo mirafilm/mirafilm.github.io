@@ -47,7 +47,7 @@
     A.nv('nvCN', {}).then(function (d) {
       D = d;
       o.innerHTML = '<p class="cai" style="margin:0 0 8px">Bấm chi nhánh để thêm hoặc bỏ. Người được thêm thấy Chốt ca, Lượt khách của chi nhánh đó ngay; Bảng ca có tên họ sau khoảng 10 phút. Bạn chỉnh được ' + e(d.qlCN.join(', ')) + '.</p>' +
-        '<input class="nc-tim" type="search" id="ncTim" placeholder="Tìm tên hoặc mã NV" autocomplete="off" value="' + e(LOC) + '"><div class="nc-ds"></div>';
+        '<input class="nc-tim" type="search" id="ncTim" placeholder="Tìm tên hoặc mã nhân viên" autocomplete="off" value="' + e(LOC) + '"><div class="nc-ds"></div>';
       $('ncTim').oninput = function () { LOC = this.value; ve(); };
       o.querySelector('.nc-ds').onclick = function (ev) {
         var b = ev.target.closest('button[data-cn]'); if (!b) return;

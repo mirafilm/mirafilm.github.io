@@ -42,7 +42,7 @@
         '<label for="ckLuc">Lúc chi</label><select id="ckLuc">' + lc.map(function (x, i) { return '<option value="' + i + '"' + (i === mac ? ' selected' : '') + '>' + e(x.nhan) + '</option>'; }).join('') + '</select><p class="ck-goi" id="ckGoi"></p>' +
         '<label for="ckSo">Số tiền</label><input id="ckSo" inputmode="numeric" placeholder="0">' +
         '<label for="ckK">Khoản mục</label><select id="ckK">' + (d.cn[CN].khoan || []).map(function (k) { return '<option>' + e(k) + '</option>'; }).join('') + '</select>' +
-        '<label for="ckND">Nội dung</label><input id="ckND" maxlength="200" placeholder="VD: mua bóng đèn phòng The Pop Art">' +
+        '<label for="ckND">Nội dung</label><input id="ckND" maxlength="200" placeholder="Ví dụ: mua bóng đèn phòng The Pop Art">' +
         '<label for="ckAnh">Ảnh hoá đơn</label><input id="ckAnh" type="file" accept="image/*"><img id="ckXem" class="ck-xem ck-an" alt="">' +
         '<button class="ck-luu" id="ckLuu">Lưu khoản chi</button><div class="ck-bao" id="ckBao"></div>';
       $('ckDong').onclick = dong;
