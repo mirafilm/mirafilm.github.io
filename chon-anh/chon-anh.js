@@ -68,13 +68,15 @@ function dsKhung() { return Object.keys(KHUNG).filter(function (k) { var g = S.g
 // 30/12: bước 2 mở bằng lưới khung nhìn đủ cả tờ; ghép rồi thì chỉ còn 1 hàng tên khung + nút Đổi khung. Máy không giữ nút Gửi in thì theo khung của máy chính.
 function theoMayChinh() { return !!(window.NHOM && NHOM.footHtml()); }
 function luoiKhung() { return dsKhung().every(function (k) { return KHUNG[k].mau; }); }
-function doiKhung(k) { S.ganK[S.khung] = { gan: S.gan, act: S.act }; var g = S.ganK[k]; S.khung = k; S.gan = g ? g.gan : {}; S.act = g ? g.act : 0; S.snk = null; }
+function daChon() { return !!S.daChonK || Object.keys(S.gan).length > 0; }   // mở lại link, nhận nút Gửi in: đã có ảnh trong khung thì coi như đã chọn khung
+// đang dùng khung nào thì khung đó không nằm trong ganK, để gỡ ảnh không dồn số thứ tự 2 lần
+function doiKhung(k) { S.ganK[S.khung] = { gan: S.gan, act: S.act }; var g = S.ganK[k]; delete S.ganK[k]; S.khung = k; S.gan = g ? g.gan : {}; S.act = g ? g.act : 0; S.snk = null; }
 function khoangO() { var n = dsKhung().map(function (k) { return KHUNG[k].o.length; }); return T('canOKhoang', Math.min.apply(null, n), Math.max.apply(null, n)); }
 function luoiHtml() {
   return '<div class="b2w lk"><div class="lkd"><button class="lui" data-k="b1" aria-label="' + T('veB1') + '">' + ic('lui') + '<span>' + T('veB1') + '</span></button><span class="lb">' + T('daThich', dsTim().length) + '</span></div>' +
     '<div class="b1h"><b>' + T('chonKhungH') + '</b><span>' + T('chonKhungP') + '</span></div><div class="lkg">' + dsKhung().map(function (k) {
       var tong = KHUNG[k].o.length, g = k === S.khung ? S.gan : (S.ganK[k] || {}).gan || {}, d = Object.keys(g).filter(function (o) { return +o < tong; }).length;
-      return '<button data-mau="' + k + '"' + (k === S.khung && S.daChonK ? ' class="on"' : '') + '><img alt="" width="360" height="480" src="' + KHUNG[k].mau + '"><b>' + esc(tenKhung(k)) + '</b><small>' + (d ? T('dangGhepK', d, tong) : T('soO', tong)) + '</small></button>';
+      return '<button data-mau="' + k + '"' + (k === S.khung && daChon() ? ' class="on"' : '') + '><img alt="" width="360" height="480" src="' + KHUNG[k].mau + '"><b>' + esc(tenKhung(k)) + '</b><small>' + (d ? T('dangGhepK', d, tong) : T('soO', tong)) + '</small></button>';
     }).join('') + '</div></div>';
 }
 function hangKhungHtml() {
@@ -191,10 +193,10 @@ function capNhat() {
 }
 // danh sách ảnh mới (đã sắp theo số) -> giữ đúng ảnh khách đã đặt vào các ô
 function ganLai(moi) {
-  var id = function (i) { return S.anh[i] && S.anh[i].id; }, g = {}, z = S.zoom !== null ? id(S.zoom) : null;
-  Object.keys(S.gan).forEach(function (o) { g[o] = id(S.gan[o]); });
+  var cu = S.anh, id = function (i) { return cu[i] && cu[i].id; }, z = S.zoom !== null ? id(S.zoom) : null;
   S.anh = moi; var vt = {}; S.anh.forEach(function (a, i) { vt[a.id] = i; });
-  S.gan = {}; Object.keys(g).forEach(function (o) { if (vt[g[o]] !== undefined) S.gan[o] = vt[g[o]]; });
+  function doi(g) { var r = {}; Object.keys(g).forEach(function (o) { var v = vt[id(g[o])]; if (v !== undefined) r[o] = v; }); return r; }
+  S.gan = doi(S.gan); Object.keys(S.ganK).forEach(function (k) { if (S.ganK[k] && S.ganK[k].gan) S.ganK[k].gan = doi(S.ganK[k].gan); });
   if (z !== null) S.zoom = vt[z] !== undefined ? vt[z] : null;
 }
 function taiIds(ids, sz, lan) {
@@ -296,7 +298,7 @@ function demo() {
     S.anh.push({ id: 'd' + i, ten: 'Mau_' + pad(i) + '.jpg', so: pad(i) });
     S.img['d' + i] = 'data:image/svg+xml,' + encodeURIComponent(s);
   }
-  Object.keys(KHUNG).forEach(function (k) { if (location.hash.indexOf(k) >= 0) S.khung = k; });
+  Object.keys(KHUNG).forEach(function (k) { if (location.hash.indexOf(k) >= 0) { S.khung = k; S.daChonK = true; } });
   if (/2buoc/.test(location.hash)) S.b2 = true;   // 20/12 demo trang chọn ảnh 2 bước: #demo2buoc
   if (/nhom/.test(location.hash) && window.NHOM) NHOM.batDau(false);   // demo chọn cùng nhóm: #demo2nhom (mở thêm tab = thêm 1 người)
   ve();
@@ -719,6 +721,7 @@ function ve() {
   var giu = oldL && oldL.dataset.sig === sig && !(S.het && !S.xong) && !S.xong;
   var old = app.querySelectorAll('.luu,.panel,' + (giu ? '' : '.list,') + '.foot,.msg,.zoom,.klon:not(.nten):not(.nqr),.ce,.thu,.snk,.b2w');
   var top = $('list') ? $('list').scrollTop : 0;
+  var manCu = app.querySelector('.b2w'), cuonCu = manCu && { lk: manCu.classList.contains('lk'), y: manCu.scrollTop, khay: S.khayVe, x: (manCu.querySelector('.khay') || {}).scrollLeft || 0 };   // vẽ lại vẫn đứng đúng chỗ đang cuộn
   [].forEach.call(old, function (e) { e.remove(); });
   var lh = '';
   var h = '';
@@ -770,8 +773,8 @@ function ve() {
     });
     lh += '</div></div>';
     var nt = dsTim().length;
-    if (S.b2) h += '\u0001<div class="foot b1f"><div class="s"><b>' + T('daThich', nt) + '</b><span class="lb">' + (S.daChonK || !luoiKhung() ? T('canO', tong) : khoangO()) + '</span></div>' +
-      '<button class="btn" data-k="b2">' + T(S.daChonK || !luoiKhung() || theoMayChinh() ? 'ghepKhung' : 'chonKhung') + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>';
+    if (S.b2) h += '\u0001<div class="foot b1f"><div class="s"><b>' + T('daThich', nt) + '</b><span class="lb">' + (daChon() || !luoiKhung() ? T('canO', tong) : khoangO()) + '</span></div>' +
+      '<button class="btn" data-k="b2">' + T(daChon() || !luoiKhung() || theoMayChinh() ? 'ghepKhung' : 'chonKhung') + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>';
     else h += '\u0001<div class="foot">' + (nt ? '<button class="btn ghost taitim" data-k="taitim"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>' + T('taiTim', nt) + '</button>' : '') + '<div class="s' + (nt ? ' an' : '') + '"><b>' + T('daChon') + d + '/' + tong + '</b><span class="lb">' + (S.tong > 1 ? '<span class="cum">Combo ' + Math.min(S.daGui + 1, S.tong) + '/' + S.tong + '</span> | ' : '') + (d === tong ? T('kiemTra') : '<span class="cum">' + T('con') + (tong - d) + T('oTrong') + '</span>') + '</span></div>' +
       ((window.NHOM && NHOM.footHtml()) || '<button class="btn" data-k="gui"' + (d === tong && !S.dangGui && !S.upCho ? '' : ' disabled') + '>' + (S.dangGui ? T('dangGui') : T('gui')) + '</button>') + '</div>';
     if (S.snk && !S.zoom && !S.khungLon && !S.xem) h += '<div class="snk"><span>' + T('daDat', S.anh[S.gan[S.snk.o]].so, oTen(S.snk.o)) + '</span><button data-k="snkchinh">' +
@@ -812,6 +815,9 @@ function ve() {
   if (S.zoom !== null) zApply();
   if (S.ce) ceApply();
   if ($('list')) $('list').scrollTop = top;
+  var manMoi = app.querySelector('.b2w');
+  if (manMoi && cuonCu && manMoi.classList.contains('lk') === cuonCu.lk) { manMoi.scrollTop = cuonCu.y; if (cuonCu.khay === S.khay && manMoi.querySelector('.khay')) manMoi.querySelector('.khay').scrollLeft = cuonCu.x; }
+  S.khayVe = S.khay;
   // hàng khung vuốt ngang (trên 3 khung): vẽ lại vẫn thấy khung đang chọn
   var kOn = app.querySelector('.seg.nhieu .on');
   if (kOn) kOn.parentNode.scrollLeft = kOn.getBoundingClientRect().left - kOn.parentNode.getBoundingClientRect().left - 24;
@@ -1018,16 +1024,16 @@ document.addEventListener('click', function (e) {
   if (b.dataset.nn) return doiNN(b.dataset.nn, true);
   var tong = KHUNG[S.khung].o.length;
   if (b.dataset.mau) {   // lưới khung: chạm thẻ là vào ghép
+    if (Date.now() - S.chonLuc < 400) return;   // chạm đúp nút Chọn khung: lần chạm sau không rơi vào thẻ bên dưới
     if (khoaGui() || window.NHOM && NHOM.chan('sua')) return;
-    if (b.dataset.mau !== S.khung) { if (S.daChonK) demCA('doikhung'); doiKhung(b.dataset.mau); }
+    if (b.dataset.mau !== S.khung) { if (daChon()) demCA('doikhung'); doiKhung(b.dataset.mau); }
     S.daChonK = true; S.chonK = false; return ve();
   }
   if (b.dataset.khung) {  // đổi khung: giữ lại ảnh đã chọn của từng khung, bấm nhầm quay lại vẫn còn
     if (b.dataset.khung === S.khung) return;
     if (khoaGui() || window.NHOM && NHOM.chan('sua')) return;
     demCA('doikhung');
-    S.ganK[S.khung] = { gan: S.gan, act: S.act };
-    var k = S.ganK[b.dataset.khung]; S.khung = b.dataset.khung; S.gan = k ? k.gan : {}; S.act = k ? k.act : 0; S.snk = null; return ve();
+    doiKhung(b.dataset.khung); return ve();
   }
   if (b.dataset.o && S.b2 && S.buoc === 2 && !S.xem) {   // bước 2: chạm 1 lần = chọn ô + hiện nút cạnh ô; chạm 2 lần nhanh = phóng to căn vị trí
     var o2 = +b.dataset.o, nhanh = S.cham && S.cham.o === o2 && Date.now() - S.cham.t < 450;
@@ -1066,8 +1072,8 @@ document.addEventListener('click', function (e) {
       else delete S.cat[S.khung + '|' + S.ce.o];
       S.ce = null; return ve();
     case 'luu': return luuLink();
-    case 'doikhung': if (khoaGui() || window.NHOM && NHOM.chan('sua')) return; S.chonK = true; S.oMo = false; S.snk = null; return ve();
-    case 'b2': demGhep(); S.buoc = 2; S.chonK = !S.daChonK && !Object.keys(S.gan).length && !theoMayChinh(); if (!dsTim().length) S.khay = 'het'; S.zoom = null; return ve();
+    case 'doikhung': if (khoaGui() || window.NHOM && NHOM.chan('sua')) return; S.chonK = true; S.chonLuc = Date.now(); S.oMo = false; S.snk = null; return ve();
+    case 'b2': demGhep(); S.buoc = 2; S.chonK = !daChon() && !theoMayChinh(); S.chonLuc = Date.now(); if (!dsTim().length) S.khay = 'het'; S.zoom = null; return ve();
     case 'b1': demCA('lai'); S.buoc = 1; return ve();
     case 'khaytim': S.khay = 'tim'; return ve();
     case 'khayhet': S.khay = 'het'; return ve();
@@ -1079,7 +1085,7 @@ document.addEventListener('click', function (e) {
     case 'celat': return ceXoay(true);
     case 'ztim': var za = S.anh[S.zoom]; if (!za) return; S.tim[za.id] = !S.tim[za.id]; if (!S.tim[za.id]) delete S.tim[za.id]; else demCA('tim'); luuTim(); if (window.NHOM) NHOM.tim(za.id, S.tim[za.id]); return ve();
     case 'anbar': S.anBar = true; return ve();
-    case 'combo': if (window.NHOM && NHOM.chan('sua')) return; S.xong = null; S.gan = {}; S.ganK = {}; S.act = 0; S.chonK = true; S.daChonK = false; return ve();
+    case 'combo': if (window.NHOM && NHOM.chan('sua')) return; S.xong = null; S.gan = {}; S.ganK = {}; S.act = 0; S.chonK = true; S.chonLuc = Date.now(); S.daChonK = false; return ve();
   }
 });
 batDau();
