@@ -1,6 +1,6 @@
 {
  "_ghi_chu": "Ảnh mẫu từng phòng (id Drive). TỰ ĐỘNG: GitHub Action tools/dong-bo-anh.py đọc bsAnh của máy chủ 'Boc so cho' mỗi 2 tiếng, tải ảnh mới vào anh/ và ghi file này. Không sửa tay.",
- "cap_nhat": "2026-12-29 19:57 UTC",
+ "cap_nhat": "2026-12-30 23:58 UTC",
  "phong": {
   "The Prologue": [
    "1Izlc7V925KSNHRbnknQanarpodtOsJHi",
@@ -36,11 +36,9 @@
    "1NdL6VE9ZfwdeVTQSYDKuQ3ehWmelNs7q"
   ],
   "The Drama": [
-   "1AdHVDlq5tDSJZNserGXsIQLymIK6NEfq",
-   "1JYmWsp9ugE2CtCB9nLfKERiOuQssP0Tn",
-   "1dH3uZESYWRyxdWa6ygokNIsMdoLYNP4R",
-   "1FK3p6fvkfAOeP3q0yUtDAAGBzWjIU8VF",
-   "1kyXb-Azc4Ruomr7EEuk3EpEjkqDO96dh"
+   "1zXrH1e632vrQ3TqVX8sogjWAL1CCpwOo",
+   "18tgWnR2GDnAXwFJWf6G73NPs6wcWoL5S",
+   "1RhntHDqJ3i56u0h9Z6bDHzA0ezF7MlCL"
   ],
   "The Velvet Noir": [
    "1rUpkPZuhKAneHMgRD8m94rRuPTywP6q2",
@@ -95,11 +93,11 @@
   "1iLt1gK7F2Dg3CB12soOoEYu3Y8xxkdX7": 1.046,
   "1KzMD62h-Tp37sy8Mq5nlYVfPxyGNtWqk": 1.5,
   "1K7q9pWBs0vXCsDf16a1KmdS8sKmWEw7a": 1.379,
-  "1ECTfhyJl8VH68iNbqMFNM3r97WbF_jU-": 1.5,
+  "180E6L_xN1yAG4pzmvgnRtvoZECFlh3-1": 1.5,
   "1SGJpHG1LB0kARk5rjVbNvqyfOWSGyNyV": 1.5,
   "1i61K9PWSfhKZCTmHFUwK8Y8BNMUjkJ_Z": 1.5,
   "1bZG8L1tfUidUlIiJh8yWSL-Tg9vPuyki": 1.5,
-  "180E6L_xN1yAG4pzmvgnRtvoZECFlh3-1": 1.5,
+  "1ECTfhyJl8VH68iNbqMFNM3r97WbF_jU-": 1.5,
   "144eAgxule6Okt6j1EifjTjYxmGppHtDJ": 1.176,
   "1Y_tqaJhROiu2pVEx85sc88sUXWZjYg0h": 1.5,
   "1fVbVl7lvPiCseHEjaiFORung841so8kD": 1.5,
@@ -107,11 +105,9 @@
   "1QTBmA23yWSioHZrzEUCf2tE2E3uPgbpd": 1.337,
   "1iWl0IAguC02-Ww592UJKHSC-EzEfVDMd": 1.5,
   "1NdL6VE9ZfwdeVTQSYDKuQ3ehWmelNs7q": 0.87,
-  "1AdHVDlq5tDSJZNserGXsIQLymIK6NEfq": 1.5,
-  "1JYmWsp9ugE2CtCB9nLfKERiOuQssP0Tn": 1.5,
-  "1dH3uZESYWRyxdWa6ygokNIsMdoLYNP4R": 1.5,
-  "1FK3p6fvkfAOeP3q0yUtDAAGBzWjIU8VF": 1.5,
-  "1kyXb-Azc4Ruomr7EEuk3EpEjkqDO96dh": 1.5,
+  "1zXrH1e632vrQ3TqVX8sogjWAL1CCpwOo": 1.5,
+  "18tgWnR2GDnAXwFJWf6G73NPs6wcWoL5S": 1.5,
+  "1RhntHDqJ3i56u0h9Z6bDHzA0ezF7MlCL": 1.5,
   "1rUpkPZuhKAneHMgRD8m94rRuPTywP6q2": 1.5,
   "1xpjMIfFmwnbPSz0lFYz6ARMBWmybtk-0": 1.114,
   "1x9WgtIuRGZIFn_vTXPENDQs4XG54qlXq": 1.5,
