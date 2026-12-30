@@ -1,4 +1,4 @@
-/* global gom, soDo, ghepTq, taiCungThu, chuCungThu, gomTB, luiNgay, MFBD_TQ, pxO, pxTai */
+/* global gom, soDo, ghepTq, taiCungThu, chuCungThu, gomTB, luiNgay, MFBD_TQ, MFBD_IC, pxO, pxTai */
 /* 24/12 (Hào): BẢN ĐỒ MIRAFILM trong /booth, chỉ admin xem. Bấm một mục: bản đồ thu sang trái, màn thật của mục đó mở bên phải.
    Kho web công khai nên ở đây CHỈ có mã vẽ. Tên mục, mô tả, cách xử lý sự cố, việc đang làm: máy chủ trả sau đăng nhập (btQL bdXem, bdViec, bdSo, bdNay, bdGhim, bdTick, bdGiao; may-chu src/ban-do.js).
    Màn "Của anh" = /booth thật trong khung (booth.js thấy KHUNG_BD thì ẩn menu, báo tab đang mở qua window.__bd). Màn quản lý, nhân viên = app NV chạy dữ liệu mẫu trong khung cách ly, không gọi được máy chủ. */
@@ -202,13 +202,14 @@ function veBen() {
       else if (v.length) { const k = khoi('v-may', 'Máy chủ báo', v.length, MO['v-may'] == null ? true : MO['v-may'], v[0].muc, dsViec(v)), theo = h.findIndex(x => x && x.dataset && x.dataset.g === 'v-theo'); if (theo < 0) h.push(k); else h.splice(theo, 0, k); }
       h.push(e('a', { cls: 'viVe', href: '/booth/#tq' }, 'Mở /booth không có bản đồ')); }
     if (S.thieu && S.thieu.size) h.push(e('p', { cls: 'nho' }, 'Chưa đọc được: ' + [...S.thieu].join(', ') + '.')); }
-  $('ben').replaceChildren(...h.filter(Boolean)); $('ten').textContent = HEP.matches ? 'Việc' : S.nay ? 'Hôm nay' : 'Bản đồ Mirafilm';
+  $('cot').classList.toggle('the-roi', oNay() && !S.ds && !S.cv && !S.nut && !S.viec && !S.mang);
+  $('ben').replaceChildren(...h.filter(Boolean)); $('ten').textContent = HEP.matches ? 'Việc' : 'Mirafilm';
   theoNut();
 }
 const dsGoi = g => g.length ? e('ul', { cls: 'ds', style: 'margin-top:.4rem' }, g.map(x => e('li', {}, e('button', { on: () => S.nut === x[0] ? 0 : chon(x[0]) }, x[1], e('small', {}, 'Gợi ý | ' + x[2]))))) : null;
 
 /* ---------- màn Hôm nay (30/12, Hào "làm nháp"): mở /booth là thấy việc cần anh, hạn, chuyện khác thường, thứ chưa có dữ liệu. Bản đồ nằm sau nút ---------- */
-const oNay = () => S.nay && !HEP.matches && !L.id, TOI_DA_NAY = 5;
+const IC = MFBD_IC, oNay = () => S.nay && !HEP.matches && !L.id, TOI_DA_NAY = 5; try { S.xep = localStorage.getItem('mfbd_xep') || 'muc'; } catch (x) { S.xep = 'muc'; }
 const dmy = s => s.slice(8) + '/' + s.slice(5, 7);
 // ngày ghi trong câu "việc anh phải làm" ("Tối 31/12 đổi thuế suất"): việc không đặt hạn thì lấy ngày này, chỉ tính 14 ngày tới
 function ngayTrong(s) { const n = lui(0), r = []; for (const m of String(s || '').matchAll(/(?:^|[^\d/])(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?(?![\d/])/g)) { if (+m[1] < 1 || +m[1] > 31 || +m[2] < 1 || +m[2] > 12) continue;
@@ -235,15 +236,19 @@ function baoTiem() {   // hạn đã có chỗ riêng; phần máy chủ không 
 }
 const daAn = () => ((S.so.viec_gap || {}).an || []);   // anh bấm ẩn hôm nay nhưng máy chủ vẫn thấy lỗi
 function khacThuong() { const v = baoTiem().v.filter(x => !bacBao(x)), chinh = v.filter(x => x.muc === 'do' || (x.muc === 'cam' && !x.k.startsWith('l|'))); return { ds: chinh, nho: v.length - chinh.length }; }
-// một hàng các mảng: không có cảnh báo chưa chắc là ổn, nên mảng chưa ai canh hoặc đọc hỏng phải nói ra. kiem = máy chủ đang tự kiểm gì (ban-do-du-lieu.js)
+// Phạm vi kiểm soát: 7 lĩnh vực gộp từ các mảng của bản đồ. Không có cảnh báo chưa chắc là ổn, nên lĩnh vực chưa ai canh hoặc đọc hỏng phải nói ra. kiem = máy chủ đang tự kiểm gì (ban-do-du-lieu.js)
+// [mã, tên, icon, mảng, mục lấy riêng ra khỏi mảng khác, 1 = có hạn trong sổ chứng từ]. Mục không thuộc lĩnh vực nào thì vào Công nghệ
+const LINH_VUC = [['vh', 'Vận hành', 'rang', ['KH', 'ANH', 'VH', 'may'], []], ['tc', 'Tài chính', 'xu', ['TC'], ['kt', 'dn'], 1], ['pl', 'Pháp lý', 'can', ['VP'], [], 1], ['ns', 'Nhân sự', 'nguoi', ['NV'], ['ns'], 1], ['hd', 'Hợp đồng', 'giay', [], ['hdg'], 1], ['mk', 'Marketing', 'loa', ['MK'], []], ['cn', 'Công nghệ', 'maytinh', [], []]];
+const LV = (() => { const m = TANG.flatMap(t => t.mang ? t.mang : [t]), rieng = new Set(LINH_VUC.flatMap(l => l[4])), da = new Set(LINH_VUC.flatMap(l => l[3]));
+  return LINH_VUC.map(([id, ten, ic, ma, them, han]) => { const cua = m.filter(x => ma.includes(x.id) || (id === 'cn' && !da.has(x.id))), nut = cua.flatMap(x => x.nut || []).filter(k => !rieng.has(k)).concat(them.filter(k => NUT[k]));
+    return { id, ten, ic, han, nut, kiem: [...new Set(m.filter(x => (x.nut || []).some(k => nut.includes(k))).map(x => x.kiem).filter(Boolean))].join(', ') }; }).filter(x => x.nut.length); })();
+const lvCua = k => (LV.find(l => l.nut.includes(k)) || {}).id, lvHan = ten => { const k = nutCuaViec('', ten); return k === 'bo' || k === 'vpa' ? 'pl' : lvCua(k); };   // giấy tờ không rõ của ai thì là Pháp lý
 function cacMang() {
-  const goc = TANG.flatMap(t => t.mang ? t.mang : t.id === 'may' ? [t] : []), con = TANG.filter(t => !t.mang && t.id !== 'may'), b = baoTiem(), cu = S.noi === 'co' && Date.now() - S.luc > CU, gapHong = S.noi !== 'co' || !S.so.viec_gap || (S.thieu || new Set()).has('Việc gấp');
-  if (con.length) goc.push({ id: 'pm', ten: 'Phần mềm, máy chủ', nut: con.flatMap(t => t.nut || []), kiem: con.map(t => t.kiem).filter(Boolean).join(', ') });
-  const han = hanGiay(true), nutHan = x => nutCuaViec('', x.ten);
-  return goc.map(m => { const co = x => m.nut.includes(x), vp = m.id === 'VP', ds = b.v.filter(x => co(x.nut)), h = han.filter(x => { const n = nutHan(x); return co(n) || (vp && !goc.some(g => g.id !== 'pm' && g.nut.includes(n))); }), doc = b.doc.filter(x => co(nutCuaViec(x, ''))), an = daAn().filter(x => co(nutCuaViec(x.nhom || '', x.tieu || '')));
-    const gap = ds.filter(x => x.muc === 'do').length + h.filter(x => x.con < 0).length, xem = ds.filter(x => x.muc === 'cam').length + h.filter(x => x.con >= 0).length, thieu = vp ? ((S.han || {}).thieu || []).length : 0;
-    const [chu, muc] = gap ? [gap + ' việc gấp', 'do'] : xem && !an.some(x => x.muc === 'do') ? [xem + ' cần xem', 'cam'] : an.length ? ['đã ẩn ' + an.length + ', còn lỗi', 'cam'] : !m.kiem ? ['chưa theo dõi', 'xam'] : gapHong || doc.length || (vp && (S.hanHong || !S.han)) ? [S.noi === 'cho' || (vp && !S.hanHong && !S.han) ? 'đang kiểm' : 'chưa đọc được', 'xam'] : cu ? ['số cũ', 'xam'] : thieu ? ['thiếu ' + thieu + ' ngày hạn', 'xam'] : ['ổn', 'on'];
-    return { m, chu, muc, tip: (m.kiem ? 'Máy chủ tự kiểm: ' + m.kiem + '.' : 'Chưa có phép kiểm tự động nào cho mảng này.') + (an.length ? ' Anh đã ẩn hôm nay: ' + an.map(x => x.tieu).join(', ') + '.' : '') }; });
+  const b = baoTiem(), cu = S.noi === 'co' && Date.now() - S.luc > CU, gapHong = S.noi !== 'co' || !S.so.viec_gap || (S.thieu || new Set()).has('Việc gấp'), han = hanGiay(true), hanCho = !S.han && !S.hanHong;
+  return LV.map(m => { const co = x => m.nut.includes(x), ds = b.v.filter(x => co(x.nut)), h = han.filter(x => lvHan(x.ten) === m.id), doc = b.doc.filter(x => co(nutCuaViec(x, ''))), an = daAn().filter(x => co(nutCuaViec(x.nhom || '', x.tieu || '')));
+    const gap = ds.filter(x => x.muc === 'do').length + h.filter(x => x.con < 0).length, xem = ds.filter(x => x.muc === 'cam').length + h.filter(x => x.con >= 0).length, thieu = ((S.han || {}).thieu || []).filter(x => lvHan(x.ten) === m.id).length;
+    const [chu, muc] = gap ? [gap + ' việc gấp', 'do'] : xem && !an.some(x => x.muc === 'do') ? [xem + ' cần xem', 'cam'] : an.length ? ['đã ẩn ' + an.length + ', còn lỗi', 'cam'] : !m.kiem ? ['chưa theo dõi', 'xam'] : gapHong || doc.length || (m.han && !S.han) ? [S.noi === 'cho' || (m.han && hanCho) ? 'đang kiểm' : 'chưa đọc được', 'xam'] : cu ? ['số cũ', 'xam'] : thieu ? ['thiếu ' + thieu + ' hạn', 'xam'] : ['ổn', 'on'];
+    return { m, chu, muc, tip: (m.kiem ? 'Máy chủ tự kiểm: ' + m.kiem + '.' : 'Chưa có phép kiểm tự động nào cho lĩnh vực này.') + (an.length ? ' Anh đã ẩn hôm nay: ' + an.map(x => x.tieu).join(', ') + '.' : '') }; });
 }
 // so với lần anh xem trước: nhớ trong trình duyệt này, mã việc + trạng thái
 const docXem = () => { try { const x = JSON.parse(localStorage.getItem('mfbd_xem')); return x && x.v && x.luc ? x : null; } catch (x) { return null; } }, XEM = { truoc: docXem() };
@@ -254,31 +259,44 @@ function tuLanTruoc() {
   if (!S.vpHong) Object.keys(t.v).forEach(id => { if (!nay.has(id)) r.push(['Đã xong', t.v[id][1], null]); });
   const TT2 = ['Mới chờ anh', 'Đã lên', 'Đã xong', 'Sắp lên', 'Claude đã nhận', 'Việc mới']; return r.sort((a, b) => TT2.indexOf(a[0]) - TT2.indexOf(b[0]));
 }
-const khoiNay = (ten, phu, ...con) => e('section', { cls: 'nay-khoi' }, e('h2', {}, ten, phu ? e('small', {}, phu) : null), ...con);
+// thẻ của màn Hôm nay (30/12, theo mẫu Hào gửi 18:30): dau = { ic, so: huy hiệu, phai: phần nằm bên phải tên }
+const khoiNay = (ten, dau, ...con) => { const d = dau || {}; return e('section', { cls: 'nay-khoi' }, e('div', { cls: 'the-dau' }, d.ic ? IC(d.ic) : null, e('h2', {}, ten), d.so ? e('i', { cls: 'huy' }, String(d.so)) : null, d.phai ? e('div', { cls: 'phai' }, d.phai) : null), ...con); };
 // giao thẳng cho Claude từ một dòng: chữ điền sẵn, anh sửa rồi bấm Giao. Đã giao chưa phải là đã xong, dòng vẫn ở đây tới khi máy chủ hết thấy lỗi
 const daGiao = x => S.congviec.find(c => c.giao && !c.anh && c.cua !== 'anh' && ((c.mo || '') + c.ten).includes(x.ten));
-const oGiao = (x, id) => { const c = daGiao(x); return c ? e('button', { cls: 'vao', title: 'Mở việc đã giao', on: () => moCV(c.id) }, 'Đã giao') : e('button', { cls: 'vao', title: 'Giao việc này cho Claude', on: () => { xoaGiao(); S.cv = null; S.ds = false; gvMo.value = 'Xử lý: ' + x.ten + (x.can ? '. ' + x.can : ''); gvNut.value = id; GV.tay = true; moGiao(); } }, 'Giao Claude'); };
-const oLuong = x => { const l = (Array.isArray(x.link) ? x.link : []).find(k => k.t === 'Mở luồng'); return l ? e('a', { cls: 'vao', href: l.u, target: '_blank', rel: 'noopener' }, 'Mở luồng') : null; };
+const oGiao = (x, id) => { const c = daGiao(x); return c ? e('button', { cls: 'vao', title: 'Mở việc đã giao', on: () => moCV(c.id) }, IC('tick'), 'Đã giao') : e('button', { cls: 'vao', title: 'Giao việc này cho Claude', on: () => { xoaGiao(); S.cv = null; S.ds = false; gvMo.value = 'Xử lý: ' + x.ten + (x.can ? '. ' + x.can : ''); gvNut.value = id; GV.tay = true; moGiao(); } }, IC('mot'), 'Giao Claude'); };
+const oLuong = x => { const l = (Array.isArray(x.link) ? x.link : []).find(k => k.t === 'Mở luồng'); return l ? e('a', { cls: 'vao', href: l.u, target: '_blank', rel: 'noopener' }, IC('ds'), 'Mở luồng') : null; };
+const oXong = x => e('button', { cls: 'vao', on: () => tick(x, 'xong') }, IC('tick'), 'Tôi làm xong');
+const icViec = x => { const t = x.ten; return /mất kết nối|mạng/i.test(t) ? 'matsong' : /xác nhận/i.test(t) ? 'xacnhan' : /máy in|giấy in/i.test(t) ? 'mayin' : /thuê nhà|mặt bằng/i.test(t) ? 'nha' : /hoá đơn|thuế|POS365/i.test(t) ? 'hoadon' : /hợp đồng|bảo hiểm|giấy phép|báo cáo/i.test(t) ? 'giay' : (LV.find(l => l.id === lvCua((x.nut || [])[0])) || {}).ic || 'giay'; };
+const nhanViecAnh = x => x.bao ? ['Kiểm tra ngay', 'do'] : chuHan(x) ? [chuHan(x), conLai(x.han) < 0 ? 'do' : conLai(x.han) <= 3 ? 'cam' : 'xam'] : /xác nhận/i.test(x.ten) ? ['Cần xác nhận', 'cam'] : x.tt === 'cho' ? ['Chờ anh', 'cam'] : ['Cần xem', 'xam'];
 // phương án từng bước (phuong-an.js, dùng chung với /booth): agent soạn sẵn, anh duyệt thì máy mới làm. Ẩn hôm nay chỉ là ẩn, chưa phải đã xong
 const pxViec = x => ({ id: x.ma, muc: x.muc, nhom: x.nhom, tieu: x.tieu, nd: x.nd, lam: x.lam });
 const oPhuongAn = x => { if (!x.ma) return null; const d = e('div', { cls: 'o-px' }); d.innerHTML = pxO('vg', pxViec(x)); return d; };
-const oAn = x => x.ma ? e('button', { cls: 'vao mo', title: 'Không báo lại tới hết ngày, mai còn lỗi thì báo tiếp', on: async b => { const n = b.currentTarget; n.disabled = true; try { await goi('viecGapAn', { id: x.ma, muc: x.muc }); const g = S.so.viec_gap; S.so.viec_gap = { ...g, ds: g.ds.filter(v => v.ma !== x.ma), an: (g.an || []).concat(x.muc === 'vang' ? [] : [{ muc: x.muc, nhom: x.nhom, tieu: x.tieu, noi_dung: x.nd }]) }; veGiu(); window.MF_NUT.toast('Đã ẩn tới hết hôm nay', { loai: 'ok' }); } catch (l) { n.disabled = false; if (HET.test(l.message)) return hetPhien(); window.MF_NUT.bao('Chưa ẩn được: ' + l.message, false); } } }, 'Ẩn hôm nay') : null;
-const dongAnh = x => e('li', { cls: x.tt === 'cho' && !x.thang && !x.bao ? 'co-tick' : '' }, e('button', { on: () => x.bao ? (x.bao.tab ? moTab(x.bao.tab) : moViec(x.bao)) : moV(x) }, e('b', { cls: x.bao ? 'muc do' : '' }, x.ten), oHan(x), x.ma ? e('small', { cls: 'loai' }, 'Phát triển') : null, x.can || x.ke || x.mo ? e('span', {}, x.can || x.ke || x.mo) : null, x.tre ? e('span', { cls: 'nho' }, 'Nếu trễ: ' + x.tre) : null), oLuong(x) || ((x.bao && !x.bao.tab) || x.id.startsWith('h-') ? oGiao(x, x.nut[0]) : null), x.bao ? oAn(x.bao) : null, x.tt === 'cho' && !x.thang && !x.bao ? oTick(x) : null, x.bao ? oPhuongAn(x.bao) : null);
+const oAn = x => x.ma ? e('button', { cls: 'vao mo', title: 'Không báo lại tới hết ngày, mai còn lỗi thì báo tiếp', on: async b => { const n = b.currentTarget; n.disabled = true; try { await goi('viecGapAn', { id: x.ma, muc: x.muc }); const g = S.so.viec_gap; S.so.viec_gap = { ...g, ds: g.ds.filter(v => v.ma !== x.ma), an: (g.an || []).concat(x.muc === 'vang' ? [] : [{ muc: x.muc, nhom: x.nhom, tieu: x.tieu, noi_dung: x.nd }]) }; veGiu(); window.MF_NUT.toast('Đã ẩn tới hết hôm nay', { loai: 'ok' }); } catch (l) { n.disabled = false; if (HET.test(l.message)) return hetPhien(); window.MF_NUT.bao('Chưa ẩn được: ' + l.message, false); } } }, IC('matdong'), 'Ẩn hôm nay') : null;
+const hangVao = (...n) => { const l = n.filter(Boolean); return l.length ? e('div', { cls: 'hang-vao' }, l) : null; };
+const dongAnh = x => { const [nh, muc] = nhanViecAnh(x), mo = x.can || x.ke || x.mo; return e('li', { cls: x.bao ? 'gap' : '' }, e('button', { cls: 'than', on: () => x.bao ? (x.bao.tab ? moTab(x.bao.tab) : moViec(x.bao)) : moV(x) }, IC(icViec(x), 'dau-dong'), e('span', { cls: 'chu' }, e('b', {}, x.ten), mo ? e('span', { cls: 'mo-ta' }, mo) : null, x.tre ? e('span', { cls: 'nho' }, 'Nếu trễ: ' + x.tre) : null), e('em', { cls: 'nhan-v ' + muc }, nh), IC('phai', 'mui')),
+  hangVao(oLuong(x) || ((x.bao && !x.bao.tab) || x.id.startsWith('h-') ? oGiao(x, x.nut[0]) : null), x.bao ? oAn(x.bao) : null, x.tt === 'cho' && !x.thang && !x.bao ? oXong(x) : null, x.bao ? oPhuongAn(x.bao) : null, x.ma ? e('small', { cls: 'loai' }, 'Phát triển') : null)); };
+const XEP = [['muc', 'Ưu tiên theo mức độ'], ['han', 'Ưu tiên theo hạn']];
+// xếp theo hạn: chuyện đỏ ở tiệm coi như hạn hôm nay, việc không có hạn nằm cuối
+const xepViec = l => { if (S.xep !== 'han') return l; const h = x => x.bao ? lui(0) : x.han || '9'; return l.map((x, i) => [x, i]).sort((a, b) => h(a[0]).localeCompare(h(b[0])) || a[1] - b[1]).map(x => x[0]); };
+function oXep() { const s = e('select', { cls: 'xep', 'aria-label': 'Xếp việc theo' }, XEP.map(x => e('option', { value: x[0], ...(x[0] === (S.xep || 'muc') ? { selected: '' } : {}) }, x[1]))); s.addEventListener('change', () => { S.xep = s.value; luu('mfbd_xep', s.value); s.blur(); veNay(); }); return s; }
 function veNay() {
   if (!oNay()) return; const dangGo = document.activeElement; if (dangGo && $('nay').contains(dangGo) && dangGo.matches('select,textarea')) return;   // đang chọn kỳ hoặc sửa tin trong phương án thì chưa vẽ lại
-  const y = $('nay').scrollTop, l = viecAnh(), dau = l.slice(0, Math.max(TOI_DA_NAY, l.filter(x => x.bac <= 1).length)), con = l.length - dau.length;   // việc gấp và việc tới hạn luôn hiện đủ, 5 chỉ là mức cho việc thường
-  const h = [e('div', { cls: 'nay-mang', role: 'group', 'aria-label': 'Tình trạng từng mảng' }, cacMang().map(x => e('button', { cls: 'mg-' + x.muc, title: x.tip, on: () => { S.nay = false; S.che = 'toan'; if (x.m.id !== 'pm' && x.m.id !== 'may') chonMang(x.m); else ve0(); } }, e('b', {}, x.m.ten), e('span', {}, x.chu))))];
-  const viec = [], phu = [TQ.khoi()];
-  viec.push(khoiNay('Cần anh', con > 0 ? dau.length + ' trong ' + l.length + ' việc' : '', ...(l.length ? [e('ul', { cls: 'nay-ds' }, dau.map(dongAnh))] : [e('p', {}, S.cvNoi === 'co' ? 'Không có việc nào chờ anh.' : 'Đang lấy danh sách việc…')]),
-    con > 0 ? e('button', { cls: 'chuNut', on: () => { MO['v-cho'] = MO['n-cho'] = 1; S.cv = null; S.ds = true; ve(); cuonDau(); } }, 'Xem ' + con + ' việc còn lại') : null));
-  const k = khacThuong(), nx = new Date(S.luc || 0).toTimeString().slice(0, 5);
-  viec.push(khoiNay('Khác thường ở tiệm', S.noi === 'co' ? (Date.now() - S.luc > CU ? 'số cũ, lấy lúc ' : 'lúc ') + nx : '', S.noi !== 'co' ? e('p', {}, S.noi === 'cho' ? 'Đang lấy số từ máy chủ…' : 'Chưa lấy được số từ máy chủ. Trang tự thử lại sau một phút.')
-    : k.ds.length ? e('ul', { cls: 'nay-ds' }, k.ds.map(x => e('li', {}, e('button', { on: () => x.tab ? moTab(x.tab) : moViec(x) }, e('b', { cls: 'muc ' + x.muc }, x.t), x.nd || x.lam ? e('span', {}, [x.nd, x.lam].filter(Boolean).join('. ')) : null), x.tab ? null : oGiao({ ten: x.t, can: [x.nd, x.lam].filter(Boolean).join('. ') }, x.nut), oAn(x), oPhuongAn(x)))) : e('p', {}, (S.thieu || new Set()).has('Việc gấp') ? 'Chưa đọc được Việc gấp, chưa biết có gì khác thường không.' : l.some(x => x.bao) ? 'Ngoài việc gấp ở trên, không có gì khác.' : 'Không có gì khác thường.'),
-    daAn().length ? e('p', { cls: 'nho an' }, 'Anh đã ẩn tới hết hôm nay, máy chủ vẫn thấy lỗi: ' + daAn().map(x => x.tieu).join(', ')) : null,
-    S.noi === 'co' && k.nho ? e('button', { cls: 'chuNut', on: () => { MO['v-may'] = 1; S.cv = null; S.ds = true; ve(); cuonDau(); } }, k.nho + ' việc nhỏ máy chủ báo') : null));
+  const y = $('nay').scrollTop, l = xepViec(viecAnh()), dau = l.slice(0, Math.max(TOI_DA_NAY, l.filter(x => x.bac <= 1).length)), con = l.length - dau.length;   // việc gấp và việc tới hạn luôn hiện đủ, 5 chỉ là mức cho việc thường
+  const viec = [], phu = [TQ.khoi()], moDs = g => { S.cv = null; S.ds = true; g.forEach(k => { MO[k] = 1; }); ve(); cuonDau(); };
+  viec.push(khoiNay('Cần anh', { so: l.length, phai: l.length > 1 ? oXep() : null }, ...(l.length ? [e('ul', { cls: 'nay-ds the-ds' }, dau.map(dongAnh))] : [e('p', {}, S.cvNoi === 'co' ? 'Không có việc nào chờ anh.' : 'Đang lấy danh sách việc…')]),
+    con > 0 ? e('button', { cls: 'chuNut', on: () => moDs(['v-cho', 'n-cho']) }, 'Xem ' + con + ' việc còn lại', IC('phai')) : null));
+  const k = khacThuong(), nx = new Date(S.luc || 0).toTimeString().slice(0, 5), cu = Date.now() - S.luc > CU;
+  const dong = k.ds.map(x => e('li', {}, e('button', { cls: 'than', on: () => x.tab ? moTab(x.tab) : moViec(x) }, e('i', { cls: 'cham-m ' + x.muc }), e('span', { cls: 'chu' }, e('b', {}, x.t), x.nd || x.lam ? e('span', { cls: 'mo-ta' }, [x.nd, x.lam].filter(Boolean).join('. ')) : null), IC('phai', 'mui')), hangVao(x.tab ? null : oGiao({ ten: x.t, can: [x.nd, x.lam].filter(Boolean).join('. ') }, x.nut), oAn(x), oPhuongAn(x))));
+  if (S.noi === 'co' && k.nho) dong.push(e('li', {}, e('button', { cls: 'than', on: () => moDs(['v-may']) }, e('i', { cls: 'cham-m vang' }), e('span', { cls: 'chu' }, e('b', {}, k.nho + ' việc nhỏ máy chủ báo'), e('span', { cls: 'mo-ta' }, 'Cảnh báo nhẹ, xem khi rảnh')), IC('phai', 'mui'))));
+  const trongK = S.noi !== 'co' ? (S.noi === 'cho' ? 'Đang lấy số từ máy chủ…' : 'Chưa lấy được số từ máy chủ. Trang tự thử lại sau một phút.') : k.ds.length ? '' : (S.thieu || new Set()).has('Việc gấp') ? 'Chưa đọc được Việc gấp, chưa biết có gì khác thường không.' : l.some(x => x.bao) ? 'Ngoài việc gấp ở trên, không có gì khác.' : 'Không có gì khác thường.';
+  viec.push(khoiNay('Khác thường ở tiệm', { so: S.noi === 'co' ? dong.length : 0, phai: S.noi === 'co' ? e('span', { cls: cu ? 'cam' : '' }, cu ? 'số cũ, ' + nx : nx) : null }, trongK ? e('p', {}, trongK) : null, S.noi === 'co' && dong.length ? e('ul', { cls: 'nay-ds' }, dong) : null,
+    daAn().length ? e('p', { cls: 'nho an' }, 'Anh đã ẩn tới hết hôm nay, máy chủ vẫn thấy lỗi: ' + daAn().map(x => x.tieu).join(', ')) : null));
   const d = tuLanTruoc(); if (XEM.truoc) { const t = new Date(XEM.truoc.luc), g = t.toTimeString().slice(0, 5) + (NG(t) === lui(0) ? '' : ' ' + dmy(NG(t)));
-    viec.push(khoiNay('Từ lần xem trước', g, d.length ? e('ul', { cls: 'nay-doi' }, d.slice(0, 6).map(([c, ten, x]) => e('li', {}, e('span', {}, c), x ? e('button', { on: () => moCV(x.id) }, ten) : e('span', {}, ten)))) : e('p', {}, 'Chưa có gì đổi.'), d.length > 6 ? e('p', { cls: 'nho' }, 'Và ' + (d.length - 6) + ' việc khác.') : null)); }
-  h.push(e('div', { cls: 'nay-viec' }, viec), e('div', { cls: 'nay-phu' }, phu)); $('nay').replaceChildren(...h); $('nay').scrollTop = y;
+    viec.push(khoiNay('Từ lần xem trước', { ic: 'dongho', phai: g }, d.length ? e('ul', { cls: 'nay-doi' }, d.slice(0, 6).map(([c, ten, x]) => e('li', { cls: /^Đã (lên|xong)/.test(c) ? 'roi' : '' }, IC(/^Đã (lên|xong)/.test(c) ? 'tick' : 'dongho'), x ? e('button', { on: () => moCV(x.id) }, ten) : e('span', {}, ten), e('small', {}, c)))) : e('p', {}, 'Chưa có gì đổi.'), d.length > 6 ? e('p', { cls: 'nho' }, 'Và ' + (d.length - 6) + ' việc khác.') : null)); }
+  const mang = cacMang(), giai = 'Màu xanh: máy chủ có phép kiểm và không thấy lỗi. Màu xám: chưa có phép kiểm, thiếu ngày hạn hoặc chưa đọc được, nên chưa dám nói là ổn. Rê chuột vào từng ô để xem đang kiểm gì.';
+  phu.push(khoiNay('Phạm vi kiểm soát', { phai: [e('span', {}, mang.length + ' lĩnh vực'), e('button', { cls: 'nut-i', title: giai, 'aria-label': 'Giải thích màu', 'aria-expanded': !!MO.giai, on: () => { MO.giai = !MO.giai; veNay(); } }, IC('i'))] }, MO.giai ? e('p', { cls: 'nho' }, giai) : null,
+    e('div', { cls: 'nay-mang', role: 'group', 'aria-label': 'Tình trạng từng lĩnh vực' }, mang.map(x => e('button', { cls: 'mg-' + x.muc, title: x.tip, on: () => { S.nay = false; S.che = 'toan'; chonMang(x.m); } }, IC(x.m.ic), e('b', {}, x.m.ten), e('span', {}, x.chu[0].toUpperCase() + x.chu.slice(1)))))));
+  $('nay').replaceChildren(e('div', { cls: 'nay-viec' }, viec), e('div', { cls: 'nay-phu' }, phu)); $('nay').scrollTop = y;
   pxTai('vg', baoTiem().v.filter(x => x.ma).map(pxViec), x => x.muc !== 'vang');
 }
 // cột phải của màn Hôm nay: hạn và thứ chưa có dữ liệu. Ngày hết hạn sửa được ngay tại đây, ghi vào đúng sổ chứng từ của Văn phòng
@@ -291,14 +309,17 @@ function benNay() {
   const giay = hanGiay(false).map(x => ({ ...x, ct: /^ct\d+$/.test(x.id) ? +x.id.slice(2) : 0, on: () => moMan('bo', 'anh', noi(linkHan(x))) }));
   const viec = congViec().filter(x => x.han && !anh.has(x.id) && conLai(x.han) >= 0).map(x => ({ id: x.id, ten: x.ten, ngay: x.han, con: conLai(x.han), viec: x.ke, on: () => moCV(x.id) }));
   const ds = giay.concat(viec).sort((a, b) => a.con - b.con), hien = ds.filter(x => x.con <= xa || x.thue), them = ds.length - hien.length;
-  h.push(e('h2', {}, 'Hạn ' + xa + ' ngày tới'), !cu && !hien.length ? e('p', {}, 'Đang đọc sổ…') : hien.length ? e('ul', { cls: 'ds nay-han' }, hien.map(x => e('li', {}, e('button', { on: x.ct ? bam(x.id) : x.on }, e('b', {}, dmy(x.ngay)), e('span', {}, x.ten, x.viec ? e('small', {}, x.viec) : null)), x.ct && S.sua === x.id ? suaHan(x.ct, x.ngay) : null))) : e('p', {}, 'Không có hạn nào.'),
-    MO.han90 || them ? e('button', { cls: 'chuNut', on: () => { MO.han90 = !MO.han90; ve(); } }, MO.han90 ? 'Chỉ xem 30 ngày' : 'Xem tới 90 ngày, thêm ' + them) : null);
-  const thieu = ((cu || {}).thieu || []).map(x => e('li', {}, e('button', { on: x.tc ? () => moMan('bo', 'anh', '/van-phong/#tc') : bam('t' + x.id) }, x.ten, e('small', {}, /giấy phép|chứng nhận/i.test(x.ten) ? 'Chưa rõ có thời hạn hay không' : 'Thiếu ngày hết hạn')), !x.tc && S.sua === 't' + x.id ? suaHan(x.id, '', !x.co_viec) : null));
+  const thu = n => ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(n + 'T12:00').getDay()];
+  h.push(khoiNay('Hạn ' + xa + ' ngày tới', { ic: 'lich', so: hien.length }, !cu && !hien.length ? e('p', {}, S.hanHong ? 'Chưa đọc được sổ hạn. Trang tự thử lại sau một phút.' : 'Đang đọc sổ…') : hien.length ? e('ul', { cls: 'nay-ds nay-han' }, hien.map(x => e('li', {}, e('button', { cls: 'than', on: x.ct ? bam(x.id) : x.on }, e('span', { cls: 'ngay' }, e('b', {}, dmy(x.ngay)), thu(x.ngay)), e('span', { cls: 'chu' }, x.ten, x.viec ? e('small', {}, x.viec) : null), IC('phai', 'mui')), x.ct && S.sua === x.id ? suaHan(x.ct, x.ngay) : null))) : e('p', {}, 'Không có hạn nào.'),
+    MO.han90 || them ? e('button', { cls: 'chuNut', on: () => { MO.han90 = !MO.han90; ve(); } }, MO.han90 ? 'Chỉ xem 30 ngày' : 'Xem tới 90 ngày, thêm ' + them, IC('phai')) : null));
+  const o = (ten, phu, on, them2) => e('li', {}, e(on ? 'button' : 'div', { cls: 'than', ...(on ? { on } : {}) }, IC(on ? icViec({ ten }) : 'canh', 'dau-dong'), e('span', { cls: 'chu' }, ten, e('small', {}, phu)), on ? IC('phai', 'mui') : null), them2);
+  const thieu = ((cu || {}).thieu || []).map(x => o(x.ten, /giấy phép|chứng nhận/i.test(x.ten) ? 'Chưa rõ có thời hạn hay không' : 'Thiếu ngày hết hạn', x.tc ? () => moMan('bo', 'anh', '/van-phong/#tc') : bam('t' + x.id), !x.tc && S.sua === 't' + x.id ? suaHan(x.id, '', !x.co_viec) : null));
   const hong = [...new Set([...((cu || {}).hong || []), ...(S.hanHong ? ['Hạn và sổ chứng từ'] : []), ...(S.vpHong ? ['Việc của Văn phòng'] : []), ...(S.thieu || []), ...baoTiem().doc, ...(S.noi === 'khong' ? ['Số từ máy chủ'] : [])])];
-  if (hong.length) thieu.unshift(e('li', {}, e('div', {}, 'Chưa đọc được: ' + hong.join(', '), e('small', {}, 'Tự thử lại, chưa đọc được thì đừng coi là ổn.'))));
-  if (H.ss && !H.ss.ngay.length) thieu.push(e('li', {}, e('div', {}, 'Doanh thu cùng thứ để so sánh', e('small', {}, 'Chưa đủ ngày thường kể từ khi cả 3 chi nhánh chạy app.'))));
-  h.push(e('h2', { cls: 'cach' }, 'Chưa có dữ liệu'), thieu.length ? e('ul', { cls: 'ds' }, thieu) : e('p', {}, cu ? 'Không thiếu gì.' : 'Đang kiểm…'));
-  const cv = congViec(), dem = t => cv.filter(x => x.tt === t).length; h.push(e('button', { cls: 'chuNut cach', on: () => { S.ds = true; ve(); cuonDau(); } }, 'Mọi việc: ' + dem('lam') + ' đang làm, ' + dem('len') + ' sắp lên, ' + dem('theo') + ' theo dõi'));
+  if (hong.length) thieu.unshift(o('Chưa đọc được: ' + hong.join(', '), 'Tự thử lại, chưa đọc được thì đừng coi là ổn.'));
+  if (H.ss && !H.ss.ngay.length) thieu.push(o('Doanh thu cùng thứ để so sánh', 'Chưa đủ ngày thường kể từ khi cả 3 chi nhánh chạy app.'));
+  const cv = congViec(), dem = t => cv.filter(x => x.tt === t).length;
+  h.push(khoiNay('Chưa có dữ liệu', { ic: 'xu', so: thieu.length }, thieu.length ? e('ul', { cls: 'nay-ds' }, thieu) : e('p', {}, cu ? 'Không thiếu gì.' : 'Đang kiểm…'),
+    e('button', { cls: 'chuNut moi-viec', on: () => { S.ds = true; ve(); cuonDau(); } }, IC('ds'), 'Mọi việc: ' + dem('lam') + ' đang làm, ' + dem('len') + ' sắp lên, ' + dem('theo') + ' theo dõi', IC('phai'))));
   return h;
 }
 let LUC_HAN = 0;
@@ -309,7 +330,7 @@ async function taiHan(ep) { if (HEP.matches || (!ep && Date.now() - LUC_HAN < 18
 // Doanh thu tính y hệt thẻ Doanh thu ở Tổng quan (tinh-tq.js).
 const NG = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), lui = n => { const d = new Date(); d.setDate(d.getDate() - n); return NG(d); };
 const H = { ss: null, ds: null, may: null, vc: null, cfg: null, luc: 0, lucVc: 0 };
-const TQ = MFBD_TQ({ e, goi, H, khoi: (...a) => khoiNay(...a), ve: () => { veSo(); veNay(); }, an: () => $('app').classList.contains('an'), mo: (t, d) => { moTab(t); locTab(t, d); } });
+const TQ = MFBD_TQ({ e, goi, H, khoi: (...a) => khoiNay(...a), IC, ve: () => { veSo(); veNay(); }, an: () => $('app').classList.contains('an'), mo: (t, d) => { moTab(t); locTab(t, d); } });
 function trongGioMo() { const d = new Date(), p = d.getHours() * 60 + d.getMinutes(), g = ((H.cfg || {}).gio_mo_cua || []).find(x => x.thu.includes(d.getDay())); return !!g && p >= g.mo + 15 && p < g.dong; }
 function soNay() {   // tính từ dữ liệu đã tải; không gọi máy chủ
   const r = {}, nay = lui(0), qua = lui(1), ss = H.ss && H.ss.ngay.length ? H.ss : null, bay = new Date().toTimeString().slice(0, 8);
@@ -322,13 +343,13 @@ function soNay() {   // tính từ dữ liệu đã tải; không gọi máy ch�
   return r;
 }
 function veSo() {
-  const r = soNay(), h = [], o = (tab, so, chu, tip, c) => h.push(e('button', { cls: 'o-so ' + (c || ''), 'data-tab': tab, title: tip, on: () => moTab(tab) }, e('b', {}, ...[so].flat()), e('span', {}, chu)));
+  const r = soNay(), h = [], o = (tab, so, chu, tip, c, ic) => h.push(e('button', { cls: 'o-so ' + (c || ''), 'data-tab': tab, title: tip, on: () => moTab(tab) }, IC(ic || { tq: 'xu', ph: 've', may: 'man', vc: 'nguoi' }[tab]), e('b', {}, ...[so].flat()), e('span', {}, chu)));
   if (r.dt != null) { const cho = r.qua != null, l = new Date(r.luc).toTimeString().slice(0, 5), cu = Date.now() - r.luc > CU;
     o('tq', [e('i', { cls: 'tien' }, tien(cho ? r.qua : r.dt)), !cho && r.pt != null ? e('small', { cls: r.pt < 0 ? 'xuong' : 'len' }, (r.pt < 0 ? '−' : '+') + Math.abs(r.pt) + '%') : null], cho ? 'Doanh thu hôm qua' : cu ? 'Doanh thu, số lúc ' + l : r.pt != null ? 'Doanh thu, so ' + r.so : 'Doanh thu hôm nay', (cho ? 'Hôm nay chưa có phiên nào.' : r.pt != null ? 'Hôm nay tới giờ này, so trung bình ' + r.so + ' cùng giờ. Không tính ngày lễ.' : H.ss ? 'Còn ít lượt hoặc chưa đủ ngày để so sánh.' : 'Chưa lấy được số để so sánh.') + ' Cập nhật ' + l + '. Bấm để mở Tổng quan.', cu ? 'cam' : '');
     o('ph', String(cho ? r.nQua : r.n), cho ? 'phiên hôm qua' : 'phiên hôm nay', 'Cập nhật ' + l + '. Bấm để mở Phiên chụp.'); }
   if (r.tong) o('may', r.chay + '/' + r.tong, r.hong.length ? (r.hong.length > 1 ? r.hong.length + ' máy cần xem' : r.hong[0] + ' cần xem') : r.mo ? 'máy booth đang chạy' : 'máy booth đang bật', (r.hong.length ? 'Mất kết nối hoặc báo lỗi: ' + r.hong.join(', ') : r.mo ? 'Mọi máy đang báo về' : 'Ngoài giờ mở cửa, máy tắt là bình thường') + '. Bấm để mở Máy chụp.', r.hong.length ? 'do' : '');
-  if (r.nguoi != null) o('vc', String(r.nguoi), 'người trong ca' + (r.thieu.length ? ', ' + r.thieu[0][0] : ''), (r.thieu.length ? r.thieu.map(x => x[0]).join(', ') : 'Các chi nhánh đang có ca đều đủ người') + '. Bấm để mở Ca làm.', r.thieu.length ? r.thieu[0][1] : '');
-  $('so').replaceChildren(...h);
+  if (r.nguoi != null) { o('vc', String(r.nguoi), 'người trong ca', (r.thieu.length ? r.thieu.map(x => x[0]).join(', ') : 'Các chi nhánh đang có ca đều đủ người') + '. Bấm để mở Ca làm.', r.thieu.length ? r.thieu[0][1] : ''); if (r.thieu.length) h.push(e('button', { cls: 'o-so canh-ca ' + r.thieu[0][1], title: r.thieu.map(x => x[0]).join(', ') + '. Bấm để mở Ca làm.', on: () => moTab('vc') }, IC('canh'), e('span', {}, r.thieu[0][0] + (r.thieu.length > 1 ? ', thêm ' + (r.thieu.length - 1) : '')))); }
+  $('so').replaceChildren(...h); const bao = viecThat(), do_ = bao.filter(x => x.muc === 'do').length; $('chuong').classList.toggle('co', !!do_); $('chuong').title = bao.length ? bao.length + ' cảnh báo từ máy chủ' + (do_ ? ', ' + do_ + ' việc gấp' : '') : 'Không có cảnh báo nào từ máy chủ';
 }
 // mở một tab của /booth với đúng kỳ, chi nhánh, máy đang xem ở màn Hôm nay (bộ lọc của mo-kem.js)
 let LOC = 0;
@@ -347,7 +368,7 @@ async function taiNay() {
 function veTay() {
   const p = Math.floor; $('tay').classList.toggle('trong', !S.ghim.length); $('tay').replaceChildren(e('b', {}, 'Anh ghim'), ...(S.ghim.length ? S.ghim.map(g => { const ph = p((Date.now() - g.luc) / 6e4); return e('div', { cls: 'viec' }, e('button', { on: () => { if (g.k.startsWith('c|')) { if (L.id) dong(); return moCV(g.k.slice(2)); } const id = NUT[g.nut] ? g.nut : 'bo'; if (g.k.startsWith('n|')) { S.cv = null; S.che = 'toan'; return chon(id, trongNha(g.link || '') ? noi(g.link) : undefined); } moViec({ k: g.k, nut: id, link: g.link }); } }, g.t, e('span', { cls: 'nho' }, '  ' + (NUT[g.nut] || NUT.bo).ten + ', ' + (ph < 60 ? ph + ' phút' : ph < 1440 ? p(ph / 60) + ' giờ' : p(ph / 1440) + ' ngày'))), e('button', { on: () => boGhim(g.k) }, 'Xong')); }) : []));
 }
-function ve() { $('app').classList.toggle('nay', S.nay); $('nn').textContent = S.nay ? 'Bản đồ' : 'Hôm nay'; [...$('che').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.c === S.che)); veSo(); veNay(); veBen(); veTay(); veBD(); }
+function ve() { $('app').classList.toggle('nay', S.nay); veTQ(); [...$('che').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.c === S.che)); veSo(); veNay(); veBen(); veTay(); veBD(); }
 // 24/12 (Hào): bấm mục nào là mở luôn màn làm việc của mục đó, bản đồ thu sang trái. Ở "Đường đi" và "Hỏng ở đâu" thì bấm để xem đường nối, có nút mở màn làm việc.
 const moLuon = () => !!L.id || S.che === 'toan' || S.che === 'lam';
 function chon(id, u) {
@@ -365,8 +386,8 @@ $('dsten').append(...TAB_TEN.map(x => e('option', { value: x[3] })));
 const timMo = (k, u) => { S.nut = S.cv = null; if (!L.id) S.che = 'toan'; chon(k, u); $('tim').value = ''; };
 $('tim').addEventListener('input', x => { const q = x.target.value.trim().toLowerCase(), k = q && Object.keys(NUT).find(i => NUT[i].ten.toLowerCase() === q), t = q && TAB_TEN.find(y => y[0] === q); if (k) timMo(k); else if (t) timMo(t[1], t[2]); });
 $('tim').addEventListener('keydown', x => { if (x.key !== 'Enter') return; const q = x.target.value.trim().toLowerCase(), K = Object.keys(NUT), t = q && TAB_TEN.find(y => y[0].includes(q)), k = q && (K.find(i => NUT[i].ten.toLowerCase().includes(q)) || (t ? '' : K.find(i => (NUT[i].d + ' ' + (NUT[i].phong || '')).toLowerCase().includes(q)))); if (k) timMo(k); else if (t) timMo(t[1], t[2]); });
-$('an').addEventListener('click', () => { const a = $('app').classList.toggle('an'); $('an').setAttribute('aria-pressed', a); $('an').textContent = a ? 'Hiện tiền' : 'Ẩn tiền'; veNay(); });
-$('to').addEventListener('click', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { $('to').textContent = matchMedia('(pointer:coarse)').matches ? 'Máy không cho' : 'Bấm F11'; }); });
+$('an').addEventListener('click', () => { const a = $('app').classList.toggle('an'); $('an').setAttribute('aria-pressed', a); $('an').title = a ? 'Hiện tiền' : 'Ẩn tiền'; $('an').setAttribute('aria-label', $('an').title); $('an').replaceChildren(IC(a ? 'matdong' : 'mat')); veNay(); });
+$('to').addEventListener('click', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => window.MF_NUT.bao(matchMedia('(pointer:coarse)').matches ? 'Máy này không cho mở toàn màn hình' : 'Bấm phím F11 để mở toàn màn hình', false)); });
 document.addEventListener('keydown', x => { if (x.key !== 'Escape' || document.fullscreenElement) return; if (dau.querySelector('.them[open]')) return dongThem(); if (L.id) dong(); else ve0(); });
 const quan = new ResizeObserver(() => veBD()); quan.observe($('bd'));
 
@@ -387,7 +408,7 @@ const gvMo = e('textarea', { rows: '1', maxlength: '1000', placeholder: 'Giao m�
   gvNut = e('select', { 'aria-label': 'Việc nằm ở phần nào' }, TANG.flatMap(t => t.mang ? t.mang.map(m => [m.ten, m.nut]) : [[t.ten, t.nut || []]]).map(([t, ks]) => e('optgroup', { label: t }, ks.map(k => e('option', { value: k }, NUT[k].ten))))),
   gvAi = e('div', { cls: 'che', role: 'group', 'aria-label': 'Ai làm' }, [['claude', 'Claude làm'], ['anh', 'Tôi tự làm']].map(([k, t]) => e('button', { type: 'button', 'data-ai': k, on: () => { GV.ai = k; veGiao(); } }, t))),
   gvGhi = e('p', { cls: 'nho' }), gvGui = e('button', { type: 'button', cls: 'chinh', on: () => guiGiao() }, 'Giao việc'),
-  GIAO = e('div', { cls: 'giao' }, gvMo, e('div', { cls: 'giao-them' }, gvAi, e('div', { cls: 'giao-o' }, gvNut, gvMoHan, gvHan), e('div', { cls: 'hangNut' }, gvGui, e('button', { type: 'button', cls: 'nutp', on: () => { xoaGiao(); ve(); } }, 'Thôi')), gvGhi));
+  GIAO = e('div', { cls: 'giao' }, IC('goi', 'giao-ic'), gvMo, e('button', { type: 'button', cls: 'giao-vao', title: 'Giao việc', 'aria-label': 'Viết việc cần giao', on: () => gvMo.focus() }, IC('vao')), e('div', { cls: 'giao-them' }, gvAi, e('div', { cls: 'giao-o' }, gvNut, gvMoHan, gvHan), e('div', { cls: 'hangNut' }, gvGui, e('button', { type: 'button', cls: 'nutp', on: () => { xoaGiao(); ve(); } }, 'Thôi')), gvGhi));
 // đoán phần của việc theo chữ anh gõ: tên phần trước, rồi mới tới bảng từ khoá
 const doanNut = t => { const s = t.toLowerCase(), k = Object.keys(NUT).filter(i => s.includes(NUT[i].ten.toLowerCase())).sort((a, b) => NUT[b].ten.length - NUT[a].ten.length)[0]; return k || nutCuaViec('', t); };
 function veGiao() {
@@ -540,7 +561,7 @@ function dongKem() { if (!KEM.mo) return; KEM.mo = false; KEM.viec = null; $('ap
 window.__kem = { tab: kemTab };
 // 25/12 (Hào): Tổng quan không phải một ô trên bản đồ nên có nút riêng ở đầu trang. Bấm là mở, bấm lần nữa thì về đúng màn đang làm trước đó
 const oTQ = () => L.vai === 'anh' && !!L.id && L.u === '/booth/#tq'; let TRUOC = null;
-const veTQ = () => $('tq').setAttribute('aria-pressed', oTQ());
+const veTQ = () => { const t = oTQ(); $('tq').setAttribute('aria-pressed', t); $('nn').setAttribute('aria-pressed', S.nay && !t); $('nb').setAttribute('aria-pressed', !S.nay && !t); };
 $('tq').addEventListener('click', () => { S.cv = null;
   if (oTQ()) { const t = TRUOC; TRUOC = null; if (!t || !moMan(t.id, t.vai, t.vai === 'anh' ? t.u : undefined)) dong(); return; }
   TRUOC = L.id ? { id: L.id, vai: L.vai, u: L.u } : null; if (!L.id) S.che = 'toan'; moMan('bo', 'anh', '/booth/#tq'); });
@@ -597,7 +618,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) AN = 
 
 window.__bd = { S, L, F, KEM, kemDuoc, moKem, dongKem, theoTab, mo: moMan, dong, man, THEO, anhHuong, viecThat, congViec, chuChoClaude, tieu, H, soNay, veSo, veGiu, viecAnh, cacMang, tuLanTruoc, XEM, ngayTrong };   // cho /booth trong khung và kiểm thử
 nhanViec(goc); S.cvNoi = 'co'; xoaGiao(); ve(); taiSo(1); taiNay(); taiHan();
-$('nn').addEventListener('click', () => { S.nay = !S.nay; S.che = 'toan'; if (L.id) dong(); ve0(); });
+const sangMan = nay => () => { S.nay = nay; S.che = 'toan'; if (L.id) dong(); ve0(); }; $('nn').addEventListener('click', sangMan(true)); $('nb').addEventListener('click', sangMan(false));
+[['nb', 'bando'], ['tq', 'cot'], ['nn', 'lich'], ['kinh', 'tim'], ['an', 'mat'], ['to', 'to'], ['chuong', 'chuong']].forEach(([id, ic]) => $(id).prepend(IC(ic)));
+$('kinh').addEventListener('click', () => { const m = $('app').classList.toggle('tim-mo'); $('kinh').setAttribute('aria-expanded', m); if (m) $('tim').focus(); });
+$('tim').addEventListener('blur', () => setTimeout(() => { if ($('tim').value.trim() || document.activeElement === $('kinh')) return; $('app').classList.remove('tim-mo'); $('kinh').setAttribute('aria-expanded', false); }, 150));
+$('chuong').addEventListener('click', () => { if (L.id) dong(); S.che = 'toan'; S.cv = S.nut = S.viec = S.mang = null; S.ds = true; MO['v-may'] = 1; ve(); const k = $('ben').querySelector('[data-g=v-may]'); if (k) k.scrollIntoView({ block: 'start' }); });
 const dauTien = location.hash.slice(1); if (dauTien && Object.hasOwn(NUT, dauTien)) { history.replaceState(null, '', location.pathname); if (!HEP.matches) { S.nay = false; chon(dauTien); } }
 if (dauTien === 'giao') { history.replaceState(null, '', location.pathname); gvMo.focus(); }
 }
