@@ -72,10 +72,11 @@
   }
 
   // Gắn nút vừa bấm với lệnh gọi máy chủ ngay sau đó (trong 600 ms)
+  // Lệnh chạy nền ghi { nen: true } thì không gắn: 30/12 app NV đọc cấu hình đúng lúc vừa bấm làm nút bị khoá, bấm lần sau không ăn
   var F = window.fetch;
   if (F) window.fetch = function () {
     var p = F.apply(this, arguments);
-    var b = CUOI && Date.now() - LUC < GIU && CUOI.isConnected && !tuDo(CUOI) ? CUOI : null;
+    var b = CUOI && !(arguments[1] && arguments[1].nen) && Date.now() - LUC < GIU && CUOI.isConnected && !tuDo(CUOI) ? CUOI : null;
     if (b) {
       cho(b);
       p.then(function (r) {

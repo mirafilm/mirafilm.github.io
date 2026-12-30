@@ -340,6 +340,9 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 #tabDuyet .kd > span:last-child:empty { display: none; } #tabDuyet .kd.cc3 > span { text-align: left; }
 .dc-sua label { display: grid; grid-template-columns: 84px auto auto; justify-content: start; gap: 8px; width: 100%; } .dc-sua input[type=time], .dc-sua input[type=number] { width: 124px; height: 44px; }
 .the > .tb-m:last-child, #xdCheoDS .yc:last-child { padding-bottom: 0; }
+/* 30/12 nhắc máy cần xử lý đầu màn Ca; Ra ca là nút phụ */
+.canh-may { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; width: 100%; min-height: 44px; margin-bottom: 10px; padding: 8px 14px; text-align: left; font-size: 14px; line-height: 1.35; background: transparent; color: var(--cam); border: 1px solid var(--cam); border-radius: 12px; } .canh-may span { grid-column: 1; } .canh-may i { grid-column: 2; grid-row: 1; font-style: normal; font-size: 13px; text-decoration: underline; }
+.ra-hang { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--vien); } .ra-hang .kn2 { min-height: 44px; padding: 8px 16px; font-size: 14px; }
 /* 30/12 Tạo mã ưu đãi (quản lý) */
 .ok-nho { margin: 8px 0 12px; font-size: 13px; color: var(--xanh); }
 .tm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; margin: 12px 0 14px; padding: 12px; border: 1px solid var(--vien); border-radius: 12px; } .tm label { display: grid; gap: 4px; font-size: 12px; color: var(--phu); min-width: 0; } .tm input, .tm select { margin: 0; height: 44px; width: 100%; min-width: 0; box-sizing: border-box; } .tm .r2 { grid-column: 1 / -1; } .tm .chinh { margin: 0; }
@@ -359,6 +362,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
       <label for="mk">Mật khẩu (lần đầu: PIN đăng ký ca)</label><input id="mk" type="password" autocomplete="current-password" required>
       <button class="chinh" id="nDN">Đăng nhập</button>
       <div class="bao" id="baoDN"></div>
+      <button type="button" class="phu an" id="nThuLai" style="margin-top:10px">Thử lại</button>
     </form>
     <p class="cai">Lần đầu: nhập PIN đăng ký ca của bạn, app sẽ yêu cầu đặt mật khẩu riêng.</p>
     <button class="nho" id="nQuen" type="button">Quên mật khẩu?</button>
@@ -388,13 +392,15 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     <div class="hang2" style="gap:10px;margin-bottom:12px"><div class="seg" id="segCa" style="flex:1"><button type="button" data-s="segToi" class="on">Ca của tôi</button><button type="button" data-s="segKhach">Lượt khách</button></div>
       </div>
     <div id="segToi">
+    <button type="button" class="canh-may an" id="canhMay"></button>
     <div class="the" id="theCa"></div>
     <div id="khoiCN" class="an">
       <div class="the an" id="thePSB"></div>
       <div class="the">
         <h2>Ghi chú<button type="button" class="hoi" data-hoi="Bàn giao ca sau: việc dở dang, khách hẹn quay lại, máy cần để ý… Ca sau đọc và bấm Đã nhận. Gửi quản lý: hết bọc ảnh / phụ kiện, đồ hỏng cần sửa. Quản lý xử lý và đánh dấu.">?</button></h2>
         <ul class="gc" id="dsGhi"></ul>
-        <form id="fGhi">
+        <button type="button" class="phu" id="nGhiMo">+ Viết ghi chú</button>
+        <form id="fGhi" class="an">
           <div class="seg" id="segGhi"><button type="button" data-l="ca" class="on">Bàn giao ca sau</button><button type="button" data-l="ql">Gửi quản lý</button></div>
           <p class="cai" id="goiYGhi" style="margin:8px 0 0"></p>
           <select id="gCN" class="an" style="margin-top:8px"></select>
@@ -403,7 +409,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
         </form>
       </div>
       <div class="the an" id="theStory"></div>
-      <div class="the"><div class="hang2"><h2>Máy booth<button type="button" class="hoi" data-hoi="Máy booth của chi nhánh: đang chạy hay mất kết nối, còn bao nhiêu giấy, lỗi máy in. Có lỗi thì xử lý theo Sổ tay hoặc Báo sự cố.">?</button></h2><span class="cai" id="capNhat"></span></div><ul class="may2" id="dsMay"></ul><ul class="tb2" id="dsTB"></ul></div>
+      <div class="the" id="theMay"><div class="hang2"><h2>Máy booth<button type="button" class="hoi" data-hoi="Máy booth của chi nhánh: đang chạy hay mất kết nối, còn bao nhiêu giấy, lỗi máy in. Có lỗi thì xử lý theo Sổ tay hoặc Báo sự cố.">?</button></h2><span class="cai" id="capNhat"></span></div><ul class="may2" id="dsMay"></ul><ul class="tb2" id="dsTB"></ul></div>
       <button class="suco" id="nSuCo" type="button">Báo sự cố</button>
       <form class="the an" id="fSuCo" style="margin-top:12px">
         <h2>Báo sự cố (gửi ngay nhóm Zalo quản lý)</h2>
@@ -459,15 +465,15 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   <button data-t="tabUuDai" id="nUuDai" data-dong="lac"><svg viewBox="0 0 24 24"><path d="M4 9V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M10 9l4 6M10 15h.01M14 9h.01"/></svg>Ưu đãi</button>
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
-<script src="/chung/nut.js?v=9f10b5fc"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
-<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=ffd8ef48"></script>
-<script src="khach.js?v=e3ae10e6"></script>
-<script src="gio-nam.js?v=3d0b7916"></script><script src="dang-ky.js?v=f8737c13"></script>
+<script src="/chung/nut.js?v=f9ce79b2"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
+<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=881f22e1"></script>
+<script src="khach.js?v=d7c3e84f"></script>
+<script src="gio-nam.js?v=3d0b7916"></script><script src="dang-ky.js?v=fd01e738"></script>
 <script src="duyet.js?v=5feb8b60"></script>
-<script src="viec-ql.js?v=680a98da"></script><script src="luong.js?v=395de4bd"></script><script src="chi-ket.js?v=9d45b720"></script>
-<script src="so-tay.js?v=73b31737"></script>
-<script src="hoi-dap.js?v=109ac7ff"></script>
-<script src="/chung/tra-khach-quen.js?v=19a6111b"></script><script src="uu-dai.js?v=b5e4fb1b"></script>
+<script src="viec-ql.js?v=f2c2b5aa"></script><script src="luong.js?v=d28bd772"></script><script src="chi-ket.js?v=9d45b720"></script>
+<script src="so-tay.js?v=ffd9f388"></script>
+<script src="hoi-dap.js?v=595a6c95"></script>
+<script src="/chung/tra-khach-quen.js?v=19a6111b"></script><script src="uu-dai.js?v=c00fbab6"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=f0f953be"></script>
 <script src="thong-bao.js?v=0959d4c2"></script>
@@ -508,6 +514,12 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     var cu = b.innerHTML; b._cu = cu; b.setAttribute('data-chac', '1'); b.classList.add('chac'); b.innerHTML = chu;
     b._t = setTimeout(function () { b.removeAttribute('data-chac'); b.classList.remove('chac'); b.innerHTML = cu; }, 4000);
   };
+  // 30/12: màn nào không tải được cũng có nút Thử lại
+  window.loiTai = function (o, er, lai) {
+    if (!o) return;
+    o.innerHTML = '<div class="the"><p class="bao" style="margin-top:0">' + e(er.message) + '</p><button type="button" class="phu">Thử lại</button></div>';
+    o.querySelector('button').onclick = function () { this.disabled = true; lai(); };
+  };
   window.thoiHai = function (b) { if (b.getAttribute('data-chac') !== '1') return; b.removeAttribute('data-chac'); b.classList.remove('chac'); clearTimeout(b._t); b.innerHTML = b._cu; };   // đổi nội dung sau lần bấm đầu thì phải bấm lại từ đầu
   // 23/12 (Hào duyệt): đếm thao tác ẩn danh (chung/dem.js) – tổng cả 3 chi nhánh theo tuần, không gửi ai làm; quản lý và admin không đếm. Bật: mirafilm.json › dem_thao_tac.app_nv
   // KHÔNG thêm vào DEM_VIEC: góp ý ẩn danh, chuyện riêng, mật khẩu, việc quản lý.
@@ -520,7 +532,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   }
   if (window.DEM) {
     DEM.batDau('nv', function () { return !!NV && !NV.ql && !NV.admin && !NV.chiXem && !XEM; }); DEM.buoc('mo');
-    if (!window.MF_DEMO) setTimeout(function () { fetch('/cau-hinh/mirafilm.json').then(function (r) { return r.json(); }).then(function (j) { DEM.bat(j.dem_thao_tac && j.dem_thao_tac.app_nv); }).catch(function () { }); }, 3000);
+    if (!window.MF_DEMO) setTimeout(function () { fetch('/cau-hinh/mirafilm.json', { nen: true }).then(function (r) { return r.json(); }).then(function (j) { DEM.bat(j.dem_thao_tac && j.dem_thao_tac.app_nv); }).catch(function () { }); }, 3000);
   }
   function chonTab(t) {
     if (window.DEM) { DEM.dem('tab_' + t); demTabChot(t); }
@@ -571,7 +583,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
         (c.xm === 'cho' ? '<p class="xm-co">Vào ca không xác minh vị trí, chờ quản lý xác nhận</p>' : '') +
         (c.noi ? '<p class="dc-bao" style="text-align:center;margin-top:10px">App tự nối từ ' + e(c.noi) + ' vì em có tên ' + e(c.ca) + ' trong lịch. Không làm tiếp thì bấm Ra ca.</p>' : '') +
         '<div id="raLy" class="an"><p class="cai" id="raLyTb" style="margin:12px 0 6px"></p><textarea id="raLyND" maxlength="200"></textarea></div>' +
-        '<button class="chinh ra" id="nRa">Ra ca</button><p class="cai" style="text-align:center;margin:8px 0 0">Gửi chốt ca là tự ra ca, không cần bấm.</p>';
+        '<div class="ra-hang"><span class="cai">Gửi chốt ca là tự ra ca, không cần bấm.</span><button class="kn2" id="nRa">Ra ca</button></div>';
       $('theCa').innerHTML = h;
       var bd = Date.parse(c.vao.replace(' ', 'T') + '+07:00');
       var ve = function () { var s = Math.max(0, Math.floor((Date.now() - bd) / 1000)); $('dh').textContent = Math.floor(s / 3600) + ':' + ('0' + Math.floor(s / 60) % 60).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
@@ -658,6 +670,10 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
         var tt = mat ? 'tắt' : loi ? 'lỗi in' : m.giay >= 0 ? m.giay + ' tờ' : 'ổn';
         return '<li' + (loi ? ' title="' + e(m.loi) + '"' : '') + '><span class="cham' + (mat ? ' xam' : loi || it ? ' do' : '') + '"></span><span class="mt">' + (nhieu ? '<small>' + e(m.cn) + '</small> ' : '') + e(String(m.phong).replace(/^The /, '')) + '</span><span class="cai' + (loi || it ? ' do' : '') + '">' + e(tt) + '</span></li>';
       }).join('') : '<li><span class="cai">Chưa có máy nào báo về.</span></li>';
+      // 30/12: máy sắp hết giấy hoặc lỗi in → nhắc ngay đầu màn (đang trong ca thì chỉ máy của chi nhánh đó). Máy tắt không nhắc
+      var cnCa = NV.dangCa && NV.dangCa.cn, gap = d.may.filter(function (m) { return (!cnCa || m.cn === cnCa) && m.phut >= 0 && m.phut <= 10 && (m.loi || (m.giay >= 0 && m.giay <= 30)); });
+      $('canhMay').classList.toggle('an', !gap.length);
+      $('canhMay').innerHTML = gap.map(function (m) { return '<span>' + (nhieu && !cnCa ? e(m.cn) + ' ' : '') + e(m.phong) + ': ' + (m.loi ? 'lỗi máy in' : 'còn ' + m.giay + ' tờ giấy') + '</span>'; }).join('') + '<i>Xem</i>';
       var tb = d.tb.filter(function (t) { return !t.xong; }).slice(0, 5);
       $('dsTB').innerHTML = tb.map(function (t) {
         return '<li><span>' + hhmm(t.luc) + ' ' + e(String(t.nd).replace(/^[^\p{L}\p{N}]+/u, '')) + '</span>' + (d.ql ? '<button class="nho" data-tb="' + t.id + '" aria-label="Đã xem">' + MFIC('tick') + '</button>' : '') + '</li>';
@@ -688,6 +704,9 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     b.onclick = function () { LOAI = b.getAttribute('data-l'); [].forEach.call(document.querySelectorAll('#segGhi button'), function (x) { x.classList.toggle('on', x === b); }); goiYGhi(); };
   });
   goiYGhi();
+  function moGhi(mo) { $('fGhi').classList.toggle('an', !mo); $('nGhiMo').classList.toggle('an', mo); if (mo) $('gND').focus(); }
+  $('nGhiMo').onclick = function () { moGhi(true); };
+  $('canhMay').onclick = function () { $('theMay').scrollIntoView({ block: 'center' }); };
   // dấu ? cạnh tiêu đề: bấm để hiện / ẩn giải thích ngắn (04/12 Hào)
   window.hoi = function (t) { return '<button type="button" class="hoi" data-hoi="' + String(t).replace(/"/g, '&quot;') + '">?</button>'; };
   document.addEventListener('click', function (ev) {
@@ -700,7 +719,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   }, true);
   $('fGhi').onsubmit = function (ev) {
     ev.preventDefault(); $('nGhiLuu').disabled = true;
-    nv('ghiChu', { cn: $('gCN').value || cnHienTai(), loai: LOAI, nd: $('gND').value }).then(function () { $('gND').value = ''; bao(LOAI === 'ql' ? 'Đã gửi quản lý.' : 'Đã ghi bàn giao.', true); tinhHinh(); },
+    nv('ghiChu', { cn: $('gCN').value || cnHienTai(), loai: LOAI, nd: $('gND').value }).then(function () { $('gND').value = ''; moGhi(false); bao(LOAI === 'ql' ? 'Đã gửi quản lý.' : 'Đã ghi bàn giao.', true); tinhHinh(); },
       function (x) { bao(x.message); }).then(function () { $('nGhiLuu').disabled = false; });
   };
   var ANH = '';
@@ -801,7 +820,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     e.preventDefault(); $('nDN').disabled = true; $('baoDN').textContent = '';
     window.MF_2LOP(api, 'btDN', [$('em').value, $('mk').value], $('nDN')).then(function (d) {
       if (d.vai !== 'nv' && d.vai !== 'admin') { api('btThoat', ['']); throw new Error('Đây là tài khoản quản lý. Dùng mirafilm.vn/booth/'); }   // admin vào để kiểm tra app (04/12)
-      $('mk').value = ''; return vao();
+      $('mk').value = ''; return vao().then(hetMat);
     }).catch(function (e) { $('baoDN').textContent = e.message; }).then(function () { $('nDN').disabled = false; });
   };
   $('nQuen').onclick = function () { $('fQuen').classList.toggle('an'); $('qEm').value = $('qEm').value || $('em').value; };
@@ -858,7 +877,15 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     : 'Chrome: bấm nút ba chấm (góc trên), chọn <b>Thêm vào màn hình chính</b> / <b>Cài đặt ứng dụng</b>.';
   if ('serviceWorker' in navigator && location.hostname === 'mirafilm.vn') navigator.serviceWorker.register('sw.js', { scope: '/nhan-vien/' }).catch(function () { });
 
-  vao().catch(function () { moDN(''); });
+  // 30/12: mở app lúc mất mạng mà máy chưa có dữ liệu cũ → nói rõ là mất mạng, đừng để tưởng bị đăng xuất. Có mạng lại thì tự vào
+  var MAT_MANG = false;
+  function hetMat() { MAT_MANG = false; $('nThuLai').classList.add('an'); }
+  function moApp() {
+    return vao().then(hetMat, function (er) { MAT_MANG = /Mất kết nối/.test(er.message); moDN(MAT_MANG ? 'Đang mất mạng nên chưa mở được app. Bạn không cần đăng nhập lại, có mạng app sẽ tự mở.' : ''); $('nThuLai').classList.toggle('an', !MAT_MANG); });
+  }
+  $('nThuLai').onclick = function () { var b = this; b.disabled = true; moApp().then(function () { b.disabled = false; }); };
+  window.addEventListener('online', function () { if (MAT_MANG) moApp(); });
+  moApp();
   document.addEventListener('visibilitychange', function () { if (!document.hidden && CO_BAN_MOI) { location.reload(); return; } if (!document.hidden && NV) vao().catch(function () { }); });
 })();
 </script>

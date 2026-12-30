@@ -347,7 +347,7 @@
             if (CHE !== 'toi') CHE = 'chung';
       return dkNho('dkTuan3', [TUAN], !!A.NV.ql, function (d) { coD = true; D = d; ve(); });   // quản lý / admin xem Bảng chung bằng quyền quản lý
     };
-    var loi = function (er) { if (coD) return; $('dkNoi').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; };
+    var loi = function (er) { if (coD) return; window.loiTai($('dkNoi'), er, function () { window.DangKy.mo(); }); };
     if (INFO) { tiep(INFO).catch(loi); return; }
     // 05/12: có thông tin tuần lưu lần trước → tải lịch luôn, không chờ; thông tin mới khác tuần (sang tuần mới) → tải lại theo tuần mới
     dkNho('dkThongTin3', [], false, function (i, cu) {
