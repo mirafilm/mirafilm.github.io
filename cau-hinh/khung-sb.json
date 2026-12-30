@@ -39,12 +39,13 @@
   "tet": {
    "ten": "Tết",
    "ten_en": "Tết",
+   "an": true,
    "tach_nen": true,
    "o_tach": 11,
    "vung_tach": [334, 562, 166, 171],
    "mau_nen": [147, 48, 44],
    "mau_nen_phu": 0.6,
-   "bg": "khung_tet2.webp",
+   "bg": "khung_tet.webp",
    "tren": "khung_tet_tren.webp",
    "o": [
     [13.48, 130.02, 108.72, 146.16, "r"],
@@ -58,11 +59,11 @@
     [151.48, 556.07, 106.02, 89.91, "r"],
     [37.53, 656.54, 106.02, 84.61, "r"],
     [151.48, 656.54, 106.02, 84.61, "r"],
-    [313.9, 552.2, 194.2, 188.8, "r"]
+    [326.23, 553.85, 181.41, 187.31, "r"]
    ],
    "manh": [[4.5, 4, 392.5, 524, "Tờ báo xuân", "Spring newspaper"], [398.5, 4, 173, 524, "Dải phim", "Film strip"], [4.5, 528, 283, 236.5, "Khung cửa sổ", "Window"], [288.5, 528, 242, 236.5, "Tem thư", "Stamp"]],
    "vien": [4.4, 3.8, 567.1, 760.7],
-   "canva_mau": "DAHfKvpWN0Y",
+   "canva_mau": "DAHfI88SWZk",
    "canva_o": ["bao_doc", "bao_lon", "tin_ngan", "phim1", "phim2", "phim3", "phim4", "cua1", "cua2", "cua3", "cua4", "tem"]
   },
   "valentine": {

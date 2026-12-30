@@ -321,12 +321,6 @@
         "o": 10
       },
       {
-        "id": "tet",
-        "vi": "Tết",
-        "en": "Tết",
-        "o": 12
-      },
-      {
         "id": "tapchi",
         "vi": "Tạp chí",
         "en": "Magazine",
@@ -449,11 +443,6 @@
         "anh": "set-cotich.jpg",
         "khung": "cotich",
         "o": 10
-      },
-      {
-        "anh": "set-tet.jpg",
-        "khung": "tet",
-        "o": 12
       }
     ]
   },
