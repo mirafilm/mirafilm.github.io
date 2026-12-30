@@ -74,7 +74,7 @@
     // 1. chốt ca hôm nay
     // 08/12: bảng gọn – 1 dòng tiêu đề ca, mỗi chi nhánh 1 dòng
     h += '<h2>Chốt ca hôm nay</h2><div class="the"><div class="kd cc3" style="grid-template-columns:44px repeat(3,minmax(0,1fr));padding:0 0 4px;border-top:0"><span></span>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c) { return '<span class="cai">' + c + '</span>'; }).join('') + '</div>';
-    ['CN1', 'CN2', 'CN3'].forEach(function (cn) {
+    (d.pv && d.pv.length ? d.pv : ['CN1', 'CN2', 'CN3']).forEach(function (cn) {   // máy chủ chỉ gửi số của chi nhánh mình phụ trách, dòng chi nhánh khác sẽ trống như chưa chốt
       h += '<div class="kd cc3" style="grid-template-columns:44px repeat(3,minmax(0,1fr))"><span class="km">' + cn + '</span>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (ca) {
         var a = d.cc.filter(function (r) { return r.cn === cn && r.ngay === d.hom && r.ca === ca; })[0], s = ((d.sheets[cn] || []).filter(function (r) { return r.ca === ca; })[0]) || {};
         var t = a ? (a.lech || a.lechNhan ? '<span style="color:var(--cam)">Lệch ' + tien(a.lech || a.lechNhan) + '</span>' : '<span style="color:var(--xanh)">Khớp</span>') + ' <span class="cai">' + e(a.ten) + '</span>'
