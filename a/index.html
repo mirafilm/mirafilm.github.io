@@ -1175,6 +1175,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     a.lenh = 'tich'; a.album = ID;
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btKq', args: [a] }) })
       .then(function (r) { return r.json(); }).then(function (j) {
+        if (LA_THU) return;   // vừa biết là lượt test: bỏ câu trả lời cũ, giữ thẻ thử
         KQ.dang = false; if (!j.ok) throw new Error(j.err);
         if (j.d.moi) { if (tu) { KQ.buoc = 'nhap'; KQ.sdt = ''; try { localStorage.removeItem('mf_kq_sdt'); } catch (e) { } } else KQ.buoc = 'moi'; giuCho(veKQ); return; }
         if (j.d.da && !j.d.cua_minh && tu) { A.kq.da = j.d.da; giuCho(veKQ); return; }
@@ -1220,7 +1221,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       // khách vừa đổi lựa chọn trong lúc đang hỏi: câu trả lời này có thể là bản cũ → giữ lựa chọn trên máy, lần hỏi sau lấy lại
       if (A && (ST.dang || ST_LUOT !== bs)) j.d.st = A.st;
       if (A && KQ_LUOT !== bk && j.d.kq) j.d.kq = A.kq || j.d.kq;
-      A = j.d; if (A.kq && A.kq.thu) LA_THU = A.kq.loai || 'pb'; else if (LA_THU) A.kq = { loai: LA_THU, da: '', thu: true }; VIEN = A.vien && A.vien.mau ? A.vien : null;
+      A = j.d; if (A.kq && A.kq.thu) { if (!LA_THU) { KQ.kq = null; KQ.dang = false; KQ.buoc = 'nhap'; } LA_THU = A.kq.loai || 'pb'; } else if (LA_THU) A.kq = { loai: LA_THU, da: '', thu: true }; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       giuCho(function () { veKQ(); veST(); veGY(); veGN(); });   // lần hỏi trước có thẻ chưa đọc được thì lần này hiện
       if (TAM.mo && !TAM.xong && !ST.dang && stCua().chon) { dongTam(); veST(); }   // người khác cùng link album vừa trả lời: cất tấm, không hỏi đè
