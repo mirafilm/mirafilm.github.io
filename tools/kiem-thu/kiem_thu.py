@@ -1462,11 +1462,11 @@ async def main():
         kt(await pg.inner_text('.zluu') == 'Lưu ảnh' and await pg.locator('#zimg img.full').count() == 1, 'Lưu ảnh: mạng treo thì tự chuyển sang bản nét để nhấn giữ')
         await pg.evaluate("S.zoom = null; ve(); 0"); await pg.close()
         pg = await trang(b, '/chon-anh/#demo2nhom'); await pg.wait_for_timeout(500)
-        xl = await pg.evaluate("""(async function () { S.daChonK = true; S.buoc = 2; S.act = 0; dat(1); ceMo(0); ceXoay(); ceDong(true); await new Promise(function (r) { setTimeout(r, 900); });
+        xl = await pg.evaluate("""(async function () { S.daChonK = true; S.buoc = 2; S.act = 0; dat(1); ceMo(0); ceXoay(); S.ce.z = 1.5; S.ce.tay = true; ceDong(true); await new Promise(function (r) { setTimeout(r, 900); });
           var k = 'ca_nhom_' + S.f, d = JSON.parse(localStorage.getItem(k)), o = S.khung + '|0', r1 = d.ban.xl[o].r; ceMo(0); ceXoay(); await new Promise(function (r) { setTimeout(r, 900); });
-          var r2 = JSON.parse(localStorage.getItem(k)).ban.xl[o].r; d = JSON.parse(localStorage.getItem(k)); d.v++; d.may.ban2 = Object.assign({}, d.may[NHOM._me()], { so: 9, luc: Date.now() }); d.chot = 'ban2'; d.ban.xl[o].r = 270;
-          window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(d) })); return [r1, r2, !!S.ce, S.xl[o].r]; })()""")
-        kt(xl == [90, 90, False, 270], 'nhóm: góc xoay đi cùng khung, mất nút Gửi in thì màn chỉnh đóng → %s' % xl); await pg.close()
+          var r2 = JSON.parse(localStorage.getItem(k)).ban, z2 = r2.cat[o] && r2.cat[o].z; r2 = r2.xl[o].r; d = JSON.parse(localStorage.getItem(k)); d.v++; d.may.ban2 = Object.assign({}, d.may[NHOM._me()], { so: 9, luc: Date.now() }); d.chot = 'ban2'; d.ban.xl[o].r = 270;
+          window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(d) })); return [r1, r2, z2, !!S.ce, S.xl[o].r]; })()""")
+        kt(xl == [90, 90, 1.5, False, 270], 'nhóm: góc xoay, vùng cắt đi cùng khung, mất nút Gửi in thì màn chỉnh đóng → %s' % xl); await pg.close()
 
         print('Chọn ảnh: khoá khung khi đang gửi')   # 28/12 Sổ lỗi: gỡ ảnh lúc đang gửi → màn Đã nhận trắng trang
         pg = await trang(b, '/chon-anh/#thuMucThu123456')

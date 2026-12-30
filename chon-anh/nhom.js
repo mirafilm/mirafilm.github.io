@@ -120,9 +120,9 @@ var NHOM = (function () {
   function mauMay(id) { var m = D && D.may[id]; return MAU[m ? m.mau : 0]; }
   function banTuS() {
     var gan = {}; Object.keys(S.gan).forEach(function (o) { var a = S.anh[S.gan[o]]; if (a) gan[o] = a.id; });
-    var xl = S.xl;   // góc xoay, lật đi cùng vùng cắt: máy nhận nút Gửi in phải gửi đúng ảnh đã xoay. Đang chỉnh dở thì lấy bản trước khi mở
-    if (S.ce) { var k = S.khung + '|' + S.ce.o; xl = Object.assign({}, S.xl); if (S.ce.cu[1]) xl[k] = S.ce.cu[1]; else delete xl[k]; }
-    return { khung: S.khung, gan: gan, bw: S.bw, cat: S.cat, xl: xl, xong: !!S.xong };
+    // góc xoay, lật đi cùng vùng cắt: máy nhận nút Gửi in phải gửi đúng ảnh đã chỉnh. Đang chỉnh dở thì lấy bản trước khi mở
+    function truocKhiMo(d, cu) { if (!S.ce) return d; var k = S.khung + '|' + S.ce.o, m = Object.assign({}, d); if (cu) m[k] = cu; else delete m[k]; return m; }
+    return { khung: S.khung, gan: gan, bw: S.bw, cat: truocKhiMo(S.cat, S.ce && S.ce.cu[0]), xl: truocKhiMo(S.xl, S.ce && S.ce.cu[1]), xong: !!S.xong };
   }
   function theoBan(b) {   // máy không giữ nút: khung trên máy = khung của máy chốt
     if (!KHUNG[b.khung]) { banLa = JSON.stringify(banTuS()); return; }   // trang mở từ trước khi có khung này: giữ nguyên khung đang xem, không làm hỏng trang
