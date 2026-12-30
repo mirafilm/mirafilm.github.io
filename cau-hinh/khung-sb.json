@@ -13,6 +13,7 @@
  "khung": {
   "cotich": {
    "ten": "Cổ tích",
+   "mau": "/chon-anh/mau_cotich.webp",
    "ten_en": "Fairy Tale",
    "tach_nen": true,
    "vung_tach": [40, 160, 155, 275],
@@ -38,6 +39,7 @@
   },
   "tet": {
    "ten": "Tết",
+   "mau": "/chon-anh/mau_tet.webp",
    "ten_en": "Tết",
    "tach_nen": true,
    "o_tach": 11,
@@ -88,6 +90,7 @@
   },
   "tapchi": {
    "ten": "Tạp chí",
+   "mau": "/chon-anh/mau_tapchi.webp",
    "ten_en": "Magazine",
    "tach_nen": true,
    "bg": "khung_tapchi.jpg",
@@ -113,6 +116,7 @@
   },
   "bao": {
    "ten": "Báo",
+   "mau": "/chon-anh/mau_bao.webp",
    "ten_en": "Newspaper",
    "bg": "khung_bao.jpg",
    "o": [

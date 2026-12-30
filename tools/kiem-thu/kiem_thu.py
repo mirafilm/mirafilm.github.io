@@ -1305,7 +1305,9 @@ async def main():
             await pg.wait_for_timeout(800)
             if await pg.locator('[data-k="b2"]').count():   # 21/12 bật 2 bước: bước 1 là lưới thả tim, sang bước 2 mới có khung
                 kt(await pg.locator('.tile [data-tim]').count() >= 8, 'chọn ảnh 2 bước: bước 1 có lưới ảnh thả tim (%s)' % lang)
-                await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(600)
+                await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(300)
+                kt(await pg.locator('[data-mau]').count() == 4, 'bước 2 mở bằng lưới 4 khung (%s)' % lang)
+                await pg.click('[data-mau]'); await pg.wait_for_timeout(300)
             kt(await pg.evaluate("document.querySelectorAll('[data-slot],[data-o]').length") >= 8, 'chọn ảnh vẽ đủ ô khung (%s)' % lang)
             kt(await pg.evaluate("document.querySelectorAll('[data-anh],.kt[data-dat]').length") >= 9, 'chọn ảnh hiện lưới ảnh / khay ảnh (%s)' % lang)
             kt(not pg._loi, 'chọn ảnh không lỗi JS (%s) %s' % (lang, pg._loi))
@@ -1322,6 +1324,7 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.click('[data-tim]'); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
         await pg.click('[data-k="b1"]'); await pg.wait_for_timeout(200); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
+        await pg.click('[data-mau]'); await pg.wait_for_timeout(200)
         await pg.evaluate("KHUNG[S.khung].o.forEach(function (_, i) { S.act = i; dat(i); }); oXoay(0); 0")
         await pg.click('[data-k="gui"]'); await pg.wait_for_timeout(300); await pg.click('[data-k="guithat"]'); await pg.wait_for_timeout(900)
         await pg.evaluate("DEM.gui()"); ds = await pg.evaluate("DEM.ds"); k = json.loads(ds[0])['k'] if ds else {}
@@ -1338,8 +1341,16 @@ async def main():
         pg = await trang(b, '/chon-anh/#thuMucThu123456')
         await pg.route('https://script.google.com/**', moGia); await pg.route('**/chon-chung*', lambda r: r.abort())
         await pg.reload(); await pg.wait_for_timeout(1200); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
-        nut = "[...document.querySelectorAll('[data-khung]')].map(e => e.dataset.khung).join()"
+        nut = "[...document.querySelectorAll('[data-mau],[data-khung]')].map(e => e.dataset.mau || e.dataset.khung).join()"
         kt(await pg.evaluate(nut) == 'cotich,tet,tapchi,bao' and await pg.evaluate("S.khung") == 'cotich', 'chọn ảnh: 4 khung Cổ tích, Tết, Tạp chí, Báo; không còn nút Valentine')
+        # 30/12 lưới khung: chạm thẻ là vào ghép, đổi qua lại vẫn giữ ảnh, thoát ra vào lại không phải chọn lần nữa
+        kt('8 đến' in await pg.evaluate("S.buoc = 1, ve(), document.querySelector('.foot').innerText"), 'chưa chọn khung: bước 1 ghi khoảng số ô')
+        await pg.click('[data-k="b2"]'); await pg.click('[data-mau=tet]'); await pg.evaluate("S.act = 0; dat(0); S.act = 1; dat(1); 0")
+        await pg.click('[data-k=doikhung]'); await pg.click('[data-mau=bao]'); sb = await pg.evaluate("[S.khung, Object.keys(S.gan).length]")
+        await pg.click('[data-k=doikhung]'); kt('2/12' in await pg.inner_text('[data-mau=tet]'), 'lưới khung ghi khung đang ghép dở'); await pg.click('[data-mau=tet]')
+        kt(sb == ['bao', 0] and await pg.evaluate("[S.khung, Object.keys(S.gan).length].join()") == 'tet,2', 'đổi khung qua lại: ảnh đã đặt vẫn còn')
+        await pg.click('[data-k="b1"]'); await pg.click('[data-k="b2"]'); kt(await pg.locator('.hk').count() == 1 and await pg.locator('[data-mau]').count() == 0, 'đã chọn khung thì vào thẳng màn ghép')
+        kt(await pg.evaluate("(function () { var f = NHOM.footHtml; NHOM.footHtml = function () { return '<button></button>'; }; S.chonK = true; ve(); var r = [document.querySelectorAll('[data-mau],[data-k=doikhung]').length, document.querySelectorAll('.hk').length]; NHOM.footHtml = f; S.chonK = false; S.khung = 'cotich'; S.gan = {}; S.ganK = {}; ve(); return r.join(); })()") == '0,1', 'máy bạn cùng nhóm: theo khung máy chính, không có lưới và nút Đổi khung')
         kt(await pg.evaluate("[S.khung = 'valentine', ve(), 0][2]") == 0 and 'valentine' in await pg.evaluate(nut) and await pg.locator('.slot').count() == 9, 'lượt cũ đang dùng Valentine vẫn mở và đổi ảnh được')
         kt(await pg.evaluate("(function () { var o = KHUNG.cotich.o; return o.length === 10 && KHUNG.cotich.canva_o.length === 10 && Object.keys(KHUNG).every(function (k) { return KHUNG[k].o.every(function (r) { return r[4] === 'r' || SVG[r[4]]; }); }); })()"), 'khung Cổ tích đủ 10 ô, hình ô nào cũng có nét vẽ')
         # ô in nằm ngang có hình riêng: mặt nạ phải tải được (ngoặc trong địa chỉ làm hỏng url) và xoay theo trang
@@ -1373,7 +1384,12 @@ async def main():
             await pg.set_viewport_size({'width': w, 'height': 844})
             for nn in ('vi', 'en'):
                 await pg.evaluate("doiNN('%s'); ve(); 0" % nn); await pg.wait_for_timeout(100)
-                kt(await pg.evaluate("(function (e) { return e.children.length === 4 && e.scrollWidth <= e.clientWidth && [].every.call(e.children, function (b) { return b.scrollWidth <= b.clientWidth; }); })(document.querySelector('.b2top .seg.nhieu'))"), '4 nút khung nằm gọn 1 hàng, không cắt chữ (%s, %d px)' % (nn, w))
+                kt(await pg.evaluate("[].every.call(document.querySelectorAll('.b2top, .b2top *'), function (b) { return !b.clientWidth || b.scrollWidth <= b.clientWidth + 1; }) && document.querySelector('.dk').offsetHeight >= 40"), 'hàng tên khung không tràn (%s, %d px)' % (nn, w))
+                kt(await pg.evaluate("(S.chonK = true, ve(), [].every.call(document.querySelectorAll('[data-mau]'), function (b) { var t = b.querySelector('b').getBoundingClientRect(), n = b.querySelector('small').getBoundingClientRect(); return b.offsetWidth >= 130 && t.right <= n.left && n.right <= b.getBoundingClientRect().right + 1 && b.querySelector('b').scrollWidth <= b.querySelector('b').clientWidth + 1; }))"), 'lưới khung: tên và số ô không đè nhau (%s, %d px)' % (nn, w))
+                await pg.evaluate("S.chonK = false; ve(); 0")
+        for w, h in ((390, 844), (390, 700), (375, 667)):
+            await pg.set_viewport_size({'width': w, 'height': h}); await pg.evaluate("ve(); 0"); await pg.wait_for_timeout(100)
+            kt(await pg.evaluate("document.querySelector('.khay .kt').getBoundingClientRect().bottom <= document.querySelector('.foot').getBoundingClientRect().top + 1 && document.querySelector('.khay .kt').offsetHeight >= 80"), 'khay ảnh hiện trọn tấm, cao từ 80 px (%dx%d)' % (w, h))
         await pg.evaluate("doiNN('vi'); S.khung = 'cotich'; S.gan = { 0: 0 }; ceMo(0); 0"); await pg.wait_for_timeout(100)
         kt('tách nền' in await pg.locator('.ce .f').inner_text() and not pg._loi, 'màn chỉnh ô chân dung báo trước sẽ tách nền %s' % pg._loi); await pg.close()
 
@@ -1383,16 +1399,16 @@ async def main():
             if route.request.method == 'POST': await asyncio.sleep(1.5)
             await moGia(route)
         await pg.route('https://script.google.com/**', moCham); await pg.route('**/chon-chung*', lambda r: r.abort())
-        await pg.reload(); await pg.wait_for_timeout(1500); await pg.click('[data-k="b2"]'); await pg.wait_for_timeout(200)
+        await pg.reload(); await pg.wait_for_timeout(1500); await pg.click('[data-k="b2"]'); await pg.click('[data-mau]'); await pg.wait_for_timeout(200)
         await pg.evaluate("KHUNG[S.khung].o.forEach(function (_, i) { S.act = i; dat(i); }); 0"); truoc = await pg.evaluate("JSON.stringify([S.khung, S.bw, S.gan, S.xl])")
         await pg.click('[data-k="gui"]'); await pg.wait_for_timeout(200); await pg.click('[data-k="guithat"]'); await pg.wait_for_timeout(200)
         kt(await pg.evaluate("S.dangGui") is True, 'chọn ảnh: đang gửi')
-        await pg.evaluate("dat(S.gan[0], true); oXoay(0); ceMo(0); ['[data-khung]:not(.on)', '[data-k=td]', '[data-k=mau]'].forEach(function (c) { var e = document.querySelector(c); if (e) e.click(); }); 0")
+        await pg.evaluate("dat(S.gan[0], true); oXoay(0); ceMo(0); ['[data-k=doikhung]', '[data-k=td]', '[data-k=mau]'].forEach(function (c) { var e = document.querySelector(c); if (e) e.click(); }); 0")
         nh = await pg.evaluate("(function () { var n = 0, f = window.fetch; window.fetch = function (u, o) { if (o && /nhuong|tailen/.test(String(o.body))) n++; return f.apply(this, arguments); }; var b = document.createElement('button'); b.dataset.k = 'nnhuong'; document.body.appendChild(b); var loi = 0, h = function () { loi++; }; window.addEventListener('error', h); b.click(); window.removeEventListener('error', h); b.remove(); var i = document.createElement('input'); i.id = 'up'; document.body.appendChild(i); i.dispatchEvent(new Event('change', { bubbles: true })); i.remove(); window.fetch = f; S.zoom = 2; return [n, loi, S.anh.length, document.getElementById('toast').textContent]; })()")
         kt(nh[:3] == [0, 0, 12] and 'gửi' in nh[3], 'đang gửi: không nhường nút, không tải thêm ảnh → %s' % nh)
         mau = await pg.evaluate("['td', 'mau'].map(function (k) { var c = S.bw, e = document.createElement('button'); S.bw = k === 'mau'; e.dataset.k = k; document.body.appendChild(e); e.click(); e.remove(); var ok = S.bw === (k === 'mau'); S.bw = c; return ok; })")
         kt(mau == [True, True], 'đang gửi: khoá đổi màu cả hai chiều → %s' % mau)
-        kt(await pg.evaluate("JSON.stringify([S.khung, S.bw, S.gan, S.xl])") == truoc and await pg.evaluate("!S.ce && !!document.getElementById('toast')"), 'đang gửi: gỡ, xoay, đổi khung, đổi màu đều bị khoá, có câu báo')
+        kt(await pg.evaluate("JSON.stringify([S.khung, S.bw, S.gan, S.xl])") == truoc and await pg.evaluate("!S.ce && !S.chonK && !!document.getElementById('toast')"), 'đang gửi: gỡ, xoay, đổi khung, đổi màu đều bị khoá, có câu báo')
         await pg.wait_for_timeout(2200)
         kt(await pg.locator('.msg .box > div').count() == await pg.evaluate("KHUNG[S.khung].o.length") and await pg.locator('#toast').count() == 0, 'gửi xong: màn Đã nhận đủ ô, câu báo tự mất'); kt(await pg.evaluate('S.zoom === null'), 'gửi xong: ảnh đang xem lớn không giữ lại')
         await pg.evaluate("delete S.gan[0]; ve(); 0")
