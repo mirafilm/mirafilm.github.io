@@ -915,7 +915,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None):
         elif '/album/' in req.url and 'album' in PHIEN_GIA:   # 27/12 album đủ 4 thẻ, danh sách tệp đổi được giữa chừng
             gn_gia = PHIEN_GIA['album'].get('gn', 0)
             if PHIEN_GIA.get('album_giu'): PHIEN_GIA['album_giu'][0].set(); await PHIEN_GIA['album_giu'][1].wait()   # giữ câu trả lời tới khi bài thử cho đi
-            body = {'ok': True, 'd': {'luc': '2026-12-27 14:20:00', 'phong': PHIEN_GIA['album'].get('phong', 'The Pop Art'), 'het': '2027-01-03', 'bat_st': True, 'st': {'toi_da': 3}, 'bat_gy': True, 'gy': False, 'bat_gn': True, 'gn': gn_gia, 'kq': {'loai': 'pb', 'da': ''}, 'file': [{'t': t, 'kb': 1} for t in PHIEN_GIA['album']['tep']]}}
+            body = {'ok': True, 'd': {'luc': '2026-12-27 14:20:00', 'phong': PHIEN_GIA['album'].get('phong', 'The Pop Art'), 'het': '2027-01-03', 'bat_st': True, 'st': {'toi_da': 3}, 'bat_gy': True, 'gy': False, 'bat_gn': True, 'gn': gn_gia, 'kq': PHIEN_GIA['album'].get('kq', {'loai': 'pb', 'da': ''}), 'file': [{'t': t, 'kb': 1} for t in PHIEN_GIA['album']['tep']]}}
         elif '/album/' in req.url and 'sb_ghep' in PHIEN_GIA:   # 23/12 album selfbooth: PHIEN_GIA['sb_ghep'] = có ảnh ghép khung chưa
             body = {'ok': True, 'd': {'luc': '2026-12-23 14:20:00', 'phong': 'The Drama', 'het': '2026-12-30', 'gy_sb': True, 'file': [{'t': t, 'kb': 1} for t in ('anh1.jpg', 't-anh1.jpg') + (('ghep.jpg',) if PHIEN_GIA['sb_ghep'] else ())]}}
         elif '/album/' in req.url:   # trang tai anh /anh/: album gia lap
@@ -2715,7 +2715,17 @@ async def main():
         PHIEN_GIA['tre'] = 2
         pg = await trang(b, '/a/#abcdefgh2345', init="try{localStorage.setItem('mf_kq_sdt','0901234567')}catch(e){}" + "addEventListener('DOMContentLoaded',function(){try{localStorage.setItem('mf_kq_sdt','0901234567')}catch(e){}});"); await pg.wait_for_timeout(300)
         kt('Đang tích lượt' in await pg.inner_text('#kq'), 'album: máy từng tích thì hiện ngay thẻ Đang tích lượt'); await pg.close()
-        PHIEN_GIA.pop('tre'); PHIEN_GIA.pop('album'); PHIEN_GIA.pop('tre_ghep')
+        PHIEN_GIA.pop('tre')
+        # 30/12: lượt chụp test hiện thẻ để thử, có ghi chú, không tự tích và không gửi số lên máy chủ
+        PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'anh2.jpg'], 'phong': 'The Drama', 'kq': {'loai': 'sb', 'da': '', 'thu': True}}
+        for ngon, cau_kq, cau_gy in (('vi', 'không tích lượt', 'không tính vào đánh giá'), ('en', 'no visit is collected', 'nothing is counted')):
+            pg = await trang(b, '/a/#abcdefgh2345', lang=ngon, kich=(320, 900), init="addEventListener('DOMContentLoaded',function(){try{localStorage.setItem('mf_kq_sdt','0901234567')}catch(e){}});")
+            gui = []; pg.on('request', lambda r: gui.append(r.post_data or '') if r.method == 'POST' else None)
+            await pg.wait_for_selector('#kq .thuN', timeout=8000)
+            await pg.fill('#kqSdt', '0901234567'); await pg.click('#kq [data-kq=gui]'); await pg.wait_for_timeout(400)
+            kt(cau_kq in await pg.inner_text('#kq .thuN') and cau_gy in await pg.inner_text('#gy .thuN') and not any('btKq' in x for x in gui) and await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'album lượt test (%s): thẻ có ghi chú, bấm Tích lượt không gửi gì' % ngon)
+            await pg.close()
+        PHIEN_GIA.pop('album'); PHIEN_GIA.pop('tre_ghep')
 
         print('Trang tải ảnh – iPhone (bảng Lưu ảnh)')
         GIA_SHARE = "window.__share=[];Object.defineProperty(navigator,'canShare',{value:function(d){return !!(d&&d.files&&d.files.length)}});Object.defineProperty(navigator,'share',{value:function(d){if(!navigator.userActivation||!navigator.userActivation.isActive)return Promise.reject(new DOMException('x','NotAllowedError'));window.__share.push(d.files.map(function(f){return f.name+'|'+f.type}));return Promise.resolve()}});"
