@@ -39,6 +39,7 @@
   "tet": {
    "ten": "Tết",
    "ten_en": "Tết",
+   "an": true,
    "tach_nen": true,
    "o_tach": 11,
    "vung_tach": [334, 562, 166, 171],
