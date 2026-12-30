@@ -1,4 +1,4 @@
-/* global laMay, gom, soDo, ghepTq, taiCungThu, chuCungThu, gomTB */
+/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB */
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 // máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare mirafilm-api)
 function mayChu() { return MC || (MC = cauHinh().then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' })); }
@@ -520,14 +520,7 @@ var KY_TQ = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang
 // Phần tính (laMay, gom, soDo, ghepTq) ở tinh-tq.js, dùng chung với dãy số đầu trang Bản đồ.
 function locTq(tu, den, gio) { return (TQD || []).filter(function (p) { var n = p.luc.slice(0, 10); return n >= tu && n <= den && (TQC === 'tat' || p.cn === TQC) && (!gio || n < den || p.luc.slice(11, 19) <= gio); }); }
 function ssTq(a, b, chu) { if (!b) return '<span class="ss">' + esc(chu) + ': chưa có số</span>'; var p = Math.round((a - b) / b * 100); return '<span class="ss"><span class="cum ' + (p >= 0 ? 'len' : 'xuong') + '">' + (p >= 0 ? '▲ +' : '▼ ') + p + '%</span> <span class="cum">so với ' + esc(chu) + '</span></span>'; }
-function kyTq() {
-  var hn = ngay(new Date()), gio = new Date().toTimeString().slice(0, 8), d = nd(hn);
-  if (TQK === 'qua') return { tu: cong(hn, -1), den: cong(hn, -1), thu: 1 };
-  if (TQK === '7') return { tu: cong(hn, -6), den: hn, stu: cong(hn, -13), sden: cong(hn, -7), sgio: gio, chu: '7 ngày trước đó (cùng giờ)' };
-  if (TQK === 'thang') { var dau = ngay(new Date(d.getFullYear(), d.getMonth(), 1)), tdau = new Date(d.getFullYear(), d.getMonth() - 1, 1), tcuoi = new Date(d.getFullYear(), d.getMonth(), 0), tden = new Date(tdau.getFullYear(), tdau.getMonth(), Math.min(d.getDate(), tcuoi.getDate()));
-    return { tu: dau, den: hn, stu: ngay(tdau), sden: ngay(tden), sgio: gio, chu: 'cùng kỳ tháng trước' }; }
-  return { tu: hn, den: hn, sgio: gio, thu: 1 };
-}
+function kyTq() { return kyCua(TQK, ngay(new Date()), new Date().toTimeString().slice(0, 8)); }
 var TQ_SS = {};   // ngày đang xem → { ngay, ds } của các ngày cùng thứ
 function soTq(k, so, cn) { return gomTB(cn ? so.filter(function (p) { return p.cn === cn }) : so, k.thu ? ((TQ_SS[k.tu] || {}).ngay || []).length : 1); }
 function ngayTqSo(k) { var s = (TQ_SS[k.tu] || {}).ngay || []; return s[0] || cong(k.tu, -7); }
