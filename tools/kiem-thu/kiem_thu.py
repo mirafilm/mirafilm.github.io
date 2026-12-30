@@ -1418,7 +1418,7 @@ async def main():
             await pg.set_viewport_size({'width': w, 'height': h}); await pg.evaluate("ve(); 0"); await pg.wait_for_timeout(100)
             kt(await pg.evaluate("document.querySelector('.khay .kt').getBoundingClientRect().bottom <= document.querySelector('.foot').getBoundingClientRect().top + 1 && document.querySelector('.khay .kt').offsetHeight >= 80"), 'khay ảnh hiện trọn tấm, cao từ 80 px (%dx%d)' % (w, h))
         await pg.evaluate("doiNN('vi'); S.khung = 'cotich'; S.gan = { 0: 0 }; ceMo(0); 0"); await pg.wait_for_timeout(100)
-        kt('tách nền' in await pg.locator('.ce .f').inner_text() and not pg._loi, 'màn chỉnh ô chân dung báo trước sẽ tách nền %s' % pg._loi); await pg.close()
+        kt('xoá phông' in (await pg.locator('.ce').inner_text()).lower() and not pg._loi, 'màn chỉnh ô chân dung báo ô này được xoá phông %s' % pg._loi); await pg.close()
 
         print('Chọn ảnh: chạm ô là chỉnh, khoá phóng trang, lưu ảnh gốc')   # 31/12
         IP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'
@@ -1428,7 +1428,7 @@ async def main():
         kt(await pg.evaluate("(q=>!document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})))('.tile img')"), 'lưới ảnh: nhấn giữ không ra bảng lưu bản xem trước')
         await pg.tap('.tile[data-anh="1"]'); await pg.wait_for_timeout(300); await pg.tap('.zluu'); await pg.wait_for_timeout(600)
         kt(await pg.evaluate("_chia.length==1&&/^mirafilm-Mau_02\\.jpg\\|\\d{4,}$/.test(_chia[0][0])") and '#demo2' in pg.url, 'Lưu ảnh trên iPhone: mở bảng chia sẻ đúng 1 tấm, không rời trang %s' % await pg.evaluate("_chia"))
-        await pg.evaluate("S.zoom=null;S.daChonK=true;S.buoc=2;S.act=11;dat(1);0"); await pg.wait_for_timeout(200)
+        await pg.evaluate("S.zoom=null;S.daChonK=true;S.khay='het';S.buoc=2;S.act=11;dat(1);0"); await pg.wait_for_timeout(200)
         await pg.tap('[data-o="11"]'); await pg.wait_for_timeout(500)
         kt(await pg.locator('.ce .cexl button').count() == 4 and await pg.locator('.otool').count() == 0, 'chạm 1 lần vào ô có ảnh: vào thẳng màn chỉnh, đủ Xoay, Lật, Đổi ảnh, Bỏ ảnh')
         await pg.tap('[data-k="cexoay"]'); await pg.tap('[data-k="cedong"]')
@@ -1466,7 +1466,7 @@ async def main():
         await pg.evaluate("KHUNG[S.khung].o.forEach(function (_, i) { S.act = i; dat(i); }); 0"); truoc = await pg.evaluate("JSON.stringify([S.khung, S.bw, S.gan, S.xl])")
         await pg.click('[data-k="gui"]'); await pg.wait_for_timeout(200); await pg.click('[data-k="guithat"]'); await pg.wait_for_timeout(200)
         kt(await pg.evaluate("S.dangGui") is True, 'chọn ảnh: đang gửi')
-        await pg.evaluate("dat(S.gan[0], true); oXoay(0); ceMo(0); ['[data-k=doikhung]', '[data-k=td]', '[data-k=mau]'].forEach(function (c) { var e = document.querySelector(c); if (e) e.click(); }); 0")
+        await pg.evaluate("dat(S.gan[0], true); ceMo(0); if (S.ce) ceXoay(); ['[data-k=doikhung]', '[data-k=td]', '[data-k=mau]'].forEach(function (c) { var e = document.querySelector(c); if (e) e.click(); }); 0")
         nh = await pg.evaluate("(function () { var n = 0, f = window.fetch; window.fetch = function (u, o) { if (o && /nhuong|tailen/.test(String(o.body))) n++; return f.apply(this, arguments); }; var b = document.createElement('button'); b.dataset.k = 'nnhuong'; document.body.appendChild(b); var loi = 0, h = function () { loi++; }; window.addEventListener('error', h); b.click(); window.removeEventListener('error', h); b.remove(); var i = document.createElement('input'); i.id = 'up'; document.body.appendChild(i); i.dispatchEvent(new Event('change', { bubbles: true })); i.remove(); window.fetch = f; S.zoom = 2; return [n, loi, S.anh.length, document.getElementById('toast').textContent]; })()")
         kt(nh[:3] == [0, 0, 12] and 'gửi' in nh[3], 'đang gửi: không nhường nút, không tải thêm ảnh → %s' % nh)
         mau = await pg.evaluate("['td', 'mau'].map(function (k) { var c = S.bw, e = document.createElement('button'); S.bw = k === 'mau'; e.dataset.k = k; document.body.appendChild(e); e.click(); e.remove(); var ok = S.bw === (k === 'mau'); S.bw = c; return ok; })")
