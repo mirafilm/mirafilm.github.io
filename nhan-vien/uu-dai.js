@@ -66,11 +66,11 @@
       '<p class="cai" style="margin:0 0 10px">Dùng 1 lần' + (KQ.het ? ' | hết hạn ' + e(KQ.het.split('-').reverse().join('/')) : '') + ' | còn ' + KQ.con + ' mã ' + k(KQ.gia) + '</p>' +
       '<button class="phu" type="button" id="udChep">Chép mã</button></div>';
     h += '<div class="the"><div class="hang2"><h2>Mệnh giá' + window.hoi('Chọn mệnh giá mã cần cấp cho khách. Số “còn” là mã chưa ai lấy. Sắp hết thì app tự báo quản lý tạo thêm.') + '</h2>' + (A.NV.ql ? '<button type="button" class="kn2" id="udTao" aria-expanded="' + TAO + '">' + (TAO ? 'Đóng' : '+ Tạo mã') + '</button>' : '') + '</div>' + (A.NV.ql && TAO ? formTao() : '') + (TAO_XONG ? '<p class="ok-nho" role="status">' + e(TAO_XONG) + '</p>' : '');
-    if (!d.gia.length) h += '<p class="bao">Kho chưa có mã nào. ' + (A.NV.ql ? 'Bấm Tạo mã để thêm.' : 'Báo quản lý tạo thêm.') + '</p>';
+    if (!d.gia.some(function (g) { return g.con; })) h += '<p class="bao">Kho chưa có mã nào. ' + (A.NV.ql ? 'Bấm Tạo mã để thêm.' : 'Báo quản lý tạo thêm.') + '</p>';
     else h += '<div class="luoi" style="grid-template-columns:repeat(auto-fit,minmax(88px,1fr))">' + d.gia.map(function (g) {
       var it = g.con <= (g.nguong != null ? g.nguong : d.nguong);
-      return '<button type="button" class="kn2" data-gia="' + g.gia + '" style="padding:12px 6px;font-size:17px;font-weight:600;' + (g.gia === GIA ? 'border-color:var(--vang);color:var(--vang)' : '') + '">' + k(g.gia) +
-        '<div style="font-size:12px;font-weight:400;margin-top:3px;color:' + (it ? 'var(--cam)' : 'var(--phu)') + '">còn ' + g.con + '</div></button>';
+      return '<button type="button" class="kn2" data-gia="' + g.gia + '"' + (g.con ? '' : ' disabled') + ' style="padding:12px 6px;font-size:17px;font-weight:600;' + (g.gia === GIA ? 'border-color:var(--vang);color:var(--vang)' : '') + '">' + k(g.gia) +
+        '<div style="font-size:12px;font-weight:400;margin-top:3px;color:' + (it ? 'var(--cam)' : 'var(--phu)') + '">' + (g.con ? 'còn ' + g.con : 'hết mã') + '</div></button>';
     }).join('') + '</div>';
     // 30/12 (Hào): không chọn sẵn lý do nào, mỗi lý do có 1 dòng giải thích. Trước đây "Máy lỗi" chọn sẵn nên hay bị ghi nhầm
     var L = lyDs(), l = L.filter(function (x) { return x.id === LY; })[0], laKm = l && /^KM chờ/.test(l.ten);
@@ -132,7 +132,7 @@
     return '<div class="ud-ly" id="' + id + '" role="radiogroup" aria-label="Lý do">' + L.map(function (x) { var on = x.id === dang; return '<button type="button" role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" ' + thuoc + '="' + x.id + '"><b>' + e(lyChu(x.ten)) + (x.toiDa ? ' (tới ' + k(x.toiDa) + ')' : '') + '</b>' + (x.mo ? '<span>' + e(x.mo) + '</span>' : '') + '</button>'; }).join('') + '</div>';
   }
   function alertNho(t, ok) { var p = document.createElement('p'); p.className = 'bao' + (ok ? ' ok' : ''); p.setAttribute('role', 'status'); p.textContent = t; $('tabUuDai').insertBefore(p, $('tabUuDai').children[1] || null); setTimeout(function () { p.remove(); }, 6000); }
-  function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.gia === GIA; })) GIA = 0; if (SEG !== 'ma') return; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan || SEG !== 'ma') return; khung(dau() + '<div id="udLoi"></div>'); ganDau(); window.loiTai($('udLoi'), er, taiMa); }); }   // 05/12: hiện mã lần trước ngay
+  function taiMa() { var lan = 0; return A.nho('udMa', {}, function (d) { D = d; if (GIA && !d.gia.some(function (g) { return g.con && g.gia === GIA; })) GIA = 0; if (SEG !== 'ma') return; veMa(); if (!lan++) window.scrollTo(0, 0); }).catch(function (er) { if (lan || SEG !== 'ma') return; khung(dau() + '<div id="udLoi"></div>'); ganDau(); window.loiTai($('udLoi'), er, taiMa); }); }   // 05/12: hiện mã lần trước ngay
 
   // ---------- KM chờ ----------
   var KM = null, THEM = false, MO = null, LUOT_MOI = 1, LY_MOI = 0;   // MO: khách đang mở để dùng { id, n, gia, luot, noi, boQua, xong, sua }
@@ -179,8 +179,8 @@
     if (r.dv === 'Bất kì' && CN === 'CN2') h += '<div class="seg" style="margin-top:10px"><button type="button" data-noi="pb" class="' + (sb ? '' : 'on') + '">Máy chụp</button><button type="button" data-noi="sb" class="' + (sb ? 'on' : '') + '">Quầy self-booth</button></div>';
     if (sb) h += '<p class="cai" style="margin-top:10px">Self-booth không cần mã. Giảm giá ở app quầy, rồi trừ lượt ở đây.</p>';
     else if (!D) h += '<p class="cai" style="margin-top:10px">Đang tải mệnh giá…</p>';
-    else if (!D.gia.length) h += '<p class="bao">Kho chưa có mã nào. Báo quản lý tạo thêm.</p>';
-    else h += '<p class="cai" style="margin:10px 0 6px">Mệnh giá' + (r.tien ? ' (khách được giảm ' + tien(r.tien) + ')' : r.pt && r.pt < 100 ? ' (khách được giảm ' + r.pt + '% giá phòng)' : '') + '</p><div class="luoi" style="grid-template-columns:repeat(auto-fit,minmax(72px,1fr))">' + D.gia.map(function (g) { return '<button type="button" class="kn2 ud-gia' + (g.gia === MO.gia ? ' on' : '') + '" data-kg="' + g.gia + '" aria-pressed="' + (g.gia === MO.gia) + '">' + k(g.gia) + '<span>còn ' + g.con + '</span></button>'; }).join('') + '</div>';
+    else if (!D.gia.some(function (g) { return g.con; })) h += '<p class="bao">Kho chưa có mã nào. Báo quản lý tạo thêm.</p>';
+    else h += '<p class="cai" style="margin:10px 0 6px">Mệnh giá' + (r.tien ? ' (khách được giảm ' + tien(r.tien) + ')' : r.pt && r.pt < 100 ? ' (khách được giảm ' + r.pt + '% giá phòng)' : '') + '</p><div class="luoi" style="grid-template-columns:repeat(auto-fit,minmax(72px,1fr))">' + D.gia.map(function (g) { return '<button type="button" class="kn2 ud-gia' + (g.gia === MO.gia ? ' on' : '') + '" data-kg="' + g.gia + '"' + (g.con ? '' : ' disabled') + ' aria-pressed="' + (g.gia === MO.gia) + '">' + k(g.gia) + '<span>' + (g.con ? 'còn ' + g.con : 'hết mã') + '</span></button>'; }).join('') + '</div>';
     if (con > 1) h += tangGiam('n', MO.n, con, sb ? 'Khách dùng mấy lượt?' : 'Lấy mấy mã?');
     h += '<button type="button" class="chinh" id="kmLay"' + (sb || MO.gia ? '' : ' disabled') + '>' + (sb ? 'Trừ ' + MO.n + ' lượt ở quầy ' + e(CN) : MO.gia ? 'Lấy ' + MO.n + ' mã ' + k(MO.gia) + ' cho ' + e(CN) : 'Chọn mệnh giá') + '</button><div class="bao" id="kmDBao" role="alert"></div>' + (sb ? '' : '<p class="cai">Lý do tự ghi: ' + e(lyChu(r.ly)) + '</p>');
     if (r.ma.length && !(MO.xong && MO.xong.length)) h += '<p class="cai">Mã đã lấy: ' + r.ma.map(function (m) { return '<span class="cum">' + e(m.ma) + ' (' + k(m.gia) + ', ' + (m.tt === 'Đã dùng' ? 'đã dùng' : 'chưa dùng') + ')</span>'; }).join(', ') + '. Lấy nhầm thì trả lại ở mục Mã giảm giá.</p>';
@@ -194,7 +194,7 @@
   function ganDs() {
     moi('[data-mo]', function (b) { b.onclick = function () {
       var r = khach(+b.getAttribute('data-mo')); if (MO && MO.id === r.id) MO = null;
-      else { MO = { id: r.id, n: 1, luot: r.goiY || 1, noi: 'pb', gia: D && r.tien && D.gia.some(function (g) { return g.gia === r.tien; }) ? r.tien : 0 }; if (!D) A.nho('udMa', {}, function (d) { D = d; if (SEG === 'km') veDs(); }).catch(function (er) { if ($('kmDBao')) $('kmDBao').textContent = er.message; }); }
+      else { MO = { id: r.id, n: 1, luot: r.goiY || 1, noi: 'pb', gia: D && r.tien && D.gia.some(function (g) { return g.con && g.gia === r.tien; }) ? r.tien : 0 }; if (!D) A.nho('udMa', {}, function (d) { D = d; if (SEG === 'km') veDs(); }).catch(function (er) { if ($('kmDBao')) $('kmDBao').textContent = er.message; }); }
       veDs();
     }; });
     moi('[data-bo]', function (b) { b.onclick = function () { window.hai(b, 'Bỏ dấu đã dùng?', function () { A.nv('kmBoDung', { id: +b.getAttribute('data-bo') }).then(capNhat, function (er) { alertNho(er.message); }); }); }; });

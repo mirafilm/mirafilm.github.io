@@ -7,24 +7,23 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#140202">
-<link rel="stylesheet" href="ban-do.css?v=a814467d">
+<link rel="stylesheet" href="ban-do.css?v=10cbdea6">
+<link rel="stylesheet" href="../phuong-an.css?v=c0809716">
 </head><body>
 <div class="app" id="app">
 <header>
   <button class="nutp" id="ve">‹ Quay lại</button>
   <h1 id="ten">Bản đồ Mirafilm</h1>
-  <button class="nutp" id="tq" aria-pressed="false">Tổng quan</button>
-  <div class="che" id="che" role="group" aria-label="Cách xem">
-    <button data-c="toan" aria-pressed="true">Toàn cảnh</button><button data-c="duong">Đường đi</button><button data-c="hong">Hỏng ở đâu</button><button data-c="lam">Phát triển</button>
-  </div>
-  <input id="tim" type="search" placeholder="Tìm…" aria-label="Tìm một phần" list="dsten"><datalist id="dsten"></datalist>
+  <nav class="dieu" aria-label="Chuyển màn"><button id="nb" aria-pressed="false">Bản đồ</button><button id="tq" aria-pressed="false">Tổng quan</button><button id="nn" aria-pressed="true">Hôm nay</button></nav>
   <div class="so" id="so"></div>
-  <button class="nutp" id="an" aria-pressed="false">Ẩn tiền</button>
-  <button class="nutp" id="to">Toàn màn hình</button>
+  <div class="nut-dau"><input id="tim" type="search" placeholder="Tìm một phần…" aria-label="Tìm một phần" list="dsten"><datalist id="dsten"></datalist><button id="kinh" title="Tìm" aria-label="Tìm" aria-expanded="false"></button><button id="an" title="Ẩn tiền" aria-label="Ẩn tiền" aria-pressed="false"></button><button id="to" title="Toàn màn hình" aria-label="Toàn màn hình"></button><button id="chuong" title="Cảnh báo từ máy chủ" aria-label="Cảnh báo từ máy chủ"></button></div>
 </header>
 <main id="bd"><svg id="day" aria-hidden="true"></svg></main>
-<aside id="cot"><div id="ben"></div></aside>
+<section id="nay" aria-label="Hôm nay"></section>
+<aside id="cot"><div class="che" id="che" role="group" aria-label="Cách xem">
+  <button data-c="toan" aria-pressed="true">Toàn cảnh</button><button data-c="duong">Đường đi</button><button data-c="hong">Hỏng ở đâu</button><button data-c="lam">Phát triển</button>
+</div><div id="ben"></div></aside>
 <footer id="tay"></footer>
 </div>
-<script src="/chung/nut.js?v=9f10b5fc"></script><script src="../tinh-tq.js?v=9c27816b"></script><script src="ban-do.js?v=af89343f"></script>
+<script src="/chung/nut.js?v=f9ce79b2"></script><script src="../tinh-tq.js?v=439bb8a7"></script><script src="../self-booth.js?v=864bfcdc"></script><script src="/chung/icon-chu.js?v=274641cd"></script><script src="../phuong-an.js?v=bbb5f0f4"></script><script src="icon.js?v=2111c815"></script><script src="so-tq.js?v=c3598bea"></script><script src="ban-do.js?v=e389dbd3"></script>
 </body></html>
