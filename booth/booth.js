@@ -1047,7 +1047,7 @@ function chonPhongPh(sd, ds) {   // 11/12 (Hào): 1 ô thả xuống gom theo ch
   var o = function (v, t) { return '<option value="' + esc(v) + '"' + (v === PH_PHONG ? ' selected' : '') + '>' + esc(t) + '</option>' };
   var daCo = {}, h = o('', 'Tất cả');
   sd.cn.forEach(function (c) {
-    var ph = c.phong.filter(function (x) { return co[x] || c.live || x === PH_PHONG }); Object.keys(co).forEach(function (x) { if (sd.phongCn[x] === c.ma && ph.indexOf(x) < 0) ph.push(x) });   // phòng selfbooth (sb) chỉ hiện khi có phiên
+    var ph = Object.keys(sd.tt).filter(function (x) { return sd.phongCn[x] === c.ma && (co[x] || c.live || x === PH_PHONG) });   // 31/12 (Hào): đủ mọi phòng theo thứ tự cấu hình, kể cả phòng selfbooth khi chưa có phiên trong kỳ
     if (!ph.length && !cnCo[c.ma] && 'cn:' + c.ma !== PH_PHONG) return;
     h += '<optgroup label="' + esc(c.ma + (c.dc ? ' · ' + c.dc : '')) + '">' + o('cn:' + c.ma, 'Cả ' + c.ma) + ph.map(function (x) { daCo[x] = 1; return o(x, x) }).join('') + '</optgroup>';
   });
