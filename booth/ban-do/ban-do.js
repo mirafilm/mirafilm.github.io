@@ -243,10 +243,10 @@ const LV = (() => { const m = TANG.flatMap(t => t.mang ? t.mang : [t]), rieng = 
   return LINH_VUC.map(([id, ten, ic, ma, them, han]) => { const cua = m.filter(x => ma.includes(x.id) || (id === 'cn' && !da.has(x.id))), nut = cua.flatMap(x => x.nut || []).filter(k => !rieng.has(k)).concat(them.filter(k => NUT[k]));
     return { id, ten, ic, han, nut, kiem: [...new Set(m.filter(x => (x.nut || []).some(k => nut.includes(k))).map(x => x.kiem).filter(Boolean))].join(', ') }; }).filter(x => x.nut.length); })();
 // phần đọc hỏng làm xám đúng lĩnh vực của nó. Mọi phần của sổ hạn (bdNay) dính tới các lĩnh vực có hạn
-const HONG_LV = { 'Sổ lỗi': 'cn', 'Báo cáo máy': 'vh', 'Lệch tiền': 'tc' }, hanHong = () => S.hanHong || ((S.han || {}).hong || []).length > 0;
+const HONG_LV = { 'Sổ lỗi': ['cn', 'vh'], 'Báo cáo máy': ['vh'], 'Lệch tiền': ['tc'] }, hanHong = () => S.hanHong || ((S.han || {}).hong || []).length > 0;
 const lvCua = k => (LV.find(l => l.nut.includes(k)) || {}).id, lvHan = ten => { const k = nutCuaViec('', ten); return k === 'bo' || k === 'vpa' ? 'pl' : lvCua(k); };   // giấy tờ không rõ của ai thì là Pháp lý
 function cacMang() {
-  const b = baoTiem(), cu = S.noi === 'co' && Date.now() - S.luc > CU, gapHong = S.noi !== 'co' || !S.so.viec_gap || (S.thieu || new Set()).has('Việc gấp'), hongLV = new Set([...(S.thieu || [])].map(x => HONG_LV[x])), han = hanGiay(true), hanCho = !S.han && !S.hanHong;
+  const b = baoTiem(), cu = S.noi === 'co' && Date.now() - S.luc > CU, gapHong = S.noi !== 'co' || !S.so.viec_gap || (S.thieu || new Set()).has('Việc gấp'), hongLV = new Set([...(S.thieu || [])].flatMap(x => HONG_LV[x] || [])), han = hanGiay(true), hanCho = !S.han && !S.hanHong;
   return LV.map(m => { const co = x => m.nut.includes(x), ds = b.v.filter(x => co(x.nut)), h = han.filter(x => lvHan(x.ten) === m.id), doc = b.doc.filter(x => co(nutCuaViec(x, ''))), an = daAn().filter(x => co(nutCuaViec(x.nhom || '', x.tieu || '')));
     const gap = ds.filter(x => x.muc === 'do').length + h.filter(x => x.con < 0).length, xem = ds.filter(x => x.muc === 'cam').length + h.filter(x => x.con >= 0).length, thieu = ((S.han || {}).thieu || []).filter(x => lvHan(x.ten) === m.id).length;
     const [chu, muc] = gap ? [gap + ' việc gấp', 'do'] : xem && !an.some(x => x.muc === 'do') ? [xem + ' cần xem', 'cam'] : an.length ? ['đã ẩn ' + an.length + ', còn lỗi', 'cam'] : !m.kiem ? ['chưa theo dõi', 'xam'] : gapHong || doc.length || hongLV.has(m.id) || (H.vcHong && (m.id === 'vh' || m.id === 'ns')) || (m.han && (!S.han || hanHong())) ? [S.noi === 'cho' || (m.han && hanCho && !hongLV.has(m.id)) ? 'đang kiểm' : 'chưa đọc được', 'xam'] : cu ? ['số cũ', 'xam'] : thieu ? ['thiếu ' + thieu + ' hạn', 'xam'] : ['ổn', 'on'];
@@ -329,8 +329,8 @@ function benNay() {
 }
 // Ẩn tiền: số tiền nằm trong câu ("lệch tiền mặt −60.000đ", "khoảng 5,2 triệu") cũng bọc lại để mờ theo, dù câu đó vẽ từ đâu
 const TIEN = /[−+-]?\d[\d.,]*(?:\s?(?:đồng|triệu|nghìn|ngàn|tỷ|đ|₫)|k|tr)(?![\p{L}\d])/giu, cheChu = t => $('app').classList.contains('an') ? t.replace(TIEN, '•••') : t;
-function bocTien(goc) {
-  const w = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) { const n = w.currentNode; TIEN.lastIndex = 0; if (TIEN.test(n.data) && !n.parentElement.closest('.tien,select,textarea,svg')) l.push(n); }
+function bocTien(goc) {   // dùng search, không dùng test: test nhớ vị trí cũ, matchAll bỏ sót số tiền và vẽ lại mãi không dừng
+  const w = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) { const n = w.currentNode; if (n.data.search(TIEN) >= 0 && !n.parentElement.closest('.tien,select,textarea,svg')) l.push(n); }
   l.forEach(n => { const s = document.createElement('span'); let i = 0; for (const m of n.data.matchAll(TIEN)) { s.append(n.data.slice(i, m.index), e('span', { cls: 'tien' }, m[0])); i = m.index + m[0].length; } s.append(n.data.slice(i)); n.replaceWith(s); });
 }
 ['nay', 'ben'].forEach(id => new MutationObserver(() => bocTien($(id))).observe($(id), { childList: true, subtree: true }));
