@@ -538,6 +538,7 @@
     });
     else if (k === 'ban_giao' || k === 'gui_ql') caCN(function () {
       var b = document.querySelector('#segGhi [data-l="' + (k === 'gui_ql' ? 'ql' : 'ca') + '"]'); if (b) b.click();
+      if ($('fGhi').classList.contains('an')) $('nGhiMo').click();   // 30/12 ô viết đang thu gọn
       $('fGhi').scrollIntoView({ block: 'center' }); $('gND').focus();
     });
   }

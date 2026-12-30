@@ -467,12 +467,12 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 </nav>
 <script src="/chung/nut.js?v=9f10b5fc"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
 <script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=56ef9ae3"></script>
-<script src="khach.js?v=2bd231da"></script>
+<script src="khach.js?v=d7c3e84f"></script>
 <script src="gio-nam.js?v=3d0b7916"></script><script src="dang-ky.js?v=fd01e738"></script>
 <script src="duyet.js?v=5feb8b60"></script>
 <script src="viec-ql.js?v=f2c2b5aa"></script><script src="luong.js?v=d28bd772"></script><script src="chi-ket.js?v=9d45b720"></script>
 <script src="so-tay.js?v=ffd9f388"></script>
-<script src="hoi-dap.js?v=414aa584"></script>
+<script src="hoi-dap.js?v=595a6c95"></script>
 <script src="/chung/tra-khach-quen.js?v=19a6111b"></script><script src="uu-dai.js?v=c00fbab6"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=f0f953be"></script>
@@ -820,7 +820,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     e.preventDefault(); $('nDN').disabled = true; $('baoDN').textContent = '';
     window.MF_2LOP(api, 'btDN', [$('em').value, $('mk').value], $('nDN')).then(function (d) {
       if (d.vai !== 'nv' && d.vai !== 'admin') { api('btThoat', ['']); throw new Error('Đây là tài khoản quản lý. Dùng mirafilm.vn/booth/'); }   // admin vào để kiểm tra app (04/12)
-      $('mk').value = ''; return vao();
+      $('mk').value = ''; return vao().then(hetMat);
     }).catch(function (e) { $('baoDN').textContent = e.message; }).then(function () { $('nDN').disabled = false; });
   };
   $('nQuen').onclick = function () { $('fQuen').classList.toggle('an'); $('qEm').value = $('qEm').value || $('em').value; };
@@ -879,8 +879,9 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 
   // 30/12: mở app lúc mất mạng mà máy chưa có dữ liệu cũ → nói rõ là mất mạng, đừng để tưởng bị đăng xuất. Có mạng lại thì tự vào
   var MAT_MANG = false;
+  function hetMat() { MAT_MANG = false; $('nThuLai').classList.add('an'); }
   function moApp() {
-    return vao().then(function () { MAT_MANG = false; $('nThuLai').classList.add('an'); }, function (er) { MAT_MANG = /Mất kết nối/.test(er.message); moDN(MAT_MANG ? 'Đang mất mạng nên chưa mở được app. Bạn không cần đăng nhập lại, có mạng app sẽ tự mở.' : ''); $('nThuLai').classList.toggle('an', !MAT_MANG); });
+    return vao().then(hetMat, function (er) { MAT_MANG = /Mất kết nối/.test(er.message); moDN(MAT_MANG ? 'Đang mất mạng nên chưa mở được app. Bạn không cần đăng nhập lại, có mạng app sẽ tự mở.' : ''); $('nThuLai').classList.toggle('an', !MAT_MANG); });
   }
   $('nThuLai').onclick = function () { var b = this; b.disabled = true; moApp().then(function () { b.disabled = false; }); };
   window.addEventListener('online', function () { if (MAT_MANG) moApp(); });

@@ -251,7 +251,7 @@ def gia_lap(fn, a):
             moi = any(c[0] == 'moiVao' for c in PHIEN_GIA['khach']) and not any(c[0] == 'hoanTac' for c in PHIEN_GIA['khach'])
             lich = {'ma': 'MF1-1204-07', 'ten': 'Linh', 'sdt': '09** *** 452', 'gio': '15:20', 'phut': 10, 'tien': 50000, 'tt': 'goi' if moi else 'da_xn', 'ttNhan': 'Đã cọc', 'gy': '', 'ra': '15:30', 'phong': 'The Pop Art', 'ngayNhan': 'Hôm nay'}
             return {'ten': 'CN 169 Đinh Tiên Hoàng', 'ngay': '2026-12-04', 'maQuay': '4821', 'url': 'https://mirafilm.vn/', 'site': '', 'gio': '15:02:11',
-                    'phong': [{'p': 1, 'ten': 'The Pop Art', 'dangGoi': [{'ma': 'v12', 'nhan': '1.12', 'ten': 'Hà', 'sdt': '09** *** 111', 'vao': '14:58', 'ra': '15:08'}], 'sb': [],
+                    'phong': [{'p': 1, 'ten': 'The Pop Art', 'dangGoi': [{'ma': PHIEN_GIA.get('khDangMa', 'v12'), 'nhan': '1.12', 'ten': 'Hà', 'sdt': '09** *** 111', 'vao': '14:58', 'ra': '15:08'}], 'sb': [],
                                'cho': [{'ma': 'v13', 'nhan': '1.13', 'ten': 'Chị Hà', 'sdt': '0912 *** 452', 'bc': '14:51:00', 'gg': '', 'vao': '15:08', 'ra': '15:18'}, {'ma': 'v14', 'nhan': '1.14', 'ten': '', 'sdt': '', 'bc': '14:55:00', 'gg': ''}],
                                'boQua': [], 'xong': 9, 'lich': [lich]},
                               {'p': 2, 'ten': 'The Velvet Noir', 'dangGoi': [], 'sb': [], 'cho': [], 'boQua': [], 'xong': 3, 'lich': []}],
@@ -1525,6 +1525,13 @@ async def main():
         kt('v12' in PHIEN_GIA['khDang'], 'lượt khách: gửi kèm mã khách đang chụp'); kt(['moiVao', 1, 'MF1-1204-07'] in PHIEN_GIA['khach'] and await pg.locator('#khHT:visible').count() == 1, 'lượt khách: Mời vào (1 nút) → hiện Hoàn tác')
         await pg.click('#khHTn'); await pg.wait_for_timeout(500)
         kt(['hoanTac', 'ht-1'] in PHIEN_GIA['khach'] and 'Đã hoàn tác' in await pg.inner_text('#khBao'), 'lượt khách: Hoàn tác')
+        await pg.wait_for_timeout(2100); PHIEN_GIA['khDangMa'] = 'v99'; await pg.evaluate('Khach.mo()'); await pg.wait_for_timeout(400)   # bạn khác vừa gọi khách mới vào phòng 1
+        await pg.click('#segKhach [data-l="goi"][data-p="1"]'); await pg.wait_for_timeout(200)
+        kt(not any(c[:2] == ['bsLenh', 'goi'] for c in PHIEN_GIA['khach']) and 'vừa đổi khách' in await pg.inner_text('#khBao'), 'lượt khách: phòng vừa đổi khách, bấm Xong gọi tiếp ngay → không kết thúc nhầm lượt mới')
+        await pg.wait_for_timeout(2000); await pg.click('#segKhach [data-moi="MF1-1204-07"]'); PHIEN_GIA['khLech'] = True; await pg.click('#segKhach [data-l="goi"][data-p="1"]'); await pg.wait_for_timeout(700); PHIEN_GIA.pop('khLech')
+        kt('vừa có bạn khác bấm' in await pg.inner_text('#khBao') and await pg.locator('#segKhach button[disabled]').count() == 0, 'lượt khách: đang hỏi lại ở nút khác mà lệnh bị từ chối → danh sách vẽ lại, nút bấm được')
+        await pg.click('#segKhach [data-l="goi"][data-p="1"]'); await pg.wait_for_timeout(500)
+        kt(any(c[:2] == ['bsLenh', 'goi'] for c in PHIEN_GIA['khach']) and PHIEN_GIA['khDang'].count('v99') >= 2, 'lượt khách: xem lại rồi bấm → gọi tiếp, kèm đúng khách đang chụp'); PHIEN_GIA.pop('khDangMa')
         await pg.click('#khQRn'); await pg.wait_for_timeout(300)
         kt('4821' in await pg.inner_text('#khModal'), 'lượt khách: QR bốc số + mã quầy'); await pg.click('#khModal')
         await chup(pg, 'luot-khach')
@@ -1713,6 +1720,9 @@ async def main():
         t = await pg.inner_text('#tabHoiDap'); kt('Chưa chắc làm sao' in t and 'các bạn khác không thấy' in t and 'Chỉ bạn thấy câu mình hỏi' in t and 'còn trả lời bạn 15 câu' in await pg.inner_text('#hdHan'), 'hỏi đáp: hỏi riêng, màn trống + còn 15 câu hôm nay')
         await pg.fill('#hdNhap', 'Két lệch 20k thì gửi chốt ca được không'); await pg.click('#hdGui'); await pg.wait_for_selector('#tabHoiDap .hd-lam', timeout=5000)
         t = await pg.inner_text('#hdLuong'); kt('Trợ lý' in t and 'Đếm lại két' in t and 'Mở Chốt ca' in t and 'Sổ tay: Chốt ca' in t and PHIEN_GIA['hdHoi'][-1].get('cn') == 'CN1', 'hỏi đáp: trợ lý trả lời ngay dưới câu hỏi, có nút Mở Chốt ca + chip Sổ tay')
+        await pg.evaluate("window._kcn = document.getElementById('khoiCN').classList.contains('an'); document.getElementById('khoiCN').classList.remove('an'); const b = document.querySelector('#tabHoiDap .hd-lam'); b._cu2 = b.dataset.lam; b.dataset.lam = 'ban_giao'; b.click(); b.dataset.lam = b._cu2"); await pg.wait_for_timeout(300)
+        kt(await pg.evaluate("document.activeElement.id") == 'gND' and await pg.locator('#fGhi').is_visible(), 'hỏi đáp: nút Ghi bàn giao mở sẵn ô ghi chú')
+        await pg.evaluate("document.getElementById('khoiCN').classList.toggle('an', window._kcn)"); await pg.click('#thanh >> text=Hỏi đáp'); await pg.wait_for_timeout(400)
         # 22/12 ảnh kèm câu: chọn ảnh → thu nhỏ jpeg, bỏ được, gửi không cần gõ chữ, xem to; dán cũng nhận
         px = await pg.evaluate("(() => { const c = document.createElement('canvas'); c.width = 2600; c.height = 1300; c.getContext('2d').fillRect(0, 0, 9, 9); return c.toDataURL('image/png').split(',')[1]; })()")
         tep = {'name': 'loi.png', 'mimeType': 'image/png', 'buffer': base64.b64decode(px)}

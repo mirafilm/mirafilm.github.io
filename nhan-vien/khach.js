@@ -29,6 +29,7 @@
     return dong(e(x.gio), 1, e(x.ten) + ' | đặt lịch ' + x.phut + ' phút', e(TT[x.tt] || x.tt) + ' | cọc ' + tien(x.tien) + (x.tq ? ' | thu thêm ' + tien(x.tq) : '') + (x.xh ? ' | đã xếp số cuối hàng' : '') + maDoi(x), chinh, phu);
   }
   function ve() {
+    nhoDoi();
     var d = D, ql = !!A.NV.ql && (!A.NV.qlCN || !A.NV.qlCN.length || A.NV.qlCN.indexOf(CN) >= 0), h = '';   // quản lý chỉ ở chi nhánh mình phụ trách (05/12)
     h += '<div class="hang2 kh-dau"><span class="cai">Cập nhật ' + String(d.gio).slice(0, 5) + '</span><button type="button" class="kn2 qr-dau" id="khQRn" aria-label="QR bốc số"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z"/></svg>QR bốc số</button>' +
       ((ql || A.NV.cn.length > 1) ? '<select id="khCN" style="width:auto;height:36px;padding:0 10px">' + (ql ? ['CN1', 'CN2', 'CN3'] : A.NV.cn).map(function (c) { return '<option' + (c === CN ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' : '') + '</div>';
@@ -80,6 +81,10 @@
   }
   function sauLenh(d, ten) { D = d; bao(''); HT = d.hoanTac ? { id: d.hoanTac, ten: ten } : null; clearTimeout(HT_T); if (HT) HT_T = setTimeout(function () { HT = null; veHT(); }, 5 * 60e3); ve(); veHT(); }
   var TEN_L = { goi: 'Đã gọi lượt tiếp', boqua: 'Đã bỏ qua', goilai: 'Đã gọi lại', don: 'Đã đôn lên', phut: 'Đã chọn gói', xnql: 'Đã xác nhận cọc', xn: 'Đã xác nhận cọc', boxn: 'Đã hoàn tác đơn' };
+  // phòng vừa đổi khách trong 2 giây (bạn khác gọi, hoặc bấm liền 2 cái): cú chạm "Xong, gọi tiếp" là nhắm khách cũ, bỏ qua
+  var DOI = {};
+  function nhoDoi() { ((D && D.phong) || []).forEach(function (x) { var c = CN + x.p, m = (x.dangGoi[0] || {}).ma || '', cu = DOI[c]; if (!cu || cu.ma !== m) DOI[c] = { ma: m, luc: cu ? Date.now() : 0 }; }); }
+  function khoaNut() { [].forEach.call(document.querySelectorAll('#segKhach [data-chac]'), window.thoiHai); [].forEach.call(document.querySelectorAll('#segKhach button'), function (x) { x.disabled = true; }); }   // gỡ câu hỏi lại đang treo ở nút khác, kẻo danh sách không vẽ lại được
   function hong(er) { tai().then(function () { bao(er.message); if ($('khBao')) $('khBao').scrollIntoView({ block: 'center' }); }); }   // tải lại danh sách mới rồi mới báo, không thì câu báo bị xoá ngay
   function gan() {
     [].forEach.call(document.querySelectorAll('#segKhach [data-moi]'), function (b) {
@@ -87,7 +92,7 @@
         var p = +b.getAttribute('data-p'), k = trong(p);
         if (k && b.getAttribute('data-chac') !== '1') { window.hai(b, hoiXong(k), function () {}); return; }   // phòng đang có khách: mời người mới là kết thúc lượt đó
         clearTimeout(b._t); b.removeAttribute('data-chac');
-        [].forEach.call(document.querySelectorAll('#segKhach button'), function (x) { x.disabled = true; });
+        khoaNut();
         goi('moiVao', [p, b.getAttribute('data-moi')], k ? k.ma : '').then(function (d) { sauLenh(d, 'Đã mời ' + b.getAttribute('data-moi') + ' vào'); }, hong);
       };
     });
@@ -97,8 +102,9 @@
         if ((l === 'boqua' || l === 'boxn') && b.getAttribute('data-chac') !== '1') { window.hai(b, l === 'boqua' ? 'Bấm lần nữa để bỏ qua' : 'Bấm lần nữa để xác nhận', function () { b.click(); }); return; }
         var p = +b.getAttribute('data-p'), k = /^(goi|boqua|goilai)$/.test(l) ? trong(p) : null;
         if (l === 'goilai' && k && b.getAttribute('data-chac') !== '1') { window.hai(b, hoiXong(k), function () {}); return; }
+        if (l === 'goi' && k && Date.now() - (DOI[CN + p] || { luc: 0 }).luc < 2000) { bao('Phòng này vừa đổi khách. Xem lại rồi bấm.'); return; }
         clearTimeout(b._t); b.removeAttribute('data-chac');
-        [].forEach.call(document.querySelectorAll('#segKhach button'), function (x) { x.disabled = true; });
+        khoaNut();
         goi('bsLenh', [l, p, b.getAttribute('data-ma'), b.getAttribute('data-x')], /^(goi|boqua|goilai)$/.test(l) ? (k ? k.ma : '') : null).then(function (d) { sauLenh(d, TEN_L[l] || 'Đã cập nhật'); }, hong);
       };
     });
