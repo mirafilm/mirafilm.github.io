@@ -2,6 +2,7 @@
 // App NV: chuông đầu app (số chưa đọc), thẻ "Thông báo mới" đầu tab Ca, tab Thông báo (mở từ chuông / Thêm). Đọc xong bấm "Đã đọc".
 // Máy chủ: btNV 'tbDS' → {ds:[{id, luc, tieu, nd, cn, boi, doc}], moi} · 'tbDoc' {id}
 (function () {
+  var LOI = '';   // lần tải gần nhất hỏng vì sao
   var A = null, DS = [], MO = {}, SO_CU = 0, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function noiDung(t) {   // giữ xuống dòng, đường dẫn bấm được
@@ -33,13 +34,14 @@
         (moi.length > 3 ? '<button type="button" class="tb-xem" data-tat="1">Xem cả ' + moi.length + ' thông báo</button>' : '') : '';
     }
     var t = $('tabTB');
-    if (t) t.innerHTML = '<h1 style="margin:4px 0 10px">Thông báo</h1>' + (DS.length
+    if (t) t.innerHTML = '<h1 style="margin:4px 0 10px">Thông báo</h1>' + (LOI ? '<div class="the"><p class="bao" style="margin:0 0 8px">Chưa tải được thông báo mới. ' + e(LOI) + '</p><button type="button" class="kn2" data-lai="1">Thử lại</button></div>' : '') + (DS.length
       ? '<div class="the tb-ds">' + DS.map(function (x) { return mot(x); }).join('') + '</div><p class="cai">App giữ thông báo 90 ngày gần nhất.</p>'
-      : '<div class="the"><p class="cai" style="margin:0">Chưa có thông báo nào.</p></div>');
-    var th = $('tbThem'); if (th) th.textContent = DS.length ? (moi.length && !chiXem() ? moi.length + ' chưa đọc' : DS.length + ' thông báo') : 'chưa có';
+      : LOI ? '' : '<div class="the"><p class="cai" style="margin:0">Chưa có thông báo nào.</p></div>');
+    var th = $('tbThem'); if (th) th.textContent = DS.length ? (moi.length && !chiXem() ? moi.length + ' chưa đọc' : DS.length + ' thông báo') : LOI ? 'chưa tải được' : 'chưa có';
   }
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('[data-doc],[data-mo],[data-tat]'); if (!b || !A) return;
+    var b = ev.target.closest && ev.target.closest('[data-doc],[data-mo],[data-tat],[data-lai]'); if (!b || !A) return;
+    if (b.hasAttribute('data-lai')) { b.disabled = true; tai(); return; }
     if (b.hasAttribute('data-mo')) { var i = b.getAttribute('data-mo'); MO[i] = !MO[i]; ve(); return; }
     if (b.hasAttribute('data-tat')) { if (window.MoTB) window.MoTB(); return; }
     var id = +b.getAttribute('data-doc'); b.disabled = true;
@@ -50,7 +52,7 @@
   });
   function tai() {
     if (!A) return;
-    A.nho('tbDS', {}).then(function (d) { DS = (d && d.ds) || []; ve(); }, function () { });
+    A.nho('tbDS', {}).then(function (d) { DS = (d && d.ds) || []; LOI = ''; ve(); }, function (er) { LOI = er.message || 'Thử lại sau ít phút.'; ve(); });
   }
   window.ThongBao = { gan: function (a) { A = a; var c = A.nhoDoc && A.nhoDoc('tbDS', {}); if (c && c.ds) DS = c.ds; ve(); tai(); }, tai: tai, ve: ve };
 })();
