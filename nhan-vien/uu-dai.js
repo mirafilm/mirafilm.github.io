@@ -100,7 +100,7 @@
     // đang gửi thì khoá cả ô chọn: tab vẽ lại cũng không lấy thêm mã được, câu hỏi lại luôn đúng với lần vừa gửi
     if (LAY) moi('[data-gia],#tabUuDai [data-ly],#tabUuDai [data-cn],#udLay,#udLyGhi,#udDoi,#udGiu', function (x) { x.disabled = true; });
     var lay = function (hoi) {
-      if (LAY) return;
+      if (LAY) return; if (!l) { HOI = null; veMa(); return; }   // lý do vừa bật ở /booth, máy này chưa tải
       var ghi = GHI.trim(), cn = CN; BAO = ''; LAY = true; veMa();
       return A.nv('layMa', l.id ? { cn: CN, gia: GIA, lyId: l.id, ghi: ghi, hoi: hoi } : { cn: CN, gia: GIA, ly: l.ten + (ghi ? ' – ' + ghi : '') }).then(function (r) {
         LAY = false; if (r.hoi) { HOI = cn === CN ? r : null; if (SEG === 'ma') veMa(); return; }
