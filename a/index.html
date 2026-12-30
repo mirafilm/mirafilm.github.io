@@ -899,7 +899,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (b.hasAttribute('data-muc')) { var mm = +b.getAttribute('data-muc'); if (mm === GY.muc) return; GY.muc = mm; GY.ly = {}; veGY(); return; }
     if (b.hasAttribute('data-ly')) { var i = b.getAttribute('data-ly'); GY.ly[i] = !GY.ly[i]; b.setAttribute('aria-pressed', !!GY.ly[i]); if (i === 'khac' && GY.ly[i]) $('gyGhi').focus(); return; }
     if (b.id === 'gyGui') {
-      var xong = function () { GY_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gy_' + ID, '1'); } catch (x) { } veGY(); $('gy').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+      var xong = function () { GY_XONG = true; if (!DEMO && !LA_THU) try { localStorage.setItem('mf_gy_' + ID, '1'); } catch (x) { } veGY(); $('gy').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
       if (DEMO) { xong(); return; }
       if (LA_THU) { GY_XONG = true; veGY(); return; }   // 30/12 lượt test: chỉ xem thử, không gửi, tải lại trang là thử lại được
       b.disabled = true;   // máy chủ: 1 góp ý / album, tự gán người trong ca theo giờ chụp (btGopY 07/12)
@@ -1143,7 +1143,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     var loai = x.loai === 'sb' ? 'sb' : 'pb', ok = '<div class="ok">' + iconOk;
     if (!KQ.kq && !x.da && !KQ.thu && !DEMO && !x.thu) { var nho = kqDoc(); KQ.thu = true; if (nho) { dangTich(k, t); kqGui({ sdt: nho, tu: 1 }, true); return; } }
     if (KQ.dang && !KQ.kq) { if (k.hidden) dangTich(k, t); return; }
-    var mk = L + '|' + KQ.buoc + '|' + (KQ.kq ? JSON.stringify(KQ.kq) : '') + '|' + x.da + '|' + !!x.thu;
+    var mk = L + '|' + KQ.buoc + '|' + (KQ.kq ? JSON.stringify(KQ.kq) : '') + '|' + x.da + '|' + loai + !!x.thu;
     if (!k.hidden && k.dataset.m === mk) return;
     k.dataset.m = mk; k.hidden = false;
     var r = KQ.kq;
@@ -1220,7 +1220,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       var dem = kyHieu(A), vc = JSON.stringify(VIEN);
       // khách vừa đổi lựa chọn trong lúc đang hỏi: câu trả lời này có thể là bản cũ → giữ lựa chọn trên máy, lần hỏi sau lấy lại
       if (A && (ST.dang || ST_LUOT !== bs)) j.d.st = A.st;
-      if (A && KQ_LUOT !== bk && j.d.kq) j.d.kq = A.kq || j.d.kq;
+      if (A && KQ_LUOT !== bk && j.d.kq && !j.d.kq.thu) j.d.kq = A.kq || j.d.kq;
       A = j.d; if (A.kq && A.kq.thu) { if (!LA_THU) { KQ.kq = null; KQ.dang = false; KQ.buoc = 'nhap'; } LA_THU = A.kq.loai || 'pb'; } else if (LA_THU) A.kq = { loai: LA_THU, da: '', thu: true }; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       giuCho(function () { veKQ(); veST(); veGY(); veGN(); });   // lần hỏi trước có thẻ chưa đọc được thì lần này hiện
