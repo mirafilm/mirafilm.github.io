@@ -130,7 +130,7 @@
     XEM = typeof id === 'string' ? id : null; BUOC = XEM ? +buocSo || 0 : 0; QUAY = XEM && typeof quay === 'function' ? quay : null;
     if (!D) $('tabSoTay').innerHTML = '<p class="cai">Đang tải Sổ tay…</p>'; else ve(D);
     var coCu = !!D;
-    A.nho('soTay', { chung: 1 }, function (d, c) { coCu = coCu || c; ve(d); }).catch(function (er) { if (coCu) return; $('tabSoTay').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; });
+    A.nho('soTay', { chung: 1 }, function (d, c) { coCu = coCu || c; ve(d); }).catch(function (er) { if (coCu) return; window.loiTai($('tabSoTay'), er, function () { window.SoTay.mo(); }); });
   }
   document.addEventListener('click', function (ev) {
     var t = $('tabSoTay'); if (!t || !t.contains(ev.target)) return;

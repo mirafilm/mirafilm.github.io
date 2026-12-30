@@ -245,7 +245,9 @@ def gia_lap(fn, a):
                     'sheets': {'CN2': [{'ca': 'Ca 1', 'daGui': True, 'nv': ['Tú']}]}, 'dangCa': [{'ten': 'Bảo Hân', 'cn': 'CN1', 'vao': '2026-12-04 13:28:00'}],
                     'ghiQL': [{'id': 9, 'luc': '2026-12-04 12:10:00', 'ten': 'Tú', 'cn': 'CN2', 'nd': 'Còn 1 xấp bọc ảnh'}], 'tb': [], 'suCo': []}
         if lenh == 'khach':
-            x = a[2]; PHIEN_GIA['khachCN'] = x.get('cn'); PHIEN_GIA.setdefault('khach', []).append([x.get('fn')] + list(x.get('args') or []) + ([x.get('id')] if x.get('id') else []))
+            x = a[2]; PHIEN_GIA.setdefault('khDang', []).append(x.get('dang'))
+            if PHIEN_GIA.get('khLech') and x.get('fn') in ('moiVao', 'bsLenh'): raise ValueError('Phòng này vừa có bạn khác bấm. Xem lại danh sách rồi bấm tiếp')
+            PHIEN_GIA['khachCN'] = x.get('cn'); PHIEN_GIA.setdefault('khach', []).append([x.get('fn')] + list(x.get('args') or []) + ([x.get('id')] if x.get('id') else []))
             moi = any(c[0] == 'moiVao' for c in PHIEN_GIA['khach']) and not any(c[0] == 'hoanTac' for c in PHIEN_GIA['khach'])
             lich = {'ma': 'MF1-1204-07', 'ten': 'Linh', 'sdt': '09** *** 452', 'gio': '15:20', 'phut': 10, 'tien': 50000, 'tt': 'goi' if moi else 'da_xn', 'ttNhan': 'Đã cọc', 'gy': '', 'ra': '15:30', 'phong': 'The Pop Art', 'ngayNhan': 'Hôm nay'}
             return {'ten': 'CN 169 Đinh Tiên Hoàng', 'ngay': '2026-12-04', 'maQuay': '4821', 'url': 'https://mirafilm.vn/', 'site': '', 'gio': '15:02:11',
@@ -1472,8 +1474,13 @@ async def main():
         await pg.click('#theStory [data-qr="cccccccccccc"]'); await pg.wait_for_timeout(300)
         kt(await pg.locator('.st-qr').count() == 1, 'nhân viên: QR album cho khách quét lại'); await pg.click('.st-qr')
         if LUU_ANH: await (await pg.query_selector('#theStory')).screenshot(path='/tmp/kiem-thu/story-nv.png')
+        # 30/12: ô viết ghi chú thu gọn, máy sắp hết giấy nhắc ở đầu màn
+        kt(not await pg.locator('#gND').is_visible() and await pg.locator('#nGhiMo').is_visible(), 'nhân viên: ô viết ghi chú thu gọn sau nút')
+        await pg.click('#nGhiMo'); kt(await pg.locator('#gND').is_visible() and not await pg.locator('#nGhiMo').is_visible(), 'nhân viên: bấm Viết ghi chú → mở ô')
         await pg.click('#segGhi >> text=Gửi quản lý'); await pg.fill('#gND', 'Còn 1 xấp bọc ảnh'); await pg.click('#nGhiLuu'); await pg.wait_for_timeout(500)
         kt('Đã gửi quản lý' in await pg.inner_text('#mfToast') and 'Gửi quản lý' in await pg.inner_text('#dsGhi') and 'Còn 1 xấp bọc ảnh' in await pg.inner_text('#dsGhi'), 'nhân viên: ghi chú gửi quản lý')
+        kt(not await pg.locator('#gND').is_visible(), 'nhân viên: lưu ghi chú xong → ô thu lại')
+        kt('12 tờ' in await pg.inner_text('#canhMay') and await pg.evaluate("document.getElementById('canhMay').getBoundingClientRect().top < document.getElementById('theCa').getBoundingClientRect().top"), 'nhân viên: máy sắp hết giấy nhắc ngay đầu màn Ca')
         await pg.click('#nSuCo'); await pg.select_option('#sCN', 'CN1')
         kt(await pg.locator('#sPhong option').count() == 4, 'sự cố: chọn phòng theo chi nhánh')
         await pg.fill('#sMo', 'Đèn trần phòng chớp liên tục'); await pg.click('#nSuCoGui'); await pg.wait_for_timeout(500)
@@ -1486,6 +1493,12 @@ async def main():
         kt(not pg._loi, 'nhân viên (mở từ bộ nhớ) không lỗi JS %s' % pg._loi); await pg.close()
         PHIEN_GIA['tok'] = ''
         pg = await trang(b, '/nhan-vien/', kich=(390, 844))
+        # 30/12 mất mạng lúc mở app mà máy chưa có dữ liệu cũ → nói rõ, có Thử lại
+        kt(not await pg.locator('#nThuLai').is_visible(), 'nhân viên: chưa đăng nhập, có mạng → không hiện Thử lại')
+        cat = lambda r: r.abort(); await pg.route('https://api.mirafilm.vn/**', cat); await pg.evaluate("localStorage.setItem('mfnv_tok', 'x')"); await pg.reload(); await pg.wait_for_timeout(900)
+        kt('mất mạng' in await pg.inner_text('#baoDN') and await pg.locator('#nThuLai').is_visible(), 'nhân viên: mở app lúc mất mạng → báo rõ + Thử lại')
+        await pg.unroute('https://api.mirafilm.vn/**', cat); await pg.click('#nThuLai'); await pg.wait_for_timeout(700)
+        kt('mất mạng' not in await pg.inner_text('#baoDN') and not await pg.locator('#nThuLai').is_visible(), 'nhân viên: có mạng lại, bấm Thử lại → hết báo')
         await pg.wait_for_selector('#fDN', state='visible'); await pg.click('#nQuen')
         await pg.fill('#qEm', 'NV01'); await pg.fill('#qPin', '1234'); await pg.fill('#qMoi', 'Moi2026ab'); await pg.click('#nQ'); await pg.wait_for_timeout(600)
         kt(await pg.locator('#mChinh:not(.an)').count() == 1, 'nhân viên: quên mật khẩu → PIN đặt lại, vào app luôn')
@@ -1501,8 +1514,15 @@ async def main():
         await pg.click('#segKhach [data-ngay]'); await pg.wait_for_timeout(200)   # 22/12 mã dời lịch gửi khách
         kt('0900000000 | mã dời K7P2XM' in await pg.inner_text('#segKhach'), 'lượt khách: lịch ngày tới có SĐT + mã dời để gửi khách')
         await chup(pg, 'khach-ma-doi')
-        await pg.click('#segKhach [data-moi="MF1-1204-07"]'); await pg.wait_for_timeout(500)
-        kt(['moiVao', 1, 'MF1-1204-07'] in PHIEN_GIA['khach'] and await pg.locator('#khHT:visible').count() == 1, 'lượt khách: Mời vào (1 nút) → hiện Hoàn tác')
+        await pg.click('#segKhach [data-moi="MF1-1204-07"]'); await pg.wait_for_timeout(300)   # 30/12 phòng đang có khách → hỏi lại, nói rõ kết thúc lượt của ai
+        kt('Kết thúc lượt Hà?' in await pg.inner_text('#segKhach [data-moi="MF1-1204-07"]') and not any(c[0] == 'moiVao' for c in PHIEN_GIA['khach']), 'lượt khách: phòng đang chụp, Mời vào bấm 1 lần chỉ hỏi lại')
+        await pg.evaluate('Khach.mo()'); await pg.wait_for_timeout(400); kt('Kết thúc lượt Hà?' in await pg.inner_text('#segKhach'), 'lượt khách: làm mới danh sách không làm mất câu hỏi lại')
+        PHIEN_GIA['khLech'] = True; await pg.click('#segKhach [data-moi="MF1-1204-07"]'); await pg.wait_for_timeout(700)
+        kt('vừa có bạn khác bấm' in await pg.inner_text('#khBao') and await pg.locator('#khBao').is_visible(), 'lượt khách: bạn khác bấm trước → báo rõ, câu báo không bị danh sách mới xoá'); PHIEN_GIA.pop('khLech')
+        cat = lambda r: r.abort(); await pg.route('https://api.mirafilm.vn/**', cat); await pg.click('#segKhach [data-moi="MF1-1204-07"]'); await pg.click('#segKhach [data-moi="MF1-1204-07"]'); await pg.wait_for_timeout(600)
+        kt('Mất kết nối' in await pg.inner_text('#khBao') and await pg.locator('#segKhach button[disabled]').count() == 0, 'lượt khách: rớt mạng lúc bấm → báo rõ, nút không bị khoá cứng'); await pg.unroute('https://api.mirafilm.vn/**', cat)
+        await pg.click('#segKhach [data-moi="MF1-1204-07"]'); await pg.click('#segKhach [data-moi="MF1-1204-07"]'); await pg.wait_for_timeout(500)
+        kt('v12' in PHIEN_GIA['khDang'], 'lượt khách: gửi kèm mã khách đang chụp'); kt(['moiVao', 1, 'MF1-1204-07'] in PHIEN_GIA['khach'] and await pg.locator('#khHT:visible').count() == 1, 'lượt khách: Mời vào (1 nút) → hiện Hoàn tác')
         await pg.click('#khHTn'); await pg.wait_for_timeout(500)
         kt(['hoanTac', 'ht-1'] in PHIEN_GIA['khach'] and 'Đã hoàn tác' in await pg.inner_text('#khBao'), 'lượt khách: Hoàn tác')
         await pg.click('#khQRn'); await pg.wait_for_timeout(300)
@@ -1550,6 +1570,7 @@ async def main():
         t = await pg.inner_text('#tabChot'); kt('1.260.000' in t and '1.390.000' in t and 'nhiều hơn tiền về 130.000' in t and 'khoan gửi' in t and await pg.locator('#ccHoi').count() == 1, 'chốt ca CN2: báo self-booth CK ghi dư, không âm thầm về 0')
         await pg.fill('#ccNhan', '8000000'); await pg.press('#ccNhan', 'Tab'); await pg.wait_for_timeout(200)
         if LUU_ANH: await pg.locator('#tabChot .the:has(#ccPkCK)').screenshot(path='/tmp/kiem-thu/chot-ca-sb-du.png')
+        await pg.fill('#ccDT', '0'); await pg.press('#ccDT', 'Tab'); await pg.wait_for_timeout(200)   # 30/12 bắt buộc, không có thì gõ 0
         await pg.click('#ccTayMo'); await pg.wait_for_timeout(200); await pg.fill('#ccTay', '20000'); await pg.press('#ccTay', 'Tab'); await pg.wait_for_timeout(200)
         await pg.fill('#ccBG', '7980000'); await pg.press('#ccBG', 'Tab'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#tabChot'); kt('7.980.000' in t and 'KHỚP KÉT' in t.upper() and await pg.locator('#ccGT').count() == 1 and await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca CN2: sửa tay đổi tiền 20k → trừ két, bắt giải trình')
@@ -1568,8 +1589,12 @@ async def main():
         kt(await pg.locator('#ccXemO [data-xcn="CN1"]').count() == 1, 'chốt ca: xem lại chi nhánh khác thì ở yên chi nhánh đó, không nhảy về'); await pg.click('#ccXemO [data-xcn="CN1"]'); await pg.wait_for_timeout(400)
         await pg.fill('#ccNhan', '8000000'); await pg.press('#ccNhan', 'Tab'); await pg.wait_for_timeout(200)
         kt('Khớp' in await pg.inner_text('#tabChot'), 'chốt ca: nhận két khớp')
+        kt('hiện sau khi đếm két' in await pg.inner_text('#tabChot'), 'chốt ca: chưa đếm thì chưa hiện Két phải còn')   # 30/12
+        await pg.fill('#ccBG', '8300000'); await pg.press('#ccBG', 'Tab'); await pg.wait_for_timeout(200)
+        t = await pg.inner_text('#tabChot'); kt('hiện sau khi đếm két' in t and 'Gõ Tiền mặt từ máy, không có thì gõ 0' in t and await pg.locator('#tabChot .kq.lech').count() == 0, 'chốt ca: đã đếm nhưng chưa gõ Tiền mặt từ máy → chưa so két')
+        kt(await pg.locator('#ccGui[disabled]').count() == 1 and 'Còn thiếu: tiền mặt từ máy (không có thì gõ 0).' in t, 'chốt ca: bỏ trống Tiền mặt từ máy → khoá Gửi, nói rõ thiếu gì')
         await pg.fill('#ccDT', '500000'); await pg.fill('#ccCK', '200000'); await pg.press('#ccCK', 'Tab'); await pg.wait_for_timeout(200)
-        kt('8.300.000' in await pg.inner_text('#tabChot') and 'gõ bên Chuyển khoản' in await pg.inner_text('#tabChot'), 'chốt ca: ô CK chỉ tiền đổi ở quầy, CK máy booth không vào két')   # 07/12: 8.000.000 + 500.000 − 200.000
+        kt('hiện sau khi đếm két' not in await pg.inner_text('#tabChot') and '8.300.000' in await pg.inner_text('#tabChot') and 'gõ bên Chuyển khoản' in await pg.inner_text('#tabChot'), 'chốt ca: ô CK chỉ tiền đổi ở quầy, CK máy booth không vào két')   # 07/12: 8.000.000 + 500.000 − 200.000
         await pg.click('#ccChiMo'); await pg.fill('#ccChiSo', '50000'); await pg.select_option('#ccChiK', 'Rác'); await pg.click('#ccChiLuu'); await pg.wait_for_timeout(500)
         kt('8.250.000' in await pg.inner_text('#tabChot') and 'Rác' in await pg.inner_text('#tabChot'), 'chốt ca: thêm khoản chi → trừ két')
         await pg.fill('#ccBG', '8200000'); await pg.press('#ccBG', 'Tab'); await pg.wait_for_timeout(200)
@@ -1680,7 +1705,7 @@ async def main():
         kt('mất mạng' in (await pg.inner_text('#mfToast')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower(), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
         PHIEN_GIA['matMang'] = False
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
-        t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and PHIEN_GIA['cc']['giaiTrinh'] == 'Thối nhầm tiền: Thối nhầm khách 50k lúc 16:40 (đã đếm lại két, có hoàn tiền, không có khách cọc, phụ kiện đủ)' and PHIEN_GIA['cc']['hoi']['ly'] == 'Thối nhầm tiền' and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'chỉ quản lý được sửa' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
+        t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and PHIEN_GIA['cc']['giaiTrinh'] == 'Thối nhầm tiền: Thối nhầm khách 50k lúc 16:40 (đã đếm lại két, có hoàn tiền, không có khách cọc, phụ kiện đủ)' and PHIEN_GIA['cc']['hoi']['ly'] == 'Thối nhầm tiền' and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'cần sửa thì nhắn quản lý' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nSoTayQL'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabSoTay'); kt('Chốt ca' in t and 'Xử lý khiếu nại' in t and await pg.locator('#stTim').count() == 1 and await pg.locator('#tabSoTay [data-st]').count() == 0, 'sổ tay: chung 3 chi nhánh, ô tìm + chủ đề (không còn chọn CN)')
         # 21/12 tab Hỏi đáp: hỏi → trợ lý trả lời ngay dưới câu hỏi, nút làm ngay + chip Sổ tay mở đúng bước

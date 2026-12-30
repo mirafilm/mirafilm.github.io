@@ -570,7 +570,7 @@
     if (LOC === 'cho_toi') $('hdGoi').classList.add('an');
     if (c && c.ds && !Object.keys(DS).length) { gopVao(c); HET = !!c.het; veLoc(); veHan(); veLuong(); xuongDay(); }
     else if (Object.keys(DS).length) { veLuong(); xuongDay(); }
-    tai(true).catch(function (er) { if (!Object.keys(DS).length) $('hdLuong').innerHTML = '<div class="the"><p class="bao">' + e(er.message) + '</p></div>'; }).then(hen);
+    tai(true).catch(function (er) { if (!Object.keys(DS).length) window.loiTai($('hdLuong'), er, function () { window.HoiDap.mo(); }); }).then(hen);
     if (LOC === '' && A.nho) A.nho('hdKenh', { loc: '' }).catch(function () { });   // bản lưu để lần sau mở ngay
   }
   function dung() { MO = false; clearTimeout(T); dongPhong(); var o = $('hdNhay'); if (o) o.classList.add('an'); }
