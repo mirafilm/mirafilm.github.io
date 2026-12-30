@@ -177,6 +177,8 @@ body{--teThe:clamp(17px,calc((100vw - 70px)/16.6),21px)}
 .kq h2{font:italic 500 var(--teThe)/1.3 var(--serif);margin:0 0 8px;color:var(--cream);letter-spacing:0;text-wrap:pretty}
 .kq p{margin:0 0 12px;color:rgba(233,230,215,.78);font-size:13px;line-height:20px;text-wrap:pretty}
 .kq .nw{white-space:nowrap}
+@media(max-width:360px){.kq .nw{white-space:normal}}/* 30/12: câu tiếng Anh dài hơn thẻ ở máy 320px */
+.kq .thuN,.gy .thuN{margin:0 0 12px;color:var(--gold);font-size:12.5px;line-height:18px;text-wrap:pretty}
 .kq .dangT{min-height:96px;margin:0}
 .kq label.tg{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}
 .kq input.o{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:#140202;color:var(--cream);font:16px var(--mono);padding:0 12px;letter-spacing:.04em}
@@ -863,21 +865,23 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // Chi hien khi API tra A.bat_gy hoac #demo.
   // Moi album gop y 1 lan (localStorage + khoa duy nhat phia may chu, A.gy). Gui: POST {fn:'btGopY', args:[{album, muc, ly, ghi}]}.
   var LY_PB = [['nv', ['cho', 'hd', 'td']], ['ht', ['may', 'in', 'al']]], LY_SB = [['nv', ['cho', 'hd', 'td']], ['ht', ['may', 'phong', 'mau']]];   // 15/12 16h Hào: bộ SB mới, 'mau' = màu ảnh, phông nền
-  var GY = { muc: 0, ly: {}, ghi: '' }, GY_XONG = false;
+  var GY = { muc: 0, ly: {}, ghi: '' }, GY_XONG = false, LA_THU = '';   // LA_THU = 'pb' | 'sb': album của lượt chụp test, đã biết thì giữ tới khi đóng trang
+ 
   try { GY_XONG = !DEMO && localStorage.getItem('mf_gy_' + ID) === '1'; } catch (e) { }
   var iconMat = function (i) { return '<svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10.5" cy="12" r="1.6" fill="currentColor"/><circle cx="19.5" cy="12" r="1.6" fill="currentColor"/><path d="' + ['M9.5 21q5.5-4.5 11 0', 'M9.5 19.5h11', 'M9 17.5q6 6 12 0'][i] + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'; };
+  var GY_THU = { vi: 'Lượt chụp test: gửi thử được, không tính vào đánh giá.', en: 'Test session: you can try it, nothing is counted.' };   // 30/12
   function veGY() {
     var k = $('gy'), t = T[L]; if (!k || !A || (DEMO ? ID !== 'demo' : !A.bat_gy)) return;
     var LY = A.gy_sb ? LY_SB : LY_PB;   // 15/12 Hào: album selfbooth có bộ lựa chọn riêng (không in tại chỗ, khách tự bấm remote)
     if (A.gy_sb) t = Object.assign({}, t, { gyNhom: Object.assign({}, t.gyNhom, t.sb.gyNhom), gyLyD: Object.assign({}, t.gyLyD, t.sb.gyLyD), gyOnD: Object.assign({}, t.gyOnD, t.sb.gyOnD), gyTotD: Object.assign({}, t.gyTotD, t.sb.gyTotD) });
     if (A.gy) GY_XONG = true;
     var es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var mk = [L, GY_XONG, GY.muc, !!A.gy_sb].join('|');
+    var mk = [L, GY_XONG, GY.muc, !!A.gy_sb, !!LA_THU].join('|');
     if (!k.hidden && k.dataset.m === mk) return;   // 27/12: thẻ hiện từ lúc ảnh còn đang gửi lên, trang vẽ lại nhiều lần → không làm mất chữ khách đang gõ
     k.dataset.m = mk; k.hidden = false;
     if (GY_XONG) { k.className = 'gy xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg><h2 id="gyT">' + t.gyCam + '</h2><p class="phu" style="margin:0">' + t.gyCam2 + '</p>'; return; }
     k.className = 'gy';
-    var h = '<h2 id="gyT">' + t.gyT + '</h2><div class="mat" role="group" aria-labelledby="gyT">' +
+    var h = '<h2 id="gyT">' + t.gyT + '</h2>' + (LA_THU ? '<p class="thuN">' + GY_THU[L] + '</p>' : '') + '<div class="mat" role="group" aria-labelledby="gyT">' +
       t.gyM.map(function (m, i) { return '<button type="button" data-muc="' + (i + 1) + '" aria-pressed="' + (GY.muc === i + 1) + '">' + iconMat(i) + '<span>' + m + '</span></button>'; }).join('') + '</div>';
     if (GY.muc) {
       // 07/12 Hao: lý do phải quy được về 1 nguồn – nhóm nv tính vào Phục vụ khách của ca, nhóm ht đối chiếu nhật ký máy (lỗi chụp, in, giờ gửi album).
@@ -895,8 +899,9 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (b.hasAttribute('data-muc')) { var mm = +b.getAttribute('data-muc'); if (mm === GY.muc) return; GY.muc = mm; GY.ly = {}; veGY(); return; }
     if (b.hasAttribute('data-ly')) { var i = b.getAttribute('data-ly'); GY.ly[i] = !GY.ly[i]; b.setAttribute('aria-pressed', !!GY.ly[i]); if (i === 'khac' && GY.ly[i]) $('gyGhi').focus(); return; }
     if (b.id === 'gyGui') {
-      var xong = function () { GY_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gy_' + ID, '1'); } catch (x) { } veGY(); $('gy').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+      var xong = function () { GY_XONG = true; if (!DEMO && !LA_THU) try { localStorage.setItem('mf_gy_' + ID, '1'); } catch (x) { } veGY(); $('gy').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
       if (DEMO) { xong(); return; }
+      if (LA_THU) { GY_XONG = true; veGY(); return; }   // 30/12 lượt test: chỉ xem thử, không gửi, tải lại trang là thử lại được
       b.disabled = true;   // máy chủ: 1 góp ý / album, tự gán người trong ca theo giờ chụp (btGopY 07/12)
       fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btGopY', args: [{ album: ID, muc: GY.muc, ly: Object.keys(GY.ly).filter(function (k) { return GY.ly[k]; }), ghi: GY.ghi }] }) })
         .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.err); xong(); }).catch(function () { b.disabled = false; bao(T[L].loiMang); });
@@ -1104,30 +1109,30 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     vi: { t: 'Khách hàng thân thiết', p: function (q) { return '<span class="nw">Nhập số để tích lượt chụp này.</span>' + (q ? ' <span class="nw">Đủ ' + q.luot + ' lượt được ' + q.ten.charAt(0).toLowerCase() + q.ten.slice(1) + '.</span>' : ''); },
       pMoi: '<span class="nw">Số này chưa tham gia chương trình.</span> <span class="nw">Thêm tên để tiệm gọi bạn.</span>', sdt: 'Số điện thoại', ten: 'Tên của bạn', tich: 'TÍCH LƯỢT', luu: 'LƯU VÀ TÍCH LƯỢT',
       dy: 'Mình đồng ý cho Mirafilm lưu tên và số điện thoại này để tính lượt và tặng quà.', cs: 'Chính sách', nho: '<span class="nw">Chỉ dùng để tính lượt và tặng quà.</span> <span class="nw">Không gửi quảng cáo</span>',
-      sai: 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0', canTen: 'Nhập tên giúp tiệm nhé', canDy: 'Tick ô đồng ý trước nhé',
+      test: 'Lượt chụp test: thẻ hiện để thử, không tích lượt.', sai: 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0', canTen: 'Nhập tên giúp tiệm nhé', canDy: 'Tick ô đồng ý trước nhé',
       ok: 'Đã tích lượt này', dang: 'Đang tích lượt này cho bạn…', okTu: function (s) { return 'Đã tự tích lượt này cho số ••• ' + s; }, chao: function (t) { return t ? 'Chào ' + t + ', ' : ''; },
       thu: function (t, n) { var c = KQT.vi.chao(t) + 'đây là lượt thứ ' + n; return c.charAt(0).toUpperCase() + c.slice(1); }, du: function (t, n) { var c = KQT.vi.chao(t) + 'bạn vừa đủ ' + n + ' lượt'; return c.charAt(0).toUpperCase() + c.slice(1); },
       luot: function (n) { return n + ' lượt'; }, moc: 'Mốc ', qua: 'Quà: ', dung: { pb: 'Dùng ở màn Thanh toán', sb: 'Báo số này ở quầy' }, toi: 'tới ',
       lanSau: { pb: '<span class="nw">Lần sau, gõ số này ở màn Thanh toán</span> <span class="nw">để tích lượt ngay.</span>', sb: '<span class="nw">Lần sau, báo số này ở quầy</span> <span class="nw">để tích lượt ngay.</span>' },
-      doi: 'Không phải số của bạn? Đổi số', da: function (s) { return 'Lượt chụp này đã được tích cho số ••• ' + s + '.'; }, hetNgay: 'Số này đã tích đủ lượt hôm nay, lượt này chưa được tích.', xem: 'Xem lượt và quà' },
+      doi: 'Không phải số của bạn? Đổi số', da: function (s) { return 'Lượt chụp này đã được tích cho số ••• ' + s + '.'; }, hetNgay: function (n) { return 'Số này đã tích đủ lượt hôm nay, lượt này không được tích.' + (n ? ' Mỗi số tích tối đa ' + n + '&nbsp;lượt một&nbsp;ngày.' : ''); }, xem: 'Xem lượt và quà' },
     en: { t: 'Loyalty Program', p: function (q) { return '<span class="nw">Enter your number to collect this visit.</span>' + (q ? ' <span class="nw">At ' + q.luot + ' visits: ' + q.ten.charAt(0).toLowerCase() + q.ten.slice(1) + '.</span>' : ''); },
       pMoi: '<span class="nw">This number is new to the program.</span> <span class="nw">Add your name so we know you.</span>', sdt: 'Phone number', ten: 'Your name', tich: 'COLLECT VISIT', luu: 'SAVE AND COLLECT',
       dy: 'I agree that Mirafilm keeps this name and phone number to count my visits and give rewards.', cs: 'Policy', nho: '<span class="nw">Only used to count visits and give rewards.</span> <span class="nw">No marketing messages</span>',
-      sai: 'Phone numbers have 10 digits and start with 0', canTen: 'Please add your name', canDy: 'Please tick the consent box first',
+      test: 'Test session: this card is a preview, no visit is collected.', sai: 'Phone numbers have 10 digits and start with 0', canTen: 'Please add your name', canDy: 'Please tick the consent box first',
       ok: 'Visit collected', dang: 'Collecting this visit for you…', okTu: function (s) { return 'Visit collected for ••• ' + s; }, chao: function (t) { return t ? 'Hi ' + t + ', ' : ''; },
       thu: function (t, n) { return KQT.en.chao(t) + (t ? 'this' : 'This') + ' is visit ' + n; }, du: function (t, n) { return KQT.en.chao(t) + (t ? 'you' : 'You') + ' just reached ' + n + ' visits'; },
       luot: function (n) { return n + (n === 1 ? ' visit' : ' visits'); }, moc: 'At ', qua: 'Reward: ', dung: { pb: 'Use it on the booth Payment screen', sb: 'Give this number at the counter' }, toi: 'until ',
       lanSau: { pb: 'Next time, enter this number on the booth Payment screen to collect right away.', sb: 'Next time, give this number at the counter to collect right away.' },
-      doi: 'Not your number? Change it', da: function (s) { return 'This visit was collected for ••• ' + s + '.'; }, hetNgay: 'This number reached today\'s limit, so this visit was not collected.', xem: 'See visits and rewards' }
+      doi: 'Not your number? Change it', da: function (s) { return 'This visit was collected for ••• ' + s + '.'; }, hetNgay: function (n) { return 'This number reached today\'s limit, so this visit was not collected.' + (n ? ' Up to ' + n + '&nbsp;visits a day per number.' : ''); }, xem: 'See visits and rewards' }
   };
   function kqMoc(loai) { var m = KQC && KQC['moc_' + loai]; return Array.isArray(m) && m.length ? m : []; }
   function kqTen(q) { var x = q && q.ten; return x ? (x[L] || x.vi || '') : ''; }
-  function kqTien(loai, n) {   // thanh tien do toi moc ke tiep trong vong
+  function kqTien(loai, n) {   // thanh tien do toi moc ke tiep trong vong, tinh tu dau vong (vua dat moc van thay da di duoc)
     var ds = kqMoc(loai); if (!ds.length) return '';
     var V = +(KQC['vong_' + loai]) || ds[ds.length - 1].luot, r = V > 0 ? ((n - 1) % V) + 1 : n;
-    var t = ds.filter(function (x) { return x.luot > r; })[0], a = ds.filter(function (x) { return x.luot <= r; }).pop(), tu = a ? a.luot : 0;
-    if (!t) { t = ds[0]; r = 0; tu = 0; }
-    return '<div class="so"><span>' + KQT[L].luot(n) + '</span><span>' + KQT[L].moc + t.luot + ': <b>' + kqTen(t) + '</b></span></div><div class="bar"><i style="width:' + Math.round(Math.max(0, r - tu) / (t.luot - tu) * 100) + '%"></i></div>';
+    var t = ds.filter(function (x) { return x.luot > r; })[0];
+    if (!t) { t = ds[0]; r = 0; }
+    return '<div class="so"><span>' + KQT[L].luot(n) + '</span><span>' + KQT[L].moc + t.luot + ': <b>' + kqTen(t) + '</b></span></div><div class="bar"><i style="width:' + Math.round(r / t.luot * 100) + '%"></i></div>';
   }
   function kqNgay(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; }
   function kqDoc() { try { return localStorage.getItem('mf_kq_sdt') || ''; } catch (e) { return ''; } }
@@ -1136,13 +1141,13 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     var k = $('kq'), t = KQT[L], es = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var x = DEMO ? { loai: 'pb', da: '' } : A && A.kq; if (!k || !A || !x || !KQC || KQC.bat === false) return;
     var loai = x.loai === 'sb' ? 'sb' : 'pb', ok = '<div class="ok">' + iconOk;
-    if (!KQ.kq && !x.da && !KQ.thu && !DEMO) { var nho = kqDoc(); KQ.thu = true; if (nho) { dangTich(k, t); kqGui({ sdt: nho, tu: 1 }, true); return; } }
+    if (!KQ.kq && !x.da && !KQ.thu && !DEMO && !x.thu) { var nho = kqDoc(); KQ.thu = true; if (nho) { dangTich(k, t); kqGui({ sdt: nho, tu: 1 }, true); return; } }
     if (KQ.dang && !KQ.kq) { if (k.hidden) dangTich(k, t); return; }
-    var mk = L + '|' + KQ.buoc + '|' + (KQ.kq ? JSON.stringify(KQ.kq) : '') + '|' + x.da;
+    var mk = L + '|' + KQ.buoc + '|' + (KQ.kq ? JSON.stringify(KQ.kq) : '') + '|' + x.da + '|' + loai + !!x.thu;
     if (!k.hidden && k.dataset.m === mk) return;
     k.dataset.m = mk; k.hidden = false;
     var r = KQ.kq;
-    if (r && r.het_ngay) { k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p style="margin:0">' + t.hetNgay + '</p>'; return; }
+    if (r && r.het_ngay) { k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p style="margin:0">' + t.hetNgay(+KQC.toi_da_ngay || 0) + '</p>'; return; }
     if (r && !r.da) {
       var q = r.qua_moi, ds = kqMoc(loai), mq = q && ds.filter(function (m) { return m.luot === q.moc; })[0];
       var h = ok + (KQ.tu ? t.okTu(r.sdt3) : t.ok) + '</div><h2 id="kqT">' + es(q ? t.du(r.ten, q.moc) : t.thu(r.ten, r.n)) + '</h2>' + kqTien(loai, r.n);
@@ -1154,7 +1159,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     }
     if (x.da || (r && r.da)) { k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p style="margin:0">' + t.da(x.da || r.da) + '</p>'; return; }
     var cs = ' | <a href="/chinh-sach/#khach-than-thiet" target="_blank" rel="noopener">' + t.cs + '</a>', dau = kqMoc(loai)[0], moi = KQ.buoc === 'moi', du = !!kqSo(KQ.sdt) && (!moi || (KQ.ten.trim() && KQ.dy));
-    k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p>' + (moi ? t.pMoi : t.p(dau && { luot: dau.luot, ten: kqTen(dau) })) + '</p>' +
+    k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p>' + (moi ? t.pMoi : t.p(dau && { luot: dau.luot, ten: kqTen(dau) })) + '</p>' + (x.thu ? '<p class="thuN">' + t.test + '</p>' : '') +
       '<label class="tg" for="kqSdt">' + t.sdt + '</label><input class="o" id="kqSdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="0901 234 567" value="' + es(KQ.sdt) + '">' +
       (moi ? '<label class="tg" for="kqTen">' + t.ten + '</label><input class="o" id="kqTen" autocomplete="given-name" maxlength="40" value="' + es(KQ.ten) + '">' +
         '<label class="chk"><input type="checkbox" id="kqDy"' + (KQ.dy ? ' checked' : '') + '><span>' + t.dy + cs + '</span></label>' : '') +
@@ -1165,10 +1170,12 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   function dangTich(k, t) { k.dataset.m = 'dang'; k.hidden = false; k.innerHTML = '<h2 id="kqT">' + t.t + '</h2><p class="dangT" role="status">' + t.dang + '</p>'; }
   function kqNut() { var b = $('kq').querySelector('[data-kq=gui]'); if (b) b.disabled = KQ.dang || !kqSo(KQ.sdt) || (KQ.buoc === 'moi' && !(KQ.ten.trim() && KQ.dy)); }
   function kqGui(a, tu) {
+    if (A.kq && A.kq.thu) { bao(KQT[L].test, 4000); return; }   // 30/12: lượt test không gửi số lên máy chủ
     KQ.dang = true; kqNut();
     a.lenh = 'tich'; a.album = ID;
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btKq', args: [a] }) })
       .then(function (r) { return r.json(); }).then(function (j) {
+        if (LA_THU) return;   // vừa biết là lượt test: bỏ câu trả lời cũ, giữ thẻ thử
         KQ.dang = false; if (!j.ok) throw new Error(j.err);
         if (j.d.moi) { if (tu) { KQ.buoc = 'nhap'; KQ.sdt = ''; try { localStorage.removeItem('mf_kq_sdt'); } catch (e) { } } else KQ.buoc = 'moi'; giuCho(veKQ); return; }
         if (j.d.da && !j.d.cua_minh && tu) { A.kq.da = j.d.da; giuCho(veKQ); return; }
@@ -1213,8 +1220,8 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       var dem = kyHieu(A), vc = JSON.stringify(VIEN);
       // khách vừa đổi lựa chọn trong lúc đang hỏi: câu trả lời này có thể là bản cũ → giữ lựa chọn trên máy, lần hỏi sau lấy lại
       if (A && (ST.dang || ST_LUOT !== bs)) j.d.st = A.st;
-      if (A && KQ_LUOT !== bk && j.d.kq) j.d.kq = A.kq || j.d.kq;
-      A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
+      if (A && KQ_LUOT !== bk && j.d.kq && !j.d.kq.thu) j.d.kq = A.kq || j.d.kq;
+      A = j.d; if (A.kq && A.kq.thu) { if (!LA_THU) { KQ.kq = null; KQ.dang = false; KQ.buoc = 'nhap'; } LA_THU = A.kq.loai || 'pb'; } else if (LA_THU) A.kq = { loai: LA_THU, da: '', thu: true }; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       giuCho(function () { veKQ(); veST(); veGY(); veGN(); });   // lần hỏi trước có thẻ chưa đọc được thì lần này hiện
       if (TAM.mo && !TAM.xong && !ST.dang && stCua().chon) { dongTam(); veST(); }   // người khác cùng link album vừa trả lời: cất tấm, không hỏi đè
