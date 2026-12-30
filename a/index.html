@@ -865,7 +865,8 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   // Chi hien khi API tra A.bat_gy hoac #demo.
   // Moi album gop y 1 lan (localStorage + khoa duy nhat phia may chu, A.gy). Gui: POST {fn:'btGopY', args:[{album, muc, ly, ghi}]}.
   var LY_PB = [['nv', ['cho', 'hd', 'td']], ['ht', ['may', 'in', 'al']]], LY_SB = [['nv', ['cho', 'hd', 'td']], ['ht', ['may', 'phong', 'mau']]];   // 15/12 16h Hào: bộ SB mới, 'mau' = màu ảnh, phông nền
-  var GY = { muc: 0, ly: {}, ghi: '' }, GY_XONG = false;
+  var GY = { muc: 0, ly: {}, ghi: '' }, GY_XONG = false, LA_THU = false;   // LA_THU: album của lượt chụp test, đã biết thì giữ tới khi đóng trang
+ 
   try { GY_XONG = !DEMO && localStorage.getItem('mf_gy_' + ID) === '1'; } catch (e) { }
   var iconMat = function (i) { return '<svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10.5" cy="12" r="1.6" fill="currentColor"/><circle cx="19.5" cy="12" r="1.6" fill="currentColor"/><path d="' + ['M9.5 21q5.5-4.5 11 0', 'M9.5 19.5h11', 'M9 17.5q6 6 12 0'][i] + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'; };
   var GY_THU = { vi: 'Lượt chụp test: gửi thử được, không tính vào đánh giá.', en: 'Test session: you can try it, nothing is counted.' };   // 30/12
@@ -880,7 +881,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     k.dataset.m = mk; k.hidden = false;
     if (GY_XONG) { k.className = 'gy xong'; k.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg><h2 id="gyT">' + t.gyCam + '</h2><p class="phu" style="margin:0">' + t.gyCam2 + '</p>'; return; }
     k.className = 'gy';
-    var h = '<h2 id="gyT">' + t.gyT + '</h2>' + (A.kq && A.kq.thu ? '<p class="thuN">' + GY_THU[L] + '</p>' : '') + '<div class="mat" role="group" aria-labelledby="gyT">' +
+    var h = '<h2 id="gyT">' + t.gyT + '</h2>' + (LA_THU ? '<p class="thuN">' + GY_THU[L] + '</p>' : '') + '<div class="mat" role="group" aria-labelledby="gyT">' +
       t.gyM.map(function (m, i) { return '<button type="button" data-muc="' + (i + 1) + '" aria-pressed="' + (GY.muc === i + 1) + '">' + iconMat(i) + '<span>' + m + '</span></button>'; }).join('') + '</div>';
     if (GY.muc) {
       // 07/12 Hao: lý do phải quy được về 1 nguồn – nhóm nv tính vào Phục vụ khách của ca, nhóm ht đối chiếu nhật ký máy (lỗi chụp, in, giờ gửi album).
@@ -900,6 +901,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
     if (b.id === 'gyGui') {
       var xong = function () { GY_XONG = true; if (!DEMO) try { localStorage.setItem('mf_gy_' + ID, '1'); } catch (x) { } veGY(); $('gy').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
       if (DEMO) { xong(); return; }
+      if (LA_THU) { GY_XONG = true; veGY(); return; }   // 30/12 lượt test: chỉ xem thử, không gửi, tải lại trang là thử lại được
       b.disabled = true;   // máy chủ: 1 góp ý / album, tự gán người trong ca theo giờ chụp (btGopY 07/12)
       fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'btGopY', args: [{ album: ID, muc: GY.muc, ly: Object.keys(GY.ly).filter(function (k) { return GY.ly[k]; }), ghi: GY.ghi }] }) })
         .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.err); xong(); }).catch(function () { b.disabled = false; bao(T[L].loiMang); });
@@ -1218,7 +1220,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
       // khách vừa đổi lựa chọn trong lúc đang hỏi: câu trả lời này có thể là bản cũ → giữ lựa chọn trên máy, lần hỏi sau lấy lại
       if (A && (ST.dang || ST_LUOT !== bs)) j.d.st = A.st;
       if (A && KQ_LUOT !== bk && j.d.kq) j.d.kq = A.kq || j.d.kq;
-      A = j.d; VIEN = A.vien && A.vien.mau ? A.vien : null;
+      A = j.d; if (A.kq && A.kq.thu) LA_THU = true; else if (LA_THU) A.kq = { loai: A.gy_sb ? 'sb' : 'pb', da: '', thu: true }; VIEN = A.vien && A.vien.mau ? A.vien : null;
       if (JSON.stringify(VIEN) !== vc) { VK = {}; KHO = {}; XONG = {}; dem = -2; }   // phiên mới có/đổi viền → vẽ lại
       giuCho(function () { veKQ(); veST(); veGY(); veGN(); });   // lần hỏi trước có thẻ chưa đọc được thì lần này hiện
       if (TAM.mo && !TAM.xong && !ST.dang && stCua().chon) { dongTam(); veST(); }   // người khác cùng link album vừa trả lời: cất tấm, không hỏi đè

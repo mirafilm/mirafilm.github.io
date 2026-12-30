@@ -2719,11 +2719,12 @@ async def main():
         # 30/12: lượt chụp test hiện thẻ để thử, có ghi chú, không tự tích và không gửi số lên máy chủ
         PHIEN_GIA['album'] = {'tep': ['anh1.jpg', 'anh2.jpg'], 'phong': 'The Drama', 'kq': {'loai': 'sb', 'da': '', 'thu': True}}
         for ngon, cau_kq, cau_gy in (('vi', 'không tích lượt', 'không tính vào đánh giá'), ('en', 'no visit is collected', 'nothing is counted')):
-            pg = await trang(b, '/a/#abcdefgh2345', lang=ngon, kich=(320, 900), init="addEventListener('DOMContentLoaded',function(){try{localStorage.setItem('mf_kq_sdt','0901234567')}catch(e){}});")
-            gui = []; pg.on('request', lambda r: gui.append(r.post_data or '') if r.method == 'POST' else None)
+            pg = await trang(b, '/a/#abcdefgh2345', lang=ngon, kich=(320, 900), init="addEventListener('DOMContentLoaded',function(){try{localStorage.setItem('mf_kq_sdt','0901234567')}catch(e){}});window.__gui=[];(function(f){window.fetch=function(u,o){if(o&&o.method==='POST')window.__gui.push(String(o.body||''));return f.apply(this,arguments)}})(window.fetch);")
             await pg.wait_for_selector('#kq .thuN', timeout=8000)
-            await pg.fill('#kqSdt', '0901234567'); await pg.click('#kq [data-kq=gui]'); await pg.wait_for_timeout(400)
+            await pg.fill('#kqSdt', '0901234567'); await pg.click('#kq [data-kq=gui]'); await pg.wait_for_timeout(400); gui = await pg.evaluate('window.__gui')   # ghi từ lúc trang mở, gồm cả lượt tự tích
             kt(cau_kq in await pg.inner_text('#kq .thuN') and cau_gy in await pg.inner_text('#gy .thuN') and not any('btKq' in x for x in gui) and await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'album lượt test (%s): thẻ có ghi chú, bấm Tích lượt không gửi gì' % ngon)
+            await pg.click('#gy [data-muc="3"]'); await pg.click('#gyGui'); await pg.wait_for_selector('#gy.xong', timeout=5000); gui = await pg.evaluate('window.__gui')
+            kt(not any('btGopY' in x for x in gui) and not await pg.evaluate("localStorage.getItem('mf_gy_abcdefgh2345')"), 'album lượt test (%s): gửi góp ý thử không gửi lên máy chủ' % ngon)
             await pg.close()
         # 30/12: vừa đạt mốc 3 thì thanh tiến độ tính từ đầu vòng (3/5 = 60%), không về 0; đủ lượt trong ngày thì nói rõ tối đa mấy lượt
         PHIEN_GIA['album']['kq'] = {'loai': 'pb', 'da': ''}
