@@ -379,7 +379,7 @@ def gia_lap(fn, a):
         if a[0] == 'tok-qlpin':
             if lenh == 'vao': return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'doiMK': True}
             raise ValueError('Đặt mật khẩu riêng trước khi dùng (đang đăng nhập bằng PIN)')
-        if lenh in ('bdXem', 'bdViec', 'bdSo', 'bdGhim', 'bdTick', 'bdGiao'):   # 24/12 Bản đồ /booth/ban-do/ (chỉ admin)
+        if lenh in ('bdXem', 'bdViec', 'bdSo', 'bdNay', 'vpSua', 'bdGhim', 'bdTick', 'bdGiao'):   # 24/12 Bản đồ /booth/ban-do/ (chỉ admin)
             if a[0] != 'tok-admin': raise ValueError('Tài khoản không có quyền này' if a[0] else 'Phiên đăng nhập đã hết – đăng nhập lại')
             return ban_do.gia_lap(lenh, a[2] or {})
         if lenh in ('viecGap', 'viecGapAn'):   # 16/12 /booth › Tổng quan: Việc gấp (admin) – dữ liệu mẫu
@@ -634,7 +634,9 @@ def gia_lap(fn, a):
         if lenh == 'caChot':   # 17/12: ca đã chốt → Tổng quan dùng số chốt ca (CN1 Ca 3 hôm qua: 500k tiền mặt, máy không có phiên)
             import datetime as _d
             hq = (_d.datetime.now() - _d.timedelta(days=1)).strftime('%Y-%m-%d'); mai = _d.datetime.now().strftime('%Y-%m-%d')
-            return [{'cn': 'CN1', 'ngay': hq, 'ca': 'Ca 3', 'tu': hq + ' 17:30:00', 'den': mai + ' 04:00:00', 'tm': 500000, 'ck': 0}]
+            if PHIEN_GIA.get('caHong'): raise ValueError('Máy chủ thử lỗi')
+            them = [c for c in PHIEN_GIA.get('caThem', []) if (_d.date.fromisoformat(a[2]['tu']) - _d.timedelta(days=1)).isoformat() <= c['ngay'] <= a[2]['den']]   # máy chủ thật cũng trả thêm ca của ngày trước 'tu'
+            return them + [{'cn': 'CN1', 'ngay': hq, 'ca': 'Ca 3', 'tu': hq + ' 17:30:00', 'den': mai + ' 04:00:00', 'tm': 500000, 'ck': 0}]
         if lenh == 'doiSoat':
             return {'nguong': 10000, 'doiSoatCn': ['CN1'], 'ds': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Kim Thoa', 'mayTM': 1450000, 'mayLuot': 15, 'ck': 220000, 'inThemTM': 40000, 'inThemCK': 0, 'pk': 50000, 'dtTM': 1410000, 'dtChot': 1720000, 'lech': -40000, 'giaiTrinh': 'Khách đổi tiền, két thiếu 40k', 'doiSoat': True, 'luc': '', 'sua': ''},
                                                                    {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'ten': 'Ngọc Giàu', 'mayTM': 600000, 'mayLuot': 6, 'ck': 0, 'inThemTM': 0, 'inThemCK': 0, 'pk': 0, 'dtTM': 2100000, 'dtChot': 2100000, 'lech': 1500000, 'giaiTrinh': '', 'doiSoat': False, 'luc': '', 'sua': ''}]}
@@ -688,6 +690,9 @@ def gia_lap(fn, a):
                                                               {'album': 'cuqua1234567', 'luc': '2026-10-01 12:00:00', 'cn': 'CN3', 'phong': 'The Spotlight', 'luc_chup': '2026-10-01 11:00:00', 'muc': 3, 'ly': [], 'ghi': '', 'nv': []}]}
         if lenh == 'phien':
             import datetime as _d
+            tu, den = (a[2] or {}).get('tu') or '', (a[2] or {}).get('den') or ''; lui = (_d.date.today() - _d.date.fromisoformat(den[:10])).days if den else 0
+            if lui >= 7 and lui % 7 in (0, 1) and (_d.date.fromisoformat(den[:10]) - _d.date.fromisoformat(tu[:10])).days == 1:   # 30/12 số so sánh: hỏi riêng từng ngày cùng thứ
+                return [{'luc': den[:10] + ' 00:05:00', 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'nho', 'sl': 2, 'to': 1, 'khung': '2x6', 'kieu': '', 'tam': 100000, 'giam': 0, 'ma': '', 'tm': 100000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'C|' + den, 'al': '', 'af': [], 'mo': 0}]
             nay = _d.datetime.now(); hq = nay - _d.timedelta(days=1); f = lambda t, h: t.replace(hour=h, minute=5).strftime('%Y-%m-%d %H:%M:%S')   # 09/12: phiên hôm qua lúc 07:05 – ngoài khung biểu đồ 8h–23h nên bài 'Theo giờ trống' không phụ thuộc ngày go live
             moi = [{'luc': f(nay, 11), 'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'kho': 'nho', 'sl': 2, 'to': 1, 'khung': '2x6', 'kieu': 'Canon R100', 'tam': 80000, 'giam': 0, 'ma': '', 'tm': 80000, 'ck': 0, 'tt': 'TM', 'ghi': '', 'id': 'A|1', 'al': 'zzzzzzzzzzz1', 'af': ['nho.jpg'], 'mo': 0},
                    {'luc': f(nay, 11), 'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'cn': 'CN1', 'kho': 'lon', 'sl': 2, 'to': 2, 'khung': '4x6', 'kieu': 'Canon R100', 'tam': 130000, 'giam': 20000, 'ma': '1', 'tm': 0, 'ck': 110000, 'tt': 'CK', 'ghi': '', 'id': 'B|1', 'al': 'zzzzzzzzzzz2', 'af': ['nho.jpg'], 'mo': 0},
@@ -2440,9 +2445,9 @@ async def main():
         await pg.click('#nav >> text=Tổng quan'); await pg.wait_for_timeout(700)
         await pg.click('#viecGap .vgThem'); await pg.wait_for_timeout(200)
         kt('Marquee' in await pg.inner_text('#viecGap'), 'Việc gấp: bấm Xem thêm thì hiện việc còn lại')
-        await pg.click('#viecGap .vgDong:has-text("Marquee") button[aria-label="Đã xử lý"]'); await pg.wait_for_timeout(400)
+        await pg.click('#viecGap .vgDong:has-text("Marquee") button[aria-label="Ẩn hôm nay"]'); await pg.wait_for_timeout(400)
         t = await pg.inner_text('#viecGap')
-        kt('Marquee' not in t and '1 đã xử lý' in t, 'Việc gấp: tick Đã xử lý → ẩn tới hết ngày, đếm việc đã xử lý')
+        kt('Marquee' not in t and '1 đã ẩn' in t, 'Việc gấp: tick Đã xử lý → ẩn tới hết ngày, đếm việc đã xử lý')
         await pg.click('#viecGap .vgDong:has-text("GitHub") button:text-is("Mở")'); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#dv')
         kt(not await pg.is_visible('#viecGap') and 'GitHub Actions 92,6%, chạm trần 20/12' in t and 'đang hỏng | thêm 1 việc' in t and await pg.is_visible('#dvNut') and not await pg.is_visible('#dvApp'), 'Việc gấp GitHub → Mở tab Hệ thống: 5 dòng tóm tắt, mở sẵn Hạn mức sử dụng')
