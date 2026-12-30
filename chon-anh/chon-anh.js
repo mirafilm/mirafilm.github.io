@@ -35,7 +35,7 @@ var TX = {
     luuGoiY: 'Lưu link để mở lại trang này sau', daCopy: 'Đã copy link. Dán vào Ghi chú hoặc gửi cho chính bạn, hoặc chụp màn hình trang này.',
     khongCopy: 'Chụp màn hình để giữ link này:', ghepTai: 'Bấm vào ảnh để mở và tải về máy.',
     chinh: 'Chỉnh vị trí', ceGoiY: 'Kéo để dời ảnh | Chụm 2 ngón để phóng to', ceGiua: 'Căn giữa', chamCo: 'Chạm vào ô có ảnh để chỉnh vị trí | ', xemH: 'Kiểm tra trước khi in', xemP: 'Chạm vào ô để chỉnh vị trí ảnh', quayLai: 'Quay lại', daDat: 'Đã đặt tấm #{0} vào {1}', gTach: 'Ô này được tách nền trước khi in: chỉ giữ người, bỏ phông phía sau. Nên chọn ảnh thấy rõ người.', gChu: 'Ảnh sẽ đè lên chữ MIRAFILM và nằm dưới các dòng chữ nhỏ. Tránh để chữ nhỏ đè lên mặt.', xoay: 'Xoay dọc điện thoại để chọn ảnh', inNgang: ' | ô in nằm ngang', upNut: 'Tải ảnh đã chỉnh lên', upDem: '{0}/{1}', upDay: 'Đã đủ {0} ảnh tải lên', dc: 'Đã chỉnh', dcNho: 'Ảnh nhỏ', dangUp: 'Đang tải lên…', upThem: 'Đã tải lên {0} ảnh đã chỉnh.', upNho: ' {0} ảnh có kích thước nhỏ, in ra có thể không nét.', upQua: 'Mỗi combo tải lên tối đa {0} ảnh.', upLoi: 'Không tải lên được {0} ảnh', upLoiDoc: 'Không đọc được {0} tệp (chỉ nhận ảnh JPG, PNG, HEIC).', dangUpCho: 'Ảnh đang tải lên, chờ chút rồi gửi nhé.', taiVe: 'Tải về máy', taiTim: 'Tải {0} ảnh', tim: 'Thả tim tấm ', xoaUp: 'Xoá ảnh này', daXoa: 'Đã xoá ảnh #{0}.', xoaHoi: 'Xoá ảnh #{0} bạn đã tải lên?', luuY1: 'Ảnh có viền cam là ảnh nhỏ, in ra có thể không nét.', timTrong: 'Thả tim (♡) các ảnh muốn tải về máy trước nhé.', upHd: 'Bạn muốn tự chỉnh ảnh bằng app bên ngoài (Xingtu/Meitu/...)? Bấm vào ảnh, tải về máy, chỉnh xong thì upload lên lại nhé', timH: 'Tải ảnh đã thả tim', timP: 'Bấm Tải ở từng ảnh để lưu bản gốc về máy.', taiHet: 'Tải tất cả', tai: 'Tải', nhoCanh: 'Ảnh này kích thước nhỏ, in ra có thể không nét.',
-    b1H: 'Bước 1/2: Thả tim ảnh bạn thích', b1P: 'Bấm ảnh để xem lớn, chạm ♡ để giữ lại. Sang bước 2 bạn ghép các ảnh đã thả tim vào khung.', daThich: 'Đã thích {0} tấm', canO: 'Khung có {0} ô', ghepKhung: 'Ghép khung', b2H: 'Bước 2/2: Ghép khung', veB1: 'Chọn ảnh', khayTim: 'Thích: {0}', khayHet: 'Tất cả: {0}', khayTrong: 'Bạn chưa thả tim ảnh nào. Xem Tất cả hoặc quay lại bước 1.', datVao: 'Chọn ảnh ở khay bên dưới', cham2: 'Chạm 2 lần vào từng ảnh để phóng to', phongN: 'Phóng to', conO: 'Còn {0} ô trống', duO: 'Đủ ô rồi', xoayN: 'Xoay', latN: 'Lật', boN: 'Bỏ', chinhN: 'Chỉnh', timZ: 'Thả tim', boTimZ: 'Đã thả tim', timGoiY: 'Ảnh thả tim sẽ hiện ở bước ghép khung', daGhep: 'Đã ghép {0}/{1}' },
+    b1H: 'Bước 1/2: Thả tim ảnh bạn thích', b1P: 'Bấm vào từng ảnh để phóng to. Thả tim những tấm bạn thích, qua bước 2 bạn sẽ ghép các ảnh đã thả tim vào khung.', daThich: 'Đã thích {0} tấm', canO: 'Khung có {0} ô', ghepKhung: 'Ghép khung', chonKhung: 'Chọn khung', chonKhungH: 'Bước 2/2: Chọn khung', chonKhungP: 'Mỗi ô cần 1 ảnh, đổi khung lúc nào cũng được', doiKhung: 'Đổi khung', soO: '{0} ô', dangGhepK: '{0}/{1} ô', canOKhoang: 'Khung có {0} đến {1} ô', kiemAnh: 'Kiểm tra ảnh', b2H: 'Bước 2/2: Ghép khung', veB1: 'Chọn ảnh', khayTim: 'Thích: {0}', khayHet: 'Tất cả: {0}', khayTrong: 'Bạn chưa thả tim ảnh nào. Xem Tất cả hoặc quay lại bước 1.', datVao: 'Chọn ảnh ở khay bên dưới', cham2: 'Chạm 2 lần vào từng ảnh để phóng to', phongN: 'Phóng to', conO: 'Còn {0} ô trống', duO: 'Đủ ô rồi', xoayN: 'Xoay', latN: 'Lật', boN: 'Bỏ', chinhN: 'Chỉnh', timZ: 'Thả tim', boTimZ: 'Đã thả tim', timGoiY: 'Ảnh thả tim sẽ hiện ở bước ghép khung', daGhep: 'Đã ghép {0}/{1}' },
   en: { tieude: 'Photos & Frame', o: 'Slot ', tam: 'photo #', chuaco: 'empty', ngang: ' | landscape',
     mau: 'Color', td: 'B&W', mau_t: 'color', td_t: 'black & white', soTam: ' photos', bamXem: 'Tap a photo to zoom in',
     daChon: 'Selected ', kiemTra: 'Check, then tap Send', con: '', oTrong: ' slots left', khoaGui: 'Sending your photos, one moment please.', dangGui: 'Sending…', gui: 'Send to print',
@@ -51,8 +51,8 @@ var TX = {
     dangLen: 'More photos uploading…', dangLenP: 'Your photos are uploading – they will appear here in a moment…', taiGoc: 'Download originals', luuLink: 'Save link', alDai: 'Your album: save photos, give feedback, collect loyalty visits', alH: 'Your album', alP: 'Save photos, watch the effect video, tell us how it went and collect loyalty visits.', alCho: 'Your single photos are in the album. The framed photo will be added once our staff finish it.', alNut: 'Open album', alXongP: 'Your framed photo and originals are in your album. Thank you for shooting with Mirafilm.',
     luuGoiY: 'Save this link to reopen the page later', daCopy: 'Link copied. Paste it into Notes or send it to yourself – or take a screenshot of this page.',
     khongCopy: 'Take a screenshot to keep this link:', ghepTai: 'Tap the image to open and download it.',
-    chinh: 'Adjust', ceGoiY: 'Drag to move | Pinch to zoom', ceGiua: 'Re-center', chamCo: 'Tap a filled slot to adjust it | ', xemH: 'Check before printing', xemP: 'Tap a slot to adjust its photo', quayLai: 'Back', daDat: 'Photo #{0} placed in {1}', gTach: 'We cut out the background here before printing, so only people stay. Pick a photo where everyone is clear.', gChu: 'Your photo covers the MIRAFILM title and sits under the small text. Keep the small text off faces.', xoay: 'Please rotate your phone to portrait', inNgang: ' | printed sideways', upNut: 'Upload edited photos', upDem: '{0}/{1}', upDay: 'All {0} uploads used', dc: 'Edited', dcNho: 'Low res', dangUp: 'Uploading…', upThem: '{0} edited photo(s) uploaded.', upNho: ' {0} photo(s) are low resolution and may print soft.', upQua: 'Up to {0} uploads per combo.', upLoi: 'Could not upload {0} photo(s)', upLoiDoc: 'Could not read {0} file(s) (JPG, PNG or HEIC only).', dangUpCho: 'Photos are still uploading – please wait a moment.', taiVe: 'Save to phone', taiTim: 'Download {0}', tim: 'Heart photo ', xoaUp: 'Delete this photo', daXoa: 'Photo #{0} deleted.', xoaHoi: 'Delete your uploaded photo #{0}?', luuY1: 'Photos with an orange border are low resolution and may print soft.', timTrong: 'Heart (♡) the photos you want to download first.', upHd: 'Want to edit in another app (Xingtu/Meitu/...)? Tap a photo, save it to your phone, edit it, then upload it back', timH: 'Download hearted photos', timP: 'Tap Download on each photo to save the original.', taiHet: 'Download all', tai: 'Download', nhoCanh: 'This photo is small and may print blurry.',
-    b1H: 'Step 1/2: Heart your favourites', b1P: 'Tap a photo to view it, tap ♡ to keep it. In step 2 you put your hearted photos into the frame.', daThich: '{0} hearted', canO: 'Frame has {0} slots', ghepKhung: 'Make frame', b2H: 'Step 2/2: Frame', veB1: 'Photos', khayTim: 'Hearted: {0}', khayHet: 'All: {0}', khayTrong: 'No hearted photos yet. Show All or go back to step 1.', datVao: 'Pick a photo from the tray below', cham2: 'Double-tap any photo to zoom', phongN: 'Zoom', conO: '{0} slots left', duO: 'All set', xoayN: 'Rotate', latN: 'Flip', boN: 'Remove', chinhN: 'Adjust', timZ: 'Heart', boTimZ: 'Hearted', timGoiY: 'Hearted photos show up in the frame step', daGhep: '{0}/{1} placed' }
+    chinh: 'Adjust', ceGoiY: 'Drag to move | Pinch to zoom', ceGiua: 'Re-center', chamCo: 'Tap a filled slot to adjust it | ', xemH: 'Check before printing', xemP: 'Tap a slot to adjust its photo', quayLai: 'Back', daDat: 'Photo #{0} placed in {1}', gTach: 'We cut out the background here before printing, so only people stay. Pick a photo where everyone is clear.', gChu: 'Your photo covers the MIRAFILM title and sits under the small text. Keep the small text off faces.', xoay: 'Please rotate your phone to portrait', inNgang: ' | printed sideways', upNut: 'Upload edited photos', upDem: '{0}/{1}', upDay: 'All {0} uploads used', dc: 'Edited', dcNho: 'Low res', dangUp: 'Uploading…', upThem: '{0} edited photo(s) uploaded.', upNho: ' {0} photo(s) are low resolution and may print soft.', upQua: 'Up to {0} uploads per combo.', upLoi: 'Could not upload {0} photo(s)', upLoiDoc: 'Could not read {0} file(s) (JPG, PNG or HEIC only).', dangUpCho: 'Photos are still uploading – please wait a moment.', taiVe: 'Save to phone', taiTim: 'Download {0}', tim: 'Heart photo ', xoaUp: 'Delete this photo', daXoa: 'Photo #{0} deleted.', xoaHoi: 'Delete your uploaded photo #{0}?', luuY1: 'Photos with an orange border are low resolution and may print soft.', timTrong: 'Heart (♡) the photos you want to download first.', upHd: 'Want to edit in another app (Xingtu/Meitu/...)? Tap a photo to save it, edit, then upload it back', timH: 'Download hearted photos', timP: 'Tap Download on each photo to save the original.', taiHet: 'Download all', tai: 'Download', nhoCanh: 'This photo is small and may print blurry.',
+    b1H: 'Step 1/2: Heart your favourites', b1P: 'Tap a photo to zoom in. Heart the ones you like, then add them to your frame in step 2.', daThich: '{0} hearted', canO: 'Frame has {0} slots', ghepKhung: 'Make frame', chonKhung: 'Choose frame', chonKhungH: 'Step 2/2: Choose a frame', chonKhungP: 'One photo per slot. Switch frames anytime.', doiKhung: 'Change', soO: '{0} slots', dangGhepK: '{0}/{1}', canOKhoang: '{0} to {1} slots', kiemAnh: 'Review', b2H: 'Step 2/2: Frame', veB1: 'Photos', khayTim: 'Hearted: {0}', khayHet: 'All: {0}', khayTrong: 'No hearted photos yet. Show All or go back to step 1.', datVao: 'Pick a photo from the tray below', cham2: 'Double-tap any photo to zoom', phongN: 'Zoom', conO: '{0} slots left', duO: 'All set', xoayN: 'Rotate', latN: 'Flip', boN: 'Remove', chinhN: 'Adjust', timZ: 'Heart', boTimZ: 'Hearted', timGoiY: 'Hearted photos show up in the frame step', daGhep: '{0}/{1} placed' }
 };
 // loi tu may chu (tieng Viet) -> tieng Anh
 var LOI_EN = [[/Quầy chưa ghi nhận/, 'The counter has not registered this session yet. Please let our staff know – your selection is kept'],
@@ -63,8 +63,26 @@ function loiDich(m) { if (NN === 'vi') return m; for (var i = 0; i < LOI_EN.leng
 // 23/12: tên khung, thứ tự, khung tạm ẩn (an: true, vd. hết mùa) đều lấy từ cau-hinh/khung-sb.json; ?khung=<id> để xem thử khung đang ẩn
 function tenKhung(k) { var K = KHUNG[k]; return K ? (NN === 'vi' ? K.ten : K.ten_en || K.ten) : k; }
 var XEM_KHUNG = (/[?&]khung=([a-z0-9_]+)/.exec(location.search) || [])[1] || '';
-if (KHUNG[XEM_KHUNG]) S.khung = XEM_KHUNG; else if (KHUNG[S.khung].an) S.khung = Object.keys(KHUNG).filter(function (k) { return !KHUNG[k].an; })[0] || S.khung;
+if (KHUNG[XEM_KHUNG]) { S.khung = XEM_KHUNG; S.daChonK = true; } else if (KHUNG[S.khung].an) S.khung = Object.keys(KHUNG).filter(function (k) { return !KHUNG[k].an; })[0] || S.khung;
 function dsKhung() { return Object.keys(KHUNG).filter(function (k) { var g = S.ganK[k]; return !KHUNG[k].an || k === XEM_KHUNG || k === S.khung || !!(g && Object.keys(g.gan || {}).length); }); }   // khung ẩn mà khách đã đặt ảnh dở thì còn nút để quay lại
+// 30/12: bước 2 mở bằng lưới khung nhìn đủ cả tờ; ghép rồi thì chỉ còn 1 hàng tên khung + nút Đổi khung. Máy không giữ nút Gửi in thì theo khung của máy chính.
+function theoMayChinh() { return !!(window.NHOM && NHOM.footHtml()); }
+function luoiKhung() { return dsKhung().every(function (k) { return KHUNG[k].mau; }); }
+function daChon() { return !!S.daChonK || Object.keys(S.gan).length > 0; }   // mở lại link, nhận nút Gửi in: đã có ảnh trong khung thì coi như đã chọn khung
+// đang dùng khung nào thì khung đó không nằm trong ganK, để gỡ ảnh không dồn số thứ tự 2 lần
+function doiKhung(k) { S.ganK[S.khung] = { gan: S.gan, act: S.act }; var g = S.ganK[k]; delete S.ganK[k]; S.khung = k; S.gan = g ? g.gan : {}; S.act = g ? g.act : 0; S.snk = null; }
+function khoangO() { var n = dsKhung().map(function (k) { return KHUNG[k].o.length; }); return T('canOKhoang', Math.min.apply(null, n), Math.max.apply(null, n)); }
+function luoiHtml() {
+  return '<div class="b2w lk"><div class="lkd"><button class="lui" data-k="b1" aria-label="' + T('veB1') + '">' + ic('lui') + '<span>' + T('veB1') + '</span></button><span class="lb">' + T('daThich', dsTim().length) + '</span></div>' +
+    '<div class="b1h"><b>' + T('chonKhungH') + '</b><span>' + T('chonKhungP') + '</span></div><div class="lkg">' + dsKhung().map(function (k) {
+      var tong = KHUNG[k].o.length, g = k === S.khung ? S.gan : (S.ganK[k] || {}).gan || {}, d = Object.keys(g).filter(function (o) { return +o < tong; }).length;
+      return '<button data-mau="' + k + '"' + (k === S.khung && daChon() ? ' class="on"' : '') + '><img alt="" width="360" height="480" src="' + KHUNG[k].mau + '"><b>' + esc(tenKhung(k)) + '</b><small>' + (d ? T('dangGhepK', d, tong) : T('soO', tong)) + '</small></button>';
+    }).join('') + '</div></div>';
+}
+function hangKhungHtml() {
+  if (!luoiKhung()) return chonKhungHtml();
+  return '<div class="hk"><b>' + esc(tenKhung(S.khung)) + '</b><span>' + T('soO', KHUNG[S.khung].o.length) + '</span></div>' + (theoMayChinh() ? '' : '<button class="dk" data-k="doikhung">' + T('doiKhung') + '</button>');
+}
 function chonKhungHtml() {
   var ds = dsKhung();
   return '<div class="seg' + (ds.length > 3 ? ' nhieu' : '') + '"' + (ds.length > 3 ? '' : ' style="grid-template-columns:repeat(' + ds.length + ',minmax(0,1fr))"') + '>' +
@@ -175,10 +193,10 @@ function capNhat() {
 }
 // danh sách ảnh mới (đã sắp theo số) -> giữ đúng ảnh khách đã đặt vào các ô
 function ganLai(moi) {
-  var id = function (i) { return S.anh[i] && S.anh[i].id; }, g = {}, z = S.zoom !== null ? id(S.zoom) : null;
-  Object.keys(S.gan).forEach(function (o) { g[o] = id(S.gan[o]); });
+  var cu = S.anh, id = function (i) { return cu[i] && cu[i].id; }, z = S.zoom !== null ? id(S.zoom) : null;
   S.anh = moi; var vt = {}; S.anh.forEach(function (a, i) { vt[a.id] = i; });
-  S.gan = {}; Object.keys(g).forEach(function (o) { if (vt[g[o]] !== undefined) S.gan[o] = vt[g[o]]; });
+  function doi(g) { var r = {}; Object.keys(g).forEach(function (o) { var v = vt[id(g[o])]; if (v !== undefined) r[o] = v; }); return r; }
+  S.gan = doi(S.gan); Object.keys(S.ganK).forEach(function (k) { if (S.ganK[k] && S.ganK[k].gan) S.ganK[k].gan = doi(S.ganK[k].gan); });
   if (z !== null) S.zoom = vt[z] !== undefined ? vt[z] : null;
 }
 function taiIds(ids, sz, lan) {
@@ -280,7 +298,7 @@ function demo() {
     S.anh.push({ id: 'd' + i, ten: 'Mau_' + pad(i) + '.jpg', so: pad(i) });
     S.img['d' + i] = 'data:image/svg+xml,' + encodeURIComponent(s);
   }
-  Object.keys(KHUNG).forEach(function (k) { if (location.hash.indexOf(k) >= 0) S.khung = k; });
+  Object.keys(KHUNG).forEach(function (k) { if (location.hash.indexOf(k) >= 0) { S.khung = k; S.daChonK = true; } });
   if (/2buoc/.test(location.hash)) S.b2 = true;   // 20/12 demo trang chọn ảnh 2 bước: #demo2buoc
   if (/nhom/.test(location.hash) && window.NHOM) NHOM.batDau(false);   // demo chọn cùng nhóm: #demo2nhom (mở thêm tab = thêm 1 người)
   ve();
@@ -703,6 +721,7 @@ function ve() {
   var giu = oldL && oldL.dataset.sig === sig && !(S.het && !S.xong) && !S.xong;
   var old = app.querySelectorAll('.luu,.panel,' + (giu ? '' : '.list,') + '.foot,.msg,.zoom,.klon:not(.nten):not(.nqr),.ce,.thu,.snk,.b2w');
   var top = $('list') ? $('list').scrollTop : 0;
+  var manCu = app.querySelector('.b2w'), cuonCu = manCu && { lk: manCu.classList.contains('lk'), y: manCu.scrollTop, khay: S.khayVe, x: (manCu.querySelector('.khay') || {}).scrollLeft || 0 };   // vẽ lại vẫn đứng đúng chỗ đang cuộn
   [].forEach.call(old, function (e) { e.remove(); });
   var lh = '';
   var h = '';
@@ -726,6 +745,8 @@ function ve() {
       h += '</div>';
     }
     h += (!t ? '<button class="btn ghost" data-k="combo">' + T('chonThem') + '</button>' : '') + '</div>';
+  } else if (S.b2 && S.buoc === 2 && S.chonK && luoiKhung() && !theoMayChinh()) {
+    h += luoiHtml();
   } else if (S.b2 && S.buoc === 2) {
     h += b2Html(d, tong);
   } else {
@@ -752,8 +773,8 @@ function ve() {
     });
     lh += '</div></div>';
     var nt = dsTim().length;
-    if (S.b2) h += '\u0001<div class="foot b1f"><div class="s"><b>' + T('daThich', nt) + '</b><span class="lb">' + T('canO', tong) + '</span></div>' +
-      '<button class="btn" data-k="b2">' + T('ghepKhung') + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>';
+    if (S.b2) h += '\u0001<div class="foot b1f"><div class="s"><b>' + T('daThich', nt) + '</b><span class="lb">' + (daChon() || !luoiKhung() ? T('canO', tong) : khoangO()) + '</span></div>' +
+      '<button class="btn" data-k="b2">' + T(daChon() || !luoiKhung() || theoMayChinh() ? 'ghepKhung' : 'chonKhung') + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>';
     else h += '\u0001<div class="foot">' + (nt ? '<button class="btn ghost taitim" data-k="taitim"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>' + T('taiTim', nt) + '</button>' : '') + '<div class="s' + (nt ? ' an' : '') + '"><b>' + T('daChon') + d + '/' + tong + '</b><span class="lb">' + (S.tong > 1 ? '<span class="cum">Combo ' + Math.min(S.daGui + 1, S.tong) + '/' + S.tong + '</span> | ' : '') + (d === tong ? T('kiemTra') : '<span class="cum">' + T('con') + (tong - d) + T('oTrong') + '</span>') + '</span></div>' +
       ((window.NHOM && NHOM.footHtml()) || '<button class="btn" data-k="gui"' + (d === tong && !S.dangGui && !S.upCho ? '' : ' disabled') + '>' + (S.dangGui ? T('dangGui') : T('gui')) + '</button>') + '</div>';
     if (S.snk && !S.zoom && !S.khungLon && !S.xem) h += '<div class="snk"><span>' + T('daDat', S.anh[S.gan[S.snk.o]].so, oTen(S.snk.o)) + '</span><button data-k="snkchinh">' +
@@ -790,9 +811,13 @@ function ve() {
       if (i !== S.ghepI) { S.ghepI = i; [].forEach.call(gg.nextSibling.children, function (d, k) { d.className = k === i ? 'on' : ''; }); }
     }, { passive: true });
   }
+  document.body.classList.toggle('dangghep', !!(S.b2 && S.buoc === 2 && !S.xong && app.querySelector('.b2f')));
   if (S.zoom !== null) zApply();
   if (S.ce) ceApply();
   if ($('list')) $('list').scrollTop = top;
+  var manMoi = app.querySelector('.b2w');
+  if (manMoi && cuonCu && manMoi.classList.contains('lk') === cuonCu.lk) { manMoi.scrollTop = cuonCu.y; if (cuonCu.khay === S.khay && manMoi.querySelector('.khay')) manMoi.querySelector('.khay').scrollLeft = cuonCu.x; }
+  S.khayVe = S.khay;
   // hàng khung vuốt ngang (trên 3 khung): vẽ lại vẫn thấy khung đang chọn
   var kOn = app.querySelector('.seg.nhieu .on');
   if (kOn) kOn.parentNode.scrollLeft = kOn.getBoundingClientRect().left - kOn.parentNode.getBoundingClientRect().left - 24;
@@ -815,10 +840,11 @@ var IC = {
 function ic(k, n) { return '<svg width="' + (n || 18) + '" height="' + (n || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg>'; }
 function b2Html(d, tong) {
   var K = KHUNG[S.khung], cur = S.gan[S.act], ds = S.khay === 'tim' ? dsTim() : S.anh.filter(function (a) { return !a.cho; });
-  var W = Math.round(Math.min(innerWidth - 32, 460, Math.max(240, (innerHeight - 372) * 0.75)));
-  var h = '<div class="b2w"><div class="b2top"><button class="lui" data-k="b1" aria-label="' + T('veB1') + '">' + ic('lui') + '<span>' + T('veB1') + '</span></button>' + chonKhungHtml() + '</div><div class="b2m"><div class="b2f" style="width:' + W + 'px">' + frameHtml(W) + otoolHtml(W) + '</div></div>';
+  var cao = innerHeight >= 780 ? 104 : innerHeight >= 680 ? 92 : 80;   // khay ảnh hiện trọn tấm, khung lớn nhường chỗ
+  var W = Math.round(Math.min(innerWidth - 32, 460, Math.max(innerHeight < 680 ? 216 : 240, (innerHeight - (document.querySelector('#nhom .na') ? 336 : 290) - cao) * 0.75)));
+  var h = '<div class="b2w"><div class="b2top"><button class="lui" data-k="b1" aria-label="' + T('veB1') + '">' + ic('lui') + '<span>' + T('veB1') + '</span></button>' + hangKhungHtml() + '</div><div class="b2m"><div class="b2f" style="width:' + W + 'px">' + frameHtml(W) + otoolHtml(W) + '</div></div>';
   h += '<div class="b2o"><b>' + oTen(S.act) + '<small>' + (cur !== undefined ? T('tamH') + esc(S.anh[cur].so) : T('chuaco')) + '</small></b><span>' + (cur !== undefined ? T('cham2') : T('datVao')) + '</span></div><div class="b2k"><div class="kh"><div class="seg ks"><button data-k="khaytim" class="' + (S.khay === 'tim' ? 'on' : '') + '">' + T('khayTim', dsTim().length) + '</button><button data-k="khayhet" class="' + (S.khay !== 'tim' ? 'on' : '') + '">' + T('khayHet', S.anh.length) + '</button></div>' +
-    '<div class="seg km"><button data-k="mau" class="' + (!S.bw ? 'on' : '') + '">' + T('mau') + '</button><button data-k="td" class="' + (S.bw ? 'on' : '') + '">' + T('td') + '</button></div></div><div class="khay">';
+    '<div class="seg km"><button data-k="mau" class="' + (!S.bw ? 'on' : '') + '">' + T('mau') + '</button><button data-k="td" class="' + (S.bw ? 'on' : '') + '">' + T('td') + '</button></div></div><div class="khay" style="--cao:' + cao + 'px">';
   var dg = {}; Object.keys(S.gan).forEach(function (o) { if (+o < tong) dg[S.gan[o]] = +o; });
   if (!ds.length) h += '<p class="trong">' + T('khayTrong') + '</p>';
   ds.forEach(function (a) {
@@ -828,7 +854,7 @@ function b2Html(d, tong) {
   });
   h += '</div></div></div>';
   h += '<div class="foot"><div class="s"><b>' + T('daGhep', d, tong) + '</b><span class="lb">' + (S.tong > 1 ? 'Combo ' + Math.min(S.daGui + 1, S.tong) + '/' + S.tong + ' | ' : '') + (d === tong ? T('duO') : T('conO', tong - d)) + '</span></div>' +
-    ((window.NHOM && NHOM.footHtml()) || '<button class="btn" data-k="gui"' + (d === tong && !S.dangGui && !S.upCho ? '' : ' disabled') + '>' + (S.dangGui ? T('dangGui') : T('gui')) + '</button>') + '</div>';
+    ((window.NHOM && NHOM.footHtml()) || '<button class="btn" data-k="gui"' + (d === tong && !S.dangGui && !S.upCho ? '' : ' disabled') + '>' + (S.dangGui ? T('dangGui') : T('kiemAnh')) + '</button>') + '</div>';
   var coNho = K.o.some(function (_, i) { var a = S.anh[S.gan[i]]; return a && a.nho; });
   if (S.xem) h += xemHtml(coNho);
   if (S.ce) h += ceHtml();
@@ -997,12 +1023,18 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest('button,[data-k="phong"]'); if (!b) return;
   if (b.dataset.nn) return doiNN(b.dataset.nn, true);
   var tong = KHUNG[S.khung].o.length;
+  if (b.dataset.mau) {   // lưới khung: chạm thẻ là vào ghép
+    if (Date.now() - S.chonLuc < 400) return;   // chạm đúp nút Chọn khung: lần chạm sau không rơi vào thẻ bên dưới
+    if (khoaGui() || window.NHOM && NHOM.chan('sua')) return;
+    if (b.dataset.mau !== S.khung) { if (daChon()) demCA('doikhung'); doiKhung(b.dataset.mau); }
+    S.daChonK = true; S.chonK = false; S.mauLuc = Date.now(); return ve();
+  }
+  if (Date.now() - S.mauLuc < 400 && (b.dataset.dat || b.dataset.o || b.dataset.k === 'mau' || b.dataset.k === 'td')) return;   // chạm đúp thẻ khung: lần chạm sau không đặt nhầm ảnh, không đổi màu
   if (b.dataset.khung) {  // đổi khung: giữ lại ảnh đã chọn của từng khung, bấm nhầm quay lại vẫn còn
     if (b.dataset.khung === S.khung) return;
     if (khoaGui() || window.NHOM && NHOM.chan('sua')) return;
     demCA('doikhung');
-    S.ganK[S.khung] = { gan: S.gan, act: S.act };
-    var k = S.ganK[b.dataset.khung]; S.khung = b.dataset.khung; S.gan = k ? k.gan : {}; S.act = k ? k.act : 0; S.snk = null; return ve();
+    doiKhung(b.dataset.khung); return ve();
   }
   if (b.dataset.o && S.b2 && S.buoc === 2 && !S.xem) {   // bước 2: chạm 1 lần = chọn ô + hiện nút cạnh ô; chạm 2 lần nhanh = phóng to căn vị trí
     var o2 = +b.dataset.o, nhanh = S.cham && S.cham.o === o2 && Date.now() - S.cham.t < 450;
@@ -1041,7 +1073,8 @@ document.addEventListener('click', function (e) {
       else delete S.cat[S.khung + '|' + S.ce.o];
       S.ce = null; return ve();
     case 'luu': return luuLink();
-    case 'b2': demGhep(); S.buoc = 2; if (!dsTim().length) S.khay = 'het'; S.zoom = null; return ve();
+    case 'doikhung': if (khoaGui() || window.NHOM && NHOM.chan('sua')) return; S.chonK = true; S.chonLuc = Date.now(); S.oMo = false; S.snk = null; return ve();
+    case 'b2': demGhep(); S.buoc = 2; S.chonK = !daChon() && !theoMayChinh(); S.chonLuc = Date.now(); if (!dsTim().length) S.khay = 'het'; S.zoom = null; return ve();
     case 'b1': demCA('lai'); S.buoc = 1; return ve();
     case 'khaytim': S.khay = 'tim'; return ve();
     case 'khayhet': S.khay = 'het'; return ve();
@@ -1053,7 +1086,7 @@ document.addEventListener('click', function (e) {
     case 'celat': return ceXoay(true);
     case 'ztim': var za = S.anh[S.zoom]; if (!za) return; S.tim[za.id] = !S.tim[za.id]; if (!S.tim[za.id]) delete S.tim[za.id]; else demCA('tim'); luuTim(); if (window.NHOM) NHOM.tim(za.id, S.tim[za.id]); return ve();
     case 'anbar': S.anBar = true; return ve();
-    case 'combo': if (window.NHOM && NHOM.chan('sua')) return; S.xong = null; S.gan = {}; S.ganK = {}; S.act = 0; return ve();
+    case 'combo': if (window.NHOM && NHOM.chan('sua')) return; S.xong = null; S.gan = {}; S.ganK = {}; S.act = 0; S.chonK = true; S.chonLuc = Date.now(); S.daChonK = false; return ve();
   }
 });
 batDau();
