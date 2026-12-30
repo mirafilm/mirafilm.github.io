@@ -380,8 +380,10 @@ button:disabled,.btn[disabled]{cursor:not-allowed}
 .list.b1 .tim.on svg{fill:currentColor}
 .foot.b1f .s,.b2w~.foot .s{min-width:0;white-space:nowrap}
 .foot.b1f .s .lb,.b2w~.foot .s .lb{overflow:hidden;text-overflow:ellipsis}
-/* 23/12: từ 4 khung trở lên thì hàng chọn khung vuốt ngang, tên khung không bị bóp */
-.seg.nhieu{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
+/* 30/12: 4 khung nằm gọn 1 hàng, nút rộng theo tên khung, lấp đầy hàng; nhiều hơn mới vuốt ngang */
+.seg.nhieu{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .seg.nhieu::-webkit-scrollbar{display:none}
-.seg.nhieu button{flex:0 0 auto;padding:0 12px}
-.b2top .seg.nhieu button{padding:0 12px}
+.seg.nhieu button,.b2top .seg.nhieu button{flex:1 0 auto;padding:0 6px}
+.side .seg.nhieu{display:grid;grid-template-columns:1fr 1fr}
+@media (max-width:480px){.b2top:has(.nhieu) .lui{width:36px;padding:0;justify-content:center}.b2top:has(.nhieu) .lui span{display:none}}
+@media (max-width:374px){.b2top .seg.nhieu{gap:3px}.b2top .seg.nhieu button{padding:0 2px;font-size:11px}}
