@@ -1,14 +1,13 @@
 {
  "_ghi_chu": "Ảnh mẫu từng phòng (id Drive). TỰ ĐỘNG: GitHub Action tools/dong-bo-anh.py đọc bsAnh của máy chủ 'Boc so cho' mỗi 2 tiếng, tải ảnh mới vào anh/ và ghi file này. Không sửa tay.",
- "cap_nhat": "2026-12-30 23:58 UTC",
+ "cap_nhat": "2026-12-31 01:21 UTC",
  "phong": {
   "The Prologue": [
    "1Izlc7V925KSNHRbnknQanarpodtOsJHi",
-   "1fDLBmwNzbwB6fa9dIQLsBFt-0Sg1cMbk",
    "1-v7qvMO1EYoc60qObdv3Otiv1En0cA3f",
    "1extC5_jSm4nTQX0ksUBXuwXQyOEwrSN6",
-   "1M8pzNcFKH3jAKz61fT9VLfSKfbthH0dL",
    "1uoqYcJ7sEhbME7cgyyCfFdNdM0Jt77fF",
+   "1EvWLHES62NcOXc9CsX0RIIl3_O1gSrjq",
    "1JKe_44OqDYSEIkgQ23axRjAi-ZuC48Pi",
    "1APo4eQHq7ReFOE24f7zfBfA03P1DFRQj"
   ],
@@ -81,11 +80,10 @@
  },
  "ty_le": {
   "1Izlc7V925KSNHRbnknQanarpodtOsJHi": 1.5,
-  "1fDLBmwNzbwB6fa9dIQLsBFt-0Sg1cMbk": 1.5,
   "1-v7qvMO1EYoc60qObdv3Otiv1En0cA3f": 1.5,
   "1extC5_jSm4nTQX0ksUBXuwXQyOEwrSN6": 1.5,
-  "1M8pzNcFKH3jAKz61fT9VLfSKfbthH0dL": 1.5,
   "1uoqYcJ7sEhbME7cgyyCfFdNdM0Jt77fF": 1.5,
+  "1EvWLHES62NcOXc9CsX0RIIl3_O1gSrjq": 1.5,
   "1JKe_44OqDYSEIkgQ23axRjAi-ZuC48Pi": 1.5,
   "1APo4eQHq7ReFOE24f7zfBfA03P1DFRQj": 1.5,
   "1PbrTVpiZKa3MHZ-0oaxm9kPLJUZ9Fa6Q": 1.27,
