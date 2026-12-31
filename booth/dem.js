@@ -4,7 +4,7 @@
 var DEM_KQ = null, DEM_TUAN = '', DEM_XEM = 'ca';
 var DEM_KHOANG = ['Dưới 1 phút', '1 đến 3 phút', '3 đến 5 phút', '5 đến 10 phút', 'Trên 10 phút'];
 var DEM_TAB = { tab_tabCa: 'Ca', tab_tabChot: 'Chốt ca', tab_tabLich: 'Lịch', tab_tabSoTay: 'Sổ tay', tab_tabHoiDap: 'Hỏi đáp', tab_tabUuDai: 'Ưu đãi', tab_tabThem: 'Thêm', tab_tabTB: 'Thông báo' };
-var DEM_VIEC = { vaoCa: 'Vào ca', raCa: 'Ra ca', ccGui: 'Gửi chốt ca', chiThem: 'Thêm khoản chi', hoanThem: 'Ghi hoàn tiền khách', ghiChu: 'Gửi ghi chú', baoSuCo: 'Báo sự cố', dk: 'Đăng ký ca', xinDoi: 'Xin đổi ca', xinCheo: 'Xin đổi chéo', cheoTraLoi: 'Trả lời đổi chéo', layMa: 'Lấy mã ưu đãi', traMa: 'Tra mã', kmDung: 'Dùng khuyến mãi', hdHoi: 'Hỏi trợ lý', sbLenh: 'Điều khiển phòng self-booth' };
+var DEM_VIEC = { vaoCa: 'Vào ca', raCa: 'Ra ca', ccGui: 'Gửi chốt ca', chiThem: 'Thêm khoản chi', hoanThem: 'Ghi hoàn tiền khách', ghiChu: 'Gửi ghi chú', baoSuCo: 'Báo sự cố', dk: 'Đăng ký ca', xinDoi: 'Xin đổi ca', xinCheo: 'Xin đổi chéo', cheoTraLoi: 'Trả lời đổi chéo', layMa: 'Lấy mã ưu đãi', traMa: 'Tra mã', kmLay: 'Lấy mã khuyến mãi chờ', kmDung: 'Dùng khuyến mãi', hdHoi: 'Hỏi trợ lý', sbLenh: 'Điều khiển phòng self-booth' };
 function veDem() {
   dangTai('demTt');
   goi('demTT', { so: 12 }).then(function (d) { DEM_KQ = d; if (d.tuan.indexOf(DEM_TUAN) < 0) DEM_TUAN = d.tuan[0] || ''; veDemMoi(); }).catch(function (e) { $('demTt').innerHTML = ''; bao(e.message); });
