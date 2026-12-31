@@ -5,17 +5,6 @@ var API = 'https://script.google.com/macros/s/AKfycbxl8dBI77yUPkthdDzZ2yw2Yepv1G
 var SVG = MF_KHUNG_SB.svg;  // hình ô tim / đặc biệt – nguồn: cau-hinh/khung-sb.json
 // ô theo khung Canva 576x768: x, y, w, h, hình (r/h/s), xoay (1 = ảnh nằm ngang trong khung)
 var KHUNG = MF_KHUNG_SB.khung;  // nguồn: cau-hinh/khung-sb.json (một chỗ cho web + PC admin)
-// chữ in trên khung đè lên ảnh (lấy từ mẫu Canva, toạ độ theo khung 576×768) – để khách căn ảnh tránh chữ đè mặt
-var CHU_KHUNG = MF_KHUNG_SB.chu;
-function chuKhungHtml(o, ox, oy, k) {  // ox, oy = góc trên trái của vùng vẽ theo toạ độ khung; k = px trên 1 đơn vị khung
-  var ds = (CHU_KHUNG[S.khung] || {})[o]; if (!ds) return '';
-  return ds.map(function (d) {
-    var p = 'left:' + (d.x - ox) * k + 'px;top:' + (d.y - oy) * k + 'px;';
-    if (d.r) return '<i style="position:absolute;background:#efedeb;left:' + (d.r[0] - ox) * k + 'px;top:' + (d.r[1] - oy) * k + 'px;width:' + Math.max(1, d.r[2] * k) + 'px;height:' + Math.max(1, d.r[3] * k) + 'px"></i>';
-    if (d.g) return '<i class="gc ' + d.g + '" style="' + p + 'width:' + (d.s || 22) * k + 'px;height:' + (d.s || 22) * k + 'px"></i>';
-    return '<span class="gt" style="' + p + 'width:' + d.w * k + 'px;font-size:' + d.f * k + 'px;text-align:' + (d.a || 'left') + ';' + (d.st || '') + '">' + d.t + '</span>';
-  }).join('');
-}
 var S = { b2: false, buoc: 1, khay: 'tim', xl: {}, tach: {}, tachCho: {}, tachLoi: {}, tim: {}, upCho: 0, ganK: {}, snk: null, xem: false, cat: {}, tl: {}, tlCho: {}, mat: {}, matCho: {}, lonCho: {}, ce: null, qr: /[?&]qr=1/.test(location.search), anBar: false, ghep: null, dangLen: false, luc0: Date.now(), f: '', demo: false, ten: '', anh: [], img: {}, khung: 'valentine', act: 0, gan: {}, bw: false, zoom: null, phong: false, lon: {}, xong: null, dangGui: false, daGui: 0, tong: 0, lan: [], het: false };
 var NN = (function () { try { var v = localStorage.getItem('mf_lang'); if (v) return v; } catch (e) {} var q = /[?&]lang=(vi|en)/.exec(location.search); if (q) return q[1]; return /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en'; })();
 var TX = {
@@ -696,7 +685,7 @@ function ceHtml() {
       }
       if (K.chu && o === 0) g += '<img class="gchu" alt="" src="chu_mirafilm.png" style="' + (nguoi ? 'opacity:1;' : '') + 'left:' + (K.chu[0] - r[0]) * kk + 'px;top:' + (K.chu[1] - r[1]) * kk + 'px;width:' + K.chu[2] * kk + 'px;height:' + K.chu[3] * kk + 'px">';
       if (K.chu && nguoi) g += '<div style="position:absolute;inset:0;overflow:hidden"><div class="cimg" id="cet"><img alt="" src="' + nguoi + '"></div></div>';   // Tạp chí: người đè lên chữ MIRAFILM như bản in
-      g += chuKhungHtml(o, r[0], r[1], kk) + (K.tren ? '<div style="position:absolute;inset:0;overflow:hidden">' + trenHtml(K, r[0], r[1], kk) + '</div>' : '');
+      g += (K.tren ? '<div style="position:absolute;inset:0;overflow:hidden">' + trenHtml(K, r[0], r[1], kk) + '</div>' : '');
       return g ? '<div class="gl" style="z-index:2">' + g + '</div>' : '';
     })() +
     (sh ? '' : '<div class="cvien"><i style="left:33.3%;top:0;bottom:0;width:1px"></i><i style="left:66.6%;top:0;bottom:0;width:1px"></i><i style="top:33.3%;left:0;right:0;height:1px"></i><i style="top:66.6%;left:0;right:0;height:1px"></i></div>') +
@@ -788,15 +777,16 @@ function phimHtml(K, k) {
 }
 function frameHtml(w, big) {
   var K = KHUNG[S.khung], k = w / 576, co0 = K.chu && S.gan[0] !== undefined;
-  var h = '<div class="frame' + (S.bw ? ' bw' : '') + '" data-w="' + w + '" data-big="' + (big ? 1 : 0) + '" style="width:' + w + 'px;height:' + w * 4 / 3 + 'px;background-image:url(' + K.bg + ');' + (big ? 'align-self:center' : '') + '">';
+  var h = '<div class="frame' + (S.bw ? ' bw' : '') + (K.chu ? ' toi' : '') + '" data-w="' + w + '" data-big="' + (big ? 1 : 0) + '" style="width:' + w + 'px;height:' + w * 4 / 3 + 'px;background-image:url(' + K.bg + ');' + (big ? 'align-self:center' : '') + '">';
   if (co0) { h += '<i style="position:absolute;left:' + 4 * k + 'px;top:' + 3 * k + 'px;width:' + 316 * k + 'px;height:' + 36 * k + 'px;background:#141414"></i>'; tachNen(S.anh[S.gan[0]].id); }
+  else if (K.chu) h += '<i class="dai" style="position:absolute;left:' + 4 * k + 'px;top:' + 3 * k + 'px;width:' + 316 * k + 'px;height:' + 36 * k + 'px;background:#55504d"></i>';   // dải trên ô bìa: cùng màu ô trống
   var ot = K.o_tach || 0; if (laTach(ot) && S.gan[ot] !== undefined) tachNen(S.anh[S.gan[ot]].id);
   K.o.forEach(function (r, i) { h += oHtml(r, i, k, !big && i === S.act, big); });
-  h += phimHtml(K, k) + trenHtml(K, 0, 0, k) + (K.tren && !big && K.o[S.act] ? vienChonHtml(K.o[S.act], k) : '');
+  h += phimHtml(K, k);
   // Chữ MIRAFILM nằm TRÊN ảnh bìa, người (đã tách nền) đè lên chữ – giống bản in
   if (co0) h += '<img class="chu" alt="" src="chu_mirafilm.png" style="z-index:2;left:' + K.chu[0] * k + 'px;top:' + K.chu[1] * k + 'px;width:' + K.chu[2] * k + 'px;height:' + K.chu[3] * k + 'px">' + tachHtml(K.o[0], 0, k);
-  if (w >= 200) Object.keys(CHU_KHUNG[S.khung] || {}).forEach(function (o) { if (S.gan[o] !== undefined) h += '<div class="gl" style="z-index:3">' + chuKhungHtml(+o, 0, 0, k) + '</div>'; });
   if (K.chu && S.gan[0] === undefined) h += '<img class="chu" alt="" src="chu_mirafilm.png" style="left:' + K.chu[0] * k + 'px;top:' + K.chu[1] * k + 'px;width:' + K.chu[2] * k + 'px;height:' + K.chu[3] * k + 'px">';
+  h += trenHtml(K, 0, 0, k) + (K.tren && !K.chu && !big && K.o[S.act] ? vienChonHtml(K.o[S.act], k) : '');   // lớp in đè trên cùng, thấy cả khi ô còn trống
   return h + '</div>';
 }
 function dung() { var n = 0; KHUNG[S.khung].o.forEach(function (_, i) { if (S.gan[i] !== undefined) n++; }); return n; }

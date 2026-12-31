@@ -482,7 +482,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 <script src="viec-ql.js?v=f2c2b5aa"></script><script src="luong.js?v=d28bd772"></script><script src="chi-ket.js?v=9d45b720"></script>
 <script src="so-tay.js?v=ffd9f388"></script>
 <script src="hoi-dap.js?v=595a6c95"></script>
-<script src="/chung/tra-khach-quen.js?v=19a6111b"></script><script src="uu-dai.js?v=854218e5"></script>
+<script src="/chung/tra-khach-quen.js?v=19a6111b"></script><script src="uu-dai.js?v=9b9f55af"></script>
 <script src="story.js?v=bf4d3b9d"></script>
 <script src="phong-sb.js?v=f0f953be"></script>
 <script src="thong-bao.js?v=0959d4c2"></script>
@@ -774,7 +774,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
       h.classList.remove('an');
       // 14/12 (Hào): chế độ Admin (mặc định) = xem mọi chi nhánh, chỉ bấm được Chụp test selfbooth; hoặc chọn "xem như" từng người
       h.innerHTML = (XEM ? '<b>Đang xem như</b> <span class="cai">| chỉ xem, không ghi vào chốt ca, đăng ký ca, chấm công.</span>'
-        : '<b>Chế độ admin</b><br><span class="cai">Xem mọi chi nhánh. Chỉ bấm được Chụp test selfbooth.</span>') +
+        : '<b>Chế độ admin</b><br><span class="cai">Xem mọi chi nhánh. Bấm được Chụp test selfbooth và Khuyến mãi chờ.</span>') +
         '<br><select id="chonXem" style="margin-top:8px;width:100%"><option value="">Đang tải danh sách…</option></select>';
       nv('dsXem', { xemNhu: '' }).then(function (ds) {
         var o = '<option value="">Admin | tất cả chi nhánh</option>';

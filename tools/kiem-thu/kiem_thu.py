@@ -195,7 +195,7 @@ def gia_lap(fn, a):
             return {'email': 'nv@mirafilm.vn', 'ten': 'Vân Uyên', 'cn': ['CN1'], 'ql': False, 'dangCa': None, 'phaiDoi': False, 'moTu': 1796576400000, 'caMo': [],
                     'caToi': {'cn': 'CN1', 'ngay': '2026-12-07', 'ca': 'Ca 1', 'gio': '09:30 – 13:30', 'mo': 1796608800000}}
         if lenh == 'vao':
-            return {'email': PHIEN_GIA.get('emNV', 'nv@mirafilm.vn'), 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'ql': PHIEN_GIA.get('ql', False), 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True),
+            return {'email': PHIEN_GIA.get('emNV', 'nv@mirafilm.vn'), 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'ql': PHIEN_GIA.get('ql', False), 'qlCN': PHIEN_GIA.get('qlCN', ['CN1', 'CN2', 'CN3']) if PHIEN_GIA.get('ql') else [], 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True),
                     'caMo': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}, {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}]}
         if lenh == 'doiMK':
             PHIEN_GIA['phaiDoi'] = False; return {'tok': 'tok-nv', 'vai': 'nv'}
@@ -1456,6 +1456,8 @@ async def main():
         kt(ng == [1, ''], 'tách nền + tìm mặt chỉ tải ảnh 1 lần, không thấy người thì giữ ảnh thường → %s' % ng)
         await pg.evaluate("S.gan = { 3: 2 }; ceMo(3); 0"); await pg.wait_for_timeout(100)
         kt(await pg.locator('.ce .gl .tren').count() == 1, 'ô trang sách nằm ngang: màn chỉnh hiện hoa văn in đè'); await pg.evaluate("S.ce = null; 0")
+        t = await pg.evaluate("(() => { var c = [S.khung, S.gan]; S.khung = 'tapchi'; S.gan = {}; var d = document.createElement('div'); d.innerHTML = frameHtml(320); S.khung = c[0]; S.gan = c[1]; var e = d.querySelector('.tren'); return [!!e && e.getAttribute('src'), d.firstChild.classList.contains('toi'), d.querySelector('.frame').lastElementChild === e]; })()")
+        kt(t == ['khung_tapchi_tren.webp', True, True], '31/12: khung Tạp chí còn trống vẫn hiện chữ nhỏ, kính ngắm, Photo Ticket trên cùng %s' % t)
         # 30/12 khung Tết: ô con tem (ô 12) mới là ô tách nền
         await pg.evaluate("S.khung = 'tet'; S.gan = { 0: 0, 11: 1 }; S.tach.anh1 = S.tach.anh2 = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; ve(); 0")
         kt(await pg.evaluate("[KHUNG.tet.o.length, KHUNG.tet.canva_o.length, laTach(0), laTach(11), document.querySelector('.slot[data-o=\"0\"] .ph').getAttribute('src') === S.img.anh1, document.querySelector('.slot[data-o=\"11\"] .ph').getAttribute('src') === S.tach.anh2]") == [12, 12, False, True, True, True], 'khung Tết đủ 12 ô, chỉ ô con tem được tách nền')
@@ -2084,7 +2086,15 @@ async def main():
         kt('Còn 2/2 lượt' in som and 'Còn 1/2 lượt' in await pg.inner_text('#kmDs') and not await pg.locator('.ud-xong').count(), 'KM chờ: mã về trễ không hiện nhầm sang khách khác'); await pg.click('#kmDs [data-mo="22"]')
         PHIEN_GIA['km'].append({'id': 23, 'ten': 'Khách C', 'sdt': '0900008823', 'dv': 'Bất kì', 'pt': 100, 'tien': 0, 'ghi': '', 'dung': False, 'ngay': '', 'cn': '', 'boi': '', 'moi': False, 'luot': 2, 'goiY': 0, 'ly': 'Khác', 'lyId': 5, 'tay': 1, 'lan': [1], 'ma': [{'ma': '589999', 'gia': 50000, 'tt': 'Chưa dùng', 'luc': '2026-12-04 18:40:00'}]})
         await pg.fill('#kmQ', '8823'); await pg.wait_for_timeout(700); dau = await pg.inner_text('#kmDs'); await pg.click('#kmDs [data-bo="23"]'); await pg.click('#kmDs [data-bo="23"]'); await pg.wait_for_timeout(400)
-        kt('Đã dùng 2/2 lượt' in dau and 'Còn 1/2 lượt' in await pg.inner_text('#kmDs'), 'KM chờ: hết lượt vì vừa lấy mã vừa trừ ở quầy thì vẫn bỏ được lần trừ ở quầy'); PHIEN_GIA['km'] = PHIEN_GIA['km'][:-3]; PHIEN_GIA['ud']['da'].pop(0); PHIEN_GIA['ud']['con'][70000] -= 4; await pg.fill('#kmQ', ''); await pg.wait_for_timeout(700); await pg.click('#tabUuDai [data-ud="ma"]')
+        kt('Đã dùng 2/2 lượt' in dau and 'Còn 1/2 lượt' in await pg.inner_text('#kmDs'), 'KM chờ: hết lượt vì vừa lấy mã vừa trừ ở quầy thì vẫn bỏ được lần trừ ở quầy');
+        # 31/12 (Hào): khách "Bất kì" chọn self-booth, đang đứng ở CN1 vẫn thấy nút, bấm thì sang CN2
+        cn0 = await pg.inner_text('#tabUuDai [data-cn].on')
+        async def ho_so(ds): PHIEN_GIA['qlCN'] = ds; await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(900)
+        await ho_so(['CN1', 'CN3']); await pg.fill('#kmQ', '8823'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="23"]'); await pg.wait_for_selector('#kmLay'); kt('qua quầy CN2' in await pg.inner_text('#kmDs') and not await pg.locator('#kmDs [data-noi]').count(), 'KM chờ: quản lý không phụ trách CN2 thì chỉ thấy câu chỉ dẫn, không có nút chết'); await pg.click('#kmDs [data-mo="23"]')
+        await ho_so(['CN1', 'CN2', 'CN3']); await pg.fill('#kmQ', ''); await pg.fill('#kmQ', '8823'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="23"]'); await pg.wait_for_selector('#kmDs [data-noi="sb"]'); await chup(pg, 'nv-km-cho-chon-may', True); await pg.click('#kmDs [data-noi="sb"]'); await pg.click('#kmDs [data-noi="pb"]'); kt(await pg.inner_text('#tabUuDai [data-cn].on') == cn0, 'KM chờ: đổi ý về máy chụp thì trở lại chi nhánh cũ'); await pg.click('#kmDs [data-noi="sb"]'); await pg.wait_for_timeout(200); t = await pg.inner_text('#kmDs'); await chup(pg, 'nv-km-cho-self-booth', True)
+        kt(cn0 != 'CN2' and await pg.inner_text('#tabUuDai [data-cn].on') == 'CN2' and 'Trừ 1 lượt ở quầy CN2' in t and 'gõ Thực thu 0' in t and not await pg.locator('#kmDs [data-kg]').count(), 'KM chờ: chọn quầy self-booth từ %s thì tự sang CN2, chỉ rõ bước ở app quầy' % cn0)
+        await pg.click('#kmLay'); await pg.click('#kmLay'); await pg.wait_for_timeout(400); kt(PHIEN_GIA['kmDung'] == {'id': 23, 'cn': 'CN2', 'n': 1} and 'Đã dùng 2/2 lượt' in await pg.inner_text('#kmDs'), 'KM chờ: trừ lượt ở quầy CN2 %s' % PHIEN_GIA.get('kmDung')); await pg.click('#tabUuDai [data-cn="%s"]' % cn0)
+        PHIEN_GIA['km'] = PHIEN_GIA['km'][:-3]; PHIEN_GIA['ud']['da'].pop(0); PHIEN_GIA['ud']['con'][70000] -= 4; await pg.fill('#kmQ', ''); await pg.wait_for_timeout(700); await pg.click('#tabUuDai [data-ud="ma"]')
         # 30/12 (Hào): quản lý soát lý do ngay trong app NV
         PHIEN_GIA['ud']['da'][:0] = [{'ma': '410001', 'gia': 50000, 'het': '', 'tt': 'Đã dùng', 'dung': '2026-12-04 15:40:00', 'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'luc': '2026-12-04 15:31:00', 'boi': 'Vân Uyên', 'ly': 'Máy lỗi, bù lượt – reviewer', 'lyId': 1, 'cn': 'CN1', 'cuaToi': False, 'nghi': {'id': 3, 'ten': 'Marketing/Reviewer'}},
                                      {'ma': '410002', 'gia': 50000, 'het': '', 'tt': 'Đã dùng', 'dung': '2026-12-04 13:20:00', 'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'luc': '2026-12-04 13:14:00', 'boi': 'Vân Uyên', 'ly': 'Máy lỗi, bù lượt – Khách Quen', 'lyId': 1, 'cn': 'CN1', 'cuaToi': False}]

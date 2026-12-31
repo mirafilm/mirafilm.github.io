@@ -19,7 +19,7 @@ def tao_khung_sb():
     """cau-hinh/khung-sb.json (toạ độ ô khung self-booth – một chỗ) -> chung/khung-sb.js cho trang chọn ảnh + demo."""
     import json
     j = json.load(open(os.path.join(GOC, 'cau-hinh', 'khung-sb.json'), encoding='utf-8'))
-    d = {k: j[k] for k in ('khung', 'chu', 'svg')}
+    d = {k: j[k] for k in ('khung', 'svg')}
     moi = ('/* TỰ SINH từ cau-hinh/khung-sb.json bởi tools/phien-ban.py – đừng sửa tay. */\n'
            'window.MF_KHUNG_SB = ' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';\n')
     p = os.path.join(GOC, 'chung', 'khung-sb.js')
