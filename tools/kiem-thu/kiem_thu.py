@@ -1334,7 +1334,7 @@ async def main():
         TRONG = '''(q) => [...document.querySelectorAll(q)].filter(e => { const r = document.createRange(); r.selectNodeContents(e); const v = e.querySelector(':scope>svg.ln'), le = v ? 13 : 4; if (v) r.setEndBefore(v); const c = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return c.left < b.left + le || c.right > b.right - le; }).map(e => e.innerText).concat(document.documentElement.scrollWidth > innerWidth ? ['trang rộng ' + document.documentElement.scrollWidth] : [])'''
         for rong in (320, 354, 390):   # 28/12: 354 = iPhone 390 mở trong app TikTok (trang bị phóng to 10%)
             for lang in ('en', 'vi'):
-                pg = await trang(b, '/phong/the-pop-art-grunge/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.acts .pill')
+                pg = await trang(b, '/phong/the-pop-art-grunge/', kich=(rong, 844), lang=lang); x = await pg.evaluate("q=>{document.querySelectorAll('.acts[hidden]').forEach(e=>e.hidden=false);return (%s)(q)}" % TRONG, '.acts .pill')   # 31/12: nút cuối trang ẩn khi ít ảnh, cho hiện ra để vẫn đo được
                 kt(not x and await pg.evaluate("document.querySelector('.hdr-title').offsetHeight < 30"), 'trang phòng %dpx %s: chữ + icon nằm gọn trong nút, tên phòng 1 dòng %s' % (rong, lang, x)); await pg.close()
                 pg = await trang(b, '/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.cta2 .tk')
                 kt(not x, 'trang chủ %dpx %s: 2 nút vé, chữ không chạm viền vé %s' % (rong, lang, x)); await pg.close()
