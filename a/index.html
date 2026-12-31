@@ -275,6 +275,7 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
 <div class="bao" id="bao"></div>
 <script>
 (function () {
+  window.MF_A = 1;   // trình duyệt đọc được mã của trang
   var API = (location.search.match(/[?&]api=([^&]+)/) || [])[1] || 'https://api.mirafilm.vn';
   // 11/12 (Hào): Safari mở QR mới đè lên tab album cũ khi 2 link chỉ khác #mã → QR mới dùng mirafilm.vn/a/?<mã> (link khác hẳn); QR cũ #<mã> vẫn mở được
   var ID = ((location.search.match(/^\?([a-z0-9]{12})(?:[&#]|$)/i) || [])[1] || (location.hash || '').replace('#', '')).trim().toLowerCase();
@@ -1245,6 +1246,9 @@ button:disabled,[aria-disabled=true]{cursor:not-allowed}
   chu(); tai();
   if (!giam.matches && /^[a-z0-9]{12}$/.test(ID) || DEMO) { dangSom = true; chay(true); }
 })();
+</script>
+<script>/* 31/12: trình duyệt quá cũ (Chrome dưới 55) không đọc được mã ở trên nên trang đen, chỉ còn khung. Đoạn này viết kiểu cũ để báo khách cách mở */
+if (!window.MF_A) document.getElementById('status').innerHTML = 'Trình duyệt quá cũ, chưa mở được ảnh.<br>Bạn mở lại link bằng Chrome mới nhé.<br><br>This browser is too old.<br>Please open the link in Chrome.';
 </script>
 <script src="/chung/phap-ly.js?v=1a332180" defer></script>
 <script src="/chung/nut.js?v=f9ce79b2"></script>
