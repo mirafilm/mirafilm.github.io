@@ -1,4 +1,4 @@
-// Tab Ưu đãi (04/12): Mã giảm giá (cấp từ kho chung – quản lý tạo ở /booth/ › Mã ưu đãi) · KM chờ (khách có sẵn khuyến mãi tại tiệm).
+// Tab Ưu đãi (04/12): Mã giảm giá (cấp từ kho chung – quản lý tạo ở /booth/ › Mã ưu đãi) · KM chờ (khách có sẵn khuyến mãi tại tiệm). | 31/12: khuyến mãi chờ lấy mã theo số lượt
 // Máy chủ: btNV udMa / udTao (quản lý) / layMa / traMa / udSuaLy (quản lý) / kmTim / kmLay / kmDung / kmBoDung / kmThem / kmGan / kmSua (quản lý).
 (function () {
   var A = null, SEG = 'ma', CN = '', GIA = 0, KQ = null, T = null, Q = '', DV = 'Photobooth', KIEU = 'pt', $ = function (i) { return document.getElementById(i); };
