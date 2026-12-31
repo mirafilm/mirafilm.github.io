@@ -22,6 +22,7 @@ body{display:flex;flex-direction:column}
 .o img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
 .o img.hien{opacity:1;animation:troi 18s ease-in-out infinite alternate}
 @keyframes troi{from{transform:scale(1.0)}to{transform:scale(1.06)}}
+@media (min-aspect-ratio:1/1){.khung.n3{grid-template-columns:repeat(3,1fr)}.khung.n2{grid-template-columns:repeat(2,1fr)}.khung.n1{grid-template-columns:1fr}}
 .mo{position:absolute;left:0;right:0;bottom:0;height:12vh;background:linear-gradient(180deg,rgba(20,17,16,0),var(--nen));pointer-events:none;z-index:2}
 .chu{flex:none;text-align:center;padding:3vh 4vw 6vh}
 /* 14/12 Hào "hơi nhiều font": chỉ 2 kiểu chữ | Playfair cho câu chính, Mono một cỡ cho mọi dòng phụ (tên phòng vàng) */
@@ -34,6 +35,8 @@ body{display:flex;flex-direction:column}
 /* 14/12 Hào: màn phòng LG 27MR400-B (1920×1080) dựng DỌC → 1080×1920: lưới 2×2 ảnh dọc + chữ phía dưới */
 @media (max-aspect-ratio:1/1){
   .khung{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:1.6vw;padding:3vw 4vw 0}
+  .khung.n3 .o:first-of-type{grid-column:1/-1}   /* 3 ảnh: ảnh đầu ngang cả hàng, 2 ảnh dọc bên dưới */
+  .khung.n2{grid-template-columns:1fr}.khung.n1{grid-template-columns:1fr;grid-template-rows:1fr}
   .chu{padding:3vh 6vw 7vh}
   .phong,.phu{font-size:2.6vw}
   .loi{font-size:8.6vw;margin-top:2vh}
@@ -65,12 +68,16 @@ body{display:flex;flex-direction:column}
     $('phu').innerHTML = '<span>Mời bạn ra quầy để nhận phòng</span><span>Please check in at the counter</span>';
   }
   var O = 4, khung = $('khung'), o = [];
-  for (var i = 0; i < O; i++) { var d = document.createElement('div'); d.className = 'o'; khung.appendChild(d); o.push(d); }
-  // 14/12 Hào chọn ảnh mẫu (Drive: The Prologue 1,3,6,10 | The Drama 1,3,4,5). x = % ngang của nhân vật để căn giữa khi cắt ô dọc
+  function chia(n) {   // số ô = số ảnh có thật (phòng có 3 ảnh thì không để trống ô thứ 4)
+    khung.classList.add('n' + n);
+    for (var i = 0; i < n; i++) { var d = document.createElement('div'); d.className = 'o'; khung.insertBefore(d, khung.querySelector('.mo')); o.push(d); }
+  }
+  // 14/12 Hào chọn ảnh mẫu (Drive: The Prologue 1,3,6,10). x = % ngang của nhân vật để căn giữa khi cắt ô dọc
   var CHON = {
-    'The Prologue': [['prologue-1', 49], ['prologue-10', 52], ['prologue-6', 58], ['prologue-3', 46]],   // xen kẽ rèm / caro (Hào 14/12)
-    'The Drama': [['drama-1', 49], ['drama-3', 50], ['drama-4', 48], ['drama-5', 56]]
+    'The Prologue': [['prologue-1', 49], ['prologue-10', 52], ['prologue-6', 58], ['prologue-3', 46]]   // xen kẽ rèm / caro (Hào 14/12)
   };
+  // 31/12 Hào: The Drama và phòng khác lấy thẳng ảnh mẫu trên web (Drive, tự đồng bộ 2 giờ/lần). Ảnh nào người đứng lệch thì ghi % ngang ở đây, không ghi = 50
+  var CANH = { '1zXrH1e632vrQ3TqVX8sogjWAL1CCpwOo': 60, '18tgWnR2GDnAXwFJWf6G73NPs6wcWoL5S': 54, '1RhntHDqJ3i56u0h9Z6bDHzA0ezF7MlCL': 52 };
   function dat(oi, src, x) {
     var img = new Image();
     img.onload = function () {
@@ -82,9 +89,10 @@ body{display:flex;flex-direction:column}
     };
     img.src = src;
   }
-  if (CHON[PHONG]) CHON[PHONG].forEach(function (a, i) { setTimeout(function () { dat(i, '/selfbooth/anh/' + a[0] + '.webp', a[1]); }, i * 250); });
+  if (CHON[PHONG]) { chia(CHON[PHONG].length); CHON[PHONG].forEach(function (a, i) { setTimeout(function () { dat(i, '/selfbooth/anh/' + a[0] + '.webp', a[1]); }, i * 250); }); }
   else fetch('/cau-hinh/anh-mau.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {   // phòng khác: ảnh mẫu trên web
-    ((j.phong || {})[PHONG] || []).slice(0, O).forEach(function (id, i) { dat(i, '/anh/' + id + '.webp', 50); });
+    var ds = ((j.phong || {})[PHONG] || []).slice(0, O); chia(ds.length);
+    ds.forEach(function (id, i) { setTimeout(function () { dat(i, '/anh/' + id + '.webp', CANH[id] || 50); }, i * 250); });
   }).catch(function () { });
 })();
 </script>

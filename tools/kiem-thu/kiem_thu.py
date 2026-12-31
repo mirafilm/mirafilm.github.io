@@ -1136,6 +1136,13 @@ async def main():
         print('Phóng ảnh mẫu')
         await phongAnhMau(b)
 
+        print('Màn chờ phòng self-booth')   # 31/12: The Drama lấy thẳng ảnh mẫu đang chạy trên web, số ô = số ảnh
+        mau = json.load(open(os.path.join(GOC, 'cau-hinh', 'anh-mau.json'), encoding='utf-8'))['phong']['The Drama'][:4]
+        for ph, can in (('The Drama', ['/anh/%s.webp' % i for i in mau]), ('The Prologue', ['/selfbooth/anh/prologue-%d.webp' % i for i in (1, 10, 6, 3)])):
+            pg = await trang(b, '/selfbooth/man-cho.html?phong=' + ph.replace(' ', '%20'), (1080, 1920)); await pg.wait_for_timeout(2500)
+            z = await pg.evaluate("[...document.querySelectorAll('.khung .o')].map(o=>{const i=o.querySelector('img');return i&&i.naturalWidth&&o.clientHeight>300?i.getAttribute('src'):''})")
+            kt(z == can and not pg._loi, '31/12 màn chờ %s: đủ ảnh, không ô trống %s %s' % (ph, z, pg._loi)); await pg.close()
+
         print('Xem lịch + dời lịch')
         pg = await trang(b, '/dat-lich/?cn=CN1&t=THU')
         kt(await pg.evaluate("!!document.getElementById('doi')"), 'có nút dời lịch')
