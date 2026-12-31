@@ -6,7 +6,7 @@
   "Từ 23/12 web, PC admin (khung_sb.py) và Apps Script Chon anh cùng đọc file này: thêm khung chỉ cần thêm 1 mục ở 'khung' + ảnh nền trong chon-anh/. Lấy số bằng tools/khung-sb-tu-canva.py.",
   "ten / ten_en = tên hiện cho khách; an: true = tạm ẩn khỏi hàng chọn (xem thử bằng ?khung=<id>); tren = ảnh trong suốt (PNG hoặc WebP) cả tấm in đè lên ảnh khách; tach_nen: true = chờ nhân viên tách nền rồi mới gửi album, vung_tach = vùng [x, y, w, h] PC admin so để biết đã tách nền (thiếu = vùng chữ bìa Tạp chí), mau_nen = màu nền khung lộ ra trong vùng đó sau khi tách [đỏ, lục, lam], mau_nen_phu = phần vùng đó có màu này khi khung trống (nền trơn = 1, nền có hoạ tiết như con tem Tết thì ít hơn), o_tach = số thứ tự ô cần tách tính từ 0 (thiếu = ô đầu); hình ô xoay ngang ghi theo chiều ảnh, trang tự xoay.",
   "manh = khung nhỏ cắt trong album /a/, vien = phần trong viền ngoài (PC admin bỏ viền trước khi gửi album, đọc thẳng từ đây); đo lại từ bản xuất Canva khi đổi khung (21/12).", "Đổi khung trong Canva -> sửa file này, đẩy lên; tools/phien-ban.py tự tạo chung/khung-sb.js cho trang chọn ảnh + trang demo.",
-  "chu = chữ in sẵn trên khung (để khách tránh chữ đè mặt); svg = hình ô tim / đặc biệt.",
+  "chu (Tạp chí) = chỗ đặt chữ MIRAFILM; svg = hình ô tim / đặc biệt.",
   "phim = dải film vẽ đè lên khung (Tạp chí, 30/11, lấy từ mẫu Canva): [x, y, w, h, màu nền, màu chữ, [các ô nằm trong dải]]. Ô bìa Tạp chí: trang chọn ảnh tách nền người trên điện thoại khách để người đè lên chữ MIRAFILM (chỉ là bản xem trước).",
   "manh = các khung nhỏ trong khung lớn (20/12, trang chọn ảnh 2 bước: khách tải từng khung nhỏ để đăng mạng xã hội): [x, y, w, h, tên VI, tên EN, xoay] theo toạ độ 576×768; xoay = 90 thì album xoay khung nhỏ 90° theo chiều kim đồng hồ để người trong ảnh đứng thẳng khi khách tải về (22/12)."
  ],
@@ -90,10 +90,11 @@
   },
   "tapchi": {
    "ten": "Tạp chí",
-   "mau": "/chon-anh/mau_tapchi.webp",
+   "mau": "/chon-anh/mau_tapchi_2.webp",
    "ten_en": "Magazine",
    "tach_nen": true,
    "bg": "khung_tapchi.jpg",
+   "tren": "khung_tapchi_tren.webp",
    "chu": [20, 20, 280, 170],
    "o": [
     [4.04, 37.83, 316.45, 432.68, "r"],
@@ -134,154 +135,6 @@
    "vien": [4.5, 4, 567.3, 760.5],
    "canva_mau": "DAHbkPc8T2Q",
    "canva_o": ["bao", "bao_nho1", "bao_nho2", "bai", "caro", "dai1", "dai2", "dai3", "dai4"]
-  }
- },
- "chu": {
-  "tapchi": {
-   "1": [
-    {
-     "t": "Photo Ticket",
-     "x": 319.5,
-     "y": 291.4,
-     "w": 261.3,
-     "f": 30.7,
-     "a": "center",
-     "st": "font-family:Allura,cursive;color:#fffdf3;line-height:1.17;transform:rotate(-90deg);text-shadow:none"
-    }
-   ],
-   "0": [
-    {
-     "t": "BEYOND<br>BOLD",
-     "x": 29.8,
-     "y": 232.1,
-     "w": 73,
-     "f": 13.4
-    },
-    {
-     "t": "BEYOND<br>BEAUTY",
-     "x": 27.2,
-     "y": 326,
-     "w": 74.4,
-     "f": 13.4
-    },
-    {
-     "t": "+84 XXX<br>XXX XXX",
-     "x": 27.6,
-     "y": 426.9,
-     "w": 62.5,
-     "f": 10.4
-    },
-    {
-     "t": "IN 2026",
-     "x": 113.3,
-     "y": 435.6,
-     "w": 90.6,
-     "f": 10.4,
-     "a": "center",
-     "st": "font-weight:700;font-style:italic"
-    },
-    {
-     "t": "@MIRAFILM.VN",
-     "x": 223.6,
-     "y": 435.6,
-     "w": 74,
-     "f": 10.4,
-     "a": "right"
-    }
-   ],
-   "3": [
-    {
-     "t": "video",
-     "x": 24,
-     "y": 730,
-     "w": 49,
-     "f": 7.3,
-     "a": "center"
-    },
-    {
-     "t": "rec",
-     "x": 80,
-     "y": 730,
-     "w": 43,
-     "f": 7.3,
-     "a": "center"
-    },
-    {
-     "t": "photo",
-     "x": 124.5,
-     "y": 730,
-     "w": 43,
-     "f": 7.3,
-     "a": "center",
-     "st": "color:#ecab2e"
-    },
-    {
-     "t": "film",
-     "x": 174.5,
-     "y": 730,
-     "w": 43,
-     "f": 7.3,
-     "a": "center"
-    },
-    {
-     "t": "camera",
-     "x": 220,
-     "y": 730,
-     "w": 43,
-     "f": 7.3,
-     "a": "center"
-    },
-    {
-     "g": "tl",
-     "x": 47,
-     "y": 506
-    },
-    {
-     "g": "tr",
-     "x": 223,
-     "y": 506
-    },
-    {
-     "g": "bl",
-     "x": 45.5,
-     "y": 681.7
-    },
-    {
-     "g": "br",
-     "x": 221.6,
-     "y": 681.7
-    },
-    {
-     "g": "tl",
-     "x": 128.2,
-     "y": 587.1,
-     "s": 11
-    },
-    {
-     "g": "tr",
-     "x": 153.3,
-     "y": 587.1,
-     "s": 11
-    },
-    {
-     "g": "bl",
-     "x": 128.2,
-     "y": 612.2,
-     "s": 11
-    },
-    {
-     "g": "br",
-     "x": 153.3,
-     "y": 612.2,
-     "s": 11
-    },
-    {
-     "r": [141.95, 604.3, 8.6, 1]
-    },
-    {
-     "r": [145.75, 600.8, 1, 8.6]
-    }
-   ]
   }
  },
  "svg": {

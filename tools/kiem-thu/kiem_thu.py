@@ -1449,6 +1449,8 @@ async def main():
         kt(ng == [1, ''], 'tách nền + tìm mặt chỉ tải ảnh 1 lần, không thấy người thì giữ ảnh thường → %s' % ng)
         await pg.evaluate("S.gan = { 3: 2 }; ceMo(3); 0"); await pg.wait_for_timeout(100)
         kt(await pg.locator('.ce .gl .tren').count() == 1, 'ô trang sách nằm ngang: màn chỉnh hiện hoa văn in đè'); await pg.evaluate("S.ce = null; 0")
+        t = await pg.evaluate("(() => { var c = [S.khung, S.gan]; S.khung = 'tapchi'; S.gan = {}; var d = document.createElement('div'); d.innerHTML = frameHtml(320); S.khung = c[0]; S.gan = c[1]; var e = d.querySelector('.tren'); return [!!e && e.getAttribute('src'), d.firstChild.classList.contains('toi'), d.querySelector('.frame').lastElementChild === e]; })()")
+        kt(t == ['khung_tapchi_tren.webp', True, True], '31/12: khung Tạp chí còn trống vẫn hiện chữ nhỏ, kính ngắm, Photo Ticket trên cùng %s' % t)
         # 30/12 khung Tết: ô con tem (ô 12) mới là ô tách nền
         await pg.evaluate("S.khung = 'tet'; S.gan = { 0: 0, 11: 1 }; S.tach.anh1 = S.tach.anh2 = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; ve(); 0")
         kt(await pg.evaluate("[KHUNG.tet.o.length, KHUNG.tet.canva_o.length, laTach(0), laTach(11), document.querySelector('.slot[data-o=\"0\"] .ph').getAttribute('src') === S.img.anh1, document.querySelector('.slot[data-o=\"11\"] .ph').getAttribute('src') === S.tach.anh2]") == [12, 12, False, True, True, True], 'khung Tết đủ 12 ô, chỉ ô con tem được tách nền')
