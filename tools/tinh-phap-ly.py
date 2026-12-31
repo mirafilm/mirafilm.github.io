@@ -73,7 +73,7 @@ async def main(chi_kiem=False):
     lech = []
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, locale='vi-VN')
+        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, locale='vi-VN', timezone_id='Asia/Ho_Chi_Minh')
         await ctx.add_init_script("try{localStorage.setItem('mf_lang','vi')}catch(e){}")
         await ctx.route(re.compile(r'^https://(?!127\.0\.0\.1).*'), lambda r: r.abort())   # không gọi máy chủ thật / đo lường
         pg = await ctx.new_page()
@@ -85,7 +85,11 @@ async def main(chi_kiem=False):
             if f == 'chinh-sach/index.html':
                 html = gan(html, 'cs', r['cs'], None)
             cu = open(os.path.join(GOC, f), encoding='utf-8').read()
+<<<<<<< Updated upstream
             nam = lambda h: re.sub(r'© 20\d\d', '©', h) if chi_kiem else h   # chỉ khác năm bản quyền thì không tính là lệch: sang năm mới kiểm thử sẽ chặn mọi lần đưa lên
+=======
+            nam = (lambda x: re.sub(r'© 20\d\d', '©', x)) if chi_kiem else (lambda x: x)   # 01/01: sang năm mới chỉ khác số năm thì không chặn việc đưa web lên, JS vẫn hiện năm đúng
+>>>>>>> Stashed changes
             if nam(cu) != nam(html):
                 lech.append(f)
                 if not chi_kiem:
