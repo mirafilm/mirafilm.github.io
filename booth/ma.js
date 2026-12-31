@@ -63,6 +63,10 @@ function maTheoDoiVe() {
 
   // 2. Cần xem
   var can = [];
+  // 30/12 (Hào): lý do không khớp phần ghi thêm (Máy lỗi mà ghi "reviewer"…) → sửa ngay, bảng thống kê bên dưới đúng theo
+  var saiLy = cap.filter(function (x) { return x.nghi; });
+  if (saiLy.length) can.push(['vang', saiLy.length + ' mã có lý do không khớp phần ghi thêm', 'Bấm Đổi để sửa lý do. Lý do nhân viên chọn ban đầu vẫn được giữ lại để tra.', [], saiLy.map(function (x) {
+    return '<div class="maSai"><div><b class="maSo">' + esc(x.ma) + '</b> ' + esc(x.ly) + '<div class="nho">' + maK(x.gia) + ' | ' + esc(x.cnTK || '') + ' | ' + esc(x.boi) + ' | ' + maNgay(x.cap) + '</div></div><div class="maSaiNut"><button class="n chinh" data-ma="' + esc(x.ma) + '" onclick="maDoiNhanh(this)">Đổi thành ' + esc(x.nghi.ten) + '</button><button class="n" data-ma="' + esc(x.ma) + '" onclick="maSuaLy(this,{ma:this.dataset.ma,dung:1})">Giữ nguyên</button></div></div>'; }).join('')]);
   if (lot.length) can.push(['do', lot.length + ' mã dùng ở máy mà không ai lấy trên app NV', 'Mã chỉ nên đến tay khách qua app NV hoặc phiếu in. Mã lọt ra ngoài là dấu hiệu lộ danh sách.', lot.map(function (x) { return x.ma + ' (' + maK(x.gia) + ', ' + (x.mayCn || '') + ' ' + maNgay(x.dung) + ')' })]);
   if (giu.length) can.push(['vang', giu.length + ' mã cấp quá ' + MA_GIU + ' ngày mà khách chưa dùng', 'Hỏi lại người lấy: khách chưa quay lại hay lấy nhầm. Lấy nhầm thì trả mã về kho.', giu.map(function (x) { return x.ma + ' (' + maK(x.gia) + ', ' + x.boi + ', ' + x.cn + ', ' + maNgay(x.cap) + ')' })]);
   if (lech.length) can.push(['vang', lech.length + ' mã chọn chi nhánh khác với máy khách dùng', 'Thường là nhân viên bấm nhầm chi nhánh khi lấy mã, hoặc khách sang chi nhánh khác. Thống kê đã tính theo chi nhánh của máy.', lech.map(function (x) { return x.ma + ' (' + x.boi + ' chọn ' + x.cn + ', dùng ở ' + x.mayCn + ')' })]);
@@ -73,7 +77,7 @@ function maTheoDoiVe() {
   var khac = cap.filter(function (x) { return maLyTen(x) === 'Khác' });
   if (cap.length >= 10 && khac.length / cap.length > 0.2) can.push(['vang', Math.round(khac.length / cap.length * 100) + '% mã cấp với lý do “Khác”', 'Lý do “Khác” nhiều thường là danh sách lý do chưa sát thực tế. Xem phần ghi thêm để tách thành lý do mới.', khac.slice(0, 12).map(function (x) { return (x.ly || '').replace(/^Khác – /, '') || '(không ghi)' })]);
   h += '<div class="the"><h3>Cần xem' + (can.length ? ' (' + can.length + ')' : '') + '</h3>' + (can.length ? can.map(function (c, i) {
-    return '<details class="maCan"' + (i ? '' : ' open') + '><summary><span class="nhan ' + c[0] + '">' + (c[0] === 'do' ? 'Gấp' : 'Xem') + '</span> ' + esc(c[1]) + '</summary><p class="nho">' + esc(c[2]) + '</p>' + (c[3].length ? '<div class="maMa">' + c[3].slice(0, 30).map(function (t) { return '<div>' + esc(t) + '</div>' }).join('') + (c[3].length > 30 ? '<div>…</div>' : '') + '</div>' : '') + '</details>';
+    return '<details class="maCan"' + (i ? '' : ' open') + '><summary><span class="nhan ' + c[0] + '">' + (c[0] === 'do' ? 'Gấp' : 'Xem') + '</span> ' + esc(c[1]) + '</summary><p class="nho">' + esc(c[2]) + '</p>' + (c[3].length ? '<div class="maMa">' + c[3].slice(0, 30).map(function (t) { return '<div>' + esc(t) + '</div>' }).join('') + (c[3].length > 30 ? '<div>…</div>' : '') + '</div>' : '') + (c[4] || '') + '</details>';
   }).join('') : '<p class="nho" style="margin:0">Không có gì bất thường trong kỳ này.</p>') + '</div>';
 
   // 3. Thống kê kỳ
@@ -93,6 +97,20 @@ function maTheoDoiVe() {
   h += '<div class="the"><h3>Theo nhân viên</h3><table><tr><th>Nhân viên</th><th class="r">Cấp</th><th class="r">Đã dùng</th><th class="r">Chưa dùng</th><th class="r">Tiền giảm</th><th>Lý do nhiều nhất</th></tr>' +
     (nvDs.map(function (o) { var nn = nhieu.indexOf(o) >= 0; return '<tr class="lkDong" data-g="' + esc(o.ten) + '" onclick="nganMaNhom(\'nv\',this.dataset.g)"><td><b>' + esc(o.ten) + '</b> <span class="nho">' + esc(Object.keys(o.cn).join(', ')) + '</span></td><td class="r"><span class="' + (nn ? 'maCam' : '') + '">' + o.n + '</span></td><td class="r">' + o.dung + '</td><td class="r">' + o.chua + '</td><td class="r">' + tien(o.tien) + '</td><td>' + top(o.ly) + '</td></tr>' }).join('') || '<tr><td colspan="6" class="nho">Chưa cấp mã nào trong kỳ.</td></tr>') + '</table></div>';
   $('maNoi').innerHTML = h;
+}
+function maGhi(ly) { var i = String(ly).indexOf(' – '); return i < 0 ? '' : ly.slice(i + 3); }
+function maSuaLy(b, a) {
+  b.disabled = true;
+  return goi('maSuaLy', a).then(function (r) { bao(a.dung ? 'Đã giữ lý do cũ' : 'Đã sửa lý do mã ' + r.ma + (r.tich ? '. Lượt này đã tích cho khách thân thiết số cuối ' + r.tich + ', app không tự trừ' : ''), true); if (MA_PHAN === 'td') maTheoDoi(); else if (MA_PHAN === 'ds') maTai(); }, function (e) { b.disabled = false; bao(e.message); });
+}
+function maDoiNhanh(b) { var x = MA_D.ds.filter(function (y) { return y.ma === b.dataset.ma; })[0]; maSuaLy(b, { ma: x.ma, lyId: x.nghi.id, ghi: maGhi(x.ly) }); }
+function maMoSua(b) {   // Danh sách mã › Sửa lý do: ô chọn ngay trong dòng
+  var m = MA_DS.filter(function (y) { return y.ma === b.dataset.ma; })[0], o = b.parentNode; b.disabled = true;
+  var k = khoang('nay'); goi('maTQ', { tu: k.tu, den: k.den }).then(function (d) {
+    var ly = d.lyDo.filter(function (x) { return x.bat; });
+    o.innerHTML = '<div class="maSuaO"><select aria-label="Lý do">' + maOp((ly.some(function (x) { return x.id === m.lyId; }) ? [] : [[0, 'Chọn lý do']]).concat(ly.map(function (x) { return [x.id, esc(x.ten)]; })), m.lyId) + '</select><input aria-label="Ghi thêm" placeholder="Ghi thêm" maxlength="90" value="' + esc(maGhi(m.capLy)) + '"><button class="n chinh">Lưu</button><button class="n" onclick="maTai()">Huỷ</button></div>';
+    o.querySelector('.chinh').onclick = function () { maSuaLy(this, { ma: m.ma, lyId: +o.querySelector('select').value, ghi: o.querySelector('input').value }); };
+  }, function (e) { b.disabled = false; bao(e.message); });
 }
 function maTaoNhanh(gia) { $('maTao').classList.add('mo'); $('mGia').value = gia; $('mSl').focus(); $('maTao').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 function maNguong(gia, n) { goi('maNguong', { gia: gia, n: +n }).then(function () { bao(''); maTheoDoi(); }, function (e) { bao(e.message) }); }
@@ -115,11 +133,11 @@ function maLyDoBang() {
   var la = maLaAdmin(), dem = {};
   MA_D.ds.forEach(function (x) { if (x.cap && x.lyId) dem[x.lyId] = (dem[x.lyId] || 0) + 1; });
   var h = '<div class="the"><div class="maDauThe"><h3>Lý do nhân viên chọn khi lấy mã</h3><span class="nho">Số mã: tháng này</span></div>' +
-    '<p class="nho" style="margin:-4px 0 10px">Nhân viên chọn 1 lý do trong app NV › Ưu đãi. Lý do tắt sẽ ẩn khỏi app nhưng vẫn giữ trong thống kê cũ. ' + (la ? '' : 'Chỉ quản trị sửa được danh sách này.') + '</p>' +
+    '<p class="nho" style="margin:-4px 0 10px">Nhân viên chọn 1 lý do trong app NV › Ưu đãi, dòng nhỏ bên dưới tên giúp chọn đúng. Lý do tắt sẽ ẩn khỏi app nhưng vẫn giữ trong thống kê cũ. ' + (la ? '' : 'Chỉ quản trị sửa được danh sách này.') + '</p>' +
     '<table class="maLy ph"><tr><th>Lý do</th><th>Mệnh giá tối đa</th><th>Bắt ghi thêm</th><th>Đang dùng</th><th class="r">Số mã</th>' + (la ? '<th></th>' : '') + '</tr>' +
     MA_LY.map(function (x, i) {
-      if (!la) return '<tr class="' + (x.bat ? '' : 'maTat') + '"><td><b>' + esc(x.ten) + '</b></td><td>' + (x.toiDa ? maK(x.toiDa) : 'Không giới hạn') + '</td><td>' + (x.ghi ? 'Có' : 'Không') + '</td><td>' + (x.bat ? '<span class="nhan la">Đang dùng</span>' : '<span class="nhan">Đã tắt</span>') + '</td><td class="r">' + (dem[x.id] || 0) + '</td></tr>';
-      return '<tr class="' + (x.bat ? '' : 'maTat') + '"><td><input value="' + esc(x.ten) + '" maxlength="60" oninput="MA_LY[' + i + '].ten=this.value" aria-label="Tên lý do"></td>' +
+      if (!la) return '<tr class="' + (x.bat ? '' : 'maTat') + '"><td><b>' + esc(x.ten) + '</b>' + (x.mo ? '<div class="nho">' + esc(x.mo) + '</div>' : '') + '</td><td>' + (x.toiDa ? maK(x.toiDa) : 'Không giới hạn') + '</td><td>' + (x.ghi ? 'Có' : 'Không') + '</td><td>' + (x.bat ? '<span class="nhan la">Đang dùng</span>' : '<span class="nhan">Đã tắt</span>') + '</td><td class="r">' + (dem[x.id] || 0) + '</td></tr>';
+      return '<tr class="' + (x.bat ? '' : 'maTat') + '"><td><input value="' + esc(x.ten) + '" maxlength="60" oninput="MA_LY[' + i + '].ten=this.value" aria-label="Tên lý do"><input class="maMo" value="' + esc(x.mo || '') + '" maxlength="80" placeholder="Khi nào chọn lý do này" oninput="MA_LY[' + i + '].mo=this.value" aria-label="Giải thích cho nhân viên"></td>' +
         '<td><select onchange="MA_LY[' + i + '].toiDa=+this.value" aria-label="Mệnh giá tối đa">' + maOp([[0, 'Không giới hạn']].concat(MA_GIA.map(function (g) { return [g * 1000, g + 'k'] })), x.toiDa || 0) + '</select></td>' +
         '<td><label class="maO"><input type="checkbox"' + (x.ghi ? ' checked' : '') + ' onchange="MA_LY[' + i + '].ghi=this.checked?1:0"> Bắt ghi thêm</label></td>' +
         '<td><label class="maO"><input type="checkbox"' + (x.bat ? ' checked' : '') + ' onchange="MA_LY[' + i + '].bat=this.checked?1:0;maLyDoBang()"> Hiện trong app</label></td>' +
@@ -155,7 +173,7 @@ function maTai() {
       (ds.map(function (m) {
         var c = m.tt === 'Đã dùng' ? 'vang' : m.tt === 'Đã xoá' ? 'do' : m.cap ? '' : 'la', tt = m.tt === 'Chưa dùng' ? (m.cap ? 'Đã cấp' : 'Trong kho') : m.tt;
         return '<tr><td>' + (m.tt === 'Chưa dùng' ? '<input type="checkbox" class="mChon" value="' + esc(m.ma) + '">' : '') + '</td><td class="maSo">' + esc(m.ma) + '</td><td class="r">' + tien(m.gia) + '</td><td><span class="nhan ' + c + '">' + esc(tt) + '</span></td>' +
-          '<td>' + (m.cap ? '<span class="maDT nho">Cấp: </span>' + esc(m.capBoi) + ' | ' + esc(m.capCn) + '<div class="nho"><span class="cum">' + esc(maNgay(m.cap)) + '</span> | ' + esc(m.capLy) + '</div>' : '') + '</td>' +
+          '<td>' + (m.cap ? '<span class="maDT nho">Cấp: </span>' + esc(m.capBoi) + ' | ' + esc(m.capCn) + '<div class="nho"><span class="cum">' + esc(maNgay(m.cap)) + '</span> | ' + esc(m.capLy) + '</div>' + (m.lyCu ? '<div class="nho">Đã sửa. Trước là: ' + esc(m.lyCu) + '</div>' : '') + (m.capLy !== 'Phiếu in' ? '<div><button class="n maSuaNut" data-ma="' + esc(m.ma) + '" onclick="maMoSua(this)">Sửa lý do</button></div>' : '') : '') + '</td>' +
           '<td>' + (m.dung ? '<span class="maDT nho">Dùng: </span><span class="cum">' + lkKem('ph', { ma: m.ma, ngay: m.dung.slice(0, 10) }, esc(maNgay(m.dung))) + '</span><div class="nho">' + esc(m.mayTen || m.may) + '</div>' : '') + '</td><td class="nho"><span class="maDT">Tạo </span>' + esc(m.tao.slice(0, 10).split('-').reverse().join('/')) + (m.het ? ' → ' + esc(m.het.split('-').reverse().join('/')) : '') + '</td></tr>';
       }).join('') || '<tr><td colspan="7" class="nho">Không có mã</td></tr>') + '</table>';
   }, function (e) { $('mBang').innerHTML = ''; bao(e.message) });

@@ -1070,3 +1070,9 @@ svg.ic{width:14px;height:14px;vertical-align:-2px;fill:none;stroke:currentColor;
   a.lk,main p a:not([class]),.dnChan a{position:relative}
   a.lk::after,main p a:not([class])::after,.dnChan a::after{content:"";position:absolute;inset:-12px -6px}
 }
+/* 30/12 Mã ưu đãi: sửa lý do ghi nhầm */
+.maSai{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--vien);font-size:14px}.maSai:first-of-type{margin-top:8px}.maSai .nho{margin-top:2px}
+.maSaiNut,.maSuaO{display:flex;gap:8px;flex-wrap:wrap}.maSuaO{margin-top:4px}.maSuaO input,.maSuaO select{padding:6px 8px;min-width:0;max-width:100%}.maSuaNut{margin-top:6px;padding:4px 10px}.maLy .maMo{margin-top:6px;font-size:13px}
+@media (max-width:820px){.maSaiNut{width:100%}.maSaiNut .n{flex:1 1 130px;min-height:44px}.maSuaO>*{flex:1 1 130px;min-height:44px}.maSuaNut{min-height:44px}}
+@media (min-width:821px){table.maLy.ph th:nth-child(1){width:34%}table.maLy.ph th:nth-child(2){width:180px}table.maLy.ph th:nth-child(4){width:150px}table.maLy.ph th:nth-child(5){width:70px}
+  table.maDs.ph th:nth-child(1){width:44px}table.maDs.ph th:nth-child(2){width:100px}table.maDs.ph th:nth-child(3){width:90px}table.maDs.ph th:nth-child(4){width:100px}table.maDs.ph th:nth-child(5){width:34%}table.maDs .maSuaO input{flex:1 1 140px}}
