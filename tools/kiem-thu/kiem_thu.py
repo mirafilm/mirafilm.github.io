@@ -1167,6 +1167,13 @@ async def main():
         kt(await pg.evaluate("Math.abs(document.querySelector('#tiem-q5').getBoundingClientRect().top)") < 40, '28/12 quay lại từ phòng Q5 thì về đúng thẻ Q5')
         await pg.goto(pg.url.split('/#')[0] + '/phong/?cn=CN3&r=The%20Cabin'); await pg.wait_for_selector('.gal img')
         await chup(pg, 'phong'); await pg.close()
+        # 31/12: ít ảnh thì chỉ 1 nút đặt; nhiều ảnh thì nút cuối trang hiện và không bao giờ cùng màn hình với nút trên
+        for cn, ph, can in (('CN2', 'The%20Drama', 1), ('CN3', 'The%20Cabin', 2)):
+            pg = await trang(b, '/phong/?cn=%s&r=%s' % (cn, ph)); await pg.wait_for_selector('.gsau img')
+            # ảnh thật không có trong máy thử: đặt chiều cao loạt ảnh như trên trang thật (The Drama 104px, The Cabin 1.280px)
+            await pg.evaluate("h=>{const g=document.querySelector('.gsau');g.style.boxSizing='border-box';g.style.height=h+'px';g.style.overflow='hidden'}", 144 if can == 1 else 1320); await pg.wait_for_timeout(400)
+            n = await pg.evaluate("[...document.querySelectorAll('.acts .gold')].filter(x=>x.offsetHeight).length")
+            kt(n == can and not pg._loi, '31/12 trang phòng %s: %d nút đặt (thấy %d) %s' % (ph, can, n, pg._loi)); await pg.close()
         pg = await trang(b, '/dat-lich/?cn=CN1&r=The%20Velvet%20Noir')
         kt(await pg.evaluate("!!document.querySelector('[data-p=\"2\"].on')"), 'đặt lịch ?r= chọn sẵn đúng phòng')
         await pg.close()
@@ -1327,7 +1334,7 @@ async def main():
         TRONG = '''(q) => [...document.querySelectorAll(q)].filter(e => { const r = document.createRange(); r.selectNodeContents(e); const v = e.querySelector(':scope>svg.ln'), le = v ? 13 : 4; if (v) r.setEndBefore(v); const c = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return c.left < b.left + le || c.right > b.right - le; }).map(e => e.innerText).concat(document.documentElement.scrollWidth > innerWidth ? ['trang rộng ' + document.documentElement.scrollWidth] : [])'''
         for rong in (320, 354, 390):   # 28/12: 354 = iPhone 390 mở trong app TikTok (trang bị phóng to 10%)
             for lang in ('en', 'vi'):
-                pg = await trang(b, '/phong/the-pop-art-grunge/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.acts .pill')
+                pg = await trang(b, '/phong/the-pop-art-grunge/', kich=(rong, 844), lang=lang); x = await pg.evaluate("q=>{document.querySelectorAll('.acts[hidden]').forEach(e=>e.hidden=false);return (%s)(q)}" % TRONG, '.acts .pill')   # 31/12: nút cuối trang ẩn khi ít ảnh, cho hiện ra để vẫn đo được
                 kt(not x and await pg.evaluate("document.querySelector('.hdr-title').offsetHeight < 30"), 'trang phòng %dpx %s: chữ + icon nằm gọn trong nút, tên phòng 1 dòng %s' % (rong, lang, x)); await pg.close()
                 pg = await trang(b, '/', kich=(rong, 844), lang=lang); x = await pg.evaluate(TRONG, '.cta2 .tk')
                 kt(not x, 'trang chủ %dpx %s: 2 nút vé, chữ không chạm viền vé %s' % (rong, lang, x)); await pg.close()
