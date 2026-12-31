@@ -38,7 +38,9 @@
 .price .cbT{grid-column:1/-1;font-size:12px;line-height:17px;color:rgba(42,10,6,.74);padding-top:8px;border-top:1px dashed rgba(90,40,20,.3)}
 .price .cap{grid-column:1/-1;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(42,10,6,.74)}
 .acts{display:flex;gap:12px;padding:20px 16px 8px}
+/* .acts có display:flex nên phải tắt tay khi hidden */.acts[hidden]{display:none}
 .acts.cuoi{padding:8px 16px calc(32px + env(safe-area-inset-bottom))}
+.gal.gsau:has(+.acts[hidden]){margin-bottom:calc(16px + env(safe-area-inset-bottom))}
 .gal.g0{padding-bottom:4px}.gal.g0 .g1{margin-bottom:0}.gal.gsau{padding-top:12px}
 .top .ad .mt{font-size:14px;line-height:20px;color:rgba(233,230,215,.78)}
 .acts .pill{padding:0 18px;gap:12px}.acts .line{flex:0 0 auto}.acts .gold{flex:1;min-width:0}.acts:not(.cuoi) .pill.ico{min-width:0;padding:0 54px 0 12px}.acts.cuoi .pill.ico{flex:0 1 auto;min-width:232px;padding:0 64px 0 28px}
@@ -63,6 +65,13 @@
   var T = { vi: { small: '2 tấm nhỏ', large: '2 tấm lớn', book: 'Đặt phòng này', dir: 'Chỉ đường', min: ' phút', unlimited: 'Chụp không giới hạn', cb: function (n) { return n + ' combo ảnh'; } },
             en: { small: '2 small strips', large: '2 large prints', book: 'Book this room', dir: 'Directions', min: ' min', unlimited: 'Unlimited shots', cb: function (n) { return n + ' print set' + (n > 1 ? 's' : ''); } } };
   var LB = -1, TL = {}, VE = 0;  // TL: tỉ lệ cao/rộng từng ảnh mẫu
+  // 31/12: phòng ít ảnh thì 2 nút đặt sát nhau. Nút cuối trang chỉ hiện khi cả loạt ảnh dài hơn 1 màn hình (2 nút không cùng nằm trên màn hình)
+  var CAO = innerHeight, RO = null;  // CAO giữ cố định: thanh địa chỉ trình duyệt co giãn không làm nút ẩn hiện theo
+  function nutCuoi() {
+    if (RO) RO.disconnect();
+    var a = document.querySelector('.acts:not(.cuoi)'), g = document.querySelector('.gsau'), c = document.querySelector('.acts.cuoi'); if (!c || !window.ResizeObserver) return;
+    RO = new ResizeObserver(function () { c.hidden = g.getBoundingClientRect().bottom - a.getBoundingClientRect().top + a.offsetHeight < CAO; }); RO.observe(g);
+  }
   function render() {
     var t = T[MF.L], E = MF.esc, br, kind;
     MF.BR.forEach(function (b) { if (cnQ && b.cn !== cnQ) return; b.rooms.forEach(function (r) { if (r[0] === name) { br = b; kind = r[1]; } }); });
@@ -92,11 +101,12 @@
     var rows = kind === 'sb' ? MF.R.goi().map(function (p) { return [p.phut + t.min + '<small>' + t.cb(p.combo) + '</small>', MF.money(p.gia), MF.R.bai(p.combo, 'nho')]; }) : [[t.small + '<small>5×15 cm</small>', MF.money(G[kind].nho)], [t.large + '<small>10×15 cm</small>', MF.money(G[kind].lon)]];
     GIA += '<div class="price paper scal' + (kind === 'sb' ? ' c3' : '') + '">' + (kind === 'sb' ? '<div class="cap">' + t.unlimited + '</div>' : '') + rows.map(function (r) { return '<span class="l">' + r[0] + '</span>' + (r[2] ? '<span class="bk">' + r[2] + '</span>' : '') + '<span class="p">' + r[1] + '</span>'; }).join('') + (kind === 'sb' && MF.R.moTa('combo') ? '<span class="cbT">' + E(MF.R.moTa('combo')) + '</span>' : '') + '</div>';
     GIA += '<div class="acts"><a class="pill line" target="_blank" rel="noopener" href="' + br.map + '">' + t.dir + '</a><a class="pill gold ico" href="' + dat + '">' + t.book + '<span class="ic">' + MF.IC.lich + '</span></a></div>';
-    // 10/12 (góp ý Impeccable): giá + nút đặt ngay dưới ảnh đầu (trước nằm sau cả loạt ảnh, ~1.500 px); cuối trang lặp 1 nút đặt
+    // 10/12 (góp ý Impeccable): giá + nút đặt ngay dưới ảnh đầu (trước nằm sau cả loạt ảnh, ~1.500 px); cuối trang lặp 1 nút đặt (nhiều ảnh mới hiện, xem nutCuoi)
     h += '<div class="gal g0">' + (ph.length ? '<div class="g1">' + o(ph[0], 0) + '</div>' : '') + '</div>' + GIA + '<div class="gal gsau">' + (con.length ? '<div class="gm">' + cot.map(function (c) { return '<div class="cot">' + c.map(function (x) { return o(x.id, x.i); }).join('') + '</div>'; }).join('') + '</div>' : '') + (cuoi ? '<div class="g1 gc">' + o(cuoi.id, cuoi.i) + '</div>' : '') + '</div>';
     if (con.length) h += '<div class="acts cuoi"><a class="pill gold ico" href="' + dat + '">' + t.book + '<span class="ic">' + MF.IC.lich + '</span></a></div>';
     if (LB >= 0) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(name) + ' | ' + (LB + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + (MF.L === 'vi' ? 'Đóng' : 'Close') + '">×</button></div><div class="lbK"><img src="' + MF.img(ph[LB], true) + '" alt="" draggable="false"></div><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (MF.L === 'vi' ? 'Ảnh trước' : 'Previous photo') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (MF.L === 'vi' ? 'Ảnh sau' : 'Next photo') + '">›</button></div></div>';
     document.getElementById('app').innerHTML = h; var td = document.querySelector('.hdr-title'); if (td && name.length > 16) td.classList.add('dai');
+    nutCuoi();
     ph.slice(1).forEach(function (id) {
       if (id in TL) return; TL[id] = 0; var im = new Image(), xong = function () { clearTimeout(VE); VE = setTimeout(function () { if (LB < 0 && ph.slice(1).every(function (x) { return TL[x]; })) render(); }, 60); };
       im.onload = function () { TL[id] = im.naturalHeight / im.naturalWidth; xong(); };

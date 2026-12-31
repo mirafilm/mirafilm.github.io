@@ -1167,6 +1167,13 @@ async def main():
         kt(await pg.evaluate("Math.abs(document.querySelector('#tiem-q5').getBoundingClientRect().top)") < 40, '28/12 quay lại từ phòng Q5 thì về đúng thẻ Q5')
         await pg.goto(pg.url.split('/#')[0] + '/phong/?cn=CN3&r=The%20Cabin'); await pg.wait_for_selector('.gal img')
         await chup(pg, 'phong'); await pg.close()
+        # 31/12: ít ảnh thì chỉ 1 nút đặt; nhiều ảnh thì nút cuối trang hiện và không bao giờ cùng màn hình với nút trên
+        for cn, ph, can in (('CN2', 'The%20Drama', 1), ('CN3', 'The%20Cabin', 2)):
+            pg = await trang(b, '/phong/?cn=%s&r=%s' % (cn, ph)); await pg.wait_for_selector('.gsau img')
+            # ảnh thật không có trong máy thử: đặt chiều cao loạt ảnh như trên trang thật (The Drama 104px, The Cabin 1.280px)
+            await pg.evaluate("h=>{const g=document.querySelector('.gsau');g.style.boxSizing='border-box';g.style.height=h+'px';g.style.overflow='hidden'}", 144 if can == 1 else 1320); await pg.wait_for_timeout(400)
+            n = await pg.evaluate("[...document.querySelectorAll('.acts .gold')].filter(x=>x.offsetHeight).length")
+            kt(n == can and not pg._loi, '31/12 trang phòng %s: %d nút đặt (thấy %d) %s' % (ph, can, n, pg._loi)); await pg.close()
         pg = await trang(b, '/dat-lich/?cn=CN1&r=The%20Velvet%20Noir')
         kt(await pg.evaluate("!!document.querySelector('[data-p=\"2\"].on')"), 'đặt lịch ?r= chọn sẵn đúng phòng')
         await pg.close()
