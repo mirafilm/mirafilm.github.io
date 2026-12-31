@@ -17,7 +17,7 @@
   }
   function ganDau() {
     [].forEach.call(document.querySelectorAll('#tabUuDai [data-ud]'), function (b) { b.onclick = function () { SEG = b.getAttribute('data-ud'); KQ = null; mo(); }; });
-    [].forEach.call(document.querySelectorAll('#tabUuDai [data-cn]'), function (b) { b.onclick = function () { CN = b.getAttribute('data-cn'); HOI = null; ve(); }; });
+    [].forEach.call(document.querySelectorAll('#tabUuDai [data-cn]'), function (b) { b.onclick = function () { CN = b.getAttribute('data-cn'); HOI = null; if (MO) MO.cn0 = ''; ve(); }; });
   }
   var D = null, LAY = false, GUI = {}, LY = 0, GHI = '', HOI = null, SUA = null, BAO = '';   // HOI: máy chủ hỏi lại lý do; SUA: mã quản lý đang sửa lý do
   function lyDs() { return D.lyDo2 || D.lyDo.map(function (t) { return { id: 0, ten: t, toiDa: 0, ghi: t === 'Khác' ? 1 : 0 }; }); }   // 13/12: lý do quản trị sửa ở /booth/
@@ -184,8 +184,8 @@
     var con = conCua(r), sb = noi(r) === 'sb', gia = !sb && D ? giaCua(r) : [], g0 = gia.filter(function (g) { return g.con && g.gia === MO.gia; })[0];
     if (!sb) { if (D && !g0) MO.gia = 0; if (g0) con = Math.min(con, g0.con); }
     if (MO.n > con) MO.n = Math.max(1, con);
-    if (r.dv === 'Bất kì' && CN === 'CN2') h += '<div class="seg" style="margin-top:10px"><button type="button" data-noi="pb" class="' + (sb ? '' : 'on') + '">Máy chụp</button><button type="button" data-noi="sb" class="' + (sb ? 'on' : '') + '">Quầy self-booth</button></div>';
-    if (sb) h += '<p class="cai" style="margin-top:10px">Self-booth không cần mã. Giảm giá ở app quầy, rồi trừ lượt ở đây.</p>';
+    if (r.dv === 'Bất kì') h += coSB() ? '<div class="seg" style="margin-top:10px"><button type="button" data-noi="pb" class="' + (sb ? '' : 'on') + '">Máy chụp</button><button type="button" data-noi="sb" class="' + (sb ? 'on' : '') + '">Quầy self-booth' + (CN === 'CN2' ? '' : ' CN2') + '</button></div>' : '<p class="cai" style="margin-top:10px">Khách muốn chụp self-booth thì qua quầy CN2.</p>';
+    if (sb) h += '<p class="cai" style="margin-top:10px">Self-booth không cần mã. Ở app quầy: chọn gói, bấm Giảm giá, ' + (r.pt === 100 ? 'gõ Thực thu 0' : 'gõ số tiền khách trả') + ', ghi tên khách ở Ghi chú. Xong thì trừ lượt ở đây.</p>';
     else if (!D) h += '<p class="cai" style="margin-top:10px">Đang tải mệnh giá…</p>';
     else if (!gia.some(function (g) { return g.con; })) h += '<p class="bao">Kho hết mã hợp với mức giảm của khách. Báo quản lý tạo thêm.</p>';
     else h += '<p class="cai" style="margin:10px 0 6px">Mệnh giá' + (r.tien ? ' (khách được giảm ' + tien(r.tien) + ')' : r.pt && r.pt < 100 ? ' (khách được giảm ' + r.pt + '% giá phòng)' : '') + '</p><div class="luoi" style="grid-template-columns:repeat(auto-fit,minmax(72px,1fr))">' + gia.map(function (g) { return '<button type="button" class="kn2 ud-gia' + (g.gia === MO.gia ? ' on' : '') + '" data-kg="' + g.gia + '"' + (g.con ? '' : ' disabled') + ' aria-pressed="' + (g.gia === MO.gia) + '">' + k(g.gia) + '<span>' + (g.con ? 'còn ' + g.con : 'hết mã') + '</span></button>'; }).join('') + '</div>';
@@ -198,6 +198,7 @@
     return h + '</div>';
   }
   function giaCua(r) { return D.gia.filter(function (g) { return !r.tranGia || g.gia <= r.tranGia; }); }   // mệnh giá không vượt mức khách được giảm (máy chủ tính, quản lý không bị chặn)
+  function coSB() { return (A.NV.ql ? (A.NV.qlCN || []).concat(A.NV.cn || []) : dsCN()).indexOf('CN2') >= 0; }   // quản lý không phụ trách CN2 thì máy chủ không cho trừ lượt ở đó
   function noi(r) { return r.dv === 'Self-booth' ? 'sb' : r.dv === 'Photobooth' || CN !== 'CN2' ? 'pb' : MO.noi; }
   function khach(id) { return KM.ds.filter(function (x) { return x.id === id; })[0]; }
   function veDs() { if ($('kmDs')) { $('kmDs').innerHTML = dsKm(); ganDs(); } }
@@ -213,7 +214,7 @@
     moi('[data-chep]', function (b) { b.onclick = function () { try { navigator.clipboard.writeText(b.getAttribute('data-chep')); b.textContent = 'Đã chép'; } catch (x) { } }; });
     moi('#kmDs [data-tg]', function (b) { b.onclick = function () { var t = b.getAttribute('data-tg'), c = +b.getAttribute('data-b'); if (t === 'sua') MO.sua.luot = Math.max(1, Math.min(50, MO.sua.luot + c)); else MO[t] = Math.max(1, MO[t] + c); veDs(); }; });
     moi('[data-kg]', function (b) { b.onclick = function () { MO.gia = +b.getAttribute('data-kg'); veDs(); }; });
-    moi('[data-noi]', function (b) { b.onclick = function () { MO.noi = b.getAttribute('data-noi'); veDs(); }; });
+    moi('[data-noi]', function (b) { b.onclick = function () { MO.noi = b.getAttribute('data-noi'); var c = MO.noi === 'sb' ? 'CN2' : MO.cn0 || CN; if (c !== CN) { MO.cn0 = MO.noi === 'sb' ? CN : ''; CN = c; ve(); return; } veDs(); }; });   // self-booth chỉ có ở CN2: bấm là đổi luôn chi nhánh, đổi ý thì về chi nhánh cũ
     moi('[data-kly]', function (b) { b.onclick = function () { MO.sua.ly = +b.getAttribute('data-kly'); veDs(); }; });
     // 1 khách chỉ gửi 1 lần một lúc: vẽ lại, đóng mở lại cũng không bấm chồng được khi mạng chậm
     if (GUI[r.id]) moi('.ud-dung button:not([data-chep])', function (b) { b.disabled = true; });
