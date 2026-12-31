@@ -85,7 +85,8 @@ async def main(chi_kiem=False):
             if f == 'chinh-sach/index.html':
                 html = gan(html, 'cs', r['cs'], None)
             cu = open(os.path.join(GOC, f), encoding='utf-8').read()
-            if cu != html:
+            nam = lambda h: re.sub(r'© 20\d\d', '©', h) if chi_kiem else h   # chỉ khác năm bản quyền thì không tính là lệch: sang năm mới kiểm thử sẽ chặn mọi lần đưa lên
+            if nam(cu) != nam(html):
                 lech.append(f)
                 if not chi_kiem:
                     open(os.path.join(GOC, f), 'w', encoding='utf-8').write(html)
