@@ -316,7 +316,8 @@ def gia_lap(fn, a):
             x = a[2]; r = km_dong([y for y in PHIEN_GIA['km'] if y['id'] == x['id']][0]); PHIEN_GIA[lenh] = {k: v for k, v in x.items() if k != 'da'}
             if x.get('da') is not None and lenh in ('kmDung', 'kmLay', 'kmBoDung') and (x['da'] != r['da'] or (lenh == 'kmBoDung' and bool(x.get('dung')) != r['dung'])): raise ValueError('Khách này vừa được trừ lượt hoặc lấy mã. Xem lại số lượt còn rồi bấm tiếp')
             if x.get('luot') and lenh != 'kmSua' and not r['luot']: r['luot'] = x['luot']
-            if lenh == 'kmSua': r.update({'luot': x['luot'], 'lyId': x['lyId'], 'ly': [y['ten'] for y in UD_LY if y['id'] == x['lyId']][0], 'dung': r['dung'] and x['luot'] <= r['da']})
+            if lenh == 'kmSua' and not x['luot']: r.update({'lyId': x['lyId'], 'ly': [y['ten'] for y in UD_LY if y['id'] == x['lyId']][0]})
+            elif lenh == 'kmSua': r.update({'luot': x['luot'], 'lyId': x['lyId'], 'ly': [y['ten'] for y in UD_LY if y['id'] == x['lyId']][0], 'dung': r['dung'] and x['luot'] <= r['da']})
             if lenh == 'kmBoDung':   # giống máy chủ: đóng sớm thì chỉ mở lại, không thì bỏ nguyên lần trừ ở quầy gần nhất
                 if not (r['dung'] and (not r['luot'] or r['da'] < r['luot'])): r['tay'] = r.get('tay', 0) - (r['lan'].pop() if r.get('lan') else 0)
                 r['dung'] = False; return km_dong(r)
@@ -2109,6 +2110,15 @@ async def main():
         kt('Còn 1/2 lượt' in await pg.inner_text('#kmDs') and await pg.locator('.ud-xong .ud-to').count() == 1, 'KM chờ: danh sách cũ về muộn không đè mất mã vừa lấy')
         await pg.fill('#kmQ', '6632'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="32"]'); await pg.wait_for_selector('#kmSuaLuu'); await pg.click('#kmDs [data-tg="sua"][data-b="1"]'); await chup(pg, 'nv-km-cho-sua-luot-da-het', True); await pg.click('#kmSuaLuu'); await pg.wait_for_timeout(500)
         kt('Còn 1/2 lượt' in await pg.inner_text('#kmDs'), 'KM chờ: quản lý tăng lượt được cho khách đã dùng hết')
+        # rớt mạng lúc trừ lượt ở quầy, lúc bỏ lần trừ: báo đã ghi, nút khoá tới khi đóng mở lại khách
+        k34 = {'id': 34, 'ten': 'Khách 34', 'sdt': '0900006634', 'dv': 'Self-booth', 'pt': 100, 'tien': 0, 'ghi': '', 'dung': False, 'ngay': '', 'cn': '', 'boi': '', 'moi': False, 'luot': 4, 'goiY': 0, 'ly': 'Khác', 'lyId': 5}; PHIEN_GIA['km'] = PHIEN_GIA['km'] + [k34, dict(k34, id=35, sdt='0900006635', luot=0, dung=True, ngay='01/12/2026')]
+        cn1 = await pg.inner_text('#tabUuDai [data-cn].on'); await pg.click('#tabUuDai [data-cn="CN2"]'); await pg.wait_for_selector('#kmQ'); await pg.fill('#kmQ', '6634'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="34"]'); await pg.wait_for_selector('#kmLay')
+        PHIEN_GIA['rot_sau'] = 'kmDung'; await hai_lan(); await pg.wait_for_timeout(900); t = await pg.inner_text('#kmDs'); await chup(pg, 'nv-km-cho-rot-mang-quay', True)
+        kt(k34.get('tay') == 1 and 'không cần bấm lại' in t and await pg.locator('#kmLay').is_disabled() and await pg.locator('#kmDs [data-bo="34"]').is_disabled(), 'KM chờ: rớt mạng lúc trừ ở quầy thì báo đã ghi, khoá nút')
+        await pg.click('#kmDs [data-mo="34"]'); await pg.click('#kmDs [data-mo="34"]'); await hai_lan(); await pg.wait_for_timeout(500); kt(k34['tay'] == 2, 'KM chờ: đóng mở lại thì trừ tiếp được')
+        PHIEN_GIA['rot_sau'] = 'kmBoDung'; await pg.click('#kmDs [data-bo="34"]'); await pg.click('#kmDs [data-bo="34"]'); await pg.wait_for_timeout(900); kt(k34['tay'] == 1 and await pg.locator('#kmDs [data-bo="34"]').is_disabled(), 'KM chờ: rớt mạng lúc bỏ lần trừ thì không bỏ thêm được')
+        await pg.fill('#kmQ', '6635'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="35"]'); await pg.wait_for_selector('#kmSuaLuu'); await pg.click('#kmDs [data-kly="3"]'); await pg.click('#kmSuaLuu'); await pg.wait_for_timeout(500); k35 = [x for x in PHIEN_GIA['km'] if x['id'] == 35][0]; kt(k35['dung'] and k35['lyId'] == 3, 'KM chờ: khách đã xong chỉ đổi lý do thì không mở lại lượt')
+        await pg.click('#tabUuDai [data-cn="%s"]' % cn1); await pg.wait_for_selector('#kmQ')
         PHIEN_GIA['km'] = giu_km; PHIEN_GIA['ud'].update({'da': json.loads(giu_ud), 'con': con0})
         PHIEN_GIA['km'] = PHIEN_GIA['km'][:-3]; PHIEN_GIA['ud']['da'].pop(0); PHIEN_GIA['ud']['con'][70000] -= 4; await pg.fill('#kmQ', ''); await pg.wait_for_timeout(700); await pg.click('#tabUuDai [data-ud="ma"]')
         # 30/12 (Hào): quản lý soát lý do ngay trong app NV
