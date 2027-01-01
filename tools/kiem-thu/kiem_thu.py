@@ -411,7 +411,7 @@ def gia_lap(fn, a):
             if a[0] not in ('tok-admin', 'tok-dh'): raise ValueError('Tài khoản không có quyền này')
             if PHIEN_GIA.get('hvTre'): import time as _t; _t.sleep(PHIEN_GIA['hvTre'])
             if PHIEN_GIA.get('hvLoi'): raise ValueError('Máy chủ bận')
-            return dict(HV_MAU, **PHIEN_GIA.get('hvDoi', {}))
+            h = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 7 * 3600)); return dict(HV_MAU, hom=h, th=h[:7], ngayDat=h[:8] + '28', **PHIEN_GIA.get('hvDoi', {}))   # ngày lấy lúc gọi: bộ kiểm thử có thể chạy qua nửa đêm
         if a[0] == 'tok-dh':   # 25/12 vai điều hành: nhóm Cấu hình bị máy chủ từ chối; Văn phòng mở từ 27/12, dữ liệu đã lọc
             if a[1] == 'vao': return {'email': 'dh@example.test', 'vai': 'admin', 'dh': True, 'ten': 'Minh Thử'}
             if re.match(r'(taiKhoan|themTK|khoaTK|datMK|pinTest|haiLop|may$|doiMay|app|cd[MD]|filter|dv|loi|bd|mcp|ggK|tkNoi|tkKeo|hdSoTay|hdGY|vpGui|vpCai|vpDay)', a[1]):
@@ -929,8 +929,10 @@ async def kiem_hoa_von(b):   # 01/01/2027 (Hào): hoà vốn tháng ở Tổng q
             kt('Chưa có số: điện nước CN1' in t and await pg.evaluate("(TQC='CN3',veTqMoi(),!/điện nước/.test(document.getElementById('tqHv').innerText))") and 'Còn thiếu 115.000.000đ' in t and 'mỗi ngày' not in t, 'hoà vốn: thiếu khoản nhỏ thì báo, hết ngày mở cửa thì không ghi 0 ngày')
             await pg.evaluate("TQC='tat';HVON_D=Object.assign({},_d,{hv:null,thieu:['tiền thuê CN1'],cn:{CN1:{hv:null,da:1e6},CN2:{hv:null,da:0},CN3:{hv:null,da:0}}});veTqMoi()"); t = await pg.inner_text('#tqHv')
             kt('Chưa đủ số để tính. Thiếu: tiền thuê CN1' in t and 'Đã hoà vốn' not in t and '%' not in t, 'hoà vốn: thiếu khoản lớn thì không đưa số')
-            n = len(PHIEN_GIA['hvGoi']); await pg.evaluate("HVON_D=null;HVON_DANG=Date.now();veTqMoi()"); await pg.wait_for_timeout(200); g = len(PHIEN_GIA['hvGoi']); await pg.evaluate("HVON_DANG=Date.now()-31000;veTqMoi()"); await pg.wait_for_timeout(400)
-            kt(g == n and len(PHIEN_GIA['hvGoi']) == n + 1 and await pg.evaluate("!!HVON_D"), 'hoà vốn: máy chủ treo quá 30 giây thì tự gọi lại')
+            await pg.evaluate("HVON_LOI='Máy chủ bận';veTqMoi()"); kt('Chưa cập nhật được số mới: Máy chủ bận' in await pg.inner_text('#tqHv') and await pg.is_visible('#tqHv button'), 'hoà vốn: số cũ đang thiếu khoản mà tải mới lỗi thì có báo')
+            n = len(PHIEN_GIA['hvGoi']); PHIEN_GIA['hvTre'] = 1; await pg.evaluate("TQK='thang';HVON_D=null;HVON_CHO=300;hvonTai(1);hvonTai(1)"); await pg.wait_for_timeout(600); t = await pg.inner_text('#tqHv')
+            kt(len(PHIEN_GIA['hvGoi']) == n + 1 and 'máy chủ trả lời chậm' in t, 'hoà vốn: máy chủ treo thì tự báo, kỳ nào cũng vậy'); await pg.wait_for_timeout(900); PHIEN_GIA.pop('hvTre')
+            kt(await pg.evaluate("HVON_D === null"), 'hoà vốn: câu trả lời về muộn bị bỏ'); await pg.evaluate("HVON_CHO=3e4"); await pg.click('#tqHv button'); await pg.wait_for_timeout(400); kt(await pg.evaluate("!!HVON_D && HVON_LOI === ''"), 'hoà vốn: bấm Tải lại sau khi treo thì có số'); await pg.evaluate("TQK='nay'")
             PHIEN_GIA['hvTre'] = 1; await pg.evaluate("hvonTai(1);ra(1)"); await pg.wait_for_timeout(200)
             kt(await pg.evaluate("HVON_D === null && !document.getElementById('tqHv')"), 'hoà vốn: đăng xuất xoá số'); await pg.wait_for_timeout(1300); PHIEN_GIA.pop('hvTre')
             kt(await pg.evaluate("HVON_D === null"), 'hoà vốn: số tới muộn sau khi đăng xuất bị bỏ')
