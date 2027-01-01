@@ -24,8 +24,8 @@ function hvonPhan(x) { return (x * 100).toLocaleString('vi-VN', { maximumFractio
 function hvonTrong() {
   var d = HVON_D; if (!d) return '<h3>Hoà vốn tháng này</h3>' + (HVON_LOI ? '<p class="nho hvonCau">Chưa tải được: ' + esc(HVON_LOI) + '</p><button class="n" onclick="hvonTai(1)">Tải lại</button>' : '<p class="nho hvonCau">Đang tính…</p>');
   var cuLoi = HVON_LOI ? '<p class="nho hvonCau">Chưa cập nhật được số mới: ' + esc(HVON_LOI) + '</p><button class="n" onclick="hvonTai(1)">Tải lại</button>' : '';
-  var ks = HVON_CN.indexOf(TQC) < 0 ? HVON_CN : [TQC], mot = ks.length === 1, x = mot ? d.cn[TQC] : d, thieu = d.thieu || [], canh = (d.canh || []).filter(function (t) { var c = HVON_CN.filter(function (k) { return t.indexOf(k) >= 0; })[0]; return !c || ks.indexOf(c) >= 0; }), pt = hvonPt(x.da, x.hv), con = Math.max(0, x.hv - x.da);
-  if (thieu.length || !(d.hv > 0)) return '<h3>Hoà vốn tháng ' + (+d.th.slice(5)) + '</h3><p class="nho hvonCau">Chưa đủ số để tính' + (thieu.length ? '. Thiếu: ' + esc(thieu.join(', ')) : '') + '.</p>' +
+  var ks = HVON_CN.indexOf(TQC) < 0 ? HVON_CN : [TQC], mot = ks.length === 1, x = mot ? d.cn[TQC] || { da: 0 } : d, thieu = d.thieu || [], canh = (d.canh || []).filter(function (t) { var c = HVON_CN.filter(function (k) { return t.indexOf(k) >= 0; })[0]; return !c || ks.indexOf(c) >= 0; }), pt = hvonPt(x.da, x.hv), con = Math.max(0, x.hv - x.da);
+  if (thieu.length || !(d.hv > 0) || ks.some(function (c) { return !((d.cn[c] || {}).hv > 0); })) return '<h3>Hoà vốn tháng ' + (+d.th.slice(5)) + '</h3><p class="nho hvonCau">Chưa đủ số để tính' + (thieu.length ? '. Thiếu: ' + esc(thieu.join(', ')) : '') + '.</p>' +
     '<div class="hvonCau">Đã thu <b>' + tien(x.da) + '</b></div>' + cuLoi;
   var h = '<h3>Hoà vốn tháng ' + (+d.th.slice(5)) + (mot ? ' | ' + esc(TQC) : '') + ' <span class="hvonUoc">ước tính</span></h3><div class="hvonTo">' + tien(x.hv) + '</div>' + hvonThanh(pt, mot ? MAU_CN[TQC] : 'var(--vang)') +
     '<div class="hvonCau"><span class="cum">Đã thu <b>' + tien(x.da) + '</b></span> <span class="cum">(' + pt + '%)</span></div>';
