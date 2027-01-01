@@ -110,6 +110,9 @@ body.dangGo .thanh { display: none; }   /* 20/12: đang gõ/chọn thì ẩn tha
 .oca-dau { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; } .oca-dau b { font-size: 16px; }
 .oca-ng { padding: 8px 0; border-top: 1px solid var(--vien); } .oca-nut { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .oca-nut .kn2 { padding: 7px 10px; } .oca-nut .kn2.on { border-color: var(--vang); color: var(--vang); }
 .oca-canh { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--cam); border-radius: 12px; font-size: 14px; } .oca-canh b { color: var(--cam); } .oca-canh p { margin: 6px 0 0; } .oca-canh .oca-nut:empty { display: none; } .oca-canh .kn2 { min-height: 44px; }
+.tg-mo { width: 100%; min-height: 44px; margin-bottom: 4px; font-size: 14px; }
+#tgO label { display: block; margin: 12px 0 4px; font-size: 13px; color: var(--phu); } #tgO .oca-nut { margin-top: 0; } #tgO .kn2 { min-height: 44px; min-width: 44px; } #tgO .chinh { width: 100%; margin-top: 8px; } #tgO select, #tgO input { height: 44px; }
+.tg-ph { display: grid; gap: 8px; } .tg-r { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .tg-r > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; } .tg-r .kn2 { flex: none; }
 .oca-gap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--vien); }
 .tn { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; padding: 2px 6px; margin: 1px 0; border-radius: 999px; border: 1.5px solid transparent; line-height: 1.3; }
 /* lượt khách */
@@ -478,7 +481,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 <script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=881f22e1"></script>
 <script src="khach.js?v=d7c3e84f"></script>
 <script src="gio-nam.js?v=3d0b7916"></script><script src="dang-ky.js?v=fd01e738"></script>
-<script src="duyet.js?v=5feb8b60"></script>
+<script src="duyet.js?v=786bf550"></script><script src="them-gio.js?v=1ab00b98"></script>
 <script src="viec-ql.js?v=f2c2b5aa"></script><script src="luong.js?v=d28bd772"></script><script src="chi-ket.js?v=9d45b720"></script>
 <script src="so-tay.js?v=ffd9f388"></script>
 <script src="hoi-dap.js?v=595a6c95"></script>
@@ -790,7 +793,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.LuongQL.gan({ nv: nv, NV: d }); document.body.classList.toggle('ql-pc', !!d.ql); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ThemGio.gan({ nv: nv }); window.LuongQL.gan({ nv: nv, NV: d }); document.body.classList.toggle('ql-pc', !!d.ql); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.HoiDap.gan({ API: API, nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';

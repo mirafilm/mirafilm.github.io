@@ -110,7 +110,9 @@
     }).join('') : '<p class="cai">Không có cảnh báo.</p>') + '</div>';
     // 18/12: giữ số quản lý đang gõ khi danh sách tự làm mới (bản lưu trong máy → số mới từ máy chủ)
     var go = {}; [].forEach.call(document.querySelectorAll('#dyNoi input[id]'), function (i) { if (i.value !== i.defaultValue) go[i.id] = i.value; });
-    $('dyNoi').innerHTML = h;
+    // 01/01/2027 quản lý cộng thêm giờ công (them-gio.js)
+    $('dyNoi').innerHTML = '<button type="button" class="kn2 tg-mo" id="tgMo">+ Thêm giờ công</button>' + h;
+    $('tgMo').onclick = function () { window.ThemGio.mo(); };
     Object.keys(go).forEach(function (k) { var i = $(k); if (i) i.value = go[k]; });
     // Giờ vào thật ↔ số phút muộn: sửa ô nào ô kia tự tính theo giờ bắt đầu ca
     function phutTu(bd, g) { var a = /^(\d\d):(\d\d)/.exec(bd), b = /^(\d\d):(\d\d)/.exec(g); if (!a || !b) return null; var p = (+b[1] * 60 + +b[2]) - (+a[1] * 60 + +a[2]); if (p < -720) p += 1440; return p; }

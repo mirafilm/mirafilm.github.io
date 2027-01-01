@@ -212,6 +212,12 @@
     if (lenh === 'baoQuenVao') { S.caCu.forEach(function (r) { if (r.thieu && r.id === a.id) r.bao = 'cho'; }); return { ok: true }; }
     if (lenh === 'duyetVT') { (S.gio || []).forEach(function (r) { if (r.id === a.id) r.xm = a.coMat ? 'dong' : 'tuchoi'; }); return { ok: true }; }
     if (lenh === 'duyetGio') { (S.gio || []).forEach(function (r) { if (r.id === a.id) r.duyet = a.dong ? 'dong' : 'tuchoi'; }); return { ok: true }; }
+    // 01/01/2027 quản lý cộng thêm giờ công (bản thử)
+    if (lenh === 'tgDS') { if (!S.tg) S.tg = [{ id: 1, cn: 'CN2', ngay: cong(hom(), -2), ca: 'Ca 2', ten: 'Thu Tâm', phut: 20, lyDo: 'Ca sau đến trễ', nguoi: 'Hoa Trúc' }];
+      var tgCa = []; [0, -1, -2, -3].forEach(function (n) { [['CN1', 'Ca 1', ['Huỳnh Như', 'Bảo Hân']], ['CN2', 'Ca 1', ['Tú', 'Thế Hùng']], ['CN2', 'Ca 2', ['Thu Tâm', 'Trúc Anh']], ['CN3', 'Ca 1', ['Kim Thoa', 'Khiết Miêu']]].forEach(function (x) { if (n || x[1] === 'Ca 1') tgCa.push({ cn: x[0], ngay: cong(hom(), n), ca: x[1], nv: x[2] }); }); });
+      return { hom: hom(), toiDa: 240, ca: tgCa, ds: S.tg }; }
+    if (lenh === 'tgThem') { if ((S.tg || []).some(function (r) { return r.cn === a.cn && r.ngay === a.ngay && r.ca === a.ca && r.ten === a.ten; })) loi(a.ten + ' đã được cộng giờ ở ca này'); S.tg.unshift(Object.assign({ id: Date.now(), nguoi: S.ten }, a)); return { ok: true }; }
+    if (lenh === 'tgXoa') { S.tg = S.tg.filter(function (r) { return r.id !== a.id; }); return { ok: true }; }
     if (lenh === 'lichSu') return S.caCu;
     if (lenh === 'doiMK') return { tok: 'demo', vai: 'nv' };
     if (lenh === 'sbPhong') { if (!SB || a.cn !== 'CN2') return { ds: [] }; return sbXem(); }

@@ -209,6 +209,13 @@ def gia_lap(fn, a):
         if lenh == 'dsGio':
             return PHIEN_GIA.setdefault('gio', [{'id': 7, 'ten': 'Bảo Hân', 'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'vao': '2026-12-04 13:25:00', 'ra': '2026-12-04 18:10:00', 'kt': '2026-12-04 17:30:00', 'vt': {'tt': 'ok'}, 'ly_do': 'Khách đông', 'them': 40, 'som': 0, 'duyet': 'cho', 'ghi': ''},
                                                 {'id': 8, 'ten': 'Tú', 'cn': 'CN2', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'vao': '2026-12-04 09:25:00', 'ra': '', 'kt': '2026-12-04 13:30:00', 'vt': {'tt': 'khong', 'loi': 'chưa cho phép định vị'}, 'ly_do': '', 'them': 0, 'som': 0, 'duyet': '', 'ghi': ''}])
+        if lenh == 'tgDS':   # 01/01/2027 quản lý cộng thêm giờ công
+            return {'hom': '2026-12-04', 'toiDa': 240, 'ca': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Bảo Hân', 'Huỳnh Như']}, {'cn': 'CN1', 'ngay': '2026-12-03', 'ca': 'Ca 2', 'nv': ['Huỳnh Như']}, {'cn': 'CN2', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Tú']}], 'ds': PHIEN_GIA.setdefault('tg', [])}
+        if lenh == 'tgThem':
+            if a[2]['phut'] == 99: raise ValueError('Bảo Hân đã được cộng 15 phút ở ca này')
+            PHIEN_GIA['tg'].insert(0, {'id': 5, 'nguoi': 'Ngọc Anh', **a[2]}); PHIEN_GIA['tgThem'] = a[2]; return {'ok': True}
+        if lenh == 'tgXoa':
+            PHIEN_GIA['tgXoa'] = a[2]; PHIEN_GIA['tg'] = []; return {'ok': True}
         if lenh == 'duyetGio':
             PHIEN_GIA['duyetGio'] = a[2]
             for r in PHIEN_GIA.get('gio', []):
@@ -2009,6 +2016,21 @@ async def main():
         kt('Cần duyệt' in t and 'xoay gấp' in t, 'quản lý: thấy yêu cầu xoay gấp chờ duyệt')
         kt('làm thêm 40 phút' in t and 'vào ca không xác minh vị trí' in t.lower(), 'quản lý: làm thêm chờ duyệt + vào ca không xác minh vị trí')
         kt('Đối chiếu công 7 ngày' in t and '2 cần duyệt' in t and 'Quên vào ca' in t and 'Em làm liền Ca 2 sang Ca 3' in t, 'quản lý: đối chiếu công – quên vào ca + lời báo nhân viên')
+        # 01/01/2027: quản lý cộng thêm giờ công khi app không tự ghi
+        await pg.click('#tgMo'); await pg.wait_for_selector('#tgLuu')
+        await pg.click('#tgLuu'); kt('Chọn bạn' in await pg.inner_text('#tgBao') and 'tgThem' not in PHIEN_GIA, 'thêm giờ công: chưa chọn tên thì không gửi')
+        await pg.click('#tgO [data-ten="Bảo Hân"]'); await pg.fill('#tgPhut', '300'); await pg.click('#tgLuu'); kt('1 tới 240' in await pg.inner_text('#tgBao'), 'thêm giờ công: quá 240 phút thì báo')
+        await pg.click('#tgO [data-phut="15"]'); await pg.click('#tgLuu'); kt('lý do' in await pg.inner_text('#tgBao') and 'tgThem' not in PHIEN_GIA, 'thêm giờ công: thiếu lý do thì báo')
+        await pg.fill('#tgLy', 'Ca 2 đến trễ'); kt(await pg.inner_text('#tgLuu') == 'Cộng 15 phút cho Bảo Hân', 'thêm giờ công: nút ghi rõ số phút và tên')
+        await pg.select_option('#tgNgay', '2026-12-03'); kt(await pg.locator('#tgO [data-ten]').all_inner_texts() == ['Huỳnh Như'] and await pg.inner_text('#tgLuu') == 'Cộng giờ' and await pg.input_value('#tgLy') == 'Ca 2 đến trễ', 'thêm giờ công: đổi ngày thì bỏ tên không có trong ca, giữ lý do')
+        await pg.select_option('#tgNgay', '2026-12-04'); await pg.click('#tgO [data-ten="Bảo Hân"]'); await pg.fill('#tgPhut', '99'); await pg.click('#tgLuu'); await pg.wait_for_timeout(300)
+        kt('đã được cộng' in await pg.inner_text('#tgBao') and await pg.input_value('#tgPhut') == '99' and await pg.locator('#tgLuu').is_enabled(), 'thêm giờ công: máy chủ từ chối thì báo, giữ chữ đã nhập')
+        await pg.click('#tgO [data-phut="15"]'); await pg.click('#tgLuu'); await pg.wait_for_selector('#tgO [data-huy]')
+        kt(PHIEN_GIA.get('tgThem') == {'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'ten': 'Bảo Hân', 'phut': 15, 'lyDo': 'Ca 2 đến trễ'} and '+15 phút' in await pg.inner_text('#tgO'), 'thêm giờ công: gửi đúng ca, tên, phút, lý do (%s)' % PHIEN_GIA.get('tgThem'))
+        await chup(pg, 'nv-them-gio', False)
+        await pg.click('#tgO [data-huy]'); await pg.wait_for_timeout(200); chua = 'tgXoa' not in PHIEN_GIA; await pg.click('#tgO [data-huy]'); await pg.wait_for_timeout(400)
+        kt(chua and PHIEN_GIA.get('tgXoa') == {'id': 5} and not await pg.locator('#tgO [data-huy]').count(), 'thêm giờ công: huỷ phải bấm 2 lần')
+        await pg.keyboard.press('Escape'); kt(not await pg.locator('#tgO').count(), 'thêm giờ công: Escape đóng màn')
         # 18/12: vào muộn – QL soi cam, sửa giờ vào thật 17:45 → app tự tính muộn 15′ (app bấm 18:09 = 39′)
         k = 'CN2|2026-12-17|Ca 3|Ngọc Bích|vao_muon'
         kt(await pg.input_value('[id="dcP%s"]' % k) == '39' and await pg.input_value('[id="dcG%s"]' % k) == '18:09', 'vào muộn: mặc định 39′ theo giờ bấm app 18:09')
