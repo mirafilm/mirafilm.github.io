@@ -9,8 +9,9 @@
   function dong(t, phu, s, mau) { return '<div class="lt-d"><span>' + t + (phu ? '<small>' + phu + '</small>' : '') + '</span><b' + (mau ? ' class="' + mau + '"' : '') + '>' + s + '</b></div>'; }
   function the(th, ql) {
     var t = th.tong, dat = th.ca.filter(function (c) { return c.thuong; }).length;
-    return '<div class="the lt"><h2>Lương ' + e(th.nhan.toLowerCase()) + (th.chay ? ', tạm tính' : '') + '</h2><p class="lt-to"><b>' + tien(t.tong) + 'đ</b></p>' +
-      (th.lech ? '<p class="lt-lech">Bảng lương đang ghi ' + tien(t.tong + th.lech) + 'đ, khác số trên. Nhắn quản lý kiểm lại.</p>' : '') +
+    var cho = !th.chay && th.tuan.some(function (w) { return w.d && w.d !== 'ok'; });   // tháng đã hết mà còn tuần chưa duyệt: số còn có thể đổi
+    return '<div class="the lt"><h2>Lương ' + e(th.nhan.toLowerCase()) + (th.chay ? ', tạm tính' : cho ? ', chờ duyệt' : '') + '</h2><p class="lt-to"><b>' + tien(t.tong) + 'đ</b></p>' +
+      (th.lech ? '<p class="lt-lech">' + (t.tong + th.lech ? 'Bảng lương đang ghi ' + tien(t.tong + th.lech) + 'đ, khác số trên.' : 'Bảng lương chưa có tên bạn ở tháng này.') + ' Nhắn quản lý kiểm lại.</p>' : '') +
       dong('Lương ca', t.ca + ' ca, ' + so(t.gio) + ' giờ', tien(t.luong)) +
       dong('Thưởng doanh thu', dat ? dat + ' ca đạt mốc' : 'chưa ca nào đạt', tien(t.thuong)) +
       (t.dcGio || th.dc.some(function (x) { return x.phut; }) ? dong('Điều chỉnh giờ', 'làm thêm, đi trễ, chia ca', dau(t.dcGio), t.dcGio < 0 ? 'tru' : '') : '') +
@@ -31,7 +32,7 @@
   }
   function ds(th, luc) {
     return (th.tuan.length ? th.tuan.map(function (w) { return tuan(w, th); }).reverse().join('') : '<div class="the"><p class="cai">Chưa có ca nào trong tháng.</p></div>') +
-      '<p class="cai">Tính theo Chốt ca. Quản lý duyệt từng tuần, từ thứ Hai sau khi hết tuần. Thấy số chưa đúng thì nhắn quản lý chi nhánh đó. Cập nhật lúc ' + e(luc || '') + '.</p>';
+      '<p class="cai">Tính theo Chốt ca. Hết tuần thì quản lý mới duyệt được. Thấy số chưa đúng thì nhắn quản lý chi nhánh đó. Cập nhật lúc ' + e(luc || '') + '.</p>';
   }
   window.LuongToi = { the: the, ds: ds };
 })();

@@ -477,7 +477,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
 <script src="/chung/nut.js?v=f9ce79b2"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
 <script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=fd661c68"></script>
 <script src="khach.js?v=d7c3e84f"></script>
-<script src="gio-nam.js?v=3d0b7916"></script><script src="luong-toi.js?v=f93db578"></script><script src="dang-ky.js?v=12aac558"></script>
+<script src="gio-nam.js?v=3d0b7916"></script><script src="luong-toi.js?v=d7695497"></script><script src="dang-ky.js?v=de09da21"></script>
 <script src="duyet.js?v=5feb8b60"></script>
 <script src="viec-ql.js?v=f2c2b5aa"></script><script src="luong.js?v=d28bd772"></script><script src="chi-ket.js?v=9d45b720"></script>
 <script src="so-tay.js?v=ffd9f388"></script>
@@ -504,13 +504,15 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   // 05/12 nhanh hơn: lệnh chỉ đọc → hiện NGAY dữ liệu lần trước (lưu trong máy), rồi tự thay bằng số mới khi máy chủ trả về.
   // ve(d, cu): cu = true khi đang là dữ liệu cũ. Mất mạng mà có dữ liệu cũ → giữ nguyên, không báo lỗi đè lên.
   function nhoK(lenh, a) { return 'mfnv_c|' + XEM + '|' + lenh + '|' + JSON.stringify(a || {}); }
+  var LUOT = 0;   // 02/01/2027: tăng mỗi lần đăng xuất. Trả lời về sau khi đã đăng xuất thì bỏ, không lưu vào máy, không vẽ cho người sau
   function nho(lenh, a, ve) {
-    a = a || {}; var k = nhoK(lenh, a), cu = null; try { cu = JSON.parse(localStorage.getItem(k) || 'null'); } catch (x) { }
+    a = a || {}; var lt = LUOT, k = nhoK(lenh, a), cu = null; try { cu = JSON.parse(localStorage.getItem(k) || 'null'); } catch (x) { }
     if (cu && ve) try { ve(cu.d, true); } catch (x) { console.error(x); }
     return nv(lenh, a).then(function (d) {
+      if (lt !== LUOT) return new Promise(function () { });
       var s = JSON.stringify(d); try { localStorage.setItem(k, JSON.stringify({ d: d })); } catch (x) { }
       if (ve && (!cu || JSON.stringify(cu.d) !== s)) ve(d, false); return d;
-    }, function (er) { if (cu && /Mất kết nối/.test(er.message)) { bao('Đang mất mạng, app hiện số liệu lần trước.'); return cu.d; } throw er; });
+    }, function (er) { if (lt !== LUOT && /Mất kết nối/.test(er.message)) return new Promise(function () { }); if (cu && /Mất kết nối/.test(er.message)) { bao('Đang mất mạng, app hiện số liệu lần trước.'); return cu.d; } throw er; });
   }
   function nhoDoc(lenh, a) { try { var x = JSON.parse(localStorage.getItem(nhoK(lenh, a || {})) || 'null'); return x && x.d; } catch (e) { return null; } }
   function xoaNho() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mfnv_c|') === 0) localStorage.removeItem(k); }); } catch (x) { } }
@@ -573,7 +575,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   [].forEach.call(document.querySelectorAll('#segCa button'), function (b) { b.onclick = function () { chonSeg(b.getAttribute('data-s')); }; });
   function moKhachCN(cn) { window.Khach.dat(cn); chonTab('tabCa'); chonSeg('segKhach'); }
 
-  function moDN(t) { $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); if (window.DEM && NV) DEM.gui(); NV = null; if (window.UuDai) window.UuDai.dong(); if (window.DangKy) window.DangKy.dong(); [].forEach.call(document.querySelectorAll('.oca'), function (x) { x.remove(); }); clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
+  function moDN(t) { LUOT++; $('thanh').classList.add('an'); document.body.classList.remove('co-thanh'); if (window.DEM && NV) DEM.gui(); NV = null; if (window.UuDai) window.UuDai.dong(); if (window.DangKy) window.DangKy.quen(); [].forEach.call(document.querySelectorAll('.oca'), function (x) { x.remove(); }); clearInterval(DH); clearInterval(TT); $('khoiCN').classList.add('an'); $('tenNV').textContent = ''; $('nChuong').classList.add('an'); hien('mDN'); $('baoDN').textContent = t || ''; try { localStorage.removeItem('mfnv_vao'); localStorage.removeItem('mfnv_nv'); } catch (e) { } xoaNho(); }
 
   // Vào ca: theo lịch (máy chủ kiểm) + GPS trong 150 m quanh tiệm (quản lý ghim vị trí ở Thêm). Ra ca lệch giờ hết ca > 15′ → ghi lý do.
   function layViTri() {
@@ -806,6 +808,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     veDay();
     if (window.Notification && Notification.permission === 'granted') batDay(false);   // giữ đăng ký luôn mới (đổi máy / hết hạn)
     if (/#duyet/.test(location.hash) && d.ql) chonTab('tabDuyet');
+    if (/#luong/.test(location.hash) && d.ql) moLuong();   // 02/01/2027 chuông nhắc duyệt lương tuần
     if (/#tb/.test(location.hash)) chonTab('tabTB');
     if (/#lich/.test(location.hash)) chonTab('tabLich');
     if (/#hd|#sotay/.test(location.hash)) chonTab('tabHoiDap');   // 21/12 chuông Hỏi đáp (#hd; chuông cũ #sotay)   // 20/12 chuông "Anh Hào đã trả lời câu em hỏi" → Sổ tay   // 18/12 thông báo được thêm chi nhánh → mở Lịch
@@ -813,6 +816,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
     try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
   }
+  function moLuong() { chonTab('tabDuyet'); var b = document.querySelector('#segQL [data-q="lgNoi"]'); if (b) b.click(); }
   function vao() {
     var daTai = {};
     return nho('vao', {}, function (d, cu) { if (cu) apDung(d, true, daTai); }).then(function (d) {
@@ -873,6 +877,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) {
     if (ev.data && ev.data.banMoi) { if (!DA_BAM && Date.now() - BAT_DAU < 10000) location.reload(); else CO_BAN_MOI = true; return; }
     if (ev.data && /#duyet/.test(ev.data.mo || '') && NV && NV.ql) chonTab('tabDuyet');
+    if (ev.data && /#luong/.test(ev.data.mo || '') && NV && NV.ql) moLuong();
     if (ev.data && /#tb/.test(ev.data.mo || '') && NV) { window.ThongBao.tai(); chonTab('tabTB'); }
     if (ev.data && /#hd|#sotay/.test(ev.data.mo || '') && NV) chonTab('tabHoiDap');
     if (ev.data && /#lich/.test(ev.data.mo || '') && NV) chonTab('tabLich');
