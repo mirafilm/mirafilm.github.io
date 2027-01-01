@@ -148,7 +148,7 @@
   }
   function thuongMau(v, cn) {   // bản thử: mốc mẫu như ca 1 ngày thường; máy chủ thật tính theo ngày, ca, chi nhánh
     var dt = [v.dtTM, v.ckBooth, v.pkTM, v.pkCK].reduce(function (t, x) { return t + (+x || 0); }, cn === 'CN2' ? 800000 : 0), m = (MOC[cn] || MOC.CN1).A, dat = m.filter(function (x) { return x[0] <= dt; }).pop();
-    return dat ? { tien: dat[1], moc: dat[0] } : { tien: 0, moc: m[0][0], thieu: m[0][0] - dt, tienMoc: m[0][1] };
+    return dat ? { tien: dat[1], moc: dat[0] } : null;
   }
   function ccGui(a) {
     if (S.cc[keyCC(a)] && !S.ql) loi('Ca này đã gửi chốt ca, chỉ quản lý được sửa');
