@@ -1018,6 +1018,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None, di_don
             if giu and giu[0] in (d.get('args') or []): await giu[1].wait()
             if PHIEN_GIA.get('tre'):   # giả lập mạng chậm (giây)
                 await asyncio.sleep(PHIEN_GIA['tre'])
+            tc = PHIEN_GIA.get('tu_choi')   # (tên lệnh, việc xảy ra trước đó): máy chủ từ chối vì tab khác vừa bấm
+            if tc and tc[0] in (d.get('args') or []): PHIEN_GIA.pop('tu_choi'); tc[1](); return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': False, 'err': 'Khách này vừa được trừ lượt hoặc lấy mã. Xem lại số lượt còn rồi bấm tiếp'}), headers={'Access-Control-Allow-Origin': req.headers.get('origin') or '*', 'Access-Control-Allow-Credentials': 'true'})
             if PHIEN_GIA.get('rot_truoc') in (d.get('args') or [0]): PHIEN_GIA.pop('rot_truoc'); return await route.abort()   # rớt mạng khi lệnh chưa tới máy chủ
             try:
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
@@ -2246,6 +2248,14 @@ async def main():
         kt(k34['tay'] == 2 and 'Mạng vừa rớt' in t and 'Còn 2/4 lượt' in t, 'KM chờ: bạn khác vừa trừ, lệnh của mình chưa tới máy chủ thì không báo là đã ghi')
         await pg.click('#kmDs [data-mo="34"]'); await pg.click('#kmDs [data-mo="34"]'); await pg.wait_for_selector('#kmLay'); PHIEN_GIA['hong_sau'] = 'kmDung'; await hai_lan(); await pg.wait_for_timeout(900)
         kt(k34['tay'] == 3 and 'Mạng vừa rớt' in await pg.inner_text('#kmDs') and await pg.locator('#kmLay').is_disabled(), 'KM chờ: máy chủ ghi xong mà trả trang lỗi thì cũng khoá nút')
+        # 02/01 Codex: trừ lượt cuối rồi rớt mạng thì nút Bỏ cũng khoá; máy chủ từ chối thì không nhận mã của tab khác là mã vừa lấy; đóng thẻ không mất mã
+        await pg.click('#kmDs [data-mo="34"]'); await pg.click('#kmDs [data-mo="34"]'); await pg.wait_for_selector('#kmLay'); PHIEN_GIA['rot_sau'] = 'kmDung'; await hai_lan(); await pg.wait_for_timeout(900)
+        kt(k34['dung'] and await pg.locator('#kmDs [data-bo="34"]').is_disabled(), 'KM chờ: rớt mạng lúc trừ lượt cuối thì nút Bỏ cũng khoá'); await pg.click('#kmDs [data-mo="34"]'); kt(await pg.locator('#kmDs [data-bo="34"]').is_enabled(), 'KM chờ: đóng thẻ rồi thì bỏ được')
+        k36 = dict(k34, id=36, sdt='0900006636', dv='Bất kì', dung=False, ngay='', luot=4); [k36.pop(x, None) for x in ('tay', 'lan', 'ma')]; PHIEN_GIA['km'] = PHIEN_GIA['km'] + [k36, dict(k36, id=37, sdt='0900006637')]
+        await pg.fill('#kmQ', '663'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="36"]'); await pg.wait_for_selector('#kmLay'); await pg.click('#kmDs [data-noi="pb"]'); await pg.click('#kmDs [data-kg="50000"]'); await hai_lan(); await pg.wait_for_timeout(500); await pg.click('#kmDs [data-mo="36"]'); await pg.click('#kmDs [data-mo="36"]')
+        kt(await pg.locator('.kmd:has([data-mo="36"]) .ud-xong .ud-to').count() == 1, 'KM chờ: đóng mở thẻ thì mã chưa đưa khách vẫn còn'); await pg.click('#kmDs [data-xong="36"]'); kt(await pg.locator('.kmd:has([data-mo="36"]) .ud-xong').count() == 0, 'KM chờ: bấm Đã đưa khách thì mã thôi hiện')
+        PHIEN_GIA['tu_choi'] = ('kmLay', lambda: [x for x in PHIEN_GIA['km'] if x['id'] == 36][0]['ma'].insert(0, {'ma': '577777', 'gia': 50000, 'tt': 'Chưa dùng', 'luc': '2027-01-02 04:00:00', 'boi': 'Vân Uyên'})); await hai_lan(); await pg.wait_for_timeout(900)
+        t = await pg.inner_text('#kmDs'); kt('vừa được trừ lượt' in t and 'Đã lấy được' not in t and await pg.locator('.ud-xong .ud-to').count() == 0, 'KM chờ: máy chủ từ chối thì báo đúng lời từ chối, không nhận mã của tab khác')
         await pg.fill('#kmQ', '6635'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="35"]'); await pg.wait_for_selector('#kmSuaLuu'); await pg.click('#kmDs [data-kly="3"]'); await pg.click('#kmSuaLuu'); await pg.wait_for_timeout(500); k35 = [x for x in PHIEN_GIA['km'] if x['id'] == 35][0]; kt(k35['dung'] and k35['lyId'] == 3, 'KM chờ: khách đã xong chỉ đổi lý do thì không mở lại lượt')
         await pg.click('#tabUuDai [data-cn="%s"]' % cn1); await pg.wait_for_selector('#kmQ')
         PHIEN_GIA['km'] = giu_km; PHIEN_GIA['ud'].update({'da': json.loads(giu_ud), 'con': con0})
