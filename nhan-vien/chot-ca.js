@@ -265,7 +265,7 @@
     if ($('ccGT')) $('ccGT').oninput = function () { V.giaiTrinh = this.value; luuNhap(); var b = $('ccGui'); if (b) b.disabled = thieu(V) || !duGT(LECH_TO); };
     [].forEach.call(document.querySelectorAll('[data-hoi]'), function (b) { b.onclick = function () {
       var k = b.getAttribute('data-hoi'), gt = b.getAttribute('data-gt');
-      if (soO() !== DA_VE) { ve(); if (!LECH_TO) return; }   // điện thoại: vừa gõ số xong chạm luôn câu trả lời thì tính lại trước, rồi nhận câu vừa chạm cho số mới
+      if (soO() !== DA_VE) { ve(); if (!LECH_TO || k === 'ly') return; }   // điện thoại: vừa gõ số xong chạm luôn câu trả lời thì tính lại trước rồi mới nhận. Riêng lý do phải chọn khi đã thấy số lệch mới
       V.hoi = V.hoi || {};
       if (k === 'pk' && gt === 'khong') { delete V.hoi.pk; luuNhap(); ve(); $('ccPkTM').focus(); $('ccPkTM').scrollIntoView({ block: 'center' }); return; }
       if (k === 'hoan' && gt === 'khong' && daCoHoan(D)) { A.bao('Ca này đã ghi khoản hoàn. Ghi nhầm thì bấm xoá ở dòng Chi tiền mặt.'); return; }
