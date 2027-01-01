@@ -180,7 +180,7 @@
     return '<section class="ddi" id="duong-di"><div class="sechead"><h2 class="h2c disp">' + (vi ? 'Đường đi' : 'Directions') + '</h2></div>' + (ds.length > 1 ? '<div class="ddN">' + ds.map(function (x, i) { return '<button type="button" data-dd="' + i + '" aria-pressed="' + (i === ddMo) + '"><b>' + E((MF.BR.filter(function (b) { return b.cn === x.ma_noi_bo; })[0] || {}).dn || x.quan) + '</b>' + E(MF.tr(x.duong)) + '</button>'; }).join('') + '</div>' : '') + '<div class="ddL">' + ds.map(function (x, i) {
       return '<article class="ddT' + (i === ddMo ? ' on' : '') + '">' + (MF.soDo ? MF.soDo(x.ma_noi_bo) : '') + '<h3 class="disp">' + E(MF.tr(x.dia_chi)) + '</h3><span data-diem="' + x.ma_noi_bo + '">' + diem(x.ma_noi_bo) + '</span>' + (x.duong_di ? '<p>' + E(MF.tr(x.duong_di)) + '</p>' : '') +
         ((x.gui_xe || []).length ? '<h4>' + (vi ? 'Chỗ gửi xe' : 'Parking') + '</h4><ul>' + x.gui_xe.map(function (g) { return '<li><b>P</b><div><strong>' + E(MF.tr(g.ten)) + '</strong>' + (g.ghi ? '<span>' + E(MF.tr(g.ghi)) + '</span>' : '') + (g.ban_do ? '<a target="_blank" rel="noopener" href="' + E(g.ban_do) + '">' + (vi ? 'Mở bản đồ chỗ gửi xe' : 'Open parking on the map') + '</a>' : '') + '</div></li>'; }).join('') + '</ul>' : '') +
-        '<a class="pill line" target="_blank" rel="noopener" href="' + E(x.ban_do) + '">' + (vi ? 'Chỉ đường' : 'Get directions') + '</a></article>';
+        '<a class="pill line" target="_blank" rel="noopener" href="' + E(x.ban_do) + '">' + (vi ? 'Mở Google Maps' : 'Open Google Maps') + '</a></article>';
     }).join('') + '</div></section>';
   }
   function layDiem() {
