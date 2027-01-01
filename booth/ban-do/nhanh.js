@@ -20,7 +20,7 @@ window.MFBD_NH = function (goc, { e, NUT, nhom, TT, mo }) {
     // chia hai bên sao cho cao gần bằng nhau: thử mọi cách chia (nhiều nhất 11 nhóm), giữ thứ tự nhóm trong từng bên
     let trai = 0; if (hai) for (let m = 1, d0 = 1e9; m < 1 << (co.length - 1); m++) { const d = Math.abs(tong - 2 * co.reduce((t, x, i) => t + (m >> i & 1 ? x.so : 0), 0)); if (d < d0) { d0 = d; trai = m; } }
     const ben = (cls, l) => e('div', { cls: 'nh-ben ' + cls }, l.map(x => x.x));
-    cay.replaceChildren(...(tong ? [hai ? ben('trai', co.filter((x, i) => trai >> i & 1)) : null, e('b', { cls: 'nh-tam' }, 'Mirafilm'), ben('phai', co.filter((x, i) => !(trai >> i & 1)))].filter(Boolean) : [e('p', { cls: 'nho' }, 'Không có việc nào ở các chặng đang chọn.')]));
+    cay.replaceChildren(...(tong ? [hai ? ben('trai', co.filter((x, i) => trai >> i & 1)) : null, e('div', { cls: 'nh-tam' }, e('img', { src: '/nhan-vien/icon-mf.svg', alt: 'Mirafilm' })), ben('phai', co.filter((x, i) => !(trai >> i & 1)))].filter(Boolean) : [e('p', { cls: 'nho' }, 'Không có việc nào ở các chặng đang chọn.')]));
     yen.replaceChildren(...(lang.length && tong ? ['Không có việc: ', ...lang.map((g, i) => [i ? ', ' : '', e('button', { on: () => mo.nhom(g) }, g.ten)]).flat()] : []));
     toi(); day();
   }
