@@ -39,7 +39,7 @@ function veSbThe() {   // Tổng quan: 1 dòng, bấm mở tab
     var e = document.createElement('button'); e.id = 'sbThe'; e.className = 'the sbThe'; e.setAttribute('onclick', "kemDuoc()?moKem('sb',{},this):tab('sb')");
     e.innerHTML = '<span class="sbT"><b>Self-booth hôm nay</b><small><span class="cum">' + n + ' khách</span> <span class="cum">| ' + g.xong.length + ' xong</span> <span class="cum">| ' + g.nay.length + ' đang làm</span></small></span>' +
       (g.ton.length ? '<span class="nhan do">' + g.ton.length + ' cần nhắc</span>' : '<span class="nhan la">Không sót khách</span>') + '<span class="sbMui" aria-hidden="true">›</span>';
-    var t = document.querySelector('#tq .tqTrai .tqHero'); if (t) t.insertAdjacentElement('afterend', e);
+    var t = $('tqHv') || document.querySelector('#tq .tqTrai .tqHero'); if (t) t.insertAdjacentElement('afterend', e);
   }, function () { });
 }
 function veSb() {
