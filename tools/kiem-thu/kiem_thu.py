@@ -148,6 +148,7 @@ def gia_lap(fn, a):
             raise CanMa('Nhập mã 6 số trong app xác thực, hoặc một mã dự phòng' if len(a) < 3 else 'Mã chưa đúng hoặc đã dùng – chờ mã mới rồi nhập lại')
         vai = 'admin' if a[0].startswith('admin') else 'dh' if a[0].startswith('dh') else 'nv' if a[0].lower().startswith('nv') else 'ql'
         PHIEN_GIA['tok'] = 'tok-' + vai   # giả lập cookie httpOnly: trang gửi token rỗng, máy chủ đọc từ "cookie"
+        PHIEN_GIA['dn'] = (PHIEN_GIA['tok'], a[0])   # mở lại phiên (khung mở kèm, nạp lại trang) phải ra đúng người vừa đăng nhập, như máy chủ thật
         return {'email': a[0], 'vai': vai, 'ten': 'Minh Thử' if vai == 'dh' else 'Thử'}
     if fn == 'btStory':   # 10/12 album: khách chọn đồng ý / chỉnh sau / không
         x = a[0]
@@ -622,6 +623,8 @@ def gia_lap(fn, a):
             raise ValueError('Phiên đăng nhập đã hết – đăng nhập lại')
         if a[0] == 'tok-ql' and lenh not in ('vao', 'tongQuan', 'phien', 'sbBC', 'ma', 'maTQ', 'maSuaLy', 'taoMa', 'xoaMa', 'doiSoat', 'maySong', 'caChot', 'soiDS', 'vaoCaTQ'):
             raise ValueError('Tài khoản không có quyền này')
+        if lenh == 'vao' and PHIEN_GIA.get('dn', ('',))[0] == a[0]:
+            e = PHIEN_GIA['dn'][1]; v = a[0][4:]; return {'email': e, 'vai': v, 'ten': 'Minh Thử' if v == 'dh' else 'Thử', 'pv': ['CN1', 'CN2', 'CN3']}
         if lenh == 'vao' and a[0] == 'tok-ql':
             return {'email': 'na@gmail.com', 'vai': 'ql', 'nv': True, 'ten': 'Ngọc Anh', 'pv': ['CN1', 'CN3']}
         if lenh in ('tbQL', 'tbHen', 'tbHenHuy'):   # 23/12 /booth › Nhân viên › Thông báo NV: hẹn giờ đăng – giống cloudflare/src/thong-bao.js
@@ -990,8 +993,8 @@ async def kiem_doi_nguoi(b):   # 02/01/2027: đăng xuất rồi người khác 
     await vao(k, 'quanly@example.test'); await pg.wait_for_timeout(600)
     kt(await pg.evaluate("TOI && TOI.vai === 'ql' && !window._dau"), 'đổi người: người khác đăng nhập trong ngăn mở kèm thì trang ngoài cũng tải lại')
     PHIEN_GIA['tok'] = 'tok-ql'; await pg.evaluate("ra(1)"); await vao(pg, 'admin@example.test')
-    for t in ('at', 'ma', 'dg'):   # hết phiên khi tab còn đang tải: không được sinh lỗi JS
-        await pg.evaluate("t => tab(t)", t); await asyncio.sleep(.4); PHIEN_GIA['tok'] = ''; await pg.evaluate("t => tab(t)", t); await asyncio.sleep(.4)
+    for t in ('at', 'ma', 'dg', 'gia'):   # hết phiên khi tab còn đang tải: không được sinh lỗi JS
+        await pg.evaluate("t => tab(t)", t); await asyncio.sleep(.4); PHIEN_GIA['tok'] = ''; await pg.evaluate("t => { tab(t); if (t === 'gia') { taiKhung(); goi('vao'); } }", t); await asyncio.sleep(.5)
         kt(await pg.evaluate("TOI === null && /đã hết/.test($('baoDN').textContent)") and not pg._loi, 'đổi người: hết phiên ở tab %s thì về màn đăng nhập, không lỗi JS %s' % (t, pg._loi)); await vao(pg, 'admin@example.test')
     await pg.evaluate("window._in = 0; window.print = () => window._in++; tab('ma')"); await asyncio.sleep(.5)
     PHIEN_GIA['giu_cu'] = ('maPhat', asyncio.Event()); await pg.evaluate("MA_DS = [{ ma: '482913', gia: 30000 }]; chon = () => ['482913']; window.confirm = () => true; inDs()"); await asyncio.sleep(.2)
