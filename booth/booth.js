@@ -1,4 +1,4 @@
-/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB */
+/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB, kyThieu */
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 // máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare mirafilm-api)
 function mayChu() { return MC || (MC = cauHinh().then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' })); }
@@ -543,7 +543,7 @@ function taiSsTq(n) {   // số các ngày cùng thứ tải riêng, không bắ
   if (TQ_SS['cho' + n]) return; TQ_SS['cho' + n] = 1; cauHinh().then(function (c) { return taiCungThu(goi, c || {}, n); }).then(function (r) { TQ_SS[n] = r; if (!$('tq').hidden && $('tq').innerHTML && kyTq().tu === n && kyTq().thu) veTqMoi(); }, function () { setTimeout(function () { TQ_SS['cho' + n] = 0; }, 6e4); });
 }
 function veTqMoi() {
-  var k = kyTq(), nay = locTq(k.tu, k.den), ss = k.thu && TQ_SS[k.tu], so = k.thu ? ((ss || {}).ds || []).filter(function (p) { return (TQC === 'tat' || p.cn === TQC) && (!k.sgio || p.luc.slice(11, 19) <= k.sgio); }) : locTq(k.stu, k.sden, k.sgio), a = gom(nay), b = soTq(k, so);
+  var k = kyTq(), nay = locTq(k.tu, k.den), ss = k.thu && TQ_SS[k.tu], so = k.thu ? ((ss || {}).ds || []).filter(function (p) { return (TQC === 'tat' || p.cn === TQC) && (!k.sgio || p.luc.slice(11, 19) <= k.sgio); }) : locTq(k.stu, k.sden, k.sgio), a = gom(nay), b, thieu = kyThieu(k, Object.keys(TQ_LIVE).filter(function (c) { return TQC === 'tat' || c === TQC; }).map(function (c) { return TQ_LIVE[c]; })); if (thieu.tien) so = []; b = soTq(k, so);
   if (k.thu) { k.chu = ss && ss.ngay.length ? chuCungThu(ss.ngay) + (k.sgio ? ' cùng giờ' : '') : 'cùng thứ các tuần trước'; if (!ss && !k.cho) taiSsTq(k.tu); }
   // 07/12 (Hào): kỳ + chi nhánh gom thành 2 dropdown (mặc định Hôm nay · Tất cả)
   var h = '<h2>Tổng quan</h2><div class="chip locTq"><select aria-label="Thời gian" onchange="TQK=this.value;TQK===\'thang\'?veTq():veTqMoi()">' + KY_TQ.map(function (x) { return '<option value="' + x[0] + '"' + (TQK === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select>' +
@@ -556,7 +556,7 @@ function veTqMoi() {
     '<div class="thanhTT"><span style="flex:' + (a.tm || 0) + ';background:var(--vang)"></span><span style="flex:' + (a.ck || 0) + ';background:#8C6A3A"></span>' + (a.dt ? '' : '<span style="flex:1;background:var(--lom)"></span>') + '</div>' +
     '<div class="dongTT"><span class="tr"><i style="background:var(--vang)"></i>Tiền mặt</span><span><b>' + tien(a.tm) + '</b> <span class="pt">' + (a.dt ? ptTM + '%' : '') + '</span></span></div>' +
     '<div class="dongTT"><span class="tr"><i style="background:#8C6A3A"></i>Chuyển khoản</span><span><b>' + tien(a.ck) + '</b> <span class="pt">' + (a.dt ? 100 - ptTM + '%' : '') + '</span></span></div>' +
-    '<div class="tqBa"><div><span>Phiên</span><b><a class="lk" href="javascript:void 0" onclick="moPhPhong(\'\')">' + a.n + '</a></b>' + ssNgan(a.n, b.n) + '</div><div><span>TB mỗi phiên</span><b>' + tien(tb) + '</b>' + ssNgan(tb, tbS) + '</div>' +
+    '<div class="tqBa"><div><span>Phiên</span><b><a class="lk" href="javascript:void 0" onclick="moPhPhong(\'\')">' + a.n + '</a></b>' + ssNgan(a.n, thieu.phien ? 0 : b.n) + '</div><div><span>TB mỗi phiên</span><b>' + tien(tb) + '</b>' + ssNgan(tb, thieu.phien ? 0 : tbS) + '</div>' +
     '<div><span>Mã ưu đãi</span><b>' + (a.giam ? '<a class="lk" href="javascript:void 0" onclick="nganMaTq()">−' + tien(a.giam) + '</a>' : '0đ') + '</b><small>' + (a.giam ? 'trước giảm ' + trieu(a.tam) : 'không dùng') + '</small></div></div></div>';
   var gio = '<div class="the"><h3>' + (TQK === 'nay' || TQK === 'qua' ? 'Theo giờ | so với ' + thuNgay(ngayTqSo(k)) : 'Theo ngày') + '</h3><div class="bdTq" id="bdGio"></div><div class="chuThich" id="ctGio"></div></div>';
   var tuan = '<div class="the"><h3>7 ngày gần nhất</h3><div class="bdTq" id="bdTuan"></div><div class="chuThich">' + (TQC === 'tat' ? CN : [TQC]).map(function (c) { return '<span><i style="background:' + MAU_CN[c] + '"></i>' + c + '</span>' }).join('') + '</div></div>';
