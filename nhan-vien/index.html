@@ -479,10 +479,10 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="/chung/nut.js?v=f9ce79b2"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
-<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=a5d3d789"></script>
+<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=3cde1035"></script>
 <script src="khach.js?v=d7c3e84f"></script>
 <script src="gio-nam.js?v=3d0b7916"></script><script src="dang-ky.js?v=fd01e738"></script>
-<script src="duyet.js?v=cf14bb63"></script><script src="them-gio.js?v=c1af7b11"></script>
+<script src="duyet.js?v=cf14bb63"></script><script src="them-gio.js?v=5948b728"></script>
 <script src="viec-ql.js?v=f2c2b5aa"></script><script src="luong.js?v=d28bd772"></script><script src="chi-ket.js?v=9d45b720"></script>
 <script src="so-tay.js?v=ffd9f388"></script>
 <script src="hoi-dap.js?v=595a6c95"></script>
@@ -588,6 +588,8 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     });
   }
   function gioKT(c) { return c.kt ? String(c.kt).slice(11, 16) : ''; }
+  // gửi chốt ca xong máy chủ cho cả ca ra ca, trừ bạn ở lại → lấy lại ca đang mở để màn Ca nói đúng
+  function taiCa() { var n = NV, cu = n.dangCa; nv('vao').then(function (d) { if (NV !== n || n.dangCa !== cu || d.email !== n.email) return; n.dangCa = d.dangCa; veCa(); }, function () { }); }
   function veCa() {
     clearInterval(DH);
     var c = NV.dangCa, h = '';
@@ -794,7 +796,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ThemGio.gan({ nv: nv }); window.LuongQL.gan({ nv: nv, NV: d }); document.body.classList.toggle('ql-pc', !!d.ql); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API, sauGui: taiCa }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ThemGio.gan({ nv: nv }); window.LuongQL.gan({ nv: nv, NV: d }); document.body.classList.toggle('ql-pc', !!d.ql); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.HoiDap.gan({ API: API, nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';

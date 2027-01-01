@@ -17,7 +17,7 @@
   function guiHop() {
     var h = hop(); if (!h.length || !navigator.onLine) return;
     var x = h[0];
-    A.nv('ccGui', x).then(function (r) { ls('mfcc_hop', hop().slice(1)); ls('mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, null); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL(r), true); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); guiHop(); },
+    A.nv('ccGui', x).then(function (r) { ls('mfcc_hop', hop().slice(1)); ls('mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, null); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL(r), true); if (A.sauGui) A.sauGui(); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); guiHop(); },
       function (er) { if (!mangLoi(er)) { ls('mfcc_hop', hop().slice(1)); A.bao('Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.'); } });
   }
   window.addEventListener('online', guiHop); setInterval(guiHop, 30000);
@@ -323,7 +323,7 @@
       if (LECH_TO) x.v.hoi = Object.assign({}, V.hoi);   // chép riêng: mất mạng thì hộp chờ gửi đúng bản đã xác nhận
       if (b.getAttribute('data-chac') !== '1') { window.hai(b, 'Bấm lần nữa để gửi. Bàn giao ' + tien(n(V.banGiao)), function () { b.click(); }); return; }
       clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…';
-      A.nv('ccGui', x).then(function (r) { ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r), true); mo(); window.scrollTo(0, 0); },
+      A.nv('ccGui', x).then(function (r) { ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r), true); if (A.sauGui) A.sauGui(); mo(); window.scrollTo(0, 0); },
         function (er) {
           if (mangLoi(er)) { var h = hop().filter(function (y) { return !(y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca); }); h.push(x); ls('mfcc_hop', h); A.bao('Mất mạng. App đã giữ chốt ca trong máy và tự gửi khi có mạng.'); ve(); }
           else { A.bao(er.message); b.disabled = false; b.textContent = 'Gửi chốt ca'; if (/lệch|khoản chi/i.test(er.message)) mo(); }   // máy booth vừa ghi khoản hoàn: tải lại để thấy số két mới

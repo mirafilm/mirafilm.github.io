@@ -1,7 +1,7 @@
 // 01/01/2027 Quản lý › Cần duyệt › Thêm giờ công: cộng phút cho bạn ở lại mà app không tự ghi (ở lại 15 phút trở xuống, hoặc đã Ra ca rồi mới ở lại).
 // Máy chủ (them-gio.js): btNV 'tgDS' → { hom, toiDa, ca[{cn, ngay, ca, nv[]}], ds[{id, cn, ngay, ca, ten, phut, lyDo, nguoi}] } · 'tgThem' {cn, ngay, ca, ten, phut, lyDo} · 'tgXoa' {id}
 (function () {
-  var A = null, D = null, F = null, truoc = null, $ = function (i) { return document.getElementById(i); };
+  var A = null, D = null, F = null, LUOT = 0, truoc = null, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function thu(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['Chủ nhật', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] + ' ' + p[2] + '/' + p[1]; }
   function dong() { var o = $('tgO'); if (o) o.remove(); document.removeEventListener('keydown', phim); if (truoc && document.contains(truoc)) truoc.focus(); }
@@ -16,7 +16,7 @@
     var ca = rieng(loc('ca'), 'ca'); if (ca.indexOf(F.ca) < 0) F.ca = ca[ca.length - 1] || '';
     var c = loc('ca').filter(function (x) { return x.ca === F.ca; })[0]; F.nv = c ? c.nv : []; if (F.nv.indexOf(F.ten) < 0) F.ten = '';
   }
-  function bao(t) { var b = $('tgBao'); if (b) b.textContent = t || ''; else if (t) window.MF_NUT.toast(t, { loai: 'loi' }); }   // đã đóng màn giữa lúc lưu thì vẫn phải báo
+  function bao(t) { var b = $('tgBao'); if (b) b.textContent = t || ''; }
   function ve() {
     chinh();
     var h = '<div class="oca-dau"><b id="tgTieu">Thêm giờ công</b><button type="button" class="kn2" id="tgDong">Đóng</button></div>', cns = rieng(D.ca, 'cn'), ng = rieng(loc('ngay'), 'ngay').reverse();
@@ -36,7 +36,7 @@
     t.innerHTML = h; t.scrollTop = cuon; gan();
     if (fo) { var f = [].filter.call(t.querySelectorAll('[' + fo.name + ']'), function (b) { return b.getAttribute(fo.name) === fo.value; })[0]; if (f) f.focus(); }
   }
-  function canh(x) { var t = x.hong === 'chua' ? 'Chưa vào lương: Google Sheets đã có dòng làm thêm khác của ca này. Xem tab Điều chỉnh công.' : x.hong === 'huy' ? 'Đã bấm Huỷ nhưng Google Sheets có dòng sửa tay nên app chưa trừ. Xem lại tab Điều chỉnh công, đúng rồi thì bỏ qua.' : x.sau ? 'Có tên trong chốt ca sau, đang tính 2 lần. Bấm Huỷ.' : x.ngoai ? 'Chốt ca không còn tên bạn này, xem lại.' : x.sheets < 0 ? 'Google Sheets có dòng trừ ' + -x.sheets + ' phút ở ca này. Xem tab Điều chỉnh công.' : x.sheets ? 'Google Sheets có dòng khác ' + x.sheets + ' phút nên số này có thể chưa được ghi. Xem tab Điều chỉnh công.' : ''; return t ? '<span class="cai" style="color:var(--cam)">' + t + '</span>' : ''; }
+  function canh(x) { var t = x.hong === 'full' ? 'Chưa vào lương vì lý do có chữ "full 3 ca". Sửa hoặc xoá dòng này ở tab Điều chỉnh công.' : x.hong === 'chua' ? 'Chưa vào lương: Google Sheets đã có dòng làm thêm khác của ca này. Xem tab Điều chỉnh công.' : x.hong === 'huy' ? 'Đã bấm Huỷ nhưng Google Sheets có dòng sửa tay nên app chưa trừ. Xem lại tab Điều chỉnh công, đúng rồi thì bỏ qua.' : x.sau ? 'Có tên trong chốt ca sau, đang tính 2 lần. Bấm Huỷ.' : x.ngoai ? 'Chốt ca không còn tên bạn này, xem lại.' : x.sheets < 0 ? 'Google Sheets có dòng trừ ' + -x.sheets + ' phút ở ca này. Xem tab Điều chỉnh công.' : x.sheets ? 'Google Sheets có dòng khác ' + x.sheets + ' phút nên số này có thể chưa được ghi. Xem tab Điều chỉnh công.' : ''; return t ? '<span class="cai" style="color:var(--cam)">' + t + '</span>' : ''; }
   function khoa(k) { if ($('tgO')) [].forEach.call($('tgO').lastChild.querySelectorAll('button, input, select'), function (x) { if (x.id !== 'tgDong') x.disabled = k; }); }   // đang lưu thì không cho sửa
   function nhan() { var b = $('tgLuu'); if (!b) return; window.thoiHai(b); b.textContent = F.ten && +F.phut > 0 ? 'Cộng ' + (+F.phut) + ' phút cho ' + F.ten : 'Cộng giờ'; }
   function gan() {
@@ -50,15 +50,16 @@
       if (!F.ten) return bao('Chọn bạn được cộng giờ.');
       if (!(n >= 1 && n <= D.toiDa && n % 1 === 0)) return bao('Nhập số phút từ 1 tới ' + D.toiDa + '.');
       if (F.lyDo.trim().length < 3) { bao('Ghi lý do.'); $('tgLy').focus(); return; }
-      var g = { cn: F.cn, ngay: F.ngay, ca: F.ca, ten: F.ten, phut: n, lyDo: F.lyDo.trim() }; khoa(true); bao('');
-      A.nv('tgThem', g).then(function () { F.ten = ''; F.phut = ''; F.lyDo = ''; return tai('Đã cộng ' + n + ' phút cho ' + g.ten + '.'); }, function (er) { khoa(false); bao(er.message); });
+      var g = { cn: F.cn, ngay: F.ngay, ca: F.ca, ten: F.ten, phut: n, lyDo: F.lyDo.trim() }, f = F; f.luu = true; khoa(true); bao('');   // f: màn lúc bấm lưu. Đóng rồi mở lại là màn khác, không được xoá hay khoá nhầm
+      A.nv('tgThem', g).then(function () { f.luu = false; f.ten = ''; f.phut = ''; f.lyDo = ''; return tai('Đã cộng ' + n + ' phút cho ' + g.ten + '.'); }, function (er) { f.luu = false; if (f === F && $('tgBao')) { khoa(false); bao(er.message); } else window.MF_NUT.toast('Chưa cộng được cho ' + g.ten + ': ' + er.message, { loai: 'loi' }); });
     };
     [].forEach.call(t.querySelectorAll('[data-huy]'), function (b) { b.onclick = function () { window.hai(b, 'Huỷ thật?', function () { b.disabled = true;
-      A.nv('tgXoa', { id: +b.getAttribute('data-huy') }).then(function () { return tai('Đã huỷ, lương trừ lại số phút đó.'); }, function (er) { window.MF_NUT.toast(er.message, { loai: 'loi' }); b.disabled = false; }); }); }; });
+      A.nv('tgXoa', { id: +b.getAttribute('data-huy') }).then(function () { return tai('Đã nhận lệnh huỷ. Lương trừ lại sau khi Google Sheets ghi, có vướng thì app báo.'); }, function (er) { window.MF_NUT.toast(er.message, { loai: 'loi' }); b.disabled = false; }); }); }; });
   }
   function tai(xong) {
     if (xong) window.MF_NUT.toast(xong, { loai: 'ok' });
-    return A.nv('tgDS').then(function (d) { D = d; if ($('tgO')) ve(); }, function (er) { if (!$('tgO')) return; var t = $('tgO').lastChild;
+    var l = ++LUOT;   // nhiều lượt tải chồng nhau: chỉ lấy lượt gọi sau cùng
+    return A.nv('tgDS').then(function (d) { if (l !== LUOT) return; D = d; if ($('tgO')) { ve(); if (F.luu) khoa(true); } }, function (er) { if (l !== LUOT || !$('tgO')) return; var t = $('tgO').lastChild;
       t.innerHTML = '<div class="oca-dau"><b id="tgTieu">Thêm giờ công</b><button type="button" class="kn2" id="tgDong">Đóng</button></div><div id="tgLoi"></div>'; $('tgDong').onclick = dong; window.loiTai($('tgLoi'), er, function () { tai(); }); });
   }
   function mo() {
