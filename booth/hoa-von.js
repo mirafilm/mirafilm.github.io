@@ -1,14 +1,21 @@
 // 01/01/2027 (Hào): thẻ "Hoà vốn tháng" ở Tổng quan. Chỉ quản trị và vai điều hành; quản lý không có thẻ, máy chủ cũng từ chối lệnh tcHvThang.
 // Mọi phép tính nằm ở máy chủ, ở đây chỉ vẽ. Số tải riêng, không bắt Tổng quan chờ, 10 phút mới tải lại 1 lần (Tổng quan vẽ lại mỗi 2 phút).
-/* global $, esc, tien, trieu, api, ra, thuNgay, TOI, TQC, MAU_CN */
-/* exported hvonO, hvonTai, hvonQuen, HVON_MO */
+/* global $, esc, tien, trieu, api, ra, thuNgay, TOI, TQC, TQD, MAU_CN, gom, hvnCo, hvnVe, hvnBam */
+/* exported hvonO, hvonTai, hvonQuen, hvonBam, HVON_MO */
 var HVON_CN = ['CN1', 'CN2', 'CN3'];   // danh sách riêng: biến CN của trang bị thu hẹp khi quản lý đăng nhập trước trên cùng máy
-var HVON_D = null, HVON_LUC = 0, HVON_DANG = 0, HVON_LOI = '', HVON_DN = 0, HVON_MO = false, HVON_CHO = 3e4;   // HVON_DN đổi khi đăng xuất hoặc tải lại: kết quả đang tải của người trước bị bỏ
+var HVON_D = null, HVON_LUC = 0, HVON_DANG = 0, HVON_LOI = '', HVON_DN = 0, HVON_MO = false, HVON_CHO = 3e4, HVON_CHON = 0;   // HVON_DN đổi khi đăng xuất hoặc tải lại: kết quả đang tải của người trước bị bỏ
 function hvonXem() { return !!(TOI && TOI.vai === 'admin'); }   // vai điều hành được coi như admin ở trang này (moVo)
-function hvonQuen() { HVON_DN++; HVON_D = null; HVON_LUC = 0; HVON_DANG = 0; HVON_LOI = ''; HVON_MO = false; var e = $('tqHv'); if (e) e.remove(); }
+function hvonQuen() { HVON_DN++; HVON_D = null; HVON_LUC = 0; HVON_DANG = 0; HVON_LOI = ''; HVON_MO = false; HVON_CHON = 0; ['tqHv', 'tqHvN'].forEach(function (i) { var e = $(i); if (e) e.remove(); }); }
 setInterval(function () { if (hvonXem() && $('tqHv') && !$('tq').hidden) hvonTai(); }, 120000);   // kỳ nào cũng làm mới, Tổng quan chỉ tự vẽ lại khi xem Hôm nay
-function hvonO() { return hvonXem() ? '<div class="the hvonThe" id="tqHv">' + hvonTrong() + '</div>' : ''; }
-function hvonVe() { var e = $('tqHv'); if (e) e.innerHTML = hvonTrong(); }
+function hvonO() { return hvonXem() ? '<div class="the hvonThe" id="tqHv">' + hvonTrong() + '</div><div class="the" id="tqHvN" onclick="hvonBam(event)"' + (hvonCoNgay() ? '' : ' hidden') + '>' + hvonNgay() + '</div>' : ''; }
+function hvonVe() { var e = $('tqHv'); if (e) e.innerHTML = hvonTrong(); hvonVeNgay(); }
+function hvonVeNgay() { var e = $('tqHvN'); if (e) { e.innerHTML = hvonNgay(); e.hidden = !hvonCoNgay(); } }
+function hvonCoNgay() { return hvnCo(HVON_D); }   // máy chủ cũ hoặc thiếu khoản lớn thì không có số từng ngày, thẻ tháng đã nói thiếu gì
+function hvonSong() {   // doanh thu hôm nay trang đang hiện, gồm ca đang chạy
+  var o = {}; (TQD && HVON_D ? HVON_CN : []).forEach(function (c) { o[c] = gom(TQD.filter(function (p) { return p.cn === c && p.luc.slice(0, 10) === HVON_D.hom; })).dt; }); return o;
+}
+function hvonNgay() { return hvonCoNgay() ? '<h3>Hoà vốn theo ngày <span class="hvonUoc">ước tính</span></h3>' + hvnVe({ d: HVON_D, cns: HVON_CN.indexOf(TQC) < 0 ? HVON_CN : [TQC], mau: MAU_CN, song: hvonSong(), chon: HVON_CHON }) : ''; }
+function hvonBam(ev) { var i = hvnBam(ev, HVON_D, HVON_CHON); if (!i) return; var b = ev.target.closest('[data-hvn-buoc]'); HVON_CHON = i; hvonVeNgay(); if (b && (b = $('tqHvN').querySelector('[data-hvn-buoc="' + b.dataset.hvnBuoc + '"]'))) b.focus(); }
 function hvonTai(ep) {
   if (!hvonXem() || HVON_DANG || (!ep && HVON_D && HVON_D.hom === new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) && Date.now() - HVON_LUC < 6e5)) return;
   var dn = ++HVON_DN; HVON_DANG = Date.now();   // treo quá 30 giây thì báo và cho bấm tải lại, câu trả lời về muộn bị bỏ

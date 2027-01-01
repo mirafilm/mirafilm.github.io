@@ -1,4 +1,4 @@
-/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB */
+/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB, kyThieu */
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 // máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare mirafilm-api)
 function mayChu() { return MC || (MC = cauHinh().then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' })); }
@@ -512,18 +512,19 @@ function veDs() {
 }
 // ================= TỔNG QUAN "MÁY MRF" (05/12, Hào chốt) =================
 // Chỉ số từ máy: tiền mặt đầu nhận tiền + chuyển khoản trên máy (bảng phien). Không trộn chốt ca, không tính dòng In thêm/In lại tại quầy.
-// So sánh (30/12): trung bình tới 4 ngày cùng thứ gần nhất, bỏ ngày lễ (cungThu ở tinh-tq.js), TỚI CÙNG GIỜ khi xem hôm nay. Trước so hôm qua nên thứ Hai luôn đỏ.
+// So sánh (01/01, kyCua ở tinh-tq.js): Hôm nay so hôm qua TỚI CÙNG GIỜ; Hôm qua so trung bình tới 4 ngày cùng thứ gần nhất, bỏ ngày lễ.
 var TQ_SD = { cn: [], phongCn: {}, tt: {} }, TQK = 'nay', TQC = 'tat', TQD = null, TQ_TU = '', TQ_LUC = 0, TQ_LUOT = 0, GIO_TQ = 0, TQ_LIVE = {};
 var KY_TQ = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang', 'Tháng này']];
 // 17/12 (Hào OK): số doanh thu chung – ca đã chốt lấy số Chốt ca (gồm phụ kiện, in thêm quầy, self-booth), ca đang chạy lấy số máy.
 // Mỗi ca đã chốt thêm 1 dòng "them" = chốt ca − tiền máy trong khung giờ ca (giữ nguyên số phiên, từng máy). Ca 3 qua 0h: phần sau 0h trừ vào ngày sau.
 // Phần tính (laMay, gom, soDo, ghepTq) ở tinh-tq.js, dùng chung với dãy số đầu trang Bản đồ.
 function locTq(tu, den, gio) { return (TQD || []).filter(function (p) { var n = p.luc.slice(0, 10); return n >= tu && n <= den && (TQC === 'tat' || p.cn === TQC) && (!gio || n < den || p.luc.slice(11, 19) <= gio); }); }
-function ssTq(a, b, chu) { if (!b) return '<span class="ss">' + esc(chu) + ': chưa có số</span>'; var p = Math.round((a - b) / b * 100); return '<span class="ss"><span class="cum ' + (p >= 0 ? 'len' : 'xuong') + '">' + (p >= 0 ? '▲ +' : '▼ ') + p + '%</span> <span class="cum">so với ' + esc(chu) + '</span></span>'; }
+var TQ_CAHONG = false;   // không đọc được Chốt ca: số hôm qua thiếu phần chốt ca, so sẽ ra phần trăm sai nên không so
+function ssTq(a, b, chu) { if (TQ_CAHONG) return '<span class="ss">Chưa đọc được Chốt ca, số có thể thiếu, chưa so sánh</span>'; if (!(b > 0)) return '<span class="ss">' + esc(chu) + ': chưa có số</span>'; var p = Math.round((a - b) / b * 100); return '<span class="ss"><span class="cum ' + (p >= 0 ? 'len' : 'xuong') + '">' + (p >= 0 ? '▲ +' : '▼ ') + Math.abs(p) + '%</span> <span class="cum">so với ' + esc(chu) + '</span></span>'; }
 function kyTq() { return kyCua(TQK, ngay(new Date()), new Date().toTimeString().slice(0, 8)); }
 var TQ_SS = {};   // ngày đang xem → { ngay, ds } của các ngày cùng thứ
 function soTq(k, so, cn) { return gomTB(cn ? so.filter(function (p) { return p.cn === cn }) : so, k.thu ? ((TQ_SS[k.tu] || {}).ngay || []).length : 1); }
-function ngayTqSo(k) { var s = (TQ_SS[k.tu] || {}).ngay || []; return s[0] || cong(k.tu, -7); }
+function ngayTqSo(k) { if (!k.thu) return k.stu; var s = (TQ_SS[k.tu] || {}).ngay || []; return s[0] || cong(k.tu, -7); }
 function veTq() {
   if (typeof veVg === 'function') veVg();   // 16/12 Việc gấp (admin) – tải riêng, không chờ số liệu
   var d = nd(ngay(new Date())), dau14 = cong(ngay(d), -13), tu = dau14;
@@ -532,18 +533,18 @@ function veTq() {
   if (TQD && TQ_TU <= tu && Date.now() - TQ_LUC < 60000) { veTqMoi(); return; }
   if (!TQD || TQ_TU > tu) dangTai('tq');
   var luot = ++TQ_LUOT;
-  Promise.all([goi('phien', { tu: tu, den: ngay(d), gon: 1 }), goc(), goi('maySong').catch(function () { return [] }), cauHinh(), goi('caChot', { tu: tu, den: ngay(d) }).catch(function () { return [] })]).then(function (r) {
+  Promise.all([goi('phien', { tu: tu, den: ngay(d), gon: 1 }), goc(), goi('maySong').catch(function () { return [] }), cauHinh(), goi('caChot', { tu: tu, den: ngay(d) }).catch(function () { return null })]).then(function (r) {
     if (luot !== TQ_LUOT) return;   // đã đổi kỳ trong lúc chờ → bỏ kết quả cũ
     TQ_TU = tu; var sd = TQ_SD = soDo(r[3] || {}); TQ_LIVE = {}; sd.cn.forEach(function (c) { if (c.live) TQ_LIVE[c.ma] = c.live; });
     // 07/12 (Hào): chỉ tính doanh thu từ lúc chi nhánh go live app MRF (chi_nhanh[].go_live_booth); trước đó / CN chưa go live = máy chạy thử
-    TQD = ghepTq(r[0], sd, r[4]); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
-  clearInterval(GIO_TQ); GIO_TQ = setInterval(function () { if (!$('tq').hidden && TQK === 'nay') { TQ_LUC = 0; veTq(); } }, 120000);
+    TQ_CAHONG = !r[4]; TQD = ghepTq(r[0], sd, r[4]); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
+  clearInterval(GIO_TQ); GIO_TQ = setInterval(function () { if (!$('tq').hidden && (TQK === 'nay' || TQ_CAHONG)) { TQ_LUC = 0; veTq(); } }, 120000);
 }
 function taiSsTq(n) {   // số các ngày cùng thứ tải riêng, không bắt màn chính chờ
   if (TQ_SS['cho' + n]) return; TQ_SS['cho' + n] = 1; cauHinh().then(function (c) { return taiCungThu(goi, c || {}, n); }).then(function (r) { TQ_SS[n] = r; if (!$('tq').hidden && $('tq').innerHTML && kyTq().tu === n && kyTq().thu) veTqMoi(); }, function () { setTimeout(function () { TQ_SS['cho' + n] = 0; }, 6e4); });
 }
 function veTqMoi() {
-  var k = kyTq(), nay = locTq(k.tu, k.den), ss = k.thu && TQ_SS[k.tu], so = k.thu ? ((ss || {}).ds || []).filter(function (p) { return (TQC === 'tat' || p.cn === TQC) && (!k.sgio || p.luc.slice(11, 19) <= k.sgio); }) : locTq(k.stu, k.sden, k.sgio), a = gom(nay), b = soTq(k, so);
+  var k = kyTq(), nay = locTq(k.tu, k.den), ss = k.thu && TQ_SS[k.tu], so = k.thu ? ((ss || {}).ds || []).filter(function (p) { return (TQC === 'tat' || p.cn === TQC) && (!k.sgio || p.luc.slice(11, 19) <= k.sgio); }) : locTq(k.stu, k.sden, k.sgio), a = gom(nay), b, thieu = kyThieu(k, Object.keys(TQ_LIVE).filter(function (c) { return TQC === 'tat' || c === TQC; }).map(function (c) { return TQ_LIVE[c]; })); if (thieu.tien) so = []; b = soTq(k, so);
   if (k.thu) { k.chu = ss && ss.ngay.length ? chuCungThu(ss.ngay) + (k.sgio ? ' cùng giờ' : '') : 'cùng thứ các tuần trước'; if (!ss && !k.cho) taiSsTq(k.tu); }
   // 07/12 (Hào): kỳ + chi nhánh gom thành 2 dropdown (mặc định Hôm nay · Tất cả)
   var h = '<h2>Tổng quan</h2><div class="chip locTq"><select aria-label="Thời gian" onchange="TQK=this.value;TQK===\'thang\'?veTq():veTqMoi()">' + KY_TQ.map(function (x) { return '<option value="' + x[0] + '"' + (TQK === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select>' +
@@ -556,7 +557,7 @@ function veTqMoi() {
     '<div class="thanhTT"><span style="flex:' + (a.tm || 0) + ';background:var(--vang)"></span><span style="flex:' + (a.ck || 0) + ';background:#8C6A3A"></span>' + (a.dt ? '' : '<span style="flex:1;background:var(--lom)"></span>') + '</div>' +
     '<div class="dongTT"><span class="tr"><i style="background:var(--vang)"></i>Tiền mặt</span><span><b>' + tien(a.tm) + '</b> <span class="pt">' + (a.dt ? ptTM + '%' : '') + '</span></span></div>' +
     '<div class="dongTT"><span class="tr"><i style="background:#8C6A3A"></i>Chuyển khoản</span><span><b>' + tien(a.ck) + '</b> <span class="pt">' + (a.dt ? 100 - ptTM + '%' : '') + '</span></span></div>' +
-    '<div class="tqBa"><div><span>Phiên</span><b><a class="lk" href="javascript:void 0" onclick="moPhPhong(\'\')">' + a.n + '</a></b>' + ssNgan(a.n, b.n) + '</div><div><span>TB mỗi phiên</span><b>' + tien(tb) + '</b>' + ssNgan(tb, tbS) + '</div>' +
+    '<div class="tqBa"><div><span>Phiên</span><b><a class="lk" href="javascript:void 0" onclick="moPhPhong(\'\')">' + a.n + '</a></b>' + ssNgan(a.n, thieu.phien ? 0 : b.n) + '</div><div><span>TB mỗi phiên</span><b>' + tien(tb) + '</b>' + ssNgan(tb, thieu.phien ? 0 : tbS) + '</div>' +
     '<div><span>Mã ưu đãi</span><b>' + (a.giam ? '<a class="lk" href="javascript:void 0" onclick="nganMaTq()">−' + tien(a.giam) + '</a>' : '0đ') + '</b><small>' + (a.giam ? 'trước giảm ' + trieu(a.tam) : 'không dùng') + '</small></div></div></div>';
   var gio = '<div class="the"><h3>' + (TQK === 'nay' || TQK === 'qua' ? 'Theo giờ | so với ' + thuNgay(ngayTqSo(k)) : 'Theo ngày') + '</h3><div class="bdTq" id="bdGio"></div><div class="chuThich" id="ctGio"></div></div>';
   var tuan = '<div class="the"><h3>7 ngày gần nhất</h3><div class="bdTq" id="bdTuan"></div><div class="chuThich">' + (TQC === 'tat' ? CN : [TQC]).map(function (c) { return '<span><i style="background:' + MAU_CN[c] + '"></i>' + c + '</span>' }).join('') + '</div></div>';
@@ -584,7 +585,7 @@ function ttMay(m) {
   if (m.giay >= 0 && m.giay <= Math.max(30, 2 * (m.toiThieu || 0))) return ['#E39A3B', 'còn ' + m.giay + ' tờ'];
   return ['#4FA36B', 'đang chạy' + (m.giay >= 0 ? ' · ' + m.giay + ' tờ' : '')];
 }
-function ssNgan(a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return '<small class="' + (p >= 0 ? 'len' : 'xuong') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</small>'; }
+function ssNgan(a, b) { if (TQ_CAHONG || !(b > 0)) return ''; var p = Math.round((a - b) / b * 100); return '<small class="' + (p >= 0 ? 'len' : 'xuong') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</small>'; }
 var TQ_MO = {};   // chi nhánh đang mở trong thẻ Doanh thu (nhớ khi vẽ lại 2 phút/lần)
 function theoCnTq(ds, so, k) {   // 17/12 (Hào): dưới số tổng 3 dòng nhỏ từng chi nhánh, bấm mở ra từng máy
   var m = {}, ks = TQC === 'tat' ? CN : [TQC];
@@ -617,7 +618,7 @@ function truc(W, H, L, B, mx, nhan) {   // 07/12: vạch trục là số tròn (
   var s = '', st = buocTron(mx / 3.2); for (var v = 0; v <= mx; v += st) { var y = H - B - (H - B - 10) * v / mx; s += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="rgba(233,230,215,.08)"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + nhan(v) + '</text>'; } return s; }
 function veBdGio(k) {
   var W = rongTq('bdGio'), H = W < 480 ? 170 : 220, L = 38, B = 24;
-  if (TQK === 'nay' || TQK === 'qua') {   // từng giờ 8h–23h: ngày đang xem (đường vàng) và cùng thứ tuần trước (nét đứt)
+  if (TQK === 'nay' || TQK === 'qua') {   // từng giờ 8h–23h: ngày đang xem (đường vàng) và ngày để so (nét đứt)
     var G = []; for (var g = 8; g <= 23; g++) G.push(g);
     var theo = function (n, ds) { var v = G.map(function () { return 0 }); (ds ? ds.filter(function (p) { return p.luc.slice(0, 10) === n && (TQC === 'tat' || p.cn === TQC); }) : locTq(n, n)).forEach(function (p) { if (p.them) return; var g = +p.luc.slice(11, 13), i = G.indexOf(g); if (i >= 0) v[i] += (p.tm || 0) + (p.ck || 0); }); return v; };
     var truoc = ngayTqSo(k), SS = TQ_SS[k.tu], a = theo(k.tu), b = theo(truoc, SS && SS.ngay.length ? SS.ds : null), gioNay = TQK === 'nay' ? new Date().getHours() : 99;
