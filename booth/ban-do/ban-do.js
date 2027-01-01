@@ -103,12 +103,14 @@ const tien = n => (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }
 
 /* ---------- vẽ trạng thái lên bản đồ ---------- */
 // 01/01/2027 (Hào): Toàn cảnh mở ra dạng nhánh, lưới ô cũ nằm ở nút "Các phần". Hai cách xem dùng chung cột việc bên phải.
-const oNhanh = () => S.xem === 'nhanh' && S.che === 'toan' && !L.id && !oNay() && !HEP.matches && !(S.cv && S.lan);   // "Hiện trên bản đồ" phần lan ra thì cần lưới ô
+const oNhanh = () => S.xem === 'nhanh' && S.che === 'toan' && !L.id && !oNay() && !HEP.matches && !(S.lan && congViec().some(x => x.id === S.cv));   // "Hiện trên bản đồ" phần lan ra thì cần lưới ô
+const dangChon = () => S.viec ? 'm|' + S.viec : S.nut || S.mang ? null : S.cv;   // nhánh sáng đúng thứ cột phải đang nói tới
+const soThieu = () => S.noi === 'cho' ? 'Đang lấy số từ máy chủ…' : S.noi !== 'co' ? 'Chưa lấy được số từ máy chủ, cảnh báo có thể thiếu.' : S.thieu && S.thieu.size ? 'Chưa đọc được: ' + [...S.thieu].join(', ') + '.' : '';
 let NH = null;
 function veNhanh() {
   const nh = oNhanh(); $('app').classList.toggle('xem-nhanh', nh); if (!nh) return;
-  NH = NH || MFBD_NH($('nh'), { e, NUT, TT, nhom: TANG.flatMap(t => t.mang || [{ id: t.id, ten: t.ten, nut: t.nut }]), mo: { viec: x => x.may ? moViec(x.may) : x.id === S.cv ? ve0() : moV(x), o: k => chon(k), nhom: m => chonMang(m) } });
-  NH.ve(viecThat().map(x => ({ id: 'm|' + x.k, ten: x.t, tt: 'may', muc: x.muc, nut: [x.nut], ah: [], may: x })).concat(congViec()), S.cv);
+  NH = NH || MFBD_NH($('nh'), { e, NUT, TT, nhom: TANG.flatMap(t => t.mang || [{ id: t.id, ten: t.ten, nut: t.nut }]), mo: { viec: x => x.id === dangChon() ? ve0() : x.may ? moViec(x.may) : moV(x), o: k => chon(k), nhom: m => chonMang(m) } });
+  NH.ve(viecThat().map(x => ({ id: 'm|' + x.k, ten: x.t, tt: 'may', muc: x.muc, nut: [x.nut], ah: [], may: x })).concat(congViec()), dangChon(), soThieu());
 }
 function veBD() {
   veNhanh(); if (HEP.matches || oNay() || oNhanh()) return;
@@ -398,7 +400,7 @@ function chon(id, u) {
 function moViec(x) { S.viec = x.k; S.nut = x.nut; S.cv = S.mang = null; S.che = 'toan'; if (!moMan(x.nut, 'anh', x.link && trongNha(x.link) ? noi(x.link) : undefined)) ve(); $('ben').scrollTop = 0; }
 function chonMang(m) {  S.cv = null; S.mang = m; S.nut = null; S.viec = null; ve(); }
 function ve0() {  S.ds = false; S.cv = null; S.nut = S.viec = S.mang = S.trieu = null; ve(); }
-$('che').addEventListener('click', x => { let c = x.target.dataset.c; if (!c) return; if (c === 'them') return $('che').classList.toggle('mo-them'); if (c === 'toan' || c === 'phan') { S.xem = c === 'phan' ? 'phan' : 'nhanh'; luu('mfbd_kieu', c === 'phan' ? 'phan' : null); c = 'toan'; } $('che').classList.toggle('mo-them', c !== 'toan'); S.nut = c === 'hong' || c === 'toan' ? S.nut : null; S.viec = null; S.mang = null; S.cv = null; S.trieu = null; S.che = c; ve(); });
+$('che').addEventListener('click', x => { let c = x.target.dataset.c; if (!c) return; if (c === 'them') { if (S.che === 'toan') return $('che').classList.toggle('mo-them'); c = 'toan'; } else if (c === 'toan' || c === 'phan') { S.xem = c === 'phan' ? 'phan' : 'nhanh'; luu('mfbd_kieu', c === 'phan' ? 'phan' : null); c = 'toan'; } $('che').classList.toggle('mo-them', c !== 'toan'); S.nut = c === 'hong' || c === 'toan' ? S.nut : null; S.viec = null; S.mang = null; S.cv = null; S.trieu = null; S.che = c; ve(); });
 // ô tìm: tên mục, hoặc tên tab nằm trong mục đó
 const trongNha = u => /^https:\/\/mirafilm\.vn\/(booth|van-phong)\/(#|$)/.test(u), noi = u => u.replace('https://mirafilm.vn', '');
 const TAB_TEN = []; Object.keys(NUT).forEach(k => (NUT[k].link || []).filter(l => trongNha(l[1])).forEach(l => { const t = l[0].toLowerCase(); if (!Object.values(NUT).some(n => n.ten.toLowerCase() === t) && !TAB_TEN.some(x => x[0] === t)) TAB_TEN.push([t, k, noi(l[1]), l[0]]); }));
@@ -636,7 +638,7 @@ const nhip = () => { if (document.hidden || $('cho')) return; taiViec(); taiSo()
 setInterval(nhip, 6e4); let AN = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) AN = Date.now(); else if (AN && Date.now() - AN > 18e5) XEM.truoc = docXem(); nhip(); });
 
-window.__bd = { S, L, F, KEM, kemDuoc, moKem, dongKem, theoTab, mo: moMan, dong, man, THEO, anhHuong, viecThat, congViec, chuChoClaude, tieu, H, soNay, veSo, veGiu, viecAnh, cacMang, tuLanTruoc, XEM, ngayTrong };   // cho /booth trong khung và kiểm thử
+window.__bd = { S, L, F, ve, KEM, kemDuoc, moKem, dongKem, theoTab, mo: moMan, dong, man, THEO, anhHuong, viecThat, congViec, chuChoClaude, tieu, H, soNay, veSo, veGiu, viecAnh, cacMang, tuLanTruoc, XEM, ngayTrong };   // cho /booth trong khung và kiểm thử
 nhanViec(goc); S.cvNoi = 'co'; xoaGiao(); ve(); taiSo(1); taiNay(); taiHan();
 const sangMan = nay => () => { S.nay = nay; S.che = 'toan'; if (L.id) dong(); ve0(); }; $('nn').addEventListener('click', sangMan(true)); $('nb').addEventListener('click', sangMan(false));
 [['nb', 'bando'], ['tq', 'cot'], ['nn', 'lich'], ['kinh', 'tim'], ['an', 'mat'], ['to', 'to'], ['chuong', 'chuong']].forEach(([id, ic]) => $(id).prepend(IC(ic)));
