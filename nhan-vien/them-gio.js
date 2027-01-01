@@ -5,7 +5,12 @@
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function thu(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['Chủ nhật', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] + ' ' + p[2] + '/' + p[1]; }
   function dong() { var o = $('tgO'); if (o) o.remove(); document.removeEventListener('keydown', phim); if (truoc && document.contains(truoc)) truoc.focus(); }
-  function phim(ev) { if (ev.key === 'Escape') dong(); }
+  function phim(ev) {
+    if (ev.key === 'Escape') return dong();
+    if (ev.key !== 'Tab' || !$('tgO')) return;   // phím Tab chỉ đi trong hộp này
+    var t = $('tgO').lastChild, ds = [].filter.call(t.querySelectorAll('button, input, select'), function (x) { return !x.disabled; }), a = ds[0], z = ds[ds.length - 1], o = document.activeElement;
+    if (a && (!t.contains(o) || o === (ev.shiftKey ? a : z))) { ev.preventDefault(); (ev.shiftKey ? z : a).focus(); }
+  }
   function loc(k) { return D.ca.filter(function (c) { return (k === 'cn' || c.cn === F.cn) && (k !== 'ca' || c.ngay === F.ngay); }); }
   function rieng(ds, k) { return ds.map(function (x) { return x[k]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(); }
   function nut(ten, ds, on, k) { return '<div class="oca-nut" role="group" aria-label="' + ten + '">' + ds.map(function (v) { var n = k === 'phut' ? v + ' phút' : v; return '<button type="button" class="kn2' + (String(v) === String(on) ? ' on' : '') + '" aria-pressed="' + (String(v) === String(on)) + '" data-' + k + '="' + e(v) + '">' + e(n) + '</button>'; }).join('') + '</div>'; }
@@ -51,13 +56,14 @@
       if (!(n >= 1 && n <= D.toiDa && n % 1 === 0)) return bao('Nhập số phút từ 1 tới ' + D.toiDa + '.');
       if (F.lyDo.trim().length < 3) { bao('Ghi lý do.'); $('tgLy').focus(); return; }
       var g = { cn: F.cn, ngay: F.ngay, ca: F.ca, ten: F.ten, phut: n, lyDo: F.lyDo.trim() }, f = F; f.luu = true; khoa(true); bao('');   // f: màn lúc bấm lưu. Đóng rồi mở lại là màn khác, không được xoá hay khoá nhầm
-      A.nv('tgThem', g).then(function () { f.luu = false; f.ten = ''; f.phut = ''; f.lyDo = ''; return tai('Đã cộng ' + n + ' phút cho ' + g.ten + '.'); }, function (er) { f.luu = false; if (f === F && $('tgBao')) { khoa(false); bao(er.message); } else window.MF_NUT.toast('Chưa cộng được cho ' + g.ten + ': ' + er.message, { loai: 'loi' }); });
+      A.nv('tgThem', g).then(function () { f.luu = false; f.ten = ''; f.phut = ''; f.lyDo = ''; return tai('Đã cộng ' + n + ' phút cho ' + g.ten + '.', f); }, function (er) { f.luu = false; if (f === F && $('tgBao')) { khoa(false); bao(er.message); } else window.MF_NUT.toast('Chưa cộng được cho ' + g.ten + ': ' + er.message, { loai: 'loi' }); });
     };
-    [].forEach.call(t.querySelectorAll('[data-huy]'), function (b) { b.onclick = function () { window.hai(b, 'Huỷ thật?', function () { b.disabled = true;
-      A.nv('tgXoa', { id: +b.getAttribute('data-huy') }).then(function () { return tai('Đã nhận lệnh huỷ. Lương trừ lại sau khi Google Sheets ghi, có vướng thì app báo.'); }, function (er) { window.MF_NUT.toast(er.message, { loai: 'loi' }); b.disabled = false; }); }); }; });
+    [].forEach.call(t.querySelectorAll('[data-huy]'), function (b) { b.onclick = function () { window.hai(b, 'Huỷ thật?', function () { var f = F; b.disabled = true;
+      A.nv('tgXoa', { id: +b.getAttribute('data-huy') }).then(function () { return tai('Đã nhận lệnh huỷ. Lương trừ lại sau khi Google Sheets ghi, có vướng thì app báo.', f); }, function (er) { window.MF_NUT.toast(er.message, { loai: 'loi' }); b.disabled = false; }); }); }; });
   }
-  function tai(xong) {
+  function tai(xong, f) {
     if (xong) window.MF_NUT.toast(xong, { loai: 'ok' });
+    if (f && f !== F) return;   // đã mở màn khác: chỉ báo xong, không vẽ lại màn đang dùng
     var l = ++LUOT;   // nhiều lượt tải chồng nhau: chỉ lấy lượt gọi sau cùng
     return A.nv('tgDS').then(function (d) { if (l !== LUOT) return; D = d; if ($('tgO')) { ve(); if (F.luu) khoa(true); } }, function (er) { if (l !== LUOT || !$('tgO')) return; var t = $('tgO').lastChild;
       t.innerHTML = '<div class="oca-dau"><b id="tgTieu">Thêm giờ công</b><button type="button" class="kn2" id="tgDong">Đóng</button></div><div id="tgLoi"></div>'; $('tgDong').onclick = dong; window.loiTai($('tgLoi'), er, function () { tai(); }); });

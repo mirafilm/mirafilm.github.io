@@ -196,7 +196,7 @@ def gia_lap(fn, a):
                     'caToi': {'cn': 'CN1', 'ngay': '2026-12-07', 'ca': 'Ca 1', 'gio': '09:30 – 13:30', 'mo': 1796608800000}}
         if lenh == 'vao':
             return {'email': PHIEN_GIA.get('emNV', 'nv@mirafilm.vn'), 'ten': 'Vân Uyên', 'cn': ['CN1', 'CN3'], 'ql': PHIEN_GIA.get('ql', False), 'qlCN': PHIEN_GIA.get('qlCN', ['CN1', 'CN2', 'CN3']) if PHIEN_GIA.get('ql') else [], 'dangCa': PHIEN_GIA.get('ca'), 'phaiDoi': PHIEN_GIA.get('phaiDoi', True),
-                    'caMo': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}, {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}]}
+                    'caMo': PHIEN_GIA.get('caMo') or [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}, {'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'gio': '09:30 – 13:30'}]}
         if lenh == 'doiMK':
             PHIEN_GIA['phaiDoi'] = False; return {'tok': 'tok-nv', 'vai': 'nv'}
         if lenh == 'vaoCa':
@@ -1857,10 +1857,19 @@ async def main():
         PHIEN_GIA['matMang'] = True
         await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(500)
         kt('mất mạng' in (await pg.inner_text('#mfToast')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower(), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
+        cho = "JSON.stringify((JSON.parse(localStorage.getItem('mfcc_hop'))[0] || {}).oLai || [])"
+        await pg.locator('#tabChot [data-ol]').last.click(); await pg.wait_for_timeout(100); bo = json.loads(await pg.evaluate(cho)); await pg.locator('#tabChot [data-ol]').last.click(); await pg.wait_for_timeout(100)
+        kt(bo == [] and json.loads(await pg.evaluate(cho)) == ol[-1:], 'chốt ca: đang chờ mạng mà đổi bạn ở lại → bản chờ gửi đổi theo màn hình'); hopCu = await pg.evaluate("localStorage.getItem('mfcc_hop')")
         PHIEN_GIA['matMang'] = False; PHIEN_GIA['khongGiu'] = True; caCu = PHIEN_GIA.get('ca'); PHIEN_GIA['ca'] = {'id': 3, 'cn': 'CN1', 'vao': '2026-12-04 09:25:00', 'ca': 'Ca 1', 'kt': '2026-12-04 13:30:00', 'oLai': True}
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
         kt('Không giữ ' + ol[-1] in await pg.inner_text('#mfToast'), 'chốt ca: máy chủ không giữ bạn đó lại được thì báo rõ, kể cả lúc gửi lại khi có mạng'); PHIEN_GIA.pop('khongGiu')
-        kt('nhớ bấm Ra ca' in await pg.text_content('#theCa'), 'chốt ca: gửi xong thì màn Ca đổi sang nhắc bạn ở lại bấm Ra ca'); PHIEN_GIA['ca'] = caCu
+        kt('nhớ bấm Ra ca' in await pg.text_content('#theCa'), 'chốt ca: gửi xong thì màn Ca đổi sang nhắc bạn ở lại bấm Ra ca')
+        oLaiGui = PHIEN_GIA.get('oLai'); ccGui = PHIEN_GIA.get('cc')
+        async def gui_lai(): await pg.evaluate("h => { localStorage.setItem('mfcc_hop', h); window.dispatchEvent(new Event('online')); }", hopCu); await pg.wait_for_timeout(700)
+        await pg.evaluate("document.getElementById('raLy').classList.remove('an'); document.getElementById('raLyND').value = 'Khách đông'"); await gui_lai()
+        kt(await pg.input_value('#raLyND') == 'Khách đông', 'chốt ca: gửi xong lúc đang ghi lý do Ra ca thì không mất chữ'); await pg.evaluate("document.getElementById('raLy').classList.add('an')")
+        PHIEN_GIA['ca'] = None; PHIEN_GIA['caMo'] = [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'gio': '13:30 – 18:00'}]; await gui_lai()
+        kt('Ca 2 | CN1' in await pg.text_content('#theCa') and 'Ca 1 | CN3' not in await pg.text_content('#theCa'), 'chốt ca: tự ra ca xong thì nút Vào ca theo ca đang mở mới nhất'); PHIEN_GIA.pop('caMo'); PHIEN_GIA['ca'] = caCu; await gui_lai(); PHIEN_GIA['oLai'] = oLaiGui; PHIEN_GIA['cc'] = ccGui
         kt(PHIEN_GIA.get('oLai') == ol[-1:] and not await pg.locator('#tabChot .ol').count(), 'chốt ca: gửi đúng tên bạn ở lại, gửi xong thì ẩn dòng này (%s)' % PHIEN_GIA.get('oLai'))
         t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and PHIEN_GIA['cc']['giaiTrinh'] == 'Thối nhầm tiền: Thối nhầm khách 50k lúc 16:40 (đã đếm lại két, có hoàn tiền, không có khách cọc, phụ kiện đủ)' and PHIEN_GIA['cc']['hoi']['ly'] == 'Thối nhầm tiền' and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'cần sửa thì nhắn quản lý' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nSoTayQL'); await pg.wait_for_timeout(500)
@@ -2043,6 +2052,8 @@ async def main():
         tg = await pg.inner_text('#tgO'); kt('Chưa vào lương' in tg and 'có dòng sửa tay nên app chưa trừ' in tg, 'thêm giờ công: dòng Google Sheets không nhận thì báo rõ, không có nút Huỷ')
         await chup(pg, 'nv-them-gio-sheets', False)
         await pg.keyboard.press('Escape'); kt(not await pg.locator('#tgO').count(), 'thêm giờ công: Escape đóng màn')
+        await pg.click('#tgMo'); await pg.wait_for_selector('#tgLuu'); await pg.focus('#tgDong'); await pg.keyboard.press('Shift+Tab'); t1 = await pg.evaluate("document.activeElement.closest('#tgO') && document.activeElement.id !== 'tgDong'"); await pg.keyboard.press('Tab')
+        kt(t1 and await pg.evaluate("document.activeElement.id") == 'tgDong', 'thêm giờ công: phím Tab chỉ đi trong hộp'); await pg.keyboard.press('Escape')
         # mạng chậm: giữ câu trả lời của 1 lệnh lại, thả ra sau
         await pg.evaluate("() => { const g = window.fetch; window.__fetch = g; window.fetch = function (u, o) { const p = g.apply(window, arguments); if (!window.__giu || !o || String(o.body).indexOf(window.__giu) < 0) return p; window.__giu = ''; return new Promise(r => { window.__tha = () => r(p); }); }; }")
         cuTG = PHIEN_GIA['tg']
@@ -2050,7 +2061,8 @@ async def main():
             await pg.click('#tgMo'); await pg.wait_for_selector('#tgLuu'); await pg.click('#tgO [data-ten="%s"]' % ten); await pg.fill('#tgPhut', str(phut)); await pg.fill('#tgLy', ly)
         for phut, ten in ((99, 'báo lỗi'), (20, 'lưu xong')):
             await dien('Bảo Hân', phut, 'lượt cũ'); await pg.evaluate("window.__giu = 'tgThem'"); await pg.click('#tgLuu'); await pg.keyboard.press('Escape')
-            await dien('Huỳnh Như', 30, 'lượt mới'); await pg.evaluate('window.__tha()'); await pg.wait_for_timeout(500)
+            await dien('Huỳnh Như', 30, 'lượt mới'); await pg.evaluate("document.getElementById('tgLuu').dataset.moc = '1'"); await pg.evaluate('window.__tha()'); await pg.wait_for_timeout(500)
+            kt(await pg.locator('#tgLuu[data-moc]').count() == 1, 'thêm giờ công: màn cũ %s thì màn mới không bị vẽ lại' % ten)
             kt(await pg.input_value('#tgPhut') == '30' and await pg.input_value('#tgLy') == 'lượt mới' and await pg.inner_text('#tgLuu') == 'Cộng 30 phút cho Huỳnh Như' and not await pg.inner_text('#tgBao') and 'Bảo Hân' in await pg.inner_text('#mfToast'), 'thêm giờ công: màn cũ %s muộn thì không đụng vào màn mới đang gõ' % ten)
             await pg.keyboard.press('Escape')
         PHIEN_GIA['tg'] = [{'id': 8, 'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'ten': 'Dòng cũ', 'phut': 15, 'lyDo': 'x', 'nguoi': 'x'}]
