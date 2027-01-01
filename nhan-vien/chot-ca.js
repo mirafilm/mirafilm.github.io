@@ -1,7 +1,7 @@
 // Chốt ca dọc trong app nhân viên (04/12/2026). Máy chủ: btNV ccMo / chiThem / chiXoa / ccGui (api.mirafilm.vn, Worker chot-ca.js).
 // Nháp tự lưu trong máy (localStorage 'mfcc|CN|ngày|ca'); gửi không được vì mất mạng → giữ trong hộp chờ 'mfcc_hop', tự gửi lại khi có mạng.
 (function () {
-  var LECH_TO = false, HOAN = null, DOI_CHI = 0, DA_TAI = 0, DANG_CHI = 0, DANG_HOAN = 0, LUOT = 0, MO_LAN = 0, MO_SAU = [], ANH = '', ANH_LAN = 0, A = null, D = null, V = null, KEY = '', CHON = { cn: '', ngay: '', ca: '' }, $ = function (i) { return document.getElementById(i); };
+  var LECH_TO = false, DA_VE = '', HOAN = null, DOI_CHI = 0, DA_TAI = 0, DANG_CHI = 0, DANG_HOAN = 0, LUOT = 0, MO_LAN = 0, MO_SAU = [], ANH = '', ANH_LAN = 0, A = null, D = null, V = null, KEY = '', CHON = { cn: '', ngay: '', ca: '' }, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return (n < 0 ? '−' : '') + Math.abs(Math.round(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function soCua(x) { var s = String(x == null ? '' : x).replace(/\D/g, ''); return s === '' ? '' : +s; }
@@ -122,10 +122,16 @@
   }
   // 01/01/2027: câu trả lời chỉ đúng với số đã đếm lúc đó. Sửa số đếm thì phải đếm lại và chọn lại lý do; số lệch đổi vì khoản chi, hoàn, phụ kiện thì chỉ chọn lại lý do
   function soiHoi(dem, lech) {
-    var h = V.hoi || {}, cu = V.hoiSo, doiDem = cu && cu.dem !== dem, doi = cu && (h.ly || doiDem && h.dem) && (doiDem || cu.lech !== lech);
+    var h = V.hoi || {}, cu = V.hoiSo || {}, doiDem = cu.dem !== dem, doi = (h.ly || doiDem && h.dem) && (doiDem || cu.lech !== lech);   // không rõ câu trả lời của số nào (nháp bản cũ) thì coi như đã đổi
     if (doi) { if (doiDem) delete h.dem; delete h.ly; }
-    V.hoiSo = { dem: dem, lech: lech, doi: !!(doi || cu && cu.doi && !duHoi(h)) };
+    V.hoiSo = { dem: dem, lech: lech, doi: !!(doi || cu.doi && !duHoi(h)) };
   }
+  function soDem(v) { return [n(v.nhan), v.dtTM === '' ? '' : n(v.dtTM), n(v.banGiao)].join('|'); }
+  function soLech(bg, nhan, may, d) { return [bg, nhan, d.doiSoat && Math.abs(may) > (d.lechToiDa || 10000) ? may : 0].join('|'); }
+  // phiếu đã gửi: số lệch lúc gửi. Phiếu bị sửa sau khi gửi (có khoản chi ghi thêm) thì không còn biết số lúc trả lời
+  function hoiSoGhi(ghi, v, d) { var g = ghi.v; return { dem: soDem(v), lech: ghi.sua_luc || g.phaiCon == null ? '' : soLech(n(g.banGiao) - g.phaiCon, g.caTruoc == null ? 0 : n(g.nhan) - g.caTruoc, g.lechMay || 0, d) }; }
+  // các ô tiền lúc vẽ: trên điện thoại, chạm Gửi ngay sau khi gõ thì nút chạy trước khi app tính lại
+  function soO() { return JSON.stringify(['nhan', 'dtTM', 'pkTM', 'pkCK', 'ckDoi', 'ckTay', 'banGiao', 'chuLay'].map(function (k) { return V[k] === '' || V[k] == null ? '' : n(V[k]); })); }
   function veHoi(chu, coHoan) {
     var h = V.hoi || {}, nut = function (k, gt, t) { return '<button type="button" class="chip' + (h[k] === gt ? ' on' : '') + '" aria-pressed="' + (h[k] === gt) + '" data-hoi="' + k + '" data-gt="' + gt + '">' + t + '</button>'; };
     var d1 = function (t, nho, n1) { return '<div class="h1"><span>' + t + (nho ? '<small>' + nho + '</small>' : '') + '</span><div>' + n1 + '</div></div>'; };
@@ -150,7 +156,8 @@
     var lechMay = d.doiSoat && v.dtTM !== '' ? n(v.dtTM) - (d.mayTM || 0) : 0, quaMay = Math.abs(lechMay) > (d.lechToiDa || 10000);
     var lechNhan = v.nhan !== '' && d.caTruoc != null && n(v.nhan) !== d.caTruoc, lechBG = !chuaKet && n(v.banGiao) !== phaiCon;
     var tol = d.lechToiDa || 10000, saiNhan = lechNhan ? n(v.nhan) - d.caTruoc : 0, saiBG = lechBG ? n(v.banGiao) - phaiCon : 0, lechTo = v.banGiao !== '' && v.nhan !== '' && (Math.abs(saiBG) > tol || Math.abs(saiNhan) > tol || quaMay); LECH_TO = lechTo;
-    if (lechTo && !d.khoa) soiHoi([n(v.nhan), v.dtTM === '' ? '' : n(v.dtTM), n(v.banGiao)].join('|'), [saiBG, saiNhan, quaMay ? lechMay : 0].join('|'));
+    if (lechTo && !d.khoa) soiHoi(soDem(v), soLech(saiBG, saiNhan, lechMay, d));
+    DA_VE = soO();
     var canGT = lechNhan || lechBG || quaMay || (suaTay && ckDoi !== ckMay), chuaDu = thieu(v), khoa = chuaDu || (canGT && !duGT(lechTo));
     var o = function (id, val, can) { return '<input id="' + id + '" inputmode="numeric" value="' + (val === '' ? '' : tien(val)) + '" placeholder="' + (can ? 'gõ số' : '0') + '">'; };   /* ô bắt buộc không để sẵn số 0 mờ, kẻo tưởng đã điền */
     var dong = function (dau, ten, phai, lop) { return '<div class="d' + (lop ? ' ' + lop : '') + '"><i>' + dau + '</i><div>' + ten + '</div>' + phai + '</div>'; };
@@ -316,6 +323,7 @@
     };
     [].forEach.call(document.querySelectorAll('[data-xoachi]'), function (b) { b.onclick = function () { window.hai(b, 'Xoá?', function () { b.disabled = true; goiChi('chiXoa', { cn: D.cn, ngay: D.ngay, ca: D.ca, id: +b.getAttribute('data-xoachi') }, function (er) { A.bao(er.message); b.disabled = false; }); }); }; });
     if ($('ccGui')) $('ccGui').onclick = function () {
+      if (soO() !== DA_VE) { ve(); A.bao('Số tiền vừa đổi, app đã tính lại. Xem lại số lệch rồi gửi.'); return; }
       var con = hoanDo(); if (con) { A.bao(con); if ($('ccHoanF')) $(HOAN ? 'ccHoanF' : 'ccHoanMo').scrollIntoView({ block: 'center' }); return; }
       var b = this, x = { cn: D.cn, ngay: D.ngay, ca: D.ca, v: { nv: V.nv, nhan: V.nhan, dtTM: V.dtTM, pkTM: V.pkTM, pkCK: V.pkCK, ckDoi: V.ckDoi, ckTay: D.cn2 && V.ckTay != null ? V.ckTay : '', banGiao: V.banGiao, chuLay: V.chuLay, giaiTrinh: LECH_TO ? ghepGT() : V.giaiTrinh, viec: V.viec } };
       if (LECH_TO) x.v.hoi = Object.assign({}, V.hoi);   // chép riêng: mất mạng thì hộp chờ gửi đúng bản đã xác nhận
@@ -352,6 +360,7 @@
       if (nhap && !nhap.ck2) { nhap.ckDoi = boCK(nhap.ckDoi, d.ckBooth); nhap.ck2 = 1; }
       V = nhap || (g ? { nv: g.nv.slice(), nhan: g.nhan, dtTM: g.dtTM == null ? '' : g.dtTM, pkTM: g.pkTM || '', pkCK: g.pkCK || '', ckDoi: g.ck2 ? (g.ckDoi || '') : boCK(g.ckDoi || '', g.ckBooth), ckTay: g.ckTay ? g.ckDoi : '', ck2: 1, banGiao: g.banGiao, chuLay: g.chuLay || '', giaiTrinh: tachGT(g), hoi: g.hoi || {}, viec: g.viec || {} }
         : { nv: (A.NV.ql && d.dangCa.indexOf(A.NV.ten) < 0 ? d.dangCa.slice() : [A.NV.ten].concat(d.dangCa.filter(function (t) { return t !== A.NV.ten; }))).slice(0, d.cn2 ? 4 : 2), nhan: '', dtTM: '', pkTM: '', pkCK: '', ckDoi: '', ck2: 1, banGiao: '', chuLay: '', giaiTrinh: '', hoi: {}, viec: {} });
+      if (!nhap && g) V.hoiSo = hoiSoGhi(d.ghi, V, d);
       ve();
     };
     if (!D) tab.innerHTML = DANG_MO;
