@@ -2433,6 +2433,17 @@ async def main():
         await pg.wait_for_timeout(500); t = await pg.inner_text('#tq')
         kt('Doanh thu' in t and 'Máy MRF' not in t and '190.000' in t and '230.000' not in t and 'chưa go live' not in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay chỉ CN đã go live (CN1 từ 09/12, bỏ In thêm), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
         await chup(pg, 'booth-tq-pc')
+        # 01/01 (Hào "chỉ nên so với hôm qua thôi"): Hôm nay so hôm qua tới cùng giờ; số tuần trước và số hôm qua sau giờ này không được lẫn vào
+        r = await pg.evaluate("""()=>{const cu=TQD,hn=ngay(new Date()),p=(n,h,tm)=>({luc:cong(hn,-n)+' '+h,cn:'CN1',phong:'The Velvet Noir',tm:tm,ck:0,giam:0});
+          TQK='nay';TQC='tat';TQD=[p(7,'00:00:01',900000),p(1,'00:00:01',100000),p(1,'23:59:59',500000),p(0,'00:00:01',150000)];veTqMoi();
+          const ra=[document.querySelector('.tqHero .ss').innerText,document.querySelector('.cnDong summary>small').innerText,document.querySelector('.tqBa small').innerText,document.querySelector('#bdGio').closest('.the').querySelector('h3').innerText.endsWith(thuNgay(cong(hn,-1)))];
+          const xem=ds=>{TQD=ds;veTqMoi();return document.querySelector('.tqHero .ss').innerText+(/[▲▼]/.test(document.querySelector('.tqHero').innerText)?' | co':' | khong')};
+          ra.push(xem([p(1,'00:00:01',100000),p(1,'00:00:02',-100000),p(0,'00:00:01',150000)]),xem([p(1,'00:00:01',-100000),p(0,'00:00:01',150000)]),xem([p(1,'00:00:01',100000),p(0,'00:00:01',50000)]));
+          const g=TQ_GIO;TQ_GIO=new Date().setHours(0,0,30,0);ra.push(xem([p(1,'00:00:20',100000),p(1,'00:00:40',500000),p(0,'00:00:20',150000)]));TQ_GIO=g;TQD=cu;veTqMoi();return ra}""")
+        kt(r == ['▲ +50% so với hôm qua cùng giờ', '▲ 50%', '▲ 0%', True, 'hôm qua cùng giờ: chưa có số | khong', 'hôm qua cùng giờ: chưa có số | khong', '▼ 50% so với hôm qua cùng giờ | co', '▲ +50% so với hôm qua cùng giờ | co'], 'Tổng quan hôm nay: mọi mũi tên so hôm qua tới giờ lấy số, hôm qua không có tiền thì không mũi tên nào (%s)' % r)
+        r = await pg.evaluate("""async()=>{const g=goi,cho=()=>new Promise(x=>setTimeout(x,500)),t=()=>document.querySelector('.tqHero').innerText;
+          goi=(l,a)=>l==='caChot'?Promise.reject(new Error('hong')):g(l,a);TQ_LUC=0;veTq();await cho();const a=t();TQK='7';veTqMoi();const b=t();goi=g;TQ_LUC=0;veTq();await cho();const c=t();TQK='nay';veTqMoi();return [a,b,c].map(x=>x.includes('Chưa đọc được Chốt ca')+'|'+/[▲▼]/.test(x))}""")
+        kt(r[:2] == ['true|false', 'true|false'] and r[2].startswith('false'), 'Tổng quan: lệnh Chốt ca hỏng thì mọi kỳ không so, đọc lại được thì hết báo (%s)' % r)
         # 17/12 (Hào) liên kết số liệu: số Mã ưu đãi gạch chân chấm → ngăn từng mã đã dùng; dòng › sang tab khác; ☰ tab con dạng dọc (điện thoại)
         await pg.evaluate("TQK='nay';TQC='tat';tab('tq')"); await pg.wait_for_timeout(800)
         await pg.click('.tqBa a.lk >> nth=1'); await pg.wait_for_timeout(600)
