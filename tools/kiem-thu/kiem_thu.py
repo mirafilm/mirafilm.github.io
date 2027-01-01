@@ -411,7 +411,7 @@ def gia_lap(fn, a):
             if a[0] not in ('tok-admin', 'tok-dh'): raise ValueError('Tài khoản không có quyền này')
             if PHIEN_GIA.get('hvHet'): raise ValueError('Phiên đăng nhập đã hết, đăng nhập lại')
             if PHIEN_GIA.get('hvLoi'): raise ValueError('Máy chủ bận')
-            h = PHIEN_GIA.get('hvHom') or time.strftime('%Y-%m-%d', time.gmtime(time.time() + 7 * 3600)); return dict(HV_MAU, hom=h, th=h[:7], ngayDat=h[:8] + '28', **({'ngay': hv_ngay(h)} if PHIEN_GIA.get('hvCoNgay') else {}), **PHIEN_GIA.get('hvDoi', {}))   # ngày lấy lúc gọi: bộ kiểm thử có thể chạy qua nửa đêm
+            h = PHIEN_GIA.get('hvHom') or time.strftime('%Y-%m-%d', time.gmtime(time.time() + 7 * 3600)); return {**HV_MAU, 'hom': h, 'th': h[:7], 'ngayDat': h[:8] + '28', **({'ngay': hv_ngay(h)} if PHIEN_GIA.get('hvCoNgay') else {}), **PHIEN_GIA.get('hvDoi', {})}   # ngày lấy lúc gọi: bộ kiểm thử có thể chạy qua nửa đêm
         if a[0] == 'tok-dh':   # 25/12 vai điều hành: nhóm Cấu hình bị máy chủ từ chối; Văn phòng mở từ 27/12, dữ liệu đã lọc
             if a[1] == 'vao': return {'email': 'dh@example.test', 'vai': 'admin', 'dh': True, 'ten': 'Minh Thử'}
             if re.match(r'(taiKhoan|themTK|khoaTK|datMK|pinTest|haiLop|may$|doiMay|app|cd[MD]|filter|dv|loi|bd|mcp|ggK|tkNoi|tkKeo|hdSoTay|hdGY|vpGui|vpCai|vpDay)', a[1]):
@@ -927,7 +927,9 @@ async def kiem_hoa_von_ngay(b):   # 02/01/2027 (Hào): hoà vốn từng ngày �
     t = await bam(3); kt('CN1 – 2,0tr chưa có số' in t and 'CN2 1,5tr 2,0tr lỗ 0,5tr' in t, 'hoà vốn ngày: ngày thiếu doanh thu không ghi là lỗ (%s)' % t); kt('chưa tới' in await bam(20) and 'tạm tính' not in await chu(pg, N + ' .hvnO') and 'tạm tính' in await bam(14), 'hoà vốn ngày: ngày chưa tới; ngày chưa đủ bảng công ghi tạm tính')
     t = await pg.evaluate("TQD=TQD.concat([{cn:'CN2',luc:HVON_D.hom+' 10:00:00',tm:5e6,ck:0}]),veTqMoi(),document.querySelector('#tqHvN').innerText.replace(/\\s+/g,' ')"); kt(re.search(r'CN2 5,\dtr 2,0tr vượt 3,\dtr', t) and await pg.evaluate('HVON_CHON') == 14, 'hoà vốn ngày: hôm nay gồm ca đang chạy, vẽ lại vẫn giữ ngày đang xem')
     await pg.evaluate("TQC='CN2';veTqMoi()"); t = await chu(pg); kt('CN2' in t and 'CN1' not in t and await pg.locator(N + ' .hvnC').count() == 1, 'hoà vốn ngày: lọc 1 chi nhánh')
-    await pg.evaluate("TQC='tat';HVON_D=Object.assign({},HVON_D,{ngay:{loai:['x'],cn:{}}});veTqMoi()"); kt(not await pg.is_visible(N) and await pg.is_visible('#tqHv'), 'hoà vốn ngày: số méo thì ẩn, thẻ tháng vẫn còn')
+    await pg.evaluate("TQC='tat';HVON_D.ngay.cn.CN1[13]=[2e6,9e5,0,1];HVON_CHON=14;veTqMoi()"); t = await chu(pg); kt('CN1 0,9tr 2,0tr chưa đủ Ca 3' in t and 'CN1 lãi 6/11 ngày' in t, 'hoà vốn ngày: hôm qua chưa chốt Ca 3 thì không ghi là lỗ (%s)' % t[160:260])
+    t = await pg.evaluate("(()=>{const d=JSON.parse(JSON.stringify(HVON_D)),o={d:d,cns:['CN1','CN2','CN3'],mau:MAU_CN};d.ngay.loai[14]='dong';HVON_CN.forEach(c=>d.ngay.cn[c][14]=[0,null,0]);const a=hvnVe(o);d.ngay.cn.CN2[3]=null;return [a.includes('Ngày đóng cửa.')&&!a.includes('chưa có số<'),hvnVe(o)]})()"); kt(t[0] and t[1] == '', 'hoà vốn ngày: hôm nay đóng cửa; một phần tử hỏng thì ẩn cả thẻ')
+    await pg.evaluate("HVON_D=Object.assign({},HVON_D,{ngay:{loai:['x'],cn:{}}});veTqMoi()"); kt(not await pg.is_visible(N) and await pg.is_visible('#tqHv'), 'hoà vốn ngày: số méo thì ẩn, thẻ tháng vẫn còn')
     await pg.evaluate('ra(1)'); kt(await pg.locator(N).count() == 0 and await pg.evaluate('HVON_CHON') == 0, 'hoà vốn ngày: đăng xuất xoá số'); kt(not pg._loi, 'hoà vốn ngày: không lỗi JS %s' % pg._loi); await pg.close()
     pg = await mo('quanly@example.test'); kt(await pg.locator(N).count() == 0 and not PHIEN_GIA['hvGoi'], 'hoà vốn ngày: quản lý không có'); await pg.close()
     for w in (320, 390, 1280):

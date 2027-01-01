@@ -26,7 +26,7 @@ function MFBD_TQ(o) {
   const dungHv = d => d && /^\d{4}-\d\d$/.test(d.th) && laNgay(d.hom) && d.cn && (d.thieu || so0(d.hv)) && so0(d.da) && dsChu(d.thieu) && dsChu(d.canh) && (!d.ngayDat || laNgay(d.ngayDat)) && (d.duBao == null || so0(d.duBao)) ? d : Promise.reject(new Error('Số hoà vốn không đúng dạng'));
   function taiHv() {
     const nay = Date.now(); if (nay - T.hvDang < 6e4 || (T.hv && !T.hvHong && T.hv.hom === ngayVN() && nay - T.hvLuc < 595e3)) return;
-    const doi = x => { const cu = T.hvHong; T.hvHong = x; o.ve(); if (cu !== x) o.giu(); }, lan = ++T.hvLan; T.hvDang = nay; o.goi('tcHvThang').then(dungHv).then(d => { if (lan !== T.hvLan) return; T.hv = d; T.hvLuc = Date.now(); T.hvDang = 0; doi(false); }, () => { if (lan !== T.hvLan) return; doi(true); });
+    const doi = x => { const cu = T.hvHong; T.hvHong = x; o.ve(); if (cu !== x) o.giu(); }, lan = ++T.hvLan; T.hvDang = nay; o.goi('tcHvThang').then(dungHv).then(d => { if (lan !== T.hvLan) return; if (T.hv && T.hv.th !== d.th) T.hvChon = 0; T.hv = d; T.hvLuc = Date.now(); T.hvDang = 0; doi(false); }, () => { if (lan !== T.hvLan) return; doi(true); });
   }
   function hoaVon() {
     const th = ngayVN().slice(0, 7), d = T.hv && T.hv.th === th ? T.hv : null, c = T.cn, hd = (...x) => e('div', { cls: 'dt-hv' }, h3('Hoà vốn tháng ' + +th.slice(5) + (c ? ' | ' + c : ''), d && !(d.thieu || []).length ? 'Ước tính, chưa gồm ca đang chạy' : ''), ...x), nho = x => e('p', { cls: 'nho' }, x);
@@ -41,7 +41,7 @@ function MFBD_TQ(o) {
   }
   function hvNgay() {   // hoà vốn từng ngày, cùng cách vẽ với Tổng quan (booth/hoa-von-ngay.js)
     const d = T.hv; if (!hvnCo(d) || d.th !== ngayVN().slice(0, 7)) return null; const song = {}; if (H.ds) Object.keys(MAU).forEach(c => { song[c] = gom(H.ds.filter(p => p.cn === c && p.luc.slice(0, 10) === d.hom)).dt; });
-    const x = e('div', {}); x.innerHTML = hvnVe({ d, cns: T.cn ? [T.cn] : Object.keys(MAU), mau: MAU, song, chon: T.hvChon }); x.addEventListener('click', v => { const i = hvnBam(v, d, T.hvChon); if (i) { T.hvChon = i; o.ve(); } });
+    const x = e('div', {}); x.innerHTML = hvnVe({ d, cns: T.cn ? [T.cn] : Object.keys(MAU), mau: MAU, song, chon: T.hvChon }); x.addEventListener('click', v => { const i = hvnBam(v, d, T.hvChon); if (!i) return; const b = v.target.closest('[data-hvn-buoc]'), n = b && b.dataset.hvnBuoc; T.hvChon = i; o.ve(); const m = n && document.querySelector('.dt-hvn [data-hvn-buoc="' + n + '"]'); if (m) m.focus(); });
     return e('div', { cls: 'dt-hv dt-hvn' }, h3('Hoà vốn theo ngày', 'Ước tính'), x);
   }
   const chon = (nhan, ds, v, doi) => { const s = e('select', { 'aria-label': nhan }, ds.map(x => e('option', { value: x[0], ...(x[0] === v ? { selected: '' } : {}) }, x[1]))); s.addEventListener('change', () => { doi(s.value); s.blur(); tai(); o.ve(); }); return s; };

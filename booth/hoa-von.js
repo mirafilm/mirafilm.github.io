@@ -22,7 +22,7 @@ function hvonTai(ep) {
   if (ep) { HVON_LOI = ''; hvonVe(); }
   setTimeout(function () { if (dn !== HVON_DN || !HVON_DANG) return; HVON_DN++; HVON_DANG = 0; HVON_LOI = 'máy chủ trả lời chậm'; hvonVe(); }, HVON_CHO);
   // gọi api thẳng, không qua goi(): câu báo hết phiên của người trước về muộn thì không đăng xuất người mới
-  api('btQL', ['', 'tcHvThang', {}]).then(function (d) { if (dn !== HVON_DN) return; HVON_D = d; HVON_LUC = Date.now(); HVON_LOI = ''; HVON_DANG = 0; hvonVe(); },
+  api('btQL', ['', 'tcHvThang', {}]).then(function (d) { if (dn !== HVON_DN) return; if (HVON_D && d && d.th !== HVON_D.th) HVON_CHON = 0; HVON_D = d; HVON_LUC = Date.now(); HVON_LOI = ''; HVON_DANG = 0; hvonVe(); },
     function (e) { if (dn !== HVON_DN) return; if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; return; } HVON_DANG = 0; HVON_LOI = e.message || 'Lỗi'; hvonVe(); });
 }
 function hvonPt(da, hv) { return hv > 0 ? Math.floor(da * 100 / hv) : 100; }
