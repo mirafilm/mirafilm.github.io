@@ -976,12 +976,14 @@ async def kiem_hoa_von(b):   # 01/01/2027 (Hào): hoà vốn tháng ở Tổng q
             kt(await pg.evaluate("TOI.vai") == 'ql' and await pg.locator('#tqHv').count() == 0 and 'oà vốn' not in await pg.inner_text('#tq') and not PHIEN_GIA['hvGoi'], 'hoà vốn: quản lý không có thẻ, không gọi lệnh')
             kt(await pg.evaluate("goi('tcHvThang').then(() => 'lot', e => e.message)") == 'Tài khoản không có quyền này', 'hoà vốn: quản lý gọi thẳng cũng bị từ chối')
             await pg.evaluate('ra(1)'); await vao(pg, 'dh@example.test'); await pg.evaluate("tab('tq')"); await pg.wait_for_timeout(600)
-            PHIEN_GIA['giu_lenh'] = ('tcHvThang', asyncio.Event()); await pg.evaluate('hvonTai(1)'); await pg.wait_for_timeout(200); await pg.evaluate('ra(1)'); await vao(pg, 'quanly@example.test')
-            PHIEN_GIA['hvHet'] = 1; PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(500); kt(await pg.evaluate("!!TOI && TOI.vai === 'ql'"), 'hoà vốn: câu báo hết phiên của người trước về muộn không đăng xuất người mới')
+            PHIEN_GIA.update(hvHet=1, giu_cu=('tcHvThang', asyncio.Event())); await pg.evaluate('hvonTai(1)'); await pg.wait_for_timeout(200); await pg.evaluate('ra(1)'); await vao(pg, 'quanly@example.test')
+            PHIEN_GIA.pop('giu_cu')[1].set(); await pg.wait_for_timeout(500); kt(await pg.evaluate("!!TOI && TOI.vai === 'ql'"), 'hoà vốn: câu báo hết phiên của người trước về muộn không đăng xuất người mới')
             await pg.evaluate('ra(1)'); await vao(pg, 'dh@example.test'); await pg.wait_for_timeout(700); kt(await pg.evaluate('TOI === null') and 'Phiên đăng nhập đã hết' in await pg.inner_text('#baoDN'), 'hoà vốn: phiên của mình hết thì về màn đăng nhập'); PHIEN_GIA.pop('hvHet')
         kt(not pg._loi, 'hoà vốn: %s không lỗi JS %s' % (ten, pg._loi)); await pg.close()
     PHIEN_GIA['hvLoi'] = 1; pg = await mo('admin@example.test'); t = await pg.inner_text('#tqHv')
-    kt('Máy chủ bận' in t and await pg.is_visible('#tq .tqHero'), 'hoà vốn: lỗi thì Tổng quan vẫn dùng được'); PHIEN_GIA.pop('hvLoi')
+    kt('Máy chủ bận' in t and await pg.is_visible('#tq .tqHero'), 'hoà vốn: lỗi thì Tổng quan vẫn dùng được'); n = len(PHIEN_GIA['hvGoi'])
+    for _ in range(4): await pg.evaluate('veTqMoi()'); await pg.wait_for_timeout(120)
+    kt(n and len(PHIEN_GIA['hvGoi']) == n, 'hoà vốn: máy chủ báo lỗi thì vẽ lại không hỏi dồn (%d, %d)' % (n, len(PHIEN_GIA['hvGoi']))); PHIEN_GIA.pop('hvLoi')
     await pg.click('#tqHv button'); await pg.wait_for_timeout(400); kt('120.000.000đ' in await pg.inner_text('#tqHv'), 'hoà vốn: bấm Tải lại thì có số'); await pg.close()
     for w in (320, 390, 1280):
         pg = await mo('admin@example.test', w); await pg.evaluate("document.querySelector('#tqHv details').open=true"); await pg.wait_for_timeout(150)
@@ -1053,7 +1055,8 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None, di_don
                 cu = PHIEN_GIA.get('giu_cu')   # như giu_lenh nhưng tính câu trả lời ngay rồi mới giữ: câu cũ về muộn
                 if cu and cu[0] in (d.get('args') or []): body = json.loads(json.dumps(body)); await cu[1].wait()
             except ValueError as x:
-                body = {'ok': False, 'err': str(x), **({'can': 'ma2'} if isinstance(x, CanMa) else {})}
+                body = {'ok': False, 'err': str(x), **({'can': 'ma2'} if isinstance(x, CanMa) else {})}; cu = PHIEN_GIA.get('giu_cu')
+                if cu and cu[0] in (d.get('args') or []): await cu[1].wait()   # câu báo lỗi cũng giữ được, để thử câu hết phiên về muộn
             except ConnectionError:   # giả lập mất mạng
                 return await route.abort()
         elif '/album/' in req.url and 'album' in PHIEN_GIA:   # 27/12 album đủ 4 thẻ, danh sách tệp đổi được giữa chừng
