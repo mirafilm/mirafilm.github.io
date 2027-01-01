@@ -124,7 +124,7 @@
   function soiHoi(dem, lech) {
     var h = V.hoi || {}, cu = V.hoiSo || {}, doiDem = cu.dem !== dem, doi = (h.ly || doiDem && h.dem) && (doiDem || cu.lech !== lech);   // không rõ câu trả lời của số nào (nháp bản cũ) thì coi như đã đổi
     if (doi) { if (doiDem) delete h.dem; delete h.ly; }
-    V.hoiSo = { dem: dem, lech: lech, doi: !!(doi || cu.doi && !duHoi(h)) };
+    V.hoiSo = { dem: dem, lech: lech, doi: h.dem && h.ly ? '' : doi ? (cu.dem == null || cu.lech === '' && !doiDem ? 'khongRo' : 'so') : cu.doi || '' };   // khongRo: không biết câu trả lời của số nào thì không nói là số vừa đổi
   }
   function soDem(v) { return [n(v.nhan), v.dtTM === '' ? '' : n(v.dtTM), n(v.banGiao)].join('|'); }
   function soLech(bg, nhan, may, d) { return [bg, nhan, d.doiSoat && Math.abs(may) > (d.lechToiDa || 10000) ? may : 0].join('|'); }
@@ -136,7 +136,7 @@
     var h = V.hoi || {}, nut = function (k, gt, t) { return '<button type="button" class="chip' + (h[k] === gt ? ' on' : '') + '" aria-pressed="' + (h[k] === gt) + '" data-hoi="' + k + '" data-gt="' + gt + '">' + t + '</button>'; };
     var d1 = function (t, nho, n1) { return '<div class="h1"><span>' + t + (nho ? '<small>' + nho + '</small>' : '') + '</span><div>' + n1 + '</div></div>'; };
     return '<div class="hoiL" id="ccHoiL"><b>' + chu + '. Kiểm lần lượt 4 chỗ này</b>' +
-      (V.hoiSo && V.hoiSo.doi ? '<p class="doiSo" role="status">Số tiền vừa đổi. ' + (h.dem ? 'Chọn lại lý do.' : 'Đếm lại két rồi chọn lại lý do.') + '</p>' : '') +
+      (V.hoiSo && V.hoiSo.doi ? '<p class="doiSo" role="status">' + (V.hoiSo.doi === 'khongRo' ? 'Kiểm lại số lệch ở trên. ' : 'Số tiền vừa đổi. ') + (h.dem ? 'Chọn lại lý do.' : 'Đếm lại két rồi chọn lại lý do.') + '</p>' : '') +
       d1('Đếm lại két lần nữa', '', nut('dem', 'co', 'Đã đếm lại')) +
       d1('Có hoàn tiền mặt cho khách không?', h.hoan === 'co' && !coHoan ? 'Chưa thấy khoản hoàn nào. Ghi ở ô vừa mở phía trên thì két tự trừ.' : '', nut('hoan', 'khong', 'Không') + nut('hoan', 'co', 'Có')) +
       d1('Có khách đặt lịch dùng cọc không?', h.coc === 'co' ? 'Quên áp cọc thì máy thu dư đúng tiền cọc. Ghi rõ máy và giờ ở dưới.' : '', nut('coc', 'khong', 'Không') + nut('coc', 'co', 'Có')) +
@@ -264,7 +264,9 @@
     if ($('ccTayBo')) $('ccTayBo').onclick = function () { V.ckTay = ''; luuNhap(); ve(); };
     if ($('ccGT')) $('ccGT').oninput = function () { V.giaiTrinh = this.value; luuNhap(); var b = $('ccGui'); if (b) b.disabled = thieu(V) || !duGT(LECH_TO); };
     [].forEach.call(document.querySelectorAll('[data-hoi]'), function (b) { b.onclick = function () {
-      var k = b.getAttribute('data-hoi'), gt = b.getAttribute('data-gt'); V.hoi = V.hoi || {};
+      var k = b.getAttribute('data-hoi'), gt = b.getAttribute('data-gt');
+      if (soO() !== DA_VE) { ve(); if (!LECH_TO) return; }   // điện thoại: vừa gõ số xong chạm luôn câu trả lời thì tính lại trước, rồi nhận câu vừa chạm cho số mới
+      V.hoi = V.hoi || {};
       if (k === 'pk' && gt === 'khong') { delete V.hoi.pk; luuNhap(); ve(); $('ccPkTM').focus(); $('ccPkTM').scrollIntoView({ block: 'center' }); return; }
       if (k === 'hoan' && gt === 'khong' && daCoHoan(D)) { A.bao('Ca này đã ghi khoản hoàn. Ghi nhầm thì bấm xoá ở dòng Chi tiền mặt.'); return; }
       V.hoi[k] = gt; luuNhap();

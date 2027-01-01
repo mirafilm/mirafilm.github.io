@@ -362,7 +362,7 @@ def gia_lap(fn, a):
                     'caTruoc': 8000000, 'nguonTruoc': 'sheets', 'ckBooth': 90000, 'ckBoothLuot': 1, 'sb': None, 'sheetsDaGui': False, 'sheetsLuc': '',
                     'viec': [{'c': 'F', 'ten': 'TRONG CA', 'mo': 'Lau gương', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': []}, {'c': 'I', 'ten': 'ẢNH KHÁCH', 'mo': '', 'ca': 'Mọi ca', 'loai': 'tick', 'ds': [], 'tu': 'story', 'st': {'album': 12, 'dongY': 5, 'khong': 2, 'chua': 5}, 'gt': 'Story 5/12 đồng ý'}],
                     'khoan': ['Rác', 'Mua hàng Shopee', 'Khác'], 'chi': PHIEN_GIA.setdefault('chi', []), 'dangCa': ['Vân Uyên', 'Thế Hùng'], 'dsNV': ['Thế Hùng', 'Thu Tâm', 'Vân Uyên'],
-                    'lechToiDa': 10000, 'dsMay': ['The Elevator', 'The Velvet Noir'], 'lyHoan': ['Khách không đợi được', 'Lý do khác'], 'ketGiu': 8000000, 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'gio': '13:30 – 17:30', 'moCa': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'gio': '13:30 – 17:30'}], 'khoa': bool(g) and not PHIEN_GIA.get('ql'), 'ghi': {'v': g, 'ten': 'Vân Uyên', 'luc': '2026-12-04 17:31:00', 'sua_luc': '', 'sua_boi': ''} if g else None, **PHIEN_GIA.get('ccThem', {})}
+                    'lechToiDa': 10000, 'dsMay': ['The Elevator', 'The Velvet Noir'], 'lyHoan': ['Khách không đợi được', 'Lý do khác'], 'ketGiu': 8000000, 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'gio': '13:30 – 17:30', 'moCa': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'gio': '13:30 – 17:30'}], 'khoa': bool(g) and not PHIEN_GIA.get('ql'), 'ghi': {'v': g, 'ten': 'Vân Uyên', 'luc': '2026-12-04 17:31:00', 'sua_luc': PHIEN_GIA.get('ccSua', ''), 'sua_boi': ''} if g else None, **PHIEN_GIA.get('ccThem', {})}
         if lenh == 'ccXem':   # 08/12: bảng xem lại hôm nay / hôm qua
             return {'cn': a[2].get('cn') or 'CN1', 'dsCN': ['CN1', 'CN3'], 'ngay': ['2026-12-04', '2026-12-03'], 'ds': [{'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Thu Tâm'], 'nhan': 8000000, 'dtTM': 300000, 'pkTM': 0, 'ckDoi': 0, 'chi': 0, 'phaiCon': 8300000, 'banGiao': 8300000, 'lech': 0, 'chuLay': 0, 'ckBooth': 90000, 'pkCK': 0, 'giaiTrinh': '', 'luc': '13:31', 'boi': 'Thu Tâm'}]}
         if lenh == 'chiThem':
@@ -1791,6 +1791,8 @@ async def main():
         await pg.click('[data-hoi="ly"][data-gt="Nhập sót"]'); await pg.wait_for_timeout(80); kt(await pg.locator('#ccHoiL .doiSo').count() == 0 and await pg.locator('#ccGui:not([disabled])').count() == 1, 'chốt ca: trả lời lại đủ → mở Gửi, hết câu nhắc')
         await pg.evaluate("(()=>{var g=document.getElementById('ccGui');g.click();var o=document.getElementById('ccBG');o.value='5000000';o.dispatchEvent(new Event('input'));g.click()})()"); await pg.wait_for_timeout(300)
         kt(PHIEN_GIA.get('cc') is None and 'Số tiền vừa đổi' in await pg.inner_text('#mfToast') and await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: sửa số rồi chạm Gửi lần hai ngay → không gửi, app tính lại và hỏi lại')
+        await pg.evaluate("(()=>{var o=document.getElementById('ccBG');o.value='7400000';o.dispatchEvent(new Event('input'));document.querySelector('[data-hoi=\"dem\"][data-gt=\"co\"]').click()})()"); await pg.wait_for_timeout(200)
+        kt(await chon_hoi() == 'dem,hoan,coc,pk' and '7.400.000' == await pg.input_value('#ccBG') and await pg.locator('#ccGui[disabled]').count() == 1, 'chốt ca: gõ số rồi chạm luôn Đã đếm lại → nhận ngay lần đầu cho số mới, lý do vẫn phải chọn lại')
         await pg.fill('#ccBG', '7500000'); await pg.press('#ccBG', 'Tab'); await pg.wait_for_timeout(200)
         await pg.click('[data-hoi="dem"][data-gt="co"]'); await pg.wait_for_timeout(80); await pg.click('[data-hoi="ly"][data-gt="Nhập sót"]'); await pg.wait_for_timeout(80)
         PHIEN_GIA['chi'].append({'id': 97, 'so': 200000, 'khoan': 'Rác', 'nd': '', 'nguoi': 'x', 'gio': '15:14', 'anh': '', 'cuaToi': True}); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
@@ -1864,6 +1866,15 @@ async def main():
         PHIEN_GIA['matMang'] = False
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and PHIEN_GIA['cc']['giaiTrinh'] == 'Thối nhầm tiền: Thối nhầm khách 50k lúc 16:40 (đã đếm lại két, có hoàn tiền, không có khách cọc, phụ kiện đủ)' and PHIEN_GIA['cc']['hoi']['ly'] == 'Thối nhầm tiền' and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'cần sửa thì nhắn quản lý' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
+        # 01/01/2027: quản lý mở lại phiếu lệch đã gửi, máy chủ có lưu số két phải còn lúc gửi
+        g = PHIEN_GIA['cc']; cu_cc = dict(g); g.update(caTruoc=8000000, lechMay=0, phaiCon=sum(int(g.get(k) or 0) for k in ('nhan', 'dtTM', 'pkTM')) - int(g.get('ckDoi') or 0) - sum(c['so'] for c in PHIEN_GIA['chi'])); cu_ql = PHIEN_GIA.get('ql'); PHIEN_GIA['ql'] = True
+        await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        kt(await chon_hoi() == 'dem,hoan,coc,pk,ly' and await pg.locator('#ccHoiL .doiSo').count() == 0 and await pg.locator('#ccGui:not([disabled])').count() == 1, 'chốt ca: quản lý mở lại phiếu đã gửi, số không đổi → giữ đủ câu trả lời')
+        PHIEN_GIA['ccSua'] = '2026-12-04 18:00:00'; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); t = await pg.inner_text('#ccHoiL')
+        kt(await chon_hoi() == 'dem,hoan,coc,pk' and 'Kiểm lại số lệch ở trên. Chọn lại lý do.' in t and 'Số tiền vừa đổi' not in t, 'chốt ca: phiếu đã sửa sau khi gửi → chỉ nhờ chọn lại lý do, không nói sai là số vừa đổi')
+        await pg.click('[data-hoi="ly"][data-gt="Nhập sót"]'); await pg.wait_for_timeout(80); kt(await pg.locator('#ccHoiL .doiSo').count() == 0 and await pg.locator('#ccGui:not([disabled])').count() == 1, 'chốt ca: phiếu đã sửa, chọn lại lý do là gửi được')
+        PHIEN_GIA.pop('ccSua'); PHIEN_GIA['cc'] = cu_cc; PHIEN_GIA.pop('ql') if cu_ql is None else PHIEN_GIA.update(ql=cu_ql)
+        await pg.evaluate("Object.keys(localStorage).filter(k => /^mfcc\\|/.test(k)).forEach(k => localStorage.removeItem(k)); ChotCa.mo()"); await pg.wait_for_timeout(400)
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nSoTayQL'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabSoTay'); kt('Chốt ca' in t and 'Xử lý khiếu nại' in t and await pg.locator('#stTim').count() == 1 and await pg.locator('#tabSoTay [data-st]').count() == 0, 'sổ tay: chung 3 chi nhánh, ô tìm + chủ đề (không còn chọn CN)')
         # 21/12 tab Hỏi đáp: hỏi → trợ lý trả lời ngay dưới câu hỏi, nút làm ngay + chip Sổ tay mở đúng bước
