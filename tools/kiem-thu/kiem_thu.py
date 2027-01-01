@@ -251,6 +251,7 @@ def gia_lap(fn, a):
                     'tuan': [{'key': 'T|9|10', 'han': '2026-12-03', 'ten': 'Phân ca & công bố lịch', 'xong': False, 'nut': ['Bảng ca', 'lich']}],
                     'kho': [{'key': 'PK|CN3', 'loai': 'PK', 'cn': 'CN3', 'ten': 'Phụ kiện', 'nhanMin': 'chuẩn', 'kiemKy': False, 'kiem': '', 'han': '2026-12-31', 'dKey': 'K|DP|CN3', 'dat': '',
                              'mon': [{'dong': 7, 'ten': 'Cài Mickey', 'dvt': 'Cái', 'nhom': 'PHỤ KIỆN CÀI TÓC', 'ton': 10, 'min': 14, 'dat': 4, 'anh': '', 'hv': 'cai', 'link': ['https://vn.shp.ee/a', 'https://vn.shp.ee/b'], 'ncc': ''}, {'dong': 8, 'ten': 'Film DNP 4x6', 'dvt': 'Thùng', 'nhom': 'GIẤY IN', 'ton': 1, 'min': 2, 'dat': 1, 'anh': '', 'hv': 'xap'}, {'dong': 9, 'ten': 'Pin', 'dvt': 'Cục', 'nhom': 'GIẤY IN', 'ton': 4, 'min': '–', 'dat': 0, 'anh': '', 'hv': 'hop'}]}],
+                    'dn': {'ky': [{'key': 'DN|CN1|dien|2026-12', 'cn': 'CN1', 'loai': 'dien', 'ten': 'công tơ phụ Mirafilm', 'dv': 'kWh', 'han': '2026-12-04', 'gio': '10:00', 'truoc': {'so': 19212, 'ngay': '01/11'}, 'tb': 1400, 'xong': None}], 'gs25': '', 'toi': 'CN1 nước 11/12'},
                     'lichSau': [{'cn': 'CN3', 'thieu': 1, 'ds': 'T2 ca 3'}],
                     'gyKho': [dict(x, loai=x['k'][:2], mon=x['k'][3:], cn=x.get('cn', '')) for x in reversed(khoGyMau(True))]}
         if lenh == 'vqlGyKho':   # 18/12 quản lý bấm Đã xem (+ trả lời) góp ý kho
@@ -264,6 +265,8 @@ def gia_lap(fn, a):
                                                                       {'id': 4, 'cn': 'CN3', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'so': 70000, 'khoan': 'Rác', 'nd': '', 'nguoi': 'Vân Uyên', 'anh': '/hd/x.jpg', 'luc': '12-04 15:00'}]}
         if lenh in ('chiKetThem', 'chiKetXoa'):
             PHIEN_GIA.setdefault('chiKet', []).append([lenh, a[2]]); return {'ok': True, 'id': 9}
+        if lenh == 'dnGhi':
+            PHIEN_GIA.setdefault('dnGhi', []).append(a[2]); return {'ok': True}
         if lenh in ('vqlTick', 'vqlLyDo', 'vqlKiem', 'vqlLink'):
             PHIEN_GIA.setdefault('vql', []).append([lenh, a[2]]); return {'ok': True}
         if lenh == 'duyet':
@@ -1976,6 +1979,14 @@ async def main():
         kt('Ca 2 | CN1' in await pg.text_content('#theCa') and 'Ca 1 | CN3' not in await pg.text_content('#theCa'), 'chốt ca: tự ra ca xong thì nút Vào ca theo ca đang mở mới nhất'); PHIEN_GIA.pop('caMo'); PHIEN_GIA['ca'] = caCu; await gui_lai(); PHIEN_GIA['oLai'] = oLaiGui; PHIEN_GIA['cc'] = ccGui
         kt(PHIEN_GIA.get('oLai') == ol[-1:] and not await pg.locator('#tabChot .ol').count(), 'chốt ca: gửi đúng tên bạn ở lại, gửi xong thì ẩn dòng này (%s)' % PHIEN_GIA.get('oLai'))
         t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and PHIEN_GIA['cc']['giaiTrinh'] == 'Thối nhầm tiền: Thối nhầm khách 50k lúc 16:40 (đã đếm lại két, có hoàn tiền, không có khách cọc, phụ kiện đủ)' and PHIEN_GIA['cc']['hoi']['ly'] == 'Thối nhầm tiền' and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'cần sửa thì nhắn quản lý' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
+        # 02/01/2027: dòng Thưởng ca, chỉ hiện sau khi gửi và khi máy chủ có trả
+        kt(await pg.locator('#ccThuong').count() == 0, 'chốt ca: máy chủ chưa trả thưởng thì không có dòng thưởng')
+        them0 = PHIEN_GIA.get('ccThem', {}); PHIEN_GIA['ccThem'] = {**them0, 'thuong': None}; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
+        kt(await pg.locator('#ccThuong').count() == 0 and 'mốc' not in await pg.inner_text('#tabChot'), 'chốt ca: đã gửi mà không đạt mốc → không báo gì')
+        PHIEN_GIA['ccThem'] = {**them0, 'thuong': {'tien': 45000, 'moc': 4500000}}; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); t = await pg.inner_text('#ccThuong')
+        kt('Ca này đạt mốc 4,5 triệu' in t and 'Mỗi bạn trong ca được thưởng 45.000đ' in t, 'chốt ca: đạt mốc → ghi tiền thưởng mỗi bạn'); await chup(pg, 'chot-ca-thuong-dat')
+        cc0 = PHIEN_GIA.pop('cc'); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); kt(await pg.locator('#ccThuong').count() == 0 and await pg.locator('#ccGui').count() == 1, 'chốt ca: chưa gửi thì chưa hiện thưởng')
+        PHIEN_GIA['cc'] = cc0; PHIEN_GIA['ccThem'] = them0; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
         # 01/01/2027: quản lý mở lại phiếu lệch đã gửi, máy chủ có lưu số két phải còn lúc gửi
         g = PHIEN_GIA['cc']; cu_cc = dict(g); g.update(caTruoc=8000000, lechMay=0, phaiCon=sum(int(g.get(k) or 0) for k in ('nhan', 'dtTM', 'pkTM')) - int(g.get('ckDoi') or 0) - sum(c['so'] for c in PHIEN_GIA['chi'])); cu_ql = PHIEN_GIA.get('ql'); PHIEN_GIA['ql'] = True
         await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
@@ -2134,6 +2145,19 @@ async def main():
         await chup(pg, 'nv-kiem-go-so', False)
         await pg.click('#vqXongKiem'); await pg.wait_for_timeout(400)
         kt(PHIEN_GIA.get('vql') == [['vqlTick', {'key': 'N|40|9', 'xong': True}], ['vqlLyDo', {'key': 'S|CN3|30|Ngọc Anh', 'nd': 'Thối nhầm 40k'}], ['vqlLink', {'loai': 'PK', 'cn': 'CN3', 'dong': 8, 'link': 'https://vn.shp.ee/film?x=1'}], ['vqlKiem', {'loai': 'PK', 'cn': 'CN3', 'so': {'7': 11, '8': 2.5, '9': 4}}]], 'quản lý: tick hoá đơn, ghi lý do lệch, đếm phụ kiện (%s)' % PHIEN_GIA.get('vql'))
+        # 01/01: ghi số điện bằng ảnh có sẵn trong máy (trước đó ô ảnh chỉ mở máy ảnh)
+        await pg.click('#vqlNoi .vq-cl [data-dn]'); await pg.fill('#vqDnSo', '20608'); await pg.click('#vqDnLuu')
+        kt('Thêm ảnh mặt công tơ' in await pg.inner_text('#vqDnTinh') and not PHIEN_GIA.get('dnGhi'), 'Ghi số điện: thiếu ảnh thì chưa lưu')
+        await chup(pg, 'nv-ghi-so-dien', False)
+        async with pg.expect_file_chooser() as fc: await pg.click('#vqDnChon')
+        f = await fc.value
+        kt(await f.element.get_attribute('capture') is None and await pg.get_attribute('#vqDnFile', 'capture') == 'environment', 'Ghi số điện: nút Chọn ảnh có sẵn không ép mở máy ảnh, chạm khung vẫn chụp')
+        await f.set_files({'name': 'hong.jpg', 'mimeType': 'image/jpeg', 'buffer': b'hong'}); await pg.wait_for_timeout(300)
+        kt('Không mở được ảnh này' in await pg.inner_text('#vqDnTinh') and not await pg.locator('#vqDnKhung img').count(), 'Ghi số điện: ảnh hỏng thì báo chọn lại')
+        await pg.set_input_files('#vqDnCoSan', {'name': 'cong-to.png', 'mimeType': 'image/png', 'buffer': __import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')})
+        await pg.wait_for_selector('#vqDnKhung img'); t = await pg.inner_text('#vqDnTinh'); await pg.click('#vqDnLuu'); await pg.wait_for_timeout(500)
+        g = PHIEN_GIA.get('dnGhi') or [{}]
+        kt('Dùng 1.396 kWh' in t and len(g) == 1 and g[0].get('key') == 'DN|CN1|dien|2026-12' and g[0].get('so') == 20608 and str(g[0].get('anh')).startswith('data:image/jpeg;base64,') and not await pg.locator('#vqO').count(), 'Ghi số điện: chọn ảnh có sẵn rồi lưu được (%s)' % t)
         await pg.click('#vqlNoi details:has-text("Chi từ két") summary'); await pg.wait_for_timeout(200)
         t = await pg.inner_text('#vqChi')   # 10/12: Chi từ két
         kt('Ngoài ca, trước Ca 1' in t and '−300.000' in t and 'chưa ảnh' in t, 'quản lý: Chi từ két – danh sách 3 ngày, chi ngoài ca ghi rõ')
@@ -2495,6 +2519,17 @@ async def main():
         await pg.wait_for_timeout(500); t = await pg.inner_text('#tq')
         kt('Doanh thu' in t and 'Máy MRF' not in t and '190.000' in t and '230.000' not in t and 'chưa go live' not in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay chỉ CN đã go live (CN1 từ 09/12, bỏ In thêm), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
         await chup(pg, 'booth-tq-pc')
+        # 01/01 (Hào "chỉ nên so với hôm qua thôi"): Hôm nay so hôm qua tới cùng giờ; số tuần trước và số hôm qua sau giờ này không được lẫn vào
+        r = await pg.evaluate("""()=>{const cu=TQD,hn=ngay(new Date()),p=(n,h,tm)=>({luc:cong(hn,-n)+' '+h,cn:'CN1',phong:'The Velvet Noir',tm:tm,ck:0,giam:0});
+          TQK='nay';TQC='tat';TQD=[p(7,'00:00:01',900000),p(1,'00:00:01',100000),p(1,'23:59:59',500000),p(0,'00:00:01',150000)];veTqMoi();
+          const ra=[document.querySelector('.tqHero .ss').innerText,document.querySelector('.cnDong summary>small').innerText,document.querySelector('.tqBa small').innerText,document.querySelector('#bdGio').closest('.the').querySelector('h3').innerText.endsWith(thuNgay(cong(hn,-1)))];
+          const xem=ds=>{TQD=ds;veTqMoi();return document.querySelector('.tqHero .ss').innerText+(/[▲▼]/.test(document.querySelector('.tqHero').innerText)?' | co':' | khong')};
+          ra.push(xem([p(1,'00:00:01',100000),p(1,'00:00:02',-100000),p(0,'00:00:01',150000)]),xem([p(1,'00:00:01',-100000),p(0,'00:00:01',150000)]),xem([p(1,'00:00:01',100000),p(0,'00:00:01',50000)]));
+          const g=TQ_GIO;TQ_GIO=new Date().setHours(0,0,30,0);ra.push(xem([p(1,'00:00:20',100000),p(1,'00:00:40',500000),p(0,'00:00:20',150000)]));TQ_GIO=g;TQD=cu;veTqMoi();return ra}""")
+        kt(r == ['▲ +50% so với hôm qua cùng giờ', '▲ 50%', '▲ 0%', True, 'hôm qua cùng giờ: chưa có số | khong', 'hôm qua cùng giờ: chưa có số | khong', '▼ 50% so với hôm qua cùng giờ | co', '▲ +50% so với hôm qua cùng giờ | co'], 'Tổng quan hôm nay: mọi mũi tên so hôm qua tới giờ lấy số, hôm qua không có tiền thì không mũi tên nào (%s)' % r)
+        r = await pg.evaluate("""async()=>{const g=goi,cho=()=>new Promise(x=>setTimeout(x,500)),t=()=>document.querySelector('.tqHero').innerText;
+          goi=(l,a)=>l==='caChot'?Promise.reject(new Error('hong')):g(l,a);TQ_LUC=0;veTq();await cho();const a=t();TQK='7';veTqMoi();const b=t();goi=g;TQ_LUC=0;veTq();await cho();const c=t();TQK='nay';veTqMoi();return [a,b,c].map(x=>x.includes('Chưa đọc được Chốt ca')+'|'+/[▲▼]/.test(x))}""")
+        kt(r[:2] == ['true|false', 'true|false'] and r[2].startswith('false'), 'Tổng quan: lệnh Chốt ca hỏng thì mọi kỳ không so, đọc lại được thì hết báo (%s)' % r)
         # 17/12 (Hào) liên kết số liệu: số Mã ưu đãi gạch chân chấm → ngăn từng mã đã dùng; dòng › sang tab khác; ☰ tab con dạng dọc (điện thoại)
         await pg.evaluate("TQK='nay';TQC='tat';tab('tq')"); await pg.wait_for_timeout(800)
         await pg.click('.tqBa a.lk >> nth=1'); await pg.wait_for_timeout(600)

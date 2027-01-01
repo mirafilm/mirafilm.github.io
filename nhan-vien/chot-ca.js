@@ -60,6 +60,7 @@
       '.xem2 .mo-ca{background:none;border:1px solid var(--vien);color:var(--vang);padding:2px 6px;border-radius:6px;font-size:12.5px;font-weight:600;margin:0}.xem2 .mo-ca.on{background:var(--vang);color:#141110}' +
       '.xem2{font-size:13px;padding:10px 12px!important}.xem2 h3{font-size:14px;font-weight:600;color:var(--vang);margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}.xem2 h3 span{color:var(--phu);letter-spacing:0;text-transform:none;font-weight:400}.xem2 .seg button{padding:7px;font-size:13px}.xem2 .seg{margin:0 0 8px}.xem2 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.xem2 th,.xem2 td{padding:5px 4px;border-bottom:1px solid var(--vien);text-align:right;white-space:nowrap}.xem2 th:first-child,.xem2 td:first-child{text-align:left;color:var(--phu);white-space:normal}.xem2 th{color:var(--vang);font-weight:600}.xem2 tr.tong td{font-weight:700;color:var(--kem)}.xem2 .ok{color:var(--xanh)}.xem2 .sai{color:var(--cam)}.xem2 .gt{color:var(--phu);font-size:12px;margin:6px 0 0}' +
       '.cc2 .hoiL{border:1px solid var(--cam);border-radius:10px;padding:10px 12px;margin-top:8px}.cc2 .hoiL>b{display:block;font-size:14px;margin-bottom:2px}.cc2 .hoiL .doiSo{margin:2px 0 4px;font-size:13px;line-height:1.35;color:var(--cam)}.cc2 .hoiL .h1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--vien);font-size:13.5px}.cc2 .hoiL .h1>span{flex:1 1 150px}.cc2 .hoiL .h1 small{display:block;color:var(--phu);font-size:12px;line-height:1.35}.cc2 .hoiL .h1 div,.cc2 .hoiL .lyL{display:flex;flex-wrap:wrap;gap:6px}.cc2 .hoiL .chip{min-height:40px;padding:6px 14px;margin:0;font-size:13.5px}.cc2 .hoiL .chip.on{background:var(--vang);border-color:var(--vang);color:#141110;font-weight:600}.cc2 .hoiL .lyL{margin:8px 0}' +
+      '.cc2 .thg{display:grid;gap:3px;font-size:14px;line-height:1.4}.cc2 .thg>b{font-size:15px}.cc2 .thg b{color:var(--xanh)}.cc2 .thg small{color:var(--phu);font-size:12px}' +
       '.cc2 .chinh{margin-top:4px;padding:12px;font-size:16px}';
     document.head.appendChild(s);
   }
@@ -168,6 +169,12 @@
       '<div class="lyL" role="group" aria-label="Lý do lệch">' + LY_LECH.map(function (l) { return nut('ly', l, l); }).join('') + '</div>' +
       '<label for="ccGT">' + (h.ly === 'Chưa rõ' ? 'Ghi thêm nếu có. Quản lý sẽ được báo ngay.' : 'Ghi rõ máy nào, lúc mấy giờ, bao nhiêu') + '</label><textarea id="ccGT" maxlength="280" rows="2" placeholder="Ví dụ: thối nhầm khách 50k lúc 16:40">' + e(V.giaiTrinh) + '</textarea></div>';
   }
+  // 02/01 (Hào): thưởng doanh thu của ca, máy chủ tính theo số đã gửi (d.thuong). Chỉ hiện khi đạt mốc; chưa gửi hoặc không đạt thì để trống
+  function trieu(x) { return String(Math.round(x / 1e4) / 100).replace('.', ',') + ' triệu'; }
+  function theThuong(d) {
+    var t = d.ghi && d.thuong; if (!t || !t.tien) return '';
+    return '<div class="the thg" id="ccThuong"><b>Ca này đạt mốc ' + trieu(t.moc) + '</b><span>Mỗi bạn trong ca được thưởng <b>' + tien(t.tien) + 'đ</b></span><small>Tạm tính theo số đã gửi</small></div>';
+  }
   function ve2() {
     cssGon();
     var d = D, v = V, L = d.doiTien, tongChi = d.chi.reduce(function (t, c) { return t + c.so; }, 0), QL = !!A.NV.ql;
@@ -202,6 +209,7 @@
       // 01/01/2027: gửi chốt ca là cả ca tự Ra ca, trừ bạn được chọn ở lại (bạn đó tự bấm Ra ca lúc về)
       (!d.ghi && !d.khoa && v.nv.length ? '<div class="ol"><span class="cai" id="olNhan">Ở lại làm thêm</span><div class="nv2" role="group" aria-labelledby="olNhan">' + v.nv.map(function (t) { var on = (v.oLai || []).indexOf(t) >= 0; return '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-ol="' + e(t) + '">' + e(t) + '</button>'; }).join('') + '</div><p class="cai">' + (oLai(v).length ? e(oLai(v).join(', ')) + ' vẫn trong ca sau khi gửi, lúc về tự bấm Ra ca.' : 'Không ai ở lại thì bỏ qua. Gửi xong cả ca tự Ra ca.') + '</p></div>' : '') + '</div>';
     if (d.khoa) h += '<div class="bao ok">Đã gửi chốt ca. Cần sửa thì nhắn quản lý.</div>';
+    h += theThuong(d);
     if (hop().some(function (x) { return x.cn === d.cn && x.ngay === d.ngay && x.ca === d.ca; })) h += '<div class="bao">Chưa gửi được vì mất mạng, app tự gửi lại khi có mạng. Sửa số thì trả lời lại các câu app hỏi (nếu có) rồi bấm Gửi chốt ca để thay bản đang chờ.</div>';
     // TIỀN MẶT – KÉT
     h += '<div class="the"><h3>Tiền mặt | két</h3>' +
