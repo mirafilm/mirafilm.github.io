@@ -172,6 +172,18 @@ async def giao(b, K, mo, xong):
     KHO['giao'] = []
 
 
+async def hom_nay_hv(b, K, mo, xong):
+    """01/01 (Hào "Hôm nay chưa có mục hoàn vốn"): hoà vốn tháng trong khối Doanh thu, cùng số với thẻ ở Tổng quan (tcHvThang)."""
+    kt = K['kt']; P = K['PHIEN_GIA']; U = '/booth/ban-do/'; T = lambda pg: pg.inner_text('.dt-hv')
+    pg = await mo(U, (1672, 1000), nay=True); t = await T(pg)
+    kt(all(x in t for x in ('58.000.000đ / 120.000.000đ', '48%', '62.000.000đ', '4.130.000đ mỗi ngày trong 15 ngày', '150.000.000đ', '28/')), 'hoà vốn: đủ mức cần, đã thu, còn thiếu, dự báo'); await pg.click('#an')
+    kt(await pg.evaluate("[...document.querySelectorAll('.dt-hv *')].filter(x=>!x.children.length&&/\\d{3}đ/.test(x.textContent)).every(x=>x.closest('.tien'))"), 'hoà vốn: Ẩn tiền che hết số tiền'); await pg.click('#an')
+    await pg.locator('.dt-loc select').nth(1).select_option('CN3'); await pg.wait_for_timeout(300); t = await T(pg); kt('CN3' in t and '33.000.000đ / 30.000.000đ' in t and 'Đã hoà vốn.' in t and 'Dự báo' not in t, 'hoà vốn: theo chi nhánh đang chọn'); await xong(pg, 'hoà vốn')
+    for doi, chu in (({'thieu': ['tiền thuê CN2']}, 'Chưa đủ số để tính. Thiếu: tiền thuê CN2'), ({'hv': 0}, 'Chưa đủ số để tính'), ({'ngayDat': '', 'duBao': 90000000}, 'còn thiếu 30.000.000đ'), ({'th': '2026-01'}, 'Đang tính')):
+        P['hvDoi'] = doi; pg = await mo(U, (1366, 768), nay=True); t = await T(pg); kt(chu in t, 'hoà vốn: %s' % chu); await xong(pg, 'hoà vốn ' + chu)
+    P.pop('hvDoi'); P['hvLoi'] = 1; pg = await mo(U, (1366, 768), nay=True); t = await T(pg); P.pop('hvLoi'); kt('Chưa đọc được số hoà vốn' in t and await pg.is_visible('.dt-tong'), 'hoà vốn: lỗi thì khối Doanh thu vẫn dùng được'); await xong(pg, 'hoà vốn lỗi')
+
+
 async def hom_nay(b, K, mo, xong):
     """30/12 (Hào "làm nháp"): màn rộng mở "Hôm nay" trước, bản đồ nằm sau nút."""
     kt = K['kt']; U = '/booth/ban-do/'; T = lambda pg: pg.inner_text('#nay'); C = lambda pg: pg.inner_text('#ben'); KHO.update(giao=[], sua={})
@@ -343,7 +355,7 @@ async def thu(b, K):
     await pg.click('#ve'); await pg.wait_for_timeout(1300); kt(pg.url.endswith('/booth/') and await pg.is_visible('#gvNhanh'), 'điện thoại: Quay lại từ danh sách → /booth, Tổng quan có ô Giao một việc'); await pg.click('#gvNhanh'); await pg.wait_for_timeout(1300); kt(await pg.evaluate("document.activeElement===document.querySelector('.giao textarea')"), 'điện thoại: bấm ô đó → gõ được ngay'); await xong(pg, 'điện thoại')
     pg = await mo('/booth/', (390, 844), 'tok-ql'); kt(not await pg.is_visible('#gvNhanh') and 'Giao việc' not in await pg.inner_text('#themDs'), 'quản lý không có chỗ giao việc'); await xong(pg, 'quản lý điện thoại')
 
-    await hom_nay(b, K, mo, xong); await hom_nay_soat(b, K, mo, xong); await rieng(b, K, mo, xong); await giao(b, K, mo, xong)
+    await hom_nay(b, K, mo, xong); await hom_nay_hv(b, K, mo, xong); await hom_nay_soat(b, K, mo, xong); await rieng(b, K, mo, xong); await giao(b, K, mo, xong)
     # làm việc
     for ten, kich in (('tv', (1920, 1080)), ('lap', (1366, 768)), ('ipad', (1180, 820))):
         KHO['ghim'] = []; pg = await mo('/booth/ban-do/', kich); t = await pg.evaluate(TRAN); kt(SACH(t), '%s: toàn cảnh không tràn chữ %s' % (ten, t)); await K['chup'](pg, 'bd-%s-toan' % ten, False)

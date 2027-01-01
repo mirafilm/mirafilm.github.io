@@ -5,7 +5,7 @@
 /* exported MFBD_TQ */
 function MFBD_TQ(o) {
   const e = o.e, H = o.H, MAU = { CN1: '#E8A93A', CN2: '#38B2A0', CN3: '#A284F0' }, THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], KY = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang', 'Tháng này']];
-  const T = { k: 'nay', cn: '', mo: {}, cu: null, cuTu: '', cuNgay: '', cho: '', hong: false, ss: {}, ssHong: {}, sb: null, lucSb: 0 };
+  const T = { k: 'nay', cn: '', mo: {}, cu: null, cuTu: '', cuNgay: '', cho: '', hong: false, ss: {}, ssHong: {}, sb: null, lucSb: 0, hv: null, lucHv: 0, hvHong: false };
   const hn = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }, bay = () => new Date().toTimeString().slice(0, 8);
   const dong = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('vi-VN') + 'đ', tr = n => (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }), tien = (n, the) => e(the || 'b', { cls: 'tien' }, dong(n)), chuTien = n => o.an() ? '' : ' ' + dong(n);
   const ngayChu = n => THU[new Date(n + 'T12:00').getDay()] + ' ' + n.slice(8) + '/' + n.slice(5, 7), thuocCn = p => !T.cn || p.cn === T.cn, cuaKy = (tu, den, gio) => H.ds.filter(p => { const n = p.luc.slice(0, 10); return n >= tu && n <= den && thuocCn(p) && (!gio || n < den || p.luc.slice(11, 19) <= gio); });
@@ -18,7 +18,19 @@ function MFBD_TQ(o) {
     if (T.cho !== khoa && !(T.cuTu && T.cuTu <= tu)) { T.cho = khoa; const k = { tu, den: luiNgay(n, 3) };
       Promise.all([o.goi('phien', { ...k, gon: 1 }), o.goi('caChot', k)]).then(c => { if (T.cho !== khoa) return; T.cu = c; T.cuTu = tu; T.cuNgay = n; T.cho = ''; T.hong = false; gop(); o.ve(); }, () => { if (T.cho === khoa) T.cho = ''; T.hong = true; o.ve(); }); }
     if (T.k === 'qua') { const q = luiNgay(n, 1); if (!T.ss[q]) { T.ss[q] = 'cho'; taiCungThu(o.goi, H.cfg, q).then(s => { T.ss[q] = s; T.ssHong[q] = false; o.ve(); }, () => { delete T.ss[q]; T.ssHong[q] = true; o.ve(); }); } }
+    // hoà vốn tháng: cùng lệnh, cùng số với thẻ ở Tổng quan (booth/hoa-von.js); 10 phút một lần, lỗi thì vòng sau gọi lại
+    if (Date.now() - T.lucHv > 595e3 || (T.hv && T.hv.hom !== n && Date.now() - T.lucHv > 6e4)) { T.lucHv = Date.now(); o.goi('tcHvThang').then(d => { T.hv = d; T.hvHong = false; o.ve(); }, () => { T.lucHv = 0; T.hvHong = true; o.ve(); }); }
     if (Date.now() - T.lucSb > 295e3) { T.lucSb = Date.now(); o.goi('sbBC').then(d => { const g = sbGom(d); T.sb = { n: g.nay.length + g.xong.length, xong: g.xong.length, dang: g.nay.length, ton: g.ton.length }; o.ve(); }, () => { T.lucSb = 0; }); }   // chỉ giữ số đếm, không giữ tên hay SĐT khách
+  }
+  function hoaVon() {
+    const d = T.hv, c = T.cn, hd = (...x) => e('div', { cls: 'dt-hv' }, h3('Hoà vốn tháng ' + (d ? +d.th.slice(5) : +hn().slice(5, 7)) + (c ? ' | ' + c : ''), d ? 'Ước tính' : ''), ...x), nho = x => e('p', { cls: 'nho' }, x);
+    if (!d || d.th !== hn().slice(0, 7)) return hd(nho(T.hvHong ? 'Chưa đọc được số hoà vốn. Trang tự thử lại.' : 'Đang tính…'));
+    const x = c ? d.cn[c] : d; if (!x || (d.thieu || []).length || !(d.hv > 0)) return hd(nho('Chưa đủ số để tính' + ((d.thieu || []).length ? '. Thiếu: ' + d.thieu.join(', ') : '') + '.'));
+    const con = Math.max(0, x.hv - x.da), pt = x.hv > 0 ? Math.floor(x.da / x.hv * 100) : 100, canh = (d.canh || []).filter(t => !c || t.includes(c) || !/CN\d/.test(t)), sp = n => tien(n, 'span');
+    return hd(e('div', { cls: 'hv-hang' }, e('span', {}, 'Đã thu ', tien(x.da), ' / ', sp(x.hv)), e('b', {}, pt + '%')), e('div', { cls: 'hv-thanh' }, e('i', { style: 'width:' + Math.min(100, Math.max(0, pt)) + '%;background:' + (c ? MAU[c] : 'var(--vang)') })),
+      e('p', { cls: 'nho' }, con ? ['Còn thiếu ', tien(con), ...(d.con && x.moiNgay ? [', cần ', tien(x.moiNgay), ' mỗi ngày trong ' + d.con + ' ngày còn lại'] : []), '.'] : !c && d.ngayDat ? 'Đã hoà vốn từ ' + ngayChu(d.ngayDat) + '.' : 'Đã hoà vốn.'),
+      !c && d.duBao != null ? e('p', { cls: 'nho' }, 'Dự báo cả tháng ', tien(d.duBao), ...(!con ? [] : d.ngayDat ? [', hoà vốn khoảng ', e('b', {}, ngayChu(d.ngayDat))] : d.hv - d.duBao < 1e5 ? [', vừa sát mức hoà vốn'] : [', ', e('em', {}, 'còn thiếu ', sp(d.hv - d.duBao))]), '.') : null,
+      canh.length ? e('p', { cls: 'nho cam' }, 'Chưa có số: ' + canh.join(', ') + '. Kết quả có thể lệch.') : null, T.hvHong ? nho('Chưa cập nhật được, số lấy lúc ' + d.cap + '.') : null);
   }
   const chon = (nhan, ds, v, doi) => { const s = e('select', { 'aria-label': nhan }, ds.map(x => e('option', { value: x[0], ...(x[0] === v ? { selected: '' } : {}) }, x[1]))); s.addEventListener('change', () => { doi(s.value); s.blur(); tai(); o.ve(); }); return s; };
   const pt = (a, b, du) => { if (!du || !b) return e('small', { cls: 'pt' }); const p = Math.round((a - b) / b * 100); return e('small', { cls: 'pt ' + (p < 0 ? 'xuong' : 'len') }, (p < 0 ? '−' : p ? '+' : '') + Math.abs(p) + '%'); };
@@ -66,6 +78,7 @@ function MFBD_TQ(o) {
       g.ca || g.them ? e('button', { on: loc('cc') }, e('i', {}), e('span', {}, 'Thêm theo chốt ca', e('small', {}, (g.ca ? g.ca + ' ca đã chốt | ' : '') + 'phụ kiện, in thêm quầy, chênh lệch')), tien(g.them, 'span')) : null); d.firstChild.addEventListener('click', () => { T.mo[c] = !d.open; }); return d; })));
     const tb = x => x.n ? Math.round((x.dt - x.them) / x.n / 1000) * 1000 : 0, tm = a.dt > 0 ? Math.round(a.tm / a.dt * 100) : 0;
     const bay7 = [6, 5, 4, 3, 2, 1, 0].map(i => luiNgay(n, i)), k7 = kyCua('7', n, bay()), a7 = gom(cuaKy(k7.tu, k7.den)), b7 = gom(cuaKy(k7.stu, k7.sden, k7.sgio));
+    h.push(hoaVon());
     h.push(h3('Doanh thu 7 ngày gần nhất', ...(T.cuTu ? ['Tổng: ', tien(a7.dt), ' ', ptTo(a7.dt, b7.dt, b7.dt > 0), b7.dt > 0 ? ' so với 7 ngày trước' : ''] : [])), T.cuTu ? e('div', { cls: 'co-chu' }, cotNgay(bay7, cns), cns.length > 1 ? e('div', { cls: 'chu-giai' }, cns.slice().reverse().map(c => e('span', {}, e('i', { style: 'background:' + MAU[c] }), c))) : null) : e('p', { cls: 'nho' }, T.hong ? 'Chưa đọc được các ngày trước. Trang tự thử lại sau một phút.' : 'Đang lấy các ngày trước…'));
     if (k.thu) h.push(h3('Theo giờ ' + (T.k === 'nay' ? 'hôm nay' : 'hôm qua'), ...(dinhGio(k) || [])), theoGio(k, ss)); else if (T.k === 'thang') { const l = []; for (let i = 0, d = n; d >= k.tu; d = luiNgay(n, ++i)) l.unshift(d); h.push(h3('Từng ngày trong tháng'), cotNgay(l, cns, true)); }
     // phần còn lại của Tổng quan gập trong một dòng, bấm mới mở
