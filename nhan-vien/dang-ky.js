@@ -241,11 +241,17 @@
     else {
       var th = CT.thang[CT_TH] || CT.thang[0];
       h += '<div class="bang-ca">' + CT.thang.map(function (t, i) { return '<button class="chip' + (i === CT_TH ? ' on' : '') + '" data-th="' + i + '">' + e(t.nhan) + '</button>'; }).join('') + '</div>';
-      var dat = th.ca.filter(function (c) { return c.thuong; }).length;   // 25/12 (Hào): ô Thưởng cả tháng riêng, Tổng lương đã gồm thưởng
-      h += '<div class="kpi" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">' + [['Số ca', th.tong.ca, th.tong.gio + ' giờ'], ['Thưởng', tien(th.tong.thuong), dat ? dat + ' ca đạt mốc' : 'chưa ca nào đạt'], ['Tổng lương', tien(th.tong.luong + th.tong.thuong), 'đã gồm thưởng']].map(function (k) { return '<div class="the" style="margin:0;padding:10px 12px"><div class="cai" style="font-size:12px">' + k[0] + '</div><div style="font-size:18px;font-weight:600">' + k[1] + '</div><div class="cai">' + k[2] + '</div></div>'; }).join('') + '</div>';
+      var moi = CT.du && th.tuan && window.LuongToi;   // 02/01/2027 lương cuối (luong-toi.js); máy chủ cũ, bản lưu cũ chưa có thì vẽ như trước
+      if (moi) h += window.LuongToi.the(th, A.NV.ql) + window.LuongToi.ds(th, CT.luc);
+      else {
+        var dat = th.ca.filter(function (c) { return c.thuong; }).length;   // 25/12 (Hào): ô Thưởng cả tháng riêng, Tổng lương đã gồm thưởng
+        h += '<div class="kpi" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">' + [['Số ca', th.tong.ca, th.tong.gio + ' giờ'], ['Thưởng', tien(th.tong.thuong), dat ? dat + ' ca đạt mốc' : 'chưa ca nào đạt'], ['Tổng lương', tien(th.tong.luong + th.tong.thuong), 'đã gồm thưởng']].map(function (k) { return '<div class="the" style="margin:0;padding:10px 12px"><div class="cai" style="font-size:12px">' + k[0] + '</div><div style="font-size:18px;font-weight:600">' + k[1] + '</div><div class="cai">' + k[2] + '</div></div>'; }).join('') + '</div>';
+      }
       if (!CT_TH) h += veMoc() + (window.GioNam ? window.GioNam.the(CT.nam) : '');   // 29/12 giờ làm cả năm, thâm niên từng đợt (gio-nam.js)
-      h += '<div class="the">' + (th.ca.length ? th.ca.map(function (c) { return '<div class="kd"><span class="km">' + thu(c.d) + '</span><div class="kt"><span>' + e(c.cn) + ' | ' + e(c.ca) + '</span><span class="cai">' + c.gio + ' giờ' + (/^(T\d|CN)/.test(c.loai || '') ? '' : ' | ' + e(c.loai)) + (c.thuong ? ' | thưởng ' + tien(c.thuong) : '') + '</span></div><span class="ks">' + tien(c.luong) + '</span></div>'; }).join('') : '<p class="cai">Chưa có ca nào trong tháng.</p>') + '</div>';
-      h += '<p class="cai">Ước tính theo Chốt ca, chưa gồm điều chỉnh và phụ cấp. Cập nhật lúc ' + e(CT.luc || '') + '.</p>';
+      if (!moi) {
+        h += '<div class="the">' + (th.ca.length ? th.ca.map(function (c) { return '<div class="kd"><span class="km">' + thu(c.d) + '</span><div class="kt"><span>' + e(c.cn) + ' | ' + e(c.ca) + '</span><span class="cai">' + c.gio + ' giờ' + (/^(T\d|CN)/.test(c.loai || '') ? '' : ' | ' + e(c.loai)) + (c.thuong ? ' | thưởng ' + tien(c.thuong) : '') + '</span></div><span class="ks">' + tien(c.luong) + '</span></div>'; }).join('') : '<p class="cai">Chưa có ca nào trong tháng.</p>') + '</div>';
+        h += '<p class="cai">Ước tính theo Chốt ca, chưa gồm điều chỉnh và phụ cấp. Cập nhật lúc ' + e(CT.luc || '') + '.</p>';
+      }
     }
     khung(h);
     $('xdMo').onclick = xinDoiForm;

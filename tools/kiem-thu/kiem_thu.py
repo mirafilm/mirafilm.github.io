@@ -21,6 +21,12 @@ XEM = {'ma': 'MF1-1201-01', 'tt': 'da_xn', 'ttNhan': 'Đã xác nhận', 'tenCN'
        'duocDoi': True, 'hanGiu': '', 'ngoaiGio': False, 'moLuc': '', 'noiDung': 'CN1COC120201', 'goi': '', 'gia': '80.000đ', 'qr': '', 'qrData': '', 'maDoi': 'K7P2XM'}
 
 
+LUONG_TOI = {'ten': 'Vân Uyên', 'du': 1, 'luc': '09:10 05/01', 'moc': None, 'nam': None, 'thang': [
+    {'ym': '2027-01', 'nhan': 'Tháng 1/2027', 'chay': True, 'ca': [], 'dc': [], 'tong': {'ca': 0, 'gio': 0, 'luong': 0, 'thuong': 0, 'dcGio': 0, 'phuCap': 0, 'tong': 0}, 'tuan': []},
+    {'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'chay': False, 'ca': [{'d': '2026-12-27', 'cn': 'CN1', 'ca': 'Ca 3', 'loai': 'T7-CN', 'gio': 6, 'luong': 150000, 'thuong': 50000}, {'d': '2026-12-30', 'cn': 'CN3', 'ca': 'Ca 1', 'loai': 'T2-T5', 'gio': 4, 'luong': 100000, 'thuong': 0}],
+     'dc': [{'d': '2026-12-27', 'cn': 'CN1', 'ca': 'Ca 3', 'loai': 'Phụ cấp', 'phut': 0, 'tien': 20000, 'ly': 'Làm đủ 3 ca trong ngày'}, {'d': '2026-12-30', 'cn': 'CN3', 'ca': 'Ca 1', 'loai': 'Đi trễ', 'phut': -30, 'tien': -12500, 'ly': 'Trễ <b>xe</b>'}],
+     'tong': {'ca': 2, 'gio': 10, 'luong': 250000, 'thuong': 50000, 'dcGio': -12500, 'phuCap': 20000, 'tong': 307500}, 'lech': 5000,
+     'tuan': [{'tu': '2026-12-21', 'den': '2026-12-27', 'nhan': '21–27/12', 'tong': 220000, 'd': 'ok'}, {'tu': '2026-12-28', 'den': '2026-12-31', 'nhan': '28–31/12', 'tong': 87500, 'd': 'doi'}]}]}
 GIO_NAM = {'nam': 2027, 'tong': 24, 'truoc': {'nam': 2026, 'tong': 1380}, 'tn': {'min': 500, 'cong': 1000, 'ky': [
     {'thang': '2027-01', 'tu': '2026-01', 'gio': 1380, 'con': 0, 'muc': 1000, 'qua': True}, {'thang': '2027-07', 'tu': '2026-07', 'gio': 180, 'con': 320, 'muc': 1000}]}}
 PHIEN_GIA = {'tok': ''}
@@ -276,6 +282,8 @@ def gia_lap(fn, a):
                     'choCK': [{'ma': 'MF1-1204-09', 'ten': 'Minh', 'sdt': '', 'gio': '16:40', 'phut': 10, 'tien': 50000, 'tt': 'cho_ck', 'ttNhan': 'Chờ CK', 'gy': '', 'phong': 'The Elevator', 'ngayNhan': 'Hôm nay'}],
                     'hoanTac': 'ht-1' if x.get('fn') == 'moiVao' else '',
                     'sap': [{'ma': 'MF1-1205-01', 'ten': 'An', 'sdt': '0900000000', 'maDoi': 'K7P2XM', 'gio': '10:00', 'phut': 10, 'tien': 50000, 'tt': 'da_xn', 'ttNhan': 'Đã cọc', 'gy': '', 'phong': 'The Pop Art', 'ngayNhan': 'T7 05/12'}]}
+        if lenh == 'caToi' and PHIEN_GIA.get('lt'):   # 02/01/2027 máy chủ gửi lương cuối
+            return LUONG_TOI
         if lenh == 'caToi':
             return {'nam': GIO_NAM, 'ten': 'Vân Uyên', 'luc': '13:30 04/12', 'moc': {'CN1': {'A': [[3000000, 30000], [3500000, 50000]], 'B': [[3000000, 30000], [3500000, 50000]], 'F': [[5000000, 60000]], 'Nghỉ bù ca 1&2': [[4500000, 45000]], 'Nghỉ bù ca 3': [[6000000, 45000]], 'Lễ ca 1&2': [[6000000, 60000]], 'Lễ ca 3': [[8000000, 60000]]}, 'CN2': {'A': [[3600000, 30000]]}}, 'thang': [{'ym': '2026-12', 'nhan': 'Tháng 12/2026', 'ca': [{'d': '2026-12-03', 'cn': 'CN1', 'ca': 'Ca 2', 'loai': 'T2-T5', 'gio': 4, 'luong': 100000, 'thuong': 20000}], 'tong': {'ca': 1, 'gio': 4, 'luong': 100000, 'thuong': 20000}}]}
         if lenh == 'dsDoi':
@@ -1740,6 +1748,13 @@ async def main():
         kt('Nghỉ bù (x2)' in m and '+45.000' in m and 'Lễ (x3)' in m and 'Lễ, nghỉ bù' not in m, 'lịch: mốc thưởng ngày nghỉ bù tách khỏi ngày lễ')   # 28/12
         await pg.click('#xdMo'); await pg.wait_for_timeout(500); await pg.select_option('#xdCa', 'Ca 3'); await pg.fill('#xdLy', 'Chị Thoa nhờ'); await pg.click('#xdGui'); await pg.wait_for_timeout(600)
         kt('Chờ quản lý duyệt' in await pg.inner_text('#tabLich'), 'lịch: gửi xin xoay gấp → chờ quản lý duyệt')
+        # 02/01/2027 lương cuối: tổng gồm điều chỉnh + phụ cấp, từng dòng theo tuần, tuần đã duyệt
+        PHIEN_GIA['lt'] = True; await pg.click('#dkChe >> text=Bảng ca'); await pg.wait_for_timeout(300); await pg.click('#dkChe >> text=Ca của tôi'); await pg.wait_for_timeout(600)
+        kt('Lương tháng 1/2027, tạm tính' in await pg.inner_text('.lt') and 'Chưa có ca nào trong tháng' in await pg.inner_text('#tabLich'), 'lương cuối: tháng mới chưa có ca')
+        await pg.click('#dkNoi [data-th="1"]'); t = await pg.inner_text('.lt'); w = await pg.locator('.lt-tuan').all_inner_texts()
+        kt('307.500đ' in t and '−12.500' in t and '+20.000' in t and '50.000' in t and 'Bảng lương đang ghi 312.500đ' in t, 'lương cuối: tổng gồm thưởng, điều chỉnh giờ, phụ cấp; khác Bảng lương thì báo')
+        kt(len(w) == 2 and '28–31/12' in w[0] and '87.500' in w[0] and 'chờ duyệt lại' in w[0] and 'Đi trễ 30 phút' in w[0] and 'Trễ <b>xe</b>' in w[0] and 'Đã duyệt' in w[1] and '200.000' in w[1] and 'Làm đủ 3 ca' in w[1], 'lương cuối: từng tuần, dòng trừ có phút + lý do (không chèn được HTML), tuần đã duyệt')
+        kt('chưa gồm điều chỉnh' not in await pg.inner_text('#tabLich'), 'lương cuối: bỏ câu "chưa gồm điều chỉnh"'); await chup(pg, 'luong-cuoi'); PHIEN_GIA.pop('lt')
         await pg.click('#dkChe >> text=Bảng ca'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabLich'); kt(await pg.locator('#tabLich table.bc tr').count() == 5 and await pg.locator('#tabLich .tn:has-text("Thu Tâm")').count() >= 1, 'lịch: bảng chung rút gọn, tên thẻ màu')
         await pg.click('#dkNoi [data-loc="toi"]'); await pg.wait_for_timeout(300)
