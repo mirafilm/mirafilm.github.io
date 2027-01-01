@@ -145,7 +145,7 @@
       '<div class="lyL" role="group" aria-label="Lý do lệch">' + LY_LECH.map(function (l) { return nut('ly', l, l); }).join('') + '</div>' +
       '<label for="ccGT">' + (h.ly === 'Chưa rõ' ? 'Ghi thêm nếu có. Quản lý sẽ được báo ngay.' : 'Ghi rõ máy nào, lúc mấy giờ, bao nhiêu') + '</label><textarea id="ccGT" maxlength="280" rows="2" placeholder="Ví dụ: thối nhầm khách 50k lúc 16:40">' + e(V.giaiTrinh) + '</textarea></div>';
   }
-  // 02/01 (Hào): thưởng doanh thu của ca, máy chủ tính theo số đã gửi (d.thuong). Chỉ hiện khi đạt mốc; chưa gửi hoặc không đạt thì không hiện gì
+  // 02/01 (Hào): thưởng doanh thu của ca, máy chủ tính theo số đã gửi (d.thuong). Chỉ hiện khi đạt mốc; chưa gửi hoặc không đạt thì để trống
   function trieu(x) { return String(Math.round(x / 1e4) / 100).replace('.', ',') + ' triệu'; }
   function theThuong(d) {
     var t = d.ghi && d.thuong; if (!t || !t.tien) return '';
