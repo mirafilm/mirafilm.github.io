@@ -36,7 +36,7 @@ function hvnVe(o) {
   }).join('');
   var vt = function (i) { return ((i - .5) / so * 100).toFixed(2) + '%'; }, moc = [1, 5, 10, 15, 20, 25, so].filter(function (i) { return Math.abs(i - nay) > 1; }).concat(nay);
   var dai = '', i = 1, j, t;   // các ngày đặc biệt liền nhau chung một vạch, một nhãn, để chữ không đè nhau
-  while (i <= so) { if (!n.loai[i - 1]) { i++; continue; } for (t = [], j = i; j <= so && n.loai[j - 1]; j++) { var l = n.loai[j - 1] === 'bu' ? 'Bù' : HVN_NHAN[n.loai[j - 1]]; if (t.indexOf(l) < 0) t.push(l); } dai += '<em style="left:' + ((i - 1) / so * 100).toFixed(2) + '%;width:' + ((j - i) / so * 100).toFixed(2) + '%"><u' + (i < 3 ? ' class="dau"' : j > so - 1 ? ' class="cuoi"' : '') + '>' + t.join(', ') + '</u></em>'; i = j; }
+  while (i <= so) { if (!n.loai[i - 1]) { i++; continue; } for (t = [], j = i; j <= so && n.loai[j - 1]; j++) { var l = n.loai[j - 1] === 'bu' ? 'Bù' : HVN_NHAN[n.loai[j - 1]]; if (t.indexOf(l) < 0) t.push(l); } dai += '<em style="left:' + ((i - 1) / so * 100).toFixed(2) + '%;width:' + ((j - i) / so * 100).toFixed(2) + '%"><u' + (i < 3 ? ' class="hvnT1"' : j > so - 1 ? ' class="hvnT2"' : '') + '>' + t.join(', ') + '</u></em>'; i = j; }
   var lc = chon ? n.loai[chon - 1] : '', tam = chon && chon < nay && o.cns.some(function (c) { return n.cn[c][chon - 1][2]; });
   return '<div class="hvn"><div class="hvnS">Hôm nay, ' + hvnNgay(d, nay) + (n.loai[nay - 1] ? hvnNhan(n.loai[nay - 1]) : '') + '</div>' + bang(nay) + '<div class="hvnS hvnS2">Từng ngày trong tháng ' + +d.th.slice(5) + '</div>' + hang +
     '<div class="hvnX" aria-hidden="true">' + moc.map(function (i) { return '<span style="left:' + vt(i) + '">' + (i === nay ? '<b>' + i + '</b>' : i) + '</span>'; }).join('') + dai + '</div>' +
