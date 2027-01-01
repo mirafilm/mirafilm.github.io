@@ -19,7 +19,7 @@ function hvonThanh(pt, mau) { return '<span class="hvonThanh" aria-hidden="true"
 function hvonPhan(x) { return (x * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%'; }
 function hvonTrong() {
   var d = HVON_D; if (!d) return '<h3>Hoà vốn tháng này</h3>' + (HVON_LOI ? '<p class="nho hvonCau">Chưa tải được: ' + esc(HVON_LOI) + '</p><button class="n" onclick="hvonTai(1)">Tải lại</button>' : '<p class="nho hvonCau">Đang tính…</p>');
-  var ks = TQC === 'tat' ? CN : [TQC], mot = ks.length === 1, x = mot ? d.cn[TQC] : d, thieu = d.thieu || [], canh = d.canh || [], pt = hvonPt(x.da, x.hv), con = Math.max(0, x.hv - x.da);
+  var ks = TQC === 'tat' ? CN : [TQC], mot = ks.length === 1, x = mot ? d.cn[TQC] : d, thieu = d.thieu || [], canh = (d.canh || []).filter(function (t) { var c = CN.filter(function (k) { return t.indexOf(k) >= 0; })[0]; return !c || ks.indexOf(c) >= 0; }), pt = hvonPt(x.da, x.hv), con = Math.max(0, x.hv - x.da);
   if (thieu.length || !(d.hv > 0)) return '<h3>Hoà vốn tháng ' + (+d.th.slice(5)) + '</h3><p class="nho hvonCau">Chưa đủ số để tính' + (thieu.length ? '. Thiếu: ' + esc(thieu.join(', ')) : '') + '.</p>' +
     '<div class="hvonCau">Đã thu <b>' + tien(x.da) + '</b></div>';
   var h = '<h3>Hoà vốn tháng ' + (+d.th.slice(5)) + (mot ? ' | ' + esc(TQC) : '') + ' <span class="hvonUoc">ước tính</span></h3><div class="hvonTo">' + tien(x.hv) + '</div>' + hvonThanh(pt, mot ? MAU_CN[TQC] : 'var(--vang)') +
@@ -28,7 +28,7 @@ function hvonTrong() {
   else if (mot || !d.con) h += '<div class="hvonCau">Còn thiếu <b>' + tien(con) + '</b></div>';
   else h += '<div class="hvonCau">Cần <b>' + tien(d.moiNgay) + '</b> mỗi ngày trong ' + d.con + ' ngày còn lại</div>';
   if (!mot && d.duBao != null) h += '<div class="hvonCau">Dự báo cả tháng <b>' + trieu(d.duBao) + '</b>' + (!con ? '' : d.ngayDat ? ', hoà vốn khoảng <b>' + esc(thuNgay(d.ngayDat)) + '</b>' : ', <b class="hvonThieu">còn thiếu ' + trieu(d.hv - d.duBao) + '</b>') + '</div>';
-  if (canh.length) h += '<div class="hvonCau hvonCanh">Chưa gồm: ' + esc(canh.join(', ')) + '. Mức thật cao hơn.</div>';
+  if (canh.length) h += '<div class="hvonCau hvonCanh">Chưa có số: ' + esc(canh.join(', ')) + '. Mức thật có thể cao hơn.</div>';
   if (!mot) h += '<div class="hvonDs">' + ks.map(function (c) {
     var y = d.cn[c], p = hvonPt(y.da, y.hv); return '<div class="hvonDong"><i style="background:' + MAU_CN[c] + '"></i><b>' + c + '</b>' + hvonThanh(p, MAU_CN[c]) + '<span class="hvonSo">' + trieu(y.da) + ' / ' + trieu(y.hv) + '</span></div>';
   }).join('') + '</div>';
