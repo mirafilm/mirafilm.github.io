@@ -48,7 +48,7 @@ body.cine{background:var(--night);color:var(--cream)}
 .credrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid rgba(233,230,215,.16)}
 .credrow .cr b{white-space:nowrap}
 @media (max-width:389px){.credrow .cr b{letter-spacing:.02em}}
-@media (max-width:339px){.credrow .cr b{letter-spacing:-.02em}}
+@media (max-width:339px){.credrow .cr{letter-spacing:.05em}.credrow .cr b{letter-spacing:-.02em}}
 .scrollcue{display:flex;justify-content:center;padding:4px 0 4px;color:rgba(233,230,215,.5)}
 
 /* 3. Đang chiếu – tường poster */
