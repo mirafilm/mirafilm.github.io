@@ -2367,6 +2367,13 @@ async def main():
         await pg.wait_for_timeout(500); t = await pg.inner_text('#tq')
         kt('Doanh thu' in t and 'Máy MRF' not in t and '190.000' in t and '230.000' not in t and 'chưa go live' not in t and 'cùng giờ' in t and await pg.locator('#bdGio svg, #bdTuan svg').count() == 2 and 'The Spotlight' in t, 'quản trị booth: Tổng quan Máy MRF – doanh thu hôm nay chỉ CN đã go live (CN1 từ 09/12, bỏ In thêm), so hôm qua cùng giờ, 2 biểu đồ, theo máy')
         await chup(pg, 'booth-tq-pc')
+        # 01/01 (Hào "chỉ nên so với hôm qua thôi"): Hôm nay so hôm qua tới cùng giờ; số tuần trước và số hôm qua sau giờ này không được lẫn vào
+        r = await pg.evaluate("""()=>{const cu=TQD,hn=ngay(new Date()),p=(n,h,tm)=>({luc:cong(hn,-n)+' '+h,cn:'CN1',phong:'The Velvet Noir',tm:tm,ck:0,giam:0});
+          TQK='nay';TQC='tat';TQD=[p(7,'00:00:01',900000),p(1,'00:00:01',100000),p(1,'23:59:59',500000),p(0,'00:00:01',150000)];veTqMoi();
+          const ra=[document.querySelector('.tqHero .ss').innerText,document.querySelector('.cnDong summary>small').innerText,document.querySelector('.tqBa small').innerText,document.querySelector('#bdGio').closest('.the').querySelector('h3').innerText.endsWith(thuNgay(cong(hn,-1)))];const ss=()=>document.querySelector('.tqHero').innerText,cau=()=>document.querySelector('.tqHero .ss').innerText;
+          TQD=[p(1,'00:00:01',100000),p(1,'00:00:02',-100000),p(0,'00:00:01',150000)];veTqMoi();ra.push(cau());TQD=[p(1,'00:00:01',-100000),p(0,'00:00:01',150000)];veTqMoi();ra.push(ss().includes('%')&&/[▲▼] \\+?\\d+%/.test(cau()));
+          TQD=[p(1,'00:00:01',100000),p(0,'00:00:01',50000)];veTqMoi();ra.push(cau());TQ_CAHONG=true;veTqMoi();ra.push(cau()+/[▲▼]/.test(ss()));TQ_CAHONG=false;TQD=cu;veTqMoi();return ra}""")
+        kt(r == ['▲ +50% so với hôm qua cùng giờ', '▲ 50%', '▲ 0%', True, 'hôm qua cùng giờ: chưa có số', False, '▼ 50% so với hôm qua cùng giờ', 'Chưa đọc được Chốt ca, số có thể thiếu, chưa so sánhfalse'], 'Tổng quan hôm nay: mọi mũi tên so hôm qua cùng giờ (%s)' % r)
         # 17/12 (Hào) liên kết số liệu: số Mã ưu đãi gạch chân chấm → ngăn từng mã đã dùng; dòng › sang tab khác; ☰ tab con dạng dọc (điện thoại)
         await pg.evaluate("TQK='nay';TQC='tat';tab('tq')"); await pg.wait_for_timeout(800)
         await pg.click('.tqBa a.lk >> nth=1'); await pg.wait_for_timeout(600)
