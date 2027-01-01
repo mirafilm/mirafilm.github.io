@@ -194,8 +194,10 @@ footer.trong{display:none}#ve{display:none}
 /* màn Hôm nay (30/12, theo mẫu Hào gửi): ba cột thẻ. Trái: việc cần anh, chuyện khác thường. Giữa: doanh thu, phạm vi kiểm soát. Phải: giao việc, hạn, thứ chưa có dữ liệu */
 #nay,.giao-ic,.giao-vao{display:none}
 .app.nay:not(.lam) :is(#bd,#che){display:none}
-.app.nay:not(.lam){grid-template-columns:minmax(0,1fr) 28.4rem;background:radial-gradient(90% 70% at 45% 0,rgba(110,14,20,.35),transparent)}
+/* 01/01/2027 (Hào "hơi thiếu tương phản"): nền tối hẳn, thẻ sáng hơn nền, viền và chữ phụ rõ hơn; chỉ màn Hôm nay */
+.app.nay:not(.lam){--kem:#F6F2E6;--phu:rgba(246,242,230,.84);--vang:#F2BC55;--vien2:rgba(236,172,132,.42);--the2:#380E10;--do:#FF9C90;--cam:#F6B67C;--tot:#84D693;grid-template-columns:minmax(0,1fr) 28.4rem;color:var(--kem);background:#120303}
 .app.nay:not(.lam) #nay{display:grid;grid-area:2/1;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);gap:1rem;align-content:start;overflow:auto;padding:1.1rem 1rem 1.2rem 1.2rem;scrollbar-width:thin;scrollbar-color:rgba(212,169,94,.35) transparent;overflow-wrap:break-word}
+.app.nay:not(.lam) .nhan-v.do{background:#B3261E;color:#fff}.app.nay:not(.lam) .nhan-v.cam{color:#FFDC94}.app.nay:not(.lam) .the-ds>li:not(.gap){border-color:rgba(236,172,132,.3)}
 .app.nay:not(.lam) aside{border:0;background:none}.app.nay:not(.lam) #ben{padding:1.1rem 1.2rem 1.2rem 0}
 .app.nay:not(.lam) #cot:not(.the-roi) #ben{margin:1.1rem 1.2rem 1.2rem 0;padding:1rem 1.15rem;border:1px solid var(--vien2);border-radius:1rem;background:var(--the2)}
 .nay-viec,.nay-phu,.the-roi #ben{display:flex;flex-direction:column;gap:.95rem;min-height:0}.the-roi #ben>*{flex:none}
