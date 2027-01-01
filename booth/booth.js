@@ -66,13 +66,13 @@ function ra(chuDong) {
   $('doiForm').hidden = true; $('dnForm').hidden = false;
   if (chuDong) api('btThoat', ['']).catch(function () { });
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
-  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo(); phQuen(); stQuen(); hlQuen(); sbQuen(); kqQuen();
+  $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo(); phQuen(); stQuen(); hlQuen(); sbQuen(); kqQuen(); hvonQuen();
 }
 // 18/12 (Hào): chưa mở khoá thì không thấy tab nào (thanh dưới, menu Thêm, menu trái). Đăng xuất xoá luôn tên tab đã vẽ.
 function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
 function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.classList.toggle('on', h); b.setAttribute('aria-label', h ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); }
 // menu 5 nhóm (05/12): [mã, tên, chỉ admin, nhóm]
-/* global MF_2LOP, hlVe, hlQuen, hlTom, mucGon, mgMo, mgDat, mgTom, mgTen, MG_MO, lkKem, moKem, kemDuoc, kemChia, kyThem, locThem, kemBoVe, kemBo, moiNhat, stMoTab, stQuen, ST_D, stBanNho, veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, kqQuen, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veSb, veSbThe, sbQuen, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
+/* global hvonO, hvonTai, hvonQuen, MF_2LOP, hlVe, hlQuen, hlTom, mucGon, mgMo, mgDat, mgTom, mgTen, MG_MO, lkKem, moKem, kemDuoc, kemChia, kyThem, locThem, kemBoVe, kemBo, moiNhat, stMoTab, stQuen, ST_D, stBanNho, veGn, veVc, veGopThanh, dongNgan, veGoiY, veHv, veMa, veTb, veKq, kqQuen, veDv, veVg, veDp, veKho, veHdn, veLg, veHvc, veDtn, veLoi, veSb, veSbThe, sbQuen, veGsc, veDem, TK_KQ:writable */   // 18/12 tab Lương ở luong.js   // 17/12 tab Kho ở kho.js   // 16/12 tab Dự phòng ở du-phong.js   // 16/12 tab Dịch vụ ở dich-vu.js   // 15/12 tab Khách thân thiết ở khach-than-thiet.js   // 12/12 tab Hành vi ở hanh-vi.js
 // 12/12 (Hào): gom tab cùng việc vào 1 mục menu, bên trong có hàng nút chuyển (#gopThanh). [mã, tên, chỉ admin, nhóm menu, mục gom]
 // 17/12 (Hào): điện thoại 5 nút dưới = Tổng quan | Ảnh & khách | Vận hành | Nhân viên | Thêm. Mỗi mục gom nhiều tab (hàng nút #gopThanh).
 //   Chốt ca, Đối soát ca, Hoá đơn chi vào chung Tổng quan. Máy & giá, Hệ thống (cấu hình, ít đụng) nằm trong Thêm.
@@ -562,8 +562,8 @@ function veTqMoi() {
   var tuan = '<div class="the"><h3>7 ngày gần nhất</h3><div class="bdTq" id="bdTuan"></div><div class="chuThich">' + (TQC === 'tat' ? CN : [TQC]).map(function (c) { return '<span><i style="background:' + MAU_CN[c] + '"></i>' + c + '</span>' }).join('') + '</div></div>';
   var chua = CN.filter(function (c) { return !TQ_LIVE[c] });
   var ghi = '<p class="nho ghiChu tqGhi">Ca đã chốt tính theo số Chốt ca (gồm phụ kiện, in thêm tại quầy, self-booth); ca đang chạy tính theo máy booth. Theo giờ và từng máy chỉ tính máy.' + (chua.length ? ' ' + chua.join(', ') + ' chưa go live, chưa tính.' : '') + '</p>';
-  h += '<div class="tqLuoi"><div class="tqTrai">' + hero + gio + '</div><div class="tqPhai">' + tuan + ghi + '</div></div>';
-  $('tq').innerHTML = h; TQ_VE = k; veBdGio(k); veBdTuan(); if (TQC === 'tat' || TQC === 'CN2') veSbThe();
+  h += '<div class="tqLuoi"><div class="tqTrai">' + hero + hvonO() + gio + '</div><div class="tqPhai">' + tuan + ghi + '</div></div>';
+  $('tq').innerHTML = h; TQ_VE = k; veBdGio(k); veBdTuan(); hvonTai(); if (TQC === 'tat' || TQC === 'CN2') veSbThe();
   var kh = TQK + '|' + TQC; if (lanDau('tq|' + kh)) { bdVao('bdGio'); bdVao('bdTuan'); demLen($('tq').querySelector('.soTo'), a.dt); }
 }
 // 18/12 (Hào duyệt ý tưởng Prompt Motion): biểu đồ mọc dần + số doanh thu đếm lên, 1 lần khi mở hoặc đổi bộ lọc.
