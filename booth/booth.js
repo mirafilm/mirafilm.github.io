@@ -18,9 +18,9 @@ function ngGon(s) { return String(s).replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g, func
 function thuNgay(s) { var d = nd(s); return THU[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }   // "T5 03/12"
 function tenNgay(n) { var h = ngay(new Date()); return n === h ? 'Hôm nay | ' + thuNgay(n) : n === cong(h, -1) ? 'Hôm qua | ' + thuNgay(n) : thuNgay(n); }
 function dongNgayPh(n) {   // 10/12 (Hào): "Hôm nay | T5 10/12 | 35 phiên | 3 lượt test" – gom số phiên, lượt test, cần kiểm vào dòng ngày
-  var ds = PH_DS.filter(function (q) { return q.luc.slice(0, 10) === n }), t = ds.filter(laTest).length, c = ds.filter(function (p) { return /⚠/.test(p.ghi || '') }).length;
+  var ds = PH_DS.filter(function (q) { return q.luc.slice(0, 10) === n }), t = ds.filter(laTest).length, k = ds.filter(laInQuay).length, c = ds.filter(function (p) { return /⚠/.test(p.ghi || '') }).length;
   var o = function (x, mau) { return '<span class="cum"' + (mau ? ' style="color:' + mau + '"' : '') + '>' + x + '</span>' };   // chỉ xuống dòng giữa các cụm
-  return tenNgay(n).split(' | ').map(function (x, i) { return o((i ? '| ' : '') + x) }).concat([o('| ' + ds.length + ' phiên')]).concat(t ? [o('| ' + t + ' lượt test', '#b9a8f0')] : []).concat(c ? [o('| ' + c + ' cần kiểm', '#E39A3B')] : []).join(' ');
+  return tenNgay(n).split(' | ').map(function (x, i) { return o((i ? '| ' : '') + x) }).concat([o('| ' + (ds.length - t - k) + ' phiên')]).concat(k ? [o('| ' + k + ' dòng khác')] : []).concat(t ? [o('| ' + t + ' lượt test', '#b9a8f0')] : []).concat(c ? [o('| ' + c + ' cần kiểm', '#E39A3B')] : []).join(' ');
 }
 function lucNgan(l) { return thuNgay(l) + ' ' + String(l).slice(11, 16); }
 function api(fn, args) {
@@ -700,7 +700,7 @@ function stLuu(id, ds, xong) {
 var SX = null;
 // ảnh nhỏ làm nền của cả khung, vì ảnh đủ nét chưa tải thì chưa có kích thước; tải xong thì bỏ nền
 function sxNen(u) { return ' style="background:url(' + u + ') center/contain no-repeat"' }
-function sxXong(im) { im.parentNode.style.background = '' }
+function sxXong(im) { if (im.parentNode) im.parentNode.style.background = '' }   // đóng trình xem khi ảnh còn đang tải: khung đã gỡ, không còn gì để bỏ nền
 function stXem(id, dau) {
   var x = ST_D.d.ds.filter(function (y) { return y.album === id })[0]; if (!x) return;
   var ds = stTepTai(x).filter(function (t) { return !/^ghep/.test(t) }).concat(stTepTai(x).filter(function (t) { return /^ghep/.test(t) }));
