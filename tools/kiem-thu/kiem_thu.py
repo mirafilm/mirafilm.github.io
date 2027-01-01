@@ -313,9 +313,10 @@ def gia_lap(fn, a):
             q = a[2].get('q', ''); ds = [x for x in KM if (not q and not x['dung']) or (q and (q in x['sdt'] or q.lower() in x['ten'].lower()))]
             return {'ds': [km_dong(x) for x in ds], 'tong': len(KM), 'chua': sum(1 for x in KM if not x['dung']), 'dv': ['Photobooth', 'Self-booth', 'Bất kì']}
         if lenh in ('kmDung', 'kmLay', 'kmBoDung', 'kmGan', 'kmSua'):   # 30/12 dùng khuyến mãi = lấy mã theo lượt
-            x = a[2]; r = km_dong([y for y in PHIEN_GIA['km'] if y['id'] == x['id']][0]); PHIEN_GIA[lenh] = dict(x)
+            x = a[2]; r = km_dong([y for y in PHIEN_GIA['km'] if y['id'] == x['id']][0]); PHIEN_GIA[lenh] = {k: v for k, v in x.items() if k != 'da'}
+            if x.get('da') is not None and lenh in ('kmDung', 'kmLay', 'kmBoDung') and (x['da'] != r['da'] or (lenh == 'kmBoDung' and bool(x.get('dung')) != r['dung'])): raise ValueError('Khách này vừa được trừ lượt hoặc lấy mã. Xem lại số lượt còn rồi bấm tiếp')
             if x.get('luot') and lenh != 'kmSua' and not r['luot']: r['luot'] = x['luot']
-            if lenh == 'kmSua': r.update({'luot': x['luot'], 'lyId': x['lyId'], 'ly': [y['ten'] for y in UD_LY if y['id'] == x['lyId']][0]})
+            if lenh == 'kmSua': r.update({'luot': x['luot'], 'lyId': x['lyId'], 'ly': [y['ten'] for y in UD_LY if y['id'] == x['lyId']][0], 'dung': r['dung'] and x['luot'] <= r['da']})
             if lenh == 'kmBoDung':   # giống máy chủ: đóng sớm thì chỉ mở lại, không thì bỏ nguyên lần trừ ở quầy gần nhất
                 if not (r['dung'] and (not r['luot'] or r['da'] < r['luot'])): r['tay'] = r.get('tay', 0) - (r['lan'].pop() if r.get('lan') else 0)
                 r['dung'] = False; return km_dong(r)
@@ -326,7 +327,7 @@ def gia_lap(fn, a):
             if x['n'] > r['luot'] - r['da']: raise ValueError('Khách chỉ còn %d lượt' % (r['luot'] - r['da']))
             UD = PHIEN_GIA.setdefault('ud', {'con': {50000: 12, 70000: 9}, 'da': []}); ds = []
             for _ in range(x['n']):
-                ma = '58%04d' % (len(UD['da']) + 1); UD['con'][x['gia']] -= 1; ds.append({'ma': ma, 'gia': x['gia'], 'het': '2027-01-29'}); r['ma'].append({'ma': ma, 'gia': x['gia'], 'tt': 'Chưa dùng', 'luc': '2026-12-04 18:40:00'})
+                ma = '58%04d' % (len(UD['da']) + 1); UD['con'][x['gia']] -= 1; ds.append({'ma': ma, 'gia': x['gia'], 'het': '2027-01-29'}); r['ma'].append({'ma': ma, 'gia': x['gia'], 'tt': 'Chưa dùng', 'luc': '2026-12-04 18:40:00', 'boi': PHIEN_GIA.get('ten_nv', 'Vân Uyên')})
                 UD['da'].insert(0, {'ma': ma, 'gia': x['gia'], 'het': '', 'tt': 'Chưa dùng', 'dung': '', 'may': '', 'luc': '2026-12-04 18:40:00', 'boi': 'Vân Uyên', 'ly': r['ly'] + ' – ' + r['ten'], 'lyId': r['lyId'], 'cn': x['cn'], 'cuaToi': True})
             return {'ds': ds, 'con': UD['con'][x['gia']], 'km': km_dong(r)}
         if lenh == 'udSuaLy': return sua_ly(a[2])
@@ -956,6 +957,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None, di_don
                 await asyncio.sleep(PHIEN_GIA['tre'])
             try:
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
+                if PHIEN_GIA.get('rot_sau') in (d.get('args') or [0]): PHIEN_GIA.pop('rot_sau'); return await route.abort()   # máy chủ ghi xong mới rớt mạng
                 cu = PHIEN_GIA.get('giu_cu')   # như giu_lenh nhưng tính câu trả lời ngay rồi mới giữ: câu cũ về muộn
                 if cu and cu[0] in (d.get('args') or []): body = json.loads(json.dumps(body)); await cu[1].wait()
             except ValueError as x:
@@ -2083,7 +2085,7 @@ async def main():
         PHIEN_GIA['ud']['con'][70000] = PHIEN_GIA['ud']['con'].get(70000, 0) + 5; await pg.evaluate('window.UuDai.mo()'); await pg.wait_for_timeout(300); await pg.click('#tabUuDai [data-ud="km"]'); await pg.wait_for_selector('#kmQ'); PHIEN_GIA['km'] += [{'id': i, 'ten': t, 'sdt': '09000077' + str(i), 'dv': 'Photobooth', 'pt': 100, 'tien': 0, 'ghi': '', 'dung': False, 'ngay': '', 'cn': '', 'boi': '', 'moi': False, 'luot': 2, 'goiY': 0, 'tranGia': 0 if i == 21 else 60000, 'ly': 'Khác', 'lyId': 5} for i, t in ((21, 'Khách A'), (22, 'Khách B'))]
         await pg.fill('#kmQ', '09000077'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="21"]'); await pg.click('#kmDs [data-kg="70000"]')
         PHIEN_GIA['giu_lenh'] = ('kmLay', asyncio.Event()); await pg.click('#kmLay'); await pg.click('#kmLay'); await pg.wait_for_timeout(200); await pg.click('#kmDs [data-mo="21"]'); await pg.click('#kmDs [data-mo="21"]'); kt(await pg.locator('#kmDs .ud-dung button:not([disabled])').count() == 0, 'KM chờ: đang gửi thì đóng mở lại khách cũng không bấm lấy lần hai'); await pg.click('#kmDs [data-mo="22"]'); kt(await pg.locator('#kmDs [data-kg="50000"]').count() == 1 and await pg.locator('#kmDs [data-kg="70000"]').count() == 0, 'KM chờ: mệnh giá cao hơn mức khách được giảm thì không hiện'); await pg.wait_for_timeout(200); som = await pg.inner_text('#kmDs'); PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(700)
-        kt('Còn 2/2 lượt' in som and 'Còn 1/2 lượt' in await pg.inner_text('#kmDs') and not await pg.locator('.ud-xong').count(), 'KM chờ: mã về trễ không hiện nhầm sang khách khác'); await pg.click('#kmDs [data-mo="22"]')
+        kt('Còn 2/2 lượt' in som and 'Còn 1/2 lượt' in await pg.inner_text('#kmDs') and await pg.locator('.ud-xong').count() == 1 and await pg.locator('.kmd:has([data-mo="21"]) .ud-xong .ud-to').count() == 1, 'KM chờ: mã về trễ vẫn hiện đúng khách của nó, không lẫn sang khách khác'); await pg.click('#kmDs [data-mo="22"]')
         PHIEN_GIA['km'].append({'id': 23, 'ten': 'Khách C', 'sdt': '0900008823', 'dv': 'Bất kì', 'pt': 100, 'tien': 0, 'ghi': '', 'dung': False, 'ngay': '', 'cn': '', 'boi': '', 'moi': False, 'luot': 2, 'goiY': 0, 'ly': 'Khác', 'lyId': 5, 'tay': 1, 'lan': [1], 'ma': [{'ma': '589999', 'gia': 50000, 'tt': 'Chưa dùng', 'luc': '2026-12-04 18:40:00'}]})
         await pg.fill('#kmQ', '8823'); await pg.wait_for_timeout(700); dau = await pg.inner_text('#kmDs'); await pg.click('#kmDs [data-bo="23"]'); await pg.click('#kmDs [data-bo="23"]'); await pg.wait_for_timeout(400)
         kt('Đã dùng 2/2 lượt' in dau and 'Còn 1/2 lượt' in await pg.inner_text('#kmDs'), 'KM chờ: hết lượt vì vừa lấy mã vừa trừ ở quầy thì vẫn bỏ được lần trừ ở quầy');
@@ -2093,7 +2095,21 @@ async def main():
         await ho_so(['CN1', 'CN3']); await pg.fill('#kmQ', '8823'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="23"]'); await pg.wait_for_selector('#kmLay'); kt('qua quầy CN2' in await pg.inner_text('#kmDs') and not await pg.locator('#kmDs [data-noi]').count(), 'KM chờ: quản lý không phụ trách CN2 thì chỉ thấy câu chỉ dẫn, không có nút chết'); await pg.click('#kmDs [data-mo="23"]')
         await ho_so(['CN1', 'CN2', 'CN3']); await pg.fill('#kmQ', ''); await pg.fill('#kmQ', '8823'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="23"]'); await pg.wait_for_selector('#kmDs [data-noi="sb"]'); await chup(pg, 'nv-km-cho-chon-may', True); await pg.click('#kmDs [data-noi="sb"]'); await pg.click('#kmDs [data-noi="pb"]'); kt(await pg.inner_text('#tabUuDai [data-cn].on') == cn0, 'KM chờ: đổi ý về máy chụp thì trở lại chi nhánh cũ'); await pg.click('#kmDs [data-noi="sb"]'); await pg.wait_for_timeout(200); t = await pg.inner_text('#kmDs'); await chup(pg, 'nv-km-cho-self-booth', True)
         kt(cn0 != 'CN2' and await pg.inner_text('#tabUuDai [data-cn].on') == 'CN2' and 'Trừ 1 lượt ở quầy CN2' in t and 'gõ Thực thu 0' in t and not await pg.locator('#kmDs [data-kg]').count(), 'KM chờ: chọn quầy self-booth từ %s thì tự sang CN2, chỉ rõ bước ở app quầy' % cn0)
-        await pg.click('#kmLay'); await pg.click('#kmLay'); await pg.wait_for_timeout(400); kt(PHIEN_GIA['kmDung'] == {'id': 23, 'cn': 'CN2', 'n': 1} and 'Đã dùng 2/2 lượt' in await pg.inner_text('#kmDs'), 'KM chờ: trừ lượt ở quầy CN2 %s' % PHIEN_GIA.get('kmDung')); await pg.click('#tabUuDai [data-cn="%s"]' % cn0)
+        await pg.click('#kmLay'); await pg.click('#kmLay'); await pg.wait_for_timeout(400); kt(PHIEN_GIA['kmDung'] == {'id': 23, 'cn': 'CN2', 'n': 1} and 'Đã dùng 2/2 lượt' in await pg.inner_text('#kmDs'), 'KM chờ: trừ lượt ở quầy CN2 %s' % PHIEN_GIA.get('kmDung')); kt(await pg.inner_text('#tabUuDai [data-cn].on') == cn0, 'KM chờ: trừ ở quầy CN2 xong thì về lại chi nhánh đang làm')
+        # 01/01 soát theo quy trình mới: rớt mạng sau khi máy chủ đã ghi, bấm Đóng lúc đang chờ, danh sách cũ về muộn, sửa lượt khách đã hết
+        giu_km, giu_ud = PHIEN_GIA['km'], json.dumps(PHIEN_GIA['ud']['da']); con0 = dict(PHIEN_GIA['ud']['con'])
+        PHIEN_GIA['km'] = giu_km + [{'id': i, 'ten': 'Khách %d' % i, 'sdt': '09000066%d' % i, 'dv': 'Photobooth', 'pt': 100, 'tien': 0, 'ghi': '', 'dung': False, 'ngay': '', 'cn': '', 'boi': '', 'moi': False, 'luot': l, 'goiY': 0, 'ly': 'Khác', 'lyId': 5} for i, l in ((31, 4), (32, 1), (33, 2))]
+        async def mo_km(i): await pg.fill('#kmQ', '66%d' % i); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="%d"]' % i); await pg.wait_for_selector('#kmLay'); await pg.click('#kmDs [data-kg="50000"]')
+        async def hai_lan(): await pg.click('#kmLay'); await pg.click('#kmLay')
+        await mo_km(31); PHIEN_GIA['rot_sau'] = 'kmLay'; await hai_lan(); await pg.wait_for_timeout(900); t = await pg.inner_text('#kmDs'); await chup(pg, 'nv-km-cho-rot-mang', True)
+        kt('Còn 3/4 lượt' in t and await pg.locator('.ud-xong .ud-to').count() == 1 and 'Không cần bấm lại' in t, 'KM chờ: rớt mạng sau khi máy chủ đã ghi thì hiện mã vừa lấy, không mời bấm lại')
+        await mo_km(32); PHIEN_GIA['giu_lenh'] = ('kmLay', asyncio.Event()); await hai_lan(); await pg.wait_for_timeout(200); await pg.click('#kmDs [data-mo="32"]'); PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(600)
+        kt('Đã dùng' in await pg.inner_text('#kmDs') and await pg.locator('.ud-xong .ud-to').count() == 1, 'KM chờ: bấm Đóng lúc đang lấy thì mã vẫn hiện')
+        await mo_km(33); PHIEN_GIA['giu_cu'] = ('kmTim', asyncio.Event()); await pg.evaluate("window.UuDai.mo()"); await pg.wait_for_timeout(200); await pg.click('#kmDs [data-kg="50000"]'); await hai_lan(); await pg.wait_for_timeout(500); PHIEN_GIA.pop('giu_cu')[1].set(); await pg.wait_for_timeout(700)
+        kt('Còn 1/2 lượt' in await pg.inner_text('#kmDs') and await pg.locator('.ud-xong .ud-to').count() == 1, 'KM chờ: danh sách cũ về muộn không đè mất mã vừa lấy')
+        await pg.fill('#kmQ', '6632'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="32"]'); await pg.wait_for_selector('#kmSuaLuu'); await pg.click('#kmDs [data-tg="sua"][data-b="1"]'); await chup(pg, 'nv-km-cho-sua-luot-da-het', True); await pg.click('#kmSuaLuu'); await pg.wait_for_timeout(500)
+        kt('Còn 1/2 lượt' in await pg.inner_text('#kmDs'), 'KM chờ: quản lý tăng lượt được cho khách đã dùng hết')
+        PHIEN_GIA['km'] = giu_km; PHIEN_GIA['ud'].update({'da': json.loads(giu_ud), 'con': con0})
         PHIEN_GIA['km'] = PHIEN_GIA['km'][:-3]; PHIEN_GIA['ud']['da'].pop(0); PHIEN_GIA['ud']['con'][70000] -= 4; await pg.fill('#kmQ', ''); await pg.wait_for_timeout(700); await pg.click('#tabUuDai [data-ud="ma"]')
         # 30/12 (Hào): quản lý soát lý do ngay trong app NV
         PHIEN_GIA['ud']['da'][:0] = [{'ma': '410001', 'gia': 50000, 'het': '', 'tt': 'Đã dùng', 'dung': '2026-12-04 15:40:00', 'may': 'DESKTOP-VJIDHJL', 'phong': 'The Velvet Noir', 'luc': '2026-12-04 15:31:00', 'boi': 'Vân Uyên', 'ly': 'Máy lỗi, bù lượt – reviewer', 'lyId': 1, 'cn': 'CN1', 'cuaToi': False, 'nghi': {'id': 3, 'ten': 'Marketing/Reviewer'}},
