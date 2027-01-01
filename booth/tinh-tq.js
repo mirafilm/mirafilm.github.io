@@ -29,6 +29,7 @@ function ghepTq(phien, sd, ca) {
   var ds = phien.filter(function (p) { var cn = p.cn = p.cn || sd.phongCn[p.phong] || '', l = live[cn]; return laMay(p) && l && p.luc >= l; });
   return ds.concat(caChotDs(ds, ca)).sort(function (x, y) { return x.luc < y.luc ? -1 : 1 });
 }
+// 01/01 (Hào "chỉ nên so với hôm qua thôi"): xem Hôm nay thì so hôm qua tới cùng giờ, kể cả ngày lễ. Cùng thứ chỉ còn dùng khi xem Hôm qua.
 // 30/12 (Hào): so với CÙNG THỨ của tối đa 4 tuần trước, bỏ ngày lễ (mirafilm.json › van_phong.tai_chinh). So hôm qua thì thứ Hai luôn đỏ, so đúng tuần trước thì tuần sau Noel luôn đỏ. Máy chủ tính bản tin y hệt: may-chu src/ngay-thuong.js
 function luiNgay(s, n) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] - n)).toISOString().slice(0, 10); }
 function laNgayKhac(cfg, n) { var t = ((cfg || {}).van_phong || {}).tai_chinh || {}; return (t.ngay_le || []).indexOf(n) >= 0 || (t.dong_cua || []).indexOf(n) >= 0 || !!(t.ngay_dac_biet || {})[n.slice(5)] || (t.tet_mo || []).some(function (x) { return n >= x[0] && n <= x[1]; }); }
@@ -50,5 +51,5 @@ function kyCua(k, hn, gio) {   // kỳ đang xem và kỳ để so: thu = so v�
   if (k === 'qua') return { tu: luiNgay(hn, 1), den: luiNgay(hn, 1), thu: 1 };
   if (k === '7') return { tu: luiNgay(hn, 6), den: hn, stu: luiNgay(hn, 13), sden: luiNgay(hn, 7), sgio: gio, chu: '7 ngày trước đó (cùng giờ)' };
   if (k === 'thang') { var dau = hn.slice(0, 8) + '01', cuoi = luiNgay(dau, 1), den = cuoi.slice(0, 8) + hn.slice(8); return { tu: dau, den: hn, stu: cuoi.slice(0, 8) + '01', sden: den > cuoi ? cuoi : den, sgio: gio, chu: 'cùng kỳ tháng trước' }; }
-  return { tu: hn, den: hn, sgio: gio, thu: 1 };
+  return { tu: hn, den: hn, stu: luiNgay(hn, 1), sden: luiNgay(hn, 1), sgio: gio, chu: 'hôm qua cùng giờ' };
 }
