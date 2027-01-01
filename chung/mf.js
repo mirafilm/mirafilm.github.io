@@ -9,6 +9,7 @@
   function tp() { return L === 'en' ? 'HCM City' : 'TP HCM'; }
   function quan(o) {
     Object.defineProperty(o, 'd', { get: function () { return L === 'en' ? 'D' + o.so : o.q; } });
+    Object.defineProperty(o, 'dn', { get: function () { return L === 'en' ? 'D' + o.so : 'Quận ' + o.so; } });   // 02/01/2027 (Hào): ô chọn chi nhánh ghi "Quận 1", bản tiếng Anh giữ "D1"
     Object.defineProperty(o, 'dtp', { get: function () { return o.d + ', ' + tp(); } });
     Object.defineProperty(o, 'ten', { get: function () { return (L === 'en' ? 'District ' : 'Quận ') + o.so + ', ' + tp(); } });
     return o;

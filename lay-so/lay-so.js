@@ -108,7 +108,7 @@
   function veForm(t) {
     var b = br(), info = S.info, d = S.d, h = head(t.title);
     h += '<div style="padding:20px 16px 8px;display:flex;flex-direction:column;gap:14px">' + (MAS.length ? '<button type="button" class="lnk" id="back" style="align-self:flex-start;padding:0">' + t.back + '</button>' : '') + '<p class="small muted" style="margin:0">' + t.lead + '</p>' +
-      '<h2 class="lbl">' + t.s0 + '</h2><div class="seg">' + MF.BR.map(function (x) { return '<button type="button" class="choice' + (x.cn === S.cn ? ' on' : '') + '" aria-pressed="' + (x.cn === S.cn) + '" data-cn="' + x.cn + '"><b>' + x.d + '</b><em>' + MF.tp() + '</em><span>' + E(MF.tr(x.street)) + '</span></button>'; }).join('') + '</div>';
+      '<h2 class="lbl">' + t.s0 + '</h2><div class="seg">' + MF.BR.map(function (x) { return '<button type="button" class="choice' + (x.cn === S.cn ? ' on' : '') + '" aria-pressed="' + (x.cn === S.cn) + '" data-cn="' + x.cn + '"><b>' + x.dn + '</b><em>' + MF.tp() + '</em><span>' + E(MF.tr(x.street)) + '</span></button>'; }).join('') + '</div>';
     if (!S.cn) { draw(h + '<div class="small muted">' + t.pickBr + '</div></div>'); return; }
     h += '<h2 class="lbl" style="margin-top:6px">' + t.code + '</h2><div class="otp" id="otp"><i></i><i></i><i></i><i></i><input id="ma" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" aria-label="' + t.code + '" aria-describedby="ma-h" value="' + E(S.k) + '"></div><span class="xs muted" id="ma-h" style="margin-top:-6px">' + t.codeH + '</span>';
     h += '<h2 class="lbl" style="margin-top:6px">' + t.room + '</h2>';

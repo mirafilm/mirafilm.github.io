@@ -1405,6 +1405,11 @@ async def main():
         print('Bốc số')
         pg = await trang(b, '/lay-so/?cn=CN1&k=1234')
         kt(await pg.evaluate("document.querySelectorAll('[data-p]').length") == 3, 'bốc số hiện 3 phòng')
+        for lg, mong in (('vi', ['Quận 1', 'Quận 3', 'Quận 5']), ('en', ['D1', 'D3', 'D5'])):
+            for u in ('/lay-so/?cn=CN1&k=1234', '/dat-lich/?cn=CN1'):
+                p2 = await trang(b, u, kich=(320, 800), lang=lg); await p2.wait_for_selector('.choice[data-cn]')
+                z = await p2.evaluate("[...document.querySelectorAll('.choice[data-cn]')].map(e=>{const s=e.querySelector('span'),b=e.querySelector('b'),r=document.createRange();r.selectNodeContents(s);return [b.textContent,r.getClientRects().length===1&&s.scrollWidth<=s.clientWidth&&b.scrollWidth<=e.clientWidth]})"); await p2.close()
+                kt(z == [[m, True] for m in mong], 'ô chi nhánh ghi %s, tên đường 1 dòng ở máy 320px (Hào 02/01) %s %s' % (mong[0], u[:10], z))
         await pg.click('[data-p="2"]'); z = await pg.evaluate("[MF.PH[document.querySelector('[data-p=\"2\"] b').textContent].length,document.querySelectorAll('#gal img').length,document.getElementById('gal').previousElementSibling.dataset.p,[...document.querySelectorAll('#gal img')].filter(i=>{const r=i.getBoundingClientRect();return r.left<0||r.right>innerWidth}).length]")
         kt(z[0] == z[1] > 1 and z[2:] == ['2', 0], 'bốc số: bấm phòng thì đủ ảnh mẫu mở ngay dưới phòng đó, không phải vuốt (Hào 02/01) %s' % z)
         await pg.click('#gal button >> nth=1'); await pg.wait_for_selector('.lb img'); await pg.click('[data-lbx]')

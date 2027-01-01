@@ -97,7 +97,7 @@
 #go{font-size:15px;letter-spacing:-.02em}
 }
 @media (max-width:359px){
-.cine.velvet .choice span{white-space:normal;text-wrap:balance}
+.cine.velvet .choice[data-cn]{padding-left:1px;padding-right:1px}.cine.velvet .choice[data-cn] b{font-size:21px}.cine.velvet .choice[data-cn] span{font-size:10.2px}
 .cine .room .nm{font-size:16px;line-height:20px}
 .cine .room .rt{padding-left:10px;padding-right:8px}
 .cine .hrs .hr{font-size:13px;padding:0 2px;letter-spacing:-.04em}
