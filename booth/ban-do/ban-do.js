@@ -336,9 +336,10 @@ function benNay() {
 }
 // Ẩn tiền: số tiền nằm trong câu ("lệch tiền mặt −60.000đ", "khoảng 5,2 triệu") cũng bọc lại để mờ theo, dù câu đó vẽ từ đâu
 // Nhận cả VND, USD, "10.20 / 10 USD", "1tr2", "$5" và số có dấu chấm hàng nghìn không kèm đơn vị
-const TIEN = /[−+-]?(?:\$|usd|vnd)\s?\d[\d.,]*|[−+-]?\d[\d.,]*\s?\$|[−+-]?\d{1,3}(?: \d{3})+\s?(?:đồng|đ|vnđ|vnd)(?![\p{L}\d])|[−+-]?\d[\d.,]*(?:(?:\s?\/\s?\d[\d.,]*)?\s?(?:đồng|triệu|nghìn|ngàn|tỷ|đ|₫|vnđ|vnd|usd|k(?!m)|tr\d*))(?![\p{L}\d]|\s+hồ)|[−+-]?\d{1,3}(?:\.\d{3})+(?![\d.]*\d)/giu, cheChu = t => $('app').classList.contains('an') ? t.replace(TIEN, '•••') : t;
+const TIEN = /[−+-]?(?:\$|usd|vnd)\s?\d[\d.,]*|[−+-]?\d[\d.,]*\s?\$|[−+-]?\d{1,3}(?: \d{3})+\s?(?:đồng|đ|vnđ|vnd)(?![\p{L}\d])|[−+-]?\d[\d.,]*(?:(?:\s?\/\s?\d[\d.,]*)?\s?(?:đồng(?!\s+hồ)|triệu|nghìn|ngàn|tỷ|đ|₫|vnđ|vnd|usd|k(?!m)|tr\d*))(?![\p{L}\d])|[−+-]?\d{1,3}(?:\.\d{3})+(?![\d.]*\d)/giu, cheChu = t => $('app').classList.contains('an') ? t.replace(TIEN, '•••') : t;
 // chữ trong ô giao việc lúc đang ẩn tiền: số thay bằng ••• kèm số thứ tự bằng ký tự không thấy được, nên anh xoá hay đảo câu thì số nào vẫn về đúng chỗ số đó. Xoá dở một chỗ che thì chỗ đó ở lại là •••
-const cheGiao = t => { GV.soTien = []; return $('app').classList.contains('an') ? t.replace(TIEN, m => '•••' + '\u200b'.repeat(GV.soTien.push(m)) + '\u200c') : t; }, traTien = t => t.replace(/•••(\u200b+)\u200c/g, (m, n) => GV.soTien[n.length - 1] || '•••').replace(/[\u200b\u200c]/g, '');
+const SO_CHE = [], cheGiao = t => $('app').classList.contains('an') ? t.replace(TIEN, m => '•••' + SO_CHE.push(m).toString(2).replace(/0/g, '\u200b').replace(/1/g, '\u200d') + '\u200c') : t;   // SO_CHE không xoá giữa các việc: chép chỗ che sang ô khác vẫn ra đúng số của nó
+const traTien = t => t.replace(/•••([\u200b\u200d]+)\u200c/g, (m, n) => SO_CHE[parseInt(n.replace(/\u200b/g, '0').replace(/\u200d/g, '1'), 2) - 1] || '•••').replace(/•••[\u200b\u200c\u200d]+/g, '•••');
 function bocTien(goc) {   // dùng search, không dùng test: test nhớ vị trí cũ, matchAll bỏ sót số tiền và vẽ lại mãi không dừng
   const w = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) { const n = w.currentNode; if (n.data.search(TIEN) >= 0 && !n.parentElement.closest('.tien,select,textarea,svg')) l.push(n); }
   l.forEach(n => { const s = document.createElement('span'); let i = 0; for (const m of n.data.matchAll(TIEN)) { s.append(n.data.slice(i, m.index), e('span', { cls: 'tien' }, m[0])); i = m.index + m[0].length; } s.append(n.data.slice(i)); n.replaceWith(s); });
@@ -426,7 +427,7 @@ goi('bdTick', { id: x.id, kq }).then(d => { nhanViec(d); veGiu();
 l => { S.congviec = cu; veGiu(); if (HET.test(l.message)) return hetPhien(); window.MF_NUT.bao('Chưa đổi được: ' + l.message, false); taiViec(); }); }
 
 /* ---------- giao việc (30/12): một ô ở đầu danh sách việc, hoặc nút "Giao việc ở đây" trong từng mục ---------- */
-const GV = { id: '', khoa: '', ai: 'claude', tay: false, dien: '', goc: '', soTien: [] };
+const GV = { id: '', khoa: '', ai: 'claude', tay: false, dien: '', goc: '' };
 const gvMo = e('textarea', { rows: '1', maxlength: '1000', placeholder: 'Giao một việc', 'aria-label': 'Giao một việc' }), gvHan = e('input', { type: 'date', 'aria-label': 'Hạn' }), gvMoHan = e('button', { type: 'button', cls: 'nutp', on: () => { GIAO.classList.add('co-han'); gvHan.focus(); try { gvHan.showPicker(); } catch (x) { /* máy cũ: gõ ngày */ } } }, 'Thêm hạn'),
   gvNut = e('select', { 'aria-label': 'Việc nằm ở phần nào' }, TANG.flatMap(t => t.mang ? t.mang.map(m => [m.ten, m.nut]) : [[t.ten, t.nut || []]]).map(([t, ks]) => e('optgroup', { label: t }, ks.map(k => e('option', { value: k }, NUT[k].ten))))),
   gvAi = e('div', { cls: 'che', role: 'group', 'aria-label': 'Ai làm' }, [['claude', 'Claude làm'], ['anh', 'Tôi tự làm']].map(([k, t]) => e('button', { type: 'button', 'data-ai': k, on: () => { GV.ai = k; veGiao(); } }, t))),
@@ -438,7 +439,7 @@ function veGiao() {
   GIAO.classList.toggle('mo', S.gv || !!GV.id || !!gvMo.value.trim()); if (gvHan.value) GIAO.classList.add('co-han'); else if (!gvMo.value.trim()) GIAO.classList.remove('co-han'); [...gvAi.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.ai === GV.ai)); gvGui.textContent = GV.id ? 'Lưu' : GV.ai === 'anh' ? 'Thêm vào Chờ anh' : 'Giao việc';
   gvGhi.textContent = GV.id ? 'Đang sửa việc đã giao.' : GV.ai === 'anh' ? 'Việc nằm ở Chờ anh tới khi anh tick xong.' : 'Claude nhận khoảng ' + luotToi() + ', làm bản nháp rồi báo anh.'; gvMo.style.height = 'auto'; if (gvMo.scrollHeight) gvMo.style.height = gvMo.scrollHeight + 2 + 'px';
 }
-function xoaGiao() { S.gv = false; Object.assign(GV, { id: '', khoa: '', ai: 'claude', tay: false, dien: '', goc: '', soTien: [] }); gvMo.value = gvHan.value = ''; gvNut.value = 'bo'; veGiao(); }
+function xoaGiao() { S.gv = false; Object.assign(GV, { id: '', khoa: '', ai: 'claude', tay: false, dien: '', goc: '' }); gvMo.value = gvHan.value = ''; gvNut.value = 'bo'; veGiao(); }
 gvMo.addEventListener('input', () => { if (!GV.tay) gvNut.value = doanNut(gvMo.value); veGiao(); }); gvNut.addEventListener('change', () => { GV.tay = true; });
 gvMo.addEventListener('keydown', x => { if (x.key === 'Enter' && (x.ctrlKey || x.metaKey)) { x.preventDefault(); guiGiao(); } });
 const moGiao = () => { S.gv = true; ve(); veGiao(); cuonDau(); gvMo.focus(); };
@@ -448,7 +449,7 @@ function suaGiao(x) { S.cv = null; if ((history.state || {}).viec) history.repla
 const nhanViec = d => { if (!d || !Array.isArray(d.viec)) throw new Error('máy chủ trả lời lạ, thử lại sau'); LUOT_VIEC++; S.congviec = d.viec; S.ghim = d.ghim; S.vpHong = !!d.vpHong; ghiXem(); }, hongViec = t => l => { if (HET.test(l.message)) hetPhien(); else window.MF_NUT.bao(t + l.message, false); };
 function rutViec(x) { goi('bdGiao', { id: x.id, rut: true }).then(d => { nhanViec(d); S.cv = null; ve(); window.MF_NUT.toast('Đã rút lại việc này', { loai: 'ok' }); }, hongViec('Chưa rút được: ')); }
 async function guiGiao() {
-  const mo = gvMo.value.trim(); if (mo.length < 4) { window.MF_NUT.bao('Gõ việc cần làm trước đã', false); gvMo.focus(); return; } if (gvGui.disabled) return;
+  const mo = gvMo.value.trim(); if (mo.length < 4) { window.MF_NUT.bao('Gõ việc cần làm trước đã', false); gvMo.focus(); return; } if (gvGui.disabled) return; if (traTien(mo).includes('•••')) { window.MF_NUT.bao('Có số tiền đang che bị sửa dở. Bấm Hiện tiền, gõ lại số đó rồi giao.', false); return; }
   const a = { mo: traTien(mo), nut: [gvNut.value], han: gvHan.value, ai: GV.ai, ...(GV.id ? { id: GV.id } : { ...(GV.goc && traTien(mo).includes(GV.gocTen) ? { goc: GV.goc } : {}), khoa: GV.khoa = GV.khoa || [...crypto.getRandomValues(new Uint8Array(16))].map(n => (n % 36).toString(36)).join('') }) }; gvGui.disabled = gvMo.readOnly = true; gvGui.textContent = 'Đang gửi…';   // khoá ô trong lúc gửi: chữ gõ thêm lúc này sẽ không tới máy chủ
   try { const d = await goi('bdGiao', a); nhanViec(d); const sua = !!GV.id; xoaGiao(); if (L.id || HEP.matches) ve(); else moCV(d.moi);
     window.MF_NUT.toast(sua ? 'Đã lưu' : a.ai === 'anh' ? 'Đã thêm vào Chờ anh' : 'Đã giao cho Claude', { loai: 'ok', hoanTac: sua ? null : () => rutViec({ id: d.moi }) }); }
