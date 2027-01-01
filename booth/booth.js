@@ -1,4 +1,4 @@
-/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB, kyThieu */
+/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB, kyThieu, gioSo */
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 // máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare mirafilm-api)
 function mayChu() { return MC || (MC = cauHinh().then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' })); }
@@ -18,9 +18,9 @@ function ngGon(s) { return String(s).replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g, func
 function thuNgay(s) { var d = nd(s); return THU[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }   // "T5 03/12"
 function tenNgay(n) { var h = ngay(new Date()); return n === h ? 'Hôm nay | ' + thuNgay(n) : n === cong(h, -1) ? 'Hôm qua | ' + thuNgay(n) : thuNgay(n); }
 function dongNgayPh(n) {   // 10/12 (Hào): "Hôm nay | T5 10/12 | 35 phiên | 3 lượt test" – gom số phiên, lượt test, cần kiểm vào dòng ngày
-  var ds = PH_DS.filter(function (q) { return q.luc.slice(0, 10) === n }), t = ds.filter(laTest).length, c = ds.filter(function (p) { return /⚠/.test(p.ghi || '') }).length;
+  var ds = PH_DS.filter(function (q) { return q.luc.slice(0, 10) === n }), t = ds.filter(laTest).length, k = ds.filter(laInQuay).length, c = ds.filter(function (p) { return /⚠/.test(p.ghi || '') }).length;
   var o = function (x, mau) { return '<span class="cum"' + (mau ? ' style="color:' + mau + '"' : '') + '>' + x + '</span>' };   // chỉ xuống dòng giữa các cụm
-  return tenNgay(n).split(' | ').map(function (x, i) { return o((i ? '| ' : '') + x) }).concat([o('| ' + ds.length + ' phiên')]).concat(t ? [o('| ' + t + ' lượt test', '#b9a8f0')] : []).concat(c ? [o('| ' + c + ' cần kiểm', '#E39A3B')] : []).join(' ');
+  return tenNgay(n).split(' | ').map(function (x, i) { return o((i ? '| ' : '') + x) }).concat([o('| ' + (ds.length - t - k) + ' phiên')]).concat(k ? [o('| ' + k + ' dòng khác')] : []).concat(t ? [o('| ' + t + ' lượt test', '#b9a8f0')] : []).concat(c ? [o('| ' + c + ' cần kiểm', '#E39A3B')] : []).join(' ');
 }
 function lucNgan(l) { return thuNgay(l) + ' ' + String(l).slice(11, 16); }
 function api(fn, args) {
@@ -521,7 +521,8 @@ var KY_TQ = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang
 function locTq(tu, den, gio) { return (TQD || []).filter(function (p) { var n = p.luc.slice(0, 10); return n >= tu && n <= den && (TQC === 'tat' || p.cn === TQC) && (!gio || n < den || p.luc.slice(11, 19) <= gio); }); }
 var TQ_CAHONG = false;   // không đọc được Chốt ca: số hôm qua thiếu phần chốt ca, so sẽ ra phần trăm sai nên không so
 function ssTq(a, b, chu) { if (TQ_CAHONG) return '<span class="ss">Chưa đọc được Chốt ca, số có thể thiếu, chưa so sánh</span>'; if (!(b > 0)) return '<span class="ss">' + esc(chu) + ': chưa có số</span>'; var p = Math.round((a - b) / b * 100); return '<span class="ss"><span class="cum ' + (p >= 0 ? 'len' : 'xuong') + '">' + (p >= 0 ? '▲ +' : '▼ ') + Math.abs(p) + '%</span> <span class="cum">so với ' + esc(chu) + '</span></span>'; }
-function kyTq() { return kyCua(TQK, ngay(new Date()), new Date().toTimeString().slice(0, 8)); }
+function kyTq() { return kyCua(TQK, ngay(new Date()), gioSo(TQ_GIO)); }
+var TQ_GIO = 0;   // lúc tải xong số đang hiện (TQ_LUC về 0 mỗi lần tự làm mới nên không dùng được)
 var TQ_SS = {};   // ngày đang xem → { ngay, ds } của các ngày cùng thứ
 function soTq(k, so, cn) { return gomTB(cn ? so.filter(function (p) { return p.cn === cn }) : so, k.thu ? ((TQ_SS[k.tu] || {}).ngay || []).length : 1); }
 function ngayTqSo(k) { if (!k.thu) return k.stu; var s = (TQ_SS[k.tu] || {}).ngay || []; return s[0] || cong(k.tu, -7); }
@@ -537,7 +538,7 @@ function veTq() {
     if (luot !== TQ_LUOT) return;   // đã đổi kỳ trong lúc chờ → bỏ kết quả cũ
     TQ_TU = tu; var sd = TQ_SD = soDo(r[3] || {}); TQ_LIVE = {}; sd.cn.forEach(function (c) { if (c.live) TQ_LIVE[c.ma] = c.live; });
     // 07/12 (Hào): chỉ tính doanh thu từ lúc chi nhánh go live app MRF (chi_nhanh[].go_live_booth); trước đó / CN chưa go live = máy chạy thử
-    TQ_CAHONG = !r[4]; TQD = ghepTq(r[0], sd, r[4]); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
+    TQ_CAHONG = !r[4]; TQD = ghepTq(r[0], sd, r[4]); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = TQ_GIO = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
   clearInterval(GIO_TQ); GIO_TQ = setInterval(function () { if (!$('tq').hidden && (TQK === 'nay' || TQ_CAHONG)) { TQ_LUC = 0; veTq(); } }, 120000);
 }
 function taiSsTq(n) {   // số các ngày cùng thứ tải riêng, không bắt màn chính chờ
@@ -557,7 +558,7 @@ function veTqMoi() {
     '<div class="thanhTT"><span style="flex:' + (a.tm || 0) + ';background:var(--vang)"></span><span style="flex:' + (a.ck || 0) + ';background:#8C6A3A"></span>' + (a.dt ? '' : '<span style="flex:1;background:var(--lom)"></span>') + '</div>' +
     '<div class="dongTT"><span class="tr"><i style="background:var(--vang)"></i>Tiền mặt</span><span><b>' + tien(a.tm) + '</b> <span class="pt">' + (a.dt ? ptTM + '%' : '') + '</span></span></div>' +
     '<div class="dongTT"><span class="tr"><i style="background:#8C6A3A"></i>Chuyển khoản</span><span><b>' + tien(a.ck) + '</b> <span class="pt">' + (a.dt ? 100 - ptTM + '%' : '') + '</span></span></div>' +
-    '<div class="tqBa"><div><span>Phiên</span><b><a class="lk" href="javascript:void 0" onclick="moPhPhong(\'\')">' + a.n + '</a></b>' + ssNgan(a.n, thieu.phien ? 0 : b.n) + '</div><div><span>TB mỗi phiên</span><b>' + tien(tb) + '</b>' + ssNgan(tb, thieu.phien ? 0 : tbS) + '</div>' +
+    '<div class="tqBa"><div><span>Phiên</span><b><a class="lk" href="javascript:void 0" onclick="moPhPhong(\'\')">' + a.n + '</a></b>' + ssNgan(a.n, thieu.phien || !(b.dt > 0) ? 0 : b.n) + '</div><div><span>TB mỗi phiên</span><b>' + tien(tb) + '</b>' + ssNgan(tb, thieu.phien || !(b.dt > 0) ? 0 : tbS) + '</div>' +
     '<div><span>Mã ưu đãi</span><b>' + (a.giam ? '<a class="lk" href="javascript:void 0" onclick="nganMaTq()">−' + tien(a.giam) + '</a>' : '0đ') + '</b><small>' + (a.giam ? 'trước giảm ' + trieu(a.tam) : 'không dùng') + '</small></div></div></div>';
   var gio = '<div class="the"><h3>' + (TQK === 'nay' || TQK === 'qua' ? 'Theo giờ | so với ' + thuNgay(ngayTqSo(k)) : 'Theo ngày') + '</h3><div class="bdTq" id="bdGio"></div><div class="chuThich" id="ctGio"></div></div>';
   var tuan = '<div class="the"><h3>7 ngày gần nhất</h3><div class="bdTq" id="bdTuan"></div><div class="chuThich">' + (TQC === 'tat' ? CN : [TQC]).map(function (c) { return '<span><i style="background:' + MAU_CN[c] + '"></i>' + c + '</span>' }).join('') + '</div></div>';
@@ -701,7 +702,7 @@ function stLuu(id, ds, xong) {
 var SX = null;
 // ảnh nhỏ làm nền của cả khung, vì ảnh đủ nét chưa tải thì chưa có kích thước; tải xong thì bỏ nền
 function sxNen(u) { return ' style="background:url(' + u + ') center/contain no-repeat"' }
-function sxXong(im) { im.parentNode.style.background = '' }
+function sxXong(im) { if (im.parentNode) im.parentNode.style.background = '' }   // đóng trình xem khi ảnh còn đang tải: khung đã gỡ, không còn gì để bỏ nền
 function stXem(id, dau) {
   var x = ST_D.d.ds.filter(function (y) { return y.album === id })[0]; if (!x) return;
   var ds = stTepTai(x).filter(function (t) { return !/^ghep/.test(t) }).concat(stTepTai(x).filter(function (t) { return /^ghep/.test(t) }));

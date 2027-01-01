@@ -1,28 +1,32 @@
 // 01/01/2027 (Hào): thẻ "Hoà vốn tháng" ở Tổng quan. Chỉ quản trị và vai điều hành; quản lý không có thẻ, máy chủ cũng từ chối lệnh tcHvThang.
 // Mọi phép tính nằm ở máy chủ, ở đây chỉ vẽ. Số tải riêng, không bắt Tổng quan chờ, 10 phút mới tải lại 1 lần (Tổng quan vẽ lại mỗi 2 phút).
-/* global $, esc, tien, trieu, goi, thuNgay, TOI, TQC, MAU_CN */
+/* global $, esc, tien, trieu, api, ra, thuNgay, TOI, TQC, MAU_CN */
 /* exported hvonO, hvonTai, hvonQuen, HVON_MO */
 var HVON_CN = ['CN1', 'CN2', 'CN3'];   // danh sách riêng: biến CN của trang bị thu hẹp khi quản lý đăng nhập trước trên cùng máy
-var HVON_D = null, HVON_LUC = 0, HVON_DANG = 0, HVON_LOI = '', HVON_DN = 0, HVON_MO = false;   // HVON_DN đổi khi đăng xuất hoặc tải lại: kết quả đang tải của người trước bị bỏ
+var HVON_D = null, HVON_LUC = 0, HVON_DANG = 0, HVON_LOI = '', HVON_DN = 0, HVON_MO = false, HVON_CHO = 3e4;   // HVON_DN đổi khi đăng xuất hoặc tải lại: kết quả đang tải của người trước bị bỏ
 function hvonXem() { return !!(TOI && TOI.vai === 'admin'); }   // vai điều hành được coi như admin ở trang này (moVo)
 function hvonQuen() { HVON_DN++; HVON_D = null; HVON_LUC = 0; HVON_DANG = 0; HVON_LOI = ''; HVON_MO = false; var e = $('tqHv'); if (e) e.remove(); }
+setInterval(function () { if (hvonXem() && $('tqHv') && !$('tq').hidden) hvonTai(); }, 120000);   // kỳ nào cũng làm mới, Tổng quan chỉ tự vẽ lại khi xem Hôm nay
 function hvonO() { return hvonXem() ? '<div class="the hvonThe" id="tqHv">' + hvonTrong() + '</div>' : ''; }
 function hvonVe() { var e = $('tqHv'); if (e) e.innerHTML = hvonTrong(); }
 function hvonTai(ep) {
-  if (!hvonXem() || (HVON_DANG && Date.now() - HVON_DANG < 3e4) || (!ep && HVON_D && HVON_D.hom === new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) && Date.now() - HVON_LUC < 6e5)) return;
-  var dn = ++HVON_DN; HVON_DANG = Date.now();   // treo quá 30 giây thì lần vẽ sau gọi lại, câu trả lời cũ bị bỏ
+  if (!hvonXem() || HVON_DANG || (!ep && HVON_D && HVON_D.hom === new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) && Date.now() - HVON_LUC < 6e5)) return;
+  var dn = ++HVON_DN; HVON_DANG = Date.now();   // treo quá 30 giây thì báo và cho bấm tải lại, câu trả lời về muộn bị bỏ
   if (ep) { HVON_LOI = ''; hvonVe(); }
-  goi('tcHvThang').then(function (d) { if (dn !== HVON_DN) return; HVON_D = d; HVON_LUC = Date.now(); HVON_LOI = ''; HVON_DANG = 0; hvonVe(); },
-    function (e) { if (dn !== HVON_DN) return; HVON_DANG = 0; HVON_LOI = e.message || 'Lỗi'; hvonVe(); });
+  setTimeout(function () { if (dn !== HVON_DN || !HVON_DANG) return; HVON_DN++; HVON_DANG = 0; HVON_LOI = 'máy chủ trả lời chậm'; hvonVe(); }, HVON_CHO);
+  // gọi api thẳng, không qua goi(): câu báo hết phiên của người trước về muộn thì không đăng xuất người mới
+  api('btQL', ['', 'tcHvThang', {}]).then(function (d) { if (dn !== HVON_DN) return; HVON_D = d; HVON_LUC = Date.now(); HVON_LOI = ''; HVON_DANG = 0; hvonVe(); },
+    function (e) { if (dn !== HVON_DN) return; if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; return; } HVON_DANG = 0; HVON_LOI = e.message || 'Lỗi'; hvonVe(); });
 }
 function hvonPt(da, hv) { return hv > 0 ? Math.floor(da * 100 / hv) : 100; }
 function hvonThanh(pt, mau) { return '<span class="hvonThanh" aria-hidden="true"><i style="width:' + Math.min(100, Math.max(0, pt)) + '%;background:' + mau + '"></i></span>'; }
 function hvonPhan(x) { return (x * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%'; }
 function hvonTrong() {
   var d = HVON_D; if (!d) return '<h3>Hoà vốn tháng này</h3>' + (HVON_LOI ? '<p class="nho hvonCau">Chưa tải được: ' + esc(HVON_LOI) + '</p><button class="n" onclick="hvonTai(1)">Tải lại</button>' : '<p class="nho hvonCau">Đang tính…</p>');
-  var ks = HVON_CN.indexOf(TQC) < 0 ? HVON_CN : [TQC], mot = ks.length === 1, x = mot ? d.cn[TQC] : d, thieu = d.thieu || [], canh = (d.canh || []).filter(function (t) { var c = HVON_CN.filter(function (k) { return t.indexOf(k) >= 0; })[0]; return !c || ks.indexOf(c) >= 0; }), pt = hvonPt(x.da, x.hv), con = Math.max(0, x.hv - x.da);
-  if (thieu.length || !(d.hv > 0)) return '<h3>Hoà vốn tháng ' + (+d.th.slice(5)) + '</h3><p class="nho hvonCau">Chưa đủ số để tính' + (thieu.length ? '. Thiếu: ' + esc(thieu.join(', ')) : '') + '.</p>' +
-    '<div class="hvonCau">Đã thu <b>' + tien(x.da) + '</b></div>';
+  var cuLoi = HVON_LOI ? '<p class="nho hvonCau">Chưa cập nhật được số mới: ' + esc(HVON_LOI) + '</p><button class="n" onclick="hvonTai(1)">Tải lại</button>' : '';
+  var ks = HVON_CN.indexOf(TQC) < 0 ? HVON_CN : [TQC], mot = ks.length === 1, x = mot ? d.cn[TQC] || { da: 0 } : d, thieu = d.thieu || [], canh = (d.canh || []).filter(function (t) { var c = HVON_CN.filter(function (k) { return t.indexOf(k) >= 0; })[0]; return !c || ks.indexOf(c) >= 0; }), pt = hvonPt(x.da, x.hv), con = Math.max(0, x.hv - x.da);
+  if (thieu.length || !(d.hv > 0) || ks.some(function (c) { return !((d.cn[c] || {}).hv > 0); })) return '<h3>Hoà vốn tháng ' + (+d.th.slice(5)) + '</h3><p class="nho hvonCau">Chưa đủ số để tính' + (thieu.length ? '. Thiếu: ' + esc(thieu.join(', ')) : '') + '.</p>' +
+    '<div class="hvonCau">Đã thu <b>' + tien(x.da) + '</b></div>' + cuLoi;
   var h = '<h3>Hoà vốn tháng ' + (+d.th.slice(5)) + (mot ? ' | ' + esc(TQC) : '') + ' <span class="hvonUoc">ước tính</span></h3><div class="hvonTo">' + tien(x.hv) + '</div>' + hvonThanh(pt, mot ? MAU_CN[TQC] : 'var(--vang)') +
     '<div class="hvonCau"><span class="cum">Đã thu <b>' + tien(x.da) + '</b></span> <span class="cum">(' + pt + '%)</span></div>';
   if (!con) h += '<div class="hvonCau hvonDat">' + (!mot && d.ngayDat ? 'Đã hoà vốn từ ' + esc(thuNgay(d.ngayDat)) : 'Đã hoà vốn') + '</div>';
@@ -32,7 +36,7 @@ function hvonTrong() {
   if (!mot) h += '<div class="hvonDs">' + ks.map(function (c) {
     var y = d.cn[c], p = hvonPt(y.da, y.hv); return '<div class="hvonDong"><i style="background:' + MAU_CN[c] + '"></i><b>' + c + '</b>' + hvonThanh(p, MAU_CN[c]) + '<span class="hvonSo">' + trieu(y.da) + ' / ' + trieu(y.hv) + '</span></div>';
   }).join('') + '</div>';
-  return h + hvonCach(d, ks) + (HVON_LOI ? '<p class="nho hvonCau">Chưa cập nhật được số mới: ' + esc(HVON_LOI) + '</p>' : '');
+  return h + hvonCach(d, ks) + cuLoi;
 }
 function hvonCach(d, ks) {
   var cot = function (r) { return ks.reduce(function (s, c) { return s + (r[HVON_CN.indexOf(c) + 1] || 0); }, 0); }, ds = d.chi.map(function (r) { return [r[0], cot(r)]; }).filter(function (r) { return r[1]; });
