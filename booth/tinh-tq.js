@@ -1,4 +1,4 @@
-/* exported laMay, gom, soDo, ghepTq, taiCungThu, chuCungThu, gomTB, kyCua */
+/* exported laMay, gom, soDo, ghepTq, taiCungThu, chuCungThu, gomTB, kyCua, gioSo */
 // 25/12: phần tính doanh thu trong ngày, tách khỏi booth.js để Tổng quan và dãy số đầu trang Bản đồ (/booth/ban-do/) luôn ra cùng một số.
 function laMay(p) { return !/^(In (thêm|lại)|Test|Chụp bù|Hoàn tiền|Chưa in)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
 function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0, them: 0, ca: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; if (p.them) { r.them += (p.tm || 0) + (p.ck || 0); r.ca += p.ca ? 1 : 0; return; } r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
@@ -47,6 +47,7 @@ function taiCungThu(goi, cfg, n) {
 }
 function chuCungThu(ng) { if (!ng.length) return ''; if (ng.length === 1) return ng[0].slice(8) + '/' + ng[0].slice(5, 7); return ng.length + ' ' + ['Chủ Nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'][new Date(ng[0] + 'T00:00:00Z').getUTCDay()] + ' trước'; }
 function gomTB(ds, n) { var r = gom(ds); if (n > 1) Object.keys(r).forEach(function (k) { r[k] = Math.round(r[k] / n); }); return r; }   // trung bình một ngày
+function gioSo(luc) { var d = new Date(), l = new Date(luc || 0); return (l.toDateString() === d.toDateString() ? l : d).toTimeString().slice(0, 8); }   // cắt kỳ để so theo giờ LẤY số, không theo đồng hồ: số cũ (mất mạng, để màn lâu) mà so tới giờ này thì phần trăm tụt giả
 function kyCua(k, hn, gio) {   // kỳ đang xem và kỳ để so: thu = so với trung bình cùng thứ; tháng so tới cùng ngày của tháng trước
   if (k === 'qua') return { tu: luiNgay(hn, 1), den: luiNgay(hn, 1), thu: 1 };
   if (k === '7') return { tu: luiNgay(hn, 6), den: hn, stu: luiNgay(hn, 13), sden: luiNgay(hn, 7), sgio: gio, chu: '7 ngày trước đó (cùng giờ)' };
