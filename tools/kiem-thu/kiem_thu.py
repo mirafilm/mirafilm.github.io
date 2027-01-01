@@ -1240,6 +1240,33 @@ async def main():
         kt(await pg.evaluate("!!document.querySelector('[data-p=\"2\"].on')"), 'đặt lịch ?r= chọn sẵn đúng phòng')
         await pg.close()
 
+        print('Đặt lịch bản máy tính (?pc=1)')   # 02/01/2027: 2 cột, vé cố định bên trái, cả ngày giờ trong một màn, màn quét mã cọc
+        pg = await trang(b, '/dat-lich/?cn=CN2&pc=1', kich=(1440, 900)); await pg.wait_for_selector('.gioN .slot', timeout=5000)
+        z = await pg.evaluate("(()=>{const v=document.querySelector('.veK').getBoundingClientRect(),g=document.querySelector('.gioN').getBoundingClientRect();return {cot:v.right<g.left,gio:[...document.querySelectorAll('[data-gio]')].map(x=>x.dataset.gio),hr:document.querySelectorAll('.hr').length,tran:document.documentElement.scrollWidth>innerWidth,nut:document.querySelectorAll('#go').length}})()")
+        kt(z['cot'] and z['gio'] == GIO and not z['hr'] and not z['tran'] and z['nut'] == 1, '02/01 máy tính: vé bên trái, đủ mọi giờ trong một bảng, 1 nút giữ chỗ %s' % z)
+        await pg.click('[data-gio="%s"]' % GIO[-1]); await pg.wait_for_timeout(900)
+        z = await pg.evaluate("(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return [document.querySelector('.veG b').textContent,document.querySelector('.veD.coc b').textContent,r('[data-gio].on').top>50&&r('[data-gio].on').bottom<innerHeight,r('#go').bottom<innerHeight]})()")
+        kt(z == [GIO[-1], '150.000đ', True, True], '02/01 máy tính: chọn giờ thì vé có giờ, tiền cọc, giờ đang chọn vẫn thấy %s' % z)
+        await pg.set_viewport_size({'width': 900, 'height': 900}); await pg.wait_for_timeout(400)
+        kt(await pg.evaluate("!document.querySelector('.veP')&&!!document.querySelector('.stub')&&!!document.querySelector('.hr')"), '02/01 thu hẹp cửa sổ thì về bố cục điện thoại')
+        kt(not pg._loi, '02/01 đặt lịch máy tính không lỗi JS %s' % pg._loi); await pg.close()
+        pg = await trang(b, '/dat-lich/?cn=CN1', kich=(1440, 900)); await pg.wait_for_selector('.slot', timeout=5000)
+        kt(await pg.evaluate("!document.querySelector('.veP')&&!document.querySelector('.gioN')"), '02/01 chưa bật ?pc=1 thì trang giữ nguyên'); await pg.close()
+        pg = await trang(b, '/dat-lich/?cn=CN1&t=CHO&pc=1', kich=(1440, 900)); await pg.wait_for_selector('.cocQ svg', timeout=5000)
+        z = await pg.evaluate("(()=>{return [document.querySelector('.cocT b').textContent,document.getElementById('nd').textContent,document.querySelectorAll('.buocC li').length,document.querySelector('.cocQ').getBoundingClientRect().bottom<innerHeight]})()")
+        kt(z[1:] == ['CN1COC120201', 3, True], '02/01 máy tính: mã QR, nội dung, 3 bước trong một màn %s' % z)
+        await pg.click('#huy'); kt(await pg.locator('.cocQ').count() == 1, '02/01 bấm Bỏ giữ chỗ 1 lần thì chưa bỏ')
+        await pg.click('#huy'); await pg.wait_for_selector('.gioN', timeout=5000)
+        kt(await pg.evaluate("document.querySelector('.room.on .nm').textContent.includes('Velvet')&&document.getElementById('mfToast').textContent.includes('Đã bỏ giữ chỗ')"), '02/01 bỏ giữ chỗ thì về bảng giờ của đúng phòng đó')
+        kt(not pg._loi, '02/01 màn quét mã máy tính không lỗi JS %s' % pg._loi); await pg.close()
+
+        pg = await trang(b, '/?pc=1', kich=(1440, 900)); await pg.wait_for_selector('.navPC', timeout=5000)
+        await pg.evaluate("window.scrollTo({top:1100,behavior:'instant'})"); await pg.wait_for_timeout(600)
+        kt(await pg.evaluate("(()=>{const e=document.querySelector('.navPC .dat'),r=e.getBoundingClientRect();return r.top>=0&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===e})()"), '02/01 máy tính: kéo xuống thì thanh đầu trang vẫn hiện, nút Đặt lịch bấm được')
+        await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
+        kt(await pg.evaluate("getComputedStyle(document.querySelector('.navPC')).display") == 'none' and not pg._loi, '02/01 màn điện thoại không có hàng mục trên đầu %s' % pg._loi); await pg.close()
+        with open(os.path.join(GOC, 'favicon.ico'), 'rb') as f: kt(f.read(4) == b'\x00\x00\x01\x00', '02/01 có logo nhỏ cho tab trình duyệt (favicon.ico)')
+
         print('Phóng ảnh mẫu')
         await phongAnhMau(b)
 

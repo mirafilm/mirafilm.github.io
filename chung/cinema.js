@@ -40,7 +40,7 @@
     var hero = MF.PH['The Spotlight'][0];
     var h = MF.bar();
     h += '<section class="hero"><div class="shot"><img src="' + MF.img(hero, 'm') + '" srcset="' + MF.srcset(hero) + '" sizes="(min-width: 1024px) 50vw, (max-width: 480px) 100vw, 480px" alt="" fetchpriority="high"><div class="grain" aria-hidden="true"></div></div><div class="top2">' +
-      '<div class="hbar">' + MF.LOGO + MF.langToggle().replace('class="lang', 'class="lang cl') + '</div>' +
+      '<div class="hbar">' + MF.LOGO + navPC(t) + MF.langToggle().replace('class="lang', 'class="lang cl') + '</div>' +
       '<div class="credits"><div class="cr">' + t.by + '<b>Mirafilm</b></div><div class="cr r">' + t.at + '<b>' + MF.BR.map(function (b) { return b.d; }).join(' | ') + '</b><b>' + MF.tp() + '</b></div></div></div>' +
       '<div class="hbody"><h1 class="h1c" aria-label="' + E(MF.tr(MF.CFG.thuong_hieu.tieu_de)) + '"><span class="a" aria-hidden="true">PHOTOBOOTH,</span><span class="cin" aria-hidden="true"><span class="b foil">Cinema.</span><span class="m">but make it</span></span></h1>' +
       '<p class="lead2">' + E(MF.tr(MF.CFG.thuong_hieu.mo_ta)) + '</p>' +
@@ -149,7 +149,7 @@
     if (p && !printed && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { printed = true; p.classList.add('out'); io.disconnect(); } }, { threshold: .15 }); io.observe(p.parentNode); } else if (p) p.classList.add('out');
   }
   var raf = 0;
-  window.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var d = document.getElementById('dock'); if (d) d.classList.toggle('on', window.scrollY > window.innerHeight * .75); }); }, { passive: true });
+  window.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var d = document.getElementById('dock'); if (d) d.classList.toggle('on', window.scrollY > window.innerHeight * .75); document.body.classList.toggle('cuon', window.scrollY > 24); }); }, { passive: true });
   // Trang thật: "Lấy số chờ" mở bảng chọn chi nhánh → ?cn=CNx (luồng bốc số thật, cần mã quầy 4 số)
   // Menu trang chủ (☰ góc trên phải, luôn hiện): Đặt lịch · Lấy số chờ · Xem lại lịch đã đặt · các mục trong trang
   // 15/12: lối vào trang Khách hàng thân thiết (/loyalty/): 1 mục trong menu ☰ + 1 dòng cuống vé ở cuối bảng giá. Ẩn khi loyalty.bat = false. Chữ quà lấy từ mốc đầu tiên trong cấu hình.
@@ -163,10 +163,13 @@
     var q = lyQua(); if (!q) return ''; var vi = MF.L === 'vi';
     return '<a class="lytem" href="/loyalty/"><span class="k">' + (vi ? 'Khách quen' : 'Loyalty') + '</span><span class="v">' + (vi ? 'Lượt thứ ' + q.n + ' được ' + q.ten.toLowerCase() : 'Visit ' + q.n + ': ' + q.ten.toLowerCase()) + '</span><span class="x">' + (vi ? 'Xem quà và tra lượt tích →' : 'See gifts and check your visits →') + '</span></a>';
   }
+  // 02/01: mục trên thanh đầu trang, chỉ có ở giao diện máy tính (CSS .navPC)
+  function muc() { var vi = MF.L === 'vi'; return [['#dang-chieu', vi ? 'Chi nhánh | phòng' : 'Locations | rooms'], ['#bang-gia', vi ? 'Giá chụp' : 'Prices'], ['#khung', vi ? 'Khung ảnh' : 'Frames'], ['#gio-mo-cua', vi ? 'Giờ mở cửa' : 'Opening hours']]; }
+  function navPC(t) { return document.documentElement.classList.contains('pc') ? '<nav class="navPC">' + muc().map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '<a class="dat" href="' + lDat() + '">' + t.book + '</a></nav>' : ''; }
   function menuHTML() {
     var vi = MF.L === 'vi', I = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
     var cal = I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), tix = I('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v12" stroke-dasharray="2 2"/>'), srch = I('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>');
-    var sec = [['#dang-chieu', vi ? 'Chi nhánh | phòng' : 'Locations | rooms'], ['#bang-gia', vi ? 'Giá chụp' : 'Prices'], ['#khung', vi ? 'Khung ảnh' : 'Frames'], ['#gio-mo-cua', vi ? 'Giờ mở cửa' : 'Opening hours']];
+    var sec = muc();
     return '<div class="mnu" role="dialog" aria-modal="true" aria-label="Menu"><div class="mbox">' +
       '<a class="mi gold" href="' + lDat() + '">' + cal + '<span>' + (vi ? 'Đặt lịch' : 'Book a session') + '</span></a>' +
       '<a class="mi" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + tix + '<span>' + (vi ? 'Lấy số chờ' : 'Join the queue') + '<small>' + (vi ? 'Cần mã quầy 4 số, có tại quầy' : 'Needs the 4-digit code shown at the counter') + '</small></span></a>' +

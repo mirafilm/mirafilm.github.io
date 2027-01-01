@@ -24,7 +24,7 @@
       outH: function (o, h) { return 'Tiệm đang ngoài giờ làm việc. Bạn cứ chuyển khoản, nhân viên sẽ xác nhận sau khi tiệm mở cửa lúc <b>' + o + '</b>. Chỗ được giữ đến <b>' + h + '</b>.'; }, scan: 'Quét bằng app ngân hàng, số tiền và nội dung đã điền sẵn', noQR: 'Mã QR chuyển khoản đang được cập nhật. Vui lòng nhắn Mirafilm.',
       ref: 'Nội dung chuyển khoản', vi: 'Chuyển qua MoMo hoặc ví điện tử có thể mất nội dung này, lịch sẽ phải chờ nhân viên xác nhận.', copy: 'Chép', copied: 'Đã chép ✓', got: 'Đã nhận tiền cọc!', ok: 'Lịch đã được xác nhận', tell: function (c) { return 'Đến tiệm, báo nhân viên mã <b>' + c + '</b> hoặc số điện thoại. Vui lòng có mặt trước giờ hẹn 5–10 phút.'; },
       exp: 'Đã hết thời gian giữ chỗ', expP: 'Nếu bạn đã chuyển khoản, nhân viên sẽ đối soát và xác nhận lại.', room: 'Phòng', time: 'Thời gian', guest: 'Khách', pkgL: 'Gói', dep: 'Tiền cọc', price: 'Giá gói', counter: 'Tại quầy', rest: 'Phần còn lại + phụ thu (nếu có)', moved: 'Đã dời', times: ' lần', min: ' phút',
-      move: function (n) { return 'Dời lịch (còn ' + n + ' lần)'; }, cancel: 'Huỷ giữ chỗ', again: 'Bấm lần nữa để huỷ', dir: 'Chỉ đường', newB: 'Đặt lịch mới', notMine: 'Không phải lịch của bạn? Về trang đặt lịch', boX: 'Bấm lần nữa để bỏ lịch này khỏi máy. Lịch không bị huỷ, tra lại bằng SĐT.', mangY: 'Mạng chập chờn, trang đang tự thử lại. Thông tin lịch của bạn không bị mất.', thoat: 'Bạn cứ thoát ra để chuyển khoản. Quay lại mà không thấy lịch, bấm <b>Đã đặt lịch? Tra lịch</b> rồi nhập SĐT.', nhoH: 'Lịch của bạn', nhoX: 'Mở lịch', timXN: 'Lịch đã xác nhận. Đến tiệm chỉ cần báo số điện thoại.', timCho: 'Nếu bạn vừa chuyển khoản, đợi 1–2 phút rồi bấm Tìm kiếm lại. Muốn chọn giờ khác thì chờ hết giờ giữ chỗ rồi đặt lại.', dangGiu: function (g) { return 'SĐT này đang giữ lịch ' + g + ' nhưng chưa cọc. Chuyển khoản ngay bên dưới để giữ lịch đó, không cần mã.'; }, newDay: 'Chọn ngày mới (tới 7 ngày sau ngày đã đặt)', newTime: 'Chọn giờ mới', moveTo: function (g) { return 'Xác nhận dời sang ' + g; }, close: 'Đóng' },
+      move: function (n) { return 'Dời lịch (còn ' + n + ' lần)'; }, cancel: 'Huỷ giữ chỗ', again: 'Bấm lần nữa để huỷ', dir: 'Chỉ đường', newB: 'Đặt lịch mới', notMine: 'Không phải lịch của bạn? Về trang đặt lịch', boX: 'Bấm lần nữa để bỏ lịch này khỏi máy. Lịch không bị huỷ, tra lại bằng SĐT.', mangY: 'Mạng chập chờn, trang đang tự thử lại. Thông tin lịch của bạn không bị mất.', thoat: 'Bạn cứ thoát ra để chuyển khoản. Quay lại mà không thấy lịch, bấm <b>Đã đặt lịch? Tra lịch</b> rồi nhập SĐT.', nhoH: 'Lịch của bạn', nhoX: 'Mở lịch', timXN: 'Lịch đã xác nhận. Đến tiệm chỉ cần báo số điện thoại.', timCho: 'Nếu bạn vừa chuyển khoản, đợi 1–2 phút rồi bấm Tìm kiếm lại. Muốn chọn giờ khác thì chờ hết giờ giữ chỗ rồi đặt lại.', dangGiu: function (g) { return 'SĐT này đang giữ lịch ' + g + ' nhưng chưa cọc. Chuyển khoản ngay bên dưới để giữ lịch đó, không cần mã.'; }, newDay: 'Chọn ngày mới (tới 7 ngày sau ngày đã đặt)', newTime: 'Chọn giờ mới', moveTo: function (g) { return 'Xác nhận dời sang ' + g; }, close: 'Đóng', chuaGio: 'Chưa chọn giờ', gioMo: 'Giờ mờ là không còn đặt được.', nho2: '2 tấm nhỏ', lon2: '2 tấm lớn', conLai: 'Phần còn lại', cocN: 'Chuyển khoản cọc khi đặt, trừ vào tiền chụp.', quet: 'Quét mã để cọc', giuThem: 'Chỗ này được giữ cho bạn thêm', giuToi: function (h) { return 'Chỗ này được giữ cho bạn đến <b>' + h + '</b>'; }, b1: 'Mở app ngân hàng trên điện thoại, quét mã này.', b2: 'Số tiền và nội dung đã điền sẵn, bạn giữ nguyên.', b3: 'Chuyển xong, trang này tự báo <b>Đã nhận tiền cọc</b> sau 1–2 phút.', maDat: 'Mã đặt lịch', boGiu: 'Bỏ giữ chỗ, chọn lại giờ', choTien: 'Đang chờ tiền vào', daBo: 'Đã bỏ giữ chỗ' },
     en: { title: 'Book a session', mine: 'Your booking', s1: '1. Branch', s2: '2. Room', pkg: 'Self-booth package', s3: '3. Time', s4: '4. Your details', samples: function (r) { return r + ' samples'; }, soon: 'Coming soon', from: 'from ',
       note3: function (h) { return 'Bookings are open for this week, at least ' + h + ' hours before the session.'; }, loadT: 'Loading available times…', none: 'This day is fully booked online. You can still walk in and get a queue number.', name: 'Full name', phone: 'Phone number',
       nonref: 'The deposit is non-refundable', nonrefM: function (m) { return 'The ' + m + ' deposit is non-refundable'; }, cocH: 'Booking deposit', cocP: 'Paid by bank transfer when you book and taken off your session price. The rest is paid at the counter.', nonrefP: function (n, h) { return 'You can reschedule up to ' + n + ' times (at least ' + h + ' before your session). The rest and any extras are paid at the counter.'; }, agree: 'I understand and agree', dlok: 'I agree that Mirafilm may use my name and phone number to hold my slot, confirm the deposit and contact me about the booking, as described in the <a href="/chinh-sach/#bao-mat" target="_blank">Privacy Policy</a>. If I am under 16, my parent or guardian has agreed.', eDl: 'Please accept the Privacy Policy to hold your slot', 
@@ -34,17 +34,66 @@
       outH: function (o, h) { return 'We are closed right now. Go ahead and transfer, and staff will confirm after we open at <b>' + o + '</b>. Your slot is held until <b>' + h + '</b>.'; }, scan: 'Scan with a Vietnamese banking app. The amount and reference are pre-filled', noQR: 'The transfer QR code is being updated. Please message Mirafilm.',
       ref: 'Transfer reference', vi: 'MoMo and other e-wallets may drop this note, so staff will need to confirm your booking by hand.', copy: 'Copy', copied: 'Copied ✓', got: 'Deposit received!', ok: 'Booking confirmed', tell: function (c) { return 'At the studio, tell our staff the code <b>' + c + '</b> or your phone number. Please arrive 5–10 minutes early.'; },
       exp: 'The hold on your slot has expired', expP: 'If you have already transferred, don’t worry. Staff will check and confirm it.', room: 'Room', time: 'Time', guest: 'Guest', pkgL: 'Package', dep: 'Deposit', price: 'Package price', counter: 'At the counter', rest: 'The rest + extras (if any)', moved: 'Rescheduled', times: ' times', min: ' min',
-      move: function (n) { return 'Reschedule (' + n + ' left)'; }, cancel: 'Cancel this hold', again: 'Tap again to cancel', dir: 'Directions', newB: 'New booking', notMine: 'Not your booking? Back to booking', boX: 'Tap again to remove this booking from this phone. It is not cancelled, and you can look it up by phone number.', mangY: 'The connection is unstable, so this page is retrying. Your booking details are safe.', thoat: 'You can leave this page to make the transfer. If you come back and don’t see your booking, tap <b>Already booked? Look it up</b> and enter your phone number.', nhoH: 'Your booking', nhoX: 'Open', timXN: 'Booking confirmed. Just give your phone number at the studio.', timCho: 'If you have just transferred, wait 1–2 minutes and tap Look up again. For a different time, wait until the hold ends and book again.', dangGiu: function (g) { return 'This phone number is holding a ' + g + ' booking without a deposit. Pay below to keep it, no code needed.'; }, newDay: 'Choose a new date (up to 7 days after the original)', newTime: 'Choose a new time', moveTo: function (g) { return 'Confirm move to ' + g; }, close: 'Close' }
+      move: function (n) { return 'Reschedule (' + n + ' left)'; }, cancel: 'Cancel this hold', again: 'Tap again to cancel', dir: 'Directions', newB: 'New booking', notMine: 'Not your booking? Back to booking', boX: 'Tap again to remove this booking from this phone. It is not cancelled, and you can look it up by phone number.', mangY: 'The connection is unstable, so this page is retrying. Your booking details are safe.', thoat: 'You can leave this page to make the transfer. If you come back and don’t see your booking, tap <b>Already booked? Look it up</b> and enter your phone number.', nhoH: 'Your booking', nhoX: 'Open', timXN: 'Booking confirmed. Just give your phone number at the studio.', timCho: 'If you have just transferred, wait 1–2 minutes and tap Look up again. For a different time, wait until the hold ends and book again.', dangGiu: function (g) { return 'This phone number is holding a ' + g + ' booking without a deposit. Pay below to keep it, no code needed.'; }, newDay: 'Choose a new date (up to 7 days after the original)', newTime: 'Choose a new time', moveTo: function (g) { return 'Confirm move to ' + g; }, close: 'Close', chuaGio: 'No time yet', gioMo: 'Faded times can no longer be booked.', nho2: '2 small', lon2: '2 large', conLai: 'The rest', cocN: 'The deposit is paid by bank transfer and taken off your session price.', quet: 'Scan to pay the deposit', giuThem: 'Your slot is held for another', giuToi: function (h) { return 'Your slot is held until <b>' + h + '</b>'; }, b1: 'Open your Vietnamese banking app and scan this code.', b2: 'The amount and reference are pre-filled. Please keep them as they are.', b3: 'After you transfer, this page shows <b>Deposit received</b> within 1–2 minutes.', maDat: 'Booking number', boGiu: 'Release this slot, pick another time', choTien: 'Waiting for your transfer', daBo: 'Slot released' }
   };
   // Nhãn ngày máy chủ ("Hôm nay · CN 29/11", "T3 01/12", "Ngày mai · T2 30/11") → [dòng trên ngắn, số ngày]
   // Giờ chụp chia 3 buổi: Sáng (trước 12h), Chiều (12h–17h), Tối (từ 17h)
   function buoi(g) { var x = +String(g).split(':')[0]; return x < 12 ? 'sang' : x < 17 ? 'chieu' : 'toi'; }
   // Lưới giờ chia 3 buổi – dùng chung cho đặt mới và dời lịch (30/11). attr: data-gio / data-dgio; khoa: 'hr' / 'dhr'
   function luoiGio(ds, chon, attr, khoa, mac) {
+    if (attr === 'gio' && pc()) return luoiCaNgay(ds, chon);
     var hrs = []; ds.forEach(function (g) { var x = buoi(g); if (hrs.indexOf(x) < 0) hrs.push(x); });
     if (hrs.indexOf(S[khoa]) < 0) { var m = buoi(chon || mac || ''); S[khoa] = (chon || mac) && hrs.indexOf(m) >= 0 ? m : hrs[0]; }
     return '<div class="hrs">' + hrs.map(function (x) { return '<button type="button" class="hr' + (x === S[khoa] ? ' on' : '') + '" aria-pressed="' + (x === S[khoa]) + '" data-' + khoa + '="' + x + '">' + E(tenBuoi(x)) + '</button>'; }).join('') + '</div><div class="slots">' + ds.filter(function (g) { return buoi(g) === S[khoa]; }).map(function (g) { return '<button type="button" class="slot' + (g === chon ? ' on' : '') + '" aria-pressed="' + (g === chon) + '" data-' + attr + '="' + g + '">' + g + '</button>'; }).join('') + '</div>';
   }
+  // 02/01/2027 bản máy tính (đang thử, ?pc=1): cả ngày trong một màn, mỗi giờ một hàng. Máy chủ chỉ trả giờ còn trống, ô thiếu trong hàng để mờ
+  function luoiCaNgay(ds, chon) {
+    var hang = [], phut = [];
+    ds.forEach(function (g) { var x = g.split(':'); if (hang.indexOf(x[0]) < 0) hang.push(x[0]); if (phut.indexOf(x[1]) < 0) phut.push(x[1]); });
+    phut.sort(); var mo = false;
+    var h = hang.map(function (x) { return '<div class="gioH" role="group" aria-label="' + (en() ? x + ':00' : +x + ' giờ') + '"><b aria-hidden="true">' + (+x) + '</b>' + phut.map(function (m) { var g = x + ':' + m;
+      if (ds.indexOf(g) < 0) { mo = true; return '<span class="slot no" aria-hidden="true">' + g + '</span>'; }
+      return '<button type="button" class="slot' + (g === chon ? ' on' : '') + '" aria-pressed="' + (g === chon) + '" data-gio="' + g + '">' + g + '</button>'; }).join('') + '</div>'; }).join('');
+    return '<div class="gioN" style="--p:' + phut.length + ';--h:' + Math.ceil(hang.length / 2) + '">' + h + '</div>' + (mo ? '<div class="xs muted">' + T[MF.L].gioMo + '</div>' : '');
+  }
+  var RONG = window.matchMedia ? matchMedia('(min-width:1024px)') : { matches: false };
+  function pc() { return RONG.matches && document.documentElement.classList.contains('pc'); }
+  if (RONG.addEventListener) RONG.addEventListener('change', function () { if (document.documentElement.classList.contains('pc') && S.st !== 'load') { grab(); render(); } });
+  // Vé cố định bên trái (máy tính): chọn tới đâu điền tới đó, thay cho thanh vé ở đáy và khối Cọc giữ chỗ
+  function veD(x, y, k) { return '<div class="veD' + (k ? ' ' + k : '') + '"><span>' + x + '</span><b>' + y + '</b></div>'; }
+  function veTrai(t, cn, ten, ng, gio, dong, cuoi) {
+    var b = brByCn(cn), a = anhThe(goc(ten))[0];
+    return '<div class="sticky-foot veP"><div class="vt veK">' + (a ? '<img src="' + MF.img(a, 'm') + '" alt="">' : '') +
+      '<div class="veT"><span class="nm">' + tenP(goc(ten)) + '</span><span class="small muted">' + E(MF.R.loai(kindOf(ten))) + '</span>' + (b ? '<span class="small muted">' + E(MF.tr(b.addr)) + '</span>' : '') + '</div>' +
+      '<div class="veG' + (gio ? ' co' : '') + '"><span>' + E(dich(String(ng || '').replace(/\s*·\s*/g, ' '))) + '</span><b>' + (gio ? E(gio) : t.chuaGio) + '</b></div><div class="veC" data-khia></div>' +
+      '<div class="veS">' + dong + '</div>' + cuoi + '</div></div>';
+  }
+  function vePC(t, P, info, nut) {
+    var sb = isSB(P), G = MF.CFG.gia[kindOf(P.ten)] || {}, g = P.goi[S.goi], c = coc(P);
+    return veTrai(t, S.cn, P.ten, (info.ngay.filter(function (n) { return n.d === S.ngay; })[0] || {}).nhan, S.gio,
+      (sb ? veD(g[0] + t.min, money(g[1])) : veD(t.nho2, money(G.nho)) + veD(t.lon2, money(G.lon))) + veD(t.dep, money(c), 'coc') + veD(t.counter, sb ? money(g[1] - c) : t.conLai),
+      '<p class="xs muted">' + cau(t.cocN) + '</p>' + nut);
+  }
+  // Màn quét mã cọc trên máy tính: vé bên trái, mã QR và các bước bên phải (máy tính hiện mã, điện thoại quét)
+  function veCoc(t, v, b) {
+    var con = conLai(v), nd = E(v.noiDung), b3 = v.ngoaiGio ? t.outH(E(v.moLuc), hanC(v.hanGiu)) : t.b3;
+    return '<div class="cocPC"><h2 class="lbl">' + t.quet + '</h2>' + (S.mang ? '<div class="mangY" role="status">' + t.mangY + '</div>' : '') +
+      '<div class="cocT">' + (con === null ? lien(t.giuToi(hanC(v.hanGiu))) : t.giuThem + ' <b id="dem">' + demChu(con) + '</b>') + '</div>' +
+      '<div class="cocL"><div class="cocQ">' + khoiQR(v, t).replace(/<div class="xs muted cap">.*$/, '') + '<b class="cocM">' + money(v.tien) + '</b><div class="copy"><code id="nd">' + nd + '</code><button type="button" id="cp">' + t.copy + '</button></div><span class="xs muted">' + t.ref + '</span></div>' +
+      '<div class="cocP"><ol class="buocC"><li>' + lien(t.b1) + '</li><li>' + lien(t.b2) + '</li><li><span>' + lien(b3) + '</span></li></ol>' +
+      '<div class="dl2"><span>' + t.guest + '</span><span>' + cum(E(v.ten) + ' | ' + E(v.sdt), 1) + '</span><span>' + t.maDat + '</span><span>' + E(v.ma) + '</span>' + (v.maDoi && v.duocDoi ? '<span>' + t.maL + '</span><span id="md">' + E(v.maDoi) + '</span>' : '') + (v.doi ? '<span>' + t.moved + '</span><span>' + v.doi + '/' + v.doiMax + t.times + '</span>' : '') + '</div>' +
+      '<div class="xs muted">' + lien(t.vi) + '</div><div class="xs" style="color:#F3A196">' + t.nonref + '</div>' + (S.doiErr ? '<div class="err" role="alert">' + E(S.doiErr) + '</div>' : '') +
+      '<div class="cocN">' + (v.duocDoi ? '<button type="button" class="lnk" id="doi">' + t.move(v.doiMax - v.doi) + '</button>' : '') + '<button type="button" class="lnk" id="huy">' + t.boGiu + '</button>' + (b ? '<a class="lnk" target="_blank" rel="noopener" href="' + b.map + '">' + t.dir + '</a>' : '') + '<button type="button" class="lnk" id="moi2">' + cau(t.notMine) + '</button></div></div></div></div>' +
+      veTrai(t, v.cn || S.cn, v.phong, v.ngayNhan, v.gio, (v.gia ? veD(t.price, E(dich(v.gia)), 'dai') : '') + veD(t.dep, money(v.tien), 'coc') + veD(t.counter, t.conLai), '<div class="veCho" role="status"><i aria-hidden="true"></i>' + t.choTien + '</div>');
+  }
+  // Số giây còn giữ chỗ, chỉ khi máy chủ trả hạn dạng "17:30" trong hôm nay (giờ Việt Nam). Hạn ngày khác hoặc đồng hồ máy lệch thì trả null, hiện giờ như cũ
+  function conLai(v) {
+    var m = /^(\d\d):(\d\d)$/.exec(String(v.hanGiu || '').trim()); if (!m || v.ngoaiGio) return null;
+    var n = new Date(Date.now() + 7 * 3600000), s = (+m[1] * 60 + +m[2]) * 60 - (n.getUTCHours() * 3600 + n.getUTCMinutes() * 60 + n.getUTCSeconds());
+    return s >= 0 && s <= 3600 ? s : null;
+  }
+  function demChu(s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  setInterval(function () { var x = document.getElementById('dem'); if (!x || !S.v) return; var s = conLai(S.v); x.textContent = demChu(s === null ? 0 : s); }, 1000);
   function tenBuoi(k) { return en() ? { sang: 'Morning', chieu: 'Afternoon', toi: 'Evening' }[k] : { sang: 'Sáng', chieu: 'Chiều', toi: 'Tối' }[k]; }
   function nhanNgay(x) { var s = String(dich(x) || ''), m = s.match(/(\d{1,2}\/\d{1,2})\s*$/), top = s.replace(/\s*\d{1,2}\/\d{1,2}\s*$/, '').trim(); if (/·/.test(top)) top = top.split('·')[0].trim(); return [top, m ? m[1] : '']; }
   function money(n) { return en() ? Number(n || 0).toLocaleString('en-US') + ' VND' : Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
@@ -69,7 +118,7 @@
   function draw(h) {
     var a = document.activeElement, key = null;
     if (a && a.closest && a.closest('#app')) { if (a.id) key = '#' + a.id; else { var d = a.dataset || {}; for (var k in d) { key = '[data-' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + d[k] + '"]'; break; } } }
-    document.getElementById('app').innerHTML = h;
+    var app = document.getElementById('app'); app.classList.toggle('haiCot', h.indexOf('sticky-foot veP') > 0); app.innerHTML = h;
     if (key && !/^#(ten|sdt|ok)$/.test(key)) { try { var n = document.querySelector('#app ' + key); if (n) n.focus({ preventScroll: true }); } catch (e) {} }
   }
   var VE = (function () { try { var u = new URL(document.referrer); return u.origin === location.origin && u.pathname.indexOf('/phong/') === 0 ? u.pathname + u.search : '/'; } catch (e) { return '/'; } })();   // 10/12: đến từ trang phòng thì nút quay lại về đúng phòng đó
@@ -176,7 +225,10 @@
     });
   }
   function moi() { S.nho = (S.nho || []).filter(function (x) { return x.tok !== S.tok; }); S.mang = false; clearTimeout(TIMER); LUOT++; quenTok(); S.v = null; S.doi = null; S.moiXN = false; nav(S.cn ? '?cn=' + S.cn : ''); form(); }
-  function huy() { api('dlHuy', [S.tok], function () { S.doi = null; xem(); }, function (e) { S.doiErr = loi(e); render(); }); }
+  function huy() { api('dlHuy', [S.tok], function () {
+    S.doi = null; if (!pc()) return xem();
+    PHONG_URL = goc((S.v || {}).phong); moi(); if (window.MF_NUT) window.MF_NUT.toast(T[MF.L].daBo, { loai: 'ok' });   // máy tính: về thẳng bảng giờ của đúng phòng vừa bỏ
+  }, function (e) { S.doiErr = loi(e); render(); }); }
   function doiMo() { clearTimeout(TIMER); S.doi = { ngay: [] }; S.doiErr = ''; render(); api('dlNgayDoi', [S.tok], function (info) { S.doi = info; doiChonNgay(S.v.ngay || (info.ngay[0] && info.ngay[0].d)); }, function (e) { S.doiErr = loi(e); render(); }); }
   function doiChonNgay(d) { S.doiNgay = d; S.doiSlots = null; S.doiGio = ''; S.dhr = null; render(); api('dlSlots', [S.cn, d, S.v.phongSo, S.v.phut, S.v.ma], function (s) { if (S.doiNgay !== d) return; S.doiSlots = s || []; render(); }, function (e) { S.doiErr = loi(e); S.doiSlots = []; render(); }); }
   function doiGui() { S.busy = true; render(); api('dlDoi', [S.tok, S.doiNgay, S.doiGio], function () { S.busy = false; S.doi = null; xem(); }, function (e) { S.busy = false; S.doiErr = loi(e); render(); }); }
@@ -230,7 +282,7 @@
     var info = S.info, P = room(), sb = isSB(P), h = head(t.title);
     var cnd = (S.ds || MF.BR.map(function (b) { return { cn: b.cn, mo: true }; }));
     h += '<div style="padding:24px 16px 8px;display:flex;flex-direction:column;gap:12px">' + (S.nho || []).map(function (x) { return '<div class="li2 nho"><span><small class="muted">' + cum(t.nhoH + ' | ' + E(ttN(x.v))) + '</small><b>' + cum(E(x.v.gio + ' | ' + ngayC(x.v.ngayNhan))) + '</b><span class="muted">' + cum(tenP(x.v.phong) + ' | ' + E((brByCn(x.cn) || {}).d || '')) + '</span></span><button type="button" class="pill gold" data-nho="' + E(x.tok) + '">' + t.nhoX + '</button></div>'; }).join('') + '<a class="lnk tcl" href="#tra-cuu">' + t.top + '</a><h2 class="lbl">' + t.s1 + '</h2><div class="seg">' + cnd.map(function (c) { var b = brByCn(c.cn); if (!b) return ''; return '<button type="button" class="choice' + (c.cn === S.cn ? ' on' : '') + '" aria-pressed="' + (c.cn === S.cn) + '" data-cn="' + c.cn + '"' + (c.mo ? '' : ' disabled') + '><b>' + b.d + '</b><em>' + MF.tp() + '</em><span>' + E(MF.tr(b.street)) + '</span>' + (c.mo ? '' : '<small>' + t.soon + '</small>') + '</button>'; }).join('') + '</div></div>';
-    if (info) h += '<div style="padding:4px 16px 0">' + khoiCoc(t, info, room()) + '</div>';
+    if (info && !(pc() && P)) h += '<div style="padding:4px 16px 0">' + khoiCoc(t, info, room()) + '</div>';
     if (!info) { draw(h + (S.err ? '<div class="box err-box" role="alert"><b>' + t.formErr + '</b><span class="small muted">' + E(S.err) + '</span><button type="button" class="pill line" id="rform">' + t.retry + '</button>' + lienHe() + '</div>' : '<div class="load">' + t.load + '</div>')); return; }
     var ph = P ? (MF.PH[goc(P.ten)] || []) : [];
     h += '<div style="padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s2 + '</h2><div class="rooms">' + info.phong.map(function (r) {
@@ -258,8 +310,10 @@
       (S.err ? '<div class="err" id="e-dat" role="alert" style="scroll-margin-top:72px">' + lien(E(S.err)) + '</div>' : '') + '</div>';
     h += '<div class="box" id="tra-cuu" style="margin-bottom:24px;scroll-margin-top:16px"><b>' + t.booked + '</b><span class="xs muted">' + t.lookP + '</span><div style="display:flex;gap:8px"><input id="tim" type="tel" inputmode="numeric" maxlength="11" value="' + E(S.tim) + '" style="flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(212,169,94,.35);background:rgba(30,3,3,.55);padding:0 12px;font:inherit;color:var(--cream)"><button type="button" class="pill line" id="look" style="height:44px;padding:0 16px">' + t.look + '</button></div>' +
       (S.timErr ? '<span class="err">' + E(S.timErr) + '</span>' : '') + (S.timKq && S.timKq.length ? S.timKq.map(function (v) { return '<div class="li2 kq"><span><b>' + cum(E(v.gio + ' | ' + ngayC(v.ngayNhan))) + '</b><span class="muted">' + tenP(v.phong) + '</span></span><span class="tag ' + v.tt + '">' + E(ttN(v)) + '</span>' + (v.tt === 'cho_ck' ? thanhToanLai(v, t) : '') + '</div>'; }).join('') + S.timKq.map(function (v) { return v.tt; }).filter(function (x, i, a) { return (x === 'da_xn' || x === 'cho_ck') && a.indexOf(x) === i; }).map(function (x) { return '<span class="xs muted timG">' + lien(x === 'da_xn' ? t.timXN : t.timCho) + '</span>'; }).join('') + (S.timKq.every(function (v) { return v.tt === 'cho_ck'; }) ? '' : '<div class="moL"><label for="mdoi"><b>' + t.moT + '</b><span class="xs muted">' + lien(t.moP) + '</span></label><div class="moR"><input id="mdoi" type="text" maxlength="11" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="' + t.moL + '" placeholder="K7P2XM" value="' + E(S.mdoi || '') + '"' + (S.moErr ? ' aria-invalid="true" aria-describedby="e-mdoi"' : '') + '><button type="button" class="pill gold" id="mo"' + (S.moBan ? ' disabled' : '') + '>' + (S.moBan ? t.moD : t.moB) + '</button></div>' + (S.moErr ? '<span class="err" id="e-mdoi" role="alert">' + lien(E(S.moErr)) + '</span>' : '') + '<span class="xs muted">' + lien(t.moK) + '</span>' + lienHe() + '</div>') : '') + '</div>';
-    if (P && !(S.giu && S.err === S.giu)) { var b = brByCn(S.cn); h += '<div class="sticky-foot"><div class="stub vt"><div class="tx"><div class="l1"><i>' + E(goc(P.ten)) + '</i>' + (sb ? '<s>|</s>' + P.goi[S.goi][0] + '′' : '') + '<s>|</s>' + (b ? b.d : '') + '</div><div class="l2">' + E(dich((info.ngay.filter(function (n) { return n.d === S.ngay; })[0] || {}).nhan || '').replace(/\s*·\s*/g, ' ')) + (S.gio ? ' | ' + S.gio : '') + '</div></div><span class="bc" aria-hidden="true"></span></div>' +
-      '<button type="button" class="pill ' + (S.gio ? 'gold' : 'line') + '" id="go"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? t.holding : S.gio ? t.pay(money(coc(P))) : t.pickT + ' ↓') + '</button></div>'; }
+    var nutGo = P && !(S.giu && S.err === S.giu) ? '<button type="button" class="pill ' + (S.gio ? 'gold' : 'line') + '" id="go"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? t.holding : S.gio ? t.pay(money(coc(P))) : t.pickT + (pc() ? '' : ' ↓')) + '</button>' : '';
+    if (P && pc()) h += vePC(t, P, info, nutGo);
+    else if (nutGo) { var b = brByCn(S.cn); h += '<div class="sticky-foot"><div class="stub vt"><div class="tx"><div class="l1"><i>' + E(goc(P.ten)) + '</i>' + (sb ? '<s>|</s>' + P.goi[S.goi][0] + '′' : '') + '<s>|</s>' + (b ? b.d : '') + '</div><div class="l2">' + E(dich((info.ngay.filter(function (n) { return n.d === S.ngay; })[0] || {}).nhan || '').replace(/\s*·\s*/g, ' ')) + (S.gio ? ' | ' + S.gio : '') + '</div></div><span class="bc" aria-hidden="true"></span></div>' +
+      nutGo + '</div>'; }
     if (S.lb >= 0 && ph[S.lb]) h += '<div class="lb"><div class="row" style="padding:16px;color:#F1E6CC"><span>' + E(goc(P.ten)) + ' | ' + (S.lb + 1) + '/' + ph.length + '</span><button type="button" class="lbtn" data-lbx aria-label="' + t.close + '" style="font-size:24px">×</button></div><div class="lbK"><img src="' + MF.img(ph[S.lb], true) + '" alt="" draggable="false"></div><div style="display:flex;justify-content:center;gap:24px;padding:16px"><button type="button" class="lbtn" data-lbs="-1" aria-label="' + (en() ? 'Previous photo' : 'Ảnh trước') + '">‹</button><button type="button" class="lbtn" data-lbs="1" aria-label="' + (en() ? 'Next photo' : 'Ảnh sau') + '">›</button></div></div>';
     var gx = document.getElementById('gal'), keep = gx ? gx.scrollLeft : 0;
     draw(h);
@@ -270,6 +324,7 @@
     if (!v) { draw(h + '<div class="load">' + t.load + '</div>'); return; }
     if (v.loi) { draw(h + '<div class="box" style="margin-top:20px"><b>' + t.lost + '</b><button type="button" class="pill line" id="retry">' + t.retry + '</button></div>'); return; }
     var b = brByCn(v.cn || S.cn);
+    if (pc() && v.tt === 'cho_ck' && !S.doi) { draw(h + veCoc(t, v, b)); return; }
     h += '<div style="padding:20px 0 32px;display:flex;flex-direction:column;gap:16px">';
     if (S.mang) h += '<div class="mangY" role="status">' + t.mangY + '</div>';
     if (v.tt === 'da_xn') h += '<div class="okt vt"><div class="a">' + (S.moiXN ? '<small>🎉 ' + t.got + '</small>' : '') + '<b>' + t.ok + '&nbsp;✓</b><span>' + lien(t.tell(E(v.ma))) + '</span></div><div class="cut" data-khia></div><div class="b"><div><div class="xs" style="color:#5A3A2C">' + E(b ? MF.tr(b.addr) + ' (' + b.dtp + ')' : v.tenCN) + '</div><div class="nm">' + tenP(v.phong) + '</div><div class="small" style="color:#4A2A1E">' + cum(E(ngayC(v.ngayNhan)) + ' | ' + E(v.gio)) + '</div></div><span class="ma">' + E(v.ma) + '</span></div></div>';
@@ -312,7 +367,7 @@
     else if (d.goi) { grab(); S.goi = +d.goi; taiGio(); }
     else if (d.ngay) { grab(); S.ngay = d.ngay; taiGio(); }
     else if (d.hr) { grab(); S.hr = d.hr; render(); }
-    else if (d.gio) { grab(); S.gio = d.gio; S.err = ''; render(); var f = document.getElementById('b4'); if (f && f.getBoundingClientRect().top > innerHeight * .75) setTimeout(function () { denBuoc('b4'); }, 120); }
+    else if (d.gio) { grab(); S.gio = d.gio; S.err = ''; render(); var f = document.getElementById('b4'); if (f && pc()) f.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); else if (f && f.getBoundingClientRect().top > innerHeight * .75) setTimeout(function () { denBuoc('b4'); }, 120); }   // máy tính: chỉ cuộn vừa đủ thấy ô điền, bảng giờ vẫn còn trên màn
     else if (d.lb) { grab(); S.lb = +d.lb; S._keep = true; render(); }
     else if (d.lbx !== undefined) { S.lb = -1; S._keep = true; render(); }
     else if (d.lbs) { var n = (MF.PH[goc((room() || {}).ten)] || []).length; S.lb = (S.lb + +d.lbs + n) % n; S._keep = true; render(); }
@@ -326,7 +381,7 @@
     else if (b.id === 'smt') { grab(); S.mau = !S.mau; render(); }
     else if (b.id === 'cp') { try { navigator.clipboard.writeText(document.getElementById('nd').textContent).then(function () { b.textContent = t.copied; }); } catch (x) {} }
     else if (d.chep) { try { navigator.clipboard.writeText(d.chep).then(function () { b.textContent = t.copied; }); } catch (x) {} }
-    else if (b.id === 'huy') { if (b.dataset.ok) huy(); else { b.dataset.ok = 1; b.textContent = t.again; setTimeout(function () { if (b.isConnected) { delete b.dataset.ok; b.textContent = t.cancel; } }, 3000); } }
+    else if (b.id === 'huy') { if (b.dataset.ok) huy(); else { b.dataset.ok = 1; b.textContent = t.again; setTimeout(function () { if (b.isConnected) { delete b.dataset.ok; b.textContent = pc() ? t.boGiu : t.cancel; } }, 3000); } }
     else if (b.id === 'doi') doiMo();
     else if (b.id === 'doix') { S.doi = null; S.doiErr = ''; xem(); }
     else if (d.dngay) doiChonNgay(d.dngay);
