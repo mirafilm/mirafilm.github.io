@@ -247,7 +247,7 @@
         var r = d.ds.filter(function (x) { return x.id === id; })[0]; if (!r) { bao(); return; }
         var moiCo = lenh === 'kmLay' ? r.ma.filter(function (m) { return co.indexOf(m.ma) < 0 && m.tt === 'Chưa dùng' && m.boi === A.NV.ten; }) : [];
         if (moiCo.length) { XONG[id] = moiCo.concat(XONG[id] || []); er = { message: 'Đã lấy được ' + moiCo.length + ' mã ' + (SEG === 'km' && khach(id) ? 'ở trên' : 'cho ' + (cu.ten || 'khách') + ', xem ở mục Mã giảm giá') + '. Không cần bấm lại' }; }
-        else if (!/^Khách này vừa/.test(er.message) && (r.tay !== cu.tay || r.dung !== cu.dung)) { er = { message: 'Số lượt của khách đã được ghi, không cần bấm lại. Muốn trừ thêm thì đóng rồi mở lại khách này' }; if (MO && MO.id === id) MO.khoa = 1; }   // trừ ở quầy, bỏ lần trừ
+        else if (/Mất kết nối/.test(er.message) && (r.tay !== cu.tay || r.dung !== cu.dung)) { er = { message: 'Mạng vừa rớt và số lượt của khách vừa đổi. Xem số lượt còn ở trên. Nếu chưa đúng thì đóng khách này, mở lại rồi bấm' }; if (MO && MO.id === id) MO.khoa = 1; }   // trừ ở quầy, bỏ lần trừ
         bao(); capNhat(r);
       }, bao);
     });
