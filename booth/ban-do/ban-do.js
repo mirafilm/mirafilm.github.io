@@ -117,7 +117,7 @@ function veBD() {
   const v = viecThat(), bao = {}; ((S.so.bao_cao_may || {}).ds || []).forEach(x => { bao[x.phong] = x.bc || {}; });
   Object.keys(O).forEach(k => { const b = O[k]; b.className = 'nut ' + (cls[k] || ''); b.querySelectorAll('.dau,.buoc,.cv').forEach(x => x.remove());
     const c = S.che === 'toan' || S.che === 'lam' ? cv.filter(x => x.nut.includes(k) && (x1 ? x === x1 : x.tt !== 'theo' || S.che === 'lam')) : [];
-    if (c.length) { b.classList.add('co-viec', 'tt-' + c[0].tt); b.append(e('span', { cls: 'cv', title: c.map(x => x.ten).join('\n') }, TT[c[0].tt] + (c.length > 1 ? ' (' + c.length + ')' : ''))); }
+    if (c.length) { b.classList.add('co-viec', 'tt-' + c[0].tt); b.append(e('span', { cls: 'cv', title: cheChu(c.map(x => x.ten).join('\n')) }, TT[c[0].tt] + (c.length > 1 ? ' (' + c.length + ')' : ''))); }
     if (S.che === 'duong') { const i = DUONG[S.duong].b.findIndex(x => x[0] === k); if (i >= 0) b.append(e('span', { cls: 'buoc' }, i + 1)); }
     else if (S.che === 'toan' && !x1) { const c = v.filter(x => x.nut === k); if (c.length) b.append(e('span', { cls: 'dau ' + c[0].muc, title: c.length + ' việc' }, c.length)); }
     else if (S.che === 'hong' && S.trieu != null && !S.nut) { const i = TRIEU[S.trieu].n.indexOf(k); if (i >= 0) b.append(e('span', { cls: 'buoc' }, i + 1)); }
@@ -225,8 +225,8 @@ function viecAnh() {   // mọi thứ đang chờ chính anh, kể cả câu n�
   hanGiay(true).forEach(x => v.push({ id: 'h-' + x.id, ten: x.ten, tt: 'cho', nut: ['bo'], ah: [], can: x.viec, han: x.ngay, thang: linkHan(x), ma: 0, goc: x.id, ct: ctCua(x.id) }));
   baoTiem().v.filter(bacBao).forEach(x => v.push({ id: 'b-' + x.k, goc: x.ma || (x.k.startsWith('l|') ? x.k : ''), ten: x.t, tt: 'cho', nut: [x.nut], ah: [], can: [x.nd, x.lam].filter(Boolean).join('. '), bao: x, ma: 0 }));
   // xếp theo hậu quả: đang chặn khách hoặc tiền, tới hạn trong 3 ngày, người đang chờ, rồi mới tới việc phát triển và theo dõi
-  v.forEach(x => { x.bac = x.bao ? 0 : x.han && conLai(x.han) < -30 && x.ct ? 4 : x.han && conLai(x.han) <= 3 ? 1 : /^ca-|^sl-/.test(x.id) ? 2 : x.han && conLai(x.han) <= 14 ? 3 : x.tt === 'cho' ? 4 : 5; });
-  return v.sort((a, b) => a.bac - b.bac || (a.bac === 1 || a.bac === 3 ? (a.han || '9').localeCompare(b.han || '9') : 0) || (b.luc || 0) - (a.luc || 0));
+  v.forEach(x => { x.bac = x.bao ? 0 : x.han && conLai(x.han) < -30 && x.ct ? 3.5 : x.han && conLai(x.han) <= 3 ? 1 : /^ca-|^sl-/.test(x.id) ? 2 : x.han && conLai(x.han) <= 14 ? 3 : x.tt === 'cho' ? 4 : 5; });
+  return v.sort((a, b) => a.bac - b.bac || (a.bac === 1 || a.bac === 3 || a.bac === 3.5 ? (a.han || '9').localeCompare(b.han || '9') : 0) || (b.luc || 0) - (a.luc || 0));
 }
 const HAN_BAO = /^(Quá hạn|Hôm nay hết hạn|Còn \d+ ngày)/;
 const HONG_DOC = /^Không đọc được phần /, CU = 15 * 6e4;   // số quá 15 phút không mới lại thì nói là số cũ
@@ -251,7 +251,7 @@ const hanHong = () => S.hanHong || ((S.han || {}).hong || []).length > 0;
 const lvCua = k => (LV.find(l => l.nut.includes(k)) || {}).id, lvHan = ten => { const k = nutCuaViec('', ten); return k === 'bo' || k === 'vpa' ? 'pl' : lvCua(k); };   // giấy tờ không rõ của ai thì là Pháp lý
 function cacMang() {
   const b = baoTiem(), cu = S.noi === 'co' && Date.now() - S.luc > CU, gapHong = S.noi !== 'co' || !S.so.viec_gap || (S.thieu || new Set()).has('Việc gấp'), hongLV = new Set([...(S.thieu || [])].flatMap(x => HONG_LV[x] || []).concat([...b.doc, ...daAn().map(x => x.tieu).filter(x => HONG_DOC.test(x)).map(x => x.replace(HONG_DOC, ''))].flatMap(x => DOC_LV[x] || LINH_VUC.map(l => l[0])), H.caHong || H.phHong ? ['tc', 'vh'] : [], H.mayHong ? ['vh'] : [])), han = hanGiay(true), hanCho = !S.han && !S.hanHong;
-  return LV.map(m => { const co = x => m.nut.includes(x), ds = b.v.filter(x => co(x.nut)), h = han.filter(x => lvHan(x.ten) === m.id), nhe = ds.filter(x => x.muc === 'vang').length, an = daAn().filter(x => !HONG_DOC.test(x.tieu || '') && x.muc !== 'vang' && co(nutCuaViec(x.nhom || '', x.tieu || '')));
+  return LV.map(m => { const co = x => m.nut.includes(x), ds = b.v.filter(x => co(x.nut)), h = han.filter(x => lvHan(x.ten) === m.id), nhe = ds.filter(x => x.muc === 'vang').length + daAn().filter(x => !HONG_DOC.test(x.tieu || '') && x.muc === 'vang' && co(nutCuaViec(x.nhom || '', x.tieu || ''))).length, an = daAn().filter(x => !HONG_DOC.test(x.tieu || '') && x.muc !== 'vang' && co(nutCuaViec(x.nhom || '', x.tieu || '')));
     const gap = ds.filter(x => x.muc === 'do').length + h.filter(x => x.con < 0).length, xem = ds.filter(x => x.muc === 'cam').length + h.filter(x => x.con >= 0).length, thieu = ((S.han || {}).thieu || []).filter(x => lvHan(x.ten) === m.id).length;
     const [chu, muc] = gap ? [gap + ' việc gấp', 'do'] : xem && !an.some(x => x.muc === 'do') ? [xem + ' cần xem', 'cam'] : an.length ? ['đã ẩn ' + an.length + ', còn lỗi', 'cam'] : !m.kiem ? ['chưa theo dõi', 'xam'] : gapHong || hongLV.has(m.id) || (H.vcHong && (m.id === 'vh' || m.id === 'ns')) || (m.han && (!S.han || hanHong())) ? [S.noi === 'cho' || (m.han && hanCho && !hongLV.has(m.id)) ? 'đang kiểm' : 'chưa đọc được', 'xam'] : cu ? ['số cũ', 'xam'] : thieu ? ['thiếu ' + thieu + ' hạn', 'xam'] : nhe ? [nhe + ' việc nhỏ', 'vang'] : ['ổn', 'on'];
     return { m, chu, muc, tip: (m.kiem ? 'Máy chủ tự kiểm: ' + m.kiem + '.' : 'Chưa có phép kiểm tự động nào cho lĩnh vực này.') + (an.length ? ' Anh đã ẩn hôm nay: ' + an.map(x => x.tieu).join(', ') + '.' : '') }; });
@@ -272,7 +272,7 @@ const khoiNay = (ten, dau, ...con) => { const d = dau || {}; return e('section',
 const daGiao = x => S.congviec.find(c => c.giao && !c.anh && c.cua !== 'anh' && c.tt !== 'theo' && (c.goc && x.goc ? c.goc === x.goc : ((c.mo || '') + c.ten).includes(x.ten)));
 const oGiao = (x, id) => { const c = daGiao(x); return c ? e('button', { cls: 'vao', title: 'Mở việc đã giao', on: () => moCV(c.id) }, IC('tick'), 'Đã giao') : e('button', { cls: 'vao', title: 'Giao việc này cho Claude', on: () => {
   if (gvMo.value.trim() && gvMo.value !== GV.dien) { S.cv = null; S.ds = false; moGiao(); window.MF_NUT.bao('Ô giao việc đang có chữ anh gõ. Giao xong hoặc bấm Thôi rồi bấm lại.', false); return; }
-  xoaGiao(); S.cv = null; S.ds = false; GV.goc = x.goc || ''; GV.dien = gvMo.value = cheGiao('Xử lý: ' + x.ten + (x.can ? '. ' + x.can : '')); gvNut.value = id; GV.tay = true; moGiao(); } }, IC('mot'), 'Giao Claude'); };
+  xoaGiao(); S.cv = null; S.ds = false; GV.goc = x.goc || ''; GV.gocTen = x.ten; GV.dien = gvMo.value = cheGiao('Xử lý: ' + x.ten + (x.can ? '. ' + x.can : '')); gvNut.value = id; GV.tay = true; moGiao(); } }, IC('mot'), 'Giao Claude'); };
 const oLuong = x => { const l = (Array.isArray(x.link) ? x.link : []).find(k => k.t === 'Mở luồng'); return l ? e('a', { cls: 'vao', href: l.u, target: '_blank', rel: 'noopener' }, IC('ds'), 'Mở luồng') : null; };
 const oXong = x => e('button', { cls: 'vao', on: () => tick(x, 'xong') }, IC('tick'), 'Tôi làm xong');
 const icViec = x => { const t = x.ten; return /mất kết nối|mạng/i.test(t) ? 'matsong' : /xác nhận/i.test(t) ? 'xacnhan' : /máy in|giấy in/i.test(t) ? 'mayin' : /thuê nhà|mặt bằng/i.test(t) ? 'nha' : /hoá đơn|thuế|POS365/i.test(t) ? 'hoadon' : /hợp đồng|bảo hiểm|giấy phép|báo cáo/i.test(t) ? 'giay' : (LV.find(l => l.id === lvCua((x.nut || [])[0])) || {}).ic || 'giay'; };
@@ -291,7 +291,7 @@ const xepViec = l => { if (S.xep !== 'han') return l; const h = x => x.bao ? lui
 function oXep() { const s = e('select', { cls: 'xep', 'aria-label': 'Xếp việc theo' }, XEP.map(x => e('option', { value: x[0], ...(x[0] === (S.xep || 'muc') ? { selected: '' } : {}) }, x[1]))); s.addEventListener('change', () => { S.xep = s.value; luu('mfbd_xep', s.value); s.blur(); veNay(); }); return s; }
 function veNay() {
   if (!oNay()) return; const dangGo = document.activeElement; if (dangGo && $('nay').contains(dangGo) && dangGo.matches('select,textarea,.sua-han input')) return;   // đang chọn kỳ hoặc sửa tin trong phương án thì chưa vẽ lại
-  const y = $('nay').scrollTop, l = xepViec(viecAnh()), dau = l.slice(0, Math.max(TOI_DA_NAY, l.filter(x => x.bac <= 1).length)), con = l.length - dau.length;   // việc gấp và việc tới hạn luôn hiện đủ, 5 chỉ là mức cho việc thường
+  const y = $('nay').scrollTop, l = xepViec(viecAnh()), lau = x => x.bac === 3.5, gap = l.filter(x => x.bac <= 1), them = new Set(l.filter(x => x.bac > 1 && !lau(x)).slice(0, Math.max(0, TOI_DA_NAY - gap.length))), dau = l.filter(x => x.bac <= 1 || lau(x) || them.has(x)), con = l.length - dau.length;   // việc gấp, việc tới hạn và giấy hết hạn lâu luôn hiện đủ dù xếp kiểu nào, 5 chỉ là mức cho việc thường
   const viec = [], phu = [TQ.khoi()], moDs = g => { S.cv = null; S.ds = true; g.forEach(k => { MO[k] = 1; }); ve(); cuonDau(); };
   viec.push(khoiNay('Cần anh', { so: l.length, phai: l.length > 1 ? oXep() : null }, ...(l.length ? [e('ul', { cls: 'nay-ds the-ds' }, dau.map(dongAnh))] : [e('p', {}, S.cvNoi === 'co' ? 'Không có việc nào chờ anh.' : 'Đang lấy danh sách việc…')]),
     con > 0 ? e('button', { cls: 'chuNut', on: () => moDs(['v-cho', 'n-cho']) }, 'Xem ' + con + ' việc còn lại', IC('phai')) : null));
@@ -310,10 +310,10 @@ function veNay() {
   pxTai('vg', baoTiem().v.filter(x => x.ma).map(pxViec), x => x.muc !== 'vang');
 }
 // cột phải của màn Hôm nay: hạn và thứ chưa có dữ liệu. Ngày hết hạn sửa được ngay tại đây, ghi vào đúng sổ chứng từ của Văn phòng
-const bamSua = id => () => { S.sua = S.sua === id ? null : id; S.suaNgay = null; document.activeElement && document.activeElement.blur(); ve(); };
+const bamSua = id => () => { S.sua = S.sua === id ? null : id; S.suaNgay = S.suaCu = null; document.activeElement && document.activeElement.blur(); ve(); };
 function suaHan(id, ngay, khongHan) {
-  const o = e('input', { type: 'date', 'aria-label': 'Ngày hết hạn', value: S.suaNgay == null ? ngay || '' : S.suaNgay }), gui = async (b, a) => { b.disabled = true; try { await goi('vpSua', { id, cu_han: ngay || '', ...a }); S.sua = null; b.blur(); window.MF_NUT.toast('Đã lưu', { loai: 'ok' }); await taiHan(1); ve(); } catch (x) { b.disabled = false; if (HET.test(x.message)) return hetPhien(); window.MF_NUT.bao('Chưa lưu được: ' + x.message, false); if (/sửa ở chỗ khác/.test(x.message)) { S.sua = null; await taiHan(1); ve(); } } };
-  o.addEventListener('input', () => { S.suaNgay = o.value; });   // tự làm mới vẽ lại cột này: ngày đã chọn mà chưa lưu vẫn còn
+  const o = e('input', { type: 'date', 'aria-label': 'Ngày hết hạn', value: S.suaNgay == null ? ngay || '' : S.suaNgay }), cuHan = S.suaCu == null ? ngay || '' : S.suaCu, gui = async (b, a) => { b.disabled = true; try { await goi('vpSua', { id, cu_han: cuHan, ...a }); S.sua = null; b.blur(); window.MF_NUT.toast('Đã lưu', { loai: 'ok' }); await taiHan(1); ve(); } catch (x) { b.disabled = false; if (HET.test(x.message)) return hetPhien(); window.MF_NUT.bao('Chưa lưu được: ' + x.message, false); if (/sửa ở chỗ khác/.test(x.message)) { S.sua = null; await taiHan(1); ve(); } } };
+  o.addEventListener('input', () => { if (S.suaNgay == null) S.suaCu = ngay || ''; S.suaNgay = o.value; });   // tự làm mới vẽ lại cột này: ngày đã chọn mà chưa lưu vẫn còn
   return e('div', { cls: 'sua-han' }, o, e('div', { cls: 'hangNut' }, e('button', { cls: 'chinh', on: x => o.value ? gui(x.currentTarget, { het_han: o.value }) : window.MF_NUT.bao('Chọn ngày trước đã', false) }, 'Lưu ngày'), khongHan ? e('button', { cls: 'nutp', on: x => gui(x.currentTarget, { nghia_vu: 'Không có hạn' }) }, 'Không có hạn') : null, e('button', { cls: 'nutp', on: () => { S.sua = null; ve(); } }, 'Thôi')));
 }
 function benNay() {
@@ -336,9 +336,9 @@ function benNay() {
 }
 // Ẩn tiền: số tiền nằm trong câu ("lệch tiền mặt −60.000đ", "khoảng 5,2 triệu") cũng bọc lại để mờ theo, dù câu đó vẽ từ đâu
 // Nhận cả VND, USD, "10.20 / 10 USD", "1tr2", "$5" và số có dấu chấm hàng nghìn không kèm đơn vị
-const TIEN = /[−+-]?\$\s?\d[\d.,]*|[−+-]?\d[\d.,]*(?:(?:\s?\/\s?\d[\d.,]*)?\s?(?:đồng|triệu|nghìn|ngàn|tỷ|đ|₫|vnđ|vnd|usd)|k|tr\d*)(?![\p{L}\d])|[−+-]?\d{1,3}(?:\.\d{3})+(?![\d.]*\d)/giu, cheChu = t => $('app').classList.contains('an') ? t.replace(TIEN, '•••') : t;
-// chữ điền sẵn vào ô giao việc lúc đang ẩn tiền: số thay bằng •••, gửi đi thì trả lại đúng số
-const cheGiao = t => { GV.soTien = []; return $('app').classList.contains('an') ? t.replace(TIEN, m => { GV.soTien.push(m); return '•••'; }) : t; }, traTien = t => { const l = [...(GV.soTien || [])]; return t.replace(/•••/g, m => l.shift() || m); };
+const TIEN = /[−+-]?(?:\$|usd|vnd)\s?\d[\d.,]*|[−+-]?\d[\d.,]*\s?\$|[−+-]?\d{1,3}(?: \d{3})+\s?(?:đồng|đ|vnđ|vnd)(?![\p{L}\d])|[−+-]?\d[\d.,]*(?:(?:\s?\/\s?\d[\d.,]*)?\s?(?:đồng|triệu|nghìn|ngàn|tỷ|đ|₫|vnđ|vnd|usd|k(?!m)|tr\d*))(?![\p{L}\d]|\s+hồ)|[−+-]?\d{1,3}(?:\.\d{3})+(?![\d.]*\d)/giu, cheChu = t => $('app').classList.contains('an') ? t.replace(TIEN, '•••') : t;
+// chữ trong ô giao việc lúc đang ẩn tiền: số thay bằng ••• kèm số thứ tự bằng ký tự không thấy được, nên anh xoá hay đảo câu thì số nào vẫn về đúng chỗ số đó. Xoá dở một chỗ che thì chỗ đó ở lại là •••
+const cheGiao = t => { GV.soTien = []; return $('app').classList.contains('an') ? t.replace(TIEN, m => '•••' + '\u200b'.repeat(GV.soTien.push(m)) + '\u200c') : t; }, traTien = t => t.replace(/•••(\u200b+)\u200c/g, (m, n) => GV.soTien[n.length - 1] || '•••').replace(/[\u200b\u200c]/g, '');
 function bocTien(goc) {   // dùng search, không dùng test: test nhớ vị trí cũ, matchAll bỏ sót số tiền và vẽ lại mãi không dừng
   const w = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) { const n = w.currentNode; if (n.data.search(TIEN) >= 0 && !n.parentElement.closest('.tien,select,textarea,svg')) l.push(n); }
   l.forEach(n => { const s = document.createElement('span'); let i = 0; for (const m of n.data.matchAll(TIEN)) { s.append(n.data.slice(i, m.index), e('span', { cls: 'tien' }, m[0])); i = m.index + m[0].length; } s.append(n.data.slice(i)); n.replaceWith(s); });
@@ -409,7 +409,7 @@ $('dsten').append(...TAB_TEN.map(x => e('option', { value: x[3] })));
 const timMo = (k, u) => { S.nut = S.cv = null; if (!L.id) S.che = 'toan'; chon(k, u); $('tim').value = ''; };
 $('tim').addEventListener('input', x => { const q = x.target.value.trim().toLowerCase(), k = q && Object.keys(NUT).find(i => NUT[i].ten.toLowerCase() === q), t = q && TAB_TEN.find(y => y[0] === q); if (k) timMo(k); else if (t) timMo(t[1], t[2]); });
 $('tim').addEventListener('keydown', x => { if (x.key !== 'Enter') return; const q = x.target.value.trim().toLowerCase(), K = Object.keys(NUT), t = q && TAB_TEN.find(y => y[0].includes(q)), k = q && (K.find(i => NUT[i].ten.toLowerCase().includes(q)) || (t ? '' : K.find(i => (NUT[i].d + ' ' + (NUT[i].phong || '')).toLowerCase().includes(q)))); if (k) timMo(k); else if (t) timMo(t[1], t[2]); });
-$('an').addEventListener('click', () => { const a = $('app').classList.toggle('an'); $('an').setAttribute('aria-pressed', a); $('an').title = a ? 'Hiện tiền' : 'Ẩn tiền'; $('an').setAttribute('aria-label', $('an').title); $('an').replaceChildren(IC(a ? 'matdong' : 'mat')); luu('mfbd_an', a ? '1' : ''); veNay(); });
+$('an').addEventListener('click', () => { const a = $('app').classList.toggle('an'); $('an').setAttribute('aria-pressed', a); $('an').title = a ? 'Hiện tiền' : 'Ẩn tiền'; $('an').setAttribute('aria-label', $('an').title); $('an').replaceChildren(IC(a ? 'matdong' : 'mat')); luu('mfbd_an', a ? '1' : ''); const dien = gvMo.value === GV.dien; gvMo.value = a ? cheGiao(gvMo.value) : traTien(gvMo.value); if (dien) GV.dien = gvMo.value; ve(); veNay(); });
 $('to').addEventListener('click', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => window.MF_NUT.bao(matchMedia('(pointer:coarse)').matches ? 'Máy này không cho mở toàn màn hình' : 'Bấm phím F11 để mở toàn màn hình', false)); });
 document.addEventListener('keydown', x => { if (x.key !== 'Escape' || document.fullscreenElement) return; if (dau.querySelector('.them[open]')) return dongThem(); if (L.id) dong(); else ve0(); });
 const quan = new ResizeObserver(() => veBD()); quan.observe($('bd'));
@@ -444,12 +444,12 @@ gvMo.addEventListener('keydown', x => { if (x.key === 'Enter' && (x.ctrlKey || x
 const moGiao = () => { S.gv = true; ve(); veGiao(); cuonDau(); gvMo.focus(); };
 const nutGiao = id => e('button', { cls: 'nutp nut-giao', on: () => { if (GV.id || !gvMo.value.trim()) xoaGiao(); gvNut.value = id; GV.tay = true; moGiao(); } }, 'Giao việc ở đây');
 const chuaNhan = x => !!x.giao && !x.anh && x.tt === (x.cua === 'anh' ? 'cho' : 'yc');
-function suaGiao(x) { S.cv = null; if ((history.state || {}).viec) history.replaceState(null, ''); Object.assign(GV, { id: x.id, ai: x.cua === 'anh' ? 'anh' : 'claude', tay: true }); gvMo.value = x.mo || x.ten; gvHan.value = x.han || ''; gvNut.value = x.nut[0]; moGiao(); }
+function suaGiao(x) { S.cv = null; if ((history.state || {}).viec) history.replaceState(null, ''); Object.assign(GV, { id: x.id, ai: x.cua === 'anh' ? 'anh' : 'claude', tay: true }); gvMo.value = cheGiao(x.mo || x.ten); gvHan.value = x.han || ''; gvNut.value = x.nut[0]; moGiao(); }
 const nhanViec = d => { if (!d || !Array.isArray(d.viec)) throw new Error('máy chủ trả lời lạ, thử lại sau'); LUOT_VIEC++; S.congviec = d.viec; S.ghim = d.ghim; S.vpHong = !!d.vpHong; ghiXem(); }, hongViec = t => l => { if (HET.test(l.message)) hetPhien(); else window.MF_NUT.bao(t + l.message, false); };
 function rutViec(x) { goi('bdGiao', { id: x.id, rut: true }).then(d => { nhanViec(d); S.cv = null; ve(); window.MF_NUT.toast('Đã rút lại việc này', { loai: 'ok' }); }, hongViec('Chưa rút được: ')); }
 async function guiGiao() {
   const mo = gvMo.value.trim(); if (mo.length < 4) { window.MF_NUT.bao('Gõ việc cần làm trước đã', false); gvMo.focus(); return; } if (gvGui.disabled) return;
-  const a = { mo: traTien(mo), nut: [gvNut.value], han: gvHan.value, ai: GV.ai, ...(GV.id ? { id: GV.id } : { ...(GV.goc ? { goc: GV.goc } : {}), khoa: GV.khoa = GV.khoa || [...crypto.getRandomValues(new Uint8Array(16))].map(n => (n % 36).toString(36)).join('') }) }; gvGui.disabled = gvMo.readOnly = true; gvGui.textContent = 'Đang gửi…';   // khoá ô trong lúc gửi: chữ gõ thêm lúc này sẽ không tới máy chủ
+  const a = { mo: traTien(mo), nut: [gvNut.value], han: gvHan.value, ai: GV.ai, ...(GV.id ? { id: GV.id } : { ...(GV.goc && traTien(mo).includes(GV.gocTen) ? { goc: GV.goc } : {}), khoa: GV.khoa = GV.khoa || [...crypto.getRandomValues(new Uint8Array(16))].map(n => (n % 36).toString(36)).join('') }) }; gvGui.disabled = gvMo.readOnly = true; gvGui.textContent = 'Đang gửi…';   // khoá ô trong lúc gửi: chữ gõ thêm lúc này sẽ không tới máy chủ
   try { const d = await goi('bdGiao', a); nhanViec(d); const sua = !!GV.id; xoaGiao(); if (L.id || HEP.matches) ve(); else moCV(d.moi);
     window.MF_NUT.toast(sua ? 'Đã lưu' : a.ai === 'anh' ? 'Đã thêm vào Chờ anh' : 'Đã giao cho Claude', { loai: 'ok', hoanTac: sua ? null : () => rutViec({ id: d.moi }) }); }
   catch (l) { hongViec('Chưa giao được: ')(l); }   // chữ anh gõ còn nguyên trong ô
@@ -508,7 +508,7 @@ const tieu = () => L.id === 'bo' && NUT[THEO[tabDang()]] ? THEO[tabDang()] : L.i
 const NHOM = TANG.flatMap(t => t.mang ? t.mang.map(m => ({ id: 'm-' + m.id, ten: m.ten, nut: m.nut })) : [{ id: 't-' + t.id, ten: t.ten, nut: t.nut || [] }]), MO = {}; let HETN = '';
 function veRay() {
   const id = tieu(), n = NUT[id], v = viecThat(), cv = congViec(), tq = oTQ(), h = [], ben = $('ben'), y = ben.scrollTop;
-  const bao = k => { const c = v.filter(x => x.nut === k), l = cv.find(x => x.nut.includes(k)); return c.length ? e('i', { cls: 'dem ' + c[0].muc, title: c.length + ' việc cần xử lý' }, c.length) : l ? e('i', { cls: 'cham-cv tt-' + l.tt, title: TT[l.tt] + ': ' + l.ten }) : null; };
+  const bao = k => { const c = v.filter(x => x.nut === k), l = cv.find(x => x.nut.includes(k)); return c.length ? e('i', { cls: 'dem ' + c[0].muc, title: c.length + ' việc cần xử lý' }, c.length) : l ? e('i', { cls: 'cham-cv tt-' + l.tt, title: cheChu(TT[l.tt] + ': ' + l.ten) }) : null; };
   const nut = k => e('button', { cls: 'di' + (k === L.id ? ' on' : ''), 'data-id': k, on: () => { S.nut = S.cv = null; chon(k); } }, e('span', {}, NUT[k].ten), bao(k));
   const day = (ten, ks, c) => { if (!ks.length) return null; const het = HETN === id + c, l = het || ks.length <= 6 ? ks : ks.slice(0, 5); return e('div', { cls: 'nhanh ' + c }, e('h3', {}, ten), e('div', { cls: 'cacNut' }, l.map(nut), l.length < ks.length ? e('button', { cls: 'di them', on: () => { HETN = id + c; veRay(); } }, 'Còn ' + (ks.length - l.length) + ' phần nữa') : null)); };
   const viec = S.viec && v.find(x => x.k === S.viec);
