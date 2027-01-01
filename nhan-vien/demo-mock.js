@@ -144,7 +144,11 @@
       sb: cn === 'CN2' ? { tm: 250000, ck: 550000 } : null, sheetsDaGui: false, sheetsLuc: luc(), viec: VIEC.filter(function (v) { return v.ca === 'Mọi ca' || v.ca === ca; }), khoan: KHOAN,
       chi: (S.chi[k] || []).filter(function (c) { return !c.xoa; }), dangCa: S.dangCa && S.dangCa.cn === cn ? [S.ten, cn === 'CN1' ? 'Bảo Hân' : 'Kim Thoa'] : [cn === 'CN1' ? 'Bảo Hân' : 'Kim Thoa'], dsNV: DS_NV[cn] || [], lechToiDa: 10000, dsMay: { CN1: ['The Elevator', 'The Pop Art', 'The Velvet Noir'], CN2: ['The Classic', 'The Reverie'], CN3: ['The Cabin', 'The Marquee', 'The Spotlight'] }[cn], lyHoan: ['Khách không đợi được', 'Máy hỏng, không chụp được', 'Thu nhầm tiền', 'Lý do khác'],
       ketGiu: 8000000, tenCN: { CN1: '169 Đinh Tiên Hoàng, Q1', CN2: '270F Võ Thị Sáu, Q3', CN3: 'Q5' }[cn], gio: { 'Ca 1': '09:30 – 13:30', 'Ca 2': '13:30 – 17:30', 'Ca 3': '17:30 – 22:30' }[ca],
-      moCa: S.ql ? null : [{ cn: cn, ngay: ngay, ca: ca, gio: { 'Ca 1': '09:30 – 13:30', 'Ca 2': '13:30 – 17:30', 'Ca 3': '17:30 – 22:30' }[ca] }], khoa: !!g && !S.ql, ghi: g ? { v: g.v, ten: g.ten, luc: g.luc, sua_luc: g.sua_luc || '', sua_boi: g.sua_boi || '' } : null };
+      moCa: S.ql ? null : [{ cn: cn, ngay: ngay, ca: ca, gio: { 'Ca 1': '09:30 – 13:30', 'Ca 2': '13:30 – 17:30', 'Ca 3': '17:30 – 22:30' }[ca] }], khoa: !!g && !S.ql, thuong: g ? thuongMau(g.v, cn) : undefined, ghi: g ? { v: g.v, ten: g.ten, luc: g.luc, sua_luc: g.sua_luc || '', sua_boi: g.sua_boi || '' } : null };
+  }
+  function thuongMau(v, cn) {   // bản thử: mốc mẫu như ca 1 ngày thường; máy chủ thật tính theo ngày, ca, chi nhánh
+    var dt = [v.dtTM, v.ckBooth, v.pkTM, v.pkCK].reduce(function (t, x) { return t + (+x || 0); }, cn === 'CN2' ? 800000 : 0), m = (MOC[cn] || MOC.CN1).A, dat = m.filter(function (x) { return x[0] <= dt; }).pop();
+    return dat ? { tien: dat[1], moc: dat[0] } : { tien: 0, moc: m[0][0], thieu: m[0][0] - dt, tienMoc: m[0][1] };
   }
   function ccGui(a) {
     if (S.cc[keyCC(a)] && !S.ql) loi('Ca này đã gửi chốt ca, chỉ quản lý được sửa');

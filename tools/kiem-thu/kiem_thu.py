@@ -1941,6 +1941,14 @@ async def main():
         PHIEN_GIA['matMang'] = False
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
         t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and PHIEN_GIA['cc']['giaiTrinh'] == 'Thối nhầm tiền: Thối nhầm khách 50k lúc 16:40 (đã đếm lại két, có hoàn tiền, không có khách cọc, phụ kiện đủ)' and PHIEN_GIA['cc']['hoi']['ly'] == 'Thối nhầm tiền' and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'cần sửa thì nhắn quản lý' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
+        # 02/01/2027: dòng Thưởng ca, chỉ hiện sau khi gửi và khi máy chủ có trả
+        kt(await pg.locator('#ccThuong').count() == 0, 'chốt ca: máy chủ chưa trả thưởng thì không có dòng thưởng')
+        them0 = PHIEN_GIA.get('ccThem', {}); PHIEN_GIA['ccThem'] = {**them0, 'thuong': {'tien': 0, 'moc': 4500000, 'thieu': 300000, 'tienMoc': 45000}}; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); t = await pg.inner_text('#ccThuong')
+        kt('chưa đạt mốc thưởng' in t and 'Còn thiếu 300.000đ để đạt mốc 4,5 triệu (thưởng 45.000đ mỗi bạn)' in t, 'chốt ca: đã gửi, chưa đạt mốc → ghi còn thiếu bao nhiêu'); await chup(pg, 'chot-ca-thuong-thieu')
+        PHIEN_GIA['ccThem'] = {**them0, 'thuong': {'tien': 45000, 'moc': 4500000}}; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); t = await pg.inner_text('#ccThuong')
+        kt('Ca này đạt mốc 4,5 triệu' in t and 'Mỗi bạn trong ca được thưởng 45.000đ' in t and 'thiếu' not in t, 'chốt ca: đạt mốc → ghi tiền thưởng mỗi bạn'); await chup(pg, 'chot-ca-thuong-dat')
+        cc0 = PHIEN_GIA.pop('cc'); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400); kt(await pg.locator('#ccThuong').count() == 0 and await pg.locator('#ccGui').count() == 1, 'chốt ca: chưa gửi thì chưa hiện thưởng')
+        PHIEN_GIA['cc'] = cc0; PHIEN_GIA['ccThem'] = them0; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
         # 01/01/2027: quản lý mở lại phiếu lệch đã gửi, máy chủ có lưu số két phải còn lúc gửi
         g = PHIEN_GIA['cc']; cu_cc = dict(g); g.update(caTruoc=8000000, lechMay=0, phaiCon=sum(int(g.get(k) or 0) for k in ('nhan', 'dtTM', 'pkTM')) - int(g.get('ckDoi') or 0) - sum(c['so'] for c in PHIEN_GIA['chi'])); cu_ql = PHIEN_GIA.get('ql'); PHIEN_GIA['ql'] = True
         await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
