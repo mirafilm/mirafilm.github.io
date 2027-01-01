@@ -67,7 +67,7 @@
     if (choG.length) h += tieu('Làm thêm, về sớm', choG.length) + '<div class="the" style="border-color:var(--vang)">' + choG.map(function (r) {
       var them = r.them > 0, ph = them ? r.them : r.som;
       return '<div class="dy-m" style="padding:12px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(r.ten) + ' | ' + (them ? 'làm thêm ' : 'về sớm ') + ph + ' phút</b><span>' + '</span></div>' +
-        '<p class="cai" style="margin:2px 0 0">' + e(r.cn) + ' | ' + thuR(r.ngay) + ' | ' + e(r.ca) + '</p><p class="cai" style="margin:0 0 6px">Hết ca ' + e(String(r.kt).slice(11, 16)) + ', ra ' + e(String(r.ra).slice(11, 16)) + ' | ' + e(r.ly_do || r.ghi || '') + '</p>' +
+        '<p class="cai" style="margin:2px 0 0">' + e(r.cn) + ' | ' + thuR(r.ngay) + ' | ' + e(r.ca) + '</p><p class="cai" style="margin:0 0 6px">Hết ca ' + e(String(r.kt).slice(11, 16)) + ', ra ' + e(String(r.ra).slice(11, 16)) + ' | ' + e(r.ly_do || r.ghi || '') + (r.ly_do && /^Ở lại/.test(r.ghi || '') ? ' | được chọn ở lại lúc chốt ca' : '') + '</p>' +
         '<div style="display:flex;gap:8px;align-items:center"><input id="dgP' + r.id + '" type="number" inputmode="numeric" value="' + ph + '" style="width:90px;height:44px"><span class="cai">phút ' + (them ? 'được cộng' : 'bị trừ') + '</span></div><div class="dy-nut">' +
         '<button class="kn" data-gd="' + r.id + '" data-am="' + (them ? 0 : 1) + '">Duyệt</button><button class="kn2" data-gt="' + r.id + '">Không duyệt</button></div></div>';
     }).join('') + '<p class="cai" style="margin:8px 0 0">Duyệt xong tự thêm dòng vào tab Điều chỉnh công của chi nhánh trong 10 phút.</p></div>';

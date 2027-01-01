@@ -385,7 +385,7 @@ def gia_lap(fn, a):
                 raise ConnectionError()
             if PHIEN_GIA.pop('chenHoan', None):
                 PHIEN_GIA['chi'].append({'id': 99, 'so': 33000, 'khoan': 'Hoàn The Pop Art', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '17:29', 'anh': '', 'cuaToi': False}); raise ValueError('Còn LỆCH – ghi giải trình trước khi gửi')
-            PHIEN_GIA['cc'] = a[2]['v']; return {'ok': True, 'phaiCon': 0, 'lech': 0}
+            PHIEN_GIA['cc'] = a[2]['v']; PHIEN_GIA['oLai'] = a[2].get('oLai'); return {'ok': True, 'phaiCon': 0, 'lech': 0, 'oLai': a[2].get('oLai') or []}
         if lenh == 'baoSuCo':
             PHIEN_GIA['suco'] = a[2]; return {'id': 1, 'anh': ''}
         if lenh == 'doiChieu':   # 10/12: đối chiếu công Lịch ↔ Chốt ca ↔ Vào ca
@@ -1849,11 +1849,16 @@ async def main():
         PHIEN_GIA['chenHoan'] = True; await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(700)
         kt('33.000' in await pg.inner_text('#tabChot') and 'LỆCH' in (await pg.inner_text('#mfToast')).upper() and await pg.input_value('#ccBG') == '8.200.000', 'chốt ca: máy booth ghi khoản hoàn đúng lúc gửi → báo lệch, tải số két mới, giữ nháp')
         PHIEN_GIA['chi'] = [c for c in PHIEN_GIA['chi'] if c['id'] != 99]; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500)
+        # 01/01/2027: chọn bạn ở lại làm thêm → gửi kèm để máy chủ không cho bạn đó Ra ca, kể cả khi gửi lại lúc có mạng
+        ol = await pg.locator('#tabChot [data-ol]').all_inner_texts(); kt(len(ol) == await pg.locator('#tabChot [data-bo]').count() and not await pg.locator('#tabChot [data-ol].on').count() and 'Không ai ở lại' in await pg.inner_text('#tabChot .ol'), 'chốt ca: dòng Ở lại làm thêm có đủ người trong ca, mặc định không chọn ai')
+        await pg.locator('#tabChot [data-ol]').last.click(); await pg.wait_for_timeout(100); kt(await pg.locator('#tabChot [data-ol].on').all_inner_texts() == ol[-1:] and 'vẫn trong ca' in await pg.inner_text('#tabChot .ol') and await pg.input_value('#ccBG') == '8.200.000', 'chốt ca: chọn bạn ở lại, số đã nhập giữ nguyên')
+        if LUU_ANH: await pg.locator('#tabChot .the').first.screenshot(path='/tmp/kiem-thu/chot-ca-o-lai.png')
         PHIEN_GIA['matMang'] = True
         await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(500)
         kt('mất mạng' in (await pg.inner_text('#mfToast')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower(), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
         PHIEN_GIA['matMang'] = False
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
+        kt(PHIEN_GIA.get('oLai') == ol[-1:] and not await pg.locator('#tabChot .ol').count(), 'chốt ca: gửi đúng tên bạn ở lại, gửi xong thì ẩn dòng này (%s)' % PHIEN_GIA.get('oLai'))
         t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and PHIEN_GIA['cc']['giaiTrinh'] == 'Thối nhầm tiền: Thối nhầm khách 50k lúc 16:40 (đã đếm lại két, có hoàn tiền, không có khách cọc, phụ kiện đủ)' and PHIEN_GIA['cc']['hoi']['ly'] == 'Thối nhầm tiền' and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'cần sửa thì nhắn quản lý' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nSoTayQL'); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#tabSoTay'); kt('Chốt ca' in t and 'Xử lý khiếu nại' in t and await pg.locator('#stTim').count() == 1 and await pg.locator('#tabSoTay [data-st]').count() == 0, 'sổ tay: chung 3 chi nhánh, ô tìm + chủ đề (không còn chọn CN)')

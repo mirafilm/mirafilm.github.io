@@ -27,15 +27,16 @@
         '<label>Ca đã chốt</label>' + nut('Ca đã chốt', rieng(loc('ca'), 'ca'), F.ca, 'ca') + '<label>Cộng cho</label>' + nut('Cộng cho', F.nv, F.ten, 'ten') +
         '<label for="tgPhut">Số phút ở lại</label><div class="tg-ph">' + nut('Chọn nhanh số phút', [15, 30, 45, 60], F.phut, 'phut') + '<input id="tgPhut" type="number" inputmode="numeric" placeholder="Số phút khác" min="1" max="' + D.toiDa + '" value="' + e(F.phut) + '"></div>' +
         '<label for="tgLy">Lý do</label><input id="tgLy" maxlength="150" autocomplete="off" placeholder="Ví dụ: ca sau đến trễ" value="' + e(F.lyDo) + '">' +
-        '<div class="bao" id="tgBao" role="status"></div><button type="button" class="chinh" id="tgLuu"></button>';
+        '<p class="cai" style="margin:8px 0 0">Đã gõ ở Google Sheets thì đừng cộng lại ở đây.</p><div class="bao" id="tgBao" role="status"></div><button type="button" class="chinh" id="tgLuu"></button>';
     }
     if (D.ds.length) h += '<div class="oca-gap"><h2>Đã cộng 7 ngày gần đây</h2>' + D.ds.map(function (x) {
-      return '<div class="oca-ng tg-r"><div><b>' + e(x.ten) + ' <span class="nw">+' + x.phut + ' phút</span></b><span class="cai">' + e(x.cn) + ' | ' + thu(x.ngay) + ' | ' + e(x.ca) + '</span><span class="cai">' + e([x.lyDo, x.nguoi].filter(Boolean).join(' | ')) + '</span></div><button type="button" class="kn2" data-huy="' + x.id + '" aria-label="Huỷ ' + x.phut + ' phút của ' + e(x.ten) + '">Huỷ</button></div>';
+      return '<div class="oca-ng tg-r"><div><b>' + e(x.ten) + ' <span class="nw">+' + x.phut + ' phút</span></b><span class="cai">' + e(x.cn) + ' | ' + thu(x.ngay) + ' | ' + e(x.ca) + '</span><span class="cai">' + e([x.lyDo, x.nguoi].filter(Boolean).join(' | ')) + '</span>' + (x.ngoai ? '<span class="cai" style="color:var(--cam)">Chốt ca không còn tên bạn này, xem lại</span>' : '') + '</div><button type="button" class="kn2" data-huy="' + x.id + '" aria-label="Huỷ ' + x.phut + ' phút của ' + e(x.ten) + '">Huỷ</button></div>';
     }).join('') + '</div>';
     var t = $('tgO').lastChild, cuon = t.scrollTop, fo = document.activeElement && t.contains(document.activeElement) ? [].slice.call(document.activeElement.attributes).filter(function (a) { return /^(id|data-(cn|ca|ten|phut))$/.test(a.name); })[0] : null;
     t.innerHTML = h; t.scrollTop = cuon; gan();
     if (fo) { var f = [].filter.call(t.querySelectorAll('[' + fo.name + ']'), function (b) { return b.getAttribute(fo.name) === fo.value; })[0]; if (f) f.focus(); }
   }
+  function khoa(k) { if ($('tgO')) [].forEach.call($('tgO').lastChild.querySelectorAll('button, input, select'), function (x) { if (x.id !== 'tgDong') x.disabled = k; }); }   // đang lưu thì không cho sửa
   function nhan() { var b = $('tgLuu'); if (!b) return; window.thoiHai(b); b.textContent = F.ten && +F.phut > 0 ? 'Cộng ' + (+F.phut) + ' phút cho ' + F.ten : 'Cộng giờ'; }
   function gan() {
     var t = $('tgO').lastChild; $('tgDong').onclick = dong; nhan();
@@ -48,8 +49,8 @@
       if (!F.ten) return bao('Chọn bạn được cộng giờ.');
       if (!(n >= 1 && n <= D.toiDa && n % 1 === 0)) return bao('Nhập số phút từ 1 tới ' + D.toiDa + '.');
       if (F.lyDo.trim().length < 3) { bao('Ghi lý do.'); $('tgLy').focus(); return; }
-      var g = { cn: F.cn, ngay: F.ngay, ca: F.ca, ten: F.ten, phut: n, lyDo: F.lyDo.trim() }; b.disabled = true; bao('');
-      A.nv('tgThem', g).then(function () { F.ten = ''; F.phut = ''; F.lyDo = ''; return tai('Đã cộng ' + n + ' phút cho ' + g.ten + '.'); }, function (er) { bao(er.message); b.disabled = false; });
+      var g = { cn: F.cn, ngay: F.ngay, ca: F.ca, ten: F.ten, phut: n, lyDo: F.lyDo.trim() }; khoa(true); bao('');
+      A.nv('tgThem', g).then(function () { F.ten = ''; F.phut = ''; F.lyDo = ''; return tai('Đã cộng ' + n + ' phút cho ' + g.ten + '.'); }, function (er) { khoa(false); bao(er.message); });
     };
     [].forEach.call(t.querySelectorAll('[data-huy]'), function (b) { b.onclick = function () { window.hai(b, 'Huỷ thật?', function () { b.disabled = true;
       A.nv('tgXoa', { id: +b.getAttribute('data-huy') }).then(function () { return tai('Đã huỷ, lương trừ lại số phút đó.'); }, function (er) { window.MF_NUT.toast(er.message, { loai: 'loi' }); b.disabled = false; }); }); }; });
