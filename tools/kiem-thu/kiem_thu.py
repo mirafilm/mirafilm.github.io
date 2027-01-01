@@ -2038,7 +2038,7 @@ async def main():
         await chup(pg, 'nv-them-gio', False)
         await pg.click('#tgO [data-huy]'); await pg.wait_for_timeout(200); chua = 'tgXoa' not in PHIEN_GIA; await pg.click('#tgO [data-huy]'); await pg.wait_for_timeout(400)
         kt(chua and PHIEN_GIA.get('tgXoa') == {'id': 5} and not await pg.locator('#tgO [data-huy]').count(), 'thêm giờ công: huỷ phải bấm 2 lần')
-        tg = await pg.inner_text('#tgO'); kt('Chưa vào lương' in tg and 'vẫn còn dòng, đang tính lương' in tg, 'thêm giờ công: dòng Google Sheets không nhận thì báo rõ, không có nút Huỷ')
+        tg = await pg.inner_text('#tgO'); kt('Chưa vào lương' in tg and 'có dòng sửa tay nên app chưa trừ' in tg, 'thêm giờ công: dòng Google Sheets không nhận thì báo rõ, không có nút Huỷ')
         await chup(pg, 'nv-them-gio-sheets', False)
         await pg.keyboard.press('Escape'); kt(not await pg.locator('#tgO').count(), 'thêm giờ công: Escape đóng màn')
         # 18/12: vào muộn – QL soi cam, sửa giờ vào thật 17:45 → app tự tính muộn 15′ (app bấm 18:09 = 39′)
