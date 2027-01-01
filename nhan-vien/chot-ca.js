@@ -184,7 +184,7 @@
       // 01/01/2027: gửi chốt ca là cả ca tự Ra ca, trừ bạn được chọn ở lại (bạn đó tự bấm Ra ca lúc về)
       (!d.ghi && !d.khoa && v.nv.length ? '<div class="ol"><span class="cai" id="olNhan">Ở lại làm thêm</span><div class="nv2" role="group" aria-labelledby="olNhan">' + v.nv.map(function (t) { var on = (v.oLai || []).indexOf(t) >= 0; return '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-ol="' + e(t) + '">' + e(t) + '</button>'; }).join('') + '</div><p class="cai">' + (oLai(v).length ? e(oLai(v).join(', ')) + ' vẫn trong ca sau khi gửi, lúc về tự bấm Ra ca.' : 'Không ai ở lại thì bỏ qua. Gửi xong cả ca tự Ra ca.') + '</p></div>' : '') + '</div>';
     if (d.khoa) h += '<div class="bao ok">Đã gửi chốt ca. Cần sửa thì nhắn quản lý.</div>';
-    if (hop().some(function (x) { return x.cn === d.cn && x.ngay === d.ngay && x.ca === d.ca; })) h += '<div class="bao">Chưa gửi được vì mất mạng, app tự gửi lại khi có mạng.</div>';
+    if (hop().some(function (x) { return x.cn === d.cn && x.ngay === d.ngay && x.ca === d.ca; })) h += '<div class="bao">Chưa gửi được vì mất mạng, app tự gửi lại khi có mạng. Sửa số thì bấm Gửi chốt ca lần nữa để thay bản đang chờ.</div>';
     // TIỀN MẶT – KÉT
     h += '<div class="the"><h3>Tiền mặt | két</h3>' +
       dong('', 'Nhận két (đếm thật)<small>' + (d.caTruoc == null ? 'ca trước chưa có số' : 'ca trước để lại ' + tien(d.caTruoc) + (v.nhan === '' ? '' : lechNhan ? ' <b class="sai">≠</b>' : ' <b class="ok">' + MFIC('tick') + '</b>')) + ((d.chiNgoai || []).length ? '<br>đã trừ chi ngoài ca: ' + d.chiNgoai.map(function (c) { return e(c.khoan) + ' ' + tien(c.so) + ' (' + e(c.nguoi) + ')'; }).join(' | ') : '') + '</small>', o('ccNhan', v.nhan, 1)) +
@@ -338,7 +338,7 @@
       if (LECH_TO) x.v.hoi = Object.assign({}, V.hoi);   // chép riêng: mất mạng thì hộp chờ gửi đúng bản đã xác nhận
       if (b.getAttribute('data-chac') !== '1') { window.hai(b, 'Bấm lần nữa để gửi. Bàn giao ' + tien(n(V.banGiao)), function () { b.click(); }); return; }
       clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…'; DANG_GUI++; GUI_LUC = Date.now();
-      A.nv('ccGui', x).then(function (r) { DANG_GUI--; ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r), true); if (A.sauGui) A.sauGui(); mo(); window.scrollTo(0, 0); },
+      A.nv('ccGui', x).then(function (r) { DANG_GUI--; ls('mfcc_hop', hop().filter(function (y) { return !(y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca); }));   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r), true); if (A.sauGui) A.sauGui(); mo(); window.scrollTo(0, 0); },
         function (er) {
           DANG_GUI--; if (mangLoi(er)) { var h = hop().filter(function (y) { return !(y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca); }); h.push(x); ls('mfcc_hop', h); A.bao('Mất mạng. App đã giữ chốt ca trong máy và tự gửi khi có mạng.'); ve(); }
           else { A.bao(er.message); b.disabled = false; b.textContent = 'Gửi chốt ca'; if (/lệch|khoản chi/i.test(er.message)) mo(); }   // máy booth vừa ghi khoản hoàn: tải lại để thấy số két mới

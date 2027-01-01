@@ -1856,7 +1856,7 @@ async def main():
         if LUU_ANH: await pg.locator('#tabChot .the').first.screenshot(path='/tmp/kiem-thu/chot-ca-o-lai.png')
         PHIEN_GIA['matMang'] = True
         await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(500)
-        kt('mất mạng' in (await pg.inner_text('#mfToast')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower(), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
+        kt('mất mạng' in (await pg.inner_text('#mfToast')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower() and 'thay bản đang chờ' in await pg.inner_text('#tabChot'), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
         cho = "JSON.stringify((JSON.parse(localStorage.getItem('mfcc_hop'))[0] || {}).oLai || [])"
         await pg.locator('#tabChot [data-ol]').last.click(); await pg.wait_for_timeout(100); bo = json.loads(await pg.evaluate(cho)); await pg.locator('#tabChot [data-ol]').last.click(); await pg.wait_for_timeout(100)
         kt(bo == [] and json.loads(await pg.evaluate(cho)) == ol[-1:], 'chốt ca: đang chờ mạng mà đổi bạn ở lại → bản chờ gửi đổi theo màn hình')
