@@ -326,7 +326,7 @@ function benNay() {
     MO.han90 || them ? e('button', { cls: 'chuNut', on: () => { MO.han90 = !MO.han90; ve(); } }, MO.han90 ? 'Chỉ xem 30 ngày' : 'Xem tới 90 ngày, thêm ' + them, IC('phai')) : null));
   const o = (ten, phu, on, them2) => e('li', {}, e(on ? 'button' : 'div', { cls: 'than', ...(on ? { on } : {}) }, IC(on ? icViec({ ten }) : 'canh', 'dau-dong'), e('span', { cls: 'chu' }, ten, e('small', {}, phu)), on ? IC('phai', 'mui') : null), them2);
   const thieu = ((cu || {}).thieu || []).map(x => o(x.ten, /giấy phép|chứng nhận/i.test(x.ten) ? 'Chưa rõ có thời hạn hay không' : 'Thiếu ngày hết hạn', x.tc ? () => moMan('bo', 'anh', '/van-phong/#tc') : bam('t' + x.id), !x.tc && S.sua === 't' + x.id ? suaHan(x.id, '', !x.co_viec) : null));
-  const hong = [...new Set([...((cu || {}).hong || []), ...(S.hanHong ? ['Hạn và sổ chứng từ'] : []), ...(H.phHong ? ['Doanh thu'] : []), ...(H.caHong ? ['Chốt ca'] : []), ...(H.mayHong ? ['Máy booth'] : []), ...(H.vcHong ? ['Người trong ca'] : []), ...(S.vpHong ? ['Việc của Văn phòng'] : []), ...(S.thieu || []), ...baoTiem().doc, ...(S.noi === 'khong' ? ['Số từ máy chủ'] : [])])];
+  const hong = [...new Set([...((cu || {}).hong || []), ...(S.hanHong ? ['Hạn và sổ chứng từ'] : []), ...(H.phHong ? ['Doanh thu'] : []), ...(H.caHong ? ['Chốt ca'] : []), ...(H.mayHong ? ['Máy booth'] : []), ...(TQ.T.hvHong ? ['Hoà vốn tháng'] : []), ...(H.vcHong ? ['Người trong ca'] : []), ...(S.vpHong ? ['Việc của Văn phòng'] : []), ...(S.thieu || []), ...baoTiem().doc, ...(S.noi === 'khong' ? ['Số từ máy chủ'] : [])])];
   if (hong.length) thieu.unshift(o('Chưa đọc được: ' + hong.join(', '), 'Tự thử lại, chưa đọc được thì đừng coi là ổn.'));
   const cv = congViec(), dem = t => cv.filter(x => x.tt === t).length;
   h.push(khoiNay('Chưa có dữ liệu', { ic: 'xu', so: thieu.length }, thieu.length ? e('ul', { cls: 'nay-ds' }, thieu) : e('p', {}, cu ? 'Không thiếu gì.' : 'Đang kiểm…'),
@@ -352,7 +352,7 @@ async function taiHan(ep) { if (HEP.matches || (!ep && Date.now() - LUC_HAN < 18
 // Doanh thu tính y hệt thẻ Doanh thu ở Tổng quan (tinh-tq.js).
 const NG = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), lui = n => { const d = new Date(); d.setDate(d.getDate() - n); return NG(d); };
 const H = { ds: null, may: null, vc: null, cfg: null, luc: 0, thu: 0, lucVc: 0, caHong: false, vcHong: false, phHong: false, mayHong: false, lucMay: 0 };   // luc = giờ của số đang hiện, thu = lần gọi gần nhất
-const TQ = MFBD_TQ({ e, goi, H, khoi: (...a) => khoiNay(...a), IC, ve: () => { veSo(); veNay(); }, an: () => $('app').classList.contains('an'), mo: (t, d) => { moTab(t); locTab(t, d); } });
+const TQ = MFBD_TQ({ e, goi, H, khoi: (...a) => khoiNay(...a), IC, ve: () => { veSo(); veNay(); }, giu: () => veGiu(), an: () => $('app').classList.contains('an'), mo: (t, d) => { moTab(t); locTab(t, d); } });
 function trongGioMo() { const d = new Date(), p = d.getHours() * 60 + d.getMinutes(), g = ((H.cfg || {}).gio_mo_cua || []).find(x => x.thu.includes(d.getDay())); return !!g && p >= g.mo + 15 && p < g.dong; }
 function soNay() {   // tính từ dữ liệu đã tải; không gọi máy chủ
   const r = {}, nay = lui(0), qua = lui(1), bay = new Date().toTimeString().slice(0, 8);

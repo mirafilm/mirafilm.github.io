@@ -25,10 +25,10 @@ function MFBD_TQ(o) {
   const dungHv = d => d && /^\d{4}-\d\d$/.test(d.th) && d.cn && (d.thieu || so0(d.hv)) && so0(d.da) ? d : Promise.reject(new Error('Số hoà vốn không đúng dạng'));
   function taiHv() {
     const nay = Date.now(); if (nay - T.hvDang < 6e4 || (T.hv && !T.hvHong && T.hv.hom === ngayVN() && nay - T.hvLuc < 595e3)) return;
-    const lan = ++T.hvLan; T.hvDang = nay; o.goi('tcHvThang').then(dungHv).then(d => { if (lan !== T.hvLan) return; T.hv = d; T.hvLuc = Date.now(); T.hvDang = 0; T.hvHong = false; o.ve(); }, () => { if (lan !== T.hvLan) return; T.hvHong = true; o.ve(); });
+    const doi = x => { const cu = T.hvHong; T.hvHong = x; o.ve(); if (cu !== x) o.giu(); }, lan = ++T.hvLan; T.hvDang = nay; o.goi('tcHvThang').then(dungHv).then(d => { if (lan !== T.hvLan) return; T.hv = d; T.hvLuc = Date.now(); T.hvDang = 0; doi(false); }, () => { if (lan !== T.hvLan) return; doi(true); });
   }
   function hoaVon() {
-    const th = ngayVN().slice(0, 7), d = T.hv && T.hv.th === th ? T.hv : null, c = T.cn, hd = (...x) => e('div', { cls: 'dt-hv' }, h3('Hoà vốn tháng ' + +th.slice(5) + (c ? ' | ' + c : ''), d ? 'Ước tính' : ''), ...x), nho = x => e('p', { cls: 'nho' }, x);
+    const th = ngayVN().slice(0, 7), d = T.hv && T.hv.th === th ? T.hv : null, c = T.cn, hd = (...x) => e('div', { cls: 'dt-hv' }, h3('Hoà vốn tháng ' + +th.slice(5) + (c ? ' | ' + c : ''), d && !(d.thieu || []).length ? 'Ước tính, chưa gồm ca đang chạy' : ''), ...x), nho = x => e('p', { cls: 'nho' }, x);
     if (!d) return hd(nho(T.hvHong ? 'Chưa đọc được số hoà vốn. Trang tự thử lại.' : 'Đang tính…'));
     const x = (c ? d.cn[c] : d) || {}, thieu = d.thieu || [], cu = T.hvHong || d.hom !== ngayVN() || Date.now() - T.hvLuc > 15 * 6e4 ? e('p', { cls: 'nho cam' }, 'Số hoà vốn cũ, lấy lúc ' + new Date(T.hvLuc).toTimeString().slice(0, 5) + (d.hom !== ngayVN() ? ' ngày ' + d.hom.slice(8) + '/' + d.hom.slice(5, 7) : '') + '.') : null;
     if (thieu.length || !(d.hv > 0) || !(x.hv > 0) || !so0(x.da)) return hd(nho('Chưa đủ số để tính' + (thieu.length ? '. Thiếu: ' + thieu.join(', ') : '') + '.'), so0(x.da) ? e('p', { cls: 'nho' }, 'Đã thu ', tien(x.da), '.') : null, cu);

@@ -188,7 +188,7 @@ async def hom_nay_hv(b, K, mo, xong):
     await xong(pg, 'hoà vốn thiếu số'); P.pop('hvDoi'); P['hvGoi'] = []; P['phHong'] = True; pg = await mo(U, (1366, 768), nay=True); kt(P['hvGoi'], 'hoà vốn: doanh thu hỏng vẫn tải số hoà vốn'); P.pop('phHong'); await xong(pg, 'doanh thu hỏng')
     P['caHong'] = True; pg = await mo(U, (1366, 768), nay=True); t = await pg.inner_text('.nay-phu'); P.pop('caHong'); kt('so với 7 ngày trước' not in t and 'Chưa so sánh' in t, 'Chốt ca hỏng: 7 ngày cũng không ra phần trăm'); await xong(pg, 'chốt ca hỏng')
     pg = await mo(U, (390, 800), nay=True); kt(await pg.evaluate("getComputedStyle(document.querySelector('.app')).getPropertyValue('--phu')") == await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--phu')"), 'màu mới của màn Hôm nay không lọt sang điện thoại'); await xong(pg, 'điện thoại')
-    P['hvLoi'] = 1; pg = await mo(U, (1366, 768), nay=True); t = await T(pg); P.pop('hvLoi'); kt('Chưa đọc được số hoà vốn' in t and await pg.is_visible('.dt-tong'), 'hoà vốn: lỗi thì khối Doanh thu vẫn dùng được'); await xong(pg, 'hoà vốn lỗi')
+    P['hvLoi'] = 1; pg = await mo(U, (1366, 768), nay=True); t = await T(pg); P.pop('hvLoi'); kt('Chưa đọc được số hoà vốn' in t and await pg.is_visible('.dt-tong') and 'Hoà vốn tháng' in await pg.inner_text('#ben'), 'hoà vốn: lỗi thì khối Doanh thu vẫn dùng được'); await xong(pg, 'hoà vốn lỗi')
 
 
 async def hom_nay(b, K, mo, xong):
