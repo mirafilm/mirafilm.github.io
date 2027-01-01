@@ -14,19 +14,24 @@
   function mangLoi(er) { return /Mất kết nối/.test(er && er.message || ''); }
 
   function hop() { return ls('mfcc_hop') || []; }
-  // đổi bạn ở lại khi chốt ca còn chờ mạng → đổi luôn bản chờ gửi, để lúc gửi đúng như màn hình. Trả false = đang gửi, không đổi được nữa
-  var DANG_GUI = 0, GUI_LUC = 0;
-  function doiHop(ds) {
-    if (DANG_GUI) return false;
-    var h = hop(), x = h.filter(function (y) { return y.cn === D.cn && y.ngay === D.ngay && y.ca === D.ca; })[0]; if (!x) return true;
-    if (ds.length) x.oLai = ds; else delete x.oLai; ls('mfcc_hop', h); return true;
+  // đổi người trong ca hoặc bạn ở lại khi chốt ca còn chờ mạng → đổi luôn bản chờ gửi, để lúc gửi đúng như màn hình. Trả false = không đổi được
+  var DANG_GUI = 0, GUI_LUC = 0, NHAC = '';
+  function dangGui() { return DANG_GUI && Date.now() - GUI_LUC < 60000; }   // treo quá 1 phút thì coi như hỏng
+  function boHop(x) { var c = JSON.stringify(x); ls('mfcc_hop', hop().filter(function (y) { return JSON.stringify(y) !== c; })); }   // bỏ đúng bản vừa gửi
+  function doiNguoi(nv, ol) {
+    ol = ol.filter(function (t) { return nv.indexOf(t) >= 0; });
+    if (dangGui()) { A.bao('Đang gửi chốt ca, chưa đổi được. Chờ vài giây.'); return false; }
+    var h = hop(), x = h.filter(function (y) { return y.cn === D.cn && y.ngay === D.ngay && y.ca === D.ca; })[0]; if (!x) return luu(nv, ol);
+    if (!nv.length) { A.bao('Chốt ca đang chờ gửi, cần ít nhất 1 người trong ca. Thêm người mới trước rồi bỏ.'); return false; }
+    x.v.nv = nv; if (ol.length) x.oLai = ol; else delete x.oLai; ls('mfcc_hop', h); return luu(nv, ol);
   }
+  function luu(nv, ol) { V.nv = nv; V.oLai = ol; luuNhap(); ve(); return true; }
   function guiHop() {
-    if (!A || (DANG_GUI && Date.now() - GUI_LUC < 60000)) return;   // chưa vào app, hoặc đang gửi dở: 30 giây sau thử lại. Treo quá 1 phút thì gửi lại
+    if (!A || dangGui()) return;   // chưa vào app, hoặc đang gửi dở: 30 giây sau thử lại
     var h = hop(); if (!h.length || !navigator.onLine) return;
     var x = h[0]; DANG_GUI++; GUI_LUC = Date.now();
-    A.nv('ccGui', x).then(function (r) { DANG_GUI--; ls('mfcc_hop', hop().slice(1)); ls('mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, null); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL(r), true); if (A.sauGui) A.sauGui(); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); guiHop(); },
-      function (er) { DANG_GUI--; if (!mangLoi(er)) { ls('mfcc_hop', hop().slice(1)); A.bao('Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.'); } });
+    A.nv('ccGui', x).then(function (r) { DANG_GUI--; boHop(x); ls('mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, null); NHAC += khongGiu(r, x); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL({ oLai: r && r.oLai }) + NHAC, true); if (!hop().length) NHAC = ''; if (A.sauGui) A.sauGui(); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); guiHop(); },
+      function (er) { DANG_GUI--; if (!mangLoi(er)) { boHop(x); A.bao('Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.' + NHAC); if (!hop().length) NHAC = ''; } });
   }
   window.addEventListener('online', guiHop); setInterval(guiHop, 30000);
 
@@ -100,9 +105,11 @@
   function conThieu(v) { return [!v.nv.length && 'người trong ca', v.nhan === '' && 'nhận két', v.dtTM === '' && 'tiền mặt từ máy (không có thì gõ 0)', v.banGiao === '' && 'đếm thật cuối ca'].filter(Boolean); }
   // máy chủ trả bạn nào được giữ lại trong ca, bạn nào không giữ được (chưa Vào ca, hoặc vào ca ngoài lịch)
   function nhanOL(r) {
-    r = r || {}; var k = r.oLaiKhong || [], g = r.oLai || [];
-    return (g.length ? ' ' + g.join(', ') + ' vẫn trong ca, lúc về bấm Ra ca.' : '') + (k.length ? ' Không giữ ' + k.join(', ') + ' lại trong ca được vì chưa Vào ca theo lịch. Nhắn quản lý cộng ở Thêm giờ công.' : '');
+    r = r || {}; var g = r.oLai || [];
+    return (g.length ? ' ' + g.join(', ') + ' vẫn trong ca, lúc về bấm Ra ca.' : '') + khongGiu(r);
   }
+  // x: có khi gửi dồn nhiều ca, nhắc kèm tên ca và giữ tới khi gửi hết để câu báo sau không đè mất
+  function khongGiu(r, x) { var k = (r && r.oLaiKhong) || []; return k.length ? ' Không giữ ' + k.join(', ') + ' lại trong ' + (x ? x.ca + ' ' + x.cn : 'ca') + ' được vì chưa Vào ca theo lịch. Nhắn quản lý cộng ở Thêm giờ công.' : ''; }
   function oLai(v) { return (v.oLai || []).filter(function (t) { return v.nv.indexOf(t) >= 0; }); }
   function thieu(v) { return conThieu(v).length > 0; }   // 30/12: tiền mặt từ máy cũng bắt buộc, bỏ trống thì không so được với số máy ghi
   function duGT(lechTo) { var t = String(V.giaiTrinh || '').trim(), h = V.hoi || {}; return lechTo ? duHoi(h) && (h.ly === 'Chưa rõ' || t.length >= 4) : t.length >= 8; }
@@ -277,9 +284,9 @@
       ve();
     }; });
     [].forEach.call(document.querySelectorAll('[data-viec]'), function (el) { el.onchange = function () { V.viec[el.getAttribute('data-viec')] = el.type === 'checkbox' ? el.checked : el.value; luuNhap(); }; });
-    [].forEach.call(document.querySelectorAll('[data-bo]'), function (b) { b.onclick = function () { V.nv.splice(+b.getAttribute('data-bo'), 1); luuNhap(); ve(); }; });
-    [].forEach.call(document.querySelectorAll('[data-ol]'), function (b) { b.onclick = function () { var t = b.getAttribute('data-ol'), ds = oLai(V); ds = ds.indexOf(t) < 0 ? ds.concat(t) : ds.filter(function (x) { return x !== t; }); if (!doiHop(ds)) return A.bao('Đang gửi chốt ca, chưa đổi được. Chờ vài giây.'); V.oLai = ds; luuNhap(); ve(); }; });
-    if ($('ccThem')) $('ccThem').onchange = function () { if (this.value) { V.nv.push(this.value); luuNhap(); ve(); } };
+    [].forEach.call(document.querySelectorAll('[data-bo]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-bo'); doiNguoi(V.nv.filter(function (t, j) { return j !== i; }), oLai(V)); }; });
+    [].forEach.call(document.querySelectorAll('[data-ol]'), function (b) { b.onclick = function () { var t = b.getAttribute('data-ol'), ds = oLai(V); doiNguoi(V.nv, ds.indexOf(t) < 0 ? ds.concat(t) : ds.filter(function (x) { return x !== t; })); }; });
+    if ($('ccThem')) $('ccThem').onchange = function () { if (this.value && !doiNguoi(V.nv.concat(this.value), oLai(V))) this.value = ''; };
     [].forEach.call(document.querySelectorAll('#tabChot [data-ca]'), function (b) { b.onclick = function () { CHON.ngay = b.getAttribute('data-ngay'); CHON.ca = b.getAttribute('data-ca'); if (b.getAttribute('data-cn')) CHON.cn = b.getAttribute('data-cn'); mo(); }; });
     if ($('ccCN')) $('ccCN').onchange = function () { CHON.cn = this.value; mo(); };
     [].forEach.call(document.querySelectorAll('#tabChot [data-cn2]'), function (b) { b.onclick = function () { CHON.cn = b.getAttribute('data-cn2'); mo(); }; });

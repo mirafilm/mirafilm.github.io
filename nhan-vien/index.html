@@ -479,10 +479,10 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="/chung/nut.js?v=f9ce79b2"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
-<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=11636823"></script>
+<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=70f034a5"></script>
 <script src="khach.js?v=d7c3e84f"></script>
 <script src="gio-nam.js?v=3d0b7916"></script><script src="dang-ky.js?v=fd01e738"></script>
-<script src="duyet.js?v=cf14bb63"></script><script src="them-gio.js?v=497325f8"></script>
+<script src="duyet.js?v=c1c83a8d"></script><script src="them-gio.js?v=04120ece"></script>
 <script src="viec-ql.js?v=f2c2b5aa"></script><script src="luong.js?v=d28bd772"></script><script src="chi-ket.js?v=9d45b720"></script>
 <script src="so-tay.js?v=ffd9f388"></script>
 <script src="hoi-dap.js?v=595a6c95"></script>
@@ -589,7 +589,11 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   }
   function gioKT(c) { return c.kt ? String(c.kt).slice(11, 16) : ''; }
   // gửi chốt ca xong máy chủ cho cả ca ra ca, trừ bạn ở lại → lấy lại ca đang mở để màn Ca nói đúng
-  function taiCa() { var n = NV, cu = n.dangCa; nv('vao').then(function (d) { if (NV !== n || n.dangCa !== cu || d.email !== n.email) return; n.dangCa = d.dangCa; n.caMo = d.caMo; n.caToi = d.caToi; if (cu && d.dangCa && d.dangCa.vao === cu.vao && $('raLy') && !$('raLy').classList.contains('an')) return;   /* đang ghi lý do Ra ca: không vẽ lại */ veCa(); }, function () { }); }
+  // Cũng chạy mỗi phút khi đang mở màn Ca: bạn khác gửi chốt ca thì máy của bạn được ở lại cũng đổi câu nhắc. Không có gì đổi thì không vẽ lại.
+  var LUOT_CA = 0;
+  function taiCa() { var n = NV, cu = n && n.dangCa, l = ++LUOT_CA; if (!n || n.phaiDoi) return; nv('vao').then(function (d) { if (l !== LUOT_CA || NV !== n || n.dangCa !== cu || d.email !== n.email) return;
+    var dau = function (x) { return JSON.stringify([x.dangCa || null, x.caMo || [], x.caToi || null]); }; if (dau(n) === dau(d)) return; n.dangCa = d.dangCa; n.caMo = d.caMo; n.caToi = d.caToi; if (!d.dangCa && ($('xmThu') || document.querySelector('#theCa .cn:disabled'))) return;   /* đang xác minh vị trí để vào ca */
+    if (cu && d.dangCa && d.dangCa.vao === cu.vao && $('raLy') && !$('raLy').classList.contains('an')) return;   /* đang ghi lý do Ra ca: không vẽ lại */ veCa(); }, function () { }); }
   function veCa() {
     clearInterval(DH);
     var c = NV.dangCa, h = '';
@@ -816,7 +820,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     if (/#lich/.test(location.hash)) chonTab('tabLich');
     if (/#hd|#sotay/.test(location.hash)) chonTab('tabHoiDap');   // 21/12 chuông Hỏi đáp (#hd; chuông cũ #sotay)   // 20/12 chuông "Anh Hào đã trả lời câu em hỏi" → Sổ tay   // 18/12 thông báo được thêm chi nhánh → mở Lịch
     var mk0 = /#khach-(CN\d)/.exec(location.hash); if (mk0 && d.ql) moKhachCN(mk0[1]);   // 08/12: thông báo cọc chưa tự khớp → Lượt khách đúng chi nhánh
-    clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
+    clearInterval(TT); TT = setInterval(function () { if (!document.hidden) { tinhHinh(); if (!$('tabCa').classList.contains('an')) taiCa(); } }, 60000);
     try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
   }
   function vao() {

@@ -70,7 +70,7 @@
         '<p class="cai" style="margin:2px 0 0">' + e(r.cn) + ' | ' + thuR(r.ngay) + ' | ' + e(r.ca) + '</p><p class="cai" style="margin:0 0 6px">Hết ca ' + e(String(r.kt).slice(11, 16)) + ', ra ' + e(String(r.ra).slice(11, 16)) + ' | ' + e(r.ly_do || r.ghi || '') + (r.ly_do && /^Ở lại/.test(r.ghi || '') ? ' | được chọn ở lại lúc chốt ca' : '') + '</p>' +
         '<div style="display:flex;gap:8px;align-items:center"><input id="dgP' + r.id + '" type="number" inputmode="numeric" value="' + ph + '" style="width:90px;height:44px"><span class="cai">phút ' + (them ? 'được cộng' : 'bị trừ') + '</span></div><div class="dy-nut">' +
         '<button class="kn" data-gd="' + r.id + '" data-am="' + (them ? 0 : 1) + '">Duyệt</button><button class="kn2" data-gt="' + r.id + '">Không duyệt</button></div></div>';
-    }).join('') + '<p class="cai" style="margin:8px 0 0">Duyệt xong tự thêm dòng vào tab Điều chỉnh công của chi nhánh trong 10 phút.</p></div>';
+    }).join('') + '<p class="cai" style="margin:8px 0 0">Duyệt xong app tự tính vào lương, chờ khoảng 10 phút.</p></div>';
     // 1. chốt ca hôm nay
     // 08/12: bảng gọn – 1 dòng tiêu đề ca, mỗi chi nhánh 1 dòng
     h += '<h2>Chốt ca hôm nay</h2><div class="the"><div class="kd cc3" style="grid-template-columns:44px repeat(3,minmax(0,1fr));padding:0 0 4px;border-top:0"><span></span>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c) { return '<span class="cai">' + c + '</span>'; }).join('') + '</div>';
