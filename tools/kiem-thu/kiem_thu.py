@@ -213,7 +213,7 @@ def gia_lap(fn, a):
             return {'hom': '2026-12-04', 'toiDa': 240, 'ca': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Bảo Hân', 'Huỳnh Như']}, {'cn': 'CN1', 'ngay': '2026-12-03', 'ca': 'Ca 2', 'nv': ['Huỳnh Như']}, {'cn': 'CN2', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Tú']}], 'ds': PHIEN_GIA.setdefault('tg', [])}
         if lenh == 'tgThem':
             if a[2]['phut'] == 99: raise ValueError('Bảo Hân đã được cộng 15 phút ở ca này')
-            PHIEN_GIA['tg'].insert(0, {'id': 5, 'nguoi': 'Ngọc Anh', **a[2]}); PHIEN_GIA['tgThem'] = a[2]; return {'ok': True}
+            PHIEN_GIA['tg'].insert(0, {'id': 5, 'nguoi': 'Ngọc Anh', 'sau': True, **a[2]}); PHIEN_GIA['tgThem'] = a[2]; return {'ok': True}
         if lenh == 'tgXoa':
             PHIEN_GIA['tgXoa'] = a[2]; PHIEN_GIA['tg'] = []; return {'ok': True}
         if lenh == 'duyetGio':
@@ -385,7 +385,7 @@ def gia_lap(fn, a):
                 raise ConnectionError()
             if PHIEN_GIA.pop('chenHoan', None):
                 PHIEN_GIA['chi'].append({'id': 99, 'so': 33000, 'khoan': 'Hoàn The Pop Art', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '17:29', 'anh': '', 'cuaToi': False}); raise ValueError('Còn LỆCH – ghi giải trình trước khi gửi')
-            PHIEN_GIA['cc'] = a[2]['v']; PHIEN_GIA['oLai'] = a[2].get('oLai'); return {'ok': True, 'phaiCon': 0, 'lech': 0, 'oLai': a[2].get('oLai') or []}
+            PHIEN_GIA['cc'] = a[2]['v']; PHIEN_GIA['oLai'] = a[2].get('oLai'); return {'ok': True, 'phaiCon': 0, 'lech': 0, 'oLai': [], 'oLaiKhong': a[2].get('oLai') or []} if PHIEN_GIA.get('khongGiu') else {'ok': True, 'phaiCon': 0, 'lech': 0, 'oLai': a[2].get('oLai') or []}
         if lenh == 'baoSuCo':
             PHIEN_GIA['suco'] = a[2]; return {'id': 1, 'anh': ''}
         if lenh == 'doiChieu':   # 10/12: đối chiếu công Lịch ↔ Chốt ca ↔ Vào ca
@@ -1856,8 +1856,9 @@ async def main():
         PHIEN_GIA['matMang'] = True
         await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(500)
         kt('mất mạng' in (await pg.inner_text('#mfToast')).lower() and 'chưa gửi được' in (await pg.inner_text('#tabChot')).lower(), 'chốt ca: mất mạng → giữ trong máy, báo sẽ tự gửi')
-        PHIEN_GIA['matMang'] = False
+        PHIEN_GIA['matMang'] = False; PHIEN_GIA['khongGiu'] = True
         await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(700)
+        kt('Không giữ ' + ol[-1] in await pg.inner_text('#mfToast'), 'chốt ca: máy chủ không giữ bạn đó lại được thì báo rõ, kể cả lúc gửi lại khi có mạng'); PHIEN_GIA.pop('khongGiu')
         kt(PHIEN_GIA.get('oLai') == ol[-1:] and not await pg.locator('#tabChot .ol').count(), 'chốt ca: gửi đúng tên bạn ở lại, gửi xong thì ẩn dòng này (%s)' % PHIEN_GIA.get('oLai'))
         t = await pg.inner_text('#tabChot'); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8200000 and PHIEN_GIA['cc']['giaiTrinh'] == 'Thối nhầm tiền: Thối nhầm khách 50k lúc 16:40 (đã đếm lại két, có hoàn tiền, không có khách cọc, phụ kiện đủ)' and PHIEN_GIA['cc']['hoi']['ly'] == 'Thối nhầm tiền' and 'đã gửi 17:31' in t.lower() and 'chưa gửi được' not in t.lower() and 'cần sửa thì nhắn quản lý' in t.lower() and await pg.locator('#ccGui').count() == 0 and await pg.locator('#ccBG[disabled]').count() == 1, 'chốt ca: có mạng lại → tự gửi; đã gửi thì khoá, chỉ quản lý sửa')
         await pg.click('#thanh >> text=Thêm'); await pg.click('#nSoTayQL'); await pg.wait_for_timeout(500)
@@ -2031,7 +2032,7 @@ async def main():
         await pg.select_option('#tgNgay', '2026-12-04'); await pg.click('#tgO [data-ten="Bảo Hân"]'); await pg.fill('#tgPhut', '99'); await pg.click('#tgLuu'); await pg.wait_for_timeout(300)
         kt('đã được cộng' in await pg.inner_text('#tgBao') and await pg.input_value('#tgPhut') == '99' and await pg.locator('#tgLuu').is_enabled(), 'thêm giờ công: máy chủ từ chối thì báo, giữ chữ đã nhập')
         await pg.click('#tgO [data-phut="15"]'); await pg.click('#tgLuu'); await pg.wait_for_selector('#tgO [data-huy]')
-        kt(PHIEN_GIA.get('tgThem') == {'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'ten': 'Bảo Hân', 'phut': 15, 'lyDo': 'Ca 2 đến trễ'} and '+15 phút' in await pg.inner_text('#tgO'), 'thêm giờ công: gửi đúng ca, tên, phút, lý do (%s)' % PHIEN_GIA.get('tgThem'))
+        kt(PHIEN_GIA.get('tgThem') == {'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'ten': 'Bảo Hân', 'phut': 15, 'lyDo': 'Ca 2 đến trễ'} and '+15 phút' in await pg.inner_text('#tgO') and 'đang tính 2 lần' in await pg.inner_text('#tgO'), 'thêm giờ công: gửi đúng ca, tên, phút, lý do (%s)' % PHIEN_GIA.get('tgThem'))
         await chup(pg, 'nv-them-gio', False)
         await pg.click('#tgO [data-huy]'); await pg.wait_for_timeout(200); chua = 'tgXoa' not in PHIEN_GIA; await pg.click('#tgO [data-huy]'); await pg.wait_for_timeout(400)
         kt(chua and PHIEN_GIA.get('tgXoa') == {'id': 5} and not await pg.locator('#tgO [data-huy]').count(), 'thêm giờ công: huỷ phải bấm 2 lần')

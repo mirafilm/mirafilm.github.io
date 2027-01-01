@@ -17,7 +17,7 @@
   function guiHop() {
     var h = hop(); if (!h.length || !navigator.onLine) return;
     var x = h[0];
-    A.nv('ccGui', x).then(function () { ls('mfcc_hop', hop().slice(1)); ls('mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, null); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).', true); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); guiHop(); },
+    A.nv('ccGui', x).then(function (r) { ls('mfcc_hop', hop().slice(1)); ls('mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, null); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL(r), true); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); guiHop(); },
       function (er) { if (!mangLoi(er)) { ls('mfcc_hop', hop().slice(1)); A.bao('Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.'); } });
   }
   window.addEventListener('online', guiHop); setInterval(guiHop, 30000);
@@ -90,6 +90,11 @@
   function duHoi(h) { return !!(h && h.dem && h.hoan && h.coc && h.pk && h.ly); }
   var DANG_MO = '<div class="the"><p class="cai">Đang mở chốt ca…</p></div>';
   function conThieu(v) { return [!v.nv.length && 'người trong ca', v.nhan === '' && 'nhận két', v.dtTM === '' && 'tiền mặt từ máy (không có thì gõ 0)', v.banGiao === '' && 'đếm thật cuối ca'].filter(Boolean); }
+  // máy chủ trả bạn nào được giữ lại trong ca, bạn nào không giữ được (chưa Vào ca, hoặc vào ca ngoài lịch)
+  function nhanOL(r) {
+    r = r || {}; var k = r.oLaiKhong || [], g = r.oLai || [];
+    return (g.length ? ' ' + g.join(', ') + ' vẫn trong ca, lúc về bấm Ra ca.' : '') + (k.length ? ' Không giữ ' + k.join(', ') + ' lại trong ca được vì chưa Vào ca theo lịch. Nhắn quản lý cộng ở Thêm giờ công.' : '');
+  }
   function oLai(v) { return (v.oLai || []).filter(function (t) { return v.nv.indexOf(t) >= 0; }); }
   function thieu(v) { return conThieu(v).length > 0; }   // 30/12: tiền mặt từ máy cũng bắt buộc, bỏ trống thì không so được với số máy ghi
   function duGT(lechTo) { var t = String(V.giaiTrinh || '').trim(), h = V.hoi || {}; return lechTo ? duHoi(h) && (h.ly === 'Chưa rõ' || t.length >= 4) : t.length >= 8; }
@@ -318,7 +323,7 @@
       if (LECH_TO) x.v.hoi = Object.assign({}, V.hoi);   // chép riêng: mất mạng thì hộp chờ gửi đúng bản đã xác nhận
       if (b.getAttribute('data-chac') !== '1') { window.hai(b, 'Bấm lần nữa để gửi. Bàn giao ' + tien(n(V.banGiao)), function () { b.click(); }); return; }
       clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…';
-      A.nv('ccGui', x).then(function (r) { ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + (r.oLai && r.oLai.length ? ' ' + r.oLai.join(', ') + ' vẫn trong ca, lúc về bấm Ra ca.' : ''), true); mo(); window.scrollTo(0, 0); },
+      A.nv('ccGui', x).then(function (r) { ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r), true); mo(); window.scrollTo(0, 0); },
         function (er) {
           if (mangLoi(er)) { var h = hop().filter(function (y) { return !(y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca); }); h.push(x); ls('mfcc_hop', h); A.bao('Mất mạng. App đã giữ chốt ca trong máy và tự gửi khi có mạng.'); ve(); }
           else { A.bao(er.message); b.disabled = false; b.textContent = 'Gửi chốt ca'; if (/lệch|khoản chi/i.test(er.message)) mo(); }   // máy booth vừa ghi khoản hoàn: tải lại để thấy số két mới

@@ -16,7 +16,7 @@
     var ca = rieng(loc('ca'), 'ca'); if (ca.indexOf(F.ca) < 0) F.ca = ca[ca.length - 1] || '';
     var c = loc('ca').filter(function (x) { return x.ca === F.ca; })[0]; F.nv = c ? c.nv : []; if (F.nv.indexOf(F.ten) < 0) F.ten = '';
   }
-  function bao(t, xanh) { var b = $('tgBao'); if (b) { b.textContent = t || ''; b.style.color = xanh ? 'var(--xanh)' : ''; } }
+  function bao(t) { var b = $('tgBao'); if (b) b.textContent = t || ''; else if (t) window.MF_NUT.toast(t, { loai: 'loi' }); }   // đã đóng màn giữa lúc lưu thì vẫn phải báo
   function ve() {
     chinh();
     var h = '<div class="oca-dau"><b id="tgTieu">Thêm giờ công</b><button type="button" class="kn2" id="tgDong">Đóng</button></div>', cns = rieng(D.ca, 'cn'), ng = rieng(loc('ngay'), 'ngay').reverse();
@@ -30,12 +30,13 @@
         '<p class="cai" style="margin:8px 0 0">Đã gõ ở Google Sheets thì đừng cộng lại ở đây.</p><div class="bao" id="tgBao" role="status"></div><button type="button" class="chinh" id="tgLuu"></button>';
     }
     if (D.ds.length) h += '<div class="oca-gap"><h2>Đã cộng 7 ngày gần đây</h2>' + D.ds.map(function (x) {
-      return '<div class="oca-ng tg-r"><div><b>' + e(x.ten) + ' <span class="nw">+' + x.phut + ' phút</span></b><span class="cai">' + e(x.cn) + ' | ' + thu(x.ngay) + ' | ' + e(x.ca) + '</span><span class="cai">' + e([x.lyDo, x.nguoi].filter(Boolean).join(' | ')) + '</span>' + (x.ngoai ? '<span class="cai" style="color:var(--cam)">Chốt ca không còn tên bạn này, xem lại</span>' : '') + '</div><button type="button" class="kn2" data-huy="' + x.id + '" aria-label="Huỷ ' + x.phut + ' phút của ' + e(x.ten) + '">Huỷ</button></div>';
+      return '<div class="oca-ng tg-r"><div><b>' + e(x.ten) + ' <span class="nw">+' + x.phut + ' phút</span></b><span class="cai">' + e(x.cn) + ' | ' + thu(x.ngay) + ' | ' + e(x.ca) + '</span><span class="cai">' + e([x.lyDo, x.nguoi].filter(Boolean).join(' | ')) + '</span>' + canh(x) + '</div><button type="button" class="kn2" data-huy="' + x.id + '" aria-label="Huỷ ' + x.phut + ' phút của ' + e(x.ten) + '">Huỷ</button></div>';
     }).join('') + '</div>';
     var t = $('tgO').lastChild, cuon = t.scrollTop, fo = document.activeElement && t.contains(document.activeElement) ? [].slice.call(document.activeElement.attributes).filter(function (a) { return /^(id|data-(cn|ca|ten|phut))$/.test(a.name); })[0] : null;
     t.innerHTML = h; t.scrollTop = cuon; gan();
     if (fo) { var f = [].filter.call(t.querySelectorAll('[' + fo.name + ']'), function (b) { return b.getAttribute(fo.name) === fo.value; })[0]; if (f) f.focus(); }
   }
+  function canh(x) { var t = x.sau ? 'Có tên trong chốt ca sau, đang tính 2 lần. Bấm Huỷ.' : x.ngoai ? 'Chốt ca không còn tên bạn này, xem lại.' : x.sheets ? 'Google Sheets có thêm dòng ' + x.sheets + ' phút, xem lại.' : ''; return t ? '<span class="cai" style="color:var(--cam)">' + t + '</span>' : ''; }
   function khoa(k) { if ($('tgO')) [].forEach.call($('tgO').lastChild.querySelectorAll('button, input, select'), function (x) { if (x.id !== 'tgDong') x.disabled = k; }); }   // đang lưu thì không cho sửa
   function nhan() { var b = $('tgLuu'); if (!b) return; window.thoiHai(b); b.textContent = F.ten && +F.phut > 0 ? 'Cộng ' + (+F.phut) + ' phút cho ' + F.ten : 'Cộng giờ'; }
   function gan() {
