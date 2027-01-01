@@ -959,6 +959,7 @@ async def trang(b, duong, kich=(390, 844), lang='vi', ua=None, init=None, di_don
             if PHIEN_GIA.get('rot_truoc') in (d.get('args') or [0]): PHIEN_GIA.pop('rot_truoc'); return await route.abort()   # rớt mạng khi lệnh chưa tới máy chủ
             try:
                 body = {'ok': True, 'd': gia_lap(d.get('fn'), d.get('args') or [])}
+                if PHIEN_GIA.get('hong_sau') in (d.get('args') or [0]): PHIEN_GIA.pop('hong_sau'); return await route.fulfill(status=502, content_type='text/html', body='<html>502</html>', headers={'Access-Control-Allow-Origin': req.headers.get('origin') or '*', 'Access-Control-Allow-Credentials': 'true'})   # máy chủ ghi xong mà cổng mạng trả trang lỗi
                 if PHIEN_GIA.get('rot_sau') in (d.get('args') or [0]): PHIEN_GIA.pop('rot_sau'); return await route.abort()   # máy chủ ghi xong mới rớt mạng
                 cu = PHIEN_GIA.get('giu_cu')   # như giu_lenh nhưng tính câu trả lời ngay rồi mới giữ: câu cũ về muộn
                 if cu and cu[0] in (d.get('args') or []): body = json.loads(json.dumps(body)); await cu[1].wait()
@@ -2120,6 +2121,8 @@ async def main():
         PHIEN_GIA['rot_sau'] = 'kmBoDung'; await pg.click('#kmDs [data-bo="34"]'); await pg.click('#kmDs [data-bo="34"]'); await pg.wait_for_timeout(900); kt(k34['tay'] == 1 and await pg.locator('#kmDs [data-bo="34"]').is_disabled(), 'KM chờ: rớt mạng lúc bỏ lần trừ thì không bỏ thêm được')
         await pg.click('#kmDs [data-mo="34"]'); await pg.click('#kmDs [data-mo="34"]'); await pg.wait_for_selector('#kmLay'); k34['tay'] = 2; k34['lan'] = [1, 1]; PHIEN_GIA['rot_truoc'] = 'kmDung'; await hai_lan(); await pg.wait_for_timeout(900); t = await pg.inner_text('#kmDs')
         kt(k34['tay'] == 2 and 'Mạng vừa rớt' in t and 'Còn 2/4 lượt' in t, 'KM chờ: bạn khác vừa trừ, lệnh của mình chưa tới máy chủ thì không báo là đã ghi')
+        await pg.click('#kmDs [data-mo="34"]'); await pg.click('#kmDs [data-mo="34"]'); await pg.wait_for_selector('#kmLay'); PHIEN_GIA['hong_sau'] = 'kmDung'; await hai_lan(); await pg.wait_for_timeout(900)
+        kt(k34['tay'] == 3 and 'Mạng vừa rớt' in await pg.inner_text('#kmDs') and await pg.locator('#kmLay').is_disabled(), 'KM chờ: máy chủ ghi xong mà trả trang lỗi thì cũng khoá nút')
         await pg.fill('#kmQ', '6635'); await pg.wait_for_timeout(700); await pg.click('#kmDs [data-mo="35"]'); await pg.wait_for_selector('#kmSuaLuu'); await pg.click('#kmDs [data-kly="3"]'); await pg.click('#kmSuaLuu'); await pg.wait_for_timeout(500); k35 = [x for x in PHIEN_GIA['km'] if x['id'] == 35][0]; kt(k35['dung'] and k35['lyId'] == 3, 'KM chờ: khách đã xong chỉ đổi lý do thì không mở lại lượt')
         await pg.click('#tabUuDai [data-cn="%s"]' % cn1); await pg.wait_for_selector('#kmQ')
         PHIEN_GIA['km'] = giu_km; PHIEN_GIA['ud'].update({'da': json.loads(giu_ud), 'con': con0})
