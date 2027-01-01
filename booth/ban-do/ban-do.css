@@ -115,7 +115,7 @@ footer.trong{display:none}#ve{display:none}
 /* điện thoại, iPad dọc: trang Việc, không có bản đồ */
 @media(max-width:1000px){
  html{font-size:16px}.app{display:block;height:auto;max-width:44rem;margin:auto;padding-bottom:env(safe-area-inset-bottom)}
- header{position:sticky;top:0;z-index:4;gap:.8rem;padding:calc(.5rem + env(safe-area-inset-top)) 1rem .5rem;background:#2A0404}header>:not(#ve,h1),#nay{display:none!important}#ve{display:block}#ve{min-height:44px;border:0;padding:0;color:var(--vang)}h1{font-size:1.5rem}
+ header{position:sticky;top:0;z-index:4;gap:.8rem;padding:calc(.5rem + env(safe-area-inset-top)) 1rem .5rem;background:#2A0404}header>:not(#ve,h1,.nut-dau),.nut-dau>:not(#an),#nay{display:none!important}.nut-dau{margin-left:auto}#an{min-width:44px;min-height:44px}#ve{display:block}#ve{min-height:44px;border:0;padding:0;color:var(--vang)}h1{font-size:1.5rem}
  #bd,footer{display:none!important}aside{border:0;background:none;display:block}#che{display:none}#ben{overflow:visible;padding:1rem 1rem 2.5rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

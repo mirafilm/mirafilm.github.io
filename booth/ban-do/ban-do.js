@@ -293,7 +293,10 @@ const nhanViecAnh = x => x.bao ? ['Kiểm tra ngay', 'do'] : chuHan(x) ? [chuHan
 const pxViec = x => ({ id: x.ma, muc: x.muc, nhom: x.nhom, tieu: x.tieu, nd: x.nd, lam: x.lam });
 const oPhuongAn = x => { if (!x.ma) return null; const d = e('div', { cls: 'o-px' }); d.innerHTML = pxO('vg', pxViec(x)); return d; };
 let LUC_AN = 0;   // số hỏi trước lúc bấm Ẩn mà về sau thì là số cũ, bỏ
-const oAn = x => x.ma ? e('button', { cls: 'vao mo', title: 'Không báo lại tới hết ngày, mai còn lỗi thì báo tiếp', on: async b => { const n = b.currentTarget; n.disabled = true; try { const ma = x.cacMa || [x.ma]; for (const id of ma) await goi('viecGapAn', { id, muc: x.muc }); LUC_AN = Date.now(); const g = S.so.viec_gap; S.so.viec_gap = { ...g, ds: g.ds.filter(v => !ma.includes(v.ma)), an: (g.an || []).concat([{ muc: x.muc, nhom: x.nhom, tieu: x.tieu, noi_dung: x.nd }]) }; veGiu(); window.MF_NUT.toast('Đã ẩn tới hết hôm nay', { loai: 'ok' }); } catch (l) { n.disabled = false; if (HET.test(l.message)) return hetPhien(); window.MF_NUT.bao('Chưa ẩn được: ' + l.message, false); } } }, IC('matdong'), 'Ẩn hôm nay') : null;
+function boAn(x, xong) {   // chỉ bỏ những dòng máy chủ đã ẩn thật
+  LUC_AN = Date.now(); const g = S.so.viec_gap, bo = g.ds.filter(v => xong.includes(v.ma)); S.so.viec_gap = { ...g, ds: g.ds.filter(v => !xong.includes(v.ma)), an: (g.an || []).concat(xong.length === (x.cacMa || [x.ma]).length ? [{ muc: x.muc, nhom: x.nhom, tieu: x.tieu, noi_dung: x.nd }] : bo.map(v => ({ muc: v.muc, nhom: v.nhom, tieu: v.tieu, noi_dung: v.noi_dung }))) }; veGiu();
+}
+const oAn = x => x.ma ? e('button', { cls: 'vao mo', title: 'Không báo lại tới hết ngày, mai còn lỗi thì báo tiếp', on: async b => { const n = b.currentTarget; n.disabled = true; const ma = x.cacMa || [x.ma], xong = []; try { for (const id of ma) { await goi('viecGapAn', { id, muc: x.muc }); xong.push(id); } boAn(x, xong); window.MF_NUT.toast('Đã ẩn tới hết hôm nay', { loai: 'ok' }); } catch (l) { n.disabled = false; if (HET.test(l.message)) return hetPhien(); if (xong.length) boAn(x, xong); window.MF_NUT.bao((xong.length ? 'Mới ẩn được ' + xong.length + '/' + ma.length + ' dòng, bấm lại để ẩn nốt: ' : 'Chưa ẩn được: ') + l.message, false); } } }, IC('matdong'), 'Ẩn hôm nay') : null;
 const hangVao = (...n) => { const l = n.filter(Boolean); return l.length ? e('div', { cls: 'hang-vao' }, l) : null; };
 const dongAnh = x => { const [nh, muc] = nhanViecAnh(x), mo = x.can || x.ke || x.mo; return e('li', { cls: x.bao ? 'gap' : '' }, e('button', { cls: 'than', on: () => x.ct ? bamSua('ct' + x.ct)() : x.bao ? (x.bao.tab ? moTab(x.bao.tab) : moViec(x.bao)) : moV(x) }, IC(icViec(x), 'dau-dong'), e('span', { cls: 'chu' }, e('b', {}, x.ten), mo ? e('span', { cls: 'mo-ta' }, mo) : null, x.tre ? e('span', { cls: 'nho' }, 'Nếu trễ: ' + x.tre) : null), e('em', { cls: 'nhan-v ' + muc }, nh), IC('phai', 'mui')), x.ct && S.sua === 'ct' + x.ct ? suaHan(x.ct, x.han) : null,
   hangVao(oLuong(x) || ((x.bao && !x.bao.tab) || x.id.startsWith('h-') ? oGiao(x, x.nut[0]) : null), x.bao ? oAn(x.bao) : null, x.ct ? e('button', { cls: 'vao mo', on: () => moV(x) }, IC('giay'), 'Mở sổ') : null, x.tt === 'cho' && !x.thang && !x.bao ? oXong(x) : null, x.bao ? oPhuongAn(x.bao) : null, x.ma ? e('small', { cls: 'loai' }, 'Phát triển') : null)); };
@@ -347,14 +350,15 @@ function benNay() {
 }
 // Ẩn tiền: số tiền nằm trong câu ("lệch tiền mặt −60.000đ", "khoảng 5,2 triệu") cũng bọc lại để mờ theo, dù câu đó vẽ từ đâu
 // Nhận cả VND, USD, "10.20 / 10 USD", "1tr2", "$5" và số có dấu chấm hàng nghìn không kèm đơn vị
-const TIEN = /[−+-]?(?:\$|usd|vnd)\s?\d[\d.,]*|[−+-]?\d[\d.,]*\s?\$|[−+-]?\d{1,3}(?: \d{3})+\s?(?:đồng|đ|vnđ|vnd)(?![\p{L}\d])|[−+-]?\d[\d.,]*(?:(?:\s?\/\s?\d[\d.,]*)?\s?(?:đồng(?!\s+hồ)|triệu|nghìn|ngàn|tỷ|đ|₫|vnđ|vnd|usd|k(?!m)|tr\d*))(?![\p{L}\d])|[−+-]?\d{1,3}(?:\.\d{3})+(?![\d.]*\d)/giu, cheChu = t => $('app').classList.contains('an') ? t.replace(TIEN, '•••') : t;
+const NHOM3 = '\\d{1,3}(?:[ \\u00a0]\\d{3})+(?!\\d)(?:[.,]\\d+)?', SO_T = '\\d[\\d.,]*';   // 1 234 567 và 1.234.567
+const TIEN = new RegExp(`[−+-]?(?:\\$|usd|vnd)\\s?(?:${NHOM3}|${SO_T})|(?:[−+-]?\\b${NHOM3}|[−+-]?${SO_T})(?:\\s?\\$|(?:\\s?\\/\\s?(?:${NHOM3}|${SO_T}))?\\s?(?:đồng(?!\\s+hồ)|triệu|nghìn|ngàn|tỷ|đ|₫|vnđ|vnd|usd|k(?!m)|tr\\d*)(?![\\p{L}\\d]))|[−+-]?\\d{1,3}(?:\\.\\d{3})+(?![\\d.]*\\d)`, 'giu'), cheChu = t => $('app').classList.contains('an') ? t.replace(TIEN, '•••') : t;
 // chữ trong ô giao việc lúc đang ẩn tiền: số thay bằng ••• kèm 18 ký tự không thấy được, gồm mã riêng của lần mở trang này và số thứ tự. Anh xoá hay đảo câu thì số nào vẫn về đúng chỗ số đó
 // Chép sang tab khác, dán sau khi tải lại, xoá dở một chỗ che: không tra ra số thì ở lại là •••, guiGiao không cho gửi. Không bao giờ đổi thành số khác
 const KHUAT = '\u200b\u200c\u200d\u2060', SO_CHE = [], MA_TRANG = crypto.getRandomValues(new Uint32Array(1))[0] % 2 ** 24;
 const maChe = n => (MA_TRANG * 4096 + n).toString(4).padStart(18, '0').replace(/\d/g, x => KHUAT[x]);
 const cheGiao = t => $('app').classList.contains('an') ? t.replace(TIEN, m => SO_CHE.length > 4094 ? '•••' : '•••' + maChe(SO_CHE.push(m))) : t;
 const traTien = t => t.replace(/•••([\u200b\u200c\u200d\u2060]{18})/g, (m, n) => { const k = parseInt([...n].map(x => KHUAT.indexOf(x)).join(''), 4); return Math.floor(k / 4096) === MA_TRANG && SO_CHE[k % 4096 - 1] || '•••'; }).replace(/•*[\u200b\u200c\u200d\u2060]{2,}/g, '•••');
-const cheDo = t => /••/.test(t) || ($('app').classList.contains('an') && t.includes('•'));   // còn chỗ che chưa trả lại được số
+const cheDo = t => /••/.test(t) || ($('app').classList.contains('an') && SO_CHE.length > 0 && t.replace(/^[ \t]*•(?=\s)/gm, '').includes('•'));   // còn chỗ che chưa trả lại được số. Một dấu • ở đầu dòng là gạch đầu dòng bình thường
 function bocTien(goc) {   // dùng search, không dùng test: test nhớ vị trí cũ, matchAll bỏ sót số tiền và vẽ lại mãi không dừng
   const w = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) { const n = w.currentNode; if (n.data.search(TIEN) >= 0 && !n.parentElement.closest('.tien,select,textarea,svg')) l.push(n); }
   l.forEach(n => { const s = document.createElement('span'); let i = 0; for (const m of n.data.matchAll(TIEN)) { s.append(n.data.slice(i, m.index), e('span', { cls: 'tien' }, m[0])); i = m.index + m[0].length; } s.append(n.data.slice(i)); n.replaceWith(s); });
@@ -398,10 +402,12 @@ const moTab = t => { S.cv = null; if (!L.id) S.che = 'toan'; if (t === 'tq') { i
 async function taiNay() {
   if (HEP.matches) return; const bay = Date.now(), thoi = () => null;
   if (bay - H.thu > 115e3) { H.thu = bay;
+    // trạng thái máy tính riêng: doanh thu hỏng thì máy vẫn có số mới, và ngược lại
+    const may = goi('maySong').catch(thoi).then(m => { const cu = H.mayHong; H.mayHong = !m; if (m) { H.may = m; H.lucMay = Date.now(); } else if (Date.now() - H.lucMay > CU) H.may = null; if (cu !== H.mayHong) setTimeout(veGiu); });
     try { if (!H.cfg) H.cfg = await (await fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' })).json();
-      const [ph, ca, may] = await Promise.all([goi('phien', { tu: lui(2), den: lui(0), gon: 1 }), goi('caChot', { tu: lui(2), den: lui(0) }).catch(thoi), goi('maySong').catch(thoi)]); const hongCu = H.phHong + '|' + H.mayHong; H.phHong = false; H.mayHong = !may; if (may) H.lucMay = Date.now(); else if (Date.now() - H.lucMay > CU) H.may = null; if (hongCu !== H.phHong + '|' + H.mayHong) setTimeout(veGiu);
-      if (H.caHong !== !ca) { H.caHong = !ca; setTimeout(veGiu); } if (H.caHong) H.thu = 0; H.moi = [ph, ca || (H.moi || [])[1] || []]; TQ.gop(); if (may) H.may = may; H.luc = Date.now(); veSo(); veNay(); TQ.tai(); }
-    catch (x) { H.thu = 0; if (HET.test(x.message)) return hetPhien(); if (Date.now() - H.lucMay > CU) H.may = null; if (!H.phHong) { H.phHong = true; veGiu(); } } }
+      const [ph, ca] = await Promise.all([goi('phien', { tu: lui(2), den: lui(0), gon: 1 }), goi('caChot', { tu: lui(2), den: lui(0) }).catch(thoi), may]); if (H.phHong) { H.phHong = false; setTimeout(veGiu); }
+      if (H.caHong !== !ca) { H.caHong = !ca; setTimeout(veGiu); } if (H.caHong) H.thu = 0; H.moi = [ph, ca || (H.moi || [])[1] || []]; TQ.gop(); H.luc = Date.now(); veSo(); veNay(); TQ.tai(); }
+    catch (x) { H.thu = 0; if (HET.test(x.message)) return hetPhien(); if (!H.phHong) { H.phHong = true; veGiu(); } may.then(() => { veSo(); veNay(); }); } }
   TQ.taiHv();
   if (bay - H.lucVc > 595e3) { H.lucVc = bay; goi('vaoCaTQ', {}).then(d => { H.vc = d.nay || []; if (H.vcHong) { H.vcHong = false; veGiu(); } veSo(); veNay(); }, () => { H.lucVc = 0; H.vcHong = true; veGiu(); }); }
 }
@@ -462,7 +468,7 @@ const moGiao = () => { S.gv = true; ve(); veGiao(); cuonDau(); gvMo.focus(); };
 const nutGiao = id => e('button', { cls: 'nutp nut-giao', on: () => { if (GV.id || !gvMo.value.trim()) xoaGiao(); gvNut.value = id; GV.tay = true; moGiao(); } }, 'Giao việc ở đây');
 const chuaNhan = x => !!x.giao && !x.anh && x.tt === (x.cua === 'anh' ? 'cho' : 'yc');
 function suaGiao(x) { S.cv = null; if ((history.state || {}).viec) history.replaceState(null, ''); Object.assign(GV, { id: x.id, ai: x.cua === 'anh' ? 'anh' : 'claude', tay: true }); gvMo.value = cheGiao(x.mo || x.ten); gvHan.value = x.han || ''; gvNut.value = x.nut[0]; moGiao(); }
-const nhanViec = d => { if (!d || !Array.isArray(d.viec)) throw new Error('máy chủ trả lời lạ, thử lại sau'); LUOT_VIEC++; S.congviec = d.viec; S.ghim = d.ghim; S.vpHong = !!d.vpHong; ghiXem(); }, hongViec = t => l => { if (HET.test(l.message)) hetPhien(); else window.MF_NUT.bao(t + l.message, false); };
+const nhanViec = (d, hoi) => { if (!d || !Array.isArray(d.viec)) throw new Error('máy chủ trả lời lạ, thử lại sau'); if (!hoi) LUOT_VIEC++; S.congviec = d.viec; S.ghim = d.ghim; S.vpHong = !!d.vpHong; ghiXem(); }, hongViec = t => l => { if (HET.test(l.message)) hetPhien(); else window.MF_NUT.bao(t + l.message, false); };
 function rutViec(x) { goi('bdGiao', { id: x.id, rut: true }).then(d => { nhanViec(d); S.cv = null; ve(); window.MF_NUT.toast('Đã rút lại việc này', { loai: 'ok' }); }, hongViec('Chưa rút được: ')); }
 async function guiGiao() {
   const mo = gvMo.value.trim(); if (mo.length < 4) { window.MF_NUT.bao('Gõ việc cần làm trước đã', false); gvMo.focus(); return; } if (gvGui.disabled) return; if (cheDo(traTien(mo))) { window.MF_NUT.bao('Có số tiền đang che bị sửa dở. Bấm Hiện tiền, gõ lại số đó rồi giao.', false); return; }
@@ -653,8 +659,8 @@ async function taiSo(ep) {
   catch (x) { ten.forEach(t => { HOI[t] = 0; }); if (HET.test(x.message)) return hetPhien(); if (!Object.keys(S.so).length) S.noi = 'khong'; }
   veGiu();
 }
-let LUOT_VIEC = 0;   // nhanViec tăng số này: câu hỏi gửi trước khi anh giao, tick, rút mà về sau thì là danh sách cũ, bỏ
-async function taiViec() { const n = LUOT_VIEC; try { const d = await goi('bdViec'); if (n !== LUOT_VIEC) return; nhanViec(d); veGiu(); } catch (x) { if (HET.test(x.message)) hetPhien(); } }
+let LUOT_VIEC = 0, HOI_GUI = 0, HOI_NHAN = 0;   // hai lần hỏi chồng nhau: câu hỏi gửi sau thắng. nhanViec tăng LUOT_VIEC khi anh giao, tick, rút: câu hỏi gửi trước khi anh giao, tick, rút mà về sau thì là danh sách cũ, bỏ
+async function taiViec() { const n = LUOT_VIEC, h = ++HOI_GUI; try { const d = await goi('bdViec'); if (n !== LUOT_VIEC || h < HOI_NHAN) return; HOI_NHAN = h; nhanViec(d, true); veGiu(); } catch (x) { if (HET.test(x.message)) hetPhien(); } }
 const nhip = () => { if (document.hidden || $('cho')) return; taiViec(); taiSo(); taiNay(); taiHan(); };
 setInterval(nhip, 6e4); let AN = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) AN = Date.now(); else if (AN && Date.now() - AN > 18e5) XEM.truoc = docXem(); nhip(); });
