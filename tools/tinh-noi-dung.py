@@ -50,7 +50,8 @@ def loc():
          'combo': c['mo_ta_loai_phong']['combo']['vi'], 'cn': []}
     for b in c['chi_nhanh']:
         cn = {'so': int(b['so_quan']), 'dia_chi': b['dia_chi']['vi'], 'phuong': b['phuong']['vi'], 'cn': b['ma_noi_bo'],
-              'ban_do': link(b['ban_do'], ['https://maps.app.goo.gl/', 'https://www.google.com/maps/']), 'url': '/chi-nhanh/quan-%d/' % int(b['so_quan']), 'phong': []}
+              'ban_do': link(b['ban_do'], ['https://maps.app.goo.gl/', 'https://www.google.com/maps/']), 'url': '/chi-nhanh/quan-%d/' % int(b['so_quan']), 'phong': [],
+              'duong_di': b.get('duong_di', {}).get('vi', ''), 'gui_xe': [(g['ten']['vi'], g.get('ghi', {}).get('vi', ''), link(g.get('ban_do', ''), ['https://www.google.com/maps/', 'https://maps.app.goo.gl/']) if g.get('ban_do') else '') for g in b.get('gui_xe', [])]}
         for p in b['phong']:
             k = p['loai']
             cn['phong'].append({'ten': p['ten'], 'loai': k, 'url': '/phong/%s/' % slug(p['ten']),
@@ -206,6 +207,8 @@ def trang_cn(d, b, goc):
     lis = lambda ds: '<ul class="gia">' + ''.join('<li><span>%s</span><b>%s</b></li>' % (E(x), E(y)) for x, y in ds) + '</ul>'
     n = '<a class="ve" href="/">← Trang chủ</a><main><h1>%s</h1><p>%s</p><p>%s</p>' % (E(ten), E(b['dia_chi']), E(b['phuong']))
     n += '<div class="nut"><a class="pill line" target="_blank" rel="noopener" href="%s">Chỉ đường</a><a class="pill gold" href="/dat-lich/?cn=%s">Đặt lịch</a></div>' % (E(b['ban_do']), E(b['cn']))
+    if b['duong_di']: n += '<h2>Đường đi</h2><p>%s</p>' % E(b['duong_di'])
+    if b['gui_xe']: n += '<h3>Chỗ gửi xe</h3>' + ''.join('<p><b>%s</b><br>%s%s</p>' % (E(t), E(g), '<br><a class="ve" target="_blank" rel="noopener" href="%s">Mở bản đồ chỗ gửi xe</a>' % E(l) if l else '') for t, g, l in b['gui_xe'])
     n += '<h2>Phòng chụp</h2><div class="ph">' + ''.join('<a href="%s">%s<b>%s</b><span>%s</span><span>Từ %s</span></a>' % (
         p['url'], '<img src="/anh/%s_m.webp" alt="Ảnh mẫu phòng %s" loading="lazy">' % (p['anh'][0], E(p['ten'])) if p['anh'] else '', E(p['ten']), E(p['ten_loai']), tien(min(x for _, x in bang_gia(d, p['loai'])))) for p in b['phong']) + '</div>'
     n += '<h2>Giá chụp</h2>'

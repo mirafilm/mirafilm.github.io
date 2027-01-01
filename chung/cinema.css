@@ -245,3 +245,45 @@ a.dang-mo{opacity:.6;pointer-events:none}
 /* 15/12: hình combo self-booth trong dòng bảng giá – nằm ngang dòng chữ, không làm dòng cao thêm */
 .pl .bai.nho{height:20px;vertical-align:-5px;margin:-2px 0 -2px 8px}.pl .bai.nho .la{bottom:auto;top:50%;margin-top:-10.5px;transform-origin:50% 50%;transform:translateX(calc(var(--i) * 9px)) rotate(calc(var(--i) * 10deg))}
 .pl:has(.bai){margin:8px 0}
+
+/* 02/01/2027: đường đi + gửi xe từng chi nhánh */
+.ddi{padding:44px 0 36px;background:#140202}
+.ddL{display:grid;gap:14px;padding:18px 16px 0}
+.ddT{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px 18px;border:1px solid rgba(212,169,94,.3);border-radius:14px;background:rgba(60,8,7,.3)}
+.ddT h3{margin:0;font-size:22px;line-height:28px;color:var(--cream)}
+.ddT p{margin:0;font-size:14.5px;line-height:23px;color:rgba(233,230,215,.86)}
+.ddT h4{margin:6px 0 0;font:600 14px/20px var(--mono);color:var(--gold)}
+.ddT ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ddT li{display:flex;gap:12px}.ddT li>b{flex:0 0 32px;height:32px;border-radius:8px;background:var(--gold);color:#2A0404;font:600 17px/32px var(--serif);text-align:center}
+.ddT li>div{display:flex;flex-direction:column;font-size:14px;line-height:21px}.ddT strong{font-weight:600}.ddT li span{color:rgba(233,230,215,.75)}
+.ddT li a,.ddG{color:var(--gold);font-size:13.5px;line-height:28px;text-underline-offset:3px}.ddT [data-diem]:empty{display:none}
+.ddT>.pill{margin-top:auto}
+
+/* 02/01/2027 (Hào: "tận dụng hết chiều ngang"): điện thoại thẻ tiệm tràn hai mép màn hình, ảnh thấp bớt, giờ mở cửa trải đủ dòng, khoảng cách giữa các mục gọn lại */
+@media (max-width:480px){
+.rapds{padding:16px 0 0;gap:20px}
+.rapc{border-radius:0}.rapc::after{box-shadow:none;border-top:1px solid rgba(233,230,215,.16)}
+.mt{aspect-ratio:1/1}
+.rn{padding-left:16px;padding-right:16px}
+.wall,.frm{padding-top:36px}.wall{padding-bottom:12px}.booth{padding:32px 16px 12px}
+.endc{padding:36px 16px 24px}
+.endc,.endc .etl{text-align:left}
+.hrsg{max-width:none;margin-top:14px}
+}
+
+/* 02/01/2027: sơ đồ đường đi (chung/so-do.js) */
+.ddT{overflow:hidden}
+.soDo{display:block;width:calc(100% + 36px);height:auto;margin:-20px -18px 6px;font-family:var(--mono)}
+.soDo .nen{fill:#45100D}.soDo .dg{fill:none;stroke:#F1E6CC;stroke-linejoin:round}
+.soDo .td{font-size:10.5px;font-weight:600;fill:#2A0404;letter-spacing:-.03em}
+.soDo .mc{font-size:12px;font-weight:600;fill:#F1E6CC;letter-spacing:-.03em}
+.soDo .loi{fill:none;stroke:#C0271A;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 9}
+.soDo .mui{fill:none;stroke:#2A0404;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.soDo .oP{fill:#F1E6CC}.soDo .cP{font:700 17px var(--serif);fill:#2A0404}
+.soDo .bien{fill:#D9B572;stroke:#2A0404;stroke-width:3}.soDo .so{font:700 27px var(--serif);font-variant-numeric:lining-nums;fill:#3A0A06}.soDo .mf{font-size:9px;font-weight:700;letter-spacing:.14em;fill:#3A0A06}
+@media (max-width:480px){.ddi{padding:36px 0 12px}.ddL{padding:16px 0 0;gap:20px}.ddT{border-width:1px 0 0;border-radius:0;padding:20px 16px 24px}.soDo{width:calc(100% + 32px);margin:-20px -16px 6px}.ddT>.pill{width:100%}}
+.ddT:not(.on){display:none}
+.ddN{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 16px 0}
+.ddN button{min-height:60px;padding:8px 2px;border:1px solid rgba(212,169,94,.4);border-radius:12px;background:none;color:rgba(233,230,215,.8);font:500 min(11.5px,2.95vw)/16px var(--mono);letter-spacing:-.02em}
+.ddN b{display:block;font:600 21px/26px var(--serif);font-variant-numeric:lining-nums;color:var(--cream)}
+.ddN [aria-pressed=true]{border-color:transparent;background:linear-gradient(170deg,#F6E2B4,#E2BE80 40%,#C79A5A);color:#3A0A06}.ddN [aria-pressed=true] b{color:#3A0A06}

@@ -18,12 +18,13 @@ html.pc .top2 .credits{padding:82px 32px 0}
 html.pc .hero{isolation:auto}
 html.pc .shot{isolation:isolate}
 html.pc .top2{z-index:40}
-html.pc .top2 .hbar{position:fixed;left:0;right:0;top:0;gap:20px;height:44px;padding:22px 90px 14px 32px;border-bottom:1px solid transparent;transition:padding .2s ease,background-color .2s ease,border-color .2s ease}
+html.pc .top2 .hbar{position:fixed;z-index:2;left:0;right:0;top:0;gap:20px;height:44px;padding:22px 90px 14px 32px;border-bottom:1px solid transparent;transition:padding .2s ease,background-color .2s ease,border-color .2s ease}
 html.pc .cuon .top2 .hbar{padding-top:10px;padding-bottom:10px;background:rgba(20,2,2,.94);border-bottom-color:rgba(212,169,94,.3)}
 html.pc .mnb{transition:top .2s ease}
 html.pc .cuon .mnb{top:10px}
 html.pc .navPC{display:flex;align-items:center;gap:28px;margin-left:auto}
 html.pc .navPC a{color:var(--cream);text-decoration:none;font:500 14px/44px var(--mono);white-space:nowrap}
+@media (max-width:1279px){html.pc .navPC{gap:16px}html.pc .navPC a[href='#khung'],html.pc .navPC a[href='#gio-mo-cua']{display:none}}
 html.pc .navPC a:hover{color:var(--gold)}
 html.pc .navPC .dat{padding:0 20px;height:40px;line-height:40px;border-radius:999px;background:linear-gradient(170deg,#F6E2B4,#E2BE80 40%,#C79A5A);color:#3A0A06;font-weight:600;opacity:0;visibility:hidden;transition:opacity .2s ease}
 html.pc .navPC .dat:hover{color:#3A0A06}
@@ -63,6 +64,9 @@ html.pc .fgrid.c2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 html.pc .fgrid.fset{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
 html.pc .fgrid button{transition:transform .2s ease}
 html.pc .fgrid button:hover{transform:translateY(-4px)}
+html.pc .ddi{padding:84px 0 48px}html.pc .ddN{display:none}html.pc .ddT{display:flex}
+html.pc .ddL{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:28px;padding:28px var(--pcx) 0}
+html.pc .navPC{gap:22px}
 /* Bảng giá + chi nhánh: 2 cột cạnh nhau */
 html.pc #bang-gia,html.pc #gio-mo-cua{box-sizing:border-box}
 html.pc .booth{padding:84px var(--pcx) 70px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}

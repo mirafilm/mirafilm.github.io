@@ -75,6 +75,7 @@
       h += '<div class="fgrid fset" id="fgrid">' + KA.selfbooth.map(function (x, k) { var f = '../khung/sb/' + x.anh.replace(/\.jpg$/, ''); return '<button type="button" data-fz="' + f + '.webp" aria-label="' + t.frame + ' ' + (k + 1) + '"><img loading="lazy" decoding="async" src="' + f + '_s.webp" alt=""></button>'; }).join('') + '</div><p class="fhint">' + t.swipe + '</p>';
     }
     h += '</section>';
+    h += duongDi();
     h += '<section class="endc" id="gio-mo-cua">' +
       '<div><h2 class="h2c disp etl">' + t.hours + '</h2><div class="hrsg">' + hours.map(function (g) { return '<div class="hrow' + (g === gNay ? ' nay' : '') + '"><span>' + (g.thu.length === 4 ? t.d1 : g.thu.length === 1 ? t.d2 : t.d3) + '</span><b>' + R.hm(g.mo) + ' – ' + R.hm(g.dong) + '</b></div>'; }).join('') + '</div></div>'+ '</section>';
     // 09/12: trang thật dùng chân trang gộp chung/phap-ly.js (logo + doanh nghiệp + liên hệ + chính sách); foot2 chỉ còn ở bản demo
@@ -163,9 +164,36 @@
     var q = lyQua(); if (!q) return ''; var vi = MF.L === 'vi';
     return '<a class="lytem" href="/loyalty/"><span class="k">' + (vi ? 'Khách quen' : 'Loyalty') + '</span><span class="v">' + (vi ? 'Lượt thứ ' + q.n + ' được ' + q.ten.toLowerCase() : 'Visit ' + q.n + ': ' + q.ten.toLowerCase()) + '</span><span class="x">' + (vi ? 'Xem quà và tra lượt tích →' : 'See gifts and check your visits →') + '</span></a>';
   }
+  // 02/01/2027: đường đi theo mốc + chỗ gửi xe từng chi nhánh (mirafilm.json › chi_nhanh[].duong_di {vi,en}, gui_xe [{ten, ghi, ban_do}]). Chưa chi nhánh nào có dữ liệu thì không hiện mục này.
+  function cnDuong() { return ((MF.CFG && MF.CFG.chi_nhanh) || []).filter(function (x) { return x.duong_di || (x.gui_xe || []).length; }); }
+  function coDuong() { return cnDuong().length > 0; }
+  var DIEM = null;
+  function diem(cn) { var d = DIEM && DIEM[cn]; return d ? '<a class="ddG" target="_blank" rel="noopener" href="' + MF.esc(d.link) + '">' + (MF.L === 'vi' ? String(d.sao).replace('.', ',') + ' sao trên Google | ' + d.so + ' đánh giá' : d.sao + ' stars on Google | ' + d.so + ' reviews') + '</a>' : ''; }
+  var ddMo = 0;   // điện thoại: mỗi lần hiện 1 chi nhánh cho trang khỏi dài, máy tính hiện cả 3
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-dd]'); if (!b) return; ddMo = +b.getAttribute('data-dd');
+    [].forEach.call(document.querySelectorAll('[data-dd]'), function (x, i) { x.setAttribute('aria-pressed', i === ddMo); });
+    [].forEach.call(document.querySelectorAll('.ddT'), function (x, i) { x.classList.toggle('on', i === ddMo); });
+  });
+  function duongDi() {
+    var ds = cnDuong(), vi = MF.L === 'vi', E = MF.esc; if (!ds.length) return '';
+    return '<section class="ddi" id="duong-di"><div class="sechead"><h2 class="h2c disp">' + (vi ? 'Đường đi' : 'Directions') + '</h2></div>' + (ds.length > 1 ? '<div class="ddN">' + ds.map(function (x, i) { return '<button type="button" data-dd="' + i + '" aria-pressed="' + (i === ddMo) + '"><b>' + E(x.quan) + '</b>' + E(MF.tr(x.duong)) + '</button>'; }).join('') + '</div>' : '') + '<div class="ddL">' + ds.map(function (x, i) {
+      return '<article class="ddT' + (i === ddMo ? ' on' : '') + '">' + (MF.soDo ? MF.soDo(x.ma_noi_bo) : '') + '<h3 class="disp">' + E(MF.tr(x.dia_chi)) + '</h3><span data-diem="' + x.ma_noi_bo + '">' + diem(x.ma_noi_bo) + '</span>' + (x.duong_di ? '<p>' + E(MF.tr(x.duong_di)) + '</p>' : '') +
+        ((x.gui_xe || []).length ? '<h4>' + (vi ? 'Chỗ gửi xe' : 'Parking') + '</h4><ul>' + x.gui_xe.map(function (g) { return '<li><b>P</b><div><strong>' + E(MF.tr(g.ten)) + '</strong>' + (g.ghi ? '<span>' + E(MF.tr(g.ghi)) + '</span>' : '') + (g.ban_do ? '<a target="_blank" rel="noopener" href="' + E(g.ban_do) + '">' + (vi ? 'Mở bản đồ chỗ gửi xe' : 'Open parking on the map') + '</a>' : '') + '</div></li>'; }).join('') + '</ul>' : '') +
+        '<a class="pill line" target="_blank" rel="noopener" href="' + E(x.ban_do) + '">' + (vi ? 'Chỉ đường' : 'Get directions') + '</a></article>';
+    }).join('') + '</div></section>';
+  }
+  function layDiem() {
+    if (!MF.CFG.diem_google || MF.CFG.diem_google.bat !== true || !coDuong()) return;
+    MF.api('btDiemGoogle', [], function (d) {
+      DIEM = {}; MF.CFG.chi_nhanh.forEach(function (x) { var k = d && d[x.ma_noi_bo]; if (k && k.so > 0) DIEM[x.ma_noi_bo] = { sao: +k.sao, so: +k.so, link: x.ban_do }; });
+      [].forEach.call(document.querySelectorAll('[data-diem]'), function (e) { e.innerHTML = diem(e.getAttribute('data-diem')); });
+    }, function () {});
+  }
+  MF.ready(layDiem);
   // 02/01: mục trên thanh đầu trang, chỉ có ở giao diện máy tính (CSS .navPC)
-  function muc() { var vi = MF.L === 'vi'; return [['#dang-chieu', vi ? 'Chi nhánh | phòng' : 'Locations | rooms'], ['#bang-gia', vi ? 'Giá chụp' : 'Prices'], ['#khung', vi ? 'Khung ảnh' : 'Frames'], ['#gio-mo-cua', vi ? 'Giờ mở cửa' : 'Opening hours']]; }
-  function navPC(t) { return document.documentElement.classList.contains('pc') ? '<nav class="navPC">' + muc().map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '<a class="dat" href="' + lDat() + '">' + t.book + '</a></nav>' : ''; }
+  function muc() { var vi = MF.L === 'vi'; return [['#dang-chieu', vi ? 'Chi nhánh | phòng' : 'Locations | rooms'], ['#bang-gia', vi ? 'Giá chụp' : 'Prices'], ['#khung', vi ? 'Khung ảnh' : 'Frames']].concat(coDuong() ? [['#duong-di', vi ? 'Đường đi | gửi xe' : 'Directions | parking']] : [], [['#gio-mo-cua', vi ? 'Giờ mở cửa' : 'Opening hours']]); }
+  function navPC(t) { return document.documentElement.classList.contains('pc') ? '<nav class="navPC">' + muc().map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + MF.nutHoi('nutHoi') + '<a class="dat" href="' + lDat() + '">' + t.book + '</a></nav>' : ''; }
   function menuHTML() {
     var vi = MF.L === 'vi', I = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
     var cal = I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), tix = I('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v12" stroke-dasharray="2 2"/>'), srch = I('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>');
@@ -174,7 +202,7 @@
       '<a class="mi gold" href="' + lDat() + '">' + cal + '<span>' + (vi ? 'Đặt lịch' : 'Book a session') + '</span></a>' +
       '<a class="mi" href="' + (MF.LIVE ? '#lay-so' : 'lay-so.html') + '" data-q>' + tix + '<span>' + (vi ? 'Lấy số chờ' : 'Join the queue') + '<small>' + (vi ? 'Cần mã quầy 4 số, có tại quầy' : 'Needs the 4-digit code shown at the counter') + '</small></span></a>' +
       '<a class="mi" href="' + (MF.LIVE ? '/dat-lich/#tra-cuu' : lDat()) + '">' + srch + '<span>' + (vi ? 'Xem lại / dời lịch đã đặt' : 'View or reschedule my booking') + '<small>' + (vi ? 'Tra bằng số điện thoại' : 'Look up by phone number') + '</small></span></a>' +
-      lyMenu(I) +
+      lyMenu(I) + MF.nutHoi('mi') +
       '<div class="msec">' + sec.map(function (x) { return '<a href="' + x[0] + '" data-mx>' + x[1] + '</a>'; }).join('') + '</div>' +
       '<div class="msoc"><a target="_blank" rel="noopener" href="https://www.instagram.com/mirafilm.vn/">Instagram</a><span>|</span><a target="_blank" rel="noopener" href="https://www.tiktok.com/@mirafilm.vn">TikTok</a></div></div></div>';
   }
@@ -189,7 +217,7 @@
   }
   document.addEventListener('click', function (e) {
     if (e.target.closest('#mnb')) { moMenu(!document.querySelector('.mnu')); return; }
-    if (e.target.closest('[data-mx]')) { moMenu(false); return; }
+    if (e.target.closest('[data-mx],.mnu [data-hoi]')) { moMenu(false); return; }
     if (e.target.classList.contains('mnu')) { moMenu(false); return; }
     if (MF.LIVE && e.target.closest('[data-q]')) { e.preventDefault(); moMenu(false); bangLaySo(); return; }
     if (e.target.closest('[data-qx]') || e.target.classList.contains('qsh')) { var q = document.querySelector('.qsh'); if (q) q.remove(); return; }

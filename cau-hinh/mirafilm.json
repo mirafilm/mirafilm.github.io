@@ -90,6 +90,11 @@
         "en": "Tan Dinh Ward (District 1), HCM City"
       },
       "ban_do": "https://maps.app.goo.gl/R5tTfhqhQQ7k7NMP8",
+      "duong_di": {"vi": "Từ ngã tư Điện Biên Phủ, chạy Đinh Tiên Hoàng về phía cầu Bông khoảng 150 m. Tiệm bên trái.", "en": "From the Dien Bien Phu junction, take Dinh Tien Hoang towards Bong Bridge for about 150 m. We are on the left."},
+      "gui_xe": [
+        {"ten": {"vi": "Xe máy", "en": "Motorbikes"}, "ghi": {"vi": "Để ngay trước cửa tiệm.", "en": "Park right in front of the studio."}},
+        {"ten": {"vi": "Ô tô: bãi 32 Nguyễn Bỉnh Khiêm", "en": "Cars: lot at 32 Nguyen Binh Khiem"}, "ghi": {"vi": "Trước tiệm không đậu được ô tô. Từ bãi đi bộ khoảng 9 phút (650 m).", "en": "No car parking at the studio. The lot is about a 9 minute walk (650 m)."}, "ban_do": "https://www.google.com/maps/search/?api=1&query=32%20Nguy%E1%BB%85n%20B%E1%BB%89nh%20Khi%C3%AAm%2C%20TP%20HCM"}
+      ],
       "mat_tien": {"anh": "mat-tien-q1"},
       "phan_mem": "MirafilmBooth",
       "khai_truong": "2025-08-08",
@@ -128,6 +133,12 @@
         "en": "Xuan Hoa Ward (District 3), HCM City"
       },
       "ban_do": "https://maps.app.goo.gl/7kqTDypNSYaVk5xR8",
+      "duong_di": {"vi": "Từ ngã tư Trương Định, chạy thẳng Võ Thị Sáu khoảng 150 m. Tiệm bên phải, ngay trước ngã tư Bà Huyện Thanh Quan.", "en": "From the Truong Dinh junction, go straight on Vo Thi Sau for about 150 m. We are on the right, just before Ba Huyen Thanh Quan."},
+      "gui_xe": [
+        {"ten": {"vi": "Xe máy", "en": "Motorbikes"}, "ghi": {"vi": "Để ngay trước cửa tiệm.", "en": "Park right in front of the studio."}},
+        {"ten": {"vi": "Ô tô: 181 Võ Thị Sáu", "en": "Cars: 181 Vo Thi Sau"}, "ghi": {"vi": "Đối diện Hoa Yêu Thương. Đi bộ khoảng 4 phút (280 m).", "en": "Opposite Hoa Yeu Thuong flower shop. About a 4 minute walk (280 m)."}, "ban_do": "https://www.google.com/maps/search/?api=1&query=181%20V%C3%B5%20Th%E1%BB%8B%20S%C3%A1u%2C%20TP%20HCM"},
+        {"ten": {"vi": "Ô tô: 87 Trần Quốc Thảo", "en": "Cars: 87 Tran Quoc Thao"}, "ghi": {"vi": "Đi bộ khoảng 6 phút (400 m).", "en": "About a 6 minute walk (400 m)."}, "ban_do": "https://www.google.com/maps/search/?api=1&query=87%20Tr%E1%BA%A7n%20Qu%E1%BB%91c%20Th%E1%BA%A3o%2C%20TP%20HCM"}
+      ],
       "mat_tien": {"anh": "mat-tien-q3"},
       "phan_mem": "MirafilmBooth + Selfbooth",
       "khai_truong": "2026-02-08",
@@ -170,6 +181,10 @@
         "en": "Cho Lon Ward (District 5), HCM City"
       },
       "ban_do": "https://maps.app.goo.gl/NwVeaCZAJWM5d9t3A",
+      "duong_di": {"vi": "Chạy Nguyễn Trãi, qua ngã tư Triệu Quang Phục là tới. Tiệm ở góc bên trái, lầu 2, tầng trệt là GS25.", "en": "Take Nguyen Trai and cross Trieu Quang Phuc. We are on the left corner, on the 2nd floor above GS25."},
+      "gui_xe": [
+        {"ten": {"vi": "Xe máy và ô tô", "en": "Motorbikes and cars"}, "ghi": {"vi": "Bên hông trái GS25. Bạn hỏi bảo vệ để được hướng dẫn.", "en": "On the left side of GS25. Ask the guard and they will show you where."}}
+      ],
       "mat_tien": {"anh": "mat-tien-q5"},
       "phan_mem": "Unibooth",
       "khai_truong": "2026-10-11",
@@ -498,6 +513,13 @@
     "anh_canh_dai": 1600,
     "chat_luong": 0.82,
     "ky_tu_toi_da": 500
+  },
+  "tro_ly_web": {
+    "_ghi_chu": "Trợ lý AI \"Hỏi tiệm\" trên web khách (02/01/2027). bat=false = ẩn nút và máy chủ không trả lời. ngan_sach_usd: trần mỗi tháng, tính trong van_phong.ngan_sach_usd. luot_ip_ngay: số câu một khách hỏi mỗi ngày; luot_ngay: tổng số câu cả web mỗi ngày. Không lưu nội dung chat.",
+    "bat": false,
+    "ngan_sach_usd": 3,
+    "luot_ip_ngay": 40,
+    "luot_ngay": 600
   },
   "loyalty": {
     "_ghi_chu": "Khách hàng thân thiết | Loyalty Program (15/12/2026, Hào chốt). Chỉ lưu tên + số điện thoại, không ngày sinh, không gửi quảng cáo. Tích lượt ở màn Thanh toán máy chụp (tab Khách hàng thân thiết), album /a/ và app quầy CN2 (selfbooth). Mỗi lượt chụp tích cho 1 số, chỉ lượt có trả tiền (không Test, In lại, In thêm). moc_pb / moc_sb: luot = lượt thứ mấy; ma = loại quà (in_them: in thêm 1 tấm lớn hoặc 2 tấm nhỏ | giam: trừ tien | luot_nho / luot_lon / luot: 1 lượt 2 tấm khổ nhỏ / lớn / khổ khách chọn | in_them_sb: 1 combo in thêm | nang_goi: trả 5′ chụp 10′ | goi_5: 1 gói 5′); mk = kèm 1 móc khoá (app NV báo nhân viên trong ca). vong_pb / vong_sb: mốc lặp lại sau số lượt này (0 = không lặp). han_qua_ngay: hạn dùng quà. toi_da_ngay: số lượt tối đa mỗi số mỗi ngày (tính chung). tich_album_ngay: album tích được trong số ngày này. xoa_sau_thang: số không quay lại sau số tháng này thì máy chủ tự xoá. bat=false = tắt cả chương trình. Đọc bởi Worker api.mirafilm.vn, trang /a/, /loyalty/, app máy booth, app quầy CN2.",

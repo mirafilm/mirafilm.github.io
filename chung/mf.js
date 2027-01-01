@@ -145,9 +145,14 @@
   function langToggle() {
     return '<div class="lang"><button type="button" data-lang="vi" class="' + (L === 'vi' ? 'on' : '') + '">VI</button><button type="button" data-lang="en" class="' + (L === 'en' ? 'on' : '') + '">EN</button></div>';
   }
+  // 02/01/2027: nút mở khung chat "Hỏi tiệm" (chung/hoi-tiem.js), chỉ khi cấu hình bật tro_ly_web
+  function nutHoi(lop) {
+    if (!CFG || !CFG.tro_ly_web || CFG.tro_ly_web.bat !== true) return '';
+    return '<button type="button" class="' + (lop || 'nutHoi') + '" data-hoi><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg><span>' + (L === 'vi' ? 'Hỏi tiệm' : 'Ask us') + '</span></button>';
+  }
   function header(title, back) {
     return '<header class="hdr"><div class="hdr-row">' + (back ? '<a href="' + back + '" aria-label="' + (L === 'vi' ? 'Quay lại' : 'Back') + '" style="color:var(--on-velvet);display:flex"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>' : LOGO) +
-      '<h1 class="hdr-title">' + esc(title) + '</h1>' + langToggle() + '</div></header>';
+      '<h1 class="hdr-title">' + esc(title) + '</h1>' + nutHoi() + langToggle() + '</div></header>';
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-lang]'); if (b) setLang(b.getAttribute('data-lang')); });
 
@@ -200,14 +205,14 @@
     pre(fn, args).then(function (d) { ok && ok(d); }, function (e) { fail && fail(e); });
   }
   // Bước 2 (04/12): đặt lịch + bốc số chạy trên Cloudflare khi cấu hình có may_chu_dat_lich (Apps Script vẫn tự chuyển lệnh nếu trang dùng bản cũ)
-  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlMo|dlXem|dlHuy|dlNgayDoi|dlDoi|btKq)$/, CFGP = null;
+  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlMo|dlXem|dlHuy|dlNgayDoi|dlDoi|btKq|btHoiTiem|btDiemGoogle)$/, CFGP = null;
   function dlMayChu(fn) {
     if (!DL_HAM.test(fn)) return Promise.resolve(EXEC);
     if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
     return CFGP.then(function (c) { return (c && c.may_chu_dat_lich) ? String(c.may_chu_dat_lich).replace(/\/+$/, '') + '/' : EXEC; });
   }
   // Chống spam Turnstile (04/12): chỉ khi cau-hinh có turnstile.site_key; lấy token ngay trước dlDat / bsLaySo (khách thường không phải bấm gì)
-  var TS_HAM = /^(dlDat|bsLaySo|btKq)$/, TSP = null;
+  var TS_HAM = /^(dlDat|bsLaySo|btKq|btHoiTiem)$/, TSP = null;
   function tsKhoa() { if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; }); return CFGP.then(function (c) { return ((c && c.turnstile) || {}).site_key || ''; }); }
   function tsNap() {   // chỉ nạp thư viện; mỗi lần cần token thì dựng ô mới (callback phải gắn lúc render)
     if (!TSP) TSP = tsKhoa().then(function (k) {
@@ -277,7 +282,7 @@
   function page(fn) { renderFn = fn; document.documentElement.lang = L; ready(fn); }
   function toast(msg) { var t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 2600); }
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
-  window.MF = { tp: tp, api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, IC: IC, CLAP: IC.lich /* cho trang cũ còn trong bộ nhớ đệm */, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang, lienHe: lienHe };
+  window.MF = { tp: tp, api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, IC: IC, CLAP: IC.lich /* cho trang cũ còn trong bộ nhớ đệm */, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, nutHoi: nutHoi, page: page, toast: toast, q: q, setLang: setLang, lienHe: lienHe };
   function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.json(); }); }
   // 06/12: trang có data-nhanh (trang chủ, Phòng) vẽ ngay từ bản cấu hình đã lưu trong phiên (sessionStorage), rồi vẫn tải bản mới;
   // bản mới khác thì vẽ lại. Nhờ vậy trang hiện ngay khi chuyển trang và hiệu ứng ảnh phòng nối được giữa 2 trang.

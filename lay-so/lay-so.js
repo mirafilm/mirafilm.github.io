@@ -122,8 +122,8 @@
       if (P && MF.R.moTa(kindOf(P))) h += '<span class="xs muted" style="margin-top:-6px">' + E(MF.R.moTa(kindOf(P))) + '</span>';
       if (ph.length) h += '<h2 class="lbl" style="margin-top:6px">' + t.samples('<i>' + E(goc(P)) + '</i>') + '</h2><div class="gal" id="gal">' + ph.map(function (id, i) { return '<button type="button" data-lb="' + i + '"><img loading="lazy" src="' + MF.img(id) + '" alt=""></button>'; }).join('') + '</div>';
     }
-    h += '<label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" maxlength="40" value="' + E(S.ten) + '"></label>' +
-      '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"></label>' +
+    h += '<div class="haiO"><label class="fld"><span class="small muted">' + t.name + '</span><input id="ten" autocomplete="name" maxlength="40" value="' + E(S.ten) + '"></label>' +
+      '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"></label></div>' +
       '<label class="chk dlok"><input type="checkbox" id="okdl"' + (S.dl ? ' checked' : '') + '><span class="small">' + t.dlok + '</span></label>' +
       (S.err && info ? '<div class="err" role="alert">' + E(S.err) + '</div>' : '') +
       '<button type="button" class="pill gold ico" id="go"' + (S.busy || !info ? ' disabled' : '') + '>' + (S.busy ? t.getting : t.go) + '<span class="ic">' + MF.IC.ve + '</span></button><span class="xs muted">' + t.many + '</span></div>';

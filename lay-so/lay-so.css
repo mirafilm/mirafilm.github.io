@@ -38,3 +38,13 @@
 @media (max-width:359px){.cine.velvet .choice span{white-space:normal;text-wrap:balance}}
 /* 28/12: nút báo 2 dòng, ý chính trên, ghi chú nhỏ dưới (1 dòng thì dài hơn màn điện thoại) */
 #am{flex-direction:column;gap:5px}#am small{font-size:12px;font-weight:400;opacity:.8}
+
+/* 02/01/2027: điện thoại dùng hết chiều ngang. Ô mã trải đủ dòng, mỗi phòng 1 hàng (tên trái, hàng chờ phải), tên và SĐT cạnh nhau, nút dài bằng ô nhập */
+.otp{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rm{grid-template-columns:minmax(0,1fr);gap:8px}
+.rm button{min-height:60px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+.rm button b{grid-column:1}.rm button small{grid-column:1}
+.rm button small.w{grid-column:2;grid-row:1/3;text-align:right;line-height:18px}
+.haiO{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:339px){.haiO{grid-template-columns:minmax(0,1fr)}}
+#go.ico{align-self:stretch;margin-inline:0}
