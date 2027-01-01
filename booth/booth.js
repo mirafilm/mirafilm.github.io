@@ -538,7 +538,7 @@ function veTq() {
     TQ_TU = tu; var sd = TQ_SD = soDo(r[3] || {}); TQ_LIVE = {}; sd.cn.forEach(function (c) { if (c.live) TQ_LIVE[c.ma] = c.live; });
     // 07/12 (Hào): chỉ tính doanh thu từ lúc chi nhánh go live app MRF (chi_nhanh[].go_live_booth); trước đó / CN chưa go live = máy chạy thử
     TQ_CAHONG = !r[4]; TQD = ghepTq(r[0], sd, r[4]); PH_GOC = r[1]; MAY_SONG = r[2] || []; TQ_LUC = Date.now(); veTqMoi(); }, function (e) { $('tq').innerHTML = ''; bao(e.message) });
-  clearInterval(GIO_TQ); GIO_TQ = setInterval(function () { if (!$('tq').hidden && TQK === 'nay') { TQ_LUC = 0; veTq(); } }, 120000);
+  clearInterval(GIO_TQ); GIO_TQ = setInterval(function () { if (!$('tq').hidden && (TQK === 'nay' || TQ_CAHONG)) { TQ_LUC = 0; veTq(); } }, 120000);
 }
 function taiSsTq(n) {   // số các ngày cùng thứ tải riêng, không bắt màn chính chờ
   if (TQ_SS['cho' + n]) return; TQ_SS['cho' + n] = 1; cauHinh().then(function (c) { return taiCungThu(goi, c || {}, n); }).then(function (r) { TQ_SS[n] = r; if (!$('tq').hidden && $('tq').innerHTML && kyTq().tu === n && kyTq().thu) veTqMoi(); }, function () { setTimeout(function () { TQ_SS['cho' + n] = 0; }, 6e4); });
