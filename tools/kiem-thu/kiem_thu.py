@@ -955,6 +955,44 @@ async def kiem_hoa_von(b):   # 01/01/2027 (Hào): hoà vốn tháng ở Tổng q
         pg = await mo('admin@example.test', w); await pg.evaluate("document.querySelector('#tqHv details').open=true"); await pg.wait_for_timeout(150)
         kt(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('#tqHv *')].every(e=>e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display==='inline')"), 'hoà vốn %dpx: không tràn ngang' % w); await chup(pg, 'booth-hoa-von-%d' % w); await pg.close()
     PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
+async def kiem_doi_nguoi(b):   # 02/01/2027: đăng xuất rồi người khác đăng nhập trên cùng trình duyệt thì trang bắt đầu lại từ đầu
+    cu = dict(PHIEN_GIA)
+    async def vao(pg, e, mk='Matkhau123'):
+        await pg.fill('#dnEmail', e); await pg.fill('#dnMk', mk); await pg.click('#dnNut'); await asyncio.sleep(1.5)
+    con = "[...document.querySelectorAll('main > section, #viecGap, #inMa, #nganNoi')].filter(e => e.innerHTML).map(e => e.id).join()"
+    PHIEN_GIA.update(tok=''); pg = await trang(b, '/booth/', kich=(1280, 800)); await vao(pg, 'admin@example.test')
+    tabs = await pg.evaluate("tabCo(TOI).map(t => t[0]).filter(t => ['hvc', 'dtn'].indexOf(t) < 0)")
+    for t in tabs: await pg.evaluate("t => tab(t)", t); await pg.wait_for_timeout(150)
+    await pg.evaluate("tab('tq')"); await pg.wait_for_timeout(900)
+    kt(await pg.evaluate("!!(TQD && TQD.length && TQ && $('cc').innerHTML && $('ds').innerHTML)"), 'đổi người: admin đã có số ở nhiều tab')
+    await pg.evaluate("window._dau = 1; TB_NHAP.tieu = 'dang go do'; $('inMa').innerHTML = 'x'"); await pg.click('button.ra'); await pg.wait_for_timeout(300)
+    kt(await pg.evaluate(con) == '' and await pg.evaluate("TQD === null && TQ === null && !Object.keys(TQ_SS).length && !Object.keys(CUNG_THU).length"), 'đổi người: đăng xuất thì mọi tab trống, số Tổng quan bị xoá (%s)' % await pg.evaluate(con))
+    await vao(pg, 'admin@example.test')
+    kt(await pg.evaluate("window._dau === 1 && TB_NHAP.tieu === 'dang go do'"), 'đổi người: đúng người đó vào lại thì không tải lại trang, chữ gõ dở còn')
+    kt(await pg.evaluate("khoaNguoi({ email: 'a', vai: 'admin' }) === khoaNguoi({ email: 'a', vai: 'admin', pv: ['CN1', 'CN2', 'CN3'] }) && khoaNguoi({ email: 'a', vai: 'ql', pv: ['CN1'] }) !== khoaNguoi({ email: 'a', vai: 'ql', pv: ['CN2'] })"), 'đổi người: admin mở phiên cũ hay vừa đăng nhập đều là một người')
+    rong = []
+    for t in tabs:
+        await pg.evaluate("t => tab(t)", t); await pg.wait_for_timeout(350)
+        if not (await pg.inner_text('#' + t)).strip(): rong.append(t)
+    kt(not rong and not pg._loi, 'đổi người: vào lại thì tab nào cũng có nội dung %s %s' % (rong, pg._loi))
+    await pg.evaluate("tab('tq')"); await pg.wait_for_timeout(600)
+    PHIEN_GIA['giu_cu'] = ('phien', asyncio.Event()); await pg.evaluate("TQ_LUC = 0; veTq(); ra(1)"); await pg.wait_for_timeout(200); PHIEN_GIA.pop('giu_cu')[1].set(); await pg.wait_for_timeout(400)
+    kt(await pg.evaluate("TQD === null && !$('tq').innerHTML"), 'đổi người: số về muộn sau khi đăng xuất bị bỏ')
+    await vao(pg, 'quanly@example.test')
+    kt(await pg.evaluate("TOI && TOI.vai === 'ql' && !window._dau && !TB_NHAP.tieu"), 'đổi người: quản lý vào sau admin thì trang tải lại, không còn gì của người trước')
+    await pg.evaluate("CN = ['CN1']; ra(1)"); await vao(pg, 'dh@example.test')
+    kt(await pg.evaluate("TOI && TOI.dh && CN.length === 3"), 'đổi người: điều hành vào sau quản lý 1 chi nhánh thì đủ 3 chi nhánh')
+    await pg.evaluate("moVo({ email: 'nv@example.test', vai: 'nv', pv: ['CN1'] })"); await pg.wait_for_timeout(200)
+    kt(await pg.evaluate("TOI === null && CN.length === 3 && /Tài khoản nhân viên/.test($('baoDN').textContent)"), 'đổi người: nhân viên bị từ chối thì không đổi danh sách chi nhánh')
+    await vao(pg, 'dh@example.test'); await pg.evaluate("window._dau = 1; ra(); luuTok({}); moVo({ email: 'dh@example.test', vai: 'dh', pv: ['CN1'] })"); await pg.wait_for_timeout(1500)
+    kt(await pg.evaluate("TOI && TOI.dh && !window._dau && !(TOI.pv || []).length"), 'đổi người: cùng email nhưng đổi quyền thì cũng tải lại')
+    await pg.evaluate("window._dau = 1; kemNgan('cc', {})"); await pg.wait_for_timeout(1500); k = [f for f in pg.frames if f.name == 'mfkem'][0]; await k.evaluate("ra()")
+    await vao(k, 'quanly@example.test'); await pg.wait_for_timeout(600)
+    kt(await pg.evaluate("TOI && TOI.vai === 'ql' && !window._dau"), 'đổi người: người khác đăng nhập trong ngăn mở kèm thì trang ngoài cũng tải lại')
+    kt(not pg._loi, 'đổi người: không lỗi JS %s' % pg._loi); await pg.close()
+    PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
+
+
 async def kiem_dieu_hanh(b):   # 25/12 vai điều hành: làm việc vận hành như admin, không có Cấu hình, Bản đồ, Văn phòng
     cu = dict(PHIEN_GIA); PHIEN_GIA['tok'] = ''
     async def vao(pg):
@@ -2548,7 +2586,7 @@ async def main():
         kt('Đã đặt' in await pg.inner_text('#tk') and await pg.locator('#tk button:text-is("Đổi PIN")').count() == 1, 'quản trị booth: admin đặt PIN in thử → Đã đặt + nút Đổi/Xoá')
         await pg.locator('#tk .the:has-text("PIN in thử")').screenshot(path='/tmp/kiem-thu/booth-pin-in-thu.png') if LUU_ANH else None
         await kiem_hai_lop(b)
-        await kiem_dieu_hanh(b); await kiem_hoa_von(b)
+        await kiem_dieu_hanh(b); await kiem_hoa_von(b); await kiem_doi_nguoi(b)
         for t in ('Phiên chụp', 'Mã ưu đãi'):
             await pg.evaluate("tab('%s')" % {'Phiên chụp': 'ph', 'Mã ưu đãi': 'ma'}[t]); await pg.wait_for_timeout(500)
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh .gopCuon button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)

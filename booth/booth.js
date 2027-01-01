@@ -1,4 +1,4 @@
-/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB, gioSo */
+/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB, gioSo, CUNG_THU:writable */
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 // máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare mirafilm-api)
 function mayChu() { return MC || (MC = cauHinh().then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' })); }
@@ -63,11 +63,19 @@ function doiMK() {
   }, function (x) { $('baoDN').textContent = x.message; if (/cũ/.test(x.message)) { $('doiCu').hidden = false; $('doiCu').value = ''; $('doiCu').focus(); } });
 }
 function ra(chuDong) {
-  $('doiForm').hidden = true; $('dnForm').hidden = false;
+  $('doiForm').hidden = true; $('dnForm').hidden = false; if (TOI) NGUOI_CU = khoaNguoi(TOI);
   if (chuDong) api('btThoat', ['']).catch(function () { });
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo(); phQuen(); stQuen(); hlQuen(); sbQuen(); kqQuen(); hvonQuen();
+  tqQuen(); dongNgan(); if ($('nganNoi')) $('nganNoi').innerHTML = '';
+  document.querySelectorAll('main > section, #viecGap, #gopThanh, #inMa, #tip, #toiEmail, #toiVai').forEach(function (e) { e.innerHTML = ''; });
 }
+// Ai vừa dùng trang này. Người khác (hoặc cùng người nhưng đổi quyền) đăng nhập thì tải lại cả trang, mọi biến trong bộ nhớ về đầu.
+// Cùng người vào lại sau khi hết phiên thì không tải lại, chữ đang gõ dở còn nguyên.
+var NGUOI_CU = '';
+function khoaNguoi(d) { return [d.email, d.vai, d.dh ? 1 : 0, d.pv && d.pv.length < 3 ? d.pv.slice().sort().join() : 'tat'].join('|'); }   // 'vao' trả đủ 3 chi nhánh cho admin, 'btDN' thì không gửi: coi như nhau
+function tqQuen() { clearInterval(GIO_TQ); TQD = TQ = null; TQ_LUC = TQ_GIO = 0; TQ_TU = ''; TQ_LUOT++; TQ_SS = {}; CUNG_THU = {}; TQ_VE = null; MAY_SONG = []; }
+function taiLaiTrang() { $('dnForm').hidden = true; $('dnMo').hidden = false; try { top.location.reload(); } catch (e) { location.reload(); } }   // đang nằm trong khung (Bản đồ, ngăn mở kèm) thì tải lại cả trang ngoài
 // 18/12 (Hào): chưa mở khoá thì không thấy tab nào (thanh dưới, menu Thêm, menu trái). Đăng xuất xoá luôn tên tab đã vẽ.
 function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
 function hienMk(b) { var i = $('dnMk'), h = i.type === 'password'; i.type = h ? 'text' : 'password'; b.classList.toggle('on', h); b.setAttribute('aria-label', h ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); i.focus(); }
@@ -100,13 +108,14 @@ function moVo(d) {
   if (d.vai === 'dh' || d.dh) d = Object.assign({}, d, { vai: 'admin', dh: true });   // 25/12 vai điều hành: như quản trị, trừ Cấu hình và Bản đồ
   document.body.classList.toggle('vaiDH', !!d.dh);
   if (d.doiMK && (d.ql || d.vai === 'ql')) { hienDoiMK(); return; }
-  if (d.pv && d.pv.length && d.pv.length < 3) { CN = d.pv.slice(); if (typeof TQ_CN !== 'undefined' && CN.indexOf(TQ_CN) < 0) TQ_CN = CN[0]; }   // quản lý: chỉ chi nhánh mình phụ trách (05/12)
   if (d.vai === 'nv') {   // tài khoản nhân viên: chỉ vào được nếu được tick Quản lý ở DS nhân viên (04/12)
     if (!d.ql) { api('btThoat', ['']).catch(function () { }); ra(); $('baoDN').textContent = 'Tài khoản nhân viên. Dùng mirafilm.vn/nhan-vien/'; return; }
     d = Object.assign({}, d, { vai: 'ql' });
   }
+  if (d.pv && d.pv.length && d.pv.length < 3) { CN = d.pv.slice(); if (typeof TQ_CN !== 'undefined' && CN.indexOf(TQ_CN) < 0) TQ_CN = CN[0]; }   // quản lý: chỉ chi nhánh mình phụ trách (05/12)
   try { if (d.vai === 'admin' && !d.dh) localStorage.setItem('mfbooth_bd', '1'); else localStorage.removeItem('mfbooth_bd') } catch (e) { }   // chỉ admin có Bản đồ
   if (window.sangBanDo && window.sangBanDo()) return;
+  if (NGUOI_CU && NGUOI_CU !== khoaNguoi(d)) { taiLaiTrang(); return; }
   TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = ''; khoa(false);
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
   $('toiVai').textContent = d.dh ? 'Điều hành' : d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
