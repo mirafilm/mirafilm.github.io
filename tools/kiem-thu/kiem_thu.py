@@ -901,7 +901,7 @@ VP_DH = {   # đúng dạng máy chủ trả cho vai điều hành (cloudflare/s
 }
 import datetime as _dhv
 _hn = _dhv.datetime.now(_dhv.timezone(_dhv.timedelta(hours=7))).strftime('%Y-%m-%d')
-HV_MAU = {'th': _hn[:7], 'hom': _hn, 'cap': '08:00 01/10', 'thieu': [], 'canh': [], 'cn': {'CN1': {'hv': 40000000, 'da': 10000000}, 'CN2': {'hv': 50000000, 'da': 15000000}, 'CN3': {'hv': 30000000, 'da': 33000000}}, 'hv': 120000000, 'da': 58000000, 'con': 15, 'soNgay': 31,
+HV_MAU = {'th': _hn[:7], 'hom': _hn, 'cap': '08:00 01/10', 'thieu': [], 'canh': [], 'cn': {'CN1': {'hv': 40000000, 'da': 10000000, 'moiNgay': 2000000}, 'CN2': {'hv': 50000000, 'da': 15000000, 'moiNgay': 2330000}, 'CN3': {'hv': 30000000, 'da': 33000000, 'moiNgay': 0}}, 'hv': 120000000, 'da': 58000000, 'con': 15, 'soNgay': 31,
           'moiNgay': 4130000, 'duBao': 150000000, 'ngayDat': _hn[:8] + '28', 'daDat': False, 'giay': 0.05, 'boc': 0.01, 'thangNguon': '2026-12', 'ghi': ['thue|CN2|1000000'],
           'chi': [['Thuê mặt bằng', 15000000, 20000000, 10000000], ['Lương nhân viên', 12000000, 15000000, 11000000], ['Quảng cáo <b>x</b>', 0, 2000000, 0]]}
 async def kiem_hoa_von(b):   # 01/01/2027 (Hào): hoà vốn tháng ở Tổng quan, chỉ quản trị và điều hành
@@ -913,16 +913,17 @@ async def kiem_hoa_von(b):   # 01/01/2027 (Hào): hoà vốn tháng ở Tổng q
         await pg.evaluate("TQK='nay';TQC='tat';tab('tq')"); await pg.wait_for_timeout(900); return pg
     for e, ten in (('admin@example.test', 'quản trị'), ('dh@example.test', 'điều hành')):
         pg = await mo(e); t = ' '.join((await pg.inner_text('#tqHv')).split())
-        kt('120.000.000đ' in t and '58.000.000đ (48%)' in t and '4.130.000đ mỗi ngày trong 15 ngày' in t and '150tr' in t and '33tr / 30tr' in t, 'hoà vốn: %s thấy đủ số (%s)' % (ten, t[:120]))
+        kt('120.000.000đ' in t and '58.000.000đ (48%)' in t and 'Còn thiếu 62.000.000đ, cần 4.130.000đ mỗi ngày trong 15 ngày' in t and '150tr' in t and '33tr / 30tr' in t, 'hoà vốn: %s thấy đủ số (%s)' % (ten, t[:120]))
         kt(len(PHIEN_GIA['hvGoi']) == 1, 'hoà vốn: %s vẽ lại nhiều lần chỉ tải 1 lần' % ten)
         if ten == 'quản trị':
             await pg.click('#tqHv summary'); await pg.wait_for_timeout(200); t = await pg.inner_text('#tqHv .hvonCach')
             kt('85.000.000đ' in t and '6.000đ (6%)' in t and '94%' in t and 'tháng 12/2026' in t and '08:00 01/10' in t and 'giá thuê mới của CN2' in t and '<b>x</b>' in t, 'hoà vốn: Cách tính đủ khoản, chữ lạ không thành thẻ HTML')
             await pg.evaluate("TQC='CN2';veTqMoi()"); await pg.wait_for_timeout(200); t = await pg.inner_text('#tqHv')
-            kt('50.000.000đ' in t and '35.000.000đ' in t and '120.000.000' not in t and '37.000.000đ' in t and await pg.evaluate("document.querySelector('#tqHv details').open"), 'hoà vốn: lọc 1 chi nhánh thì theo chi nhánh đó, phần Cách tính vẫn mở (%s)' % ' '.join(t.split()))
+            kt('50.000.000đ' in t and 'Còn thiếu 35.000.000đ' in t and '2.330.000đ' in t and '120.000.000' not in t and '37.000.000đ' in t and await pg.evaluate("document.querySelector('#tqHv details').open"), 'hoà vốn: lọc 1 chi nhánh thì theo chi nhánh đó, phần Cách tính vẫn mở (%s)' % ' '.join(t.split()))
             kt(await pg.evaluate("(a => a.indexOf('tqHv') === 1)([...document.querySelector('.tqTrai').children].map(x => x.id))"), 'hoà vốn: nằm ngay dưới thẻ Doanh thu')
             await pg.evaluate("TQC='tat';HVON_D=Object.assign({},HVON_D,{da:130000000,daDat:true});veTqMoi()"); kt('Đã hoà vốn từ' in await pg.inner_text('#tqHv') and 'mỗi ngày' not in await pg.inner_text('#tqHv'), 'hoà vốn: đã đạt thì báo đã đạt')
             await pg.evaluate("HVON_D=Object.assign({},HVON_D,{da:5e6,duBao:1e8,ngayDat:''});veTqMoi()"); kt('còn thiếu 20tr' in await pg.inner_text('#tqHv'), 'hoà vốn: dự báo không đủ thì nói còn thiếu')
+            kt(await pg.evaluate("(CN=['CN2'],veTqMoi(),document.querySelectorAll('#tqHv .hvonDong').length===3&&/120\\.000\\.000/.test(document.getElementById('tqHv').innerText)&&(CN=['CN1','CN2','CN3'],true))"), 'hoà vốn: quản lý 1 chi nhánh vừa đăng xuất trên cùng máy thì vẫn đủ 3 chi nhánh')
             await pg.evaluate("window._d=HVON_D;HVON_D=Object.assign({},_d,{canh:['điện nước CN1'],con:0,da:5e6});veTqMoi()"); t = await pg.inner_text('#tqHv')
             kt('Chưa có số: điện nước CN1' in t and await pg.evaluate("(TQC='CN3',veTqMoi(),!/điện nước/.test(document.getElementById('tqHv').innerText))") and 'Còn thiếu 115.000.000đ' in t and 'mỗi ngày' not in t, 'hoà vốn: thiếu khoản nhỏ thì báo, hết ngày mở cửa thì không ghi 0 ngày')
             await pg.evaluate("TQC='tat';HVON_D=Object.assign({},_d,{hv:null,thieu:['tiền thuê CN1'],cn:{CN1:{hv:null,da:1e6},CN2:{hv:null,da:0},CN3:{hv:null,da:0}}});veTqMoi()"); t = await pg.inner_text('#tqHv')
