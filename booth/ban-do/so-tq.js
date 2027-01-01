@@ -22,7 +22,8 @@ function MFBD_TQ(o) {
   }
   // hoà vốn tháng: cùng lệnh, cùng số với thẻ ở Tổng quan (booth/hoa-von.js). Tải riêng, doanh thu hỏng thì vẫn tải; 10 phút một lần, hỏng hoặc treo thì 1 phút sau gọi lại, câu trả lời về muộn bị bỏ
   const ngayVN = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), so0 = Number.isFinite;
-  const dungHv = d => d && /^\d{4}-\d\d$/.test(d.th) && d.cn && (d.thieu || so0(d.hv)) && so0(d.da) ? d : Promise.reject(new Error('Số hoà vốn không đúng dạng'));
+  const laNgay = x => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x), dsChu = x => x == null || (Array.isArray(x) && x.every(y => typeof y === 'string'));
+  const dungHv = d => d && /^\d{4}-\d\d$/.test(d.th) && laNgay(d.hom) && d.cn && (d.thieu || so0(d.hv)) && so0(d.da) && dsChu(d.thieu) && dsChu(d.canh) && (!d.ngayDat || laNgay(d.ngayDat)) && (d.duBao == null || so0(d.duBao)) ? d : Promise.reject(new Error('Số hoà vốn không đúng dạng'));
   function taiHv() {
     const nay = Date.now(); if (nay - T.hvDang < 6e4 || (T.hv && !T.hvHong && T.hv.hom === ngayVN() && nay - T.hvLuc < 595e3)) return;
     const doi = x => { const cu = T.hvHong; T.hvHong = x; o.ve(); if (cu !== x) o.giu(); }, lan = ++T.hvLan; T.hvDang = nay; o.goi('tcHvThang').then(dungHv).then(d => { if (lan !== T.hvLan) return; T.hv = d; T.hvLuc = Date.now(); T.hvDang = 0; doi(false); }, () => { if (lan !== T.hvLan) return; doi(true); });
@@ -70,11 +71,11 @@ function MFBD_TQ(o) {
   const dinhGio = k => { const v = {}; cuaKy(k.tu, k.den).forEach(p => { if (!p.them) { const g = +p.luc.slice(11, 13); v[g] = (v[g] || 0) + (p.tm || 0) + (p.ck || 0); } }); const g = Object.keys(v).filter(x => x >= 8).sort((x, y) => v[y] - v[x] || x - y)[0]; return g && v[g] > 0 ? ['Đỉnh ' + g + 'h: ', tien(v[g])] : null; };
   const h3 = (ten, ...phai) => e('div', { cls: 'dt-h3' }, e('h3', {}, ten), phai.some(Boolean) ? e('span', {}, phai) : null);
   function khoi() {
-    if (!H.ds || !H.cfg) return o.khoi('Doanh thu', null, e('p', {}, H.phHong ? 'Chưa đọc được doanh thu. Trang tự thử lại sau một phút.' : 'Đang lấy số từ máy chủ…'));
+    if (!H.ds || !H.cfg) return o.khoi('Doanh thu', null, e('p', {}, H.phHong ? 'Chưa đọc được doanh thu. Trang tự thử lại sau một phút.' : 'Đang lấy số từ máy chủ…'), hoaVon());
     const n = hn(), k = kyCua(T.k, n, bay()), sd = soDo(H.cfg), live = sd.cn.filter(c => c.live).map(c => c.ma), chua = sd.cn.filter(c => !c.live).map(c => c.ma), cns = T.cn ? [T.cn] : live, motNgay = T.k === 'nay' || T.k === 'qua', ss0 = T.k === 'nay' ? { ngay: [k.stu], ds: H.ds.filter(p => p.luc.slice(0, 10) === k.stu) } : k.thu ? T.ss[k.tu] : null, ss = ss0 && ss0.ngay && ss0.ngay.length ? ss0 : null, du = !!T.cuTu && T.cuTu <= tuCan();
     const nay = cuaKy(k.tu, k.den), so = k.thu ? (ss ? ss.ds.filter(p => thuocCn(p) && (!k.sgio || p.luc.slice(11, 19) <= k.sgio)) : []) : du || k.stu >= luiNgay(n, 2) ? cuaKy(k.stu, k.sden, k.sgio) : [], chia = c => gomTB(c ? so.filter(p => p.cn === c) : so, k.thu && ss ? ss.ngay.length : 1), a = gom(nay), b = chia(), cu = Date.now() - H.luc > 15 * 6e4, hien = k.tu >= luiNgay(n, 2) || du;
     const loc = (t, them) => () => o.mo(t, { ky: T.k, cn: T.cn, ...them }), dauDe = e('div', { cls: 'dt-loc' }, chon('Thời gian', KY, T.k, v => { T.k = v; }), chon('Chi nhánh', [['', 'Cả ' + live.length + ' chi nhánh']].concat(live.map(c => [c, c])), T.cn, v => { T.cn = v; })), h = [], sub = e('span', { cls: cu || H.caHong ? 'cam' : '' }, (cu ? ' Số cũ, lấy lúc ' : ' Cập nhật ') + new Date(H.luc).toTimeString().slice(0, 5) + '.' + (H.caHong ? ' Chưa đọc được Chốt ca, số có thể thiếu.' : ''));
-    if (!hien) { h.push(e('p', {}, T.hong ? 'Chưa đọc được các ngày trước. Trang tự thử lại sau một phút.' : 'Đang lấy các ngày trước…')); return o.khoi('Doanh thu', { phai: dauDe }, ...h); }
+    if (!hien) { h.push(e('p', {}, T.hong ? 'Chưa đọc được các ngày trước. Trang tự thử lại sau một phút.' : 'Đang lấy các ngày trước…'), hoaVon()); return o.khoi('Doanh thu', { phai: dauDe }, ...h); }
     // kỳ dài so theo Chốt ca nên không cần đủ số phiên; so một ngày thì ít lượt quá là số nhiễu
     const thieu = kyThieu(k, sd.cn.filter(c => !T.cn || c.ma === T.cn).map(c => c.live)), chuaSo = thieu.tien, hongSo = k.thu && !ss0 && T.ssHong[k.tu];
     const du1 = x => !H.caHong && !(cu && !k.thu) && !chuaSo && x.dt > 0 && (x.n >= 5 || !motNgay), duSo = du1(b), duPh = duSo && !thieu.phien, chuSo = k.thu ? ss ? (ss.ngay.length > 1 ? 'trung bình ' : '') + chuCungThu(ss.ngay) + (k.sgio ? ', cùng giờ' : '') : '' : k.chu;
