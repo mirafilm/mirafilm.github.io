@@ -1,6 +1,6 @@
 // 01/01/2027 (Hào): thẻ "Hoà vốn tháng" ở Tổng quan. Chỉ quản trị và vai điều hành; quản lý không có thẻ, máy chủ cũng từ chối lệnh tcHvThang.
 // Mọi phép tính nằm ở máy chủ, ở đây chỉ vẽ. Số tải riêng, không bắt Tổng quan chờ, 10 phút mới tải lại 1 lần (Tổng quan vẽ lại mỗi 2 phút).
-/* global $, esc, tien, trieu, goi, ngay, thuNgay, TOI, TQC, MAU_CN */
+/* global $, esc, tien, trieu, goi, thuNgay, TOI, TQC, MAU_CN */
 /* exported hvonO, hvonTai, hvonQuen, HVON_MO */
 var HVON_CN = ['CN1', 'CN2', 'CN3'];   // danh sách riêng: biến CN của trang bị thu hẹp khi quản lý đăng nhập trước trên cùng máy
 var HVON_D = null, HVON_LUC = 0, HVON_DANG = 0, HVON_LOI = '', HVON_DN = 0, HVON_MO = false;   // HVON_DN đổi khi đăng xuất hoặc tải lại: kết quả đang tải của người trước bị bỏ
@@ -9,13 +9,13 @@ function hvonQuen() { HVON_DN++; HVON_D = null; HVON_LUC = 0; HVON_DANG = 0; HVO
 function hvonO() { return hvonXem() ? '<div class="the hvonThe" id="tqHv">' + hvonTrong() + '</div>' : ''; }
 function hvonVe() { var e = $('tqHv'); if (e) e.innerHTML = hvonTrong(); }
 function hvonTai(ep) {
-  if (!hvonXem() || (HVON_DANG && Date.now() - HVON_DANG < 3e4) || (!ep && HVON_D && HVON_D.hom === ngay(new Date()) && Date.now() - HVON_LUC < 6e5)) return;
+  if (!hvonXem() || (HVON_DANG && Date.now() - HVON_DANG < 3e4) || (!ep && HVON_D && HVON_D.hom === new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) && Date.now() - HVON_LUC < 6e5)) return;
   var dn = ++HVON_DN; HVON_DANG = Date.now();   // treo quá 30 giây thì lần vẽ sau gọi lại, câu trả lời cũ bị bỏ
   if (ep) { HVON_LOI = ''; hvonVe(); }
   goi('tcHvThang').then(function (d) { if (dn !== HVON_DN) return; HVON_D = d; HVON_LUC = Date.now(); HVON_LOI = ''; HVON_DANG = 0; hvonVe(); },
     function (e) { if (dn !== HVON_DN) return; HVON_DANG = 0; HVON_LOI = e.message || 'Lỗi'; hvonVe(); });
 }
-function hvonPt(da, hv) { return hv > 0 ? Math.floor(da / hv * 100) : 100; }
+function hvonPt(da, hv) { return hv > 0 ? Math.floor(da * 100 / hv) : 100; }
 function hvonThanh(pt, mau) { return '<span class="hvonThanh" aria-hidden="true"><i style="width:' + Math.min(100, Math.max(0, pt)) + '%;background:' + mau + '"></i></span>'; }
 function hvonPhan(x) { return (x * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%'; }
 function hvonTrong() {
