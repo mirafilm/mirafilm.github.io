@@ -996,6 +996,8 @@ async def kiem_doi_nguoi(b):   # 02/01/2027: đăng xuất rồi người khác 
     for t in ('at', 'ma', 'dg', 'gia'):   # hết phiên khi tab còn đang tải: không được sinh lỗi JS
         await pg.evaluate("t => tab(t)", t); await asyncio.sleep(.4); PHIEN_GIA['tok'] = ''; await pg.evaluate("t => { tab(t); if (t === 'gia') { taiKhung(); goi('vao'); } }", t); await asyncio.sleep(.5)
         kt(await pg.evaluate("TOI === null && /đã hết/.test($('baoDN').textContent)") and not pg._loi, 'đổi người: hết phiên ở tab %s thì về màn đăng nhập, không lỗi JS %s' % (t, pg._loi)); await vao(pg, 'admin@example.test')
+    r = await pg.evaluate("new Promise(x => { const d = Object.assign({}, TOI); TQK = 'qua'; TQD = null; TQ_LUC = 0; tab('tq'); setTimeout(() => { CUNG_THU = { treo: 1 }; moVo(d); setTimeout(() => x([!!CUNG_THU.treo, !!TQD, $('tq').innerText.includes('chưa có số')]), 1500); }, 50); })")
+    kt(r[:2] == [False, True], 'đổi người: đăng nhập gửi 2 lần thì số đang tải được tải lại, không treo (%s)' % r); await pg.evaluate("TQK = 'nay'")
     await pg.evaluate("window._in = 0; window.print = () => window._in++; tab('ma')"); await asyncio.sleep(.5)
     PHIEN_GIA['giu_cu'] = ('maPhat', asyncio.Event()); await pg.evaluate("MA_DS = [{ ma: '482913', gia: 30000 }]; chon = () => ['482913']; window.confirm = () => true; inDs()"); await asyncio.sleep(.2)
     await pg.evaluate("ra(1)"); PHIEN_GIA.pop('giu_cu')[1].set(); await asyncio.sleep(.5)

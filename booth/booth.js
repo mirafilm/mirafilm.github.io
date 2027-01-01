@@ -130,6 +130,7 @@ function moVo(d) {
   try { if (d.vai === 'admin' && !d.dh) localStorage.setItem('mfbooth_bd', '1'); else localStorage.removeItem('mfbooth_bd') } catch (e) { }   // chỉ admin có Bản đồ
   if (window.sangBanDo && window.sangBanDo()) return;
   var cu = nguoiNgoai() || NGUOI_CU; if (cu && cu !== khoaNguoi(d)) { taiLaiTrang(); return; }
+  if (TOI) { tqQuen(); hangQuen(); }   // bấm đăng nhập 2 lần liền: câu trả lời thứ hai bỏ các lượt đang tải, nên tải lại từ đầu
   TOI = d; LUOT_VAO++; $('dangNhap').style.display = 'none'; $('vo').style.display = ''; khoa(false);
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
   $('toiVai').textContent = d.dh ? 'Điều hành' : d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
