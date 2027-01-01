@@ -17,7 +17,7 @@ async function goi(lenh, a) {
 }
 const HET = /Phiên đăng nhập đã hết/, CAM = /không có quyền/;
 function cho(cau, nut) { let c = $('cho'); if (!c) { c = e('div', { id: 'cho', cls: 'cho', role: 'status' }); $('app').append(c); } c.replaceChildren(e('p', {}, cau), ...(nut ? [nut] : [])); }
-function hetPhien() { luu('mfbooth_vao'); luu('mfbd_xem'); cho('Phiên đăng nhập đã hết.', e('a', { cls: 'chinh', href: '/booth/' }, 'Đăng nhập lại')); }
+function hetPhien() { luu('mfbooth_vao'); luu('mfbd_xem'); if (window.__bd) return location.reload(); cho('Phiên đăng nhập đã hết.', e('a', { cls: 'chinh', href: '/booth/' }, 'Đăng nhập lại')); }
 async function batDau() {
   cho('Đang mở…');
   try { const d = await goi('bdXem'); luu('mfbooth_bd', '1'); $('cho').remove(); dung(d); }

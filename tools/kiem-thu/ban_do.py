@@ -272,6 +272,10 @@ async def thu(b, K):
     await pg.click('a.chinh'); await pg.wait_for_timeout(700); kt(pg.url.endswith('/booth/') and await pg.is_visible('#dnEmail'), 'bản đồ: bấm Đăng nhập lại → màn đăng nhập /booth')
     await pg.fill('#dnEmail', 'admin@mirafilm.vn'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_timeout(1800); kt(pg.url.endswith('/booth/ban-do/') and await pg.locator('.nut').count() > 5, 'admin đăng nhập trên máy tính → vào thẳng bản đồ (%s)' % pg.url); await xong(pg, 'đăng nhập')
 
+    pg = await mo('/booth/ban-do/', (1366, 768)); co = 'Doanh thu' in await pg.inner_text('body'); P['tok'] = ''
+    await pg.evaluate("__bd.mo('bo', 'anh', '/booth/#cc')"); await pg.wait_for_timeout(1800); t = await pg.inner_text('body')
+    kt(co and 'Đăng nhập lại' in t and 'Doanh thu' not in t and len(pg.frames) == 1, 'bản đồ: hết phiên khi đang mở → dọn sạch số và khung, mời đăng nhập (%s)' % t[:120].replace('\n', ' ')); await xong(pg, 'hết phiên giữa chừng')
+
     # mở đầu
     pg = await mo('/booth/', (1366, 768)); kt(pg.url.endswith('/booth/ban-do/'), 'admin, màn rộng: /booth mở bản đồ trước')
     await pg.goto('http://127.0.0.1:%d/booth/#cc' % K['CONG']); await pg.wait_for_timeout(1000); kt('ban-do' not in pg.url and await pg.is_visible('#cc'), 'link có #tab (thông báo, Bản tin) vẫn mở đúng tab /booth')

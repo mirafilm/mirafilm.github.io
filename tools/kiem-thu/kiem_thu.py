@@ -989,6 +989,18 @@ async def kiem_doi_nguoi(b):   # 02/01/2027: đăng xuất rồi người khác 
     await pg.evaluate("window._dau = 1; kemNgan('cc', {})"); await pg.wait_for_timeout(1500); k = [f for f in pg.frames if f.name == 'mfkem'][0]; await k.evaluate("ra()")
     await vao(k, 'quanly@example.test'); await pg.wait_for_timeout(600)
     kt(await pg.evaluate("TOI && TOI.vai === 'ql' && !window._dau"), 'đổi người: người khác đăng nhập trong ngăn mở kèm thì trang ngoài cũng tải lại')
+    PHIEN_GIA['tok'] = 'tok-ql'; await pg.evaluate("ra(1)"); await vao(pg, 'admin@example.test')
+    for t in ('at', 'ma', 'dg'):   # hết phiên khi tab còn đang tải: không được sinh lỗi JS
+        await pg.evaluate("t => tab(t)", t); await asyncio.sleep(.4); PHIEN_GIA['tok'] = ''; await pg.evaluate("t => tab(t)", t); await asyncio.sleep(.4)
+        kt(await pg.evaluate("TOI === null && /đã hết/.test($('baoDN').textContent)") and not pg._loi, 'đổi người: hết phiên ở tab %s thì về màn đăng nhập, không lỗi JS %s' % (t, pg._loi)); await vao(pg, 'admin@example.test')
+    await pg.evaluate("window._in = 0; window.print = () => window._in++; tab('ma')"); await asyncio.sleep(.5)
+    PHIEN_GIA['giu_cu'] = ('maPhat', asyncio.Event()); await pg.evaluate("MA_DS = [{ ma: '482913', gia: 30000 }]; chon = () => ['482913']; window.confirm = () => true; inDs()"); await asyncio.sleep(.2)
+    await pg.evaluate("ra(1)"); PHIEN_GIA.pop('giu_cu')[1].set(); await asyncio.sleep(.5)
+    kt(await pg.evaluate("!$('inMa').innerHTML && !window._in"), 'đổi người: in phiếu trả lời muộn sau khi đăng xuất thì không in')
+    await vao(pg, 'admin@example.test'); await pg.evaluate("kemNgan('cc', {})"); await asyncio.sleep(1.2); PHIEN_GIA['tok'] = ''
+    await [f for f in pg.frames if f.name == 'mfkem'][0].evaluate("tab('ds')"); await asyncio.sleep(.5)
+    kt(await pg.evaluate("TOI === null && !$('kemNgan') && !$('cc').innerHTML && !document.querySelector('#vo').offsetWidth"), 'đổi người: hết phiên trong ngăn mở kèm thì trang ngoài về màn đăng nhập')
+    await vao(pg, 'admin@example.test'); kt(await pg.evaluate("new Promise(k => { CDM.hang.then(() => k(true)); setTimeout(() => k(false), 500); })"), 'đổi người: vào lại thì hàng chờ lưu cài đặt còn chạy')
     kt(not pg._loi, 'đổi người: không lỗi JS %s' % pg._loi); await pg.close()
     PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
 

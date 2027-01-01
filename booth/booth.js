@@ -1,4 +1,4 @@
-/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB, gioSo, CUNG_THU:writable */
+/* global laMay, gom, soDo, ghepTq, kyCua, taiCungThu, chuCungThu, gomTB, gioSo, CUNG_THU:writable, CDM, PB_GUI:writable, ST_HANG:writable, ST_CHO:writable, DV_TD:writable, PX_TT:writable, PX_HOI:writable */
 var EXEC_GS = 'https://script.google.com/macros/s/AKfycbwlFXcjLfOWkJnCVFGAfjIC0S4kvj90G1Ccx32zXA0B_UViWO_xqvpFQU_FyQSAQokzHg/exec', MC = null;
 // máy chủ booth: may_chu_booth trong cau-hinh/mirafilm.json (Cloudflare mirafilm-api)
 function mayChu() { return MC || (MC = cauHinh().then(function (c) { return (c.may_chu_booth || EXEC_GS) + '?api=1' })); }
@@ -27,8 +27,19 @@ function api(fn, args) {
   return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }), credentials: 'include', redirect: 'follow' }) })
     .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) { var e = new Error(j.err || 'Lỗi'); e.can = j.can; throw e; } return j.d; });
 }
+// Đăng xuất hoặc hết phiên thì LUOT_VAO đổi: câu trả lời của lượt trước bị bỏ hẳn (không gọi then lẫn catch), nên không vẽ lại, không in ra màn đăng nhập.
+// Hàng chờ nào nối nhiều lượt goi() thì phải đặt lại trong hangQuen().
+var LUOT_VAO = 0;
 function goi(lenh, a) {
-  return api('btQL', ['', lenh, a || {}]).catch(function (e) { if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; } throw e; });
+  var l = LUOT_VAO;
+  return new Promise(function (ok, loi) {
+    api('btQL', ['', lenh, a || {}]).then(function (d) { if (l === LUOT_VAO) ok(d); }, function (e) {
+      if (l !== LUOT_VAO) return; if (/Phiên đăng nhập đã hết/.test(e.message)) hetPhien(e.message); else loi(e); });
+  });
+}
+function hetPhien(cau) {   // trong khung: về màn đăng nhập của trang ngoài, không đăng nhập ngay trong khung
+  if (self !== top) try { if (parent.__bd) { top.location.reload(); return; } if (parent.hetPhien) { parent.hetPhien(cau); return; } } catch (e) { /* trang ngoài khác tên miền */ }
+  var mo = TOI; ra(); if (mo) $('baoDN').textContent = cau;
 }
 // 17/12: câu báo hiện ở thanh báo nổi phía dưới (chung/nut.js), không còn nằm cuối trang phải cuộn tìm
 function bao(t, ok) { if (window.MF_NUT) window.MF_NUT.bao(t, ok); else $('bao').textContent = t || ''; }
@@ -63,18 +74,20 @@ function doiMK() {
   }, function (x) { $('baoDN').textContent = x.message; if (/cũ/.test(x.message)) { $('doiCu').hidden = false; $('doiCu').value = ''; $('doiCu').focus(); } });
 }
 function ra(chuDong) {
-  $('doiForm').hidden = true; $('dnForm').hidden = false; if (TOI) NGUOI_CU = khoaNguoi(TOI);
+  $('doiForm').hidden = true; $('dnForm').hidden = false; if (TOI) NGUOI_CU = khoaNguoi(TOI); LUOT_VAO++;
   if (chuDong) api('btThoat', ['']).catch(function () { });
   TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo(); phQuen(); stQuen(); hlQuen(); sbQuen(); kqQuen(); hvonQuen();
-  tqQuen(); dongNgan(); if ($('nganNoi')) $('nganNoi').innerHTML = '';
+  tqQuen(); hangQuen(); dongNgan(); if ($('nganNoi')) $('nganNoi').innerHTML = '';
   document.querySelectorAll('main > section, #viecGap, #gopThanh, #inMa, #tip, #toiEmail, #toiVai').forEach(function (e) { e.innerHTML = ''; });
 }
 // Ai vừa dùng trang này. Người khác (hoặc cùng người nhưng đổi quyền) đăng nhập thì tải lại cả trang, mọi biến trong bộ nhớ về đầu.
-// Cùng người vào lại sau khi hết phiên thì không tải lại, chữ đang gõ dở còn nguyên.
+// Cùng người vào lại sau khi hết phiên thì không tải lại, để giữ chữ gõ dở ở các ô có lưu nháp (Thông báo NV, Sổ lỗi).
 var NGUOI_CU = '';
 function khoaNguoi(d) { return [d.email, d.vai, d.dh ? 1 : 0, d.pv && d.pv.length < 3 ? d.pv.slice().sort().join() : 'tat'].join('|'); }   // 'vao' trả đủ 3 chi nhánh cho admin, 'btDN' thì không gửi: coi như nhau
 function tqQuen() { clearInterval(GIO_TQ); TQD = TQ = null; TQ_LUC = TQ_GIO = 0; TQ_TU = ''; TQ_LUOT++; TQ_SS = {}; CUNG_THU = {}; TQ_VE = null; MAY_SONG = []; }
+function hangQuen() { clearTimeout((CDM.tre || {}).hen); CDM.tre = null; CDM.cho = 0; CDM.hang = Promise.resolve(); PB_GUI = null; ST_HANG = {}; ST_CHO = {}; DV_TD = null; PX_TT = {}; PX_HOI = {}; }
+function nguoiNgoai() { try { return self === top || !parent.khoaNguoi ? '' : parent.TOI ? khoaNguoi(parent.TOI) : parent.NGUOI_CU; } catch (e) { return ''; } }   // ngăn mở kèm: người đang mở trang ngoài
 function taiLaiTrang() { $('dnForm').hidden = true; $('dnMo').hidden = false; try { top.location.reload(); } catch (e) { location.reload(); } }   // đang nằm trong khung (Bản đồ, ngăn mở kèm) thì tải lại cả trang ngoài
 // 18/12 (Hào): chưa mở khoá thì không thấy tab nào (thanh dưới, menu Thêm, menu trái). Đăng xuất xoá luôn tên tab đã vẽ.
 function khoa(c) { document.body.classList.toggle('khoa', c); $('dnMo').hidden = true; if (c) { $('navDuoi').innerHTML = ''; $('themDs').innerHTML = ''; $('nav').innerHTML = ''; $('themSheet').classList.remove('mo'); } }
@@ -115,7 +128,7 @@ function moVo(d) {
   if (d.pv && d.pv.length && d.pv.length < 3) { CN = d.pv.slice(); if (typeof TQ_CN !== 'undefined' && CN.indexOf(TQ_CN) < 0) TQ_CN = CN[0]; }   // quản lý: chỉ chi nhánh mình phụ trách (05/12)
   try { if (d.vai === 'admin' && !d.dh) localStorage.setItem('mfbooth_bd', '1'); else localStorage.removeItem('mfbooth_bd') } catch (e) { }   // chỉ admin có Bản đồ
   if (window.sangBanDo && window.sangBanDo()) return;
-  if (NGUOI_CU && NGUOI_CU !== khoaNguoi(d)) { taiLaiTrang(); return; }
+  var cu = nguoiNgoai() || NGUOI_CU; if (cu && cu !== khoaNguoi(d)) { taiLaiTrang(); return; }
   TOI = d; $('dangNhap').style.display = 'none'; $('vo').style.display = ''; khoa(false);
   $('toiEmail').innerHTML = '<b>' + esc(d.ten || d.email) + '</b> · ' + esc(d.email);
   $('toiVai').textContent = d.dh ? 'Điều hành' : d.vai === 'admin' ? 'Quản trị' : 'Quản lý';
