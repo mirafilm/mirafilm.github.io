@@ -282,6 +282,8 @@ def gia_lap(fn, a):
                     'choCK': [{'ma': 'MF1-1204-09', 'ten': 'Minh', 'sdt': '', 'gio': '16:40', 'phut': 10, 'tien': 50000, 'tt': 'cho_ck', 'ttNhan': 'Chờ CK', 'gy': '', 'phong': 'The Elevator', 'ngayNhan': 'Hôm nay'}],
                     'hoanTac': 'ht-1' if x.get('fn') == 'moiVao' else '',
                     'sap': [{'ma': 'MF1-1205-01', 'ten': 'An', 'sdt': '0900000000', 'maDoi': 'K7P2XM', 'gio': '10:00', 'phut': 10, 'tien': 50000, 'tt': 'da_xn', 'ttNhan': 'Đã cọc', 'gy': '', 'phong': 'The Pop Art', 'ngayNhan': 'T7 05/12'}]}
+        if lenh == 'luong' and PHIEN_GIA.get('luong'):   # 02/01/2027 tab Lương của quản lý, lấy từ nhan-vien/luong-mau.js
+            return {**PHIEN_GIA['luong'], 'th': a[2].get('th') or PHIEN_GIA['luong']['th']}
         if lenh == 'caToi' and PHIEN_GIA.get('lt'):   # 02/01/2027 máy chủ gửi lương cuối
             return LUONG_TOI
         if lenh == 'caToi':
@@ -1925,11 +1927,11 @@ async def main():
         PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(500); kt(len(PHIEN_GIA['chi']) == so_chi + 1 and await pg.input_value('#ccChiSo') == '', 'chốt ca: chạm Lưu khoản chi hai lần lúc số két chưa về → chỉ ghi một khoản')
         PHIEN_GIA['chi'] = PHIEN_GIA['chi'][:so_chi]; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(400)
         # 02/01/2027 Ca của tôi: số lương người trước về muộn, sau khi đã đổi người → không hiện, không lưu vào máy
-        PHIEN_GIA['lt'] = True; await pg.evaluate("chonTabNV('tabLich')"); await pg.wait_for_timeout(600); coA = 'Lương tháng 1/2027' in await pg.inner_text('#tabLich')
+        PHIEN_GIA['lt'] = True; await pg.evaluate("chonTabNV('tabLich')"); await pg.wait_for_timeout(500); await pg.click('#dkChe >> text=Ca của tôi'); await pg.wait_for_timeout(500); coA = 'Lương tháng 1/2027' in await pg.inner_text('#tabLich')
         giu = asyncio.Event(); PHIEN_GIA['giu_cu'] = ('caToi', giu); await pg.evaluate("DangKy.mo()"); await pg.wait_for_timeout(200); PHIEN_GIA.pop('lt'); await vao_lai('khac@example.test')
         sach = await pg.evaluate("document.getElementById('dkNoi').innerHTML === ''"); await pg.evaluate("chonTabNV('tabLich')"); cho = await pg.inner_text('#tabLich')
         PHIEN_GIA.pop('giu_cu', None); giu.set(); await pg.wait_for_timeout(600); t = await pg.inner_text('#tabLich'); luu = await pg.evaluate("localStorage.getItem('mfnv_c||caToi|{}') || ''")
-        kt(coA and sach and 'Lương tháng 1/2027' not in cho + t and 'Tháng 1/2027' not in luu, 'lịch: đổi người trên cùng máy → không thấy, không lưu lương người trước'); await pg.evaluate("DangKy.mo()"); await pg.wait_for_timeout(500)
+        kt(coA and sach and 'Lương tháng 1/2027' not in cho + t and 'Tháng 1/2027' not in luu, 'lịch: đổi người trên cùng máy → không thấy, không lưu lương người trước %s' % [coA, sach, 'Lương tháng 1/2027' in cho, 'Lương tháng 1/2027' in t, 'Tháng 1/2027' in luu]); await pg.evaluate("DangKy.mo()"); await pg.wait_for_timeout(500)
         kt('Tháng 12/2026' in await pg.inner_text('#tabLich'), 'lịch: người sau vẫn tải được lương của mình'); PHIEN_GIA.pop('emNV')
         await pg.click('#thanh >> text=Ca'); await pg.evaluate("document.getElementById('tabChot').innerHTML=''"); await pg.click('#thanh >> text=Chốt ca'); await pg.wait_for_timeout(500)
         kt(await pg.input_value('#ccBG') == '8.200.000' and 'mfcc|CN1|2026-12-04|Ca 2' in await pg.evaluate('Object.keys(localStorage).join()'), 'chốt ca: nháp tự lưu trong máy (mở lại vẫn còn)')
@@ -2249,6 +2251,21 @@ async def main():
                 await pg.set_viewport_size({'width': 1280, 'height': 420}); kt(await pg.evaluate("(()=>{var t=document.getElementById('thanh');t.scrollTop=9999;var b=[...t.querySelectorAll('button')].filter(x=>x.offsetParent).pop().getBoundingClientRect();return b.bottom<=innerHeight})()"), 'thanh trái: cửa sổ thấp cuộn tới nút cuối')
             kt((n[0] < 100 and n[1] > 700 and n[2] > 1000) if w > 1000 else (n[1] <= 64 and n[2] <= w), 'quản lý %dpx: %s %s' % (w, 'cột tab bên trái, nội dung rộng' if w > 1000 else 'như điện thoại', n))
             kt(not xau, 'quản lý %dpx: mọi tab không tràn ngang, không cắt chữ %s' % (w, xau)); kt(not pg._loi, 'quản lý %dpx: không lỗi JS %s' % (w, pg._loi)); await pg.close()
+        # 02/01/2027 đổi người trên cùng máy: quản lý đang xem Lương rồi đăng xuất, nhân viên vào sau không thấy gì của quản lý, kể cả câu trả lời về muộn
+        pg = await trang(b, '/nhan-vien/#luong-2026-11', kich=(390, 844)); await pg.add_script_tag(path=os.path.join(GOC, 'nhan-vien/luong-mau.js')); await pg.wait_for_timeout(700)
+        PHIEN_GIA['luong'] = await pg.evaluate("LuongMau({ th: '', cn: ['CN1', 'CN3'] })"); await pg.evaluate("chonTabNV('tabDuyet')"); await pg.wait_for_timeout(500)
+        ten = PHIEN_GIA['luong']['nguoi'][0]['ten']; co = await pg.locator('#lgNoi').is_visible() and ten in await pg.evaluate("document.getElementById('lgNoi').textContent")
+        kt(co and await pg.evaluate("document.querySelector('#lgTheo summary').textContent.includes('tháng 11')"), 'quản lý: chuông nhắc duyệt lương mở đúng tháng còn việc')
+        giu = asyncio.Event(); PHIEN_GIA['giu_cu'] = ('luong', giu); await pg.evaluate("LuongQL.mo()"); await pg.wait_for_timeout(200); PHIEN_GIA['ql'] = False
+        await pg.evaluate("document.getElementById('nThoat').click()"); await pg.wait_for_selector('#fDN', state='visible'); await pg.fill('#em', 'NV01'); await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(700)
+        PHIEN_GIA.pop('giu_cu'); giu.set(); await pg.wait_for_timeout(500)
+        kt(await pg.evaluate("['lgNoi', 'dyNoi', 'vqlNoi'].every(x => !document.getElementById(x).innerHTML) && !document.querySelector('#segQL .vq-dem:not(:empty)')") and await pg.locator('#tabCa').is_visible() and not await pg.locator('#tabDuyet').is_visible() and not pg._loi, 'quản lý đăng xuất, nhân viên vào cùng máy: không thấy bảng lương, việc quản lý; mở ở tab Ca %s' % pg._loi)
+        # lệnh của người trước trả "hết phiên" đúng lúc người sau đang vào: không đẩy người sau ra, nút Đăng nhập không kẹt
+        await pg.evaluate("(()=>{const f=window.fetch;window.THA=[];window.fetch=(u,o)=>{const t=o&&String(o.body)||'';if(t.includes('\"caToi\"'))return new Promise(r=>THA.push(()=>r({json:()=>Promise.resolve({ok:false,err:'Phiên đăng nhập đã hết – đăng nhập lại'})})));return t.includes('\"vao\"')?new Promise(r=>setTimeout(r,500)).then(()=>f(u,o)):f(u,o)}})()")
+        await pg.evaluate("chonTabNV('tabLich')"); await pg.wait_for_timeout(500); await pg.evaluate("document.getElementById('nThoat').click()"); await pg.wait_for_selector('#fDN', state='visible'); await pg.fill('#em', 'NV01'); await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(250)
+        giu = await pg.evaluate("THA.length"); await pg.evaluate("THA.forEach(x => x())"); await pg.wait_for_timeout(1200)
+        kt(giu == 1 and await pg.locator('#mChinh').is_visible() and not await pg.locator('#fDN').is_visible() and not await pg.evaluate("document.getElementById('nDN').disabled"), 'đổi người: câu "hết phiên" của người trước về muộn không đẩy người sau ra, không kẹt nút Đăng nhập')
+        PHIEN_GIA.pop('luong'); await pg.close()
         PHIEN_GIA['ql'] = False
         pg = await trang(b, '/nhan-vien/', kich=(1280, 800)); await pg.wait_for_timeout(900); n = await pg.evaluate(KHUNG); await pg.evaluate("chonTabNV('tabUuDai')"); await pg.wait_for_timeout(500)
         kt(n[2] < 700 and await pg.locator('#tabUuDai .hang2').count() > 0 and not await pg.evaluate("document.body.classList.contains('ql-pc')") and await pg.locator('#udTao').count() == 0, 'nhân viên trên máy tính: giữ khung như cũ %s' % n); await pg.close()

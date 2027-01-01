@@ -11,7 +11,7 @@
     var t = th.tong, dat = th.ca.filter(function (c) { return c.thuong; }).length;
     var cho = !th.chay && th.tuan.some(function (w) { return w.d && w.d !== 'ok'; });   // tháng đã hết mà còn tuần chưa duyệt: số còn có thể đổi
     return '<div class="the lt"><h2>Lương ' + e(th.nhan.toLowerCase()) + (th.chay ? ', tạm tính' : cho ? ', chờ duyệt' : '') + '</h2><p class="lt-to"><b>' + tien(t.tong) + 'đ</b></p>' +
-      (th.lech ? '<p class="lt-lech">' + (t.tong + th.lech ? 'Bảng lương đang ghi ' + tien(t.tong + th.lech) + 'đ, khác số trên.' : 'Bảng lương chưa có tên bạn ở tháng này.') + ' Nhắn quản lý kiểm lại.</p>' : '') +
+      (th.lech ? '<p class="lt-lech">' + (t.tong + th.lech ? 'Bảng lương đang ghi ' + tien(t.tong + th.lech) + 'đ, khác số trên.' : 'Bảng lương chưa có tên bạn ở tháng này.') + (th.lechDem ? ' Bảng lương cập nhật mỗi đêm. Hôm sau vẫn khác thì nhắn quản lý.' : ' Nhắn quản lý kiểm lại.') + '</p>' : '') +
       dong('Lương ca', t.ca + ' ca, ' + so(t.gio) + ' giờ', tien(t.luong)) +
       dong('Thưởng doanh thu', dat ? dat + ' ca đạt mốc' : 'chưa ca nào đạt', tien(t.thuong)) +
       (t.dcGio || th.dc.some(function (x) { return x.phut; }) ? dong('Điều chỉnh giờ', 'làm thêm, đi trễ, chia ca', dau(t.dcGio), t.dcGio < 0 ? 'tru' : '') : '') +

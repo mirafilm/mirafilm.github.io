@@ -365,6 +365,6 @@
   }
   window.MoXinDoi = function () { CHE = 'toi'; if (window.chonTabNV) window.chonTabNV('tabLich'); setTimeout(function () { if ($('xdMo')) xinDoiForm(); }, 600); };
   // 02/01/2027 đăng xuất: bỏ hết số của người vừa dùng máy, người sau đăng nhập không thấy lương người trước
-  function quen() { dongO(); CT = null; CT_TH = 0; DOI = []; CHEO = []; if ($('dkNoi')) $('dkNoi').innerHTML = ''; }
+  function quen() { dongO(); CHE = 'toi'; CT = null; CT_TH = 0; DOI = []; CHEO = []; if ($('dkNoi')) $('dkNoi').innerHTML = ''; }
   window.DangKy = { quen: quen, gan: function (ctx) { A = ctx; }, mo: tai, dong: dongO };
 })();

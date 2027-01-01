@@ -3,7 +3,7 @@
 // lịch tuần sau đủ người. Quản lý chỉ tick phần máy không biết: hoá đơn, chi tiền mặt, ảnh khách, kiểm kho, đặt hàng.
 // Máy chủ: btNV 'viecQL' (đọc) · 'vqlTick' {loai, id, xong} · 'vqlLyDo' {id, nd}. Chỉ chi nhánh quản lý phụ trách.
 (function () {
-  var A = null, D = null, $ = function (i) { return document.getElementById(i); };
+  var A = null, D = null, LUOT = 0, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function thu(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] + ' ' + p[2] + '/' + p[1]; }
@@ -140,7 +140,9 @@
   }
   // danh sách chi từ két 3 ngày (mọi khoản: nhân viên ghi trong chốt ca + quản lý / admin), xoá được
   function veChi() {
+    var luot = LUOT;
     A.nv('chiKet', {}).then(function (k) {
+      if (luot !== LUOT) return;
       var ds = k.ds || [], el = $('vqChi'); if (!el) return;
       el.innerHTML = (ds.length ? ds.slice(0, 8).map(function (x) {
         return '<div class="vq-chi"><span><b>' + e(thu(x.ngay)) + '</b><small>' + e(x.cn) + ' | ' + e(window.ChiKet.nhanCa(x.ca)) + '</small></span><span>' + e(x.khoan) + (x.nd ? '<small>' + e(x.nd) + '</small>' : '<small>' + e(x.nguoi) + '</small>') + '</span><span class="vq-chi-so">' + tien(-x.so) + (x.anh ? '' : '<small class="vq-thieu-anh">chưa ảnh</small>') + '</span><button class="kn2" data-xchi="' + x.id + '|' + x.cn + '">Xoá</button></div>';
@@ -266,5 +268,6 @@
     if (!$('vqlNoi').innerHTML) $('vqlNoi').innerHTML = '<p class="cai">Đang tải…</p>';
     A.nho('viecQL', {}, function (d) { ve(d); }).catch(function (er) { if (!D) window.loiTai($('vqlNoi'), er, function () { window.ViecQL.mo(); }); });
   }
-  window.ViecQL = { gan: function (ctx) { A = ctx; }, mo: mo };
+  function quen() { LUOT++; D = null; $('vqlNoi').innerHTML = ''; $('vqlDem').textContent = ''; }   // 02/01/2027 đăng xuất: xoá việc, khoản chi của người vừa dùng máy
+  window.ViecQL = { quen: quen, gan: function (ctx) { A = ctx; }, mo: mo };
 })();
