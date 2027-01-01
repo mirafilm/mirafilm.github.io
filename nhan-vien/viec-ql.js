@@ -247,6 +247,7 @@
     var o = tam(), anhB64 = x.xong && x.xong.anh || '', ten = (x.loai === 'nuoc' ? 'nước ' : 'điện ') + x.cn;
     o.lastChild.innerHTML = '<div class="oca-dau"><div><b>Ghi số ' + e(ten) + '</b><p class="cai" style="margin:2px 0 0">' + e(x.ten) + (x.truoc.ngay === '–' ? ' | kỳ đầu, chưa có số trước' : ' | trước ' + so(x.truoc.so) + ' (' + e(x.truoc.ngay) + ')') + (x.tb ? ' | trung bình ' + so(x.tb) + ' mỗi tháng' : '') + '</p></div><button class="kn2" id="vqDong">Đóng</button></div>' +
       '<label class="vq-dn-anh" id="vqDnKhung">' + (anhB64 ? '<img src="' + e(anhB64) + '" alt="">' : '<span>Chạm để chụp mặt công tơ</span>') + '<input type="file" accept="image/*" capture="environment" id="vqDnFile" hidden></label>' +
+      '<input type="file" accept="image/*" id="vqDnCoSan" hidden><button type="button" class="kn2" id="vqDnChon" style="width:100%;min-height:44px;margin-top:8px">Chọn ảnh có sẵn</button>' +   // 01/01: quản lý chụp trước rồi ghi sau; nút riêng vì capture mở thẳng máy ảnh
       '<p class="vq-nhom">Chỉ số mới (' + e(x.dv) + ')</p><input id="vqDnSo" inputmode="decimal" autocomplete="off" placeholder="Số trên mặt công tơ" value="' + (x.xong ? e(String(x.xong.so).replace('.', ',')) : '') + '" style="width:100%;box-sizing:border-box;font-size:22px;padding:10px 12px;letter-spacing:.04em">' +
       '<p class="cai" id="vqDnTinh" style="margin:6px 0 12px;min-height:18px"></p><button class="chinh" id="vqDnLuu" style="width:100%">Lưu</button>';
     $('vqDong').onclick = function () { o.remove(); };
@@ -255,11 +256,14 @@
       var dung = v - x.truoc.so, canh = dung < 0 ? 'Nhỏ hơn kỳ trước: kiểm lại số, hoặc báo anh Hào nếu công tơ vừa thay.' : x.tb && dung > x.tb * 1.6 ? 'Cao gấp ' + so(dung / x.tb) + ' lần trung bình: kiểm lại số trên ảnh.' : x.tb && dung < x.tb * 0.4 ? 'Thấp bất thường so với trung bình: kiểm lại số trên ảnh.' : '';
       el.textContent = 'Dùng ' + so(dung) + ' ' + x.dv + ' từ ' + x.truoc.ngay + (canh ? '. ' + canh : ''); el.className = 'cai' + (canh ? ' vq-tre' : ''); };
     $('vqDnSo').oninput = tinh; tinh();
-    $('vqDnFile').onchange = function () { var f = this.files && this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () {
-      var im = new Image(); im.onload = function () { var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        anhB64 = c.toDataURL('image/jpeg', 0.82); $('vqDnKhung').firstChild.outerHTML = '<img src="' + anhB64 + '" alt="">'; }; im.src = r.result; }; r.readAsDataURL(f); };
+    var loiAnh = function () { $('vqDnTinh').textContent = 'Không mở được ảnh này. Chọn ảnh khác hoặc chụp lại.'; $('vqDnTinh').className = 'cai vq-tre'; };
+    var nhanAnh = function () { var f = this.files && this.files[0]; this.value = ''; if (!f) return; var r = new FileReader(); r.onerror = loiAnh; r.onload = function () {
+      var im = new Image(); im.onerror = loiAnh; im.onload = function () { if (!o.isConnected) return; var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        anhB64 = c.toDataURL('image/jpeg', 0.82); $('vqDnKhung').firstChild.outerHTML = '<img src="' + anhB64 + '" alt="">'; tinh(); }; im.src = r.result; }; r.readAsDataURL(f); };
+    $('vqDnFile').onchange = nhanAnh; $('vqDnCoSan').onchange = nhanAnh;
+    $('vqDnChon').onclick = function () { $('vqDnCoSan').click(); };
     $('vqDnLuu').onclick = function () { var b = this, v = parseFloat(($('vqDnSo').value || '').replace(/\./g, '').replace(',', '.'));
-      if (!anhB64) { $('vqDnTinh').textContent = 'Chụp ảnh mặt công tơ trước khi lưu.'; $('vqDnTinh').className = 'cai vq-tre'; return; }
+      if (!anhB64) { $('vqDnTinh').textContent = 'Thêm ảnh mặt công tơ trước khi lưu.'; $('vqDnTinh').className = 'cai vq-tre'; return; }
       if (!isFinite(v)) { $('vqDnTinh').textContent = 'Nhập chỉ số mới.'; $('vqDnTinh').className = 'cai vq-tre'; return; }
       b.disabled = true; A.nv('dnGhi', { key: key, so: v, anh: anhB64 }).then(function () { o.remove(); A.bao('Đã lưu số ' + ten + '.', true); mo(); }, function (er) { $('vqDnTinh').textContent = er.message; b.disabled = false; }); };
   }
