@@ -39,12 +39,13 @@
 /* 28/12: nút báo 2 dòng, ý chính trên, ghi chú nhỏ dưới (1 dòng thì dài hơn màn điện thoại) */
 #am{flex-direction:column;gap:5px}#am small{font-size:12px;font-weight:400;opacity:.8}
 
-/* 02/01/2027: điện thoại dùng hết chiều ngang. Ô mã trải đủ dòng, mỗi phòng 1 hàng (tên trái, hàng chờ phải), tên và SĐT cạnh nhau, nút dài bằng ô nhập */
+/* 02/01/2027: điện thoại dùng hết chiều ngang. Ô mã trải đủ dòng, mỗi phòng 1 hàng có ảnh mẫu bên trái (Hào), tên và SĐT cạnh nhau. Nút giữ cỡ ngắn (Hào) */
 .otp{grid-template-columns:repeat(4,minmax(0,1fr))}
 .rm{grid-template-columns:minmax(0,1fr);gap:8px}
-.rm button{min-height:60px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
-.rm button b{grid-column:1}.rm button small{grid-column:1}
-.rm button small.w{grid-column:2;grid-row:1/3;text-align:right;line-height:18px}
+.rm button{min-height:60px;padding:8px 12px 8px 8px;display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto;align-content:center;gap:2px 12px}
+.rm button img{grid-column:1;grid-row:1/4;width:72px;height:80px;border-radius:9px;object-fit:cover}
+.rm button b{grid-column:2;grid-row:1}.rm button small{grid-column:2}
+.rm button small.w{line-height:17px}.rm button small.w span{display:inline-block;margin-right:12px}
+.rm button:not(:has(img)){padding-left:12px;grid-template-columns:0 minmax(0,1fr);column-gap:0}
 .haiO{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
 @media (max-width:339px){.haiO{grid-template-columns:minmax(0,1fr)}}
-#go.ico{align-self:stretch;margin-inline:0}

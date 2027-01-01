@@ -115,8 +115,8 @@
     if (!info) h += S.err ? '<div class="box err-box" role="alert" style="margin:0"><b>' + t.infoErr + '</b><span class="small muted">' + E(S.err) + '</span><button type="button" class="pill line" id="rinfo">' + t.retry + '</button>' + MF.lienHe() + '</div>' : '<div class="small muted">' + t.load + '</div>';
     else {
       h += '<div class="rm">' + info.phong.map(function (ten, i) {
-        var p = i + 1, x = d && d.phong && d.phong[i], k = kindOf(ten);
-        return '<button type="button" data-p="' + p + '" aria-pressed="' + (S.p === p) + '" class="' + (S.p === p ? 'on' : '') + '"><b>' + E(goc(ten)) + '</b><small>' + MF.R.loai(k) + '</small>' + (x ? '<small class="w">' + choTxt(t, x) + '</small>' : '') + '</button>';
+        var p = i + 1, x = d && d.phong && d.phong[i], k = kindOf(ten), a = (MF.PH[goc(ten)] || [])[0];
+        return '<button type="button" data-p="' + p + '" aria-pressed="' + (S.p === p) + '" class="' + (S.p === p ? 'on' : '') + '">' + (a ? '<img src="' + MF.img(a) + '" alt="" loading="lazy">' : '') + '<b>' + E(goc(ten)) + '</b><small>' + MF.R.loai(k) + '</small>' + (x ? '<small class="w">' + choTxt(t, x) + '</small>' : '') + '</button>';
       }).join('') + '</div>';
       var P = S.p ? info.phong[S.p - 1] : '', ph = P ? (MF.PH[goc(P)] || []) : [];
       if (P && MF.R.moTa(kindOf(P))) h += '<span class="xs muted" style="margin-top:-6px">' + E(MF.R.moTa(kindOf(P))) + '</span>';
