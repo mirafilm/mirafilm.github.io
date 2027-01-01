@@ -94,7 +94,7 @@
     if (khac.length) h += '<h2>Giờ làm cần lưu ý</h2><div class="the">' + khac.map(function (r) {
       var lydo = r.vt && r.vt.tt !== 'ok' ? (r.vt.tt === 'chua_ghim' ? 'chưa ghim vị trí ' + r.cn : 'vào ca không xác minh vị trí' + (r.vt.loi ? ' (' + r.vt.loi + ')' : '')) : '';
       if (r.xm === 'dong' || r.xm === 'tuchoi') lydo += r.xm === 'dong' ? ', quản lý xác nhận có mặt' : '';
-      if (/^Quên/.test(r.ghi || '')) lydo = (lydo ? lydo + ' | ' : '') + 'quên ra ca';
+      if (/^Quên/.test(r.ghi || '')) lydo = (lydo ? lydo + ' | ' : '') + 'quên ra ca' + (/ở lại/.test(r.ghi) ? ', có ở lại làm thêm. Hỏi lại rồi cộng ở Thêm giờ công' : '');
       if (r.duyet === 'dong' || r.duyet === 'tuchoi') lydo = (lydo ? lydo + ' | ' : '') + (r.them ? 'làm thêm ' + r.them + ' phút' : 'về sớm ' + r.som + ' phút') + (r.duyet === 'dong' ? ', đã duyệt' : ', không duyệt');
       return '<div class="kd"><span class="km">' + e(r.cn) + '</span><div class="kt"><span>' + e(r.ten) + ' | ' + e(r.ca || '') + ' ' + thu(r.ngay) + '</span><span class="cai">' + e(lydo) + '</span></div><span></span></div>';
     }).join('') + '</div>';

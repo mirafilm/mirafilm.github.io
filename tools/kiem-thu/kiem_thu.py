@@ -208,14 +208,15 @@ def gia_lap(fn, a):
             PHIEN_GIA['lyDoRa'] = a[2]['lyDo']; c = PHIEN_GIA.pop('ca'); c['ra'] = '2026-12-04 15:02:00'; c['them'] = 92; return c
         if lenh == 'dsGio':
             return PHIEN_GIA.setdefault('gio', [{'id': 7, 'ten': 'Bảo Hân', 'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 2', 'vao': '2026-12-04 13:25:00', 'ra': '2026-12-04 18:10:00', 'kt': '2026-12-04 17:30:00', 'vt': {'tt': 'ok'}, 'ly_do': 'Khách đông', 'them': 40, 'som': 0, 'duyet': 'cho', 'ghi': ''},
-                                                {'id': 8, 'ten': 'Tú', 'cn': 'CN2', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'vao': '2026-12-04 09:25:00', 'ra': '', 'kt': '2026-12-04 13:30:00', 'vt': {'tt': 'khong', 'loi': 'chưa cho phép định vị'}, 'ly_do': '', 'them': 0, 'som': 0, 'duyet': '', 'ghi': ''}])
+                                                {'id': 8, 'ten': 'Tú', 'cn': 'CN2', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'vao': '2026-12-04 09:25:00', 'ra': '', 'kt': '2026-12-04 13:30:00', 'vt': {'tt': 'khong', 'loi': 'chưa cho phép định vị'}, 'ly_do': '', 'them': 0, 'som': 0, 'duyet': '', 'ghi': ''},
+                                                {'id': 9, 'ten': 'Huỳnh Như', 'cn': 'CN1', 'ngay': '2026-12-03', 'ca': 'Ca 2', 'vao': '2026-12-03 13:25:00', 'ra': '2026-12-03 17:30:00', 'kt': '2026-12-03 17:30:00', 'vt': {'tt': 'ok'}, 'ly_do': '', 'them': 0, 'som': 0, 'duyet': '', 'ghi': 'Quên ra ca – có ở lại làm thêm'}])
         if lenh == 'tgDS':   # 01/01/2027 quản lý cộng thêm giờ công
             return {'hom': '2026-12-04', 'toiDa': 240, 'ca': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Bảo Hân', 'Huỳnh Như']}, {'cn': 'CN1', 'ngay': '2026-12-03', 'ca': 'Ca 2', 'nv': ['Huỳnh Như']}, {'cn': 'CN2', 'ngay': '2026-12-04', 'ca': 'Ca 1', 'nv': ['Tú']}], 'ds': PHIEN_GIA.setdefault('tg', [])}
         if lenh == 'tgThem':
             if a[2]['phut'] == 99: raise ValueError('Bảo Hân đã được cộng 15 phút ở ca này')
             PHIEN_GIA['tg'].insert(0, {'id': 5, 'nguoi': 'Ngọc Anh', 'sau': True, **a[2]}); PHIEN_GIA['tgThem'] = a[2]; return {'ok': True}
         if lenh == 'tgXoa':
-            PHIEN_GIA['tgXoa'] = a[2]; PHIEN_GIA['tg'] = []; return {'ok': True}
+            PHIEN_GIA['tgXoa'] = a[2]; PHIEN_GIA['tg'] = [{**PHIEN_GIA['tg'][0], 'hong': 'huy'}, {**PHIEN_GIA['tg'][0], 'id': 6, 'ten': 'Huỳnh Như', 'hong': 'chua'}]; return {'ok': True}
         if lenh == 'duyetGio':
             PHIEN_GIA['duyetGio'] = a[2]
             for r in PHIEN_GIA.get('gio', []):
@@ -2021,6 +2022,7 @@ async def main():
         t = await pg.inner_text('#tabDuyet')
         kt('Cần duyệt' in t and 'xoay gấp' in t, 'quản lý: thấy yêu cầu xoay gấp chờ duyệt')
         kt('làm thêm 40 phút' in t and 'vào ca không xác minh vị trí' in t.lower(), 'quản lý: làm thêm chờ duyệt + vào ca không xác minh vị trí')
+        kt('có ở lại làm thêm. Hỏi lại rồi cộng' in t, 'quản lý: bạn ở lại mà quên Ra ca thì nhắc cộng phút')
         kt('Đối chiếu công 7 ngày' in t and '2 cần duyệt' in t and 'Quên vào ca' in t and 'Em làm liền Ca 2 sang Ca 3' in t, 'quản lý: đối chiếu công – quên vào ca + lời báo nhân viên')
         # 01/01/2027: quản lý cộng thêm giờ công khi app không tự ghi
         await pg.click('#tgMo'); await pg.wait_for_selector('#tgLuu')
@@ -2036,6 +2038,8 @@ async def main():
         await chup(pg, 'nv-them-gio', False)
         await pg.click('#tgO [data-huy]'); await pg.wait_for_timeout(200); chua = 'tgXoa' not in PHIEN_GIA; await pg.click('#tgO [data-huy]'); await pg.wait_for_timeout(400)
         kt(chua and PHIEN_GIA.get('tgXoa') == {'id': 5} and not await pg.locator('#tgO [data-huy]').count(), 'thêm giờ công: huỷ phải bấm 2 lần')
+        t = await pg.inner_text('#tgO'); kt('Chưa vào lương' in t and 'vẫn còn dòng, đang tính lương' in t, 'thêm giờ công: dòng Google Sheets không nhận thì báo rõ, không có nút Huỷ')
+        await chup(pg, 'nv-them-gio-sheets', False)
         await pg.keyboard.press('Escape'); kt(not await pg.locator('#tgO').count(), 'thêm giờ công: Escape đóng màn')
         # 18/12: vào muộn – QL soi cam, sửa giờ vào thật 17:45 → app tự tính muộn 15′ (app bấm 18:09 = 39′)
         k = 'CN2|2026-12-17|Ca 3|Ngọc Bích|vao_muon'

@@ -30,13 +30,13 @@
         '<p class="cai" style="margin:8px 0 0">Đã gõ ở Google Sheets thì đừng cộng lại ở đây.</p><div class="bao" id="tgBao" role="status"></div><button type="button" class="chinh" id="tgLuu"></button>';
     }
     if (D.ds.length) h += '<div class="oca-gap"><h2>Đã cộng 7 ngày gần đây</h2>' + D.ds.map(function (x) {
-      return '<div class="oca-ng tg-r"><div><b>' + e(x.ten) + ' <span class="nw">+' + x.phut + ' phút</span></b><span class="cai">' + e(x.cn) + ' | ' + thu(x.ngay) + ' | ' + e(x.ca) + '</span><span class="cai">' + e([x.lyDo, x.nguoi].filter(Boolean).join(' | ')) + '</span>' + canh(x) + '</div><button type="button" class="kn2" data-huy="' + x.id + '" aria-label="Huỷ ' + x.phut + ' phút của ' + e(x.ten) + '">Huỷ</button></div>';
+      return '<div class="oca-ng tg-r"><div><b>' + e(x.ten) + ' <span class="nw">+' + x.phut + ' phút</span></b><span class="cai">' + e(x.cn) + ' | ' + thu(x.ngay) + ' | ' + e(x.ca) + '</span><span class="cai">' + e([x.lyDo, x.nguoi].filter(Boolean).join(' | ')) + '</span>' + canh(x) + '</div>' + (x.hong ? '' : '<button type="button" class="kn2" data-huy="' + x.id + '" aria-label="Huỷ ' + x.phut + ' phút của ' + e(x.ten) + '">Huỷ</button>') + '</div>';
     }).join('') + '</div>';
     var t = $('tgO').lastChild, cuon = t.scrollTop, fo = document.activeElement && t.contains(document.activeElement) ? [].slice.call(document.activeElement.attributes).filter(function (a) { return /^(id|data-(cn|ca|ten|phut))$/.test(a.name); })[0] : null;
     t.innerHTML = h; t.scrollTop = cuon; gan();
     if (fo) { var f = [].filter.call(t.querySelectorAll('[' + fo.name + ']'), function (b) { return b.getAttribute(fo.name) === fo.value; })[0]; if (f) f.focus(); }
   }
-  function canh(x) { var t = x.sau ? 'Có tên trong chốt ca sau, đang tính 2 lần. Bấm Huỷ.' : x.ngoai ? 'Chốt ca không còn tên bạn này, xem lại.' : x.sheets ? 'Google Sheets có dòng khác ' + x.sheets + ' phút nên số này có thể chưa được ghi. Xem tab Điều chỉnh công.' : ''; return t ? '<span class="cai" style="color:var(--cam)">' + t + '</span>' : ''; }
+  function canh(x) { var t = x.hong === 'chua' ? 'Chưa vào lương: Google Sheets đã có dòng làm thêm khác của ca này. Xem tab Điều chỉnh công.' : x.hong === 'huy' ? 'Đã bấm Huỷ nhưng Google Sheets vẫn còn dòng, đang tính lương. Xoá ở tab Điều chỉnh công.' : x.sau ? 'Có tên trong chốt ca sau, đang tính 2 lần. Bấm Huỷ.' : x.ngoai ? 'Chốt ca không còn tên bạn này, xem lại.' : x.sheets ? 'Google Sheets có dòng khác ' + x.sheets + ' phút nên số này có thể chưa được ghi. Xem tab Điều chỉnh công.' : ''; return t ? '<span class="cai" style="color:var(--cam)">' + t + '</span>' : ''; }
   function khoa(k) { if ($('tgO')) [].forEach.call($('tgO').lastChild.querySelectorAll('button, input, select'), function (x) { if (x.id !== 'tgDong') x.disabled = k; }); }   // đang lưu thì không cho sửa
   function nhan() { var b = $('tgLuu'); if (!b) return; window.thoiHai(b); b.textContent = F.ten && +F.phut > 0 ? 'Cộng ' + (+F.phut) + ' phút cho ' + F.ten : 'Cộng giờ'; }
   function gan() {
