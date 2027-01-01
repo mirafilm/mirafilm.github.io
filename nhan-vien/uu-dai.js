@@ -251,7 +251,8 @@
           var ds = r.da === l.da + l.n ? r.ma.filter(function (m) { return l.co.indexOf(m.ma) < 0 && m.tt === 'Chưa dùng' && m.boi === A.NV.ten && m.gia === l.gia; }) : []; if (ds.length === l.n) moiCo = ds;
         });
         delete TREO[id]; moiCo = moiCo.filter(function (m) { return !(XONG[id] || []).some(function (x) { return x.ma === m.ma; }); });
-        if (moiCo.length) { if (MO && MO.id === id) MO.n = 1; A.nv('udMa', {}).then(function (d) { D = d; if (SEG === 'km') veDs(); }, function () { }); XONG[id] = moiCo.concat(XONG[id] || []); er = { message: 'Đã lấy được ' + moiCo.length + ' mã ' + (SEG === 'km' && khach(id) ? 'ở trên' : 'cho ' + (cu.ten || 'khách') + ', xem ở mục Mã giảm giá') + '. Không cần bấm lại' }; }
+        if (moiCo.length) { if (MO && MO.id === id) MO.n = 1; A.nv('udMa', {}).then(function (d) { D = d; if (SEG === 'km') veDs(); }, function () { }); XONG[id] = moiCo.concat(XONG[id] || []); }
+        if (moiCo.length && lenh === 'kmLay') { er = { message: 'Đã lấy được ' + moiCo.length + ' mã ' + (SEG === 'km' && khach(id) ? 'ở trên' : 'cho ' + (cu.ten || 'khách') + ', xem ở mục Mã giảm giá') + '. Không cần bấm lại' }; }
         else if (mang && (r.da !== cu.da || r.dung !== cu.dung)) { er = { message: 'Mạng vừa rớt và số lượt của khách vừa đổi. Xem số lượt còn ở trên. Nếu chưa đúng thì đóng khách này, mở lại rồi bấm' }; if (MO && MO.id === id) MO.khoa = 1; }   // trừ ở quầy, bỏ lần trừ, hoặc số mã không khớp lần vừa bấm
         bao(); capNhat(r);
       }, function () { if (lenh === 'kmLay' && mang) (TREO[id] = TREO[id] || []).push(lan); bao(); });
