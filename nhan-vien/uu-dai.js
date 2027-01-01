@@ -139,7 +139,8 @@
 
   // ---------- KM chờ ----------
   var KM = null, THEM = false, MO = null, LUOT_MOI = 1, LY_MOI = 0;   // MO: khách đang mở để dùng { id, n, gia, luot, noi, boQua, bao, sua }
-  var XONG = {}, SO_GHI = 0;   // XONG: mã vừa lấy của từng khách, giữ ngoài thẻ để đóng lại, rời tab vẫn còn mà đưa khách. SO_GHI: đếm lần bấm, biết danh sách tải về có cũ hơn lần bấm không
+  var XONG = {}, TREO = {}, SO_GHI = 0;   // TREO: lần lấy mã rớt mạng mà chưa tải lại được khách, lần sau tải được thì biết mã nào của lần đó
+    // XONG: mã vừa lấy của từng khách, giữ ngoài thẻ để đóng lại, rời tab vẫn còn mà đưa khách. SO_GHI: đếm lần bấm, biết danh sách tải về có cũ hơn lần bấm không
   function dongMo() { var c = MO && MO.cn0; MO = null; if (c) CN = c; return c; }   // trừ ở quầy CN2 xong thì về lại chi nhánh đang làm
   function veKm() {
     var h = dau() + '<div class="the"><h2>Tìm khách có khuyến mãi chờ' + window.hoi('Khách có sẵn khuyến mãi tại tiệm (review, voucher, bù lượt…). Tìm theo số điện thoại hoặc tên rồi bấm Sử dụng để lấy mã, app tự trừ lượt. Khách có nhiều lượt thì dùng hết trong 1 lần đến. Khách mới được tặng thì bấm + Thêm khách.') + '</h2><input id="kmQ" type="search" placeholder="Tên hoặc vài số cuối điện thoại" value="' + e(Q) + '" autocomplete="off"><div class="hang2" style="margin-top:8px"><span class="cai" id="kmDem">' +
@@ -239,18 +240,21 @@
   // 01/01: gửi kèm số lượt đã dùng mà app đang thấy, máy chủ thấy khác thì không trừ. Rớt mạng mà máy chủ đã ghi rồi thì bấm lại không mất thêm lượt
   function guiKm(id, lenh, a, f) {
     if (GUI[id]) return; var cu = khach(id), co = (cu.ma || []).map(function (m) { return m.ma; }); if (MO && MO.id === id) MO.bao = '';
-    a.da = cu.da; GUI[id] = 1; SO_GHI++; veDs();
-    A.nv(lenh, a).then(function (x) { delete GUI[id]; SO_GHI++; f(x); }, function (er) {
+    a.da = cu.da; var lan = { co: co, da: cu.da, n: a.n, gia: a.gia }; GUI[id] = 1; SO_GHI++; veDs();
+    A.nv(lenh, a).then(function (x) { delete GUI[id]; delete TREO[id]; SO_GHI++; f(x); }, function (er) {
       var bao = function () { delete GUI[id]; SO_GHI++; if (MO && MO.id === id) MO.bao = er.message; else if (SEG === 'km') alertNho(er.message); veDs(); };
       var mang = er.name !== 'Error' || /Mất kết nối|Lỗi máy chủ/.test(er.message);   // không biết máy chủ đã ghi chưa. Cổng mạng trả trang lỗi, trả lời đứt giữa chừng cũng vậy. Còn lại là máy chủ từ chối, chắc chắn chưa ghi
       // lỗi thì tải lại khách này: rớt mạng mà thấy đúng số mã, đúng mệnh giá vừa bấm thì hiện ra để đưa khách
       A.nv('kmTim', { q: cu.sdt || cu.ten }).then(function (d) {
         var r = d.ds.filter(function (x) { return x.id === id; })[0]; if (!r) { bao(); return; }
-        var moiCo = lenh === 'kmLay' && mang && r.da === cu.da + a.n ? r.ma.filter(function (m) { return co.indexOf(m.ma) < 0 && m.tt === 'Chưa dùng' && m.boi === A.NV.ten && m.gia === a.gia; }) : [];
-        if (moiCo.length && moiCo.length === a.n) { if (MO && MO.id === id) MO.n = 1; A.nv('udMa', {}).then(function (d) { D = d; if (SEG === 'km') veDs(); }, function () { }); XONG[id] = moiCo.concat(XONG[id] || []); er = { message: 'Đã lấy được ' + moiCo.length + ' mã ' + (SEG === 'km' && khach(id) ? 'ở trên' : 'cho ' + (cu.ten || 'khách') + ', xem ở mục Mã giảm giá') + '. Không cần bấm lại' }; }
+        var moiCo = []; (TREO[id] || []).concat(lenh === 'kmLay' && mang ? [lan] : []).forEach(function (l) {
+          var ds = r.da === l.da + l.n ? r.ma.filter(function (m) { return l.co.indexOf(m.ma) < 0 && m.tt === 'Chưa dùng' && m.boi === A.NV.ten && m.gia === l.gia; }) : []; if (ds.length === l.n) moiCo = ds;
+        });
+        delete TREO[id]; moiCo = moiCo.filter(function (m) { return !(XONG[id] || []).some(function (x) { return x.ma === m.ma; }); });
+        if (moiCo.length) { if (MO && MO.id === id) MO.n = 1; A.nv('udMa', {}).then(function (d) { D = d; if (SEG === 'km') veDs(); }, function () { }); XONG[id] = moiCo.concat(XONG[id] || []); er = { message: 'Đã lấy được ' + moiCo.length + ' mã ' + (SEG === 'km' && khach(id) ? 'ở trên' : 'cho ' + (cu.ten || 'khách') + ', xem ở mục Mã giảm giá') + '. Không cần bấm lại' }; }
         else if (mang && (r.da !== cu.da || r.dung !== cu.dung)) { er = { message: 'Mạng vừa rớt và số lượt của khách vừa đổi. Xem số lượt còn ở trên. Nếu chưa đúng thì đóng khách này, mở lại rồi bấm' }; if (MO && MO.id === id) MO.khoa = 1; }   // trừ ở quầy, bỏ lần trừ, hoặc số mã không khớp lần vừa bấm
         bao(); capNhat(r);
-      }, bao);
+      }, function () { if (lenh === 'kmLay' && mang) (TREO[id] = TREO[id] || []).push(lan); bao(); });
     });
   }
   function capNhat(r) { if (!KM) return; var cu = khach(r.id); KM.ds = KM.ds.map(function (x) { return x.id === r.id ? r : x; }); if (cu && cu.dung !== r.dung) KM.chua += r.dung ? -1 : 1; if (r.dung && MO && MO.id === r.id && !MO.bao && !khoiMa(r)) dongMo(); veDs(); }
@@ -291,5 +295,5 @@
     else if (SEG === 'tt') veTt();
     else { veKm(); timKm(); }
   }
-  window.UuDai = { gan: function (ctx) { if (A && A.NV && ctx.NV && A.NV.email !== ctx.NV.email) { window.UuDai.dong(); D = KM = MO = SUA = HOI = KQ = null; XONG = {}; } A = ctx; }, mo: mo, dong: function () { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); if (SEG === 'tt') khung(''); }, chon: function (s) { if (s !== 'km') dongMo(); SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = HOI = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
+  window.UuDai = { gan: function (ctx) { if (A && A.NV && ctx.NV && A.NV.email !== ctx.NV.email) { window.UuDai.dong(); D = KM = MO = SUA = HOI = KQ = null; XONG = {}; TREO = {}; } A = ctx; }, mo: mo, dong: function () { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); if (SEG === 'tt') khung(''); }, chon: function (s) { if (s !== 'km') dongMo(); SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = HOI = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
 })();
