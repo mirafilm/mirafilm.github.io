@@ -700,7 +700,7 @@ function stLuu(id, ds, xong) {
 var SX = null;
 // ảnh nhỏ làm nền của cả khung, vì ảnh đủ nét chưa tải thì chưa có kích thước; tải xong thì bỏ nền
 function sxNen(u) { return ' style="background:url(' + u + ') center/contain no-repeat"' }
-function sxXong(im) { im.parentNode.style.background = '' }
+function sxXong(im) { if (im.parentNode) im.parentNode.style.background = '' }   // đóng trình xem khi ảnh còn đang tải: khung đã gỡ, không còn gì để bỏ nền
 function stXem(id, dau) {
   var x = ST_D.d.ds.filter(function (y) { return y.album === id })[0]; if (!x) return;
   var ds = stTepTai(x).filter(function (t) { return !/^ghep/.test(t) }).concat(stTepTai(x).filter(function (t) { return /^ghep/.test(t) }));
