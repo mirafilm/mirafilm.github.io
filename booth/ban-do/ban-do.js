@@ -1,4 +1,4 @@
-/* global gom, soDo, ghepTq, luiNgay, kyCua, kyThieu, MFBD_TQ, MFBD_IC, pxO, pxTai */
+/* global gom, soDo, ghepTq, gioSo, luiNgay, kyCua, kyThieu, MFBD_TQ, MFBD_IC, MFBD_NH, pxO, pxTai */
 /* 24/12 (Hào): BẢN ĐỒ MIRAFILM trong /booth, chỉ admin xem. Bấm một mục: bản đồ thu sang trái, màn thật của mục đó mở bên phải.
    Kho web công khai nên ở đây CHỈ có mã vẽ. Tên mục, mô tả, cách xử lý sự cố, việc đang làm: máy chủ trả sau đăng nhập (btQL bdXem, bdViec, bdSo, bdNay, bdGhim, bdTick, bdGiao; may-chu src/ban-do.js).
    Màn "Của anh" = /booth thật trong khung (booth.js thấy KHUNG_BD thì ẩn menu, báo tab đang mở qua window.__bd). Màn quản lý, nhân viên = app NV chạy dữ liệu mẫu trong khung cách ly, không gọi được máy chủ. */
@@ -34,7 +34,7 @@ const MANG = {}, TEN_TANG = {};
 TANG.forEach(t => { (t.mang || []).forEach(m => m.nut.forEach(n => { MANG[n] = m; TEN_TANG[n] = t; })); (t.nut || []).forEach(n => { TEN_TANG[n] = t; }); });
 const DUNG_BOI = {}; Object.keys(NUT).forEach(k => ['can', 'dung'].forEach(l => (NUT[k][l] || []).forEach(d => (DUNG_BOI[d] = DUNG_BOI[d] || []).push([k, l]))));
 const MUC = { do: 0, cam: 1, vang: 2 };
-const S = { nay: true, ds: false, han: null, che: 'toan', nut: null, viec: null, cv: null, lan: false, gv: false, congviec: [], cvNoi: 'cho', duong: 0, trieu: null, so: {}, luc: 0, noi: 'cho', ghim: [] };
+const S = { nay: true, ds: false, han: null, che: 'toan', nut: null, viec: null, cv: null, lan: false, gv: false, congviec: [], cvNoi: 'cho', duong: 0, trieu: null, xem: 'nhanh', so: {}, luc: 0, noi: 'cho', ghim: [] };
 const O = {};   // id → nút trên bản đồ
 // 30/12 (Hào: điện thoại rất khó xem bản đồ): màn hẹp chỉ còn trang Việc, tức ô giao việc và danh sách. Không vẽ bản đồ, không mở màn làm việc trong khung.
 const HEP = matchMedia('(max-width:1000px)');
@@ -102,8 +102,18 @@ const gio = s => { const m = /(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/.exec(s || ''); 
 const tien = n => (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' tr';
 
 /* ---------- vẽ trạng thái lên bản đồ ---------- */
+// 01/01/2027 (Hào): Toàn cảnh mở ra dạng nhánh, lưới ô cũ nằm ở nút "Các phần". Hai cách xem dùng chung cột việc bên phải.
+const oNhanh = () => S.xem === 'nhanh' && S.che === 'toan' && !L.id && !oNay() && !HEP.matches && !(S.lan && congViec().some(x => x.id === S.cv));   // "Hiện trên bản đồ" phần lan ra thì cần lưới ô
+const dangChon = () => S.viec ? 'm|' + S.viec : S.nut || S.mang ? null : S.cv;   // nhánh sáng đúng thứ cột phải đang nói tới
+const soThieu = () => S.noi === 'cho' ? 'Đang lấy số từ máy chủ…' : S.noi !== 'co' ? 'Chưa lấy được số từ máy chủ, cảnh báo có thể thiếu.' : S.thieu && S.thieu.size ? 'Chưa đọc được: ' + [...S.thieu].join(', ') + '.' : '';
+let NH = null;
+function veNhanh() {
+  const nh = oNhanh(); $('app').classList.toggle('xem-nhanh', nh); if (!nh) return;
+  NH = NH || MFBD_NH($('nh'), { e, NUT, TT, che: t => cheChu(t), nhom: TANG.flatMap(t => t.mang || [{ id: t.id, ten: t.ten, nut: t.nut }]), mo: { viec: x => x.id === dangChon() ? ve0() : x.may ? moViec(x.may) : moV(x), o: k => chon(k), nhom: m => chonMang(m) } });
+  NH.ve(viecThat().map(x => ({ id: 'm|' + x.k, ten: x.t, tt: 'may', muc: x.muc, nut: [x.nut], ah: [], may: x })).concat(congViec()), dangChon(), soThieu());
+}
 function veBD() {
-  if (HEP.matches || oNay()) return;
+  veNhanh(); if (HEP.matches || oNay() || oNhanh()) return;
   const cls = {}, them = (k, c) => { cls[k] = c; }, noi = [], cv = congViec(), x1 = S.cv && cv.find(x => x.id === S.cv); let mo = false;
   if (S.che === 'duong') { mo = true; DUONG[S.duong].b.forEach((b, i, a) => { them(b[0], 'lien'); if (i) noi.push([a[i - 1][0], b[0], '']); }); if (S.nut) them(S.nut, 'chon'); }
   else if (S.nut) { mo = true; const n = NUT[S.nut];
@@ -209,7 +219,7 @@ function veBen() {
 const dsGoi = g => g.length ? e('ul', { cls: 'ds', style: 'margin-top:.4rem' }, g.map(x => e('li', {}, e('button', { on: () => S.nut === x[0] ? 0 : chon(x[0]) }, x[1], e('small', {}, 'Gợi ý | ' + x[2]))))) : null;
 
 /* ---------- màn Hôm nay (30/12, Hào "làm nháp"): mở /booth là thấy việc cần anh, hạn, chuyện khác thường, thứ chưa có dữ liệu. Bản đồ nằm sau nút ---------- */
-const IC = MFBD_IC, oNay = () => S.nay && !HEP.matches && !L.id, TOI_DA_NAY = 5; try { S.xep = localStorage.getItem('mfbd_xep') || 'muc'; } catch (x) { S.xep = 'muc'; }
+const IC = MFBD_IC, oNay = () => S.nay && !HEP.matches && !L.id, TOI_DA_NAY = 5; try { S.xep = localStorage.getItem('mfbd_xep') || 'muc'; } catch (x) { S.xep = 'muc'; } try { if (localStorage.getItem('mfbd_kieu') === 'phan') S.xem = 'phan'; } catch (x) { /* trình duyệt chặn đọc */ }
 const dmy = s => s.slice(8) + '/' + s.slice(5, 7);
 // ngày ghi trong câu "việc anh phải làm" ("Tối 31/12 đổi thuế suất"): việc không đặt hạn thì lấy ngày này, chỉ tính 14 ngày tới
 function ngayTrong(s) { const n = lui(0), r = []; for (const m of String(s || '').matchAll(/(?:^|[^\d/])(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?(?![\d/])/g)) { if (+m[1] < 1 || +m[1] > 31 || +m[2] < 1 || +m[2] > 12) continue;
@@ -349,7 +359,7 @@ function bocTien(goc) {   // dùng search, không dùng test: test nhớ vị tr
   const w = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) { const n = w.currentNode; if (n.data.search(TIEN) >= 0 && !n.parentElement.closest('.tien,select,textarea,svg')) l.push(n); }
   l.forEach(n => { const s = document.createElement('span'); let i = 0; for (const m of n.data.matchAll(TIEN)) { s.append(n.data.slice(i, m.index), e('span', { cls: 'tien' }, m[0])); i = m.index + m[0].length; } s.append(n.data.slice(i)); n.replaceWith(s); });
 }
-['nay', 'ben', 'tay'].forEach(id => new MutationObserver(() => bocTien($(id))).observe($(id), { childList: true, subtree: true }));
+['nay', 'ben', 'tay', 'nh'].forEach(id => new MutationObserver(() => bocTien($(id))).observe($(id), { childList: true, subtree: true }));
 let LUC_HAN = 0;
 async function taiHan(ep) { if (HEP.matches || (!ep && Date.now() - LUC_HAN < 18e5)) return; LUC_HAN = Date.now(); try { S.han = await goi('bdNay'); S.hanHong = false; } catch (x) { LUC_HAN = 0; if (HET.test(x.message)) return hetPhien(); S.hanHong = true; } veGiu(); }
 
@@ -361,7 +371,7 @@ const H = { ds: null, may: null, vc: null, cfg: null, luc: 0, thu: 0, lucVc: 0, 
 const TQ = MFBD_TQ({ e, goi, H, khoi: (...a) => khoiNay(...a), IC, ve: () => { veSo(); veNay(); }, giu: () => veGiu(), an: () => $('app').classList.contains('an'), mo: (t, d) => { moTab(t); locTab(t, d); } });
 function trongGioMo() { const d = new Date(), p = d.getHours() * 60 + d.getMinutes(), g = ((H.cfg || {}).gio_mo_cua || []).find(x => x.thu.includes(d.getDay())); return !!g && p >= g.mo + 15 && p < g.dong; }
 function soNay() {   // tính từ dữ liệu đã tải; không gọi máy chủ
-  const r = {}, nay = lui(0), qua = lui(1), bay = new Date().toTimeString().slice(0, 8);
+  const r = {}, nay = lui(0), qua = lui(1), bay = gioSo(H.luc);
   if (H.ds) { const cua = (n, gio) => gom(H.ds.filter(p => p.luc.slice(0, 10) === n && (!gio || p.luc.slice(11, 19) <= gio))), a = cua(nay), b = cua(qua, bay);
     r.dt = a.dt; r.n = a.n; r.pt = b.n >= 5 && b.dt > 0 && !H.caHong && Date.now() - H.luc <= CU && !kyThieu(kyCua('nay', nay, bay), soDo(H.cfg).cn.map(c => c.live)).tien ? Math.round((a.dt - b.dt) / b.dt * 100) : null; r.luc = H.luc; if (!a.dt && !a.n) { const q = cua(qua); r.qua = q.dt; r.nQua = q.n; } }
   if (H.may && H.cfg) { const sd = soDo(H.cfg), ds = H.may.filter(m => sd.cn.some(c => c.live && c.phong.includes(m.phong))), mo = trongGioMo();
@@ -373,7 +383,7 @@ function soNay() {   // tính từ dữ liệu đã tải; không gọi máy ch�
 function veSo() {
   const r = soNay(), h = [], o = (tab, so, chu, tip, c, ic) => h.push(e('button', { cls: 'o-so ' + (c || ''), 'data-tab': tab, title: tip, on: () => moTab(tab) }, IC(ic || { tq: 'xu', ph: 've', may: 'man', vc: 'nguoi' }[tab]), e('b', {}, ...[so].flat()), e('span', {}, chu)));
   if (r.dt != null) { const cho = r.qua != null, l = new Date(r.luc).toTimeString().slice(0, 5), cu = Date.now() - r.luc > CU || H.caHong;
-    o('tq', [e('i', { cls: 'tien' }, tien(cho ? r.qua : r.dt)), !cho && r.pt != null ? e('small', { cls: r.pt < 0 ? 'xuong' : 'len' }, (r.pt < 0 ? '−' : '+') + Math.abs(r.pt) + '%') : null], cho ? 'Doanh thu hôm qua' : cu ? 'Doanh thu, số lúc ' + l : r.pt != null ? 'Doanh thu, so hôm qua' : 'Doanh thu hôm nay', (cho ? 'Hôm nay chưa có phiên nào.' : r.pt != null ? 'Hôm nay tới giờ này, so với hôm qua cùng giờ.' : H.caHong || cu ? 'Chưa so sánh.' : 'Hôm qua tới giờ này còn ít lượt, chưa so sánh.') + (H.caHong ? ' Chưa đọc được Chốt ca, số có thể thiếu.' : '') + ' Cập nhật ' + l + '. Bấm để mở Tổng quan.', cu ? 'cam' : '');
+    o('tq', [e('i', { cls: 'tien' }, tien(cho ? r.qua : r.dt)), !cho && r.pt != null ? e('small', { cls: r.pt < 0 ? 'xuong' : 'len' }, (r.pt < 0 ? '−' : '+') + Math.abs(r.pt) + '%') : null], cho ? 'Doanh thu hôm qua' : cu ? 'Doanh thu, số lúc ' + l : r.pt != null ? 'Doanh thu, so hôm qua' : 'Doanh thu hôm nay', (cho ? 'Hôm nay chưa có phiên nào.' : r.pt != null ? 'Hôm nay tới giờ này, so với hôm qua cùng giờ.' : H.caHong || cu ? 'Chưa so sánh.' : 'Hôm qua tới giờ này chưa đủ số để so sánh.') + (H.caHong ? ' Chưa đọc được Chốt ca, số có thể thiếu.' : '') + ' Cập nhật ' + l + '. Bấm để mở Tổng quan.', cu ? 'cam' : '');
     o('ph', String(cho ? r.nQua : r.n), cho ? 'phiên hôm qua' : 'phiên hôm nay', 'Cập nhật ' + l + '. Bấm để mở Phiên chụp.'); }
   if (r.tong) o('may', r.chay + '/' + r.tong, r.hong.length ? (r.hong.length > 1 ? r.hong.length + ' máy cần xem' : r.hong[0] + ' cần xem') : r.mo ? 'máy booth đang chạy' : 'máy booth đang bật', (r.hong.length ? 'Mất kết nối hoặc báo lỗi: ' + r.hong.join(', ') : r.mo ? 'Mọi máy đang báo về' : 'Ngoài giờ mở cửa, máy tắt là bình thường') + '. Bấm để mở Máy chụp.', r.hong.length ? 'do' : '');
   if (r.nguoi != null) { o('vc', String(r.nguoi), 'người trong ca', (r.thieu.length ? r.thieu.map(x => x[0]).join(', ') : 'Các chi nhánh đang có ca đều đủ người') + '. Bấm để mở Ca làm.', r.thieu.length ? r.thieu[0][1] : ''); if (r.thieu.length) h.push(e('button', { cls: 'o-so canh-ca ' + r.thieu[0][1], title: r.thieu.map(x => x[0]).join(', ') + '. Bấm để mở Ca làm.', on: () => moTab('vc') }, IC('canh'), e('span', {}, r.thieu[0][0] + (r.thieu.length > 1 ? ', thêm ' + (r.thieu.length - 1) : '')))); }
@@ -398,7 +408,7 @@ async function taiNay() {
 function veTay() {
   const p = Math.floor; $('tay').classList.toggle('trong', !S.ghim.length); $('tay').replaceChildren(e('b', {}, 'Anh ghim'), ...(S.ghim.length ? S.ghim.map(g => { const ph = p((Date.now() - g.luc) / 6e4); return e('div', { cls: 'viec' }, e('button', { on: () => { if (g.k.startsWith('c|')) { if (L.id) dong(); return moCV(g.k.slice(2)); } const id = NUT[g.nut] ? g.nut : 'bo'; if (g.k.startsWith('n|')) { S.cv = null; S.che = 'toan'; return chon(id, trongNha(g.link || '') ? noi(g.link) : undefined); } moViec({ k: g.k, nut: id, link: g.link }); } }, g.t, e('span', { cls: 'nho' }, '  ' + (NUT[g.nut] || NUT.bo).ten + ', ' + (ph < 60 ? ph + ' phút' : ph < 1440 ? p(ph / 60) + ' giờ' : p(ph / 1440) + ' ngày'))), e('button', { on: () => boGhim(g.k) }, 'Xong')); }) : []));
 }
-function ve() { $('app').classList.toggle('nay', S.nay); veTQ(); [...$('che').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.c === S.che)); veSo(); veNay(); veBen(); veTay(); veBD(); }
+function ve() { $('app').classList.toggle('nay', S.nay); veTQ(); [...$('che').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.c === (S.che === 'toan' && S.xem === 'phan' ? 'phan' : S.che))); if (S.che !== 'toan') $('che').classList.add('mo-them'); veSo(); veNay(); veBen(); veTay(); veBD(); }
 // 24/12 (Hào): bấm mục nào là mở luôn màn làm việc của mục đó, bản đồ thu sang trái. Ở "Đường đi" và "Hỏng ở đâu" thì bấm để xem đường nối, có nút mở màn làm việc.
 const moLuon = () => !!L.id || S.che === 'toan' || S.che === 'lam';
 function chon(id, u) {
@@ -408,7 +418,7 @@ function chon(id, u) {
 function moViec(x) { S.viec = x.k; S.nut = x.nut; S.cv = S.mang = null; S.che = 'toan'; if (!moMan(x.nut, 'anh', x.link && trongNha(x.link) ? noi(x.link) : undefined)) ve(); $('ben').scrollTop = 0; }
 function chonMang(m) {  S.cv = null; S.mang = m; S.nut = null; S.viec = null; ve(); }
 function ve0() {  S.ds = false; S.cv = null; S.nut = S.viec = S.mang = S.trieu = null; ve(); }
-$('che').addEventListener('click', x => { const c = x.target.dataset.c; if (!c) return;  S.nut = c === 'hong' || c === 'toan' ? S.nut : null; S.viec = null; S.mang = null; S.cv = null; S.trieu = null; S.che = c; ve(); });
+$('che').addEventListener('click', x => { let c = x.target.dataset.c; if (!c) return; if (c === 'them') { if (S.che === 'toan') return $('che').classList.toggle('mo-them'); c = 'toan'; } else if (c === 'toan' || c === 'phan') { S.xem = c === 'phan' ? 'phan' : 'nhanh'; luu('mfbd_kieu', c === 'phan' ? 'phan' : null); c = 'toan'; } $('che').classList.toggle('mo-them', c !== 'toan'); S.nut = c === 'hong' || c === 'toan' ? S.nut : null; S.viec = null; S.mang = null; S.cv = null; S.trieu = null; S.che = c; ve(); });
 // ô tìm: tên mục, hoặc tên tab nằm trong mục đó
 const trongNha = u => /^https:\/\/mirafilm\.vn\/(booth|van-phong)\/(#|$)/.test(u), noi = u => u.replace('https://mirafilm.vn', '');
 const TAB_TEN = []; Object.keys(NUT).forEach(k => (NUT[k].link || []).filter(l => trongNha(l[1])).forEach(l => { const t = l[0].toLowerCase(); if (!Object.values(NUT).some(n => n.ten.toLowerCase() === t) && !TAB_TEN.some(x => x[0] === t)) TAB_TEN.push([t, k, noi(l[1]), l[0]]); }));
@@ -649,7 +659,7 @@ const nhip = () => { if (document.hidden || $('cho')) return; taiViec(); taiSo()
 setInterval(nhip, 6e4); let AN = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) AN = Date.now(); else if (AN && Date.now() - AN > 18e5) XEM.truoc = docXem(); nhip(); });
 
-window.__bd = { S, L, F, KEM, kemDuoc, moKem, dongKem, theoTab, mo: moMan, dong, man, THEO, anhHuong, viecThat, congViec, chuChoClaude, tieu, H, soNay, veSo, veGiu, viecAnh, cacMang, tuLanTruoc, XEM, ngayTrong };   // cho /booth trong khung và kiểm thử
+window.__bd = { S, L, F, ve, KEM, kemDuoc, moKem, dongKem, theoTab, mo: moMan, dong, man, THEO, anhHuong, viecThat, congViec, chuChoClaude, tieu, H, soNay, veSo, veGiu, viecAnh, cacMang, tuLanTruoc, XEM, ngayTrong };   // cho /booth trong khung và kiểm thử
 const CHO_CU = docCho(), luuCu = k => { try { return localStorage.getItem(k); } catch (x) { return ''; } };   // đọc trước lần vẽ đầu, vì vẽ là ghi đè
 nhanViec(goc); S.cvNoi = 'co'; xoaGiao(); ve(); taiSo(1); taiNay(); taiHan();
 const sangMan = nay => () => { S.nay = nay; S.che = 'toan'; if (L.id) dong(); ve0(); }; $('nn').addEventListener('click', sangMan(true)); $('nb').addEventListener('click', sangMan(false));
