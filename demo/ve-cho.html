@@ -21,7 +21,7 @@
   var T = {
     vi: { now: function (n) { return 'Đang gọi số ' + n; }, yours: 'Số của bạn', ahead: function (n) { return n ? 'Còn ' + n + ' người trước bạn' : 'Bạn là người tiếp theo!'; }, eta: function (h) { return 'Dự kiến tới lượt<b>~ ' + h + '</b>'; },
       note: 'Giữ trang này mở, trang tự cập nhật. Nếu lỡ đóng, mở lại trang và tra bằng số điện thoại.', name: 'Tên', phone: 'Số điện thoại', at: 'Lấy số lúc', more: '+ Lấy số phòng khác', see: 'Xem các phòng khác' },
-    en: { now: function (n) { return 'Now serving ' + n; }, yours: 'Your number', ahead: function (n) { return n ? n + (n === 1 ? ' person' : ' people') + ' ahead of you' : 'You’re next!'; }, eta: function (h) { return 'Estimated turn<b>~ ' + h + '</b>'; },
+    en: { now: function (n) { return 'Now calling ' + n; }, yours: 'Your number', ahead: function (n) { return n ? n + (n === 1 ? ' person' : ' people') + ' ahead of you' : 'You’re next!'; }, eta: function (h) { return 'Estimated turn<b>~ ' + h + '</b>'; },
       note: 'Keep this page open – it updates by itself. If you close it, reopen the page and look up your number by phone.', name: 'Name', phone: 'Phone', at: 'Joined at', more: '+ Another room', see: 'See other rooms' }
   };
   function hm(d) { return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
