@@ -3,8 +3,8 @@
 // Máy chủ: btQL sbBC → { bay, giu, giuChon (ngày giữ Drive: khách thường | khách chưa chọn ảnh), phong: [{ten, tt, khach, con}], ds: [{id, luc, phong, khach, goi, thu, soAnh, sau, sauLuc, chonLuc, sdt (chỉ khách ngày trước chưa xong)}] } (8 ngày + khách cũ hơn chưa xong, bỏ lượt test).
 /* global $, esc, goi, bao, tien, ngay, cong, thuNgay, tab, dangTai, kemDuoc, moKem, PH_GIO:writable, PH_PHONG:writable, PH_KY:writable, PH_TIM:writable */
 /* exported veSb, veSbThe, sbMoPh, sbQuen */
-var SB_DN = 0;   // đổi khi đăng xuất: kết quả đang tải của người trước bị bỏ
-function sbQuen() { SB_DN++; $('sb').innerHTML = ''; var t = $('sbThe'); if (t) t.remove(); }   // 25/12: tab có SĐT khách, người đăng nhập sau không được thấy
+var SB_NHO = null, SB_DN = 0;   // đổi khi đăng xuất: kết quả đang tải của người trước bị bỏ
+function sbQuen() { SB_DN++; SB_NHO = null; $('sb').innerHTML = ''; var t = $('sbThe'); if (t) t.remove(); }   // 25/12: tab có SĐT khách, người đăng nhập sau không được thấy
 var SB_BUOC = [
   ['chup', 'Đang chụp', 'khách trong phòng', '#8E8379'],
   ['chon', 'Chờ khách chọn ảnh', 'nhắc khách quét QR', '#D4A95E'],
@@ -31,9 +31,10 @@ function sbDong(p, phai, phu, gap) {
   return '<div class="sbDong" role="button" tabindex="0" data-p="' + esc(p.phong) + '" onclick="sbMoPh(this.getAttribute(\'data-p\'))"><span class="sbT"><b>' + esc(p.khach) + '</b><small>' + phu + '</small></span><span class="sbP' + (gap ? ' gap' : '') + '">' + phai + '</span></div>';
 }
 function sbPhu(p, coNgay) { return '<span class="cum">' + (coNgay ? esc(thuNgay(p.luc)) + ' ' : '') + p.luc.slice(11, 16) + '</span> <span class="cum">| ' + esc(p.phong.replace(/^The /, '')) + '</span> <span class="cum">| ' + p.goi + ' phút</span>'; }
-function veSbThe() {   // Tổng quan: 1 dòng, bấm mở tab
-  var dn = SB_DN; goi('sbBC').then(function (d) {
-    if (dn !== SB_DN) return;
+function veSbThe(san) {   // Tổng quan: 1 dòng, bấm mở tab. san = số lần trước: Tổng quan vẽ lại mỗi 2 phút, hiện lại thẻ cũ ngay để trang không nhảy, số mới về thì thay
+  if (SB_NHO && !san) veSbThe(SB_NHO);
+  var dn = SB_DN; (san ? Promise.resolve(san) : goi('sbBC').catch(function (e) { if (dn === SB_DN) { SB_NHO = null; var t = $('sbThe'); if (t) t.remove(); } throw e; })).then(function (d) {   // không lấy được số mới thì bỏ thẻ cũ
+    if (dn !== SB_DN) return; SB_NHO = d;
     var g = sbGom(d), n = g.nay.length + g.xong.length, cu = $('sbThe'); if (cu) cu.remove();
     if (!n && !g.ton.length) return;
     var e = document.createElement('button'); e.id = 'sbThe'; e.className = 'the sbThe'; e.setAttribute('onclick', "kemDuoc()?moKem('sb',{},this):tab('sb')");

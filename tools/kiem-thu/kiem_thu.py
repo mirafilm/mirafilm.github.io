@@ -1112,6 +1112,35 @@ async def chongSpam(b):   # 26/12: ô Turnstile giả. Mã chỉ có khi khách 
     kt(ts[:1] == ['MA-TRE'], '/loyalty/: mã về sau 3 giây vẫn dùng được, không bị ô kế tiếp xoá mất %s' % ts); await pg.close()
 
 
+async def mo_nhanh(b):   # 02/01/2027 /booth mở lại: index.html hỏi trước số Tổng quan, sw.js giữ file js/css đúng số băm
+    print('Mở nhanh Tổng quan'); cu = dict(PHIEN_GIA); PHIEN_GIA.clear()
+    pg = await trang(b, '/booth/', kich=(390, 844)); await pg.fill('#dnEmail', 'admin@example.test'); await pg.fill('#dnMk', 'Matkhau123'); await pg.click('#dnNut'); await pg.wait_for_selector('#tq .soTo')
+    lenh = []; pg.on('request', lambda r: lenh.append('js' if '/booth/booth.js?' in r.url else json.loads(r.post_data)['args'][1]) if '/booth/booth.js?' in r.url or r.method == 'POST' and 'btQL' in (r.post_data or '') else None)
+    async def giu(r): await asyncio.sleep(1.2); lenh.append('js-xong'); await r.continue_()
+    await pg.context.route('**/booth/booth.js?*', giu); await pg.reload(); await pg.wait_for_selector('#sbThe'); await pg.wait_for_timeout(600)
+    dau = lenh[:lenh.index('js-xong')] if 'js-xong' in lenh else []
+    kt(all(x in dau for x in ('vao', 'phien', 'caChot', 'maySong', 'sbBC', 'viecGap')), 'mở nhanh: hỏi số liệu trước khi tải xong booth.js %s' % dau)
+    kt(all(lenh.count(x) == 1 for x in ('vao', 'phien', 'caChot', 'maySong', 'sbBC', 'viecGap')), 'mở nhanh: mỗi lệnh chỉ hỏi 1 lần %s' % lenh)
+    so = await pg.inner_text('#tq .soTo'); await pg.context.unroute('**/booth/booth.js?*')
+    kt(await pg.evaluate("veTqMoi(), Promise.resolve().then(function () { return !!$('sbThe') })"), 'mở nhanh: vẽ lại Tổng quan thì thẻ Self-booth còn ngay, trang không nhảy')
+    await pg.evaluate("(async () => { var g = goi; goi = function (l, a) { return l === 'sbBC' ? Promise.reject(new Error('hong')) : g(l, a) }; veSbThe(); await new Promise(function (r) { setTimeout(r, 50) }); goi = g })()")
+    kt(await pg.locator('#sbThe').count() == 0, 'mở nhanh: không lấy được số Self-booth mới thì không để lại thẻ cũ')
+    hong = [0]
+    async def dut(r):
+        if r.request.method == 'POST' and '"phien"' in (r.request.post_data or '') and not hong[0]: hong[0] = 1; return await r.abort()
+        await r.fallback()
+    await pg.route('https://api.mirafilm.vn/**', dut); await pg.reload(); await pg.wait_for_selector('#tq .soTo'); await pg.wait_for_timeout(700)
+    kt(hong[0] == 1 and await pg.inner_text('#tq .soTo') == so, 'mở nhanh: lượt hỏi trước bị rớt mạng thì tự hỏi lại, ra đúng số')
+    k = await pg.evaluate("""(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r));
+      const t = [...document.scripts].map(x => x.src).filter(x => /\\?v=/.test(x)), bay = '/booth/dem.js?v=00000000'; await Promise.all(t.concat(bay).map(x => fetch(x))); await new Promise(r => setTimeout(r, 700));
+      const c = await caches.open('mf-booth-v1'), co = (await c.keys()).map(x => x.url); return { thieu: t.filter(x => !co.includes(x)), bay: co.some(x => x.includes('00000000')), la: co.filter(x => !/\\.(js|css)\\?v=/.test(x)) }; })()""")
+    kt(not k['thieu'] and not k['bay'] and not k['la'], 'mở nhanh: giữ đủ file js, không giữ file sai số băm, không giữ số liệu %s' % k)
+    await pg.evaluate("MF_SOM = { luc: Date.now(), cho: {} }; hienDoiMK()"); kt(await pg.evaluate("MF_SOM === null"), 'mở nhanh: phải đặt mật khẩu mới thì bỏ câu trả lời cũ')
+    PHIEN_GIA['tok'] = ''; await pg.reload(); await pg.wait_for_selector('#dnForm', state='visible'); await pg.wait_for_timeout(500)
+    kt(not await pg.is_visible('#vo') and await pg.evaluate("!window.MF_SOM && !document.querySelector('#tq .soTo')"), 'mở nhanh: hết phiên thì về màn đăng nhập, không hiện số')
+    kt(not pg._loi, 'mở nhanh: không lỗi JS %s' % pg._loi); await pg.close(); PHIEN_GIA.clear(); PHIEN_GIA.update(cu)
+
+
 async def phongAnhMau(b):   # 29/12: ảnh mẫu phóng trong khung như Phiên chụp ở /booth; cử chỉ chạm thật qua CDP
     TT = "(()=>{const k=document.querySelector('.lbK');if(!k)return null;const i=k.querySelector('img'),m=new DOMMatrix(getComputedStyle(i).transform),a=k.getBoundingClientRect(),r=i.getBoundingClientRect(),n=[...document.querySelectorAll('.lb .lbtn')].map(x=>x.getBoundingClientRect());return {s:+m.a.toFixed(2),x:Math.round(m.e),y:Math.round(m.f),so:document.querySelector('.lb .row span').textContent.split('| ').pop(),cx:a.left+a.width/2,cy:a.top+a.height/2,trong:r.left>=a.left-1&&r.right<=a.right+1&&r.top>=a.top-1&&r.bottom<=a.bottom+1,cat:getComputedStyle(k).overflow==='hidden',nut:n.length===3&&n.every(x=>x.left>=0&&x.top>=0&&x.right<=innerWidth&&x.bottom<=innerHeight),trang:visualViewport.scale}})()"
     async def mot(ten, u, mo=()):
@@ -1152,6 +1181,7 @@ async def main():
         b = await p.chromium.launch()
 
         await chongSpam(b)
+        await mo_nhanh(b)
         print('Trang chủ')
         for lang in ('vi', 'en'):
             pg = await trang(b, '/', lang=lang)

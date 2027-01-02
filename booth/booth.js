@@ -23,9 +23,12 @@ function dongNgayPh(n) {   // 10/12 (Hào): "Hôm nay | T5 10/12 | 35 phiên | 3
   return tenNgay(n).split(' | ').map(function (x, i) { return o((i ? '| ' : '') + x) }).concat([o('| ' + (ds.length - t - k) + ' phiên')]).concat(k ? [o('| ' + k + ' dòng khác')] : []).concat(t ? [o('| ' + t + ' lượt test', '#b9a8f0')] : []).concat(c ? [o('| ' + c + ' cần kiểm', '#E39A3B')] : []).join(' ');
 }
 function lucNgan(l) { return thuNgay(l) + ' ' + String(l).slice(11, 16); }
+// 02/01/2027: index.html đã hỏi trước vài lệnh lúc mở trang. Mỗi câu trả lời dùng 1 lần, quá 1 phút thì bỏ để hỏi số mới.
+function laySom(args) { var S = window.MF_SOM, k = JSON.stringify(args.slice(1)), p = S && S.cho[k]; if (!p) return null; delete S.cho[k]; return Date.now() - S.luc < 6e4 ? p : null; }
 function api(fn, args) {
-  return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }), credentials: 'include', redirect: 'follow' }) })
-    .then(function (r) { return r.json() }).then(function (j) { if (!j.ok) { var e = new Error(j.err || 'Lỗi'); e.can = j.can; throw e; } return j.d; });
+  var mang = function () { return mayChu().then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args, kieu: 'cookie' }), credentials: 'include', redirect: 'follow' }) }).then(function (r) { return r.json() }) };
+  var som = fn === 'btQL' && laySom(args);
+  return (som ? som.catch(mang) : mang()).then(function (j) { if (!j.ok) { var e = new Error(j.err || 'Lỗi'); e.can = j.can; throw e; } return j.d; });
 }
 function goi(lenh, a) {
   return api('btQL', ['', lenh, a || {}]).catch(function (e) { if (/Phiên đăng nhập đã hết/.test(e.message)) { ra(); $('baoDN').textContent = e.message; } throw e; });
@@ -52,6 +55,7 @@ function datMK() {
   MF_2LOP(api, 'btDatMK', [DAT_T, a], document.querySelector('#datForm button.chinh')).then(function (d) { luuTok(d); history.replaceState(null, '', location.pathname); $('datForm').hidden = true; $('dnForm').hidden = false; moVo(d); }, function (x) { $('baoDN').textContent = x.message; });
 }
 function hienDoiMK() {   // đăng nhập bằng PIN → bắt đặt mật khẩu riêng trước khi vào (04/12)
+  window.MF_SOM = null;   // câu hỏi trước lúc mở trang đã bị từ chối vì còn dùng PIN, đặt mật khẩu xong phải hỏi lại
   khoa(true); $('dangNhap').style.display = ''; $('vo').style.display = 'none'; $('dnForm').hidden = true; $('doiForm').hidden = false;
   $('doiCu').hidden = !!$('doiCu').value; (($('doiCu').hidden) ? $('doiMk1') : $('doiCu')).focus();
 }
@@ -65,7 +69,7 @@ function doiMK() {
 function ra(chuDong) {
   $('doiForm').hidden = true; $('dnForm').hidden = false;
   if (chuDong) api('btThoat', ['']).catch(function () { });
-  TOK = ''; TOI = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
+  TOK = ''; TOI = window.MF_SOM = null; try { localStorage.removeItem('mfbooth_vao') } catch (e) { }
   $('vo').style.display = 'none'; $('dangNhap').style.display = ''; $('baoDN').textContent = ''; khoa(true); kemBo(); phQuen(); stQuen(); hlQuen(); sbQuen(); kqQuen(); hvonQuen();
 }
 // 18/12 (Hào): chưa mở khoá thì không thấy tab nào (thanh dưới, menu Thêm, menu trái). Đăng xuất xoá luôn tên tab đã vẽ.
@@ -1101,7 +1105,7 @@ function chonPh(i) {
 }
 // ---------- chi nhánh / phòng theo cau-hinh/mirafilm.json (07/12): CN1 → CN2 → CN3, phòng theo thứ tự trong cấu hình
 var CH_P;
-function cauHinh() { return CH_P || (CH_P = fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json() }).catch(function () { CH_P = null; return {} })); }
+function cauHinh() { var S = window.MF_SOM, som = S && S.ch, tai = function () { return fetch('../cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json() }) }; if (som) S.ch = null; return CH_P || (CH_P = (som ? som.catch(tai) : tai()).catch(function () { CH_P = null; return {} })); }
 function ttCn(sd, cn) { for (var i = 0; i < sd.cn.length; i++) if (sd.cn[i].ma === cn) return i; return 99; }
 function ttPhong(sd, ph) { return ph in sd.tt ? sd.tt[ph] : 999; }
 // ---------- analytics: tính từ bảng phiên (phòng, khung, màu ảnh, khổ, số lượng, số tờ, tiền, giờ, album)
