@@ -96,10 +96,10 @@
     if ($('lgTat')) $('lgTat').onclick = function () { var b = this; window.hai(b, 'Bấm lần nữa: duyệt ' + khop.length + ' người', function () { gui(khop, b); }); };
   }
   function gui(ds, b) {
-    b.disabled = true;
+    b.disabled = true; var lan = LAN;
     A.nv('luongDuyet', { ds: ds.map(function (v) { return { tu: v.w.tu, ma: v.p.ma, ten: v.p.ten, cn: v.p.cn, so: v.t.tong }; }) }).then(function () {
       if (window.MF_NUT && window.MF_NUT.toast) window.MF_NUT.toast('Đã duyệt ' + ds.length + ' người'); mo();
-    }, function (er) { if ($('lgBao')) $('lgBao').textContent = er.message; b.disabled = false; });
+    }, function (er) { if (lan !== LAN || $('lgNoi').classList.contains('lg-cho')) return;   /* đã sang tháng khác: đừng mở lại nút cũ */ if ($('lgBao')) $('lgBao').textContent = er.message; b.disabled = false; });
   }
   // đổi tháng, chi nhánh: số đang hiện là của lựa chọn cũ, mờ đi và khoá nút Duyệt tới khi có số mới
   function khoa() { $('lgNoi').classList.add('lg-cho'); [].forEach.call(document.querySelectorAll('#lgNoi button'), function (b) { b.disabled = true; }); if ($('lgBao')) $('lgBao').textContent = 'Đang tải…'; }

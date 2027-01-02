@@ -155,8 +155,8 @@
     m.classList.remove('an');
     m.innerHTML = '<div class="the" style="text-align:center;background:#F1EDE2;color:#141110"><b style="font-size:18px">Quét mã để lấy số thứ tự</b><div id="khQR" style="display:flex;justify-content:center;margin:16px 0"></div><div style="font-size:13px">Mã quầy hôm nay</div><div style="font-size:48px;letter-spacing:.2em;font-variant-numeric:tabular-nums">' + e(D.maQuay) + '</div><div style="font-size:13px;margin-top:8px">Chạm để đóng</div></div>';
     m.onclick = function () { m.classList.add('an'); m.innerHTML = ''; m.onclick = null; };
-    var ve2 = function () { try { new window.QRCode($('khQR'), { text: url, width: 240, height: 240, colorDark: '#141110', colorLight: '#F1EDE2' }); } catch (er) { $('khQR').textContent = url; } };
-    if (window.QRCode) ve2(); else { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = ve2; s.onerror = function () { if ($('khQR')) $('khQR').textContent = url; }; document.head.appendChild(s); }
+    var o = $('khQR'), con = function () { return o && $('khQR') === o; }, ve2 = function () { if (!con()) return; try { new window.QRCode(o, { text: url, width: 240, height: 240, colorDark: '#141110', colorLight: '#F1EDE2' }); } catch (er) { o.textContent = url; } };
+    if (window.QRCode) ve2(); else { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = ve2; s.onerror = function () { if (con()) o.textContent = url; }; document.head.appendChild(s); }
   }
   window.Khach = { quen: quen, gan: function (ctx) { A = ctx; }, mo: tai, dat: function (cn) { if (cn && cn !== CN) { CN = cn; D = null; } }, dung: function () { clearTimeout(T); }, qr: qr };
 })();
