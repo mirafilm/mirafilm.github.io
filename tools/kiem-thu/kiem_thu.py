@@ -1112,9 +1112,16 @@ async def chongSpam(b):   # 26/12: ô Turnstile giả. Mã chỉ có khi khách 
         if lai == 'tre': await pg.wait_for_function("_bao.length", timeout=8000)
         if not lai: await pg.evaluate("dispatchEvent(new Event('pagehide'))")
         x = await pg.evaluate("_bao"); await pg.close(); return t0, x
-    for lai, cau in (('tre', 'bấm lại thì được'), ('khong', 'bấm lại vẫn không được'), ('', 'khách rời trang')):
+    for lai, cau in (('tre', 'bấm lại thì được'), ('khong', 'bấm lại vẫn không được'), ('', 'khách rời trang, khách bấm 1 lần không được, chưa bấm lại')):
         t0, x = await hong(lai)
         kt(t0 == 0 and len(x) == 1 and x[0][0].endswith('(khong ho tro)') and x[0][1] == 'turnstile' and 'Tải phần chống spam: ' in x[0][2] and cau in x[0][2], '02/01 Sổ lỗi chống spam ghi "%s", đúng 1 tin %s' % (cau, x))
+    pg = await trang(b, '/lay-so/?cn=CN2')
+    async def nap2(route): await asyncio.sleep(1); await route.fulfill(content_type='text/javascript', body="window.KIEU='khong';" + gia + 'mfTsSan();')
+    async def rot(route): await route.abort()
+    await pg.route('**/turnstile/v0/api.js*', nap2); await pg.route('**/*api=1*', rot); await pg.evaluate(GHI); await pg.wait_for_timeout(3000)
+    await pg.evaluate("new Promise(r=>MF.api('bsLaySo',[],r,r))"); t0 = await pg.evaluate('_bao.length')
+    await pg.evaluate("dispatchEvent(new Event('pagehide'))"); x = await pg.evaluate('_bao')
+    kt(t0 == 0 and len(x) == 1 and re.search(r'chống spam: [1-9],\d giây', x[0][2]) and 'khách bấm 1 lần không được, chưa bấm lại' in x[0][2], '02/01 Sổ lỗi chống spam: có giây tải thật, trang tự gửi lại khi rớt mạng không tính là khách bấm lại %s' % x); await pg.close()
     pg = await trang(b, '/lay-so/?cn=CN2'); lan = []   # thư viện thật sự phải tải: lần đầu bị chặn, lần sau tải chậm 1 giây
     async def nap(route):
         lan.append(1)
