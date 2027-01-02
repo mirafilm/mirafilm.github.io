@@ -151,7 +151,7 @@ def soat(s):
         json.dump(kq, open('%s/%s.json' % (RA, s.ma), 'w'), ensure_ascii=False, indent=1)
     if LOAI != 'thu': thu('khoi-dong', lambda: (mo('/', {}, '', ''), time.sleep(25)))   # máy ảo vẽ bằng CPU, lần mở đầu rất chậm
     if LOAI == 'ios':   # chạm một cái giữa màn để đóng bong bóng mẹo của Safari, nếu không nó che nửa dưới mọi ảnh
-        def dong_meo(): a = s.anh(); s.cham(a.width // 2, round(a.height * .4)); time.sleep(3)
+        def dong_meo(): mo('/', {}, '', ''); time.sleep(6); a = s.anh(); s.cham(a.width // 2, round(a.height * .4)); time.sleep(3)
         thu('dong-meo', dong_meo)
     for ma, u, ls, mau, sau, n in KB:
         thu(ma, lambda: (mo(u, ls, mau, sau), chup(ma, n, 0)))
