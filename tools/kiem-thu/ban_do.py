@@ -353,6 +353,11 @@ async def hom_nay_soat(b, K, mo, xong):
     for _ in range(2): await pg.evaluate("__bd.H.thu=0;document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(300)
     for i in (1, 0): cho_may[i].set(); await pg.wait_for_timeout(250)
     r = await pg.evaluate("__bd.H.may"); kt(so_may['n'] == 2 and r == [], 'lượt máy cũ về muộn: không đè số máy mới %s' % [so_may['n'], r]); await pg.unroute('https://api.mirafilm.vn/**', may_cham)
+    # mạng chậm hơn nhịp hỏi: lượt cũ về trước khi lượt mới về thì vẫn nhận, màn không đứng im
+    so_may['n'] = 0; cho_may[0].clear(); cho_may[1].clear(); await pg.route('https://api.mirafilm.vn/**', may_cham)
+    for _ in range(2): await pg.evaluate("__bd.H.thu=0;document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(300)
+    cho_may[0].set(); await pg.wait_for_timeout(300); r = await pg.evaluate("(__bd.H.may||[]).length"); cho_may[1].set(); await pg.wait_for_timeout(300); r = [r, await pg.evaluate("(__bd.H.may||[]).length")]; kt(r == [1, 0], 'mạng chậm: nhận lần lượt từng lượt máy %s' % r); await pg.unroute('https://api.mirafilm.vn/**', may_cham)
+    r = await pg.evaluate("(()=>{const S=__bd.S,so=S.so.viec_gap,a=['Uncaught TypeError: a','Uncaught TypeError: b'].map(tieu=>({muc:'cam',nhom:'Web',tieu,noi_dung:''}));S.so.viec_gap={ds:[],an:a};__bd.veGiu();const n=(document.body.innerText.match(/Lỗi mã trên/g)||[]).length;S.so.viec_gap=so;__bd.veGiu();return n})()"); kt(r == 1, 'ẩn hai lỗi mã hiện chung một dòng: cũng ghi một lần %s' % r)
     await pg.reload(); await pg.wait_for_timeout(1500)
     await pg.click(BAM('Giấy khác hẳn')); await pg.fill(O, 'Viết bài giới thiệu khung mới'); await pg.click(GIAO); await pg.wait_for_timeout(500); kt(KHO['giao'][-1]['goc'] == '' and await pg.is_visible(BAM('Giấy khác hẳn')), 'xoá hết chữ điền sẵn, gõ việc khác: dòng cũ không bị ghi là đã giao')
     await pg.click(BAM('Giấy tự làm')); await pg.click('.giao [data-ai="anh"]'); await pg.click('#ben button:text-is("Thêm vào Chờ anh")'); await pg.wait_for_timeout(500); kt(KHO['giao'][-1]['cua'] == 'anh' and await pg.is_visible(BAM('Giấy tự làm')), 'chọn tự làm: vẫn giao cho Claude được sau đó')
