@@ -1123,6 +1123,7 @@ async def mo_nhanh(b):   # 02/01/2027 /booth mở lại: index.html hỏi trư�
     kt(all(lenh.count(x) == 1 for x in ('vao', 'phien', 'caChot', 'maySong', 'sbBC', 'viecGap')), 'mở nhanh: mỗi lệnh chỉ hỏi 1 lần %s' % lenh)
     so = await pg.inner_text('#tq .soTo'); await pg.context.unroute('**/booth/booth.js?*')
     kt(await pg.evaluate("veTqMoi(), Promise.resolve().then(function () { return !!$('sbThe') })"), 'mở nhanh: vẽ lại Tổng quan thì thẻ Self-booth còn ngay, trang không nhảy')
+    await pg.wait_for_timeout(400)   # lượt hỏi của lần vẽ trước về xong đã
     await pg.evaluate("(async () => { var g = goi; goi = function (l, a) { return l === 'sbBC' ? Promise.reject(new Error('hong')) : g(l, a) }; veSbThe(); await new Promise(function (r) { setTimeout(r, 50) }); goi = g })()")
     kt(await pg.locator('#sbThe').count() == 0, 'mở nhanh: không lấy được số Self-booth mới thì không để lại thẻ cũ')
     hong = [0]
