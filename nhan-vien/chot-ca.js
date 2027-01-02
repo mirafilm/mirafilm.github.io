@@ -17,20 +17,14 @@
   // đổi người trong ca hoặc bạn ở lại khi chốt ca còn chờ mạng → đổi luôn bản chờ gửi, để lúc gửi đúng như màn hình. Trả false = không đổi được
   var DANG_GUI = 0, NHAC = '';
   function dangGui() { return DANG_GUI > 0; }
-  // gửi 1 chốt ca. Quá 50 giây chưa có trả lời thì coi như mất mạng, nên khoá gửi luôn được mở, trả lời về muộn không đụng tới bản chờ mới hơn
-  function gui(x) {
-    var goc = JSON.stringify(x), het = false; DANG_GUI++;
-    return new Promise(function (ok, loi) {
-      var t = setTimeout(function () { het = true; DANG_GUI--; loi(new Error('Mất kết nối')); }, 50000), xong = function (f) { return function (r) { if (het) return f === ok && daNhan(r, x, [goc]); clearTimeout(t); DANG_GUI--; f(r); }; };   // về muộn mà đã nhận: báo đã gửi, khỏi gửi lại
-      A.nv('ccGui', x).then(xong(ok), xong(loi));
-    });
-  }
+  // gửi 1 chốt ca: khoá giữ tới khi trình duyệt báo xong hoặc báo mất mạng, nên không có câu trả lời về muộn nào đụng tới bản mới hơn
+  function gui(x) { var xong = function () { DANG_GUI--; }, p; DANG_GUI++; p = A.nv('ccGui', x); p.then(xong, xong); return p; }
   function boHop(ds) { ls('mfcc_hop', hop().filter(function (y) { return ds.indexOf(JSON.stringify(y)) < 0; })); }   // bỏ đúng bản vừa gửi (ds = chữ của bản đó lúc bắt đầu gửi), bản sửa sau đó thì giữ
   function choCua(x) { return hop().filter(function (y) { return y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca; }); }
   function cungCa(x) { return choCua(x).map(function (y) { return JSON.stringify(y); }); }
   function doiNguoi(nv, ol) {
     ol = ol.filter(function (t) { return nv.indexOf(t) >= 0; });
-    if (dangGui()) { A.bao('Đang gửi chốt ca, chưa đổi được. Chờ vài giây.'); return false; }
+    if (dangGui()) { A.bao('Đang gửi chốt ca, chưa đổi được. Chờ gửi xong, lâu quá thì đóng app mở lại.'); return false; }
     var h = hop(), x = h.filter(function (y) { return y.cn === D.cn && y.ngay === D.ngay && y.ca === D.ca; })[0]; if (!x) return luu(nv, ol);
     if (A.NV.chiXem) { A.bao('Đang xem như nhân viên, không đổi được chốt ca đang chờ gửi.'); return false; }
     if (!nv.length) { A.bao('Chốt ca đang chờ gửi, cần ít nhất 1 người trong ca. Thêm người mới trước rồi bỏ.'); return false; }
@@ -40,7 +34,7 @@
   }
   function luu(nv, ol) { V.nv = nv; V.oLai = ol; luuNhap(); ve(); return true; }
   // máy chủ đã nhận 1 bản chờ: bỏ đúng bản đó, báo, vẽ lại
-  function daNhan(r, x, goc) { boHop(goc); if (!choCua(x).length) ls('mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, null); NHAC += khongGiu(r, x); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL({ oLai: r && r.oLai }) + NHAC, true); if (!hop().length) NHAC = ''; if (A.sauGui) A.sauGui(); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); }
+  function daNhan(r, x, goc) { boHop(goc); XEM.d = null; if (!choCua(x).length) ls('mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, null); NHAC += khongGiu(r, x); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL({ oLai: r && r.oLai }) + NHAC, true); if (!hop().length) NHAC = ''; if (A.sauGui) A.sauGui(); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); }
   function guiHop() {
     if (!A || dangGui() || A.NV.chiXem) return;   // chưa vào app, đang gửi dở (30 giây sau thử lại), hoặc đang xem như nhân viên: gửi là bị từ chối và mất bản chờ
     var h = hop(); if (!h.length || !navigator.onLine) return;
@@ -375,7 +369,7 @@
     };
     [].forEach.call(document.querySelectorAll('[data-xoachi]'), function (b) { b.onclick = function () { window.hai(b, 'Xoá?', function () { b.disabled = true; goiChi('chiXoa', { cn: D.cn, ngay: D.ngay, ca: D.ca, id: +b.getAttribute('data-xoachi') }, function (er) { A.bao(er.message); b.disabled = false; }); }); }; });
     if ($('ccGui')) $('ccGui').onclick = function () {
-      if (dangGui()) { A.bao('Đang gửi chốt ca, chờ vài giây rồi bấm lại.'); return; }   // bản chờ đang được gửi: gửi thêm bản nữa thì số cũ có thể tới trước
+      if (dangGui()) { A.bao('Đang gửi chốt ca, chờ gửi xong rồi bấm lại. Lâu quá thì đóng app mở lại.'); return; }   // bản chờ đang được gửi: gửi thêm bản nữa thì số cũ có thể tới trước
       if (soO() !== DA_VE) { ve(); A.bao('Số tiền vừa đổi, app đã tính lại. Xem lại số lệch rồi gửi.'); return; }
       var con = hoanDo(); if (con) { A.bao(con); if ($('ccHoanF')) $(HOAN ? 'ccHoanF' : 'ccHoanMo').scrollIntoView({ block: 'center' }); return; }
       var b = this, x = { cn: D.cn, ngay: D.ngay, ca: D.ca, v: { nv: V.nv, nhan: V.nhan, dtTM: V.dtTM, pkTM: V.pkTM, pkCK: V.pkCK, ckDoi: V.ckDoi, ckTay: D.cn2 && V.ckTay != null ? V.ckTay : '', banGiao: V.banGiao, chuLay: V.chuLay, giaiTrinh: LECH_TO ? ghepGT() : V.giaiTrinh, viec: V.viec } };
