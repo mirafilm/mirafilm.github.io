@@ -376,14 +376,17 @@
       if (!D.ghi && oLai(V).length) x.oLai = oLai(V);
       if (LECH_TO) x.v.hoi = Object.assign({}, V.hoi);   // chép riêng: mất mạng thì hộp chờ gửi đúng bản đã xác nhận
       if (b.getAttribute('data-chac') !== '1') { window.hai(b, 'Bấm lần nữa để gửi. Bàn giao ' + tien(n(V.banGiao)), function () { b.click(); }); return; }
-      clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…'; var cho = cungCa(x).concat(JSON.stringify(x));
-      gui(x).then(function (r) { boHop(cho);   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ ls(KEY, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + D.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r), true); if (A.sauGui) A.sauGui(); mo(); window.scrollTo(0, 0); },
+      clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…'; var cho = cungCa(x).concat(JSON.stringify(x)), cu = !A.NV.chiXem && choCua(x).length, kx = KEY, dangXem = function () { return KEY === kx; };
+      if (cu) { boHop(cho); ls('mfcc_hop', hop().concat(x)); }   // thay bản chờ cũ bằng bản này trước khi gửi: đang gửi mà đóng app thì lúc mở lại không tự gửi số cũ
+      gui(x).then(function (r) { boHop(cho);   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ ls(kx, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + x.ca + (dangXem() ? '' : ' ' + x.cn) + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r), true); if (A.sauGui) A.sauGui(); if (dangXem()) { mo(); window.scrollTo(0, 0); } },   // trong lúc chờ đã mở ca khác: không đụng nháp và màn của ca đó
         function (er) {
           if (mangLoi(er) && !A.NV.chiXem) {   // cửa sổ khác của app vừa đổi bản chờ thì giữ bản đó
             if (cungCa(x).some(function (t) { return cho.indexOf(t) < 0; })) { A.bao('Lần gửi trước bị mất mạng. App vẫn giữ bản mới nhất và tự gửi khi có mạng.'); ve(); return; }
             var h = hop().filter(function (y) { return !(y.cn === x.cn && y.ngay === x.ngay && y.ca === x.ca); }); h.push(x);
             A.bao(ls('mfcc_hop', h) === null ? 'Mất mạng và máy hết chỗ nhớ nên app chưa giữ được. Giữ nguyên màn hình này, có mạng thì bấm Gửi lại.' : 'Mất mạng. App đã giữ chốt ca trong máy và tự gửi khi có mạng.'); ve(); }
-          else { A.bao(er.message); b.disabled = false; b.textContent = 'Gửi chốt ca'; if (/lệch|khoản chi/i.test(er.message)) mo(); }   // máy booth vừa ghi khoản hoàn: tải lại để thấy số két mới
+          else { if (!A.NV.chiXem) boHop(cho);   // máy chủ không nhận: bỏ cả bản chờ cũ lẫn bản này, số mới còn trong nháp. Trả bản cũ về hộp thì 30 giây sau app tự gửi số cũ
+            if (!dangXem()) { A.bao('Chưa gửi được chốt ca ' + x.ca + ' ' + x.cn + ': ' + er.message); return; }
+            A.bao(er.message); b.disabled = false; b.textContent = 'Gửi chốt ca'; if (/lệch|khoản chi/i.test(er.message)) mo(); }   // máy booth vừa ghi khoản hoàn: tải lại để thấy số két mới
         });
     };
   }
