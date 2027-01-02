@@ -6,7 +6,11 @@
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tien(n) { return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   // 30/12: kèm mã khách đang ở trong phòng theo màn này. Bạn khác vừa bấm trước thì máy chủ từ chối, không kết thúc nhầm lượt mới
-  function goi(fn, args, dang) { return A.nv('khach', Object.assign({ cn: CN, fn: fn, args: args || [] }, dang == null ? {} : { dang: dang })); }
+  // 02/01/2027 đổi người trên cùng máy: LAN tăng lúc đăng xuất, câu trả lời của người trước về muộn thì bỏ
+  var LAN = 0;
+  function hoiMay(a) { var lan = LAN, im = function () { return new Promise(function () { }); }; return A.nv('khach', a).then(function (d) { return lan === LAN ? d : im(); }, function (er) { if (lan !== LAN) return im(); throw er; }); }
+  function quen() { LAN++; clearTimeout(T); clearTimeout(HT_T); D = null; CN = ''; HT = null; MO = {}; NGAY_MO = {}; $('segKhach').innerHTML = ''; var m = $('khModal'); m.classList.add('an'); m.innerHTML = ''; m.onclick = null; }
+  function goi(fn, args, dang) { return hoiMay(Object.assign({ cn: CN, fn: fn, args: args || [] }, dang == null ? {} : { dang: dang })); }
   function trong(p) { return (((D && D.phong) || []).filter(function (x) { return x.p === +p; })[0] || { dangGoi: [] }).dangGoi[0] || null; }
   function hoiXong(k) { return 'Kết thúc lượt ' + (k.ten && k.ten !== 'Khách' ? e(k.ten) : (/^Đặt /.test(k.nhan) ? e(k.nhan) : 'số ' + e(k.nhan))) + '?'; }
   function bao(t, ok) { var b = $('khBao'); if (b) { b.textContent = t || ''; b.classList.toggle('ok', !!ok); } }
@@ -77,7 +81,7 @@
     var b = $('khHT'); if (!b) return;
     if (!HT) { b.classList.add('an'); return; }
     b.classList.remove('an'); b.innerHTML = '<span>' + e(HT.ten) + '</span><button type="button" id="khHTn">Hoàn tác</button>';
-    $('khHTn').onclick = function () { var id = HT.id; HT = null; veHT(); A.nv('khach', { cn: CN, fn: 'hoanTac', id: id }).then(function (d) { D = d; ve(); bao('Đã hoàn tác.', true); }, function (er) { bao(er.message); }); };
+    $('khHTn').onclick = function () { var id = HT.id; HT = null; veHT(); hoiMay({ cn: CN, fn: 'hoanTac', id: id }).then(function (d) { D = d; ve(); bao('Đã hoàn tác.', true); }, function (er) { bao(er.message); }); };
   }
   function sauLenh(d, ten) { D = d; bao(''); HT = d.hoanTac ? { id: d.hoanTac, ten: ten } : null; clearTimeout(HT_T); if (HT) HT_T = setTimeout(function () { HT = null; veHT(); }, 5 * 60e3); ve(); veHT(); }
   var TEN_L = { goi: 'Đã gọi lượt tiếp', boqua: 'Đã bỏ qua', goilai: 'Đã gọi lại', don: 'Đã đôn lên', phut: 'Đã chọn gói', xnql: 'Đã xác nhận cọc', xn: 'Đã xác nhận cọc', boxn: 'Đã hoàn tác đơn' };
@@ -154,5 +158,5 @@
     var ve2 = function () { try { new window.QRCode($('khQR'), { text: url, width: 240, height: 240, colorDark: '#141110', colorLight: '#F1EDE2' }); } catch (er) { $('khQR').textContent = url; } };
     if (window.QRCode) ve2(); else { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = ve2; s.onerror = function () { if ($('khQR')) $('khQR').textContent = url; }; document.head.appendChild(s); }
   }
-  window.Khach = { gan: function (ctx) { A = ctx; }, mo: tai, dat: function (cn) { if (cn && cn !== CN) { CN = cn; D = null; } }, dung: function () { clearTimeout(T); }, qr: qr };
+  window.Khach = { quen: quen, gan: function (ctx) { A = ctx; }, mo: tai, dat: function (cn) { if (cn && cn !== CN) { CN = cn; D = null; } }, dung: function () { clearTimeout(T); }, qr: qr };
 })();

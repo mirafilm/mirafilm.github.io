@@ -98,11 +98,11 @@
   function gui(ds, b) {
     b.disabled = true;
     A.nv('luongDuyet', { ds: ds.map(function (v) { return { tu: v.w.tu, ma: v.p.ma, ten: v.p.ten, cn: v.p.cn, so: v.t.tong }; }) }).then(function () {
-      if (window.MF_NUT && window.MF_NUT.toast) window.MF_NUT.toast('Đã duyệt ' + ds.length + ' người'); tai();
+      if (window.MF_NUT && window.MF_NUT.toast) window.MF_NUT.toast('Đã duyệt ' + ds.length + ' người'); mo();
     }, function (er) { if ($('lgBao')) $('lgBao').textContent = er.message; b.disabled = false; });
   }
   // đổi tháng, chi nhánh: số đang hiện là của lựa chọn cũ, mờ đi và khoá nút Duyệt tới khi có số mới
-  function khoa() { $('lgNoi').classList.add('lg-cho'); [].forEach.call(document.querySelectorAll('#lgNoi button'), function (b) { b.disabled = true; }); $('lgBao').textContent = 'Đang tải…'; }
+  function khoa() { $('lgNoi').classList.add('lg-cho'); [].forEach.call(document.querySelectorAll('#lgNoi button'), function (b) { b.disabled = true; }); if ($('lgBao')) $('lgBao').textContent = 'Đang tải…'; }
   var LAN = 0;
   function tai() {
     if (!$('lgNoi').innerHTML) $('lgNoi').innerHTML = '<p class="cai">Đang tải…</p>';
@@ -110,5 +110,7 @@
     A.nv('luong', { th: TH, cn: CN }).then(function (d) { if (lan !== LAN) return; if (!d || !d.cn || !d.nguoi) return hong('Chưa có dữ liệu lương.'); D = d; TH = d.th; $('lgNoi').classList.remove('lg-cho'); ve(); }, function (er) { if (lan === LAN) hong(er.message); });   // chỉ nhận lần hỏi mới nhất
   }
   function mo() { if (!A || !A.NV || !A.NV.ql) return; tai(); }
-  window.LuongQL = { gan: function (ctx) { A = ctx; }, mo: mo };
+  // 02/01/2027 đăng xuất: xoá bảng lương của người vừa dùng máy; trả lời còn đang về thì bỏ (LAN)
+  function quen() { LAN++; D = null; TH = ''; CN = ''; MO = {}; $('lgNoi').innerHTML = ''; $('lgNoi').classList.remove('lg-cho'); $('lgDem').textContent = ''; }
+  window.LuongQL = { quen: quen, thang: function (th) { TH = th; CN = ''; if (D) khoa(); }, gan: function (ctx) { A = ctx; }, mo: mo };
 })();

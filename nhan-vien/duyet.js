@@ -164,5 +164,6 @@
     var b = $('dyBao'); if (!b) return;
     b.innerHTML = e(t) + ' <button type="button" class="kn2" id="dyLai">Thử lại</button>'; $('dyLai').onclick = function () { this.disabled = true; mo(); };
   }
-  window.Duyet = { gan: function (ctx) { A = ctx; }, mo: mo };
+  function quen() { $('dyNoi').innerHTML = ''; $('dyDem').textContent = ''; }   // 02/01/2027 đăng xuất: xoá danh sách của người vừa dùng máy
+  window.Duyet = { quen: quen, gan: function (ctx) { A = ctx; }, mo: mo };
 })();
