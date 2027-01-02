@@ -20,7 +20,7 @@
       duong: [[56, 0, 52, 320], [0, 140, 360, 52]], so: '706', pho: 'Nguyễn Trãi', the: [130, 70, 100],
       ten: [['Triệu Quang Phục', 82, 257, 1], ['Nguyễn Trãi', 270, 166]],
       loi: 'M5 166H82V99', ve: ['M-6 166H82V90'], re: [], toi: [115, 99, 0], mui: [[342, 166, 0], [82, 20, -90]],
-      p: [], moc: [[242, 94, 'start', ['Lầu 2,', 'trên GS25'], ['2nd floor,', 'above GS25']], [234, 260, 'middle', ['Gửi xe ngay cạnh tiệm'], ['Parking next to the studio']]]
+      p: [], moc: [[242, 94, 'start', ['Lầu 2,', 'trên GS25'], ['2nd floor,', 'above GS25']]]
     }
   };
   // trả về chuỗi SVG, rỗng nếu chi nhánh chưa có sơ đồ. Bản tiếng Anh ghi tên đường không dấu
