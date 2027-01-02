@@ -414,7 +414,7 @@ def gia_lap(fn, a):
             if a[0] not in ('tok-admin', 'tok-dh'): raise ValueError('Tài khoản không có quyền này')
             if PHIEN_GIA.get('hvHet'): raise ValueError('Phiên đăng nhập đã hết, đăng nhập lại')
             if PHIEN_GIA.get('hvLoi'): raise ValueError('Máy chủ bận')
-            h = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 7 * 3600)); return dict(HV_MAU, hom=h, th=h[:7], ngayDat=h[:8] + '28', **PHIEN_GIA.get('hvDoi', {}))   # ngày lấy lúc gọi: bộ kiểm thử có thể chạy qua nửa đêm
+            h = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 7 * 3600)); return {**HV_MAU, 'hom': h, 'th': h[:7], 'ngayDat': h[:8] + '28', **PHIEN_GIA.get('hvDoi', {})}   # ngày lấy lúc gọi: bộ kiểm thử có thể chạy qua nửa đêm
         if a[0] == 'tok-dh':   # 25/12 vai điều hành: nhóm Cấu hình bị máy chủ từ chối; Văn phòng mở từ 27/12, dữ liệu đã lọc
             if a[1] == 'vao': return {'email': 'dh@example.test', 'vai': 'admin', 'dh': True, 'ten': 'Minh Thử'}
             if re.match(r'(taiKhoan|themTK|khoaTK|datMK|pinTest|haiLop|may$|doiMay|app|cd[MD]|filter|dv|loi|bd|mcp|ggK|tkNoi|tkKeo|hdSoTay|hdGY|vpGui|vpCai|vpDay)', a[1]):
@@ -637,6 +637,7 @@ def gia_lap(fn, a):
             return {'ds': [{'id': 5, 'luc': '2026-12-20 10:00:00', 'tieu': 'Khách thân thiết', 'nd': 'Nội dung đã đăng.', 'cn': '', 'boi': 'Anh Hào', 'an': 0, 'cuaToi': True, 'daDoc': [{'ten': 'Vy', 'luc': '2026-12-20 10:05:00'}], 'chuaDoc': ['An']}], 'hen': sorted(TH, key=lambda h: h['gio']), 'pv': ['CN1', 'CN2', 'CN3']}
         if lenh == 'vao':
             return {'email': 'admin@mirafilm.vn', 'vai': 'admin', 'ten': 'Thử'}
+        if lenh == 'maySong' and PHIEN_GIA.get('mayHong') or lenh == 'phien' and PHIEN_GIA.get('phHong'): raise ValueError('Máy chủ thử lỗi')
         if lenh == 'maySong':
             return [{'may': 'DESKTOP-2DMKH39', 'phong': 'The Spotlight', 'cn': 'CN3', 'phut': 1, 'man': 'cho', 'giay': 22, 'toiThieu': 20, 'loi': '', 'cauHinh': 'droplet_bat=false – ảnh in KHÔNG có màu filter dù máy có 4 droplet'},
                     {'may': 'DESKTOP-MI6I3FM', 'phong': 'The Elevator', 'cn': 'CN1', 'phut': 480, 'man': '', 'giay': 300, 'toiThieu': 20, 'loi': ''}]

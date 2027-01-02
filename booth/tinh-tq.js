@@ -1,4 +1,4 @@
-/* exported laMay, gom, soDo, ghepTq, taiCungThu, chuCungThu, gomTB, kyCua, gioSo */
+/* exported laMay, gom, soDo, ghepTq, taiCungThu, chuCungThu, gomTB, kyCua, kyThieu, gioSo */
 // 25/12: phần tính doanh thu trong ngày, tách khỏi booth.js để Tổng quan và dãy số đầu trang Bản đồ (/booth/ban-do/) luôn ra cùng một số.
 function laMay(p) { return !/^(In (thêm|lại)|Test|Chụp bù|Hoàn tiền|Chưa in)/.test(p.tt || ''); }   // 06/12: lượt test 0đ không tính
 function gom(ds) { var r = { tm: 0, ck: 0, giam: 0, tam: 0, n: 0, them: 0, ca: 0 }; ds.forEach(function (p) { r.tm += p.tm || 0; r.ck += p.ck || 0; if (p.them) { r.them += (p.tm || 0) + (p.ck || 0); r.ca += p.ca ? 1 : 0; return; } r.giam += p.giam || 0; r.tam += p.tam || ((p.tm || 0) + (p.ck || 0) + (p.giam || 0)); r.n++; }); r.dt = r.tm + r.ck; return r; }
@@ -39,13 +39,16 @@ function cungThu(cfg, n) {   // chỉ lấy ngày mọi chi nhánh đã chạy a
 }
 var CUNG_THU = {};   // mỗi ngày chỉ tải một lần: số của ngày cũ không đổi nữa
 function taiCungThu(goi, cfg, n) {
-  if (CUNG_THU[n]) return CUNG_THU[n]; var ng = cungThu(cfg, n); if (!ng.length) return Promise.resolve({ ngay: [], ds: [] });
+  if (CUNG_THU[n]) return CUNG_THU[n]; Object.keys(CUNG_THU).sort().slice(0, -3).forEach(function (k) { delete CUNG_THU[k]; });   // trang mở nhiều ngày: chỉ giữ vài ngày gần nhất
+  var ng = cungThu(cfg, n); if (!ng.length) return Promise.resolve({ ngay: [], ds: [] });
   return (CUNG_THU[n] = Promise.all(ng.map(function (d) { return goi('phien', { tu: luiNgay(d, 1), den: d, gon: 1 }); }).concat([goi('caChot', { tu: luiNgay(ng[ng.length - 1], 1), den: ng[0] })])).then(function (r) {
     var ca = r.pop(), ds = ghepTq([].concat.apply([], r), soDo(cfg), ca).filter(function (p) { return ng.indexOf(p.luc.slice(0, 10)) >= 0; });
     var co = ng.filter(function (d) { return ds.some(function (p) { return p.luc.slice(0, 10) === d; }); }); return { ngay: co, ds: ds };
   }, function (e) { delete CUNG_THU[n]; throw e; }));
 }
 function chuCungThu(ng) { if (!ng.length) return ''; if (ng.length === 1) return ng[0].slice(8) + '/' + ng[0].slice(5, 7); return ng.length + ' ' + ['Chủ Nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'][new Date(ng[0] + 'T00:00:00Z').getUTCDay()] + ' trước'; }
+// 01/01: kỳ trước có ngày chi nhánh chưa chạy app thì thiếu phiên (Chốt ca vẫn đủ tiền), so số phiên ra +186%. phien = không so phiên. tien = cả kỳ trước nằm trước ngày đó, doanh thu tới giờ này cũng chưa so được
+function kyThieu(k, lives) { var l = lives.reduce(function (m, x) { x = (x || '').slice(0, 10); return x > m ? x : m; }, ''); return { phien: !k.thu && k.stu <= l, tien: !k.thu && k.sden <= l }; }
 function gomTB(ds, n) { var r = gom(ds); if (n > 1) Object.keys(r).forEach(function (k) { r[k] = Math.round(r[k] / n); }); return r; }   // trung bình một ngày
 function gioSo(luc) { var d = new Date(), l = new Date(luc || 0); return (l.toDateString() === d.toDateString() ? l : d).toTimeString().slice(0, 8); }   // cắt kỳ để so theo giờ LẤY số, không theo đồng hồ: số cũ (mất mạng, để màn lâu) mà so tới giờ này thì phần trăm tụt giả
 function kyCua(k, hn, gio) {   // kỳ đang xem và kỳ để so: thu = so với trung bình cùng thứ; tháng so tới cùng ngày của tháng trước
