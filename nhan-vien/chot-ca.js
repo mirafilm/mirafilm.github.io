@@ -28,14 +28,18 @@
     if (dangGui()) { A.bao('Đang gửi chốt ca, chưa đổi được. Chờ gửi xong, lâu quá thì đóng app mở lại.'); return false; }
     var h = hop(), x = h.filter(function (y) { return y.cn === D.cn && y.ngay === D.ngay && y.ca === D.ca; })[0]; if (!x) return luu(nv, ol);
     if (A.NV.chiXem) { A.bao('Đang xem như nhân viên, không đổi được chốt ca đang chờ gửi.'); return false; }
+    var cung = x._luc === (V._luc || 1);   // nháp đang đúng bằng bản chờ thì đổi người xong vẫn bằng nhau
     if (!nv.length) { A.bao('Chốt ca đang chờ gửi, cần ít nhất 1 người trong ca. Thêm người mới trước rồi bỏ.'); return false; }
     x.v.nv = nv; if (ol.length) x.oLai = ol; else delete x.oLai;
     if (ls('mfcc_hop', h) === null) { A.bao('Máy hết chỗ nhớ nên chưa đổi được người. Có mạng lại rồi đổi, hoặc nhắn quản lý.'); return false; }
-    return luu(nv, ol);
+    luu(nv, ol); if (cung) { x._luc = V._luc; ls('mfcc_hop', h); } return true;
   }
   function luu(nv, ol) { V.nv = nv; V.oLai = ol; luuNhap(); ve(); return true; }
+  // quản lý sửa tiếp sau lúc bấm Gửi (kể cả ở cửa sổ khác) thì giữ nháp đó. x._luc = giờ của nháp lúc gửi, 1 = lúc đó chưa có nháp. Nhân viên gửi xong là khoá, không sửa được nữa
+  function suaTiep(k, x) { var v = ls(k); return !!(A.NV.ql && x._luc && v && v._luc !== x._luc); }
+  function cauCon(con) { return con ? ' Số sửa sau lúc bấm Gửi còn trong nháp, chưa gửi.' : ''; }
   // máy chủ đã nhận 1 bản chờ: bỏ đúng bản đó, báo, vẽ lại
-  function daNhan(r, x, goc) { boHop(goc); XEM.d = null; if (!choCua(x).length) ls('mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, null); NHAC += khongGiu(r, x); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL({ oLai: r && r.oLai }) + NHAC, true); if (!hop().length) NHAC = ''; if (A.sauGui) A.sauGui(); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); }
+  function daNhan(r, x, goc) { boHop(goc); XEM.d = null; var k = 'mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, con = suaTiep(k, x); if (!con && !choCua(x).length) ls(k, null); NHAC += khongGiu(r, x); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + cauCon(con) + nhanOL({ oLai: r && r.oLai }) + NHAC, true); if (!hop().length) NHAC = ''; if (A.sauGui) A.sauGui(); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); }
   function guiHop() {
     if (!A || dangGui() || A.NV.chiXem) return;   // chưa vào app, đang gửi dở (30 giây sau thử lại), hoặc đang xem như nhân viên: gửi là bị từ chối và mất bản chờ
     var h = hop(); if (!h.length || !navigator.onLine) return;
@@ -377,10 +381,10 @@
       if (!D.ghi && oLai(V).length) x.oLai = oLai(V);
       if (LECH_TO) x.v.hoi = Object.assign({}, V.hoi);   // chép riêng: mất mạng thì hộp chờ gửi đúng bản đã xác nhận
       if (b.getAttribute('data-chac') !== '1') { window.hai(b, 'Bấm lần nữa để gửi. Bàn giao ' + tien(n(V.banGiao)), function () { b.click(); }); return; }
-      clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…'; var cho = cungCa(x).concat(JSON.stringify(x)), cu = !A.NV.chiXem && choCua(x).length, kx = KEY, lucN = function () { return (ls(kx) || {})._luc; }, luc = lucN(), dangXem = function () { return KEY === kx; };
+      clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…'; x._luc = (ls(KEY) || {})._luc || 1; var cho = cungCa(x).concat(JSON.stringify(x)), cu = !A.NV.chiXem && choCua(x).length, kx = KEY, dangXem = function () { return KEY === kx; };
       if (cu) { boHop(cho); ls('mfcc_hop', hop().concat(x)); }   // thay bản chờ cũ bằng bản này trước khi gửi: đang gửi mà đóng app thì lúc mở lại không tự gửi số cũ
-      gui(x).then(function (r) { boHop(cho);   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ var con = A.NV.ql && lucN() && lucN() !== luc;   // quản lý sửa tiếp trong lúc chờ (kể cả ở cửa sổ khác): giữ nháp đó. Nhân viên gửi xong là khoá, không sửa được nữa
-        if (!con) ls(kx, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + x.ca + (dangXem() ? '' : ' ' + x.cn) + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + (con ? ' Số sửa sau lúc bấm Gửi còn trong nháp, chưa gửi.' : '') + nhanOL(r), true); if (A.sauGui) A.sauGui(); if (dangXem()) { mo(); window.scrollTo(0, 0); } },   // trong lúc chờ đã mở ca khác: không đụng nháp và màn của ca đó
+      gui(x).then(function (r) { boHop(cho);   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ var con = suaTiep(kx, x);
+        if (!con) ls(kx, null); XEM.d = null; A.bao('Đã gửi chốt ca ' + x.ca + (dangXem() ? '' : ' ' + x.cn) + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + cauCon(con) + nhanOL(r), true); if (A.sauGui) A.sauGui(); if (dangXem()) { mo(); window.scrollTo(0, 0); } },   // trong lúc chờ đã mở ca khác: không đụng nháp và màn của ca đó
         function (er) {
           if (mangLoi(er) && !A.NV.chiXem) {   // cửa sổ khác của app vừa đổi bản chờ thì giữ bản đó
             if (cungCa(x).some(function (t) { return cho.indexOf(t) < 0; })) { A.bao('Lần gửi trước bị mất mạng. App vẫn giữ bản mới nhất và tự gửi khi có mạng.'); ve(); return; }
@@ -409,7 +413,7 @@
         return;
       }
       D = d; CHON.cn = d.cn; var key = 'mfcc|' + d.cn + '|' + d.ngay + '|' + d.ca; if (key !== KEY) HOAN = null; KEY = key;
-      var nhap = ls(KEY), g = d.ghi && d.ghi.v;
+      var g = d.ghi && d.ghi.v, nhap = d.khoa && g ? null : ls(KEY);   // ca đã khoá: hiện số đã gửi, nháp của quản lý trên máy chung để nguyên
       // 08/12 (Hào): quản lý không chấm công ca này thì không tự thành người giữ két – lấy người đang chấm công
       // 07/12 bản ck2: bản cũ ô CK đã gồm CK máy booth → trừ ra khi mở lại
       var boCK = function (x, ck) { return x === '' || x == null ? '' : Math.max(0, n(x) - (ck || 0)); };
@@ -417,7 +421,7 @@
       V = nhap || (g ? { nv: g.nv.slice(), nhan: g.nhan, dtTM: g.dtTM == null ? '' : g.dtTM, pkTM: g.pkTM || '', pkCK: g.pkCK || '', ckDoi: g.ck2 ? (g.ckDoi || '') : boCK(g.ckDoi || '', g.ckBooth), ckTay: g.ckTay ? g.ckDoi : '', ck2: 1, banGiao: g.banGiao, chuLay: g.chuLay || '', giaiTrinh: tachGT(g), hoi: g.hoi || {}, viec: g.viec || {} }
         : { nv: (A.NV.ql && d.dangCa.indexOf(A.NV.ten) < 0 ? d.dangCa.slice() : [A.NV.ten].concat(d.dangCa.filter(function (t) { return t !== A.NV.ten; }))).slice(0, d.cn2 ? 4 : 2), nhan: '', dtTM: '', pkTM: '', pkCK: '', ckDoi: '', ck2: 1, banGiao: '', chuLay: '', giaiTrinh: '', hoi: {}, viec: {} });
       if (!nhap && g) V.hoiSo = hoiSoGhi(d.ghi, V, d);
-      var cho = choCua(d)[0]; if (cho && cho.v && cho.v.nv) { V.nv = cho.v.nv.slice(); V.oLai = (cho.oLai || []).slice(); }   // nháp có thể cũ hơn bản chờ gửi khi máy gần hết chỗ nhớ
+      var cho = choCua(d)[0]; if (!d.khoa && cho && cho.v && cho.v.nv) { V.nv = cho.v.nv.slice(); V.oLai = (cho.oLai || []).slice(); }   // nháp có thể cũ hơn bản chờ gửi khi máy gần hết chỗ nhớ
       ve();
     };
     if (!D) tab.innerHTML = DANG_MO;

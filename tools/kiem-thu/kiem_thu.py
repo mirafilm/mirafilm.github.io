@@ -1015,8 +1015,18 @@ async def kiem_chot_ql(b):   # 02/01/2027: quản lý gửi chốt ca lúc mạn
         if await pg.locator('[data-hoi="%s"][data-gt="%s"]' % (cau, g)).count(): await pg.click('[data-hoi="%s"][data-gt="%s"]' % (cau, g)); await pg.wait_for_timeout(60)
     await pg.evaluate("""() => { const f = window.fetch; window.fetch = (u, o) => /"ccGui"/.test((o && o.body) || '') ? new Promise(r => { window.__tha = r; }).then(() => f(u, o)) : f(u, o); }"""); await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(200)
     k = 'mfcc|CN1|2026-12-04|Ca 2'; dang = await pg.evaluate("!!window.__tha"); await pg.click('#tabChot [data-cn2="CN3"]'); await pg.wait_for_timeout(500)
-    await pg.evaluate("k => { const v = JSON.parse(localStorage.getItem(k)); v.chuLay = 7; v._luc++; localStorage.setItem(k, JSON.stringify(v)); window.__tha && window.__tha(); }", k); await pg.wait_for_timeout(700); t = await pg.inner_text('#mfToast')
+    await pg.evaluate("k => { const v = JSON.parse(localStorage.getItem(k)); v.chuLay = 7; v.nhan = 1234000; v._luc++; localStorage.setItem(k, JSON.stringify(v)); window.__tha && window.__tha(); }", k); await pg.wait_for_timeout(700); t = await pg.inner_text('#mfToast')
     kt(dang and 'Đã gửi chốt ca Ca 2 CN1' in t and 'còn trong nháp, chưa gửi' in t and (await pg.evaluate("k => JSON.parse(localStorage.getItem(k) || '{}').chuLay", k)) == 7, 'chốt ca: quản lý sửa tiếp lúc đang gửi → giữ số vừa sửa, báo còn nháp chưa gửi (%s)' % t)
+    ql0 = PHIEN_GIA['ql']; PHIEN_GIA['ql'] = False; await pg.click('#tabChot [data-cn2="CN1"]'); await pg.wait_for_timeout(500)
+    kt('Cần sửa thì nhắn quản lý' in await pg.inner_text('#tabChot') and await pg.input_value('#ccNhan') == '8.000.000', 'chốt ca: ca đã khoá thì hiện số đã gửi, không hiện nháp của quản lý trên máy chung')
+    PHIEN_GIA['ql'] = ql0
+    # phiếu đã gửi, chưa có nháp: bấm Gửi lại rồi sửa trong lúc chờ
+    await pg.evaluate("k => { localStorage.removeItem(k); window.__tha = null; ChotCa.mo(); }", k); await pg.wait_for_timeout(500); await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(200)
+    dang = await pg.evaluate("k => !!window.__tha && !localStorage.getItem(k)", k); await pg.fill('#ccNhan', '1234000'); await pg.locator('#ccNhan').blur(); await pg.evaluate("window.__tha && window.__tha()"); await pg.wait_for_timeout(700)
+    kt(dang and (await pg.evaluate("k => JSON.parse(localStorage.getItem(k) || '{}').nhan", k)) == 1234000, 'chốt ca: gửi lại phiếu cũ khi chưa có nháp rồi sửa tiếp → vẫn giữ số vừa sửa')
+    for sua, giu in ((1, True), (0, False)):   # bản chờ tự gửi khi có mạng
+        await pg.evaluate("([k, sua]) => { const p = k.split('|'), v = { nv: ['Thu Tâm'], nhan: 8000000, dtTM: 1000000, banGiao: 9000000, ck2: 1, hoi: {}, viec: {}, _luc: 5 }; localStorage.setItem('mfcc_hop', JSON.stringify([{ cn: p[1], ngay: p[2], ca: p[3], v: v, _luc: 5 }])); localStorage.setItem(k, JSON.stringify(Object.assign({}, v, { chuLay: 7, _luc: 5 + sua }))); ChotCa.guiHop(); window.__tha(); }", [k, sua]); await pg.wait_for_timeout(700)
+        kt(await pg.evaluate("k => !!localStorage.getItem(k)", k) == giu and await pg.evaluate("localStorage.getItem('mfcc_hop')") == '[]' and ('còn trong nháp' in await pg.inner_text('#mfToast')) == giu, 'chốt ca: bản chờ tự gửi xong → %s' % ('giữ số quản lý sửa sau đó' if giu else 'nháp không đổi thì xoá'))
     kt(not pg._loi, 'chốt ca quản lý: không lỗi JS %s' % pg._loi); await pg.close(); PHIEN_GIA.pop('cc', None)
     if cc is not None: PHIEN_GIA['cc'] = cc
 
