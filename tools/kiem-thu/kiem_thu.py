@@ -2288,7 +2288,7 @@ async def main():
         await pg.evaluate("navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { mo: '/nhan-vien/#luong-2026-12' } }))"); await pg.wait_for_timeout(200)
         dg = await pg.evaluate("THD.length"); await pg.evaluate("(()=>{THD.forEach(x=>x());window.fetch=F0})()"); await pg.wait_for_timeout(150)
         khoa = dg == 1 and await pg.evaluate("(()=>{var b=[...document.querySelectorAll('#lgNoi [data-d], #lgTat')];return b.length>2&&b.every(x=>x.disabled)})()"); PHIEN_GIA.pop('giu_cu'); giu.set(); await pg.wait_for_timeout(300)
-        kt(khoa and await pg.input_value('#lgCn') == '' and await pg.locator('#lgNoi [data-d]:not([disabled])').count() > 2, 'quản lý: mở nhắc lương tháng khác thì nút Duyệt cũ khoá tới khi có số mới, hiện đủ chi nhánh')
+        kt(khoa and await pg.input_value('#lgCn') == '' and 'tuần ' in await pg.inner_text('#lgBao') and await pg.locator('#lgNoi [data-d]:not([disabled])').count() > 2, 'quản lý: mở nhắc lương tháng khác thì nút Duyệt cũ khoá tới khi có số mới, hiện đủ chi nhánh, lượt duyệt hỏng ghi rõ tuần nào')
         # duyệt liền 2 người: người đầu xong làm màn tải lại, người sau hỏng thì vẫn thấy câu báo, nút vẫn bấm lại được
         await pg.evaluate("(()=>{const f=window.fetch;window.F0=f;window.THD=[];window.fetch=(u,o)=>String(o&&o.body||'').includes('\"luongDuyet\"')?new Promise(r=>THD.push(j=>r({json:()=>Promise.resolve(j)}))):f(u,o);document.querySelectorAll('#lgNoi [data-d]')[0].click();document.querySelectorAll('#lgNoi [data-d]')[1].click()})()"); await pg.wait_for_timeout(150)
         await pg.evaluate("THD[0]({ok:true,d:{ok:true,so:1}})"); await pg.evaluate("THD[1]({ok:false,err:'Lỗi thử'})"); await pg.wait_for_timeout(500); await pg.evaluate("window.fetch=F0")

@@ -98,10 +98,10 @@
   // DOI: tăng khi đổi tháng, chi nhánh. PHIEN: tăng khi đăng xuất. LOI: câu báo duyệt hỏng, giữ lại khi màn vẽ lại (duyệt liền 2 người, người trước xong làm màn tải lại)
   var DOI = 0, PHIEN = 0, LOI = '';
   function gui(ds, b) {
-    b.disabled = true; var doi = DOI, phien = PHIEN; LOI = ''; if ($('lgBao')) $('lgBao').textContent = '';
+    b.disabled = true; var doi = DOI, phien = PHIEN, ai = ds.length > 1 ? ds.length + ' người của ' + thNhan(D.th).toLowerCase() : ds[0].p.ten + ', ' + ds[0].p.cn + ' tuần ' + ds[0].w.nhan; LOI = ''; if ($('lgBao')) $('lgBao').textContent = '';   // ghi rõ tháng, tuần: đổi sang tháng khác rồi mới hỏng thì vẫn phải báo, kẻo tưởng đã duyệt
     A.nv('luongDuyet', { ds: ds.map(function (v) { return { tu: v.w.tu, ma: v.p.ma, ten: v.p.ten, cn: v.p.cn, so: v.t.tong }; }) }).then(function () {
       if (window.MF_NUT && window.MF_NUT.toast) window.MF_NUT.toast('Đã duyệt ' + ds.length + ' người'); mo();
-    }, function (er) { if (phien !== PHIEN) return; LOI = 'Chưa duyệt được ' + (ds.length > 1 ? ds.length + ' người' : ds[0].p.ten) + '. ' + er.message; if ($('lgBao') && !$('lgNoi').classList.contains('lg-cho')) $('lgBao').textContent = LOI; if (doi === DOI) b.disabled = false;   /* đã sang tháng khác thì đừng mở lại nút cũ */ });
+    }, function (er) { if (phien !== PHIEN) return; LOI = 'Chưa duyệt được ' + ai + '. ' + er.message; if ($('lgBao') && !$('lgNoi').classList.contains('lg-cho')) $('lgBao').textContent = LOI; if (doi === DOI) b.disabled = false;   /* đã sang tháng khác thì đừng mở lại nút cũ */ });
   }
   // đổi tháng, chi nhánh: số đang hiện là của lựa chọn cũ, mờ đi và khoá nút Duyệt tới khi có số mới
   function khoa() { DOI++; LOI = ''; $('lgNoi').classList.add('lg-cho'); [].forEach.call(document.querySelectorAll('#lgNoi button'), function (b) { b.disabled = true; }); if ($('lgBao')) $('lgBao').textContent = 'Đang tải…'; }
