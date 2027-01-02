@@ -17,10 +17,10 @@
       p: [[242, 221, '181', 'p'], [281, 271, '87', 't']], moc: [[276, 136, 'middle', ['Hoa Yêu', 'Thương'], ['Flower', 'shop']], [44, 262, 'start', ['Từ bãi P đi bộ', '4 đến 6 phút'], ['4 to 6 min walk', 'from P']]]
     },
     CN3: {
-      duong: [[56, 0, 52, 320], [0, 190, 360, 52]], so: '706', pho: 'Nguyễn Trãi', the: [116, 108, 100],
-      ten: [['Triệu Quang Phục', 82, 95, 1], ['Nguyễn Trãi', 270, 216]],
-      loi: 'M6 216H166', ve: ['M-6 216H176'], re: [], toi: [166, 183, -90], mui: [[342, 216, 0], [82, 20, -90]],
-      p: [], moc: [[228, 132, 'start', ['Lầu 2,', 'trên GS25'], ['2nd floor,', 'above GS25']], [348, 28, 'end', ['Hội quán Nghĩa An'], ['Nghia An Hoi Quan']], [234, 285, 'middle', ['Gửi xe ngay cạnh tiệm'], ['Parking next to the studio']]]
+      duong: [[56, 0, 52, 320], [0, 140, 360, 52]], so: '706', pho: 'Nguyễn Trãi', the: [130, 70, 100],
+      ten: [['Triệu Quang Phục', 82, 257, 1], ['Nguyễn Trãi', 270, 166]],
+      loi: 'M5 166H82V99', ve: ['M-6 166H82V90'], re: [], toi: [115, 99, 0], mui: [[342, 166, 0], [82, 20, -90]],
+      p: [], moc: [[242, 94, 'start', ['Lầu 2,', 'trên GS25'], ['2nd floor,', 'above GS25']], [234, 260, 'middle', ['Gửi xe ngay cạnh tiệm'], ['Parking next to the studio']]]
     }
   };
   // trả về chuỗi SVG, rỗng nếu chi nhánh chưa có sơ đồ. Bản tiếng Anh ghi tên đường không dấu
