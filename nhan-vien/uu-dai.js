@@ -211,7 +211,7 @@
   function ganDs() {
     moi('[data-mo]', function (b) { b.onclick = function () {
       var r = khach(+b.getAttribute('data-mo')), doi = ''; if (MO && MO.id === r.id) { if (dongMo()) { ve(); return; } }
-      else { doi = dongMo(); MO = { bao: NHAC[r.id] ? LUOT_DOI : '', khoa: NHAC[r.id] || 0, id: r.id, n: 1, luot: r.goiY || 1, noi: 'pb', gia: D && r.tien && D.gia.some(function (g) { return g.con && g.gia === r.tien; }) ? r.tien : 0, sua: r.dung ? { luot: r.luot || Math.max(1, r.da), cu: r.luot || Math.max(1, r.da), ly: r.lyId } : null }; delete NHAC[r.id]; A.nho('udMa', {}, function (d) { var cu = D && JSON.stringify(D.gia); D = d; if (SEG === 'km' && cu !== JSON.stringify(d.gia)) veDs(); }).catch(function (er) { if ($('kmDBao')) $('kmDBao').textContent = er.message; }); if (doi) { ve(); return; } }   // mỗi lần mở khách đều xem lại kho: quản lý có thể vừa tạo thêm mã
+      else { doi = dongMo(); var nhac = Date.now() - (NHAC[r.id] || 0) < 18e5; MO = { bao: nhac ? LUOT_DOI : '', khoa: nhac, id: r.id, n: 1, luot: r.goiY || 1, noi: 'pb', gia: D && r.tien && D.gia.some(function (g) { return g.con && g.gia === r.tien; }) ? r.tien : 0, sua: r.dung ? { luot: r.luot || Math.max(1, r.da), cu: r.luot || Math.max(1, r.da), ly: r.lyId } : null }; delete NHAC[r.id]; A.nho('udMa', {}, function (d) { var cu = D && JSON.stringify(D.gia); D = d; if (SEG === 'km' && cu !== JSON.stringify(d.gia)) veDs(); }).catch(function (er) { if ($('kmDBao')) $('kmDBao').textContent = er.message; }); if (doi) { ve(); return; } }   // mỗi lần mở khách đều xem lại kho: quản lý có thể vừa tạo thêm mã
       veDs();
     }; });
     moi('[data-bo]', function (b) { var id = +b.getAttribute('data-bo'); b.disabled = !!(GUI[id] || (MO && MO.id === id && MO.khoa)); b.onclick = function () { window.hai(b, 'Bỏ dấu đã dùng?', function () { var x = khach(id); guiKm(id, 'kmBoDung', { id: id, dung: x.dung }, capNhat); }); }; });
@@ -252,8 +252,9 @@
       // lỗi thì tải lại khách này để biết lần vừa bấm đã ghi chưa
       A.nv('kmTim', { q: cu.sdt || cu.ten }).then(function (d) {
         var r = d.ds.filter(function (x) { return x.id === id; })[0]; if (!r) { bao(); return; }
-        var khoa = doiChieu(r), n = lan ? r.ma.filter(function (m) { return m.lan === lan; }).length : 0;
+        var co = (XONG[id] || []).length, khoa = doiChieu(r), truoc = (XONG[id] || []).length - co, n = lan ? r.ma.filter(function (m) { return m.lan === lan; }).length : 0;
         if (khoa) t = LUOT_DOI; else if (n) t = daLay(n, cu);
+        else if (lan && !mang && truoc) t = 'Lần bấm trước đã lấy được ' + truoc + ' mã ở trên. Lần này chưa lấy thêm.' + (/vừa được trừ lượt/.test(t) ? '' : ' ' + t);
         bao(); capNhat(r);
       }, bao);
     });
@@ -266,12 +267,12 @@
     var t = (TREO[r.id] || []).filter(function (l) { return l.lan || Date.now() - l.luc < 18e5; }), mo = MO && MO.id === r.id; if (!t.length) return false;
     var ds = (r.ma || []).filter(function (m) { return m.lan && t.some(function (l) { return l.lan === m.lan; }); }), n = ds.length,
       doi = t.some(function (l) { return Date.now() - l.luc < 18e5 && (r.da !== l.da + n || (!n && l.dung !== r.dung)); });
-    TREO[r.id] = t.filter(function (l) { return l.lan ? !ds.some(function (m) { return m.lan === l.lan; }) : !doi; }); TREO[r.id].forEach(function (l) { l.da = r.da; l.dung = r.dung; });
+    TREO[r.id] = t.filter(function (l) { return l.lan ? !ds.some(function (m) { return m.lan === l.lan; }) : !doi; }); TREO[r.id].forEach(function (l) { l.da = r.da; l.dung = r.dung; if (doi) l.luc = 0; });   // nhắc 1 lần rồi thôi xét số lượt, chỉ còn ngóng mã
     if (n) {
       XONG[r.id] = ds.concat(XONG[r.id] || []); if (mo) { MO.n = 1; MO.bao = daLay(n, r); }
       A.nv('udMa', {}).then(function (d) { D = d; if (SEG === 'km') veDs(); }, function () { });   // kho vừa bớt mã
     }
-    if (doi) { if (mo) { MO.khoa = 1; MO.bao = LUOT_DOI; } else NHAC[r.id] = 1; }
+    if (doi) { if (mo) { MO.khoa = 1; MO.bao = LUOT_DOI; } else NHAC[r.id] = Date.now(); }
     return doi;
   }
   function capNhat(r) {
