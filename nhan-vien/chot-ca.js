@@ -146,7 +146,7 @@
           if (/Phiên đăng nhập|dành cho tài khoản/.test(er.message)) NGHI = Infinity; else if (mangLoi(er)) NGHI = 0;
           else { var moi = !LOI[k]; LOI[k] = { t: cauLoi(er), han: er.hoi && er.name === 'Error' && !/thử lại|thử gửi lại/i.test(er.message) }; LOI[k].den = Date.now() + (LOI[k].han ? 36e5 : 6e4); if (moi) A.bao('Chưa gửi được chốt ca ' + x.ca + ' ' + x.cn + ': ' + cauCho(LOI[k])); if (laCa(x) && $('ccCho')) $('ccCho').innerHTML = veCho(D); guiHop(); }
           return; }
-        boHop(goc); delete LOI[khoaNhap(x)]; A.bao((/Ca này đã gửi chốt ca/.test(er.message) ? 'Chốt ca ' + x.ca + ' ' + x.cn + ' đã được gửi từ trước, máy chủ giữ số đã có. Mở Chốt ca xem lại, cần sửa thì nhắn quản lý.' : 'Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.') + NHAC); if (!hop().length) NHAC = ''; if (laCa(x)) ve();
+        boHop(goc); boDang(x); delete LOI[khoaNhap(x)]; A.bao((/Ca này đã gửi chốt ca/.test(er.message) ? 'Chốt ca ' + x.ca + ' ' + x.cn + ' đã được gửi từ trước, máy chủ giữ số đã có. Mở Chốt ca xem lại, cần sửa thì nhắn quản lý.' : 'Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.') + NHAC); if (!hop().length) NHAC = ''; if (laCa(x)) ve();
       });
   }
   donCu(7); window.addEventListener('online', function () { LOI = {}; guiHop(); }); setInterval(function () { if (Date.now() > NGHI) guiHop(); }, 30000);
