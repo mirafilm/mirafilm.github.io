@@ -102,7 +102,7 @@
     }, function (er) { if ($('lgBao')) $('lgBao').textContent = er.message; b.disabled = false; });
   }
   // đổi tháng, chi nhánh: số đang hiện là của lựa chọn cũ, mờ đi và khoá nút Duyệt tới khi có số mới
-  function khoa() { $('lgNoi').classList.add('lg-cho'); [].forEach.call(document.querySelectorAll('#lgNoi button'), function (b) { b.disabled = true; }); $('lgBao').textContent = 'Đang tải…'; }
+  function khoa() { $('lgNoi').classList.add('lg-cho'); [].forEach.call(document.querySelectorAll('#lgNoi button'), function (b) { b.disabled = true; }); if ($('lgBao')) $('lgBao').textContent = 'Đang tải…'; }
   var LAN = 0;
   function tai() {
     if (!$('lgNoi').innerHTML) $('lgNoi').innerHTML = '<p class="cai">Đang tải…</p>';
@@ -112,5 +112,5 @@
   function mo() { if (!A || !A.NV || !A.NV.ql) return; tai(); }
   // 02/01/2027 đăng xuất: xoá bảng lương của người vừa dùng máy; trả lời còn đang về thì bỏ (LAN)
   function quen() { LAN++; D = null; TH = ''; CN = ''; MO = {}; $('lgNoi').innerHTML = ''; $('lgNoi').classList.remove('lg-cho'); $('lgDem').textContent = ''; }
-  window.LuongQL = { quen: quen, thang: function (th) { TH = th; }, gan: function (ctx) { A = ctx; }, mo: mo };
+  window.LuongQL = { quen: quen, thang: function (th) { TH = th; CN = ''; if (D) khoa(); }, gan: function (ctx) { A = ctx; }, mo: mo };
 })();
