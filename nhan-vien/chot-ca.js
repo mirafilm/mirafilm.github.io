@@ -516,13 +516,16 @@
       if (x.v.ckTay !== '') x.v.ckTay = V.ckTay = D.ckTD && D.doiTien && D.sb && D.sb.ck > 0 ? Math.min(n(V.ckTay), Math.max(0, D.doiTien.t - n(V.pkCK))) : '';   // gửi đúng số máy chủ sẽ lưu: có mức trần, không tự tính thì lấy ô đổi tiền
       DA_VE = soO();
       x._goc = V._goc; if (A.NV.ql) x._ql = 1; x._ai = A.NV.email; x._gui = V._gui = themGui(V._gui, x); V._dang = 1; DANG_X = x; luuNhap(false); var cho = cungCa(x).concat(JSON.stringify(x));
-      gui(x).then(function (r) { boHop(cho);   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ var k = khoaNhap(x), nh = !NHAP_RAM[k] && ls(k), them = donNhap(x, !!nh && khacSo(nh, x));   /* cửa sổ khác vừa sửa nháp này */ HET_CHO = false; XEM.d = null; A.bao('Đã gửi chốt ca ' + x.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r) + them, true); if (A.sauGui) A.sauGui(); if (laCa(x)) { mo(); window.scrollTo(0, 0); } },   // đã sang ca khác thì để yên màn đang gõ
+      if (cho.length > 1 && !A.NV.chiXem) choGui(x);   // thay bản chờ cũ bằng bản này trước khi gửi: đang gửi mà đóng app thì lúc mở lại không tự gửi số cũ
+      gui(x).then(function (r) { boHop(cho);   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ var k = khoaNhap(x), nh = !NHAP_RAM[k] && ls(k), them = donNhap(x, !!nh && khacSo(nh, x));   /* cửa sổ khác vừa sửa nháp này */ HET_CHO = false; XEM.d = null; A.bao('Đã gửi chốt ca ' + x.ca + (laCa(x) ? '' : ' ' + x.cn) + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r) + them, true); if (A.sauGui) A.sauGui(); if (laCa(x)) { mo(); window.scrollTo(0, 0); } },   // đã sang ca khác thì để yên màn đang gõ
         function (er) {
           if ((mangLoi(er) || er.name !== 'Error') && !A.NV.chiXem) {   // máy chủ trả trang lỗi cũng như mất mạng: có thể đã nhận rồi   // cửa sổ khác của app vừa đổi bản chờ thì giữ bản đó
             if (cungCa(x).some(function (t) { return cho.indexOf(t) < 0; })) { boDang(x); A.bao('Lần gửi trước bị mất mạng. App vẫn giữ bản mới nhất và tự gửi khi có mạng.'); ve(); return; }
             var giu = choGui(x); if (giu) boDang(x);
             A.bao(!giu ? 'Mất mạng và máy hết chỗ nhớ nên app chưa giữ được. Giữ nguyên màn hình này, có mạng thì bấm Gửi lại.' : (mangLoi(er) ? 'Mất mạng. App đã giữ chốt ca trong máy và tự gửi khi có mạng.' : 'Máy chủ chưa trả lời đúng. App đã giữ chốt ca trong máy và tự gửi lại.')); ve(); }
-          else { boDang(x); A.bao(er.message); b.disabled = false; b.textContent = 'Gửi chốt ca'; if (er.khac || /lệch|khoản chi/i.test(er.message)) mo(); }   // máy booth vừa ghi khoản hoàn: tải lại để thấy số két mới
+          else { boDang(x); if (!A.NV.chiXem && !loiTam(er)) boHop(cho);   // máy chủ không nhận: bỏ cả bản chờ cũ lẫn bản này, số mới còn trong nháp
+            if (!laCa(x)) { A.bao('Chưa gửi được chốt ca ' + x.ca + ' ' + x.cn + ': ' + er.message); return; }
+            A.bao(er.message); b.disabled = false; b.textContent = 'Gửi chốt ca'; if (er.khac || /lệch|khoản chi/i.test(er.message)) mo(); }   // máy booth vừa ghi khoản hoàn: tải lại để thấy số két mới
         });
     };
   }
