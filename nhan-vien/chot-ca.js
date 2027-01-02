@@ -81,7 +81,7 @@
     }, function (er) { er.hoi = true; throw er; }) : A.nv('ccGui', di);
     p.then(xongGui, xongGui); return p;
   }
-  function cauCho(l) { return l.t + (l.han ? '. App vẫn giữ trong máy, mở Chốt ca xem lại.' : '. App vẫn giữ và tự thử lại.'); }
+  function cauCho(l) { return l.t + (l.nguoi ? '. App vẫn giữ trong máy, người đã bấm Gửi đăng nhập lại trên máy này thì app gửi.' : l.han ? '. App vẫn giữ trong máy, mở Chốt ca xem lại.' : '. App vẫn giữ và tự thử lại.'); }
   function cauLoi(er) { return er.name !== 'Error' ? 'máy chủ chưa trả lời đúng' : er.message; }
   function xongGui() { DANG_GUI--; DANG_X = null; khoaO(); }
   function boHop(ds) { ls('mfcc_hop', hop().filter(function (y) { return ds.indexOf(JSON.stringify(y)) < 0; })); }   // bỏ đúng bản vừa gửi (ds = chữ của bản đó lúc bắt đầu gửi), bản sửa sau đó thì giữ
@@ -129,7 +129,7 @@
   // app bị tắt hẳn lúc đang gửi: bản đó không kịp vào hộp chờ, chỉ còn nháp có dấu đã bấm Gửi. Mở app thì nhắc (ca hôm nay và hôm qua)
   function nhacDo() {
     if (A.NV.chiXem || A.NV.phaiDoi) return; var tu = new Date(Date.now() - 612e5).toISOString().slice(0, 10), ds = [];
-    try { Object.keys(localStorage).forEach(function (k) { var p = k.split('|'), v = p[0] === 'mfcc' && p[2] >= tu && ls(k); if (v && v._dang && !(DANG_X && khoaNhap(DANG_X) === k) && !choCua({ cn: p[1], ngay: p[2], ca: p[3] }).length) ds.push(p[3] + ' ' + p[1]); }); } catch (er) { }
+    try { Object.keys(localStorage).forEach(function (k) { var p = k.split('|'), v = p[0] === 'mfcc' && p[2] >= tu && ls(k); if (v && v._dang && !choQL(v) && !(DANG_X && khoaNhap(DANG_X) === k) && !choCua({ cn: p[1], ngay: p[2], ca: p[3] }).length) ds.push(p[3] + ' ' + p[1]); }); } catch (er) { }
     if (ds.length) A.bao('Lần gửi chốt ca ' + ds.join(', ') + ' trước đó chưa xong. Mở Chốt ca xem lại rồi bấm Gửi.' + (A.NV.ql ? '' : ' Không mở được ca đó thì nhắn quản lý.'));
   }
   function guiHop() {
@@ -151,7 +151,10 @@
           if (/Phiên đăng nhập|dành cho tài khoản/.test(er.message)) NGHI = Infinity; else if (mangLoi(er)) NGHI = 0;
           else { var moi = !LOI[k]; LOI[k] = { t: cauLoi(er), han: er.hoi && er.name === 'Error' && !/thử lại|thử gửi lại/i.test(er.message) }; LOI[k].den = Date.now() + (LOI[k].han ? 36e5 : 6e4); if (moi) A.bao('Chưa gửi được chốt ca ' + x.ca + ' ' + x.cn + ': ' + cauCho(LOI[k])); if (laCa(x) && $('ccCho')) $('ccCho').innerHTML = veCho(D); guiHop(); }
           return; }
-        boHop(goc); boDang(x); delete LOI[khoaNhap(x)]; A.bao((/Ca này đã gửi chốt ca/.test(er.message) ? 'Chốt ca ' + x.ca + ' ' + x.cn + ' đã được gửi từ trước, máy chủ giữ số đã có. Mở Chốt ca xem lại, cần sửa thì nhắn quản lý.' : 'Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.') + NHAC); if (!hop().length) NHAC = ''; if (laCa(x)) ve();
+        // bản do tài khoản khác bấm Gửi: tài khoản này bị từ chối không có nghĩa là người đó cũng bị, giữ lại chờ họ
+        var daCo = /Ca này đã gửi chốt ca/.test(er.message);
+        if (x._ai && x._ai !== A.NV.email && !(daCo && !x._ql)) { if (!LOI[k]) A.bao('Chưa gửi được chốt ca ' + x.ca + ' ' + x.cn + ': ' + cauCho({ t: er.message, nguoi: 1 })); LOI[k] = { t: er.message, nguoi: 1, den: Date.now() + 36e5 }; if (laCa(x) && $('ccCho')) $('ccCho').innerHTML = veCho(D); guiHop(); return; }
+        boHop(goc); boDang(x); delete LOI[khoaNhap(x)]; A.bao((daCo ? 'Chốt ca ' + x.ca + ' ' + x.cn + ' đã được gửi từ trước, máy chủ giữ số đã có. Mở Chốt ca xem lại, cần sửa thì nhắn quản lý.' : 'Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.') + NHAC); if (!hop().length) NHAC = ''; if (laCa(x)) ve();
       });
   }
   donCu(7); window.addEventListener('online', function () { LOI = {}; guiHop(); }); setInterval(function () { if (Date.now() > NGHI) guiHop(); }, 30000);
@@ -512,7 +515,7 @@
       clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…'; 
       if (x.v.ckTay !== '') x.v.ckTay = V.ckTay = D.ckTD && D.doiTien && D.sb && D.sb.ck > 0 ? Math.min(n(V.ckTay), Math.max(0, D.doiTien.t - n(V.pkCK))) : '';   // gửi đúng số máy chủ sẽ lưu: có mức trần, không tự tính thì lấy ô đổi tiền
       DA_VE = soO();
-      x._goc = V._goc; if (A.NV.ql) x._ql = 1; x._gui = V._gui = themGui(V._gui, x); V._dang = 1; DANG_X = x; luuNhap(false); var cho = cungCa(x).concat(JSON.stringify(x));
+      x._goc = V._goc; if (A.NV.ql) x._ql = 1; x._ai = A.NV.email; x._gui = V._gui = themGui(V._gui, x); V._dang = 1; DANG_X = x; luuNhap(false); var cho = cungCa(x).concat(JSON.stringify(x));
       gui(x).then(function (r) { boHop(cho);   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ var k = khoaNhap(x), nh = !NHAP_RAM[k] && ls(k), them = donNhap(x, !!nh && khacSo(nh, x));   /* cửa sổ khác vừa sửa nháp này */ HET_CHO = false; XEM.d = null; A.bao('Đã gửi chốt ca ' + x.ca + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r) + them, true); if (A.sauGui) A.sauGui(); if (laCa(x)) { mo(); window.scrollTo(0, 0); } },   // đã sang ca khác thì để yên màn đang gõ
         function (er) {
           if ((mangLoi(er) || er.name !== 'Error') && !A.NV.chiXem) {   // máy chủ trả trang lỗi cũng như mất mạng: có thể đã nhận rồi   // cửa sổ khác của app vừa đổi bản chờ thì giữ bản đó
@@ -528,6 +531,7 @@
     var cn = CHON.cn || (A.NV.ql ? (A.NV.dangCa && A.NV.dangCa.cn) || (A.NV.qlCN || [])[0] || 'CN1' : '');
     var kc = 'mfcc_mo|' + cn + '|' + CHON.ngay + '|' + CHON.ca;
     var dung = function (d, cu) {   // cu = số đã lưu trong máy, có thể cũ hơn phiếu thật: không dựa vào nó để bỏ nháp
+      if (cu && d.ghi && !A.NV.ql) d.khoa = true;   // bản lưu màn của quản lý trên máy chung ghi ca chưa khoá
       if (d.khongCo) {   // chưa tới ca nào của mình theo lịch
         D = null;
         tab.innerHTML = '<h1 style="margin:4px 0 10px">Chốt ca</h1><div class="the"><h2>Chưa tới ca của bạn</h2>' +
@@ -575,6 +579,6 @@
     A.nv('ccMo', { cn: cn, ngay: CHON.ngay, ca: CHON.ca }).then(function (d) { if (lan !== MO_LAN) return; DA_TAI = doi; d._tai = Date.now(); ls(kc, d); if (!d.khongCo) { ls('mfcc_mo|' + d.cn + kc.slice(('mfcc_mo|' + cn).length), d); ls('mfcc_mo|' + d.cn + '|' + d.ngay + '|' + d.ca, d); } dung(d); var cho = MO_SAU; MO_SAU = []; if (!d.khongCo) cho.forEach(function (f) { f(); }); },
       function (er) { if (lan !== MO_LAN) return; MO_SAU = []; var cu = ls(kc); if (cu && /\|$/.test(kc) && !(cu._tai ? cu._tai > Date.now() - 216e5 : cu.ngay === new Date(Date.now() + 252e5).toISOString().slice(0, 10))) cu = null;   /* chưa chọn ca: số lưu quá 6 giờ là của ca khác */ if (mangLoi(er) && cu) { dung(cu, true); A.bao('Đang mất mạng. Dùng số đã tải lúc trước, nháp vẫn tự lưu.'); } else window.loiTai(tab, er, function () { tab.innerHTML = DANG_MO; mo(); }); });
   }
-  window.ChotCa = { gan: function (ctx) { if (A && A.NV.email !== ctx.NV.email) { HOAN = null; LUOT++; $('tabChot').innerHTML = DANG_MO; } A = ctx; NGHI = 0; LOI = {}; nhacDo(); },   // người khác đăng nhập: bỏ khoản hoàn, khoản chi người trước gõ dở
+  window.ChotCa = { gan: function (ctx) { if (A && A.NV.email !== ctx.NV.email) { HOAN = null; DA_NHAC = {}; LUOT++; $('tabChot').innerHTML = DANG_MO; } A = ctx; NGHI = 0; LOI = {}; nhacDo(); },   // người khác đăng nhập: bỏ khoản hoàn, khoản chi người trước gõ dở
     mo: mo, guiHop: guiHop };
 })();
