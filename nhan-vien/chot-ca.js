@@ -166,7 +166,7 @@
         // bản do tài khoản khác bấm Gửi: tài khoản này bị từ chối không có nghĩa là người đó cũng bị, giữ lại chờ họ
         var daCo = /Ca này đã gửi chốt ca/.test(er.message);
         if (x._ai && x._ai !== A.NV.email && !(daCo && !x._ql)) { if (!LOI[k] && !(DA_NHAC[k] > Date.now() - 6e5)) { DA_NHAC[k] = Date.now(); A.bao('Chưa gửi được chốt ca ' + x.ca + ' ' + x.cn + ': ' + cauCho({ t: er.message, nguoi: 1 })); } LOI[k] = { t: er.message, nguoi: 1, den: Date.now() + 36e5 }; veDai(x); guiHop(); return; }
-        boHop(goc); if (!daCo) traNhap(x); boDang(x); delete LOI[khoaNhap(x)]; A.bao((daCo ? 'Chốt ca ' + x.ca + ' ' + x.cn + ' đã được gửi từ trước, máy chủ giữ số đã có. Mở Chốt ca xem lại, cần sửa thì nhắn quản lý.' : 'Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.') + NHAC); if (!hop().length) NHAC = ''; if (laCa(x)) ve();
+        boHop(goc); if (!daCo) traNhap(x); boDang(x); delete LOI[khoaNhap(x)]; A.bao((daCo ? 'Chốt ca ' + x.ca + ' ' + x.cn + ' đã được gửi từ trước, máy chủ giữ số đã có. Mở Chốt ca xem lại, cần sửa thì nhắn quản lý.' : 'Chốt ca chờ gửi bị từ chối: ' + er.message + ', mở Chốt ca để sửa.') + NHAC + cauNhap()); if (!hop().length) { NHAC = ''; CON_NHAP = {}; } if (laCa(x)) ve();
       });
   }
   donCu(7); window.addEventListener('online', function () { LOI = {}; guiHop(); }); setInterval(function () { if (Date.now() > NGHI) guiHop(); }, 30000);
@@ -527,6 +527,7 @@
       clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…'; 
       if (x.v.ckTay !== '') x.v.ckTay = V.ckTay = D.ckTD && D.doiTien && D.sb && D.sb.ck > 0 ? Math.min(n(V.ckTay), Math.max(0, D.doiTien.t - n(V.pkCK))) : '';   // gửi đúng số máy chủ sẽ lưu: có mức trần, không tự tính thì lấy ô đổi tiền
       DA_VE = soO();
+      if (V._goc === undefined && !D.ghi) V._goc = '';   // nháp của bản app cũ, từ đây tính như nháp mới
       x._goc = V._goc; x._hoiSo = V.hoiSo; if (A.NV.ql) x._ql = 1; x._ai = A.NV.email; x._gui = V._gui = themGui(V._gui, x); V._dang = 1; DANG_X = x; if (!A.NV.ql) delete V._ql; luuNhap(false); var nvViec = function (v) { return A.NV.ql ? JSON.stringify([v.nv, v.viec]) : ''; }, nv0 = nvViec(V), cho = cungCa(x).concat(JSON.stringify(x));
       if (cho.length > 1 && !A.NV.chiXem && choGui(x) && $('ccCho')) $('ccCho').innerHTML = '';   // thay bản chờ cũ bằng bản này trước khi gửi: đang gửi mà đóng app thì lúc mở lại không tự gửi số cũ
       gui(x).then(function (r) { boHop(cho);   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ var k = khoaNhap(x), nh = !NHAP_RAM[k] && ls(k), them = donNhap(x, !!nh && (khacSo(nh, x) || nvViec(nh) !== nv0));   /* cửa sổ khác vừa sửa nháp này */ HET_CHO = false; XEM.d = null; A.bao('Đã gửi chốt ca ' + x.ca + (laCa(x) ? '' : ' ' + x.cn) + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r) + them, true); if (A.sauGui) A.sauGui(); if (laCa(x)) { mo(); window.scrollTo(0, 0); } },   // đã sang ca khác thì để yên màn đang gõ
@@ -594,6 +595,6 @@
     A.nv('ccMo', { cn: cn, ngay: CHON.ngay, ca: CHON.ca }).then(function (d) { if (lan !== MO_LAN) return; DA_TAI = doi; d._tai = Date.now(); ls(kc, d); if (!d.khongCo) { ls('mfcc_mo|' + d.cn + kc.slice(('mfcc_mo|' + cn).length), d); ls('mfcc_mo|' + d.cn + '|' + d.ngay + '|' + d.ca, d); } dung(d); var cho = MO_SAU; MO_SAU = []; if (!d.khongCo) cho.forEach(function (f) { f(); }); },
       function (er) { if (lan !== MO_LAN) return; MO_SAU = []; var cu = ls(kc); if (cu && /\|$/.test(kc) && !(cu._tai ? cu._tai > Date.now() - 216e5 : cu.ngay === new Date(Date.now() + 252e5).toISOString().slice(0, 10))) cu = null;   /* chưa chọn ca: số lưu quá 6 giờ là của ca khác */ if (mangLoi(er) && cu) { dung(cu, true); A.bao('Đang mất mạng. Dùng số đã tải lúc trước, nháp vẫn tự lưu.'); } else window.loiTai(tab, er, function () { tab.innerHTML = DANG_MO; mo(); }); });
   }
-  window.ChotCa = { gan: function (ctx) { if (A && A.NV.email !== ctx.NV.email) { HOAN = null; DA_NHAC = {}; LUOT++; $('tabChot').innerHTML = DANG_MO; } A = ctx; NGHI = 0; LOI = {}; nhacDo(); },   // người khác đăng nhập: bỏ khoản hoàn, khoản chi người trước gõ dở
+  window.ChotCa = { gan: function (ctx) { if (A && A.NV.email !== ctx.NV.email) { HOAN = null; DA_NHAC = {}; CON_NHAP = {}; LUOT++; $('tabChot').innerHTML = DANG_MO; } A = ctx; NGHI = 0; LOI = {}; nhacDo(); },   // người khác đăng nhập: bỏ khoản hoàn, khoản chi người trước gõ dở
     mo: mo, guiHop: guiHop };
 })();
