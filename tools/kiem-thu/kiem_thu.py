@@ -388,6 +388,7 @@ def gia_lap(fn, a):
             if PHIEN_GIA.get('matMang'):
                 raise ConnectionError()
             if PHIEN_GIA.get('ccTuChoi'): raise ValueError(PHIEN_GIA['ccTuChoi'])
+            if PHIEN_GIA.get('ccTuChoiCa') and a[2]['ca'] == PHIEN_GIA['ccTuChoiCa'][0]: raise ValueError(PHIEN_GIA['ccTuChoiCa'][1])
             if PHIEN_GIA.pop('rotTraLoi', None): PHIEN_GIA['cc'] = a[2]['v']; raise ConnectionError()   # máy chủ ghi xong mà câu trả lời không về tới app
             if [k for k in a[2] if k.startswith('_')]: raise ValueError('app gửi cả dữ liệu riêng của máy')
             if PHIEN_GIA.pop('chenHoan', None):
@@ -1219,9 +1220,29 @@ async def kiem_cho_mang(b):   # 02/01/2027: chốt ca gửi lúc mất mạng r�
     PHIEN_GIA['cc'] = dict(g); await mo(); PHIEN_GIA['matMang'] = True; await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); await bam(); await pg.evaluate("() => { for (const k of Object.keys(localStorage)) if (/^mfcc_mo/.test(k)) { const d = JSON.parse(localStorage.getItem(k)); d.ghi.v.banGiao = 8000001; localStorage.setItem(k, JSON.stringify(d)); } }")
     dut = lambda ro: ro.abort(); await pg.route('https://api.mirafilm.vn/**', dut); await mo(); await pg.unroute('https://api.mirafilm.vn/**', dut)
     kt(await pg.input_value('#ccBG') == '8.105.000' and len(await hop()) == 1, 'chờ mạng: mở lại lúc mất mạng bằng số lưu cũ → giữ nguyên số đang sửa và bản chờ'); await co_mang(); kt(PHIEN_GIA['cc']['banGiao'] == 8105000, 'chờ mạng: sau đó có mạng vẫn tự gửi')
+    # giải trình 2 dòng, máy chủ ghi xong mà rớt trả lời: vẫn nhận ra phiếu của mình (máy chủ đổi ký tự điều khiển thành dấu cách)
+    PHIEN_GIA['cc'] = dict(g); await mo(); await dien('#ccBG', 8105000); await pg.fill('#ccGT', 'Thừa 5k khách không lấy\nđã hỏi bạn ca trước'); PHIEN_GIA['rotTraLoi'] = True; await bam(); PHIEN_GIA['cc']['giaiTrinh'] = PHIEN_GIA['cc']['giaiTrinh'].replace('\n', ' \r\n'); await co_mang()
+    kt(not await hop() and 'nơi khác' not in await bao() and 'Đã gửi' in await bao(), 'chờ mạng: giải trình 2 dòng, rớt trả lời → tự gửi lại, không báo nhầm sửa ở nơi khác (%s)' % await bao())
+    # chỉ đổi người, việc ở nơi khác, số tiền y nguyên: cũng không đè
+    PHIEN_GIA['cc'] = dict(g, viec={}); await mo(); PHIEN_GIA['matMang'] = True; await pg.locator('#tabChot [data-viec="F"]').check(); await bam(); PHIEN_GIA['cc'] = dict(g, viec={}, nv=['Bạn Khác']); await co_mang()
+    kt(PHIEN_GIA['cc']['nv'] == ['Bạn Khác'] and len(await hop()) == 1 and 'nơi khác' in await bao(), 'chờ mạng: nơi khác chỉ đổi người → bản chờ không đè')
+    # hộp chờ không ghi được lúc đó: không được gọi máy chủ liên tục
+    await pg.evaluate("() => { const h = JSON.parse(localStorage.getItem('mfcc_hop')); delete h[0]._khac; localStorage.setItem('mfcc_hop', JSON.stringify(h)); }"); khac = PHIEN_GIA['cc']; PHIEN_GIA['cc'] = dict(g, viec={}); PHIEN_GIA['matMang'] = True; await lai(); await pg.wait_for_timeout(400); PHIEN_GIA['cc'] = khac; await pg.evaluate("() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'mfcc_hop') throw new Error('QuotaExceeded'); return window.__set.call(this, k, v); }; }")
+    dem = []; nghe2 = lambda rq: dem.append(1) if 'api.mirafilm.vn' in rq.url and 'ccMo' in (rq.post_data or '') else None; pg.on('request', nghe2); await co_mang(); await pg.wait_for_timeout(800); pg.remove_listener('request', nghe2); await pg.evaluate("() => { Storage.prototype.setItem = window.__set; }")
+    kt(0 < len(dem) <= 4 and PHIEN_GIA['cc']['nv'] == ['Bạn Khác'], 'chờ mạng: máy đầy, phiếu đổi ở nơi khác → không hỏi máy chủ liên tục (%d lần)' % len(dem))
+    # tick nhiều việc, đổi người sau khi rớt trả lời vẫn nhận ra phiếu của mình
+    PHIEN_GIA['cc'] = dict(g, viec={}); await pg.evaluate("localStorage.removeItem('mfcc_hop')"); await mo(); PHIEN_GIA['rotTraLoi'] = True; await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); await bam(); PHIEN_GIA['matMang'] = True
+    for _ in range(8): await pg.locator('#tabChot [data-viec="F"]').click(); await pg.wait_for_timeout(60)
+    await pg.locator('#tabChot [data-viec="F"]').check(); await co_mang(); kt(PHIEN_GIA['cc']['viec'].get('F') is True and not await hop() and 'Đã gửi' in await bao(), 'chờ mạng: tick nhiều lần sau khi rớt trả lời → vẫn gửi được (%s)' % await bao())
     PHIEN_GIA['ql'] = False; await lai()
     # hết phiên, máy chủ bảo thử lại thì giữ bản chờ; đã có phiếu thì nói rõ
     await moi(); PHIEN_GIA['ccTuChoi'] = 'Chưa đọc được lịch ca – thử lại sau ít phút'; await co_mang(); kt(len(await hop()) == 1, 'chờ mạng: máy chủ bảo thử lại → giữ bản chờ'); PHIEN_GIA['ccTuChoi'] = 'Ca này đã gửi chốt ca – chỉ quản lý được sửa'; await co_mang(); kt(not await hop() and 'đã được gửi từ trước' in await bao(), 'chờ mạng: ca đã có phiếu → nói rõ, hết bản chờ'); PHIEN_GIA.pop('ccTuChoi')
+    # ca đầu máy chủ cứ bảo thử lại: ca sau vẫn được gửi, màn nói đúng lý do
+    await moi(); await pg.evaluate("() => { const x = JSON.parse(localStorage.getItem('mfcc_hop'))[0]; localStorage.setItem('mfcc_hop', JSON.stringify([x, Object.assign({}, x, { ca: 'Ca B' })])); }"); PHIEN_GIA['ccTuChoiCa'] = ('Ca 2', 'Khoản chi trong ca đang thay đổi, thử gửi lại'); await co_mang(); await pg.wait_for_timeout(400)
+    kt([x['ca'] for x in await hop()] == ['Ca 2'] and 'Khoản chi trong ca' in await pg.inner_text('#ccCho'), 'chờ mạng: ca đầu bị bảo thử lại → ca sau vẫn gửi, dải nói đúng lý do'); PHIEN_GIA.pop('ccTuChoiCa'); await co_mang(); kt(not await hop(), 'chờ mạng: hết lỗi thì ca đầu tự gửi')
+    # máy chủ trả trang lỗi lúc bấm Gửi: giữ lại để gửi sau, không báo tiếng Anh
+    await moi(); await pg.evaluate("localStorage.removeItem('mfcc_hop')"); PHIEN_GIA['matMang'] = False; await mo(); loi502 = lambda ro: ro.fulfill(status=502, content_type='text/html', body='<html>502</html>'); await pg.route('https://api.mirafilm.vn/**', loi502); await bam(); await pg.unroute('https://api.mirafilm.vn/**', loi502)
+    kt(len(await hop()) == 1 and 'Máy chủ chưa trả lời đúng' in await bao(), 'chờ mạng: máy chủ trả trang lỗi → giữ lại, báo tiếng Việt (%s)' % await bao()); await co_mang(); kt(PHIEN_GIA.get('cc') is not None and not await hop(), 'chờ mạng: máy chủ chạy lại thì tự gửi')
     await moi(); await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); await bam(); await pg.fill('#ccGT', gt + ' lúc 16:40'); kt('Số vừa sửa chưa gửi' in await pg.inner_text('#ccCho'), 'chờ mạng: chỉ sửa câu giải trình → dải báo đổi ngay')
     # ca bị giữ nằm giữa: câu nhắc không bị các câu Đã gửi đè
     await pg.evaluate("() => { const x = JSON.parse(localStorage.getItem('mfcc_hop'))[0], m = c => Object.assign({}, x, { ca: c }); localStorage.setItem('mfcc_hop', JSON.stringify([m('Ca A'), x, m('Ca B')])); }"); await co_mang(); kt([x['ca'] for x in await hop()] == ['Ca 2'] and 'Ca B' in await bao() and 'đã sửa số' in await bao(), 'chờ mạng: 3 ca chờ, ca giữa đã sửa → câu nhắc còn ở câu báo cuối')
