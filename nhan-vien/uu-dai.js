@@ -246,23 +246,21 @@
       // máy chủ nhận lệnh có kèm số lượt đang thấy thì số lượt mới là đúng, chỉ còn ngóng mã của lần rớt trước. Lệnh sửa, gắn mã thì không xét số lượt nên vẫn phải đối chiếu
       if (/^km(Lay|Dung|BoDung)$/.test(lenh)) TREO[id] = (TREO[id] || []).filter(function (l) { l.luc = 0; return l.lan; }); else if (TREO[id]) TREO[id].forEach(function (l) { l.da += lenh === 'kmGan' ? a.ds.length : 0; l.dung = x.dung; });
       f(x); }, function (er) {
-      var t = er.message, san = '', dangBao = function () { return MO && MO.id === id ? MO.bao : ''; }, khoaThe = function () { if (MO && MO.id === id) MO.khoa = 1; else NHAC[id] = Date.now(); }, bao = function () {
-        delete GUI[id]; SO_GHI++; if (!MO || MO.id !== id) { if (SEG === 'km') alertNho(t); veDs(); return; }
-        if (t === er.message && san) { MO.bao = san; if (mang) khoaThe(); } else MO.bao = t; veDs();   // danh sách tải xen vào đã báo trước thì giữ câu đó, không đè câu "thử lại" lên
+      // không biết máy chủ đã ghi chưa: mất kết nối, cổng mạng trả trang lỗi, trả lời đứt giữa chừng. Còn lại là máy chủ từ chối, chắc chắn chưa ghi
+      var mang = er.name !== 'Error' || /Mất kết nối|Lỗi máy chủ/.test(er.message), t = er.name === 'Error' ? er.message : 'Mất kết nối. Kiểm tra mạng rồi thử lại', dau = { lan: lan, da: cu.da, dung: cu.dung, luc: Date.now() };
+      if (mang) (TREO[id] = TREO[id] || []).push(dau);
+      var xong = function (moi) {   // moi: khách vừa tải lại. Tải lại cũng rớt thì xét theo dữ liệu đang có trên màn, vì danh sách có thể vừa tải xen vào
+        var mo = MO && MO.id === id, san = mo ? MO.bao : '', r = moi || khach(id), co = (XONG[id] || []).length, doi = r && doiChieu(r), n = r && lan ? r.ma.filter(function (m) { return m.lan === lan; }).length : 0, truoc = (XONG[id] || []).length - co, khoa = doi;
+        if (doi) t = LUOT_DOI;
+        else if (n) t = daLay(n, cu);
+        else if (mang && truoc > 0) { khoa = 1; t = 'Lần bấm trước đã lấy được ' + truoc + ' mã ' + noiMa(cu) + '. Lần này mất mạng, chưa rõ đã ghi chưa. Đóng khách này, mở lại xem số lượt rồi mới bấm tiếp'; }
+        else if (mang && (san || !dau.luc || TREO[id].indexOf(dau) < 0)) { khoa = 1; t = san || LUOT_DOI; }   // danh sách tải xen vào đã thấy lượt đổi: không quay lại câu "thử lại"
+        else if (lan && truoc > 0) t = 'Lần bấm trước đã lấy được ' + truoc + ' mã ' + noiMa(cu) + '. Lần này chưa lấy thêm.' + (/vừa được trừ lượt/.test(t) ? '' : ' ' + t);
+        delete GUI[id]; SO_GHI++;
+        if (mo) { MO.bao = t; if (khoa) MO.khoa = 1; } else { if (khoa) NHAC[id] = Date.now(); if (SEG === 'km') alertNho(t); }
+        if (moi) capNhat(moi); else veDs();
       };
-      var mang = er.name !== 'Error' || /Mất kết nối|Lỗi máy chủ/.test(er.message);   // không biết máy chủ đã ghi chưa. Cổng mạng trả trang lỗi, trả lời đứt giữa chừng cũng vậy. Còn lại là máy chủ từ chối, chắc chắn chưa ghi
-      if (mang) (TREO[id] = TREO[id] || []).push({ lan: lan, da: cu.da, dung: cu.dung, luc: Date.now() });
-      // lỗi thì tải lại khách này để biết lần vừa bấm đã ghi chưa
-      A.nv('kmTim', { q: cu.sdt || cu.ten }).then(function (d) {
-        var r = d.ds.filter(function (x) { return x.id === id; })[0]; san = dangBao(); if (!r) { bao(); return; }
-        var co = (XONG[id] || []).length, khoa = doiChieu(r), truoc = (XONG[id] || []).length - co, n = lan ? r.ma.filter(function (m) { return m.lan === lan; }).length : 0;
-        if (khoa) t = LUOT_DOI; else if (n) t = daLay(n, cu);
-        else if (truoc && (lan || mang)) {
-          t = 'Lần bấm trước đã lấy được ' + truoc + ' mã ' + noiMa(cu) + '. ' + (mang ? 'Lần này mất mạng, chưa rõ đã ghi chưa. Đóng khách này, mở lại xem số lượt rồi mới bấm tiếp' : 'Lần này chưa lấy thêm.' + (/vừa được trừ lượt/.test(t) ? '' : ' ' + t));
-          if (mang) khoaThe();
-        }
-        bao(); capNhat(r);
-      }, function () { san = dangBao(); bao(); });
+      A.nv('kmTim', { q: cu.sdt || cu.ten }).then(function (d) { xong(d.ds.filter(function (x) { return x.id === id; })[0]); }, function () { xong(); });
     });
   }
   function noiMa(r) { return SEG === 'km' && khach(r.id) ? 'ở trên' : 'cho ' + (r.ten || 'khách') + ', xem ở mục Mã giảm giá'; }
