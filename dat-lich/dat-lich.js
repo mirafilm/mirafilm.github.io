@@ -57,6 +57,7 @@
     return '<div class="gioN" style="--p:' + phut.length + ';--h:' + Math.ceil(hang.length / 2) + '">' + h + '</div>' + (mo ? '<div class="xs muted">' + T[MF.L].gioMo + '</div>' : '');
   }
   var RONG = window.matchMedia ? matchMedia('(min-width:1024px)') : { matches: false };
+  function doiChu(b, c) { if (window.MF_CD) window.MF_CD.doiChu(b, c); else b.textContent = c; }
   function pc() { return RONG.matches && document.documentElement.classList.contains('pc'); }
   if (RONG.addEventListener) RONG.addEventListener('change', function () { if (document.documentElement.classList.contains('pc') && S.st !== 'load') { grab(); render(); } });
   // Vé cố định bên trái (máy tính): chọn tới đâu điền tới đó, thay cho thanh vé ở đáy và khối Cọc giữ chỗ
@@ -295,7 +296,7 @@
     if (sb) h += '<h2 class="lbl" style="margin-top:8px">' + t.pkg + '</h2><div class="seg" style="--n:' + P.goi.length + '">' + P.goi.map(function (g, k) { var cb = String(g[2] || '').match(/(\d+) combo/); return '<button type="button" class="choice pk' + (k === S.goi ? ' on' : '') + '" aria-pressed="' + (k === S.goi) + '" data-goi="' + k + '"><b>' + g[0] + t.min + '</b><span class="pr">' + money(g[1]) + '</span>' + (cb ? MF.R.bai(+cb[1]) + '<span class="cb">' + (en() ? cb[1] + ' print set' + (+cb[1] > 1 ? 's' : '') : cb[1] + ' combo ảnh') + '</span>' : '') + '</button>'; }).join('') + '</div>' + (MF.R.moTa('combo') ? '<p class="small muted cbT">' + E(MF.R.moTa('combo')) + '</p>' : '');
     h += '</div><div id="b3" style="padding:16px 16px 8px;scroll-margin-top:12px;display:flex;flex-direction:column;gap:12px"><h2 class="lbl">' + t.s3 + '</h2><div class="small muted can" style="margin-top:-4px">' + lien(t.note3(info.dong / 60)) + '</div>' +
       '<div class="days">' + info.ngay.map(function (n) { var m = nhanNgay(n.nhan); return '<button type="button" class="day' + (n.d === S.ngay ? ' on' : '') + '" aria-pressed="' + (n.d === S.ngay) + '" data-ngay="' + n.d + '"><small>' + E(m[0]) + '</small><b>' + E(m[1]) + '</b></button>'; }).join('') + '</div>';
-    if (S.slots === null) h += '<div class="small muted">' + t.loadT + '</div>';
+    if (S.slots === null) h += '<div class="slots gioCho" role="status"><span class="sr">' + t.loadT + '</span>' + new Array(19).join('<i class="slot" aria-hidden="true"></i>') + '</div>';
     else if (S.slots === 'loi') h += '<div class="box err-box" role="alert"><span>' + t.slotErr + '</span><button type="button" class="pill line" id="rgio">' + t.retry + '</button>' + lienHe() + '</div>';
     else if (!S.slots.length) h += '<div class="small muted" style="padding:12px;border-radius:10px;background:var(--sunk)">' + t.none + '</div>';
     else {
@@ -331,7 +332,8 @@
     if (pc() && v.tt === 'cho_ck' && !S.doi) { draw(h + veCoc(t, v, b)); return; }
     h += '<div style="padding:20px 0 32px;display:flex;flex-direction:column;gap:16px">';
     if (S.mang) h += '<div class="mangY" role="status">' + t.mangY + '</div>';
-    if (v.tt === 'da_xn') h += '<div class="okt vt"><div class="a">' + (S.moiXN ? '<small>🎉 ' + t.got + '</small>' : '') + '<b>' + t.ok + '&nbsp;✓</b><span>' + lien(t.tell(E(v.ma))) + '</span></div><div class="cut" data-khia></div><div class="b"><div><div class="xs" style="color:#5A3A2C">' + E(b ? MF.tr(b.addr) + ' (' + b.dtp + ')' : v.tenCN) + '</div><div class="nm">' + tenP(v.phong) + '</div><div class="small" style="color:#4A2A1E">' + cum(E(ngayC(v.ngayNhan)) + ' | ' + E(v.gio)) + '</div></div><span class="ma">' + E(v.ma) + '</span></div></div>';
+    var inVe = S.moiXN && !S.daIn ? ' inVe' : ''; S.daIn = S.moiXN;
+    if (v.tt === 'da_xn') h += '<div class="okt vt' + inVe + '"><div class="a">' + (S.moiXN ? '<small>🎉 ' + t.got + '</small>' : '') + '<b>' + t.ok + '&nbsp;✓</b><span>' + lien(t.tell(E(v.ma))) + '</span></div><div class="cut" data-khia></div><div class="b"><div><div class="xs" style="color:#5A3A2C">' + E(b ? MF.tr(b.addr) + ' (' + b.dtp + ')' : v.tenCN) + '</div><div class="nm">' + tenP(v.phong) + '</div><div class="small" style="color:#4A2A1E">' + cum(E(ngayC(v.ngayNhan)) + ' | ' + E(v.gio)) + '</div></div><span class="ma">' + E(v.ma) + '</span></div></div>';
     else {
       h += '<div class="box"><div class="row maH"><b>' + E(v.ma) + '</b><span class="tag ' + v.tt + '">' + E(ttN(v)) + '</span></div>';
       if (v.tt === 'cho_ck') {
@@ -378,13 +380,13 @@
     else if (b.id === 'go') { if (!huongDan()) dat(); }
     else if (b.id === 'look') tim();
     else if (b.id === 'mo') mo();
-    else if (b.id === 'cpmd') { try { navigator.clipboard.writeText(document.getElementById('md').textContent).then(function () { b.textContent = t.copied; }); } catch (x) {} }
+    else if (b.id === 'cpmd') { try { navigator.clipboard.writeText(document.getElementById('md').textContent).then(function () { doiChu(b, t.copied); }); } catch (x) {} }
     else if (b.id === 'retry') xem();
     else if (b.id === 'rgio') taiGio();
     else if (b.id === 'rform') { S.err = ''; S.ds = null; INFO = {}; form(); }
     else if (b.id === 'smt') { grab(); S.mau = !S.mau; render(); }
-    else if (b.id === 'cp') { try { navigator.clipboard.writeText(document.getElementById('nd').textContent).then(function () { b.textContent = t.copied; }); } catch (x) {} }
-    else if (d.chep) { try { navigator.clipboard.writeText(d.chep).then(function () { b.textContent = t.copied; }); } catch (x) {} }
+    else if (b.id === 'cp') { try { navigator.clipboard.writeText(document.getElementById('nd').textContent).then(function () { doiChu(b, t.copied); }); } catch (x) {} }
+    else if (d.chep) { try { navigator.clipboard.writeText(d.chep).then(function () { doiChu(b, t.copied); }); } catch (x) {} }
     else if (b.id === 'huy') { if (b.dataset.ok) huy(); else { b.dataset.ok = 1; b.textContent = t.again; setTimeout(function () { if (b.isConnected) { delete b.dataset.ok; b.textContent = pc() ? t.boGiu : t.cancel; } }, 3000); } }
     else if (b.id === 'doi') doiMo();
     else if (b.id === 'doix') { S.doi = null; S.doiErr = ''; xem(); }

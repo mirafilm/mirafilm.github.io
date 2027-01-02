@@ -25,6 +25,10 @@ GIO_NAM = {'nam': 2027, 'tong': 24, 'truoc': {'nam': 2026, 'tong': 1380}, 'tn': 
     {'thang': '2027-01', 'tu': '2026-01', 'gio': 1380, 'con': 0, 'muc': 1000, 'qua': True}, {'thang': '2027-07', 'tu': '2026-07', 'gio': 180, 'con': 320, 'muc': 1000}]}}
 PHIEN_GIA = {'tok': ''}
 DL_GIA = {}   # 25/12 đặt lịch: 'mat' = mất mạng, 've' = tiền cọc đã về, 'goi' = số lần hỏi dlXem
+def parseFloat(x):
+    return float(str(x).replace('px', '') or 0)
+
+
 def khoGyMau(ds=False):   # 18/12 góp ý kho dùng chung /booth (khoGy) và app NV (viecQL › gyKho)
     g = PHIEN_GIA.setdefault('khoGyDs', [{'id': '1', 'k': 'TK|Film DNP 4x6', 'cn': 'CN3', 'ai': 'Anh Hào', 'luc': '16/12 21:10', 'nd': 'CN3 in nhiều cuối tuần, đặt sớm 2 thùng trước thứ Sáu nhé', 'xem': True, 'nguoiXem': 'Ngọc Anh', 'lucXem': '16/12 22:30', 'tl': 'Dạ em đặt rồi, thứ Năm giao'},
                                          {'id': '2', 'k': 'PK|Mắt kính', 'cn': 'CN2', 'ai': 'Anh Hào', 'luc': '18/12 09:40', 'nd': 'Mắt kính CN2 hỏng 3 cái trong tháng, nhắc NV cất vào hộp sau mỗi lượt', 'xem': False}])
@@ -1270,6 +1274,9 @@ async def main():
         if not json.load(open(os.path.join(GOC, 'cau-hinh', 'mirafilm.json'), encoding='utf-8'))['tro_ly_web']['bat']: kt(await pg.locator('[data-hoi]').count() == 0, '02/01 chưa bật trợ lý thì không có nút Hỏi tiệm')
         z = await pg.evaluate("[...document.querySelectorAll('.ddT .soDo')].map(s=>[s.querySelector('.so').textContent,[...s.querySelectorAll('text')].filter(t=>{const a=t.getBoundingClientRect(),b=s.getBoundingClientRect();return a.left<b.left-1||a.right>b.right+1||a.top<b.top-1||a.bottom>b.bottom+1}).map(t=>t.textContent)])")
         kt(z == [['169', []], ['270F', []], ['706', []]], '02/01 sơ đồ đường đi đủ 3 chi nhánh, chữ không bị cắt mép %s' % z)
+        await pg.evaluate("document.documentElement.style.scrollBehavior='auto';document.querySelector('.ddT.on .soDo').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(1700)
+        z = await pg.evaluate("(()=>{const s=document.querySelector('.ddT.on .soDo');return [s.classList.contains('ve'),s.classList.contains('cho'),getComputedStyle(s.querySelector('.lo')).strokeDashoffset,getComputedStyle(s.querySelector('.dich')).opacity]})()")
+        kt(z[0] and not z[1] and parseFloat(z[2]) == 0 and z[3] == '1', '02/01 nét đường đi tự vẽ khi cuộn tới, chạy xong hiện đủ %s' % z)
         p2 = await trang(b, '/'); await p2.wait_for_selector('[data-dd="1"]', timeout=5000); await p2.click('[data-dd="1"]')
         z = await p2.evaluate("[...document.querySelectorAll('.ddT')].filter(x=>x.offsetHeight).map(x=>x.querySelector('.so').textContent)"); await p2.close()
         kt(z == ['270F'], '02/01 điện thoại: bấm Q3 thì chỉ hiện đường đi Q3 %s' % z)

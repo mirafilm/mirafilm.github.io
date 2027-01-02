@@ -62,9 +62,11 @@
     Z.im.style.transform = s === 1 ? '' : 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
     Z.im.parentNode.classList.toggle('zoom', s > 1.01);
   }
-  function zoom(s, x, y, troi) {   // giữ mép ảnh không rời mép khung
+  function day(v, m) { return Math.abs(v) <= m ? v : (v < 0 ? -1 : 1) * (m + (Math.abs(v) - m) * .28); }   // kéo quá mép: ảnh nặng dần, thả tay thì về chỗ
+  function zoom(s, x, y, troi, keo) {   // giữ mép ảnh không rời mép khung
     var K = khungLb(), mx, my; s = Math.max(1, Math.min(5, s));
     mx = Math.max(0, (Z.im.offsetWidth * s - K.w) / 2); my = Math.max(0, (Z.im.offsetHeight * s - K.h) / 2);
+    if (keo) { datZ(s, day(x, mx), day(y, my)); return; }
     datZ(s, Math.max(-mx, Math.min(mx, x)), Math.max(-my, Math.min(my, y)), troi);
   }
   function anhLb(e) {   // ảnh đang xem; ảnh khác thì tính lại từ cỡ thường
@@ -88,7 +90,8 @@
     if (!G || !Z.im.isConnected) return; var tc = e.touches;
     if (G.k === 2) { if (tc.length < 2) return; var g = giua(tc, khungLb()), s = Math.max(.85, Math.min(5, G.s0 * g.d / G.d0)); datZ(s, g.x - G.ux * s, g.y - G.uy * s); return; }   // điểm giữa 2 ngón đứng yên trên ảnh
     var dx = tc[0].clientX - G.x0, dy = tc[0].clientY - G.y0; if (Math.hypot(dx, dy) > 8) G.di = true;
-    if (Z.s > 1.01) zoom(Z.s, G.tx + dx, G.ty + dy);
+    if (Z.s > 1.01) zoom(Z.s, G.tx + dx, G.ty + dy, false, true);
+    else if (G.di && Math.abs(dx) > Math.abs(dy)) { Z.im.style.transition = 'none'; Z.im.style.transform = 'translateX(' + day(dx, 60) + 'px)'; }
   }, { passive: true });
   function veKhung() { zoom(Z.s < 1.05 ? 1 : Z.s, Z.x, Z.y, true); }
   document.addEventListener('touchend', function (e) {
@@ -98,7 +101,8 @@
     if (g.k === 2 || !g.moi) { veKhung(); return; }
     var t = e.changedTouches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0;
     if (Z.s <= 1.01 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { bam(dx > 0 ? '[data-lbs="-1"]' : '[data-lbs="1"]'); return; }
-    if (g.di || Date.now() - g.t0 > 300) return;
+    if (g.di) { veKhung(); return; }
+    if (Date.now() - g.t0 > 300) return;
     if (Date.now() - cham.t < 320 && Math.hypot(g.x0 - cham.x, g.y0 - cham.y) < 40) { cham.t = 0; if (e.cancelable) e.preventDefault(); phongThu(g.x0, g.y0); return; }   // chặn để máy không bắn thêm dblclick
     cham = { t: Date.now(), x: g.x0, y: g.y0 };
   }, { passive: false });
