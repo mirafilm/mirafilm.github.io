@@ -67,10 +67,10 @@
     if (choG.length) h += tieu('Làm thêm, về sớm', choG.length) + '<div class="the" style="border-color:var(--vang)">' + choG.map(function (r) {
       var them = r.them > 0, ph = them ? r.them : r.som;
       return '<div class="dy-m" style="padding:12px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(r.ten) + ' | ' + (them ? 'làm thêm ' : 'về sớm ') + ph + ' phút</b><span>' + '</span></div>' +
-        '<p class="cai" style="margin:2px 0 0">' + e(r.cn) + ' | ' + thuR(r.ngay) + ' | ' + e(r.ca) + '</p><p class="cai" style="margin:0 0 6px">Hết ca ' + e(String(r.kt).slice(11, 16)) + ', ra ' + e(String(r.ra).slice(11, 16)) + ' | ' + e(r.ly_do || r.ghi || '') + '</p>' +
+        '<p class="cai" style="margin:2px 0 0">' + e(r.cn) + ' | ' + thuR(r.ngay) + ' | ' + e(r.ca) + '</p><p class="cai" style="margin:0 0 6px">Hết ca ' + e(String(r.kt).slice(11, 16)) + ', ra ' + e(String(r.ra).slice(11, 16)) + ' | ' + e(r.ly_do || r.ghi || '') + (r.ly_do && /^Ở lại/.test(r.ghi || '') ? ' | được chọn ở lại lúc chốt ca' : '') + '</p>' +
         '<div style="display:flex;gap:8px;align-items:center"><input id="dgP' + r.id + '" type="number" inputmode="numeric" value="' + ph + '" style="width:90px;height:44px"><span class="cai">phút ' + (them ? 'được cộng' : 'bị trừ') + '</span></div><div class="dy-nut">' +
         '<button class="kn" data-gd="' + r.id + '" data-am="' + (them ? 0 : 1) + '">Duyệt</button><button class="kn2" data-gt="' + r.id + '">Không duyệt</button></div></div>';
-    }).join('') + '<p class="cai" style="margin:8px 0 0">Duyệt xong tự thêm dòng vào tab Điều chỉnh công của chi nhánh trong 10 phút.</p></div>';
+    }).join('') + '<p class="cai" style="margin:8px 0 0">Duyệt xong app tự tính vào lương, chờ khoảng 10 phút.</p></div>';
     // 1. chốt ca hôm nay
     // 08/12: bảng gọn – 1 dòng tiêu đề ca, mỗi chi nhánh 1 dòng
     h += '<h2>Chốt ca hôm nay</h2><div class="the"><div class="kd cc3" style="grid-template-columns:44px repeat(3,minmax(0,1fr));padding:0 0 4px;border-top:0"><span></span>' + ['Ca 1', 'Ca 2', 'Ca 3'].map(function (c) { return '<span class="cai">' + c + '</span>'; }).join('') + '</div>';
@@ -94,7 +94,7 @@
     if (khac.length) h += '<h2>Giờ làm cần lưu ý</h2><div class="the">' + khac.map(function (r) {
       var lydo = r.vt && r.vt.tt !== 'ok' ? (r.vt.tt === 'chua_ghim' ? 'chưa ghim vị trí ' + r.cn : 'vào ca không xác minh vị trí' + (r.vt.loi ? ' (' + r.vt.loi + ')' : '')) : '';
       if (r.xm === 'dong' || r.xm === 'tuchoi') lydo += r.xm === 'dong' ? ', quản lý xác nhận có mặt' : '';
-      if (/^Quên/.test(r.ghi || '')) lydo = (lydo ? lydo + ' | ' : '') + 'quên ra ca';
+      if (/^Quên/.test(r.ghi || '')) lydo = (lydo ? lydo + ' | ' : '') + 'quên ra ca' + (/ở lại/.test(r.ghi) ? ', có ở lại làm thêm. Hỏi lại rồi cộng ở Thêm giờ công' : '');
       if (r.duyet === 'dong' || r.duyet === 'tuchoi') lydo = (lydo ? lydo + ' | ' : '') + (r.them ? 'làm thêm ' + r.them + ' phút' : 'về sớm ' + r.som + ' phút') + (r.duyet === 'dong' ? ', đã duyệt' : ', không duyệt');
       return '<div class="kd"><span class="km">' + e(r.cn) + '</span><div class="kt"><span>' + e(r.ten) + ' | ' + e(r.ca || '') + ' ' + thu(r.ngay) + '</span><span class="cai">' + e(lydo) + '</span></div><span></span></div>';
     }).join('') + '</div>';
@@ -110,7 +110,9 @@
     }).join('') : '<p class="cai">Không có cảnh báo.</p>') + '</div>';
     // 18/12: giữ số quản lý đang gõ khi danh sách tự làm mới (bản lưu trong máy → số mới từ máy chủ)
     var go = {}; [].forEach.call(document.querySelectorAll('#dyNoi input[id]'), function (i) { if (i.value !== i.defaultValue) go[i.id] = i.value; });
-    $('dyNoi').innerHTML = h;
+    // 01/01/2027 quản lý cộng thêm giờ công (them-gio.js)
+    $('dyNoi').innerHTML = '<button type="button" class="kn2 tg-mo" id="tgMo">+ Thêm giờ công</button>' + h;
+    $('tgMo').onclick = function () { window.ThemGio.mo(); };
     Object.keys(go).forEach(function (k) { var i = $(k); if (i) i.value = go[k]; });
     // Giờ vào thật ↔ số phút muộn: sửa ô nào ô kia tự tính theo giờ bắt đầu ca
     function phutTu(bd, g) { var a = /^(\d\d):(\d\d)/.exec(bd), b = /^(\d\d):(\d\d)/.exec(g); if (!a || !b) return null; var p = (+b[1] * 60 + +b[2]) - (+a[1] * 60 + +a[2]); if (p < -720) p += 1440; return p; }

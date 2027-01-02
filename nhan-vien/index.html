@@ -110,6 +110,10 @@ body.dangGo .thanh { display: none; }   /* 20/12: đang gõ/chọn thì ẩn tha
 .oca-dau { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; } .oca-dau b { font-size: 16px; }
 .oca-ng { padding: 8px 0; border-top: 1px solid var(--vien); } .oca-nut { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .oca-nut .kn2 { padding: 7px 10px; } .oca-nut .kn2.on { border-color: var(--vang); color: var(--vang); }
 .oca-canh { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--cam); border-radius: 12px; font-size: 14px; } .oca-canh b { color: var(--cam); } .oca-canh p { margin: 6px 0 0; } .oca-canh .oca-nut:empty { display: none; } .oca-canh .kn2 { min-height: 44px; }
+.tg-mo { width: 100%; min-height: 44px; margin-bottom: 4px; font-size: 14px; }
+#tgO label { display: block; margin: 12px 0 4px; font-size: 13px; color: var(--phu); } #tgO .oca-nut { margin-top: 0; } #tgO .kn2 { min-height: 44px; min-width: 44px; } #tgO .chinh { width: 100%; margin-top: 8px; } #tgO select, #tgO input { height: 44px; }
+.tg-ph { display: grid; gap: 8px; } .tg-r { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .tg-r > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; } .tg-r .kn2 { flex: none; }
+.ol { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--vien); } .ol .nv2 { margin-top: 6px; } .ol p { margin: 2px 0 0; } .cc2 .ol .nv2 .chip { min-height: 44px; min-width: 44px; justify-content: center; }
 .oca-gap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--vien); }
 .tn { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; padding: 2px 6px; margin: 1px 0; border-radius: 999px; border: 1.5px solid transparent; line-height: 1.3; }
 /* lượt khách */
@@ -475,10 +479,10 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   <button data-t="tabThem" data-dong="cham"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Thêm</button>
 </nav>
 <script src="/chung/nut.js?v=f9ce79b2"></script><script src="/chung/ma-2-lop.js?v=677aa480"></script><script src="/chung/icon-dong.js?v=7ddceb4a"></script>
-<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=5be73e56"></script>
+<script src="/chung/icon-chu.js?v=274641cd"></script><script src="/chung/dem.js?v=1017d17c"></script><script src="chot-ca.js?v=a64071f8"></script>
 <script src="khach.js?v=d7c3e84f"></script>
 <script src="gio-nam.js?v=3d0b7916"></script><script src="dang-ky.js?v=fd01e738"></script>
-<script src="duyet.js?v=5feb8b60"></script>
+<script src="duyet.js?v=c1c83a8d"></script><script src="them-gio.js?v=3b5a5e36"></script>
 <script src="viec-ql.js?v=51b2c3c6"></script><script src="luong.js?v=d28bd772"></script><script src="chi-ket.js?v=9d45b720"></script>
 <script src="so-tay.js?v=ffd9f388"></script>
 <script src="hoi-dap.js?v=595a6c95"></script>
@@ -584,6 +588,12 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     });
   }
   function gioKT(c) { return c.kt ? String(c.kt).slice(11, 16) : ''; }
+  // gửi chốt ca xong máy chủ cho cả ca ra ca, trừ bạn ở lại → lấy lại ca đang mở để màn Ca nói đúng
+  // Cũng chạy mỗi phút khi đang mở màn Ca: bạn khác gửi chốt ca thì máy của bạn được ở lại cũng đổi câu nhắc. Không có gì đổi thì không vẽ lại.
+  var LUOT_CA = 0;
+  function taiCa() { var n = NV, cu = n && n.dangCa, l = ++LUOT_CA; if (!n || n.phaiDoi) return; nv('vao').then(function (d) { if (l !== LUOT_CA || NV !== n || n.dangCa !== cu || d.email !== n.email) return;
+    var dau = function (x) { return JSON.stringify([x.dangCa || null, x.caMo || [], x.caToi || null]); }; if (dau(n) === dau(d)) return; n.dangCa = d.dangCa; n.caMo = d.caMo; n.caToi = d.caToi; if (!d.dangCa && ($('xmThu') || document.querySelector('#theCa .cn:disabled'))) return;   /* đang xác minh vị trí để vào ca */
+    if (cu && d.dangCa && d.dangCa.vao === cu.vao && $('raLy') && !$('raLy').classList.contains('an')) return;   /* đang ghi lý do Ra ca: không vẽ lại */ veCa(); }, function () { }); }
   function veCa() {
     clearInterval(DH);
     var c = NV.dangCa, h = '';
@@ -592,7 +602,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
         (c.xm === 'cho' ? '<p class="xm-co">Vào ca không xác minh vị trí, chờ quản lý xác nhận</p>' : '') +
         (c.noi ? '<p class="dc-bao" style="text-align:center;margin-top:10px">App tự nối từ ' + e(c.noi) + ' vì em có tên ' + e(c.ca) + ' trong lịch. Không làm tiếp thì bấm Ra ca.</p>' : '') +
         '<div id="raLy" class="an"><p class="cai" id="raLyTb" style="margin:12px 0 6px"></p><textarea id="raLyND" maxlength="200"></textarea></div>' +
-        '<div class="ra-hang"><span class="cai">Gửi chốt ca là tự ra ca, không cần bấm.</span><button class="kn2" id="nRa">Ra ca</button></div>';
+        '<div class="ra-hang"><span class="cai">' + (c.oLai ? 'Bạn đang ở lại làm thêm. Lúc về nhớ bấm Ra ca.' : 'Gửi chốt ca là tự ra ca. Ở lại làm thêm thì chọn tên trong Chốt ca trước khi gửi.') + '</span><button class="kn2" id="nRa">Ra ca</button></div>';
       $('theCa').innerHTML = h;
       var bd = Date.parse(c.vao.replace(' ', 'T') + '+07:00');
       var ve = function () { var s = Math.max(0, Math.floor((Date.now() - bd) / 1000)); $('dh').textContent = Math.floor(s / 3600) + ':' + ('0' + Math.floor(s / 60) % 60).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
@@ -606,7 +616,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
               $('raLy').classList.remove('an'); $('raLyTb').textContent = d.them ? 'Bạn ra muộn ' + d.them + ' phút so với giờ hết ca ' + String(d.kt).slice(11, 16) + ', ghi lý do làm thêm (quản lý duyệt mới tính công):' : 'Bạn ra sớm ' + d.som + ' phút so với giờ hết ca ' + String(d.kt).slice(11, 16) + ', bắt buộc ghi lý do:';
               $('raLyND').placeholder = d.them ? 'Ví dụ: khách đông, chị Trúc nhờ ở lại' : 'Ví dụ: ốm, đã báo chị Trúc, Bảo Hân trông thay'; nut.disabled = false; nut.textContent = 'Gửi lý do và Ra ca'; $('raLyND').focus(); return;
             }
-            NV.dangCa = null; veCa(); bao('Đã ra ca lúc ' + hhmm(d.ra) + (d.them ? ' | làm thêm ' + d.them + ' phút (chờ quản lý duyệt)' : d.som ? ' | về sớm ' + d.som + ' phút (đã báo quản lý)' : '') + '.', true); lichSu();
+            NV.dangCa = null; veCa(); bao('Đã ra ca lúc ' + hhmm(d.ra) + (d.them ? ' | làm thêm ' + d.them + ' phút (chờ quản lý duyệt)' : d.som ? ' | về sớm ' + d.som + ' phút (đã báo quản lý)' : d.oLai ? ' | ở lại ' + d.oLai + ' phút, nhắn quản lý cộng ở Thêm giờ công' : '') + '.', true); lichSu();
           }, function (er) { bao(er.message); nut.disabled = false; });
         };
         if (canLy) { if ($('raLyND').value.trim().length < 5) { bao('Ghi lý do rõ hơn một chút'); return; } lam(); }
@@ -790,7 +800,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
   function apDung(d, cu, daTai) {   // vẽ app theo hồ sơ d; cu = hồ sơ lưu lần trước (vẽ ngay khi mở app, chưa chờ máy chủ)
     NV = d; $('tenNV').textContent = d.ten; hien('mChinh');
     veXem(d);
-    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.LuongQL.gan({ nv: nv, NV: d }); document.body.classList.toggle('ql-pc', !!d.ql); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
+    window.ChotCa.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d, API: API, sauGui: taiCa }); window.Khach.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.DangKy.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.Duyet.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.ThemGio.gan({ nv: nv }); window.LuongQL.gan({ nv: nv, NV: d }); document.body.classList.toggle('ql-pc', !!d.ql); window.ViecQL.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.StoryCa.gan({ nv: nv, NV: d, API: API }); window.PhongSB.gan({ nv: nv, NV: d, bao: bao, admin: !!(d.admin && !XEM) }); if (!d.phaiDoi) window.ThongBao.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d });
     $('nDuyet').classList.toggle('an', !d.ql); $('theViTri').classList.toggle('an', !d.ql); if (d.ql && !cu) veViTri(); $('theSoTayQL').classList.remove('an'); window.SoTay.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.HoiDap.gan({ API: API, nv: nv, nho: nho, nhoDoc: nhoDoc, bao: bao, NV: d }); window.UuDai.gan({ nv: nv, nho: nho, nhoDoc: nhoDoc, NV: d }); window.NvCN.gan({ nv: nv, NV: d });
     if (d.phaiDoi) {   // mật khẩu ban đầu → bắt đổi trước khi dùng
       $('theCa').innerHTML = '<h2>Đặt mật khẩu của riêng bạn</h2><p class="cai">Bạn vừa đăng nhập bằng PIN. Đặt mật khẩu mới (ít nhất 8 ký tự, có cả chữ và số) để bắt đầu.</p>';
@@ -810,7 +820,7 @@ li.thieu form { flex-direction: column; } li.thieu input { width: 100%; }
     if (/#lich/.test(location.hash)) chonTab('tabLich');
     if (/#hd|#sotay/.test(location.hash)) chonTab('tabHoiDap');   // 21/12 chuông Hỏi đáp (#hd; chuông cũ #sotay)   // 20/12 chuông "Anh Hào đã trả lời câu em hỏi" → Sổ tay   // 18/12 thông báo được thêm chi nhánh → mở Lịch
     var mk0 = /#khach-(CN\d)/.exec(location.hash); if (mk0 && d.ql) moKhachCN(mk0[1]);   // 08/12: thông báo cọc chưa tự khớp → Lượt khách đúng chi nhánh
-    clearInterval(TT); TT = setInterval(function () { if (!document.hidden) tinhHinh(); }, 60000);
+    clearInterval(TT); TT = setInterval(function () { if (!document.hidden) { tinhHinh(); if (!$('tabCa').classList.contains('an')) taiCa(); } }, 60000);
     try { localStorage.setItem('mfnv_vao', '1'); } catch (e) { }
   }
   function vao() {
