@@ -214,8 +214,8 @@
       if (!k) return null;
       return new Promise(function (ok) {
         if (window.turnstile) return ok(k);
-        function hong(vi) { if (window.turnstile) return ok(k); clearTimeout(h); TSP = null; tsLoi(vi); ok(null); }   // 26/12: lần bấm sau tải lại thư viện, không kẹt luôn tới khi mở lại trang
-        var h = setTimeout(function () { hong('cham'); }, 12000); window.mfTsSan = function () { clearTimeout(h); ok(k); };
+        function hong(vi) { if (window.turnstile) return ok(k); clearTimeout(h); TSP = null; TS_NAP = 'không tải được'; tsLoi(vi); ok(null); }   // 26/12: lần bấm sau tải lại thư viện, không kẹt luôn tới khi mở lại trang
+        var luc = Date.now(), h = setTimeout(function () { hong('cham'); }, 12000); window.mfTsSan = function () { clearTimeout(h); TS_NAP = giay(luc); ok(k); };
         var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mfTsSan'; sc.async = true; sc.onerror = function () { hong('chan'); }; document.head.appendChild(sc);
       });
     });
@@ -226,12 +226,29 @@
   function tsSan() { if (TS_CHO) return; TS_SAN = { luc: Date.now(), p: tsMoi() }; }   // đang có lệnh chờ mã thì không lấy sẵn: dựng ô mới sẽ xoá ô khách đang chạm (26/12)
   function tsToken() {
     var s = TS_SAN; TS_SAN = null; TS_CHO++;
-    return (s && Date.now() - s.luc < 240000 ? s.p.then(function (t) { return t || tsMoi(); }) : tsMoi()).then(function (t) { TS_CHO--; if (LY) setTimeout(tsSan, 1500); return t; });
+    return (s && Date.now() - s.luc < 240000 ? s.p.then(function (t) { return t || tsMoi(); }) : tsMoi()).then(function (t) { TS_CHO--; tsSau(t); if (LY) setTimeout(tsSan, 1500); return t; });
   }
   // 26/12: khách thật bị chặn vì trang bỏ cuộc sau 6 giây, đúng lúc Cloudflare đang chờ khách chạm ô xác minh, và bỏ luôn khi lỗi mạng dù ô tự thử lại sau 8 giây.
   // Nay: tự chạy thì đợi 20 giây; phải chạm thì hiện thẻ có lời nhắc và đợi 90 giây; lỗi thì để ô tự thử lại, trừ mã lỗi Cloudflare ghi là thử lại cũng vô ích (sai khoá, sai tên miền, sai giờ máy).
   var TS_W = null, TS_BAO = false;
-  function tsLoi(vi) { if (!TS_BAO && window.MF_LOI) { TS_BAO = true; window.MF_LOI.gui('Chống spam: trang không lấy được mã xác minh (' + String(vi).slice(0, 40) + ')', 'turnstile'); } }
+  function giay(luc) { return ((Date.now() - luc) / 1000).toFixed(1).replace('.', ',') + ' giây'; }
+  // 02/01 (Hào duyệt ở Sổ lỗi): báo kèm thư viện tải mất bao lâu và khách bấm lại có được không. Giữ tin lại tới khi biết kết quả lần bấm sau; khách rời trang hoặc quá 3 phút thì gửi luôn.
+  var TS_NAP = 'chưa xong', TS_GIU = null;
+  function tsLoi(vi) {
+    if (TS_BAO || !window.MF_LOI) return; TS_BAO = true;
+    TS_GIU = { vi: String(vi).slice(0, 40), luc: Date.now(), nap: TS_NAP, hong: 0, h: setTimeout(function () { tsGui('khách chưa bấm lại'); }, 180000) };
+  }
+  function tsGui(sau) {
+    var g = TS_GIU; if (!g) return; TS_GIU = null; clearTimeout(g.h);
+    window.MF_LOI.gui('Chống spam: trang không lấy được mã xác minh (' + g.vi + ')', 'turnstile', 'Tải phần chống spam: ' + g.nap + '\nSau đó: ' + sau + ' (' + giay(g.luc) + ' sau khi hỏng)');
+  }
+  function tsSau(t) {   // mỗi lần khách bấm nút gửi (không tính lần trang tự lấy sẵn mã)
+    if (!TS_GIU) return;
+    if (t) tsGui(TS_GIU.hong ? 'bấm lại thì được' : 'trang lấy sẵn bị hỏng, khách bấm thì được');
+    else if (++TS_GIU.hong > 1) tsGui('bấm lại vẫn không được');
+  }
+  addEventListener('pagehide', function () { tsGui('khách rời trang, chưa bấm lại'); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') tsGui('khách rời trang, chưa bấm lại'); });
   function tsMoi() {
     return tsNap().then(function (k) {
       if (!k || !window.turnstile) return '';
