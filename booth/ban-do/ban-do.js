@@ -86,6 +86,7 @@ function nutCuaViec(nhom, tieu) {
   const kq = MAU.find(b => b[0].test(s)); if (kq) return kq[1];
   const cn = CN_THEO(nhom + ' ' + tieu); return cn ? 'cn' + cn : 'bo';
 }
+const LOI_MA = /^(Uncaught|TypeError|ReferenceError)/, tenLoi = (nut, t) => !LOI_MA.test(t || '') ? t : nut === 'trang' ? 'Lỗi mã trên trang web' : 'Lỗi mã trên màn hình khách';
 function viecThat() {
   const v = [], s = S.so;
   ((s.viec_gap || {}).ds || []).filter(x => !choAnh(x)).forEach(x => { const n = nutCuaViec(x.nhom || '', x.tieu || ''); v.push({ k: 'v|' + x.tieu, ma: x.ma, tieu: x.tieu, nhom: x.nhom, muc: x.muc, nut: n, t: x.tieu, nd: x.noi_dung, lam: x.viec_can_lam, link: x.mo_tab ? (x.mo_tab === 'vp' ? V + 'hn' : B + x.mo_tab) : /văn phòng/i.test((x.nhom || '') + (x.viec_can_lam || '')) ? V + 'hn' : '' }); });
@@ -94,7 +95,7 @@ function viecThat() {
   ((s.han_sap_toi || {}).ds || []).filter(x => x.con <= 7).forEach(x => v.push({ k: 'h|' + x.ten + x.ngay, muc: x.con < 0 ? 'do' : 'cam', nut: nutCuaViec('', x.ten), t: x.ten, nd: x.con < 0 ? 'Quá hạn ' + -x.con + ' ngày' : x.con ? 'Còn ' + x.con + ' ngày' : 'Hạn hôm nay', lam: x.nghia_vu, link: V + (/Tài chính/.test(x.nghia_vu || '') ? 'tc' : 'hn') }));
   const lt = s.lech_tien; if (lt && lt.so_ca_lech) v.push({ k: 't|' + lt.den, muc: 'vang', nut: 'ds', t: lt.so_ca_lech + ' ca lệch tiền mặt trong 7 ngày', nd: [...new Set((lt.ca || []).map(c => c.cn))].join(', '), lam: 'Đọc giải trình của từng ca.', link: B + 'ds' });
   // lỗi mã tiếng Anh → câu dễ hiểu; việc giống hệt ở cùng chỗ thì gộp
-  const gop = {}; v.forEach(x => { if (/^(Uncaught|TypeError|ReferenceError)/.test(x.t)) { x.nd = [x.nd, x.t].filter(Boolean).join(' | '); x.t = x.nut === 'trang' ? 'Lỗi mã trên trang web' : 'Lỗi mã trên màn hình khách'; }
+  const gop = {}; v.forEach(x => { if (LOI_MA.test(x.t)) { x.nd = [x.nd, x.t].filter(Boolean).join(' | '); x.t = tenLoi(x.nut, x.t); }
     const g = x.nut + '|' + x.t + '|' + x.muc; if (gop[g]) { gop[g].lan++; if (x.ma) gop[g].cacMa.push(x.ma); } else { x.lan = 1; x.cacMa = x.ma ? [x.ma] : []; gop[g] = x; } });
   return Object.values(gop).map(x => { if (x.lan > 1) x.t += ' (' + x.lan + ' dòng)'; return x; }).sort((a, b) => (MUC[a.muc] ?? 3) - (MUC[b.muc] ?? 3));
 }
@@ -245,7 +246,7 @@ function baoTiem() {   // hạn đã có chỗ riêng; phần máy chủ không 
   const v = viecThat().filter(x => !x.k.startsWith('h|') && !(x.nhom === 'Văn phòng' && HAN_BAO.test(x.t) && (!hanHong() || ((S.han || {}).han || []).some(h => x.t.includes(h.ten)))));   // sổ hạn đọc hỏng thì giữ lại việc quá hạn mà Việc gấp đã biết
   return { doc: v.filter(x => HONG_DOC.test(x.t)).map(x => x.t.replace(HONG_DOC, '')), v: (soNay().thieu || []).map(x => ({ k: 'n|' + x[0], nut: 'ca', t: x[0], muc: x[1], tab: 'vc', nd: 'Ca đã bắt đầu quá 15 phút' })).concat(v.filter(x => !HONG_DOC.test(x.t))) };
 }
-const daAn = () => { const co = new Set(); return ((S.so.viec_gap || {}).an || []).filter(x => { const k = [nutCuaViec(x.nhom || '', x.tieu || ''), x.tieu, x.muc].join('|'); return !co.has(k) && co.add(k); }); };   // anh bấm ẩn hôm nay nhưng máy chủ vẫn thấy lỗi. Dòng giống nhau gộp làm một, như viecThat
+const daAn = () => { const co = new Set(); return ((S.so.viec_gap || {}).an || []).map(x => { const nut = nutCuaViec(x.nhom || '', x.tieu || ''); return { ...x, nut, tieu: tenLoi(nut, x.tieu) }; }).filter(x => { const k = [x.nut, x.tieu, x.muc].join('|'); return !co.has(k) && co.add(k); }); };   // anh bấm ẩn hôm nay nhưng máy chủ vẫn thấy lỗi. Dòng giống nhau gộp làm một, như viecThat
 function khacThuong() { const v = baoTiem().v.filter(x => !bacBao(x)), chinh = v.filter(x => x.muc === 'do' || (x.muc === 'cam' && !x.k.startsWith('l|'))); return { ds: chinh, nho: v.length - chinh.length }; }
 // Phạm vi kiểm soát: 7 lĩnh vực gộp từ các mảng của bản đồ. Không có cảnh báo chưa chắc là ổn, nên lĩnh vực chưa ai canh hoặc đọc hỏng phải nói ra. kiem = máy chủ đang tự kiểm gì (ban-do-du-lieu.js)
 // [mã, tên, icon, mảng, mục lấy riêng ra khỏi mảng khác, 1 = có hạn trong sổ chứng từ]. Mục không thuộc lĩnh vực nào thì vào Công nghệ
@@ -261,7 +262,7 @@ const hanHong = () => S.hanHong || ((S.han || {}).hong || []).length > 0;
 const lvCua = k => (LV.find(l => l.nut.includes(k)) || {}).id, lvHan = ten => { const k = nutCuaViec('', ten); return k === 'bo' || k === 'vpa' ? 'pl' : lvCua(k); };   // giấy tờ không rõ của ai thì là Pháp lý
 function cacMang() {
   const b = baoTiem(), cu = S.noi === 'co' && Date.now() - S.luc > CU, gapHong = S.noi !== 'co' || !S.so.viec_gap || (S.thieu || new Set()).has('Việc gấp'), hongLV = new Set([...(S.thieu || [])].flatMap(x => HONG_LV[x] || []).concat([...b.doc, ...daAn().map(x => x.tieu).filter(x => HONG_DOC.test(x)).map(x => x.replace(HONG_DOC, ''))].flatMap(x => DOC_LV[x] || LINH_VUC.map(l => l[0])), H.caHong || H.phHong ? ['tc', 'vh'] : [], H.mayHong ? ['vh'] : [])), han = hanGiay(true), hanCho = !S.han && !S.hanHong;
-  return LV.map(m => { const co = x => m.nut.includes(x), ds = b.v.filter(x => co(x.nut)), h = han.filter(x => lvHan(x.ten) === m.id), nhe = ds.filter(x => x.muc === 'vang').length + daAn().filter(x => !HONG_DOC.test(x.tieu || '') && x.muc === 'vang' && co(nutCuaViec(x.nhom || '', x.tieu || ''))).length, an = daAn().filter(x => !HONG_DOC.test(x.tieu || '') && x.muc !== 'vang' && co(nutCuaViec(x.nhom || '', x.tieu || '')));
+  return LV.map(m => { const co = x => m.nut.includes(x), ds = b.v.filter(x => co(x.nut)), h = han.filter(x => lvHan(x.ten) === m.id), nhe = ds.filter(x => x.muc === 'vang').length + daAn().filter(x => !HONG_DOC.test(x.tieu || '') && x.muc === 'vang' && co(x.nut)).length, an = daAn().filter(x => !HONG_DOC.test(x.tieu || '') && x.muc !== 'vang' && co(x.nut));
     const gap = ds.filter(x => x.muc === 'do').length + h.filter(x => x.con < 0).length, xem = ds.filter(x => x.muc === 'cam').length + h.filter(x => x.con >= 0).length, thieu = ((S.han || {}).thieu || []).filter(x => lvHan(x.ten) === m.id).length;
     const [chu, muc] = gap ? [gap + ' việc gấp', 'do'] : xem && !an.some(x => x.muc === 'do') ? [xem + ' cần xem', 'cam'] : an.length ? ['đã ẩn ' + an.length + ', còn lỗi', 'cam'] : !m.kiem ? ['chưa theo dõi', 'xam'] : gapHong || hongLV.has(m.id) || (H.vcHong && (m.id === 'vh' || m.id === 'ns')) || (m.han && (!S.han || hanHong())) ? [S.noi === 'cho' || (m.han && hanCho && !hongLV.has(m.id)) ? 'đang kiểm' : 'chưa đọc được', 'xam'] : cu ? ['số cũ', 'xam'] : thieu ? ['thiếu ' + thieu + ' hạn', 'xam'] : nhe ? [nhe + ' việc nhỏ', 'vang'] : ['ổn', 'on'];
     return { m, chu, muc, tip: (m.kiem ? 'Máy chủ tự kiểm: ' + m.kiem + '.' : 'Chưa có phép kiểm tự động nào cho lĩnh vực này.') + (an.length ? ' Anh đã ẩn hôm nay: ' + an.map(x => x.tieu).join(', ') + '.' : '') }; });
@@ -371,7 +372,7 @@ async function taiHan(ep) { if (HEP.matches || (!ep && Date.now() - LUC_HAN < 18
 // 25/12 (Hào): số cũ (chốt ca hôm qua, máy đã báo) đứng yên cả ngày nên không ai nhìn. Giờ là số của hôm nay, tự làm mới 2 phút một lần, bấm số nào mở đúng tab đó.
 // Doanh thu tính y hệt thẻ Doanh thu ở Tổng quan (tinh-tq.js).
 const NG = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), lui = n => { const d = new Date(); d.setDate(d.getDate() - n); return NG(d); };
-const H = { ds: null, may: null, vc: null, cfg: null, luc: 0, thu: 0, lucVc: 0, caHong: false, vcHong: false, phHong: false, mayHong: false, lucMay: 0, luot: 0 };   // luc = giờ của số đang hiện, thu = lần gọi gần nhất
+const H = { ds: null, may: null, vc: null, cfg: null, luc: 0, thu: 0, lucVc: 0, caHong: false, vcHong: false, phHong: false, mayHong: false, lucMay: 0, luot: 0, soVe: 0, mayVe: 0 };   // luc = giờ của số đang hiện, thu = lần gọi gần nhất
 const TQ = MFBD_TQ({ e, goi, H, khoi: (...a) => khoiNay(...a), IC, ve: () => { veSo(); veNay(); }, giu: () => veGiu(), an: () => $('app').classList.contains('an'), mo: (t, d) => { moTab(t); locTab(t, d); } });
 function trongGioMo() { const d = new Date(), p = d.getHours() * 60 + d.getMinutes(), g = ((H.cfg || {}).gio_mo_cua || []).find(x => x.thu.includes(d.getDay())); return !!g && p >= g.mo + 15 && p < g.dong; }
 function soNay() {   // tính từ dữ liệu đã tải; không gọi máy chủ
@@ -401,13 +402,13 @@ const moTab = t => { S.cv = null; if (!L.id) S.che = 'toan'; if (t === 'tq') { i
 // đọc hỏng phần nào thì bật cờ hong phần đó (Phạm vi kiểm soát xám, cột phải nói ra), lượt sau thử lại. Máy booth hỏng quá 15 phút thì bỏ luôn số máy cũ
 async function taiNay() {
   if (HEP.matches) return; const bay = Date.now(), thoi = () => null;
-  if (bay - H.thu > 115e3) { H.thu = bay; const luot = ++H.luot;   // lượt trước về muộn hơn lượt sau thì bỏ
+  if (bay - H.thu > 115e3) { H.thu = bay; const luot = ++H.luot;   // bỏ lượt cũ chỉ khi lượt mới hơn ĐÃ về. Lượt mới còn đang chờ thì cứ nhận, mạng chậm vẫn có số
     // trạng thái máy tính riêng: doanh thu hỏng thì máy vẫn có số mới, và ngược lại
-    const may = goi('maySong').catch(thoi).then(m => { if (luot !== H.luot) return; const cu = H.mayHong; H.mayHong = !m; if (m) { H.may = m; H.lucMay = Date.now(); } else if (Date.now() - H.lucMay > CU) H.may = null; if (cu !== H.mayHong) setTimeout(veGiu); });
+    const may = goi('maySong').catch(thoi).then(m => { if (luot < H.mayVe) return; const cu = H.mayHong; H.mayHong = !m; if (m) { H.mayVe = luot; H.may = m; H.lucMay = Date.now(); } else if (Date.now() - H.lucMay > CU) H.may = null; if (cu !== H.mayHong) setTimeout(veGiu); });
     try { if (!H.cfg) H.cfg = await (await fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' })).json();
-      const [ph, ca] = await Promise.all([goi('phien', { tu: lui(2), den: lui(0), gon: 1 }), goi('caChot', { tu: lui(2), den: lui(0) }).catch(thoi), may]); if (luot !== H.luot) return; if (H.phHong) { H.phHong = false; setTimeout(veGiu); }
+      const [ph, ca] = await Promise.all([goi('phien', { tu: lui(2), den: lui(0), gon: 1 }), goi('caChot', { tu: lui(2), den: lui(0) }).catch(thoi), may]); if (luot < H.soVe) return; H.soVe = luot; if (H.phHong) { H.phHong = false; setTimeout(veGiu); }
       if (H.caHong !== !ca) { H.caHong = !ca; setTimeout(veGiu); } if (H.caHong) H.thu = 0; H.moi = [ph, ca || (H.moi || [])[1] || []]; TQ.gop(); H.luc = Date.now(); veSo(); veNay(); TQ.tai(); }
-    catch (x) { if (HET.test(x.message)) return hetPhien(); if (luot !== H.luot) return; H.thu = 0; if (!H.phHong) { H.phHong = true; veGiu(); } may.then(() => { veSo(); veNay(); }); } }
+    catch (x) { if (HET.test(x.message)) return hetPhien(); if (luot < H.soVe) return; H.thu = 0; if (!H.phHong) { H.phHong = true; veGiu(); } may.then(() => { veSo(); veNay(); }); } }
   TQ.taiHv();
   if (bay - H.lucVc > 595e3) { H.lucVc = bay; goi('vaoCaTQ', {}).then(d => { H.vc = d.nay || []; if (H.vcHong) { H.vcHong = false; veGiu(); } veSo(); veNay(); }, () => { H.lucVc = 0; H.vcHong = true; veGiu(); }); }
 }
