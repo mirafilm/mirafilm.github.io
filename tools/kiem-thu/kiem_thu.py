@@ -366,6 +366,7 @@ def gia_lap(fn, a):
                 x = [y for y in hd if y['id'] == a[2]['id']][0]; x.update({'toi_ro': True, 'ro': 1, 'tt': 'xong', 'faq': True, 'cong': True}); return x
             return {'ds': hd, 'het': True, 'toi_da': 15, 'con': 15 - len(hd), 'cho_toi': 0, 'chua': 0, 'goi_y': []}
         if lenh == 'ccMo':
+            if PHIEN_GIA.get('moTuChoi'): raise ValueError(PHIEN_GIA['moTuChoi'])
             if PHIEN_GIA.get('khongCa'):
                 return {'khongCo': True, 'sap': [{'cn': 'CN1', 'tenCN': '169 Đinh Tiên Hoàng, Q1', 'ngay': '2026-12-04', 'ca': 'Ca 3', 'gio': '17:30 – 22:30'}]}
             g = PHIEN_GIA.get('cc')
@@ -387,7 +388,11 @@ def gia_lap(fn, a):
         if lenh == 'ccGui':
             if PHIEN_GIA.get('matMang'):
                 raise ConnectionError()
-            if PHIEN_GIA.pop('ccTuChoi', None): raise ValueError('Chốt ca này đã khoá')
+            if PHIEN_GIA.get('ccTuChoi') == 1: PHIEN_GIA.pop('ccTuChoi'); raise ValueError('Chốt ca này đã khoá')
+            if PHIEN_GIA.get('ccTuChoi'): raise ValueError(PHIEN_GIA['ccTuChoi'])
+            if PHIEN_GIA.get('ccTuChoiCa') and a[2]['ca'] == PHIEN_GIA['ccTuChoiCa'][0]: raise ValueError(PHIEN_GIA['ccTuChoiCa'][1])
+            if PHIEN_GIA.pop('rotTraLoi', None): PHIEN_GIA['cc'] = a[2]['v']; raise ConnectionError()   # máy chủ ghi xong mà câu trả lời không về tới app
+            if [k for k in a[2] if k.startswith('_')]: raise ValueError('app gửi cả dữ liệu riêng của máy')
             if PHIEN_GIA.pop('chenHoan', None):
                 PHIEN_GIA['chi'].append({'id': 99, 'so': 33000, 'khoan': 'Hoàn The Pop Art', 'hoan': True, 'nd': '', 'nguoi': 'Máy booth', 'gio': '17:29', 'anh': '', 'cuaToi': False}); raise ValueError('Còn LỆCH – ghi giải trình trước khi gửi')
             PHIEN_GIA['cc'] = a[2]['v']; PHIEN_GIA['oLai'] = a[2].get('oLai'); return {'ok': True, 'phaiCon': 0, 'lech': 0, 'oLai': [], 'oLaiKhong': a[2].get('oLai') or []} if PHIEN_GIA.get('khongGiu') else {'ok': True, 'phaiCon': 0, 'lech': 0, 'oLai': a[2].get('oLai') or []}
@@ -1024,13 +1029,15 @@ async def kiem_chot_ql(b):   # 02/01/2027: quản lý gửi chốt ca lúc mạn
     await pg.evaluate("document.getElementById('ccTayMo') && document.getElementById('ccTayMo').click()"); kt(co == 1 and nh0 == await pg.evaluate("k => localStorage.getItem(k)", k), 'chốt ca: ca đã khoá, bấm nút nào cũng không đè nháp của quản lý (%s)' % co)
     PHIEN_GIA.pop('ccThem') if th0 is None else PHIEN_GIA.update(ccThem=th0)
     PHIEN_GIA['ql'] = ql0
-    # phiếu đã gửi, chưa có nháp: bấm Gửi lại rồi sửa trong lúc chờ
+    # đang gửi thì khoá ô tiền, số gõ trong lúc chờ không thể lạc khỏi bản gửi
     await pg.evaluate("k => { localStorage.removeItem(k); window.__tha = null; ChotCa.mo(); }", k); await pg.wait_for_timeout(500); await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(200)
-    dang = await pg.evaluate("k => !!window.__tha && !localStorage.getItem(k)", k); await pg.fill('#ccNhan', '1234000'); await pg.locator('#ccNhan').blur(); await pg.evaluate("window.__tha && window.__tha()"); await pg.wait_for_timeout(700)
-    kt(dang and (await pg.evaluate("k => JSON.parse(localStorage.getItem(k) || '{}').nhan", k)) == 1234000, 'chốt ca: gửi lại phiếu cũ khi chưa có nháp rồi sửa tiếp → vẫn giữ số vừa sửa')
-    for sua, giu in ((1, True), (0, False)):   # bản chờ tự gửi khi có mạng
-        await pg.evaluate("([k, sua]) => { const p = k.split('|'), v = { nv: ['Thu Tâm'], nhan: 8000000, dtTM: 1000000, banGiao: 9000000, ck2: 1, hoi: {}, viec: {}, _luc: 5, _ql: 1 }; localStorage.setItem('mfcc_hop', JSON.stringify([{ cn: p[1], ngay: p[2], ca: p[3], v: v, _luc: 5 }])); localStorage.setItem(k, JSON.stringify(Object.assign({}, v, { chuLay: 7, _luc: 5 + sua }))); ChotCa.guiHop(); window.__tha(); }", [k, sua]); await pg.wait_for_timeout(700)
-        kt(await pg.evaluate("k => !!localStorage.getItem(k)", k) == giu and await pg.evaluate("localStorage.getItem('mfcc_hop')") == '[]' and ('còn trong nháp' in await pg.inner_text('#mfToast')) == giu, 'chốt ca: bản chờ tự gửi xong → %s' % ('giữ số quản lý sửa sau đó' if giu else 'nháp không đổi thì xoá'))
+    kt(await pg.evaluate("!!window.__tha && document.getElementById('ccNhan').readOnly"), 'chốt ca: gửi lại phiếu cũ, đang chờ thì ô tiền khoá'); await pg.evaluate("window.__tha && window.__tha()"); await pg.wait_for_timeout(700)
+    for sua in (1, 0):   # bản chờ của bản app cũ (chưa có _gui, _goc): có số quản lý sửa sau đó thì giữ lại, không thì tự gửi
+        await pg.evaluate("([k, sua]) => { const p = k.split('|'), v = { nv: ['Thu Tâm'], nhan: 8000000, dtTM: 1000000, banGiao: 9000000, ck2: 1, hoi: {}, viec: {}, _luc: 5 }; localStorage.setItem('mfcc_hop', JSON.stringify([{ cn: p[1], ngay: p[2], ca: p[3], v: v, _luc: 5 }])); localStorage.setItem(k, JSON.stringify(Object.assign({}, v, sua ? { chuLay: 7, nhan: 8000001, _luc: 6 } : {}))); ChotCa.guiHop(); window.__tha(); }", [k, sua]); await pg.wait_for_timeout(700)
+        kt(await pg.evaluate("k => !!localStorage.getItem(k)", k) == bool(sua) and (await pg.evaluate("localStorage.getItem('mfcc_hop')") == '[]') == (not sua), 'chốt ca: bản chờ của bản app cũ → %s' % ('quản lý đã sửa thì không tự gửi, giữ cả hai' if sua else 'nháp không đổi thì tự gửi, xoá nháp'))
+    # máy chung: nháp kiểu cũ không rõ của ai, nhân viên mở ca đã khoá thì không được xoá
+    await pg.evaluate("k => { localStorage.setItem('mfcc_hop', '[]'); localStorage.setItem(k, JSON.stringify({ nv: ['Thu Tâm'], nhan: 7000000, dtTM: 1, banGiao: 2, ck2: 1, hoi: {}, viec: {}, _luc: 6 })); }", k); PHIEN_GIA['ql'] = False; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500)
+    kt(await pg.input_value('#ccNhan') != '7.000.000' and await pg.evaluate("k => !!localStorage.getItem(k)", k), 'chốt ca: nháp bản app cũ, nhân viên mở ca đã khoá → hiện số đã gửi, giữ nháp'); PHIEN_GIA['ql'] = ql0
     kt(not pg._loi, 'chốt ca quản lý: không lỗi JS %s' % pg._loi); await pg.close(); PHIEN_GIA.pop('cc', None)
     if cc is not None: PHIEN_GIA['cc'] = cc
 
@@ -1180,6 +1187,141 @@ async def phongAnhMau(b):   # 29/12: ảnh mẫu phóng trong khung như Phiên 
             await pg.wait_for_timeout(12500); z = await pg.evaluate(TT); kt(z and z['s'] == 2.5, '29/12 ảnh mẫu lấy số: bảng số làm mới, ảnh vẫn đang phóng %s' % z)
         await pg.keyboard.press('Escape'); kt(not await pg.evaluate("document.querySelector('.lb')") and not pg._loi, '29/12 ảnh mẫu %s: Esc đóng, không lỗi JS %s' % (ten, pg._loi)); await pg.close()
     await asyncio.gather(mot('phòng', '/phong/the-elevator/'), mot('đặt lịch', '/dat-lich/?cn=CN1', ('[data-p="1"]', '#smt')), mot('lấy số', '/lay-so/?cn=CN1&k=1234', ('[data-p="1"]',)))
+
+
+async def kiem_cho_mang(b):   # 02/01/2027: chốt ca gửi lúc mất mạng rồi sửa số, máy đầy bộ nhớ, phiếu đã gửi mà máy còn nháp cũ
+    giu = dict(PHIEN_GIA); k = 'mfcc|CN1|2026-12-04|Ca 2'
+    for x in list(PHIEN_GIA): PHIEN_GIA.pop(x)
+    PHIEN_GIA.update({'tok': '', 'phaiDoi': False, 'ql': False, 'chi': []})
+    pg = await trang(b, '/nhan-vien/')
+    async def vao(): await pg.wait_for_selector('#fDN', state='visible'); await pg.fill('#em', 'NV01'); await pg.fill('#mk', 'Matkhau123'); await pg.click('#nDN'); await pg.wait_for_timeout(800)
+    await vao()
+    async def lai(): PHIEN_GIA['tok'] = ''; await pg.evaluate("Object.keys(localStorage).filter(k => !/^mfcc/.test(k)).forEach(k => localStorage.removeItem(k))"); await pg.reload(); await vao()
+    async def mo(): await pg.evaluate("document.querySelector('#thanh [data-t=tabChot]').click(); ChotCa.mo()"); await pg.wait_for_timeout(500)
+    async def dien(i, v): await pg.fill(i, str(v)); await pg.press(i, 'Tab'); await pg.wait_for_timeout(120)
+    async def bam(n=2):
+        for _ in range(n): await pg.evaluate("document.getElementById('ccGui').click()"); await pg.wait_for_timeout(120)
+        await pg.wait_for_timeout(400)
+    async def bao(): return await pg.evaluate("document.getElementById('mfToast').textContent")
+    async def hop(): return json.loads(await pg.evaluate("localStorage.getItem('mfcc_hop') || '[]'"))
+    async def nhap(): return json.loads(await pg.evaluate("k => localStorage.getItem(k) || 'null'", k))
+    async def co_mang(): PHIEN_GIA['matMang'] = False; await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(600)
+    async def moi():   # ca trống, gửi 8.000.000 lúc mất mạng
+        PHIEN_GIA.pop('cc', None); PHIEN_GIA['matMang'] = True; await pg.evaluate("Object.keys(localStorage).filter(k => /^mfcc/.test(k)).forEach(k => localStorage.removeItem(k))"); await mo()
+        await dien('#ccNhan', 8000000); await dien('#ccDT', 100000); await dien('#ccBG', 8100000); await bam()
+    await moi(); kt(len(await hop()) == 1 and 'Mất mạng' in await bao(), 'chờ mạng: gửi lúc mất mạng thì giữ trong máy')
+    await pg.locator('#tabChot [data-viec="F"]').check(); await pg.wait_for_timeout(100); kt((await hop())[0]['v']['viec'].get('F') is True, 'chờ mạng: tick thêm việc trong ca → bản chờ gửi đổi theo')
+    await co_mang(); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8100000 and PHIEN_GIA['cc']['viec'].get('F') is True and not await hop() and await nhap() is None, 'chờ mạng: không sửa gì → có mạng tự gửi, hết nháp')
+    await moi(); await dien('#ccBG', 8105000); await pg.fill('#ccGT', 'Thừa 5k khách không lấy'); t = await pg.inner_text('#tabChot')
+    kt('Số vừa sửa chưa gửi' in t and 'tự gửi lại khi có mạng' not in t, 'chờ mạng: sửa số sau khi gửi → báo số mới chưa gửi')
+    await pg.evaluate("h => { const a = JSON.parse(localStorage.getItem('mfcc_hop')); a.push(Object.assign({}, a[0], { ca: 'Ca thử' })); localStorage.setItem('mfcc_hop', JSON.stringify(a)); }", ''); nghe = "() => { window.__b = []; new MutationObserver(() => window.__b.push(document.getElementById('mfToast').textContent)).observe(document.getElementById('mfToast'), { childList: true, characterData: true, subtree: true }); }"
+    await pg.evaluate(nghe); await co_mang(); con = await hop(); t = ' '.join(await pg.evaluate('window.__b'))
+    kt([x['ca'] for x in con] == ['Ca 2'] and (await nhap())['banGiao'] == 8105000 and 'chưa gửi vì bạn đã sửa số' in t and 'Đã gửi chốt ca Ca thử' in await bao() and 'đã sửa số' in await bao(), 'chờ mạng: có mạng lại → không gửi số cũ, giữ số mới, ca khác vẫn gửi (%s)' % t)
+    PHIEN_GIA.pop('cc', None); await mo(); kt(await pg.input_value('#ccBG') == '8.105.000', 'chờ mạng: mở lại vẫn còn số mới'); await bam()
+    kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8105000 and not await hop(), 'chờ mạng: bấm Gửi lại → máy chủ nhận số mới, hết bản chờ')
+    await moi(); await dien('#ccBG', 8105000); await dien('#ccBG', 8100000); await co_mang(); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8100000 and not await hop(), 'chờ mạng: sửa rồi trả về số cũ → tự gửi như thường')
+    # đang gửi: khoá ô; sang ca khác thì không xoá nhầm nháp ca khác
+    PHIEN_GIA['ccThem'] = {'moCa': [{'cn': 'CN1', 'ngay': '2026-12-04', 'ca': c, 'gio': ''} for c in ('Ca 2', 'Ca 3')]}
+    await moi(); PHIEN_GIA['matMang'] = False; PHIEN_GIA['giu_lenh'] = ('ccGui', asyncio.Event()); await bam()
+    kt(await pg.evaluate("document.getElementById('ccBG').readOnly && document.getElementById('ccNhan').readOnly"), 'chờ mạng: đang gửi thì khoá ô tiền'); await pg.evaluate("document.querySelector('#tabChot [data-viec=F]').click()"); await pg.wait_for_timeout(100)
+    kt('Đang gửi' in await bao() and not await pg.locator('#tabChot [data-viec="F"]').is_checked(), 'chờ mạng: đang gửi thì chưa tick được việc')
+    k3 = k.replace('Ca 2', 'Ca 3'); await pg.evaluate("k => localStorage.setItem(k.replace('Ca 2', 'Ca 3'), JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(k)), { banGiao: 123000 })))", k)
+    await pg.click('#tabChot [data-ca="Ca 3"]'); await pg.wait_for_timeout(500); o3 = await pg.evaluate("[document.querySelector('#tabChot .dau2 b').textContent, document.getElementById('ccBG').readOnly]")
+    PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(600)
+    kt('Ca 3' in o3[0] and o3[1] is False and 'Đã gửi chốt ca Ca 2' in await bao() and await nhap() is None and json.loads(await pg.evaluate("k => localStorage.getItem(k) || 'null'", k3) or 'null') is not None and await pg.input_value('#ccBG') == '123.000', 'chờ mạng: sang ca khác lúc đang gửi → xoá đúng nháp ca đã gửi, giữ số ca đang gõ %s' % (o3,))
+    PHIEN_GIA.pop('ccThem'); await lai()
+    # nháp đổi lúc bản chờ đang đi (cửa sổ khác, hoặc câu trả lời về muộn): không xoá im số mới
+    async def doi_giua(): await moi(); PHIEN_GIA['matMang'] = False; PHIEN_GIA['giu_lenh'] = ('ccGui', asyncio.Event()); await pg.evaluate("window.dispatchEvent(new Event('online'))"); await pg.wait_for_timeout(200); await pg.evaluate("k => localStorage.setItem(k, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(k)), { banGiao: 8120000, _choSua: 1 })))", k); PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(700)
+    await doi_giua(); kt(PHIEN_GIA['cc']['banGiao'] == 8100000 and 'Nhắn quản lý sửa' in await bao() and await nhap() is None and await pg.input_value('#ccBG') == '8.100.000', 'chờ mạng: nhân viên sửa lúc bản chờ đang đi → hiện số máy chủ đã nhận, nhắc nhắn quản lý (%s)' % await bao())
+    PHIEN_GIA['ql'] = True; await lai(); await doi_giua(); kt('bấm Gửi lại' in await bao() and await pg.input_value('#ccBG') == '8.120.000', 'chờ mạng: quản lý sửa lúc bản chờ đang đi → giữ số mới để gửi lại (%s)' % await bao()); PHIEN_GIA['ql'] = False; await lai()
+    # nhân viên: phiếu đã gửi từ máy khác, máy này còn nháp cũ
+    await moi(); PHIEN_GIA['matMang'] = False; g = dict((await hop())[0]['v'], banGiao=8200000); PHIEN_GIA['cc'] = g; await pg.evaluate("localStorage.removeItem('mfcc_hop')"); await mo()
+    kt(await pg.input_value('#ccBG') == '8.200.000' and 'số đã gửi' in await bao() and await nhap() is None, 'chờ mạng: ca đã gửi → hiện số đã gửi, bỏ nháp cũ')
+    # quản lý: phiếu đổi ở nơi khác sau khi gõ nháp thì bỏ nháp; phiếu không đổi (kể cả thêm khoản chi) thì giữ nháp
+    PHIEN_GIA['ql'] = True; await lai(); await mo(); await dien('#ccBG', 8150000); PHIEN_GIA['ccSua'] = '2026-12-04 18:00:00'; await mo()
+    kt(await pg.input_value('#ccBG') == '8.150.000', 'chờ mạng: quản lý đang sửa dở, chỉ có khoản chi đổi → giữ số đang sửa')
+    PHIEN_GIA['cc'] = dict(g, banGiao=8300000); await mo(); kt(await pg.input_value('#ccBG') == '8.300.000' and 'sửa ở nơi khác' in await bao(), 'chờ mạng: phiếu vừa đổi ở máy khác → quản lý thấy số đã lưu, không đè bằng nháp cũ')
+    # quản lý, theo lỗi người soát tìm ra: số mới không được mất im, phiếu sửa ở nơi khác không bị đè
+    PHIEN_GIA.pop('ccSua'); gt = 'Thừa 5k khách không lấy'; g = dict(g, banGiao=8100000)
+    await moi(); PHIEN_GIA['matMang'] = False; PHIEN_GIA['rotTraLoi'] = True; await bam(); PHIEN_GIA['matMang'] = True; await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); PHIEN_GIA['matMang'] = False; await mo()
+    kt(PHIEN_GIA['cc']['banGiao'] == 8100000 and await pg.input_value('#ccBG') == '8.105.000' and not await hop(), 'chờ mạng: máy chủ đã nhận mà rớt câu trả lời, quản lý sửa tiếp → mở lại vẫn còn số mới'); await bam(); kt(PHIEN_GIA['cc']['banGiao'] == 8105000, 'chờ mạng: gửi lại số mới được')
+    PHIEN_GIA['cc'] = dict(g); await mo(); PHIEN_GIA['matMang'] = True; await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); await bam(); PHIEN_GIA['cc'] = dict(g, banGiao=8109000); await co_mang(); con = await hop()
+    kt(PHIEN_GIA['cc']['banGiao'] == 8109000 and len(con) == 1 and 'sửa ở nơi khác' in await bao() and 'sửa ở nơi khác' in await pg.inner_text('#ccCho'), 'chờ mạng: phiếu đã đổi ở nơi khác → bản chờ không đè, có báo'); await mo(); kt(await pg.input_value('#ccBG') == '8.109.000' and not await hop(), 'chờ mạng: mở lại thấy số đã lưu, hết bản chờ')
+    await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); PHIEN_GIA['cc'] = dict(g, ckDoi=50000, banGiao=8109000); await bam(); kt(PHIEN_GIA['cc']['banGiao'] == 8109000 and PHIEN_GIA['cc']['ckDoi'] == 50000 and await pg.input_value('#ccBG') == '8.109.000', 'chờ mạng: đang mở màn mà phiếu đổi ở nơi khác → bấm Gửi cũng không đè')
+    # số lưu trong máy cũ hơn phiếu thật: không được dựa vào nó mà bỏ số đang sửa
+    PHIEN_GIA['cc'] = dict(g); await mo(); PHIEN_GIA['matMang'] = True; await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); await bam(); await pg.evaluate("() => { for (const k of Object.keys(localStorage)) if (/^mfcc_mo/.test(k)) { const d = JSON.parse(localStorage.getItem(k)); d.ghi.v.banGiao = 8000001; localStorage.setItem(k, JSON.stringify(d)); } }")
+    dut = lambda ro: ro.abort(); await pg.route('https://api.mirafilm.vn/**', dut); await mo(); await pg.unroute('https://api.mirafilm.vn/**', dut)
+    kt(await pg.input_value('#ccBG') == '8.105.000' and len(await hop()) == 1, 'chờ mạng: mở lại lúc mất mạng bằng số lưu cũ → giữ nguyên số đang sửa và bản chờ'); await co_mang(); kt(PHIEN_GIA['cc']['banGiao'] == 8105000, 'chờ mạng: sau đó có mạng vẫn tự gửi')
+    # giải trình 2 dòng, máy chủ ghi xong mà rớt trả lời: vẫn nhận ra phiếu của mình (máy chủ đổi ký tự điều khiển thành dấu cách)
+    PHIEN_GIA['cc'] = dict(g); await mo(); await dien('#ccBG', 8105000); await pg.fill('#ccGT', 'Thừa 5k khách không lấy\nđã hỏi bạn ca trước'); PHIEN_GIA['rotTraLoi'] = True; await bam(); PHIEN_GIA['cc']['giaiTrinh'] = PHIEN_GIA['cc']['giaiTrinh'].replace('\n', ' \r\n'); await co_mang()
+    kt(not await hop() and 'nơi khác' not in await bao() and 'Đã gửi' in await bao(), 'chờ mạng: giải trình 2 dòng, rớt trả lời → tự gửi lại, không báo nhầm sửa ở nơi khác (%s)' % await bao())
+    # chỉ đổi người, việc ở nơi khác, số tiền y nguyên: cũng không đè
+    PHIEN_GIA['cc'] = dict(g, viec={}); await mo(); PHIEN_GIA['matMang'] = True; await pg.locator('#tabChot [data-viec="F"]').check(); await bam(); PHIEN_GIA['cc'] = dict(g, viec={}, nv=['Bạn Khác']); await co_mang()
+    kt(PHIEN_GIA['cc']['nv'] == ['Bạn Khác'] and len(await hop()) == 1 and 'nơi khác' in await bao(), 'chờ mạng: nơi khác chỉ đổi người → bản chờ không đè')
+    # hộp chờ không ghi được lúc đó: không được gọi máy chủ liên tục
+    await pg.evaluate("() => { const h = JSON.parse(localStorage.getItem('mfcc_hop')); delete h[0]._khac; localStorage.setItem('mfcc_hop', JSON.stringify(h)); }"); khac = PHIEN_GIA['cc']; PHIEN_GIA['cc'] = dict(g, viec={}); PHIEN_GIA['matMang'] = True; await lai(); await pg.wait_for_timeout(400); PHIEN_GIA['cc'] = khac; await pg.evaluate("() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'mfcc_hop') throw new Error('QuotaExceeded'); return window.__set.call(this, k, v); }; }")
+    dem = []; nghe2 = lambda rq: dem.append(1) if 'api.mirafilm.vn' in rq.url and 'ccMo' in (rq.post_data or '') else None; pg.on('request', nghe2); await co_mang(); await pg.wait_for_timeout(800); pg.remove_listener('request', nghe2); await pg.evaluate("() => { Storage.prototype.setItem = window.__set; }")
+    kt(0 < len(dem) <= 4 and PHIEN_GIA['cc']['nv'] == ['Bạn Khác'], 'chờ mạng: máy đầy, phiếu đổi ở nơi khác → không hỏi máy chủ liên tục (%d lần)' % len(dem))
+    # tick nhiều việc, đổi người sau khi rớt trả lời vẫn nhận ra phiếu của mình
+    PHIEN_GIA['cc'] = dict(g, viec={}); await pg.evaluate("localStorage.removeItem('mfcc_hop')"); await mo(); PHIEN_GIA['rotTraLoi'] = True; await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); await bam(); PHIEN_GIA['matMang'] = True
+    for _ in range(8): await pg.locator('#tabChot [data-viec="F"]').click(); await pg.wait_for_timeout(60)
+    await pg.locator('#tabChot [data-viec="F"]').check(); await co_mang(); kt(PHIEN_GIA['cc']['viec'].get('F') is True and not await hop() and 'Đã gửi' in await bao(), 'chờ mạng: tick nhiều lần sau khi rớt trả lời → vẫn gửi được (%s)' % await bao())
+    # quản lý: máy chủ từ chối hẳn lúc app mới hỏi phiếu thì giữ bản chờ, không hứa tự gửi
+    PHIEN_GIA.pop('cc', None); await moi(); PHIEN_GIA['moTuChoi'] = 'Chỉ sửa được ca trong 3 ngày gần nhất'; await co_mang(); t = await pg.inner_text('#ccCho'); kt(len(await hop()) == 1 and '3 ngày gần nhất' in t and 'mở Chốt ca xem lại' in t and 'tự thử lại' not in t, 'chờ mạng: máy chủ từ chối lúc hỏi phiếu → giữ lại, nói đúng lý do'); PHIEN_GIA.pop('moTuChoi')
+    # CN2 sửa tay đổi tiền quá mức trần: gửi đúng số máy chủ sẽ lưu, rớt trả lời rồi sửa tiếp vẫn còn số mới
+    PHIEN_GIA['ccThem'] = {'cn2': True, 'ckTD': True, 'sb': {'tm': 0, 'ck': 1390000}, 'doiTien': {'t': 1260000, 'ds': [], 'tong': 3480000, 'n': 26, 'may': 2220000, 'mayN': 17, 'coc': 0, 'cocN': 0, 'hd': 3370000, 'hdN': 24, 'hdMG': [], 'caNhan': 0}}
+    await pg.evaluate("Object.keys(localStorage).filter(k => /^mfcc/.test(k)).forEach(k => localStorage.removeItem(k))"); PHIEN_GIA.pop('cc', None); PHIEN_GIA['matMang'] = False; await mo(); await dien('#ccNhan', 8000000); await dien('#ccDT', 100000); await pg.click('#ccTayMo'); await dien('#ccTay', 2000000); await dien('#ccBG', 6840000); await pg.fill('#ccGT', gt); PHIEN_GIA['rotTraLoi'] = True; await bam()
+    tay = PHIEN_GIA.get('cc', {}).get('ckTay'); PHIEN_GIA['cc'] = dict(PHIEN_GIA['cc'], ckDoi=1260000, ckTay=1, doiTD=1); PHIEN_GIA['matMang'] = True; await dien('#ccBG', 6845000); PHIEN_GIA['matMang'] = False; await mo(); kt(tay == 1260000 and await pg.input_value('#ccBG') == '6.845.000', 'chờ mạng: CN2 sửa tay quá mức trần → nhận đúng phiếu của mình (%s)' % tay)
+    # người khác trả ô đổi tiền về máy tự tính trong lúc bản sửa tay còn chờ: không đè
+    await mo(); PHIEN_GIA['matMang'] = True; await dien('#ccBG', 6840000); await bam(); PHIEN_GIA['cc'] = {x: y for x, y in dict(PHIEN_GIA['cc'], ckDoi=0).items() if x != 'ckTay'}; await co_mang(); kt(len(await hop()) == 1 and 'nơi khác' in await bao() and PHIEN_GIA['cc']['ckDoi'] == 0, 'chờ mạng: nơi khác trả đổi tiền về máy tự tính → bản sửa tay không đè (%s)' % await bao())
+    PHIEN_GIA['cc'] = dict(PHIEN_GIA['cc'], ckDoi=1260000, ckTay=1); await pg.evaluate("localStorage.removeItem('mfcc_hop')"); await mo()
+    await dien('#ccBG', 6840000); await dien('#ccTay', 1250000); kt('chưa gửi' in await pg.inner_text('#ccCho'), 'chờ mạng: chỉ sửa ô đổi tiền cũng báo chưa gửi'); PHIEN_GIA.pop('ccThem')
+    PHIEN_GIA['ql'] = False; await lai()
+    # hết phiên, máy chủ bảo thử lại thì giữ bản chờ; đã có phiếu thì nói rõ
+    await moi(); PHIEN_GIA['ccTuChoi'] = 'Chưa đọc được lịch ca – thử lại sau ít phút'; await co_mang(); kt(len(await hop()) == 1, 'chờ mạng: máy chủ bảo thử lại → giữ bản chờ'); PHIEN_GIA['ccTuChoi'] = 'Ca này đã gửi chốt ca – chỉ quản lý được sửa'; await co_mang(); kt(not await hop() and 'đã được gửi từ trước' in await bao(), 'chờ mạng: ca đã có phiếu → nói rõ, hết bản chờ'); PHIEN_GIA.pop('ccTuChoi')
+    # ca đầu máy chủ cứ bảo thử lại: ca sau vẫn được gửi, màn nói đúng lý do
+    await moi(); await pg.evaluate("() => { const x = JSON.parse(localStorage.getItem('mfcc_hop'))[0]; localStorage.setItem('mfcc_hop', JSON.stringify([x, Object.assign({}, x, { ca: 'Ca B' })])); }"); PHIEN_GIA['ccTuChoiCa'] = ('Ca 2', 'Khoản chi trong ca đang thay đổi, thử gửi lại'); await co_mang(); await pg.wait_for_timeout(400)
+    kt([x['ca'] for x in await hop()] == ['Ca 2'] and 'Khoản chi trong ca' in await pg.inner_text('#ccCho'), 'chờ mạng: ca đầu bị bảo thử lại → ca sau vẫn gửi, dải nói đúng lý do'); PHIEN_GIA.pop('ccTuChoiCa'); await co_mang(); kt(not await hop(), 'chờ mạng: hết lỗi thì ca đầu tự gửi')
+    # máy chủ trả trang lỗi lúc bấm Gửi: giữ lại để gửi sau, không báo tiếng Anh
+    await moi(); await pg.evaluate("localStorage.removeItem('mfcc_hop')"); PHIEN_GIA['matMang'] = False; await mo(); loi502 = lambda ro: ro.fulfill(status=502, content_type='text/html', body='<html>502</html>'); await pg.route('https://api.mirafilm.vn/**', loi502); await bam(); await pg.unroute('https://api.mirafilm.vn/**', loi502)
+    kt(len(await hop()) == 1 and 'Mất mạng giữa chừng' in await bao(), 'chờ mạng: máy chủ trả trang lỗi → giữ lại, báo tiếng Việt (%s)' % await bao()); await co_mang(); kt(PHIEN_GIA.get('cc') is not None and not await hop(), 'chờ mạng: máy chủ chạy lại thì tự gửi')
+    await moi(); await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); await bam(); await pg.fill('#ccGT', gt + ' lúc 16:40'); kt('Số vừa sửa chưa gửi' in await pg.inner_text('#ccCho'), 'chờ mạng: chỉ sửa câu giải trình → dải báo đổi ngay')
+    # ca bị giữ nằm giữa: câu nhắc không bị các câu Đã gửi đè
+    await pg.evaluate("() => { const x = JSON.parse(localStorage.getItem('mfcc_hop'))[0], m = c => Object.assign({}, x, { ca: c }); localStorage.setItem('mfcc_hop', JSON.stringify([m('Ca A'), x, m('Ca B')])); }"); await co_mang(); kt([x['ca'] for x in await hop()] == ['Ca 2'] and 'Ca B' in await bao() and 'đã sửa số' in await bao(), 'chờ mạng: 3 ca chờ, ca giữa đã sửa → câu nhắc còn ở câu báo cuối')
+    # app bị tắt hẳn lúc đang gửi, máy chủ chưa nhận: mở lại có nhắc, vào Chốt ca có dải. Đang gửi bình thường hoặc bị từ chối thì không nhắc
+    ngay = await pg.evaluate("new Date(Date.now() + 252e5).toISOString().slice(0, 10)"); await moi(); await pg.evaluate("localStorage.removeItem('mfcc_hop')"); PHIEN_GIA['matMang'] = False; await mo(); PHIEN_GIA['giu_lenh'] = ('ccGui', asyncio.Event()); await bam()
+    dang = await nhap(); kt(dang.get('_dang') == 1 and await pg.inner_text('#ccCho') == '', 'chờ mạng: đang gửi bình thường thì không báo lần gửi trước chưa xong'); PHIEN_GIA['ccTuChoi'] = 'Còn LỆCH – ghi giải trình trước khi gửi'; PHIEN_GIA.pop('giu_lenh')[1].set(); await pg.wait_for_timeout(600)
+    kt('Còn LỆCH' in await bao() and '_dang' not in await nhap() and await pg.inner_text('#ccCho') == '', 'chờ mạng: máy chủ từ chối → báo lý do, không nhắc chưa xong'); PHIEN_GIA.pop('ccTuChoi')
+    await pg.evaluate("([k, n, v]) => { localStorage.setItem(k, v); localStorage.setItem(k.replace('2026-12-04', n), v); }", [k, ngay, json.dumps(dang)])
+    await lai(); t = await bao(); await pg.evaluate("([k, n]) => localStorage.removeItem(k.replace('2026-12-04', n))", [k, ngay]); await mo(); kt('trước đó chưa xong' in t and 'Lần gửi trước chưa xong' in await pg.inner_text('#ccCho') and await pg.input_value('#ccBG') == '8.100.000', 'chờ mạng: app bị tắt lúc đang gửi → mở lại có nhắc, còn đủ số (%s)' % t); await bam(); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8100000 and await pg.inner_text('#ccCho') == '', 'chờ mạng: bấm Gửi lại là xong, hết nhắc')
+    # Codex 02/01: bỏ câu trả lời đã chọn cũng là sửa
+    await moi(); await dien('#ccBG', 8050000)
+    for q, v in (('dem', 'co'), ('hoan', 'khong'), ('coc', 'khong'), ('pk', 'co'), ('ly', 'Chưa rõ')): await pg.evaluate("([q, v]) => document.querySelector(`[data-hoi=\"${q}\"][data-gt=\"${v}\"]`).click()", [q, v]); await pg.wait_for_timeout(60)
+    await bam(); kt((await hop())[0]['v'].get('hoi', {}).get('pk') == 'co', 'chờ mạng: lệch lớn, đủ câu trả lời thì vào hộp chờ'); await pg.click('[data-hoi="pk"][data-gt="khong"]'); await co_mang(); kt(PHIEN_GIA.get('cc') is None and len(await hop()) == 1 and 'Số vừa sửa chưa gửi' in await pg.inner_text('#ccCho'), 'chờ mạng: bỏ câu trả lời phụ kiện → không tự gửi bản cũ')
+    # quản lý để lại bản sửa trên máy chung, nhân viên vào mở ca đã khoá
+    PHIEN_GIA['ql'] = True; PHIEN_GIA['matMang'] = False; await lai(); await pg.evaluate("Object.keys(localStorage).filter(k => /^mfcc/.test(k)).forEach(k => localStorage.removeItem(k))"); PHIEN_GIA['cc'] = dict(g); await mo(); await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); PHIEN_GIA['matMang'] = True; await bam(); await dien('#ccBG', 8106000)
+    PHIEN_GIA['ql'] = False; await lai(); PHIEN_GIA['matMang'] = False; await mo(); t = await pg.input_value('#ccBG'); await co_mang(); kt(t == '8.100.000' and PHIEN_GIA['cc']['banGiao'] == 8100000 and len(await hop()) == 1 and (await nhap() or {}).get('banGiao') == 8106000, 'chờ mạng: nhân viên mở ca đã gửi trên máy chung → thấy phiếu đã lưu, bản sửa của quản lý còn nguyên (%s)' % t)
+    PHIEN_GIA['ql'] = True; await lai(); await mo(); kt(await pg.input_value('#ccBG') == '8.106.000', 'chờ mạng: quản lý vào lại thấy số đang sửa'); await bam(); kt(PHIEN_GIA['cc']['banGiao'] == 8106000 and not await hop(), 'chờ mạng: quản lý gửi được số đó'); PHIEN_GIA['ql'] = False; await lai()
+    # máy chung, bản chờ do tài khoản khác bấm Gửi: tài khoản này bị từ chối thì không bỏ bản của người đó
+    await moi(); await pg.evaluate("() => { const h = JSON.parse(localStorage.getItem('mfcc_hop')); h[0]._ai = 'ai-khac'; localStorage.setItem('mfcc_hop', JSON.stringify(h)); }"); PHIEN_GIA['ccTuChoi'] = 'Bạn chỉ chốt được ca mình đang làm'; await co_mang(); kt(len(await hop()) == 1 and 'người đã bấm Gửi' in await bao(), 'chờ mạng: bản chờ của người khác bị từ chối → giữ lại, báo đúng người (%s)' % await bao())
+    await pg.evaluate("() => { const h = JSON.parse(localStorage.getItem('mfcc_hop')); delete h[0]._ai; localStorage.setItem('mfcc_hop', JSON.stringify(h)); }"); await co_mang(); kt(not await hop() and 'bị từ chối' in await bao(), 'chờ mạng: bản chờ của chính mình bị từ chối → báo và bỏ như cũ'); PHIEN_GIA.pop('ccTuChoi')
+    # nhân viên mất mạng mở ca bằng bản lưu màn của quản lý (ghi chưa khoá): vẫn khoá vì đã có phiếu
+    PHIEN_GIA['cc'] = dict(g); await pg.evaluate("Object.keys(localStorage).filter(k => /^mfcc/.test(k)).forEach(k => localStorage.removeItem(k))"); await mo(); await pg.evaluate("() => { for (const k of Object.keys(localStorage)) if (/^mfcc_mo/.test(k)) { const d = JSON.parse(localStorage.getItem(k)); d.khoa = false; localStorage.setItem(k, JSON.stringify(d)); } }")
+    await pg.route('https://api.mirafilm.vn/**', dut); await mo(); await pg.unroute('https://api.mirafilm.vn/**', dut); kt(await pg.is_disabled('#ccBG') and await pg.locator('#ccGui').count() == 0, 'chờ mạng: nhân viên mất mạng mở ca đã có phiếu → vẫn khoá')
+    # bộ nhớ đầy
+    await moi(); await pg.evaluate("() => { localStorage.setItem('mfcc_mo|CN1|2026-01-01|Ca 1', '1'); window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^mfcc\\|/.test(k) && (window.__day || localStorage.getItem('mfcc_mo|CN1|2026-01-01|Ca 1'))) throw new Error('QuotaExceeded'); return window.__set.call(this, k, v); }; }")
+    await dien('#ccBG', 8160000); kt((await nhap())['banGiao'] == 8160000 and await pg.evaluate("localStorage.getItem('mfcc_mo|CN1|2026-01-01|Ca 1')") is None, 'chờ mạng: máy đầy → dọn bản lưu cũ rồi lưu được nháp')
+    await pg.evaluate("window.__day = 1"); await dien('#ccBG', 8170000); kt('Đừng đóng app' in await bao(), 'chờ mạng: máy đầy hẳn → báo chưa lưu được nháp'); await co_mang(); kt(PHIEN_GIA.get('cc') is None and await pg.input_value('#ccBG') == '8.170.000' and 'Số vừa sửa chưa gửi' in await pg.inner_text('#ccCho'), 'chờ mạng: máy đầy, sửa số rồi có mạng → không gửi số cũ')
+    await lai(); PHIEN_GIA['matMang'] = False; await mo(); await co_mang(); kt(PHIEN_GIA.get('cc') is None and len(await hop()) == 1 and 'Số vừa sửa chưa gửi' in await pg.inner_text('#ccCho'), 'chờ mạng: máy đầy, sửa số rồi app bị đóng → mở lại không tự gửi số cũ')
+    await pg.evaluate("() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^mfcc\\|/.test(k) && window.__day) throw new Error('QuotaExceeded'); return window.__set.call(this, k, v); }; }")
+    await pg.evaluate("window.__day = 1"); await pg.locator('#tabChot [data-viec="F"]').click(); await pg.wait_for_timeout(100); await co_mang(); kt(PHIEN_GIA.get('cc') is None and len(await hop()) == 1, 'chờ mạng: mở lại khi máy vẫn đầy, tick việc → vẫn không tự gửi số cũ'); await pg.evaluate("window.__day = 0"); await pg.locator('#tabChot [data-viec="F"]').click(); await pg.wait_for_timeout(100); await co_mang(); kt(PHIEN_GIA.get('cc') is None and len(await hop()) == 1, 'chờ mạng: hết đầy, tick việc → vẫn không tự gửi số cũ')
+    await pg.evaluate("window.__day = 0"); await moi(); await pg.evaluate("window.__day = 1; localStorage.removeItem('mfcc_hop')"); await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt) if await pg.locator('#ccGT').count() else None; await bam(); await co_mang(); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8105000, 'chờ mạng: máy đầy, nháp trong máy cũ hơn bản gửi mà không ai sửa → vẫn tự gửi'); await pg.evaluate("() => { Storage.prototype.setItem = window.__set; }")
+    # máy đầy, đang có bản chờ, gửi số mới mà máy chủ từ chối: số mới không được mất
+    await moi(); await pg.evaluate("() => { window.__day = 1; window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^mfcc\\|/.test(k) && window.__day) throw new Error('QuotaExceeded'); return window.__set.call(this, k, v); }; }"); await dien('#ccBG', 8105000); await pg.fill('#ccGT', gt); PHIEN_GIA['matMang'] = False; PHIEN_GIA['ccTuChoi'] = 'Còn LỆCH – ghi giải trình trước khi gửi'; await bam()
+    kt(await pg.input_value('#ccBG') == '8.105.000' and await pg.input_value('#ccGT') == gt and not await hop(), 'chờ mạng: máy đầy, máy chủ từ chối → còn nguyên số vừa gõ'); await mo(); kt(await pg.input_value('#ccBG') == '8.105.000', 'chờ mạng: mở lại Chốt ca vẫn còn số đó'); PHIEN_GIA.pop('ccTuChoi'); await bam(); kt(PHIEN_GIA.get('cc', {}).get('banGiao') == 8105000, 'chờ mạng: gửi lại được'); await pg.evaluate("() => { Storage.prototype.setItem = window.__set; }")
+    await pg.evaluate("Object.keys(localStorage).filter(k => /^mfcc/.test(k)).forEach(k => localStorage.removeItem(k))"); kt(not pg._loi, 'chờ mạng: không lỗi JS %s' % pg._loi); await pg.context.close()
+    for x in list(PHIEN_GIA): PHIEN_GIA.pop(x)
+    PHIEN_GIA.update(giu)
 
 
 async def main():
@@ -1993,7 +2135,7 @@ async def main():
         await pg.evaluate("() => { Storage.prototype.setItem = window.__set; }"); kt('hết chỗ nhớ' in t and await pg.locator('#tabChot [data-ol].on').all_inner_texts() == ol[-1:] and await pg.evaluate("localStorage.getItem('mfcc_hop')") == hopCu, 'chốt ca: máy hết chỗ nhớ → báo không đổi được, màn hình vẫn khớp bản chờ gửi')
         kt(await pg.evaluate("""async h => { const t = await (await fetch('/nhan-vien/chot-ca.js')).text(), cu = window.ChotCa; (0, eval)(t); const moi = window.ChotCa; window.ChotCa = cu; localStorage.setItem('mfcc_hop', h); let n = 0;
             moi.gan({ NV: { email: 'thu', chiXem: 1 }, bao() {}, nv() { n = 9; return new Promise(() => {}); } }); moi.guiHop(); if (n) return 'đã gửi lúc xem như';
-            moi.gan({ NV: { email: 'thu' }, bao() {}, nv(l, x) { if (n++) return new Promise(() => {}); x.xemNhu = 'ai'; return Promise.reject(new Error('Đang xem như')); } }); moi.guiHop(); await new Promise(r => setTimeout(r, 100)); const con = localStorage.getItem('mfcc_hop'); localStorage.setItem('mfcc_hop', h); return con; }""", hopCu) == '[]', 'chốt ca: đang xem như nhân viên thì không gửi bản chờ; gói gửi bị thêm chữ mà máy chủ từ chối thì vẫn bỏ đúng bản')
+            moi.gan({ NV: { email: JSON.parse(h)[0]._ai }, bao() {}, nv(l, x) { if (n++) return new Promise(() => {}); x.xemNhu = 'ai'; return Promise.reject(new Error('Đang xem như')); } }); moi.guiHop(); await new Promise(r => setTimeout(r, 100)); const con = localStorage.getItem('mfcc_hop'); localStorage.setItem('mfcc_hop', h); return con; }""", hopCu) == '[]', 'chốt ca: đang xem như nhân viên thì không gửi bản chờ; gói gửi bị thêm chữ mà máy chủ từ chối thì vẫn bỏ đúng bản')
         # 02/01/2027 Codex vòng 5, 6: lượt gửi còn treo thì không gửi chồng, hỏng xong mới gửi lại và vẫn còn bản chờ
         kt(await pg.evaluate("""async h => { const t = await (await fetch('/nhan-vien/chot-ca.js')).text(), cu = window.ChotCa; (0, eval)(t); const moi = window.ChotCa; window.ChotCa = cu; localStorage.setItem('mfcc_hop', h);
             const st = window.setTimeout, cho = ms => new Promise(r => st(r, ms)); window.setTimeout = (f, ms, ...a) => st(f, ms > 5000 ? 30 : ms, ...a);   // hẹn giờ dài thì cho tới ngay
@@ -2041,7 +2183,7 @@ async def main():
         await pg.evaluate("h => localStorage.setItem('mfcc_hop', h)", json.dumps(hopXua)); await pg.click('#ccGui'); await pg.wait_for_timeout(200)
         gui0 = await pg.evaluate("""() => { const f = window.__f = window.fetch; window.fetch = (u, o) => /"ccGui"/.test((o && o.body) || '') ? new Promise(r => { window.__tha = r; }).then(() => f(u, o)) : f(u, o); document.getElementById('ccGui').click(); return localStorage.getItem('mfcc_hop'); }""")
         gui0 = json.loads(gui0); kt(len(gui0) == 1 and gui0[0]['v']['chuLay'] != 1, 'chốt ca: gửi bản sửa còn treo → bản chờ trong máy đã là bản mới, đóng app mở lại không gửi số cũ')
-        await pg.evaluate("h => { localStorage.setItem('mfcc_hop', h); localStorage.setItem('mfcc|CN3|2026-12-04|Ca 2', JSON.stringify({ nv: ['Thu Tâm'], nhan: 1234000, dtTM: '', pkTM: '', pkCK: '', ckDoi: '', ck2: 1, banGiao: '', chuLay: '', giaiTrinh: '', hoi: {}, viec: {} })); }", json.dumps(hopMoi)); await pg.click('#tabChot [data-ca][data-cn="CN3"]'); await pg.wait_for_timeout(400)
+        await pg.evaluate("h => { localStorage.setItem('mfcc_hop', h); localStorage.setItem('mfcc|CN3|2026-12-04|Ca 2', JSON.stringify({ _luc: Date.now(), nv: ['Thu Tâm'], nhan: 1234000, dtTM: '', pkTM: '', pkCK: '', ckDoi: '', ck2: 1, banGiao: '', chuLay: '', giaiTrinh: '', hoi: {}, viec: {} })); }", json.dumps(hopMoi)); await pg.click('#tabChot [data-ca][data-cn="CN3"]'); await pg.wait_for_timeout(400)
         await pg.evaluate("() => { window.__tha(); window.fetch = window.__f; }"); await pg.wait_for_timeout(700); con = json.loads(await pg.evaluate("localStorage.getItem('mfcc_hop')"))
         kt(len(con) == 1 and con[0]['v']['chuLay'] == 7, 'chốt ca: lượt gửi cũ xong thì không xoá bản chờ mới hơn của cùng ca (%s)' % len(con))
         kt('1234000' in (await pg.evaluate("localStorage.getItem('mfcc|CN3|2026-12-04|Ca 2')") or '') and await pg.input_value('#ccNhan') == '1.234.000' and 'CN1' in await pg.inner_text('#mfToast'), 'chốt ca: gửi xong lúc đã mở chi nhánh khác → không xoá nháp bên đó, báo rõ đã gửi ca nào')
@@ -2685,7 +2827,7 @@ async def main():
         kt('Đã đặt' in await pg.inner_text('#tk') and await pg.locator('#tk button:text-is("Đổi PIN")').count() == 1, 'quản trị booth: admin đặt PIN in thử → Đã đặt + nút Đổi/Xoá')
         await pg.locator('#tk .the:has-text("PIN in thử")').screenshot(path='/tmp/kiem-thu/booth-pin-in-thu.png') if LUU_ANH else None
         await kiem_hai_lop(b)
-        await kiem_dieu_hanh(b); await kiem_hoa_von(b)
+        await kiem_dieu_hanh(b); await kiem_hoa_von(b); await kiem_cho_mang(b)
         for t in ('Phiên chụp', 'Mã ưu đãi'):
             await pg.evaluate("tab('%s')" % {'Phiên chụp': 'ph', 'Mã ưu đãi': 'ma'}[t]); await pg.wait_for_timeout(500)
         await pg.click('#nav >> text=Máy & giá'); await pg.wait_for_timeout(500); await pg.click('#gopThanh .gopCuon button:text-is("Giá & khung")'); await pg.wait_for_timeout(500)
