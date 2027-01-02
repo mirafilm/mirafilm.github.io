@@ -139,7 +139,7 @@
 
   // ---------- KM chờ ----------
   var KM = null, THEM = false, MO = null, LUOT_MOI = 1, LY_MOI = 0;   // MO: khách đang mở để dùng { id, n, gia, luot, noi, boQua, bao, sua }
-  var XONG = {}, TREO = {}, SO_GHI = 0;   // TREO: những lần bấm bị rớt mạng, chưa biết máy chủ ghi chưa (xem doiChieu)
+  var XONG = {}, TREO = {}, NHAC = {}, SO_GHI = 0, LUOT_DOI = 'Mạng vừa rớt và số lượt của khách vừa đổi. Xem số lượt còn ở trên. Nếu chưa đúng thì đóng khách này, mở lại rồi bấm';   // TREO: những lần bấm bị rớt mạng, chưa biết máy chủ ghi chưa (xem doiChieu)
     // XONG: mã vừa lấy của từng khách, giữ ngoài thẻ để đóng lại, rời tab vẫn còn mà đưa khách. SO_GHI: đếm lần bấm, biết danh sách tải về có cũ hơn lần bấm không
   function dongMo() { var c = MO && MO.cn0; MO = null; if (c) CN = c; return c; }   // trừ ở quầy CN2 xong thì về lại chi nhánh đang làm
   function veKm() {
@@ -211,7 +211,7 @@
   function ganDs() {
     moi('[data-mo]', function (b) { b.onclick = function () {
       var r = khach(+b.getAttribute('data-mo')), doi = ''; if (MO && MO.id === r.id) { if (dongMo()) { ve(); return; } }
-      else { doi = dongMo(); MO = { id: r.id, n: 1, luot: r.goiY || 1, noi: 'pb', gia: D && r.tien && D.gia.some(function (g) { return g.con && g.gia === r.tien; }) ? r.tien : 0, sua: r.dung ? { luot: r.luot || Math.max(1, r.da), cu: r.luot || Math.max(1, r.da), ly: r.lyId } : null }; A.nho('udMa', {}, function (d) { var cu = D && JSON.stringify(D.gia); D = d; if (SEG === 'km' && cu !== JSON.stringify(d.gia)) veDs(); }).catch(function (er) { if ($('kmDBao')) $('kmDBao').textContent = er.message; }); if (doi) { ve(); return; } }   // mỗi lần mở khách đều xem lại kho: quản lý có thể vừa tạo thêm mã
+      else { doi = dongMo(); MO = { bao: NHAC[r.id] ? LUOT_DOI : '', khoa: NHAC[r.id] || 0, id: r.id, n: 1, luot: r.goiY || 1, noi: 'pb', gia: D && r.tien && D.gia.some(function (g) { return g.con && g.gia === r.tien; }) ? r.tien : 0, sua: r.dung ? { luot: r.luot || Math.max(1, r.da), cu: r.luot || Math.max(1, r.da), ly: r.lyId } : null }; delete NHAC[r.id]; A.nho('udMa', {}, function (d) { var cu = D && JSON.stringify(D.gia); D = d; if (SEG === 'km' && cu !== JSON.stringify(d.gia)) veDs(); }).catch(function (er) { if ($('kmDBao')) $('kmDBao').textContent = er.message; }); if (doi) { ve(); return; } }   // mỗi lần mở khách đều xem lại kho: quản lý có thể vừa tạo thêm mã
       veDs();
     }; });
     moi('[data-bo]', function (b) { var id = +b.getAttribute('data-bo'); b.disabled = !!(GUI[id] || (MO && MO.id === id && MO.khoa)); b.onclick = function () { window.hai(b, 'Bỏ dấu đã dùng?', function () { var x = khach(id); guiKm(id, 'kmBoDung', { id: id, dung: x.dung }, capNhat); }); }; });
@@ -242,31 +242,37 @@
   function guiKm(id, lenh, a, f) {
     if (GUI[id]) return; var cu = khach(id), lan = ''; if (MO && MO.id === id) MO.bao = '';
     a.da = cu.da; if (lenh === 'kmLay') lan = a.lan = soLan(); GUI[id] = 1; SO_GHI++; veDs();
-    A.nv(lenh, a).then(function (x) { delete GUI[id]; SO_GHI++; biet(id); f(x); }, function (er) {
+    A.nv(lenh, a).then(function (x) { delete GUI[id]; SO_GHI++;
+      // máy chủ nhận lệnh có kèm số lượt đang thấy: lần rớt trước chắc chắn chưa ghi. Lệnh sửa, gắn mã thì không xét số lượt nên vẫn phải đối chiếu
+      if (/^km(Lay|Dung|BoDung)$/.test(lenh)) delete TREO[id]; else if (TREO[id]) TREO[id].forEach(function (l) { l.da += lenh === 'kmGan' ? a.ds.length : 0; l.dung = x.dung; });
+      f(x); }, function (er) {
       var bao = function () { delete GUI[id]; SO_GHI++; if (MO && MO.id === id) MO.bao = t; else if (SEG === 'km') alertNho(t); veDs(); }, t = er.message;
       var mang = er.name !== 'Error' || /Mất kết nối|Lỗi máy chủ/.test(er.message);   // không biết máy chủ đã ghi chưa. Cổng mạng trả trang lỗi, trả lời đứt giữa chừng cũng vậy. Còn lại là máy chủ từ chối, chắc chắn chưa ghi
-      if (mang) (TREO[id] = TREO[id] || []).push({ lan: lan, da: cu.da, dung: cu.dung }); else biet(id);
+      if (mang) (TREO[id] = TREO[id] || []).push({ lan: lan, da: cu.da, dung: cu.dung, luc: Date.now() });
       // lỗi thì tải lại khách này để biết lần vừa bấm đã ghi chưa
       A.nv('kmTim', { q: cu.sdt || cu.ten }).then(function (d) {
         var r = d.ds.filter(function (x) { return x.id === id; })[0]; if (!r) { bao(); return; }
-        var k = doiChieu(r), n = lan ? r.ma.filter(function (m) { return m.lan === lan; }).length : 0;
-        if (n) t = daLay(n, cu); else if (mang && k) t = k;
+        var khoa = doiChieu(r), n = lan ? r.ma.filter(function (m) { return m.lan === lan; }).length : 0;
+        if (khoa) t = LUOT_DOI; else if (n) t = daLay(n, cu);
         bao(); capNhat(r);
       }, bao);
     });
   }
   function daLay(n, r) { return 'Đã lấy được ' + n + ' mã ' + (SEG === 'km' && khach(r.id) ? 'ở trên' : 'cho ' + (r.ten || 'khách') + ', xem ở mục Mã giảm giá') + '. Không cần bấm lại'; }
-  function biet(id) { if (TREO[id]) TREO[id] = TREO[id].filter(function (l) { l.da = null; return l.lan; }); }   // máy chủ đã trả lời: số lượt mới là đúng, chỉ còn ngóng mã của lần rớt trước
   function soLan() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10); }
-  // mỗi lần có dữ liệu mới của khách mà trước đó có lần bấm bị rớt mạng: thấy mã mang số của lần đó thì đưa lên thẻ và báo đã lấy, không thì thấy số lượt đổi là nhắc xem lại và khoá nút, kẻo câu "thử lại" cũ làm bấm trừ thêm lần nữa
+  // Mỗi lần có dữ liệu mới của khách mà trước đó có lần bấm bị rớt mạng (TREO). Thấy mã mang số của lần đó thì đưa lên thẻ và báo đã lấy.
+  // Số lượt đổi mà không phải do mã đó thì nhắc xem lại và khoá nút, kẻo câu "thử lại" cũ làm bấm trừ thêm lần nữa. Thẻ đang đóng thì để dành câu nhắc (NHAC) tới lúc mở. → true khi khoá
   function doiChieu(r) {
-    var t = TREO[r.id] || [], ds = (r.ma || []).filter(function (m) { return m.lan && t.some(function (l) { return l.lan === m.lan; }); }), doi = t.some(function (l) { return l.da !== null && (l.da !== r.da || l.dung !== r.dung); }), k = '', mo = MO && MO.id === r.id;
-    if (ds.length) {
-      TREO[r.id] = t.filter(function (l) { return !ds.some(function (m) { return m.lan === l.lan; }); }); XONG[r.id] = ds.concat(XONG[r.id] || []); k = daLay(ds.length, r); if (mo) MO.n = 1;
+    var t = (TREO[r.id] || []).filter(function (l) { return l.lan || Date.now() - l.luc < 18e5; }), mo = MO && MO.id === r.id; if (!t.length) return false;
+    var ds = (r.ma || []).filter(function (m) { return m.lan && t.some(function (l) { return l.lan === m.lan; }); }), n = ds.length,
+      doi = t.some(function (l) { return Date.now() - l.luc < 18e5 && (r.da !== l.da + n || (!n && l.dung !== r.dung)); });
+    TREO[r.id] = t.filter(function (l) { return l.lan ? !ds.some(function (m) { return m.lan === l.lan; }) : !doi; }); TREO[r.id].forEach(function (l) { l.da = r.da; l.dung = r.dung; });
+    if (n) {
+      XONG[r.id] = ds.concat(XONG[r.id] || []); if (mo) { MO.n = 1; MO.bao = daLay(n, r); }
       A.nv('udMa', {}).then(function (d) { D = d; if (SEG === 'km') veDs(); }, function () { });   // kho vừa bớt mã
-    } else if (doi) { k = 'Mạng vừa rớt và số lượt của khách vừa đổi. Xem số lượt còn ở trên. Nếu chưa đúng thì đóng khách này, mở lại rồi bấm'; if (mo) MO.khoa = 1; }   // trừ ở quầy, bỏ lần trừ, hoặc bạn khác vừa bấm
-    if (k) { biet(r.id); if (mo) MO.bao = k; }
-    return k;
+    }
+    if (doi) { if (mo) { MO.khoa = 1; MO.bao = LUOT_DOI; } else NHAC[r.id] = 1; }
+    return doi;
   }
   function capNhat(r) {
     if (!KM) return; doiChieu(r); var cu = khach(r.id), c = ''; KM.ds = KM.ds.map(function (x) { return x.id === r.id ? r : x; }); if (cu && cu.dung !== r.dung) KM.chua += r.dung ? -1 : 1;
@@ -310,5 +316,5 @@
     else if (SEG === 'tt') veTt();
     else { veKm(); timKm(); }
   }
-  window.UuDai = { gan: function (ctx) { if (A && A.NV && ctx.NV && A.NV.email !== ctx.NV.email) { window.UuDai.dong(); D = KM = MO = SUA = HOI = KQ = null; XONG = {}; TREO = {}; } A = ctx; }, mo: mo, dong: function () { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); if (SEG === 'tt') khung(''); }, chon: function (s) { if (s !== 'km') dongMo(); SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = HOI = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
+  window.UuDai = { gan: function (ctx) { if (A && A.NV && ctx.NV && A.NV.email !== ctx.NV.email) { window.UuDai.dong(); D = KM = MO = SUA = HOI = KQ = null; XONG = {}; TREO = {}; NHAC = {}; } A = ctx; }, mo: mo, dong: function () { if (window.MF_TRA_KQ) window.MF_TRA_KQ.quen(); if (SEG === 'tt') khung(''); }, chon: function (s) { if (s !== 'km') dongMo(); SEG = s === 'km' || s === 'tt' ? s : 'ma'; KQ = HOI = null; } };   // 21/12 Hỏi đáp: nút Mở Mã giảm giá / Mở KM chờ
 })();
