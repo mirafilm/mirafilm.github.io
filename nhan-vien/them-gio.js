@@ -1,7 +1,7 @@
 // 01/01/2027 Quản lý › Cần duyệt › Thêm giờ công: cộng phút cho bạn ở lại mà app không tự ghi (ở lại 15 phút trở xuống, hoặc đã Ra ca rồi mới ở lại).
 // Máy chủ (them-gio.js): btNV 'tgDS' → { hom, toiDa, ca[{cn, ngay, ca, nv[]}], ds[{id, cn, ngay, ca, ten, phut, lyDo, nguoi}] } · 'tgThem' {cn, ngay, ca, ten, phut, lyDo} · 'tgXoa' {id}
 (function () {
-  var A = null, D = null, F = null, LUOT = 0, truoc = null, $ = function (i) { return document.getElementById(i); };
+  var A = null, D = null, F = null, LUOT = 0, HUY = {}, truoc = null, $ = function (i) { return document.getElementById(i); };
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function thu(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['Chủ nhật', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] + ' ' + p[2] + '/' + p[1]; }
   function dong() { var o = $('tgO'); if (o) o.remove(); document.removeEventListener('keydown', phim); if (truoc && document.contains(truoc)) truoc.focus(); }
@@ -35,14 +35,14 @@
         '<div class="bao" id="tgBao" role="status"></div><button type="button" class="chinh" id="tgLuu"></button>';
     }
     if (D.ds.length) h += '<div class="oca-gap"><h2>Đã cộng 7 ngày gần đây</h2>' + D.ds.map(function (x) {
-      return '<div class="oca-ng tg-r"><div><b>' + e(x.ten) + ' <span class="nw">+' + x.phut + ' phút</span></b><span class="cai">' + e(x.cn) + ' | ' + thu(x.ngay) + ' | ' + e(x.ca) + '</span><span class="cai">' + e([x.lyDo, x.nguoi].filter(Boolean).join(' | ')) + '</span>' + canh(x) + '</div>' + (x.hong ? '' : '<button type="button" class="kn2" data-huy="' + x.id + '" aria-label="Huỷ ' + x.phut + ' phút của ' + e(x.ten) + '">Huỷ</button>') + '</div>';
+      return '<div class="oca-ng tg-r"><div><b>' + e(x.ten) + ' <span class="nw">+' + x.phut + ' phút</span></b><span class="cai">' + e(x.cn) + ' | ' + thu(x.ngay) + ' | ' + e(x.ca) + '</span><span class="cai">' + e([x.lyDo, x.nguoi].filter(Boolean).join(' | ')) + '</span>' + canh(x) + '</div>' + (x.hong ? '' : '<button type="button" class="kn2"' + (HUY[x.id] ? ' disabled' : '') + ' data-huy="' + x.id + '" aria-label="Huỷ ' + x.phut + ' phút của ' + e(x.ten) + '">Huỷ</button>') + '</div>';
     }).join('') + '</div>';
     var t = $('tgO').lastChild, cuon = t.scrollTop, fo = document.activeElement && t.contains(document.activeElement) ? [].slice.call(document.activeElement.attributes).filter(function (a) { return /^(id|data-(cn|ca|ten|phut))$/.test(a.name); })[0] : null;
     t.innerHTML = h; t.scrollTop = cuon; gan();
     if (fo) { var f = [].filter.call(t.querySelectorAll('[' + fo.name + ']'), function (b) { return b.getAttribute(fo.name) === fo.value; })[0]; if (f) f.focus(); }
   }
   function canh(x) { var t = x.hong === 'full2' ? 'Dòng cũ không tính lương, ca này đã cộng lại bằng dòng khác. Không cần làm gì.' : x.hong === 'full' ? 'Chưa vào lương vì lý do có chữ "full 3 ca". Bạn này có ở lại thật thì cộng lại ở trên.' : x.hong === 'chua' ? 'Chưa vào lương: Google Sheets đã có dòng làm thêm khác của ca này. Nhắn anh Hào kiểm lại.' : x.hong === 'huy' ? 'Đã bấm Huỷ nhưng Google Sheets có dòng sửa tay nên app chưa trừ. Nhắn anh Hào kiểm lại.' : x.sau ? 'Có tên trong chốt ca sau, đang tính 2 lần. Bấm Huỷ.' : x.ngoai ? 'Chốt ca không còn tên bạn này, xem lại.' : x.sheets < 0 ? 'Google Sheets có dòng trừ ' + -x.sheets + ' phút ở ca này. Nhắn anh Hào kiểm lại.' : x.sheets ? 'Google Sheets có dòng khác ' + x.sheets + ' phút nên số này có thể chưa được ghi. Nhắn anh Hào kiểm lại.' : ''; return t ? '<span class="cai" style="color:var(--cam)">' + t + '</span>' : ''; }
-  function khoa(k) { if ($('tgO')) [].forEach.call($('tgO').lastChild.querySelectorAll('button, input, select'), function (x) { if (x.id !== 'tgDong') x.disabled = k; }); }   // đang lưu thì không cho sửa
+  function khoa(k) { if ($('tgO')) [].forEach.call($('tgO').lastChild.querySelectorAll('button, input, select'), function (x) { if (x.id !== 'tgDong') x.disabled = k || !!HUY[x.getAttribute('data-huy')]; }); }   // đang lưu thì không cho sửa
   function nhan() { var b = $('tgLuu'); if (!b) return; window.thoiHai(b); b.textContent = F.ten && +F.phut > 0 ? 'Cộng ' + (+F.phut) + ' phút cho ' + F.ten : 'Cộng giờ'; }
   function gan() {
     var t = $('tgO').lastChild; $('tgDong').onclick = dong; nhan();
@@ -58,8 +58,8 @@
       var g = { cn: F.cn, ngay: F.ngay, ca: F.ca, ten: F.ten, phut: n, lyDo: F.lyDo.trim() }, f = F; f.luu = true; khoa(true); bao('');   // f: màn lúc bấm lưu. Đóng rồi mở lại là màn khác, không được xoá hay khoá nhầm
       A.nv('tgThem', g).then(function () { f.luu = false; f.ten = ''; f.phut = ''; f.lyDo = ''; return tai('Đã cộng ' + n + ' phút cho ' + g.ten + '.', f); }, function (er) { f.luu = false; if (f === F && $('tgBao')) { khoa(false); bao(er.message); } else window.MF_NUT.toast('Chưa cộng được cho ' + g.ten + ': ' + er.message, { loai: 'loi' }); });
     };
-    [].forEach.call(t.querySelectorAll('[data-huy]'), function (b) { b.onclick = function () { window.hai(b, 'Huỷ thật?', function () { var f = F; b.disabled = true;
-      A.nv('tgXoa', { id: +b.getAttribute('data-huy') }).then(function () { return tai('Đã nhận lệnh huỷ. Lương trừ lại sau khi Google Sheets ghi, có vướng thì app báo.', f); }, function (er) { window.MF_NUT.toast(er.message, { loai: 'loi' }); b.disabled = false; }); }); }; });
+    [].forEach.call(t.querySelectorAll('[data-huy]'), function (b) { b.onclick = function () { window.hai(b, 'Huỷ thật?', function () { var f = F, id = +b.getAttribute('data-huy'); HUY[id] = 1; b.disabled = true;   // HUY: đang chờ máy chủ, vẽ lại màn vẫn khoá nút
+      A.nv('tgXoa', { id: id }).then(function () { return tai('Đã nhận lệnh huỷ. Lương trừ lại sau khi Google Sheets ghi, có vướng thì app báo.', f); }, function (er) { window.MF_NUT.toast(er.message, { loai: 'loi' }); }).then(function () { delete HUY[id]; if (F && !F.luu && $('tgO')) khoa(false); }); }); }; });
   }
   function tai(xong, f) {
     if (xong) window.MF_NUT.toast(xong, { loai: 'ok' });
