@@ -1084,7 +1084,7 @@ async def chongSpam(b):   # 26/12: ô Turnstile giả. Mã chỉ có khi khách 
       if(KIEU==='tre')setTimeout(function(){o.callback('MA-TRE')},3000);
       return o}};"""
     async def dien(kieu, rong=390, lang='vi'):
-        pg = await trang(b, '/dat-lich/?cn=CN2', kich=(rong, 844), lang=lang, init="var KIEU='%s';" % kieu + gia); pg._ts = []
+        pg = await trang(b, '/dat-lich/?cn=CN2', kich=(rong, 844), lang=lang, init="window.KIEU='%s';" % kieu + gia); pg._ts = []
         async def g(route):
             d = json.loads(route.request.post_data or '{}') if route.request.method == 'POST' else {}
             if d.get('fn') != 'dlDat': return await route.fallback()
@@ -1104,9 +1104,35 @@ async def chongSpam(b):   # 26/12: ô Turnstile giả. Mã chỉ có khi khách 
     kt(pg._ts == ['MA-LAI'] and 't=CHO' in pg.url, 'lỗi mạng lúc xác minh: đợi ô tự thử lại rồi mới gửi %s' % pg._ts); await pg.close()
     pg = await dien('khong', lang='en'); await pg.wait_for_timeout(3000)
     kt('Safari or Chrome' in await pg.inner_text('#app') and 'xác minh' not in await pg.inner_text('#app'), 'trình duyệt không xác minh được → chỉ cách mở Safari / Chrome, bản tiếng Anh không lẫn tiếng Việt'); await pg.close()
+    GHI = "window._bao=[];(function(g){MF_LOI.gui=function(t,c,n){_bao.push([t,c,n]);g(t,c,n)}})(MF_LOI.gui);"   # 02/01 Sổ lỗi: kèm thời gian tải và kết quả khách bấm lại, mỗi trang 1 tin
+    async def hong(lai):
+        pg = await dien('khong'); await pg.wait_for_timeout(300); await pg.evaluate(GHI); await pg.wait_for_timeout(2500)
+        t0 = await pg.evaluate("_bao.length")
+        if lai: await pg.evaluate("KIEU='%s'" % lai); await pg.click('#go'); await pg.wait_for_timeout(300 if lai == 'tre' else 2500)
+        if lai == 'tre': await pg.wait_for_function("_bao.length", timeout=8000)
+        if not lai: await pg.evaluate("dispatchEvent(new Event('pagehide'))")
+        x = await pg.evaluate("_bao"); await pg.close(); return t0, x
+    for lai, cau in (('tre', 'bấm lại thì được'), ('khong', 'bấm lại vẫn không được'), ('', 'khách rời trang, khách bấm 1 lần không được, chưa bấm lại')):
+        t0, x = await hong(lai)
+        kt(t0 == 0 and len(x) == 1 and x[0][0].endswith('(khong ho tro)') and x[0][1] == 'turnstile' and 'Tải phần chống spam: ' in x[0][2] and cau in x[0][2], '02/01 Sổ lỗi chống spam ghi "%s", đúng 1 tin %s' % (cau, x))
+    pg = await trang(b, '/lay-so/?cn=CN2')
+    async def nap2(route): await asyncio.sleep(1); await route.fulfill(content_type='text/javascript', body="window.KIEU='khong';" + gia + 'mfTsSan();')
+    async def rot(route): await route.abort()
+    await pg.route('**/turnstile/v0/api.js*', nap2); await pg.route('**/*api=1*', rot); await pg.evaluate(GHI); await pg.wait_for_timeout(3000)
+    await pg.evaluate("new Promise(r=>MF.api('bsLaySo',[],r,r))"); t0 = await pg.evaluate('_bao.length')
+    await pg.evaluate("dispatchEvent(new Event('pagehide'))"); x = await pg.evaluate('_bao')
+    kt(t0 == 0 and len(x) == 1 and re.search(r'chống spam: [1-9],\d giây', x[0][2]) and 'khách bấm 1 lần không được, chưa bấm lại' in x[0][2], '02/01 Sổ lỗi chống spam: có giây tải thật, trang tự gửi lại khi rớt mạng không tính là khách bấm lại %s' % x); await pg.close()
+    pg = await trang(b, '/lay-so/?cn=CN2'); lan = []   # thư viện thật sự phải tải: lần đầu bị chặn, lần sau tải chậm 1 giây
+    async def nap(route):
+        lan.append(1)
+        if len(lan) == 1: return await route.abort()
+        await asyncio.sleep(1); await route.fulfill(content_type='text/javascript', body="window.KIEU='khong';" + gia + 'mfTsSan();')
+    await pg.route('**/turnstile/v0/api.js*', nap); await pg.evaluate(GHI); await pg.wait_for_timeout(2500)
+    x = await pg.evaluate("(async()=>{for(let i=0;i<2;i++)await new Promise(r=>MF.api('bsLaySo',[],r,r));return _bao})()")
+    kt(len(lan) == 2 and len(x) == 1 and '(chan)' in x[0][0] and 'không tải được' in x[0][2] and 'bấm lại vẫn không được' in x[0][2], '02/01 Sổ lỗi chống spam: thư viện bị chặn cũng chỉ 1 tin, nói rõ không tải được %s' % x); await pg.close()
     pg = await dien('cam'); await pg.wait_for_timeout(2500)
     kt('Safari hay Chrome' in await pg.inner_text('#app') and not await pg.locator('#go').is_disabled(), 'lỗi thử lại cũng vô ích → báo ngay, không bắt khách đợi 20 giây'); await pg.close()
-    pg = await trang(b, '/loyalty/', init="var KIEU='tre';" + gia); ts = []
+    pg = await trang(b, '/loyalty/', init="window.KIEU='tre';" + gia); ts = []
     pg.on('request', lambda q: ts.append(json.loads(q.post_data).get('ts', '')) if q.method == 'POST' and 'btKq' in (q.post_data or '') else None)
     await pg.wait_for_timeout(400); await pg.fill('#sdt', '0900000000'); await pg.click('#go'); await pg.wait_for_timeout(5500)
     kt(ts[:1] == ['MA-TRE'], '/loyalty/: mã về sau 3 giây vẫn dùng được, không bị ô kế tiếp xoá mất %s' % ts); await pg.close()
