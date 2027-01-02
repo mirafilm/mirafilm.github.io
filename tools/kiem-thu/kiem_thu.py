@@ -2130,6 +2130,7 @@ async def main():
         await pg.click('#segQL [data-q=dyNoi]'); await pg.wait_for_timeout(300)   # tab Quản lý = Việc quản lý | Cần duyệt
         t = await pg.inner_text('#tabDuyet')
         kt('Cần duyệt' in t and 'xoay gấp' in t, 'quản lý: thấy yêu cầu xoay gấp chờ duyệt')
+        nho = await pg.evaluate("[...document.querySelectorAll('input,select,textarea')].filter(e=>e.offsetParent&&!/checkbox|radio|range|file|hidden/.test(e.type)&&parseFloat(getComputedStyle(e).fontSize)<16).map(e=>e.id||e.className||e.tagName)"); kt(not nho and await pg.locator('[id^=dyGc]').count() > 0, 'Cần duyệt: ô ghi chú đủ 16px, iPhone không phóng to trang khi chạm (02/01) %s' % nho)
         kt('làm thêm 40 phút' in t and 'vào ca không xác minh vị trí' in t.lower(), 'quản lý: làm thêm chờ duyệt + vào ca không xác minh vị trí')
         kt('Đối chiếu công 7 ngày' in t and '2 cần duyệt' in t and 'Quên vào ca' in t and 'Em làm liền Ca 2 sang Ca 3' in t, 'quản lý: đối chiếu công – quên vào ca + lời báo nhân viên')
         # 18/12: vào muộn – QL soi cam, sửa giờ vào thật 17:45 → app tự tính muộn 15′ (app bấm 18:09 = 39′)
@@ -2655,6 +2656,12 @@ async def main():
         await pg.click('#dp button:text-is("Bật lại hoá đơn tự động")'); await pg.wait_for_timeout(600)
         kt('Đang tạm dừng' not in await pg.inner_text('#dp'), 'Dự phòng: bật lại → hết tạm dừng')
         await pg.click('#gopThanh .gopCuon button:text-is("Kho")'); await pg.wait_for_timeout(500)   # 17/12 tab Kho
+        cuK = pg.viewport_size   # 02/01 tên món dài đè lên số của CN1 ở màn 360
+        for w in (320, 360, 390):
+            await pg.set_viewport_size({'width': w, 'height': 800}); await pg.wait_for_timeout(150)
+            de = await pg.evaluate("[...document.querySelectorAll('#kho td.t')].filter(e=>{const r=document.createRange();r.selectNodeContents(e);return Math.max(...[...r.getClientRects()].map(x=>x.right))>e.getBoundingClientRect().right+1}).map(e=>e.textContent)")
+            kt(not de and await pg.locator('#kho td.t').count() > 3, 'Kho %dpx: tên món không đè lên cột số %s' % (w, de))
+        await pg.set_viewport_size(cuK)
         t = await pg.inner_text('#kho')
         kt(re.search(r'Trễ \d+ ngày', t) and 'Tồn kho' in t and await pg.locator('#kho table.khoBang th').count() == 5 and await pg.locator('#kho td.duoi').count() == 3, 'Kho: lưới món × 3 CN, ô đỏ dưới tối thiểu (18/12)')
         await pg.click('#kho tr.r:has-text("Film DNP 4x6")'); await pg.wait_for_timeout(200)
@@ -3141,6 +3148,7 @@ async def main():
         await pg.wait_for_timeout(300)
         kt(await pg.evaluate('__u.isConnected'), 'album: lượt hỏi cũ về muộn không đè lựa chọn story vừa bấm')
         # người khác cùng album vừa gửi gợi ý nền trong lúc khách này đang nhập
+        nho = await pg.evaluate("[...document.querySelectorAll('input,select,textarea')].filter(e=>e.offsetParent&&!/checkbox|radio|range|file|hidden/.test(e.type)&&parseFloat(getComputedStyle(e).fontSize)<16).map(e=>e.id||e.className||e.tagName)"); kt(not nho, 'album: ô nhập đủ 16px, iPhone không phóng to trang khi chạm (02/01) %s' % nho)
         await pg.fill('#gn [data-mo=nen]', 'Rèm nhung xanh'); PHIEN_GIA['album']['gn'] = 1
         for _ in range(2):
             async with pg.expect_response(lambda r: '/album/' in r.url, timeout=15000): pass
