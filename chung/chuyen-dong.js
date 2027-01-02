@@ -66,7 +66,8 @@
   }
   if (window.IntersectionObserver && !giam.matches) {
     mat = new IntersectionObserver(function (es) {
-      es.forEach(function (x) { if (!x.isIntersecting) return; mat.unobserve(x.target); daVe[x.target.getAttribute('data-cn')] = 1; x.target.classList.remove('cho'); x.target.classList.add('ve'); });
+      es.forEach(function (x) { if (!x.isIntersecting) return; mat.unobserve(x.target); daVe[x.target.getAttribute('data-cn')] = 1; x.target.classList.remove('cho'); x.target.classList.add('ve');
+        setTimeout(function () { x.target.classList.remove('ve'); }, 1500); });   // gỡ lớp để đổi chi nhánh qua lại không chạy lại
     }, { threshold: .55 });
     var bd = function () { soDo(); new MutationObserver(soDo).observe(d.body, { childList: true, subtree: true }); };
     if (d.body) bd(); else d.addEventListener('DOMContentLoaded', bd);

@@ -1275,7 +1275,7 @@ async def main():
         z = await pg.evaluate("[...document.querySelectorAll('.ddT .soDo')].map(s=>[s.querySelector('.so').textContent,[...s.querySelectorAll('text')].filter(t=>{const a=t.getBoundingClientRect(),b=s.getBoundingClientRect();return a.left<b.left-1||a.right>b.right+1||a.top<b.top-1||a.bottom>b.bottom+1}).map(t=>t.textContent)])")
         kt(z == [['169', []], ['270F', []], ['706', []]], '02/01 sơ đồ đường đi đủ 3 chi nhánh, chữ không bị cắt mép %s' % z)
         await pg.evaluate("document.documentElement.style.scrollBehavior='auto';document.querySelector('.ddT.on .soDo').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(1700)
-        z = await pg.evaluate("(()=>{const s=document.querySelector('.ddT.on .soDo');return [s.classList.contains('ve'),s.classList.contains('cho'),getComputedStyle(s.querySelector('.lo')).strokeDashoffset,getComputedStyle(s.querySelector('.dich')).opacity]})()")
+        z = await pg.evaluate("(()=>{const s=document.querySelector('.ddT.on .soDo');return [s.hasAttribute('data-v'),s.matches('.cho,.ve'),getComputedStyle(s.querySelector('.lo')).strokeDashoffset,getComputedStyle(s.querySelector('.dich')).opacity]})()")
         kt(z[0] and not z[1] and parseFloat(z[2]) == 0 and z[3] == '1', '02/01 nét đường đi tự vẽ khi cuộn tới, chạy xong hiện đủ %s' % z)
         p2 = await trang(b, '/'); await p2.wait_for_selector('[data-dd="1"]', timeout=5000); await p2.click('[data-dd="1"]')
         z = await p2.evaluate("[...document.querySelectorAll('.ddT')].filter(x=>x.offsetHeight).map(x=>x.querySelector('.so').textContent)"); await p2.close()
