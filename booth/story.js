@@ -1,10 +1,11 @@
 // Tab Ảnh & khách › Ảnh story (10/12; làm lại 28/12 theo Phiên chụp): lưới dày chia theo ngày, mỗi album 1 ô, chạm mở chi tiết bên cạnh (điện thoại: toàn màn hình). 29/12: thêm lọc theo phòng.
+// 02/01/2027 (Hào): thêm hàng nút lọc màu ảnh (Canon, Olympus, Fuji, Analog), dùng cùng ô chọn phòng.
 // Khách tự bấm trên album /a/: Đồng ý | Đồng ý nhưng chỉnh ảnh rồi gửi sau | Không.
 // 28/12 (Hào): album nằm yên trong lưới tới hết hạn giữ ảnh. Đánh dấu nền tảng chỉ thêm dấu trên ô, không chuyển mục. Một danh sách duy nhất theo ngày, chỉ có nút bật tắt "Đã đăng" (Hào 28/12, 10:16).
 // Khách gửi ảnh chỉnh (có khi chỉ 1–2 tấm): vẫn hiện đủ ảnh gốc, ảnh khách chỉnh xếp đầu, có nhãn (Hào 28/12, 9:39).
 // Máy chủ (may-chu src/story.js): story {tt, cn, gon:1} | storyKenh {album, kenh, bat} | storyDeDanh {album, bat} | storyTT {album, tt: bo_qua|cho}. Trình xem ảnh + tải tệp ở booth.js (stXem, stLuu).
-/* global cauHinh, soDo, lkKem, $, esc, goi, bao, CN, TOI, dangTai, mayChu, tenNgay, vuotDong, stTepTai, stNhanLuu, stLuu, stCoChiaSe, stLay, stDong, stXem, nhoLoi, SX, ST_BLOB:writable, ST_MAT:writable */
-var ST_DA = false, ST_CN = '', ST_PH = '', ST_PHG = {}, ST_SD = null, ST_XEP = 'moi', ST_D = null, ST_DS = [], ST_VE = 0, ST_LO = 60, ST_QS = null, ST_CHON = '', ST_TAI = false, ST_TL = false, ST_LUOT = 0, ST_RONG = 1100;   // hẹp hơn thì chi tiết mở kín màn hình như điện thoại (booth.css)
+/* global cauHinh, soDo, lkKem, tenKieu, $, esc, goi, bao, CN, TOI, dangTai, mayChu, tenNgay, vuotDong, stTepTai, stNhanLuu, stLuu, stCoChiaSe, stLay, stDong, stXem, nhoLoi, SX, ST_BLOB:writable, ST_MAT:writable */
+var ST_DA = false, ST_CN = '', ST_PH = '', ST_MAU = '', ST_PHG = {}, ST_SD = null, ST_XEP = 'moi', ST_D = null, ST_DS = [], ST_VE = 0, ST_LO = 60, ST_QS = null, ST_CHON = '', ST_TAI = false, ST_TL = false, ST_LUOT = 0, ST_RONG = 1100;   // hẹp hơn thì chi tiết mở kín màn hình như điện thoại (booth.css)
 try { if (localStorage.getItem('mfbooth_st_xep') === 'cu') ST_XEP = 'cu' } catch (e) { }
 var ST_KENH = { ig: 'Instagram', tiktok: 'TikTok', fb: 'Facebook', threads: 'Threads' };
 var ST_ICON = {
@@ -28,7 +29,7 @@ function stLuc(x) { return x.ngay ? x.ngay + ' ' + x.gio : String(x.luc || '').s
 // Mở lại tab trong 10 phút: hiện ngay danh sách đang có, tải số mới phía sau (như Phiên chụp). Đăng xuất thì xoá hết.
 var ST_KHO = { luc: 0, cn: '', chu: '' };
 function stMoTab() { if (ST_D && $('stDs') && ST_KHO.cn === ST_CN && Date.now() - ST_KHO.luc < 600000) veSt(true); else veSt(); }
-function stQuen() { ST_LUOT++; ST_CN = ''; ST_PH = ''; ST_PHG = {}; ST_DA = false; ST_D = null; ST_DS = []; ST_CHON = ''; ST_TAI = false; ST_KHO = { luc: 0, cn: '', chu: '' }; ST_BLOB = {}; ST_MAT = {}; if (SX) stDong(); $('st').innerHTML = ''; }
+function stQuen() { ST_LUOT++; ST_CN = ''; ST_PH = ''; ST_MAU = ''; ST_PHG = {}; ST_DA = false; ST_D = null; ST_DS = []; ST_CHON = ''; ST_TAI = false; ST_KHO = { luc: 0, cn: '', chu: '' }; ST_BLOB = {}; ST_MAT = {}; if (SX) stDong(); $('st').innerHTML = ''; }
 function veSt(ngam) {
   var luot = ++ST_LUOT, xong = ST_XONG.length, cn = ST_CN; if (!ngam) dangTai('st');
   ST_BLOB = {};   // tệp tải sẵn từ lần trước: bỏ, lần lưu sau hỏi lại máy chủ (khách có thể vừa rút đồng ý)
@@ -69,6 +70,7 @@ function stGhep(d, goc) {
   var sp = document.querySelector('#st .stHaiO select'), moi = document.createElement('select'), gt = function (s) { return [].map.call(s.options, function (o) { return o.value }).join('|') };
   moi.innerHTML = stChonPhong(); if (sp && gt(sp) !== gt(moi)) sp.innerHTML = moi.innerHTML;   // phòng vừa hết ảnh hoặc mới có ảnh
   if ($('stLoc')) $('stLoc').innerHTML = stNutLoc();
+  if ($('stMau')) $('stMau').innerHTML = stNutMau();
   var tl = document.querySelector('#st .stTlO'); if (tl) tl.outerHTML = stSoLieu(stLocPh(), d.tl);
 }
 function stTuan(ds) {
@@ -118,15 +120,31 @@ function stDoiPhong(v) {
   if (la) ST_CN = v.slice(3); else if (!v || (ST_CN && ST_PHG[v] !== ST_CN)) ST_CN = v ? ST_PHG[v] : '';
   if (ST_CN === cu) veSt2(); else veSt();
 }
-function stNutLoc() { return 'Đã đăng <span>' + stLocPh().filter(stCoDang).length + '</span>' }
+// Màu ảnh khách chọn lúc chụp (máy chủ trả kieu). Chạm lại nút đang bật là bỏ lọc. Số trên nút tính theo phòng và nút Đã đăng đang chọn.
+var ST_DSMAU = { Canon: 'Canon', Olympus: 'Olympus', Fujifilm: 'Fuji', Analog: 'Analog' };
+function stMauCua(x) { return x.kieu ? tenKieu(x.kieu) : '' }
+function stLocMau(ds) { return ds.filter(function (x) { return !ST_MAU || stMauCua(x) === ST_MAU }) }
+function stNutMau() {
+  var ds = stLocPh().filter(function (x) { return !ST_DA || stCoDang(x) });
+  return Object.keys(ST_DSMAU).map(function (k) {
+    return '<button data-nut="tu-do" class="' + (ST_MAU === k ? 'on' : '') + '" aria-pressed="' + (ST_MAU === k) + '" onclick="stDoiMau(\'' + k + '\')">' + ST_DSMAU[k] + ' <span>' + ds.filter(function (x) { return stMauCua(x) === k }).length + '</span></button>';
+  }).join('');
+}
+function stDoiMau(k) { ST_MAU = ST_MAU === k ? '' : k; veSt2(); var b = document.querySelectorAll('#stMau button')[Object.keys(ST_DSMAU).indexOf(k)]; if (b) b.focus({ preventScroll: true }); }
+function stTrong(ds) {   // lưới trống: nói rõ đang lọc gì
+  var dau = [ST_PH, ST_MAU && 'màu ' + ST_DSMAU[ST_MAU]].filter(Boolean).join(', '), t = ds.length ? 'chưa có ảnh nào được đánh dấu đã đăng.' : ST_MAU ? 'chưa có ảnh story nào.' : 'chưa có khách nào đồng ý cho đăng ảnh.';
+  t = dau ? dau + ': ' + t : t; return esc(t.charAt(0).toUpperCase() + t.slice(1));
+}
+function stNutLoc() { return 'Đã đăng <span>' + stLocMau(stLocPh()).filter(stCoDang).length + '</span>' }
 function veSt2() {
-  var ds = stLocPh(), op = function (ls, v) { return ls.map(function (x) { return '<option value="' + x[0] + '"' + (v === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') }, dau = ST_XEP === 'cu' ? 1 : -1;
+  var ph = stLocPh(), coMau = ph.some(stMauCua); if (!coMau) ST_MAU = '';   // phòng self-booth không có màu ảnh: ẩn hàng nút, bỏ lọc
+  var ds = stLocMau(ph), op = function (ls, v) { return ls.map(function (x) { return '<option value="' + x[0] + '"' + (v === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') }, dau = ST_XEP === 'cu' ? 1 : -1;
   ST_DS = ds.filter(function (x) { return !ST_DA || stCoDang(x) }).sort(function (p, q) { return dau * stLuc(p).localeCompare(stLuc(q)) || (p.album < q.album ? -1 : 1) });
   ST_VE = Math.min(ST_LO, ST_DS.length); if (ST_DS.indexOf(stTim(ST_CHON)) < 0) { ST_CHON = ''; ST_TAI = false; }
   var cuon = $('stCt') && ST_CHON ? $('stCt').scrollTop : 0;
   $('st').innerHTML = '<h2>Ảnh story</h2><div class="chip stHaiO"><select aria-label="Chi nhánh, phòng" onchange="stDoiPhong(this.value)">' + stChonPhong() + '</select>' +
-    '<select aria-label="Sắp xếp" onchange="stXep(this.value)">' + op([['moi', 'Mới nhất'], ['cu', 'Cũ nhất']], ST_XEP) + '</select><button id="stLoc" data-nut="tu-do" class="' + (ST_DA ? 'on' : '') + '" aria-pressed="' + ST_DA + '" aria-label="Chỉ xem ảnh đã đăng" onclick="ST_DA=!ST_DA;veSt2()">' + stNutLoc() + '</button></div>' + stSoLieu(ds, ST_D.d.tl) +
-    '<div class="phBoc"><div class="phDs" id="stDs">' + (stLuoi(0, ST_VE) || '<p class="nho" style="padding:14px 2px">' + (ST_PH ? esc(ST_PH) + ': ' + (ds.length ? 'chưa có ảnh nào được đánh dấu đã đăng.' : 'chưa có khách nào đồng ý cho đăng ảnh.') : ds.length ? 'Chưa có ảnh nào được đánh dấu đã đăng.' : 'Chưa có khách nào đồng ý cho đăng ảnh.') + '</p>') + (ST_DS.length > ST_VE ? '<div id="stMoc" aria-hidden="true" style="height:1px"></div>' : '') + '</div>' +
+    '<select aria-label="Sắp xếp" onchange="stXep(this.value)">' + op([['moi', 'Mới nhất'], ['cu', 'Cũ nhất']], ST_XEP) + '</select><button id="stLoc" data-nut="tu-do" class="' + (ST_DA ? 'on' : '') + '" aria-pressed="' + ST_DA + '" aria-label="Chỉ xem ảnh đã đăng" onclick="ST_DA=!ST_DA;veSt2()">' + stNutLoc() + '</button></div>' + (coMau ? '<div id="stMau" role="group" aria-label="Màu ảnh">' + stNutMau() + '</div>' : '') + stSoLieu(ph, ST_D.d.tl) +
+    '<div class="phBoc"><div class="phDs" id="stDs">' + (stLuoi(0, ST_VE) || '<p class="nho" style="padding:14px 2px">' + stTrong(ds) + '</p>') + (ST_DS.length > ST_VE ? '<div id="stMoc" aria-hidden="true" style="height:1px"></div>' : '') + '</div>' +
     '<aside class="phCt the" id="stCt"><p class="nho">Bấm một ảnh để xem cả album và đánh dấu nơi đã đăng.</p></aside></div>';
   stCanh(); if (ST_CHON && innerWidth >= ST_RONG) { stMo(ST_CHON); $('stCt').scrollTop = cuon; }
 }
@@ -209,7 +227,7 @@ function stCt(x) {
   }, kc = ds.filter(stKhach), goc = ds.filter(function (t) { return !stKhach(t) });
   var anh = kc.length ? '<h4 class="stNhom">Khách đã chỉnh | ' + kc.length + '</h4>' + luoi(kc) + (goc.length ? '<h4 class="stNhom">Ảnh gốc | ' + goc.length + '</h4>' + luoi(goc) : '') : luoi(ds);
   var dong = [['Đồng ý', stDM(x.luc) + ' ' + esc(String(x.luc).slice(11, 16))], ['Giữ ảnh tới', stDM(x.het) + (con <= 3 ? ', ' + (con < 1 ? 'hết hôm nay' : 'còn ' + con + ' ngày') : '')]]
-    .concat(x.dep ? [['Đề cử', esc(x.dep)]] : []).concat(x.nv.length ? [['Trong ca', esc(x.nv.join(', '))]] : []).concat(bq ? [['Bỏ qua', esc(x.tt_boi) + ' ' + stDM(x.tt_luc)]] : []);
+    .concat(stMauCua(x) ? [['Màu ảnh', esc(ST_DSMAU[stMauCua(x)] || stMauCua(x))]] : []).concat(x.dep ? [['Đề cử', esc(x.dep)]] : []).concat(x.nv.length ? [['Trong ca', esc(x.nv.join(', '))]] : []).concat(bq ? [['Bỏ qua', esc(x.tt_boi) + ' ' + stDM(x.tt_luc)]] : []);
   var tam = document.createElement('div'); tam.innerHTML = '<div class="stDieu"><button class="n dongCt" onclick="stDongCt()">‹ Danh sách</button><span class="nho">' + (i + 1) + ' / ' + ST_DS.length + '</span><button class="n" ' + (i > 0 ? '' : 'disabled ') + 'onclick="stSang(-1)">Trước</button><button class="n" ' + (i < ST_DS.length - 1 ? '' : 'disabled ') + 'onclick="stSang(1)">Sau</button></div>' +
     '<h3 class="stTen">' + lkKem('ph', { al: x.album, ngay: x.ngay }, esc(x.phong) + ' | ' + esc(x.gio)) + '<span>' + esc(x.cn) + ' | ' + stDM(x.ngay) + '</span></h3>' +
     (cho ? '<p class="stNhac">Khách muốn tự chỉnh ảnh rồi mới cho đăng, chưa gửi ảnh lên.</p>' : x.kf.length ? '<p class="stNhac">Khách đã tự chỉnh ' + x.kf.length + ' ảnh, xếp trên cùng. Ảnh gốc bên dưới có thể trùng tấm khách đã chỉnh, xem lại trước khi đăng.</p>' : '') + nut +

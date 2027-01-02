@@ -581,7 +581,7 @@ def gia_lap(fn, a):
             PHIEN_GIA['story'] = a[2]
             def gonSt(x):   # 28/12: như máy chủ thật – khách đã gửi ảnh chỉnh thì không trả tên ảnh gốc, bỏ ảnh nhỏ t-
                 ten = [f['t'] for f in x['tep']]; lon = [t for t in ten if not t.startswith('t-')]
-                return dict(x, tep=lon, kf=[f['t'] for f in x['kf']], nho=1 if all('t-' + t in ten for t in lon if t.startswith('anh')) else 0)
+                return dict(x, kieu={'a': 'Canon R100', 'h': 'Olympus', 'c': 'Canon R100', 'g': 'Cycle Wizard A1 - Analog'}.get(x['album'][0], ''), tep=lon, kf=[f['t'] for f in x['kf']], nho=1 if all('t-' + t in ten for t in lon if t.startswith('anh')) else 0)
             return {'dem': {}, 'ds': [gonSt(x) for x in ST_QL if not a[2].get('cn') or x['cn'] == a[2]['cn']], 'cfg': {'de_danh_toi_da': 15, 'de_danh_ngay': 90, 'tu_bo_qua_ngay': 0}, 'tl': {'cn': [{'cn': 'CN1', 'n': 40, 'dy': 18, 'kh': 6}, {'cn': 'CN3', 'n': 25, 'dy': 7, 'kh': 3}],
                     'nv': [{'ten': 'Vy', 'n': 22, 'dy': 13, 'kh': 2}, {'ten': 'Kim Thoa', 'n': 18, 'dy': 4, 'kh': 3}]}}
         if lenh == 'storyKenh':   # 19/12 đăng từng nền tảng
@@ -2319,6 +2319,19 @@ async def main():
         await pg.select_option('#st select >> nth=0', 'cn:CN1'); await pg.wait_for_timeout(500); kt(PHIEN_GIA['story'].get('cn') == 'CN1' and await thuTu() == '' and 'The Cabin' in await opSt(), 'Ảnh story: xem Cả CN1 vẫn chọn được phòng của CN3')
         await pg.select_option('#st select >> nth=0', 'The Cabin'); await pg.wait_for_timeout(500); kt(PHIEN_GIA['story'].get('cn') == 'CN3' and await thuTu() == 'cg' and await pg.input_value('#st select >> nth=0') == 'The Cabin', 'Ảnh story: từ CN1 sang phòng CN3 thì tải đúng chi nhánh')
         await pg.select_option('#st select >> nth=0', ''); await pg.wait_for_timeout(500); kt(await thuTu() == 'cbagh' and PHIEN_GIA['story'].get('cn') == '', 'Ảnh story: về Cả tiệm đủ mọi phòng')
+        # 02/01/2027 (Hào): lọc màu ảnh, dùng cùng ô phòng; chạm lại là bỏ lọc; phòng không có màu ảnh thì ẩn hàng nút
+        mauSt = lambda: pg.eval_on_selector_all('#stMau button', "ds => ds.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join()")
+        kt(await mauSt() == 'Canon 2,Olympus 1,Fuji 0,Analog 1', 'Ảnh story: 4 nút màu ảnh có số album (%s)' % await mauSt())
+        await pg.evaluate('_lan=0;0'); await pg.click('#stMau button >> nth=0'); kt(await thuTu() == 'ca' and await pg.evaluate('_lan') == 0 and 'Canon 2*' in await mauSt(), 'Ảnh story: lọc Canon cả tiệm, không tải lại (%s)' % await thuTu())
+        if LUU_ANH: await pg.screenshot(path='/tmp/kiem-thu/story-mau.png')
+        await pg.select_option('#st select >> nth=0', 'The Cabin'); await pg.wait_for_timeout(200)
+        kt(await thuTu() == 'c' and await mauSt() == 'Canon 1*,Olympus 0,Fuji 0,Analog 1' and ' '.join((await pg.inner_text('#stLoc')).split()) == 'Đã đăng 0', 'Ảnh story: lọc màu trong một phòng, số đếm theo phòng (%s, %s)' % (await thuTu(), await mauSt()))
+        await pg.click('#stMau button >> nth=2'); kt('The Cabin, màu Fuji: chưa có ảnh story nào' in await pg.inner_text('#stDs'), 'Ảnh story: phòng chưa có màu đó thì nói rõ')
+        await pg.click('#stMau button >> nth=3'); await pg.click('#stLoc'); kt(await thuTu() == 'g', 'Ảnh story: phòng, màu và Đã đăng lọc chung (%s)' % await thuTu()); await pg.click('#stLoc')
+        await pg.click('#stDs .o'); await pg.wait_for_timeout(200); kt('Màu ảnh' in await pg.inner_text('#stCt dl') and 'Analog' in await pg.inner_text('#stCt dl'), 'Ảnh story: chi tiết album ghi màu ảnh'); await pg.evaluate('stDongCt()')
+        await pg.click('#stMau button >> nth=3'); kt(await thuTu() == 'cg' and '*' not in await mauSt(), 'Ảnh story: chạm lại nút màu thì bỏ lọc')
+        await pg.click('#stMau button >> nth=0'); await pg.select_option('#st select >> nth=0', 'The Spotlight'); await pg.wait_for_timeout(200); kt(await thuTu() == 'h' and await pg.locator('#stMau').count() == 0, 'Ảnh story: phòng không có màu ảnh thì ẩn hàng nút, bỏ lọc')
+        await pg.select_option('#st select >> nth=0', ''); await pg.wait_for_timeout(300); kt(await thuTu() == 'cbagh', 'Ảnh story: về Cả tiệm đủ album')
         kt(await pg.evaluate("(()=>{var c=CN;CN=['CN3'];var d=document.createElement('select');d.innerHTML=stChonPhong();CN=c;return [].map.call(d.options,o=>o.text).join()})()") == 'Cả CN3,Marquee,Cabin,Spotlight', 'Ảnh story: quản lý 1 chi nhánh thấy các phòng của mình')
         await pg.evaluate('goi=_goi;0')
         # Codex 29/12: đang chọn ảnh tải về mà đổi phòng → thôi chế độ tải; phòng hết ảnh lúc tải ngầm → ô chọn bỏ phòng đó, giữ phòng đang chọn
