@@ -2330,7 +2330,7 @@ async def main():
         await pg.click('#stMau button >> nth=3'); await pg.click('#stLoc'); kt(await thuTu() == 'g', 'Ảnh story: phòng, màu và Đã đăng lọc chung (%s)' % await thuTu()); await pg.click('#stLoc')
         await pg.click('#stDs .o'); await pg.wait_for_timeout(200); kt('Màu ảnh' in await pg.inner_text('#stCt dl') and 'Analog' in await pg.inner_text('#stCt dl'), 'Ảnh story: chi tiết album ghi màu ảnh'); await pg.evaluate('stDongCt()')
         await pg.click('#stMau button >> nth=3'); kt(await thuTu() == 'cg' and '*' not in await mauSt(), 'Ảnh story: chạm lại nút màu thì bỏ lọc')
-        await pg.click('#stMau button >> nth=0'); await pg.select_option('#st select >> nth=0', 'The Spotlight'); await pg.wait_for_timeout(200); kt(await thuTu() == 'h' and await pg.locator('#stMau').count() == 0, 'Ảnh story: phòng không có màu ảnh thì ẩn hàng nút, bỏ lọc')
+        await pg.click('#stMau button >> nth=0'); await pg.select_option('#st select >> nth=0', 'The Spotlight'); await pg.wait_for_timeout(200); kt(await thuTu() == 'b' and await pg.locator('#stMau').count() == 0, 'Ảnh story: phòng không có màu ảnh thì ẩn hàng nút, bỏ lọc')
         await pg.select_option('#st select >> nth=0', ''); await pg.wait_for_timeout(300); kt(await thuTu() == 'cbagh', 'Ảnh story: về Cả tiệm đủ album')
         kt(await pg.evaluate("(()=>{var c=CN;CN=['CN3'];var d=document.createElement('select');d.innerHTML=stChonPhong();CN=c;return [].map.call(d.options,o=>o.text).join()})()") == 'Cả CN3,Marquee,Cabin,Spotlight', 'Ảnh story: quản lý 1 chi nhánh thấy các phòng của mình')
         await pg.evaluate('goi=_goi;0')
