@@ -6,7 +6,7 @@
     "Khung self-booth (ô Canva) không ở đây: nguồn là cau-hinh/khung-sb.json › khung.*.canva_o, selfbooth/chon_anh_worker.py › SLOTS phải khớp (cũng do hop-dong.mjs kiểm)."
   ],
   "cai_dat_chung": {
-    "bat": ["lat_guong", "nhac_vay_tay", "nhac_filter", "lv_vung", "video_bat", "album_bat", "qr_bat", "hieu_ung_bat", "chu_bat", "ck_bat", "tm_nhan_thua", "tm_khoa"],
+    "bat": ["lat_guong", "nhac_vay_tay", "nhac_filter", "lv_vung", "video_bat", "album_bat", "qr_bat", "hieu_ung_bat", "chu_bat", "ck_bat", "in_them_bat", "tm_nhan_thua", "tm_khoa"],
     "so": ["dem_dau", "dem_sau", "so_lan_chup_lai", "giay_giu_anh", "so_tam_them", "giay_chon_khung", "giay_chon_anh", "giay_cho_tra", "giay_man_cuoi", "giay_toi_thieu", "den_giay_tat", "giu_luot_ngay"],
     "chon": ["che_do_chup"]
   }
