@@ -50,12 +50,14 @@ function hvonCach(d, ks) {
   var cot = function (r) { return ks.reduce(function (s, c) { return s + (r[HVON_CN.indexOf(c) + 1] || 0); }, 0); }, ds = d.chi.map(function (r) { return [r[0], cot(r)]; }).filter(function (r) { return r[1]; });
   var tong = ds.reduce(function (s, r) { return s + r[1]; }, 0), bien = d.giay + d.boc;
   var thue = d.ghi.map(function (g) { return g.split('|'); }).filter(function (g) { return g[0] === 'thue' && ks.indexOf(g[1]) >= 0; });
+  var uoc = d.ghi.map(function (g) { return g.split('|'); }).filter(function (g) { return g[0] === 'uoc' && ks.indexOf(g[1]) >= 0; }), dien = uoc.filter(function (g) { return g[2] === 'Điện nước'; }).map(function (g) { return g[1]; }), wings = uoc.some(function (g) { return g[2] === 'Wings trả lại'; });
   return '<details class="loiKt hvonCach" ontoggle="HVON_MO=this.open"' + (HVON_MO ? ' open' : '') + '><summary>Cách tính</summary>' +
     ds.map(function (r) { return '<div class="hvonKhoan"><span>' + esc(r[0]) + '</span><span>' + tien(r[1]) + '</span></div>'; }).join('') +
     '<div class="hvonKhoan hvonTong"><span>Chi phí cả tháng</span><span>' + tien(tong) + '</span></div>' +
     '<p class="nho">Mỗi 100.000đ thu vào, giấy in và bọc ảnh hết khoảng ' + tien(Math.round(bien * 1000) * 100) + ' (' + hvonPhan(bien) + '). Hoà vốn = chi phí cả tháng chia cho ' + hvonPhan(1 - bien) + '.</p>' +
     '<p class="nho">Lương gồm ca đã làm và ca còn lại trong tháng. Các khoản khác lấy theo tab Dòng tiền' + (d.thangNguon ? ' tháng ' + esc(d.thangNguon.slice(5).replace(/^0/, '') + '/' + d.thangNguon.slice(0, 4)) : '') +
     (thue.length ? ', đã cộng giá thuê mới của ' + thue.map(function (g) { return esc(g[1]); }).join(', ') : '') + '.' + (d.cap ? ' Số lấy lúc ' + esc(d.cap) + '.' : '') + '</p>' +
+    (uoc.length ? '<p class="nho">Hoá đơn điện kỳ này chưa có nên đang ước: ' + esc([dien.length ? 'điện nước ' + dien.join(', ') + ' theo trung bình 3 tháng gần nhất' : '', wings ? 'tiền Wings trả lại theo hợp đồng' : ''].filter(Boolean).join('; ')) + '. Có hoá đơn thì số tự đổi theo.</p>' : '') +
     '<p class="nho">Đã thu gồm cả cọc online, chưa gồm ca đang chạy.</p>' +
     '<p class="nho">Chưa tính: tiền mở tiệm, mua máy và thuế phải nộp (VAT đang được khấu trừ).</p></details>';
 }
