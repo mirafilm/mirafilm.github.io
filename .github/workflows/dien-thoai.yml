@@ -7,7 +7,6 @@ on:
     paths: ['tools/dien-thoai/**', '.github/workflows/dien-thoai.yml']
 permissions:
   contents: read
-concurrency: { group: 'dien-thoai-${{ github.ref }}', cancel-in-progress: true }
 env:
   MR: 461a6ff2cf907197a244971711efe88de84f6c19
   PYTHONUNBUFFERED: '1'
@@ -35,6 +34,8 @@ jobs:
       - name: Soát
         env: { MOBILE_ANDROID_ACCEL: 'on', MOBILE_ANDROID_BOOT_TIMEOUT_SECS: '300', MOBILE_ANDROID_CONSOLE: '0', MOBILE_IDLE_PAUSE_SECS: '0' }
         run: MOBILE_RUNNER_HOME="$RUNNER_TEMP/nha" python tools/dien-thoai/chay.py android "$RUNNER_TEMP/mr/target/release/mobile-runner" "$RUNNER_TEMP/anh" May_nho_360 Pixel_7
+      - if: always()
+        run: python tools/dien-thoai/xuat.py "$RUNNER_TEMP/anh"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android, path: '${{ runner.temp }}/anh', retention-days: 1 }
@@ -72,6 +73,8 @@ jobs:
           python tools/dien-thoai/chay.py ios "$RUNNER_TEMP/mr/target/release/mobile-runner" "$RUNNER_TEMP/anh" ${{ matrix.may }}
       - if: failure()
         run: tail -60 "$RUNNER_TEMP/appium.log" | cut -c1-400
+      - if: always()
+        run: python tools/dien-thoai/xuat.py "$RUNNER_TEMP/anh"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: '${{ matrix.ten }}', path: '${{ runner.temp }}/anh', retention-days: 1 }

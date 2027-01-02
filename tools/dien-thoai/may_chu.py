@@ -19,7 +19,7 @@ function g(m,u,b,f){var x=new XMLHttpRequest();x.open(m,u);x.onload=function(){f
 function nghe(){g('GET','/_cho?d='+d+'&p='+P+'&t='+Date.now(),null,function(t){if(!t)return nghe();var c=JSON.parse(t);new Promise(function(r){r((0,eval)('(async()=>{'+c.js+'})()'))}).then(function(v){return{v:v===undefined?null:v}},function(e){return{e:String(e)}}).then(function(k){k.id=c.id;g('POST','/_xong',JSON.stringify(k),function(){});nghe()})})}
 addEventListener('load',function(){setTimeout(nghe,300)});})();</script>"""
 HANG = {}; XONG = {}; TRANG = {};   # TRANG: trang đang mở của từng máy; lượt chờ của trang cũ không được lấy lệnh 
-KHOA = threading.Lock(); CU = set()
+KHOA = threading.Lock(); CU = set(); TOK = {}; KHOA2 = threading.Lock()   # TOK: mỗi máy đăng nhập riêng
 
 
 def hang(d):
@@ -61,8 +61,8 @@ class H(http.server.SimpleHTTPRequestHandler):
                 try: return s.gui(json.dumps(hang(d).get(timeout=.1)))
                 except queue.Empty: pass
             return s.gui('')
-        if p == '/_di':   # mở trang mới tinh: xoá dữ liệu cũ, đặt dữ liệu cần, rồi             TRANG.pop(q['d'], None)
-            TRANG.pop(q['d'], None)
+        if p == '/_di':   # mở trang mới tinh: xoá dữ liệu cũ, đặt dữ liệu cần, rồi sang trang
+            TRANG.pop(q['d'], None); TOK[q['d']] = ''
             return s.gui("<!doctype html><script>localStorage.clear();sessionStorage.clear();var l=%s;for(var k in l)localStorage.setItem(k,l[k]);location.replace(%s)</script>" % (q.get('ls', '{}'), json.dumps(q['u'])),
                          'text/html;charset=utf-8', them=[('Set-Cookie', '_d=%s;path=/' % q['d']), ('Set-Cookie', '_mau=%s;path=/' % q.get('mau', ''))])
         if p.startswith('/album/'):
@@ -93,8 +93,12 @@ class H(http.server.SimpleHTTPRequestHandler):
         if p in ('/dem', '/loi'): return s.gui('{}')
         try: d = json.loads(b or b'{}')
         except ValueError: d = {}
-        try: r = {'ok': True, 'd': KT['gia_lap'](d.get('fn'), d.get('args') or [])}
-        except Exception as e: r = {'ok': False, 'err': str(e)}
+        m = (re.search('_d=([^;]+)', s.headers.get('Cookie') or '') or [0, ''])[1]
+        with KHOA2:
+            KT['PHIEN_GIA']['tok'] = TOK.get(m, '')
+            try: r = {'ok': True, 'd': KT['gia_lap'](d.get('fn'), d.get('args') or [])}
+            except Exception as e: r = {'ok': False, 'err': str(e)}
+            TOK[m] = KT['PHIEN_GIA'].get('tok', '')
         s.gui(json.dumps(r))
 
 

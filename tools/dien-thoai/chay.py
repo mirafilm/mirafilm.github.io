@@ -8,7 +8,7 @@ import may_chu as M
 LOAI, BIN, RA = sys.argv[1:4]; MAY = sys.argv[4:]
 os.makedirs(RA, exist_ok=True)
 DN = "await new Promise(r=>setTimeout(r,500));dnEmail.value='admin@example.test';dnMk.value='Matkhau123';window.sangBanDo=null;dnNut.click();await new Promise(r=>setTimeout(r,1800));"
-def nv(t, them=''): return "await new Promise(r=>setTimeout(r,900));chonTabNV('%s');await new Promise(r=>setTimeout(r,900));%s" % (t, them)
+def nv(t, them=''): return "var c=document.createElement('style');c.textContent='body>div:has([data-v=ql]){display:none!important}';document.head.appendChild(c);await new Promise(r=>setTimeout(r,900));chonTabNV('%s');await new Promise(r=>setTimeout(r,900));%s" % (t, them)
 EN = {'mf_lang': 'en'}
 # mã, đường dẫn, localStorage, dữ liệu mẫu, mã chạy sau khi mở, số màn chụp tối đa
 KB = [
@@ -32,8 +32,11 @@ KB = [
 # bàn phím: trang, ô cần chạm
 PHIM = [('p1-dat-lich', '/dat-lich/?cn=CN2', {}, '', "await new Promise(r=>setTimeout(r,900));document.querySelector('.slot').click()", '#sdt'),
         ('p2-than-thiet', '/loyalty/', {}, '', '', 'input[type=tel],input[inputmode]'), ('p3-nv-dang-nhap', '/nhan-vien/', {}, '', '', '#em'),
-        ('p4-chot-ca', '/nhan-vien/', {}, 'nv', nv('tabChot'), '#ccBG'), ('p5-booth-dang-nhap', '/booth/', {}, '', '', '#dnMk')]
-DO = r"""
+        ('p4-chot-ca', '/nhan-vien/', {}, 'nv', nv('tabChot'), '#ccBG'), ('p5-booth-dang-nhap', '/booth/', {}, '', '', '#dnMk'),
+        ('p6-album-goi-y', '/a/?abcdefgh2345', {}, '', 'await new Promise(r=>setTimeout(r,2500))', 'textarea'), ('p7-duyet-ghi-chu', '/nhan-vien/', {'mfdemo_vai': 'ql'}, 'nv', nv('tabDuyet', "document.querySelector('#segQL [data-q=dyNoi]').click()"), '#dyGc99')]
+CUON = r"""function _cuon(){var t=document.scrollingElement;if(t.scrollHeight>t.clientHeight+20)return t;var b=null;document.querySelectorAll('body *').forEach(function(e){if(e.scrollHeight>e.clientHeight+20&&e.clientHeight>200&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&(!b||e.clientHeight>b.clientHeight))b=e});return b||t}
+"""
+DO = CUON + r"""
 var W=document.documentElement.clientWidth,ra=[],nho=[],chu=[],cat=[];
 function ten(e){return e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):'')+' "'+(e.innerText||e.value||e.getAttribute('aria-label')||'').trim().replace(/\s+/g,' ').slice(0,40)+'"'}
 function hien(e){if(e.checkVisibility&&!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return false;var r=e.getBoundingClientRect();return r.width>1&&r.height>1}
@@ -43,7 +46,11 @@ document.querySelectorAll('body *').forEach(function(e){if(!hien(e))return;var r
  if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&!/checkbox|radio|file|range|hidden|button|submit/.test(e.type)&&parseFloat(s.fontSize)<16)nho.push(ten(e)+' '+s.fontSize);
  if(/^(BUTTON|A|SUMMARY)$/.test(e.tagName)&&s.display!=='inline'&&(r.height<30||r.width<30))chu.push(ten(e)+' '+Math.round(r.width)+'x'+Math.round(r.height));
  if(/hidden|clip/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+2&&e.children.length===0&&(e.innerText||'').trim())cat.push(ten(e)+' '+e.scrollWidth+'>'+e.clientWidth)});
-return {w:innerWidth,h:innerHeight,cao:document.documentElement.scrollHeight,tran:document.documentElement.scrollWidth-W,url:location.pathname,ra:ra.slice(0,8),nho:nho.slice(0,8),chu:chu.slice(0,10),cat:cat.slice(0,8),loi:_loi.slice(0,5),chuDau:document.body.innerText.trim().slice(0,160)}
+// chữ đè lên chữ: so khung từng dòng chữ thật, bỏ phần nổi cố định (thanh dưới, nút nổi)
+function noi(e){for(;e&&e!==document.body;e=e.parentElement)if(/fixed|sticky/.test(getComputedStyle(e).position))return true;return false}
+var dong=[],de=[],tw=document.createTreeWalker(document.body,4);while(tw.nextNode()){var n=tw.currentNode,c=n.parentElement;if(!n.data.trim()||!c||/SCRIPT|STYLE|OPTION/.test(c.tagName)||!hien(c)||noi(c))continue;var g=document.createRange();g.selectNodeContents(n);[].forEach.call(g.getClientRects(),function(q){var k=[q.left,q.top+q.height*.12,q.right,q.bottom-q.height*.12];for(var z=c;z&&z!==document.body;z=z.parentElement){var y=getComputedStyle(z);if(y.overflowX!=='visible'||y.overflowY!=='visible'){var w=z.getBoundingClientRect();k=[Math.max(k[0],w.left),Math.max(k[1],w.top),Math.min(k[2],w.right),Math.min(k[3],w.bottom)]}}if(k[2]-k[0]>3&&k[3]-k[1]>3)dong.push(k.concat([n.data.trim().slice(0,30),c]))})}
+dong.sort(function(a,b){return a[1]-b[1]});for(var i=0;i<dong.length;i++)for(var j=i+1;j<dong.length&&dong[j][1]<dong[i][3];j++){var a=dong[i],b=dong[j];if(a[5]!==b[5]&&Math.min(a[2],b[2])-Math.max(a[0],b[0])>3&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>2)de.push(a[4]+' × '+b[4])}
+return {de:de.slice(0,8),w:innerWidth,h:innerHeight,cao:_cuon().scrollHeight+innerHeight-_cuon().clientHeight,tran:document.documentElement.scrollWidth-W,url:location.pathname,ra:ra.slice(0,8),nho:nho.slice(0,8),chu:chu.slice(0,10),cat:cat.slice(0,8),loi:_loi.slice(0,5),chuDau:document.body.innerText.trim().slice(0,160)}
 """
 
 
@@ -80,7 +87,7 @@ class May:
             print(s.ten, s.os, lenh('xcrun', 'simctl', 'bootstatus', s.uid, '-b', cho=900).returncode, flush=True)
             s.tt = s.mcp.goi('start_ios', target=s.ma, udid=s.uid, device=s.ten)
         else:
-            s.tt = s.mcp.goi('start_android', target=s.ma, avd=s.ten, options={'gpu': 'swiftshader', 'memory_mb': 3072, 'cores': 2})
+            s.tt = s.mcp.goi('start_android', target=s.ma, avd=s.ten, options={'gpu': 'swiftshader', 'memory_mb': 3072, 'cores': 2, 'scale': 1})
             s.sr = s.tt['serial']; s.mcp.goi('wait_ready', target=s.ma, android='foreground', timeout_ms=300000); s.os = lenh(ADB, '-s', s.sr, 'shell', 'getprop', 'ro.build.version.release').stdout.strip()
             lenh(ADB, '-s', s.sr, 'reverse', 'tcp:8765', 'tcp:8765')
             lenh(ADB, '-s', s.sr, 'shell', 'am set-debug-app --persistent com.android.chrome; echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; settings put secure show_ime_with_hard_keyboard 1')
@@ -111,7 +118,7 @@ class Thu(May):   # Chromium thay điện thoại, để thử kịch bản
 def soat(s):
     kq = {'may': s.ten, 'os': s.os, 'kb': []}; lan1 = [1]
     def mo(u, ls, mau, sau):
-        d = '/_di?' + urllib.parse.urlencode({'d': s.ma, 'u': u, 'ls': json.dumps(ls), 'mau': mau})
+        d = '/_di?' + urllib.parse.urlencode({'d': s.ma, 'u': u, 'ls': json.dumps(dict({'mf_lang': 'vi'}, **ls)), 'mau': mau})
         for lan in range(3):
             try:
                 if lan1[0] or lan or LOAI == 'thu': s.url(M.O + d)
@@ -129,8 +136,8 @@ def soat(s):
     def chup(ma, toi_da, chuan):
         r = s.js(DO); n = min(toi_da, max(1, -(-r['cao'] // max(1, r['h'] - 60))))
         for i in range(n):
-            s.js("scrollTo({top:%d,behavior:'instant'});await new Promise(r=>setTimeout(r,450))" % (i * (r['h'] - 60))); s.anh().save('%s/%s-%s-%d.png' % (RA, s.ma, ma, i + 1))
-        r.update(ma=ma, n=n); kq['kb'].append(r); print(s.ma, ma, {k: r[k] for k in ('w', 'h', 'cao', 'tran', 'ra', 'nho', 'cat', 'loi') if r[k]}, flush=True)
+            s.js(CUON + "_cuon().scrollTo({top:%d,behavior:'instant'});await new Promise(r=>setTimeout(r,450))" % (i * (r['h'] - 60))); s.anh().save('%s/%s-%s-%d.png' % (RA, s.ma, ma, i + 1))
+        r.update(ma=ma, n=n); kq['kb'].append(r); print(s.ma, ma, {k: r[k] for k in ('w', 'h', 'cao', 'tran', 'ra', 'de', 'nho', 'cat', 'loi') if r[k]}, flush=True)
     def thu(ma, f):
         try: f()
         except Exception as e: kq['kb'].append({'ma': ma, 'hong': str(e)[:400]}); print('HỎNG', s.ma, ma, traceback.format_exc()[-700:], flush=True)
@@ -144,8 +151,12 @@ def soat(s):
     if re.match(os.environ.get('CHI') or '', 'booth'): thu('booth', booth)
     def phim(ma, u, ls, mau, sau, o):
         mo(u, ls, mau, sau); q = json.dumps(o)
-        s.js("var e=document.querySelector(%s);e.scrollIntoView({block:'center',behavior:'instant'});var m=document.createElement('div');m.id='_moc';m.style.cssText='position:fixed;left:0;top:0;width:100%%;height:6px;background:#f0f;z-index:2147483647';document.body.appendChild(m);await new Promise(r=>setTimeout(r,500))" % q)
-        a = s.anh(); x = a.width // 2; oy = next(y for y in range(a.height) if (lambda c: c[0] > 200 and c[1] < 80 and c[2] > 200)(a.getpixel((x, y))))
+        s.js("var e=document.querySelector(%s);e.scrollIntoView({block:'center',behavior:'instant'});var m=document.createElement('div');m.id='_moc';m.style.cssText='position:fixed;left:0;top:0;width:100%%;height:14px;background:#f0f;z-index:2147483647';document.documentElement.appendChild(m);await new Promise(r=>setTimeout(r,500))" % q)
+        for _ in range(4):   # tìm vạch hồng = mép trên của trang, để đổi toạ độ trang sang toạ độ màn hình
+            a = s.anh(); x = a.width // 3; oy = next((y for y in range(a.height) if (lambda c: c[0] > 170 and c[1] < 110 and c[2] > 170)(a.getpixel((x, y)))), None)
+            if oy is not None: break
+            time.sleep(1)
+        else: a.save('%s/%s-%s-LOI.png' % (RA, s.ma, ma)); raise RuntimeError('không thấy vạch mốc')
         r = s.js("_moc.remove();var r=document.querySelector(%s).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight]" % q)
         k = a.width / r[2]; s.cham(round(r[0] * k), round(oy + r[1] * k)); time.sleep(2.2); s.anh().save('%s/%s-%s.png' % (RA, s.ma, ma))
         v = s.js("var e=document.querySelector(%s),r=e.getBoundingClientRect(),v=visualViewport;return {o:document.activeElement===e,tren:r.top-v.offsetTop,duoi:r.bottom-v.offsetTop,vh:v.height,phong:v.scale,cao:innerHeight}" % q)
