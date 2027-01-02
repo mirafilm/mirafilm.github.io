@@ -10,7 +10,8 @@
   function thu(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] + ' ' + p[2] + '/' + p[1]; }
   function thuDai(d) { var p = d.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][x.getDay()] + ' ' + p[2] + '/' + p[1] + '/' + p[0]; }
   function cauThuong(t) { t = String(t || ''); return t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t; }   // tên việc trên Sheets viết hoa hết
-  function luuNhap() { if (KEY && V) { V._luc = Date.now(); ls(KEY, V); } }
+  function luuNhap() { if (D && D.khoa) return;   // ca đã khoá đang hiện số máy chủ: không ghi đè nháp của quản lý
+    if (KEY && V) { V._luc = Date.now(); if (A.NV.ql) V._ql = 1; else delete V._ql; ls(KEY, V); } }
   // máy chủ từ chối thì luôn là Error thường; loại khác = đứt mạng lúc đang nhận trả lời, hoặc trang lỗi không phải trả lời của máy chủ
   function mangLoi(er) { return !!er && (/Mất kết nối/.test(er.message || '') || er.name !== 'Error'); }
 
@@ -35,11 +36,11 @@
     luu(nv, ol); if (cung) { x._luc = V._luc; ls('mfcc_hop', h); } return true;
   }
   function luu(nv, ol) { V.nv = nv; V.oLai = ol; luuNhap(); ve(); return true; }
-  // quản lý sửa tiếp sau lúc bấm Gửi (kể cả ở cửa sổ khác) thì giữ nháp đó. x._luc = giờ của nháp lúc gửi, 1 = lúc đó chưa có nháp. Nhân viên gửi xong là khoá, không sửa được nữa
-  function suaTiep(k, x) { var v = ls(k); return !!(A.NV.ql && x._luc && v && v._luc !== x._luc); }
-  function cauCon(con) { return con ? ' Số sửa sau lúc bấm Gửi còn trong nháp, chưa gửi.' : ''; }
+  // quản lý sửa tiếp sau lúc bấm Gửi (kể cả ở cửa sổ khác, hoặc nhân viên vào máy chung gửi hộ) thì giữ nháp đó. x._luc = giờ của nháp lúc gửi, 1 = lúc đó chưa có nháp. Nhân viên gửi xong là khoá, không sửa được nữa
+  function suaTiep(k, x) { var v = ls(k); return !!(v && v._ql && x._luc && v._luc !== x._luc); }
+  function cauCon(con, x) { return con ? ' Số' + (x ? ' ' + x.ca + ' ' + x.cn : '') + ' sửa sau lúc bấm Gửi còn trong nháp, chưa gửi.' : ''; }
   // máy chủ đã nhận 1 bản chờ: bỏ đúng bản đó, báo, vẽ lại
-  function daNhan(r, x, goc) { boHop(goc); XEM.d = null; var k = 'mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, con = suaTiep(k, x); if (!con && !choCua(x).length) ls(k, null); NHAC += khongGiu(r, x); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + cauCon(con) + nhanOL({ oLai: r && r.oLai }) + NHAC, true); if (!hop().length) NHAC = ''; if (A.sauGui) A.sauGui(); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); }
+  function daNhan(r, x, goc) { boHop(goc); XEM.d = null; var k = 'mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca, con = suaTiep(k, x); if (!con && !choCua(x).length) ls(k, null); NHAC += khongGiu(r, x) + cauCon(con, x); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL({ oLai: r && r.oLai }) + NHAC, true); if (!hop().length) NHAC = ''; if (A.sauGui) A.sauGui(); if (D && D.cn === x.cn && D.ca === x.ca && D.ngay === x.ngay && !document.getElementById('tabChot').classList.contains('an')) mo(); }
   function guiHop() {
     if (!A || dangGui() || A.NV.chiXem) return;   // chưa vào app, đang gửi dở (30 giây sau thử lại), hoặc đang xem như nhân viên: gửi là bị từ chối và mất bản chờ
     var h = hop(); if (!h.length || !navigator.onLine) return;
