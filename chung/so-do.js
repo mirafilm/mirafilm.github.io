@@ -1,6 +1,6 @@
 /* 02/01/2027 (Hào: "vẽ sơ đồ như này cho trực quan"): sơ đồ đường tới từng chi nhánh, vẽ tay theo Google Maps rồi nắn cho đường vuông góc, phóng gần (không theo tỉ lệ).
    Khung 360 × 320, nền là khối nhà. duong = [x, y, rộng, cao]; ten = [tên đường, x, y, xoay dọc]; loi = nét chấm đỏ chạy giữa đường tới tiệm (đường 1 chiều); toi = mũi tên chỉ vào thẻ [x, y, góc]; ve = đường lộ dần khi sơ đồ tự vẽ (mặc định bằng loi); re = mũi tên đỏ trên nét chấm (nhiều hướng tới); mui = mũi tên đường 1 chiều [x, y, góc], chỉ ghi khi đã chắc;
-   the = [x, y, rộng] thẻ địa chỉ, logo nằm ngay trên; p = ô gửi xe [x, y, số nhà, chữ nằm t trái, p phải]; moc = [x, y, canh, [dòng vi], [dòng en]]. */
+   the = [x, y, rộng] thẻ địa chỉ, logo nằm ngay trên; p = ô gửi xe [x, y, quãng đi bộ, chữ nằm t trái, p phải]; moc = [x, y, canh, [dòng vi], [dòng en]]. */
 (function () {
   'use strict';
   var SD = {
@@ -11,10 +11,10 @@
       p: [], moc: [[246, 28, 'start', ['Cầu Bông'], ['Bong Bridge']]]
     },
     CN2: {
-      duong: [[0, 168, 360, 44], [0, 0, 28, 320], [198, 0, 36, 320], [318, 0, 42, 320]], so: '270F', pho: 'Võ Thị Sáu', the: [72, 88, 100],
-      ten: [['Võ Thị Sáu', 68, 190], ['Bà Huyện Thanh Quan', 14, 84, 1], ['Trương Định', 216, 266, 1], ['Trần Quốc Thảo', 339, 84, 1]],
-      loi: 'M339 287V190H122', ve: ['M339 296V190H112'], re: [], toi: [122, 161, -90], mui: [[14, 190, 180], [14, 262, -90], [216, 24, -90]],
-      p: [[242, 221, '181', 'p'], [281, 271, '87', 't']], moc: [[276, 136, 'middle', ['Hoa Yêu', 'Thương'], ['Flower', 'shop']], [44, 262, 'start', ['Từ bãi P đi bộ', '4 đến 6 phút'], ['4 to 6 min walk', 'from P']]]
+      duong: [[0, 144, 360, 56], [190, 0, 52, 320]], so: '270F', pho: 'Võ Thị Sáu', the: [74, 54, 100],
+      ten: [['Võ Thị Sáu', 70, 172], ['Trương Định', 216, 260, 1]],
+      loi: 'M352 172H124', ve: ['M366 172H114'], re: [], toi: [124, 136, -90], mui: [[18, 172, 180], [216, 20, -90]],
+      p: [[255, 214, '280 m', 'p'], [255, 262, '400 m', 'p']], moc: [[301, 104, 'middle', ['Hoa Yêu', 'Thương'], ['Flower', 'shop']]]
     },
     CN3: {
       duong: [[56, 0, 52, 320], [0, 140, 360, 52]], so: '706', pho: 'Nguyễn Trãi', the: [130, 70, 100],
