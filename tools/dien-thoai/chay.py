@@ -149,7 +149,7 @@ def soat(s):
         try: f()
         except Exception as e: kq['kb'].append({'ma': ma, 'hong': str(e)[:400]}); print('HỎNG', s.ma, ma, traceback.format_exc()[-700:], flush=True)
         json.dump(kq, open('%s/%s.json' % (RA, s.ma), 'w'), ensure_ascii=False, indent=1)
-    if LOAI == 'android': thu('khoi-dong', lambda: (mo('/', {}, '', ''), time.sleep(25)))   # máy ảo vẽ bằng CPU, lần mở đầu rất chậm
+    if LOAI != 'thu': thu('khoi-dong', lambda: (mo('/', {}, '', ''), time.sleep(25)))   # máy ảo vẽ bằng CPU, lần mở đầu rất chậm
     for ma, u, ls, mau, sau, n in KB:
         thu(ma, lambda: (mo(u, ls, mau, sau), chup(ma, n, 0)))
     def booth():
@@ -161,7 +161,8 @@ def soat(s):
         mo(u, ls, mau, sau); q = json.dumps(o)
         s.js("var e=document.querySelector(%s);e.scrollIntoView({block:'center',behavior:'instant'});var m=document.createElement('div');m.id='_moc';m.style.cssText='position:fixed;left:0;top:0;width:100%%;height:14px;background:#f0f;z-index:2147483647';document.documentElement.appendChild(m);await new Promise(r=>setTimeout(r,500))" % q)
         for _ in range(4):   # tìm vạch hồng = mép trên của trang, để đổi toạ độ trang sang toạ độ màn hình
-            a = s.anh(); x = a.width // 3; oy = next((y for y in range(a.height) if (lambda c: c[0] > 170 and c[1] < 110 and c[2] > 170)(a.getpixel((x, y)))), None)
+            a = s.anh(); x = a.width // 3; hong = [y for y in range(a.height // 3) if (lambda c: c[0] > 170 and c[1] < 110 and c[2] > 170)(a.getpixel((x, y)))]; oy = None
+            if hong: oy = max(0, round(hong[-1] + 1 - 14 * a.width / s.js('return innerWidth')))   # tính từ mép dưới: Safari iOS 26 tô màu vạch lên cả thanh trạng thái
             if oy is not None: break
             time.sleep(1)
         else: a.save('%s/%s-%s-LOI.png' % (RA, s.ma, ma)); raise RuntimeError('không thấy vạch mốc')

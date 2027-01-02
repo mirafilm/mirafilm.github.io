@@ -71,6 +71,7 @@ jobs:
       - name: Soát
         run: |
           export MOBILE_RUNNER_HOME="$RUNNER_TEMP/nha" MOBILE_WDA_PREBUILT="$RUNNER_TEMP/wda" MOBILE_IOS_HEADLESS=1 MOBILE_IOS_SIMCTL_LAUNCH=1 MOBILE_IDLE_PAUSE_SECS=0 MOBILE_APPIUM_LOG="$RUNNER_TEMP/appium.log"
+          export CHI='(p|k01|k02)'   # lượt này chỉ chạy lại phần chạm và bàn phím
           if [ -n '${{ matrix.caiwda }}' ]; then export MOBILE_WDA_INSTALL=1; fi
           python tools/dien-thoai/chay.py ios "$RUNNER_TEMP/mr/target/release/mobile-runner" "$RUNNER_TEMP/anh" ${{ matrix.may }}
       - if: always()
