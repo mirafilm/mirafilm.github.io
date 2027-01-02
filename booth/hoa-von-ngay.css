@@ -1,0 +1,24 @@
+/* 02/01/2027 Hoà vốn từng ngày (hoa-von-ngay.js), dùng ở Tổng quan và màn Hôm nay */
+.hvn{font-size:14px;line-height:1.4;color:#E9E6D7;font-variant-numeric:tabular-nums}
+.hvnS{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-weight:600;margin:2px 0 4px}.hvnS2{margin-top:18px}
+.hvn .hvnNhan{display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(212,169,94,.18);color:#D4A95E;font-weight:400;font-size:12px;white-space:nowrap}
+.hvnB{display:grid;grid-template-columns:54px 1fr 1fr 1.45fr;gap:8px;padding:8px 0;border-top:1px solid rgba(212,169,94,.16);align-items:center}
+.hvnB>span{white-space:nowrap}.hvnB>span+span{text-align:right}.hvnB.hvnDau{border:0;padding:2px 0 4px;font-size:12px;color:rgba(233,230,215,.62)}
+.hvn .hvnLai{color:#6FBF7E}.hvn .hvnLo{color:#F08A7E}
+.hvnB i,.hvnT i,.hvnG i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.hvnT{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:rgba(233,230,215,.72);margin:10px 0 4px}.hvnT b{color:#E9E6D7}
+.hvnC{position:relative;display:flex;height:76px;cursor:pointer;touch-action:manipulation}
+.hvnC:after{content:"";position:absolute;left:0;right:0;top:var(--khong);height:1px;background:rgba(233,230,215,.45)}
+.hvnC>span{position:relative;flex:1 1 0;border-radius:3px}.hvnC>.chon{background:rgba(233,230,215,.14)}
+.hvnC i{position:absolute;left:50%;width:min(18px,calc(100% - 3px));transform:translateX(-50%);border-radius:2px;box-sizing:border-box}
+.hvnC .lai{bottom:calc(100% - var(--khong))}.hvnC .lo{top:var(--khong)}.hvnC .hvnTrong{top:calc(var(--khong) - 2px);height:5px;background:rgba(233,230,215,.2)}
+.hvn .lai{background:#6FBF7E}.hvn .lo{background:#F08A7E}
+.hvnC .nay{background:none;border:1.5px dashed #6FBF7E}.hvnC .lo.nay{border-color:#F08A7E}
+.hvnX{position:relative;height:38px;margin-top:4px;font-size:12px;color:rgba(233,230,215,.62)}.hvnX span{position:absolute;transform:translateX(-50%)}.hvnX b{color:#E9E6D7}
+.hvnX em{position:absolute;top:18px;height:2px;background:linear-gradient(#D4A95E,#D4A95E) center/calc(100% - 3px) 100% no-repeat;font-style:normal;color:#D4A95E}.hvnX u{position:absolute;top:2px;left:50%;transform:translateX(-50%);text-decoration:none;white-space:nowrap}.hvnX .hvnT1{left:0;transform:none}.hvnX .hvnT2{left:auto;right:0;transform:none}
+.hvnG .hvnTrong{background:rgba(233,230,215,.3)}.dt-hvn .hvn{padding:0 .4rem}
+.hvnO{margin-top:8px;padding:6px 12px 8px;border-radius:10px;background:rgba(233,230,215,.06)}.hvnO .hvnS{flex-wrap:nowrap;justify-content:space-between;margin:0}.hvnO .hvnS>span{display:flex;align-items:center;gap:8px}
+.hvnO button{width:44px;height:44px;border:0;background:none;color:#D4A95E;font:400 24px/1 system-ui,sans-serif;cursor:pointer}.hvnO button:first-child{margin-left:-12px}.hvnO button:last-child{margin-right:-12px}.hvnO button:disabled{opacity:.3;cursor:default}
+.hvn .hvnG{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:rgba(233,230,215,.62);margin:10px 0 0}.hvnG i{margin-right:5px}
+.hvn .hvnMo{min-height:44px;padding:0;border:0;background:none;color:#D4A95E;font:inherit;cursor:pointer}
+@media(max-width:359px){.hvn{font-size:13px}.hvnB{grid-template-columns:48px .9fr .9fr 1.5fr;gap:5px}}

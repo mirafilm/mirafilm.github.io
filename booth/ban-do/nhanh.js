@@ -1,13 +1,13 @@
 /* 01/01/2027 (Hào: "branching out để tôi hiểu nó nằm ở đâu"): Toàn cảnh của Bản đồ dạng nhánh. Logo mf. ở giữa, ra từng nhóm, từng ô, tới từng việc; màu là chặng của việc.
    Chỉ có mã vẽ. Việc và tên ô do máy chủ trả sau đăng nhập, ban-do.js đưa vào. Một việc đứng ở ô đầu tiên trong danh sách ô của nó. */
-window.MFBD_NH = function (goc, { e, NUT, nhom, TT, mo }) {
+window.MFBD_NH = function (goc, { e, NUT, nhom, TT, mo, che }) {
   const CHANG = ['may', 'yc', 'cho', 'lam', 'len', 'theo'], TEN = { ...TT, may: 'Máy chủ báo' };
   const hien = { may: 1, yc: 1, cho: 1, lam: 1, len: 1, theo: 0 };
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true');
   const loc = e('div', { cls: 'nh-loc', role: 'group', 'aria-label': 'Việc hiện trên bản đồ' }), cay = e('div', { cls: 'nh-cay' }), yen = e('p', { cls: 'nho nh-yen' }), than = e('div', { cls: 'nh-than' }, svg, cay);
   goc.append(loc, than, yen); let ds = [], chon = null, ky = '', thieu = '';
 
-  const la = x => e('button', { cls: 'nh-la tt-' + (x.tt === 'may' ? 'may m-' + x.muc : x.tt), 'data-v': x.id, 'aria-pressed': x.id === chon, title: x.ten + ' | ' + (x.phu || TEN[x.tt]), on: () => mo.viec(x) }, x.ten, ' ', e('small', {}, x.phu || TEN[x.tt]));
+  const la = x => e('button', { cls: 'nh-la tt-' + (x.tt === 'may' ? 'may m-' + x.muc : x.tt), 'data-v': x.id, 'aria-pressed': x.id === chon, title: che(x.ten) + ' | ' + (x.phu || TEN[x.tt]), on: () => mo.viec(x) }, x.ten, ' ', e('small', {}, x.phu || TEN[x.tt]));
   function nhanh(g) {
     const l = ds.filter(x => (hien[x.tt] || x.id === chon) && g.nut.includes(x.nut[0])); if (!l.length) return null;
     const o = g.nut.filter(k => l.some(x => x.nut[0] === k));
@@ -43,5 +43,5 @@ window.MFBD_NH = function (goc, { e, NUT, nhom, TT, mo }) {
   }
   let rong = 0; new ResizeObserver(() => { if (goc.clientWidth && goc.clientWidth !== rong) { rong = goc.clientWidth; dung(); } else day(); }).observe(goc);
   const an = id => ds.some(x => x.id === id && !hien[x.tt]);   // việc ở chặng đang ẩn mà được chọn thì vẫn hiện để biết nó nằm đâu
-  return { ve(l, c, t) { const k = JSON.stringify([t, l.map(x => [x.id, x.ten, x.tt, x.muc, x.phu, x.nut, x.ah.map(a => a.n)])]); ds = l; thieu = t; if (k !== ky || (c !== chon && (an(c) || an(chon)))) { ky = k; chon = c; dung(); } else if (c !== chon) { chon = c; toi(); day(); } } };
+  return { ve(l, c, t) { const k = JSON.stringify([t, l.map(x => [x.id, x.ten, che(x.ten), x.tt, x.muc, x.phu, x.nut, x.ah.map(a => a.n)])]); ds = l; thieu = t; if (k !== ky || (c !== chon && (an(c) || an(chon)))) { ky = k; chon = c; dung(); } else if (c !== chon) { chon = c; toi(); day(); } } };
 };
