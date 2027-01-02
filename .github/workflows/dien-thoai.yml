@@ -44,8 +44,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ten: ios18, os: macos-15, may: '"iPhone SE (3rd generation)" "iPhone 16 Pro Max"' }
-          - { ten: ios26, os: macos-26, may: '"iPhone 17"' }
+          - { ten: se, os: macos-15, may: '"iPhone SE (3rd generation)"', caiwda: '1' }
+          - { ten: promax, os: macos-15, may: '"iPhone 16 Pro Max"', caiwda: '1' }
+          - { ten: ios26, os: macos-26, may: '"iPhone 17"', caiwda: '' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:
@@ -69,9 +70,10 @@ jobs:
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
       - name: Soát
         run: |
-          export MOBILE_RUNNER_HOME="$RUNNER_TEMP/nha" MOBILE_WDA_PREBUILT="$RUNNER_TEMP/wda" MOBILE_WDA_INSTALL=1 MOBILE_IOS_HEADLESS=1 MOBILE_IOS_SIMCTL_LAUNCH=1 MOBILE_IDLE_PAUSE_SECS=0 MOBILE_APPIUM_LOG="$RUNNER_TEMP/appium.log"
+          export MOBILE_RUNNER_HOME="$RUNNER_TEMP/nha" MOBILE_WDA_PREBUILT="$RUNNER_TEMP/wda" MOBILE_IOS_HEADLESS=1 MOBILE_IOS_SIMCTL_LAUNCH=1 MOBILE_IDLE_PAUSE_SECS=0 MOBILE_APPIUM_LOG="$RUNNER_TEMP/appium.log"
+          if [ -n '${{ matrix.caiwda }}' ]; then export MOBILE_WDA_INSTALL=1; fi
           python tools/dien-thoai/chay.py ios "$RUNNER_TEMP/mr/target/release/mobile-runner" "$RUNNER_TEMP/anh" ${{ matrix.may }}
-      - if: failure()
+      - if: always()
         run: tail -60 "$RUNNER_TEMP/appium.log" | cut -c1-400
       - if: always()
         run: python tools/dien-thoai/xuat.py "$RUNNER_TEMP/anh"

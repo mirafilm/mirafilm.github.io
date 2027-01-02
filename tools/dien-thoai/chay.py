@@ -90,7 +90,7 @@ class May:
             s.tt = s.mcp.goi('start_android', target=s.ma, avd=s.ten, options={'gpu': 'swiftshader', 'memory_mb': 3072, 'cores': 2, 'scale': 1})
             s.sr = s.tt['serial']; s.mcp.goi('wait_ready', target=s.ma, android='foreground', timeout_ms=300000); s.os = lenh(ADB, '-s', s.sr, 'shell', 'getprop', 'ro.build.version.release').stdout.strip()
             lenh(ADB, '-s', s.sr, 'reverse', 'tcp:8765', 'tcp:8765')
-            lenh(ADB, '-s', s.sr, 'shell', 'am set-debug-app --persistent com.android.chrome; echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; settings put secure show_ime_with_hard_keyboard 1')
+            lenh(ADB, '-s', s.sr, 'shell', 'pm grant com.android.chrome android.permission.POST_NOTIFICATIONS; am set-debug-app --persistent com.android.chrome; echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; settings put secure show_ime_with_hard_keyboard 1')
             print('chrome', lenh(ADB, '-s', s.sr, 'shell', 'dumpsys package com.android.chrome | grep versionName').stdout.strip(), flush=True)
         print('SẴN SÀNG', s.ten, s.os, str(s.tt)[:300], flush=True)
     def url(s, u):
@@ -99,6 +99,13 @@ class May:
     def anh(s): return Image.open(io.BytesIO(s.mcp.goi('screenshot', target=s.ma))).convert('RGB')
     def cham(s, x, y): s.mcp.goi('tap', target=s.ma, x=x, y=y)
     def js(s, m, cho=40): return M.chay(s.ma, m, cho)
+
+
+class Simctl(May):   # Mobile Runner không bám được vào iPhone này: mở trang và chụp bằng công cụ của Xcode, không chạm được
+    def bat(s): s.os += ' (không qua Mobile Runner)'; print('DÙNG XCODE', s.ten, flush=True)
+    def anh(s):
+        f = '/tmp/%s.png' % s.ma; lenh('xcrun', 'simctl', 'io', s.uid, 'screenshot', f); return Image.open(f).convert('RGB')
+    def cham(s, x, y): raise RuntimeError('không chạm được khi chạy bằng Xcode')
 
 
 class Thu(May):   # Chromium thay điện thoại, để thử kịch bản
@@ -136,12 +143,13 @@ def soat(s):
     def chup(ma, toi_da, chuan):
         r = s.js(DO); n = min(toi_da, max(1, -(-r['cao'] // max(1, r['h'] - 60))))
         for i in range(n):
-            s.js(CUON + "_cuon().scrollTo({top:%d,behavior:'instant'});await new Promise(r=>setTimeout(r,450))" % (i * (r['h'] - 60))); s.anh().save('%s/%s-%s-%d.png' % (RA, s.ma, ma, i + 1))
+            s.js(CUON + "_cuon().scrollTo({top:%d,behavior:'instant'});await new Promise(r=>setTimeout(r,%d))" % (i * (r['h'] - 60), 1300 if LOAI == 'android' else 600)); s.anh().save('%s/%s-%s-%d.png' % (RA, s.ma, ma, i + 1))
         r.update(ma=ma, n=n); kq['kb'].append(r); print(s.ma, ma, {k: r[k] for k in ('w', 'h', 'cao', 'tran', 'ra', 'de', 'nho', 'cat', 'loi') if r[k]}, flush=True)
     def thu(ma, f):
         try: f()
         except Exception as e: kq['kb'].append({'ma': ma, 'hong': str(e)[:400]}); print('HỎNG', s.ma, ma, traceback.format_exc()[-700:], flush=True)
         json.dump(kq, open('%s/%s.json' % (RA, s.ma), 'w'), ensure_ascii=False, indent=1)
+    if LOAI == 'android': thu('khoi-dong', lambda: (mo('/', {}, '', ''), time.sleep(25)))   # máy ảo vẽ bằng CPU, lần mở đầu rất chậm
     for ma, u, ls, mau, sau, n in KB:
         thu(ma, lambda: (mo(u, ls, mau, sau), chup(ma, n, 0)))
     def booth():
@@ -182,9 +190,10 @@ def main():
     url = open(f[0]).read().strip(); san = []
     for t in MAY:   # bật lần lượt cho đỡ tốn bộ nhớ
         m = May(t, MCP(url))
-        for lan in (1, 2):
-            try: m.bat(); san.append(m); break
-            except Exception as e: print('KHÔNG BẬT ĐƯỢC', t, lan, str(e)[:900], flush=True)
+        try: m.bat(); san.append(m)
+        except Exception as e:
+            print('KHÔNG BẬT ĐƯỢC', t, str(e)[:900], flush=True)
+            if LOAI == 'ios' and getattr(m, 'uid', ''): m.__class__ = Simctl; m.bat(); san.append(m)
     if not san: sys.exit('không bật được máy nào')
     with cf.ThreadPoolExecutor(len(san)) as e: list(e.map(soat, san))
     try:   # ảnh cửa sổ Studio với các máy đang mở
