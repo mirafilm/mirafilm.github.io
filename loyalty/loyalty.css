@@ -19,8 +19,7 @@
 .ly-lo h2{margin:0;text-transform:none;letter-spacing:0;font:600 19px/25px var(--serif);color:var(--cream)}
 .ly-lo .ly-ds .m{color:var(--gold)}
 .ly-ds small{display:block;font-size:12px;line-height:17px;color:var(--muted)}
-.hdr:has(.ly-logo){position:static}
-.ly-logo{display:block;flex:none;margin:4px 0}.ly-logo img{display:block;height:72px;width:auto}
+.ly-logo{display:flex;align-items:center;min-width:44px;min-height:44px;flex:none;color:var(--cream)}.ly-logo .mf{display:block;height:30px;width:auto}
 .ly-ds{list-style:none;margin:0;padding:0}
 .ly-ds li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:19px}
 .ly-ds .m{font:600 17px/1 var(--serif);color:var(--muted);font-variant-numeric:lining-nums tabular-nums}

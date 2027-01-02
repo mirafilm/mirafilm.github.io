@@ -60,7 +60,7 @@
   }
   function render() {
     var t = T[MF.L], bad = !!S.loi, ok = !!so(S.sdt);
-    var h = MF.bar() + MF.header('').replace(MF.LOGO, '<a class="ly-logo" href="/" aria-label="' + t.home + '"><img src="/chon-anh/logo.png" width="137" height="72" alt="Mirafilm Photobooth"></a>') + '<div class="ly"><h1 class="ly-h1">' + t.h1 + '</h1><p class="small muted lead">' + t.lead + '</p>' +
+    var h = MF.bar() + MF.header('').replace(MF.LOGO, '<a class="ly-logo" href="/" aria-label="' + t.home + '">' + MF.LOGO + '</a>') + '<div class="ly"><h1 class="ly-h1">' + t.h1 + '</h1><p class="small muted lead">' + t.lead + '</p>' +
       '<label class="fld"><span class="small muted">' + t.phone + '</span><input id="sdt" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="09xxxxxxxx" value="' + E(S.sdt) + '"' + (bad ? ' class="bad" aria-invalid="true"' : '') + ' aria-describedby="sdt-h"></label>' +
       '<span class="xs muted hint' + (bad ? ' bad' : '') + '" id="sdt-h" style="margin-top:-6px" aria-live="polite">' + (bad ? E(S.loi) : t.hint) + '</span>' +
       '<button type="button" class="pill gold ico" id="go"' + (!ok || S.dang ? ' disabled' : '') + '>' + t.go + '<span class="ic">' + MF.IC.tim + '</span></button></div>';

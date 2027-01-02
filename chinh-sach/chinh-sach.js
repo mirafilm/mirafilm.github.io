@@ -29,6 +29,7 @@
       (coKq ? '<li><b>Loyalty Program:</b> name and phone number, the date and branch of each visit you collect, and rewards used. Only to count visits and give rewards; we never send marketing messages. Collected only when you tick the consent box. See <a href="#khach-than-thiet">Loyalty Program</a>.</li>' : '') +
       '<li><b>Album feedback:</b> rating, reasons and comments. Used to improve our service; it is not linked to your name or phone number.</li>' +
       '<li><b>Messages</b> you send us on social media or messaging apps: to reply to you.</li>' +
+      (c.tro_ly_web && c.tro_ly_web.bat === true ? '<li><b>Ask us (AI assistant on this website):</b> an AI answers your questions. Your messages go to the AI service provider only to write the reply; phone numbers are masked first and Mirafilm does not store the chat. To limit misuse we count requests with a daily code made from your IP address; we do not store the address itself. Please do not type personal details there.</li>' : '') +
       '<li><b>Security cameras</b> in our shops: for safety, handling complaints and checking service quality. Footage is overwritten automatically after a few days.</li></ul>' +
       '<h3>Legal basis</h3><p>Your consent, performing the service you ask for, and legal duties (invoices, accounting).</p>' +
       '<h3>How long we keep it</h3><ul>' +
@@ -84,6 +85,7 @@
       (coKq ? '<li><b>Khách hàng thân thiết:</b> tên, số điện thoại, ngày và chi nhánh của các lượt bạn tích, quà đã dùng. Chỉ để tính lượt và tặng quà, không gửi tin quảng cáo. Chỉ lưu khi bạn tick ô đồng ý. Xem mục <a href="#khach-than-thiet">Khách hàng thân thiết</a>.</li>' : '') +
       '<li><b>Góp ý trên album:</b> mức hài lòng, lý do, ghi chú. Dùng để cải thiện chất lượng phục vụ; không gắn với tên hay số điện thoại của bạn.</li>' +
       '<li><b>Tin nhắn</b> bạn gửi qua các trang mạng xã hội, ứng dụng nhắn tin: để trả lời bạn.</li>' +
+      (c.tro_ly_web && c.tro_ly_web.bat === true ? '<li><b>Hỏi tiệm (trợ lý AI trên web):</b> AI trả lời câu hỏi của bạn. Tin bạn gõ được gửi tới nhà cung cấp dịch vụ AI chỉ để soạn câu trả lời; số điện thoại được che trước khi gửi và Mirafilm không lưu đoạn chat. Để chống lạm dụng, hệ thống đếm lượt hỏi bằng mã đổi mỗi ngày tạo từ địa chỉ IP, không lưu địa chỉ gốc. Bạn đừng gõ thông tin cá nhân ở đó nhé.</li>' : '') +
       '<li><b>Camera an ninh</b> tại tiệm: để bảo đảm an toàn, giải quyết khiếu nại và kiểm tra chất lượng phục vụ. Hình tự ghi đè sau vài ngày.</li></ul>' +
       '<h3>Cơ sở xử lý</h3><p>Sự đồng ý của bạn, việc thực hiện dịch vụ bạn yêu cầu, và nghĩa vụ theo pháp luật (hoá đơn, kế toán).</p>' +
       '<h3>Thời gian lưu</h3><ul>' +

@@ -9,6 +9,7 @@
   function tp() { return L === 'en' ? 'HCM City' : 'TP HCM'; }
   function quan(o) {
     Object.defineProperty(o, 'd', { get: function () { return L === 'en' ? 'D' + o.so : o.q; } });
+    Object.defineProperty(o, 'dn', { get: function () { return L === 'en' ? 'D' + o.so : 'Quận ' + o.so; } });   // 02/01/2027 (Hào): ô chọn chi nhánh ghi "Quận 1", bản tiếng Anh giữ "D1"
     Object.defineProperty(o, 'dtp', { get: function () { return o.d + ', ' + tp(); } });
     Object.defineProperty(o, 'ten', { get: function () { return (L === 'en' ? 'District ' : 'Quận ') + o.so + ', ' + tp(); } });
     return o;
@@ -61,9 +62,11 @@
     Z.im.style.transform = s === 1 ? '' : 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
     Z.im.parentNode.classList.toggle('zoom', s > 1.01);
   }
-  function zoom(s, x, y, troi) {   // giữ mép ảnh không rời mép khung
+  function day(v, m) { return Math.abs(v) <= m ? v : (v < 0 ? -1 : 1) * (m + (Math.abs(v) - m) * .28); }   // kéo quá mép: ảnh nặng dần, thả tay thì về chỗ
+  function zoom(s, x, y, troi, keo) {   // giữ mép ảnh không rời mép khung
     var K = khungLb(), mx, my; s = Math.max(1, Math.min(5, s));
     mx = Math.max(0, (Z.im.offsetWidth * s - K.w) / 2); my = Math.max(0, (Z.im.offsetHeight * s - K.h) / 2);
+    if (keo) { datZ(s, day(x, mx), day(y, my)); return; }
     datZ(s, Math.max(-mx, Math.min(mx, x)), Math.max(-my, Math.min(my, y)), troi);
   }
   function anhLb(e) {   // ảnh đang xem; ảnh khác thì tính lại từ cỡ thường
@@ -87,7 +90,8 @@
     if (!G || !Z.im.isConnected) return; var tc = e.touches;
     if (G.k === 2) { if (tc.length < 2) return; var g = giua(tc, khungLb()), s = Math.max(.85, Math.min(5, G.s0 * g.d / G.d0)); datZ(s, g.x - G.ux * s, g.y - G.uy * s); return; }   // điểm giữa 2 ngón đứng yên trên ảnh
     var dx = tc[0].clientX - G.x0, dy = tc[0].clientY - G.y0; if (Math.hypot(dx, dy) > 8) G.di = true;
-    if (Z.s > 1.01) zoom(Z.s, G.tx + dx, G.ty + dy);
+    if (Z.s > 1.01) zoom(Z.s, G.tx + dx, G.ty + dy, false, true);
+    else if (G.di && Math.abs(dx) > Math.abs(dy)) { Z.im.style.transition = 'none'; Z.im.style.transform = 'translateX(' + day(dx, 60) + 'px)'; }
   }, { passive: true });
   function veKhung() { zoom(Z.s < 1.05 ? 1 : Z.s, Z.x, Z.y, true); }
   document.addEventListener('touchend', function (e) {
@@ -97,7 +101,8 @@
     if (g.k === 2 || !g.moi) { veKhung(); return; }
     var t = e.changedTouches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0;
     if (Z.s <= 1.01 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { bam(dx > 0 ? '[data-lbs="-1"]' : '[data-lbs="1"]'); return; }
-    if (g.di || Date.now() - g.t0 > 300) return;
+    if (g.di) { veKhung(); return; }
+    if (Date.now() - g.t0 > 300) return;
     if (Date.now() - cham.t < 320 && Math.hypot(g.x0 - cham.x, g.y0 - cham.y) < 40) { cham.t = 0; if (e.cancelable) e.preventDefault(); phongThu(g.x0, g.y0); return; }   // chặn để máy không bắn thêm dblclick
     cham = { t: Date.now(), x: g.x0, y: g.y0 };
   }, { passive: false });
@@ -145,9 +150,14 @@
   function langToggle() {
     return '<div class="lang"><button type="button" data-lang="vi" class="' + (L === 'vi' ? 'on' : '') + '">VI</button><button type="button" data-lang="en" class="' + (L === 'en' ? 'on' : '') + '">EN</button></div>';
   }
+  // 02/01/2027: nút mở khung chat "Hỏi tiệm" (chung/hoi-tiem.js), chỉ khi cấu hình bật tro_ly_web
+  function nutHoi(lop) {
+    if (!CFG || !CFG.tro_ly_web || CFG.tro_ly_web.bat !== true) return '';
+    return '<button type="button" class="' + (lop || 'nutHoi') + '" data-hoi><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg><span>' + (L === 'vi' ? 'Hỏi tiệm' : 'Ask us') + '</span></button>';
+  }
   function header(title, back) {
     return '<header class="hdr"><div class="hdr-row">' + (back ? '<a href="' + back + '" aria-label="' + (L === 'vi' ? 'Quay lại' : 'Back') + '" style="color:var(--on-velvet);display:flex"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>' : LOGO) +
-      '<h1 class="hdr-title">' + esc(title) + '</h1>' + langToggle() + '</div></header>';
+      '<h1 class="hdr-title">' + esc(title) + '</h1>' + nutHoi() + langToggle() + '</div></header>';
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-lang]'); if (b) setLang(b.getAttribute('data-lang')); });
 
@@ -200,14 +210,14 @@
     pre(fn, args).then(function (d) { ok && ok(d); }, function (e) { fail && fail(e); });
   }
   // Bước 2 (04/12): đặt lịch + bốc số chạy trên Cloudflare khi cấu hình có may_chu_dat_lich (Apps Script vẫn tự chuyển lệnh nếu trang dùng bản cũ)
-  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlMo|dlXem|dlHuy|dlNgayDoi|dlDoi|btKq)$/, CFGP = null;
+  var DL_HAM = /^(bsThongTin|bsBang|bsLaySo|bsTimVe|bsRoiHang|dlChiNhanh|dlThongTin|dlSlots|dlDat|dlTim|dlMo|dlXem|dlHuy|dlNgayDoi|dlDoi|btKq|btHoiTiem|btDiemGoogle)$/, CFGP = null;
   function dlMayChu(fn) {
     if (!DL_HAM.test(fn)) return Promise.resolve(EXEC);
     if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
     return CFGP.then(function (c) { return (c && c.may_chu_dat_lich) ? String(c.may_chu_dat_lich).replace(/\/+$/, '') + '/' : EXEC; });
   }
   // Chống spam Turnstile (04/12): chỉ khi cau-hinh có turnstile.site_key; lấy token ngay trước dlDat / bsLaySo (khách thường không phải bấm gì)
-  var TS_HAM = /^(dlDat|bsLaySo|btKq)$/, TSP = null;
+  var TS_HAM = /^(dlDat|bsLaySo|btKq|btHoiTiem)$/, TSP = null;
   function tsKhoa() { if (!CFGP) CFGP = fetch('/cau-hinh/mirafilm.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; }); return CFGP.then(function (c) { return ((c && c.turnstile) || {}).site_key || ''; }); }
   function tsNap() {   // chỉ nạp thư viện; mỗi lần cần token thì dựng ô mới (callback phải gắn lúc render)
     if (!TSP) TSP = tsKhoa().then(function (k) {
@@ -277,7 +287,7 @@
   function page(fn) { renderFn = fn; document.documentElement.lang = L; ready(fn); }
   function toast(msg) { var t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 2600); }
   function q(name) { var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
-  window.MF = { tp: tp, api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, IC: IC, CLAP: IC.lich /* cho trang cũ còn trong bộ nhớ đệm */, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, page: page, toast: toast, q: q, setLang: setLang, lienHe: lienHe };
+  window.MF = { tp: tp, api: api, pre: pre, ls: ls, LIVE: LIVE, ve: ve, IC: IC, CLAP: IC.lich /* cho trang cũ còn trong bộ nhớ đệm */, CFG: null, R: R, ready: ready, LOGO: LOGO, PH: PH, TL: TL, BR: BR, KIND: KIND, VERT: VERT, get L() { return L; }, tr: tr, esc: esc, img: img, srcset: srcset, money: money, bar: bar, header: header, langToggle: langToggle, nutHoi: nutHoi, page: page, toast: toast, q: q, setLang: setLang, lienHe: lienHe };
   function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.json(); }); }
   // 06/12: trang có data-nhanh (trang chủ, Phòng) vẽ ngay từ bản cấu hình đã lưu trong phiên (sessionStorage), rồi vẫn tải bản mới;
   // bản mới khác thì vẽ lại. Nhờ vậy trang hiện ngay khi chuyển trang và hiệu ứng ảnh phòng nối được giữa 2 trang.
