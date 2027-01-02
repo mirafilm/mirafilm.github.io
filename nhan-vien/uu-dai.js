@@ -243,23 +243,30 @@
     if (GUI[id]) return; var cu = khach(id), lan = ''; if (MO && MO.id === id) MO.bao = '';
     a.da = cu.da; if (lenh === 'kmLay') lan = a.lan = soLan(); GUI[id] = 1; SO_GHI++; veDs();
     A.nv(lenh, a).then(function (x) { delete GUI[id]; SO_GHI++;
-      // máy chủ nhận lệnh có kèm số lượt đang thấy: lần rớt trước chắc chắn chưa ghi. Lệnh sửa, gắn mã thì không xét số lượt nên vẫn phải đối chiếu
-      if (/^km(Lay|Dung|BoDung)$/.test(lenh)) delete TREO[id]; else if (TREO[id]) TREO[id].forEach(function (l) { l.da += lenh === 'kmGan' ? a.ds.length : 0; l.dung = x.dung; });
+      // máy chủ nhận lệnh có kèm số lượt đang thấy thì số lượt mới là đúng, chỉ còn ngóng mã của lần rớt trước. Lệnh sửa, gắn mã thì không xét số lượt nên vẫn phải đối chiếu
+      if (/^km(Lay|Dung|BoDung)$/.test(lenh)) TREO[id] = (TREO[id] || []).filter(function (l) { l.luc = 0; return l.lan; }); else if (TREO[id]) TREO[id].forEach(function (l) { l.da += lenh === 'kmGan' ? a.ds.length : 0; l.dung = x.dung; });
       f(x); }, function (er) {
-      var bao = function () { delete GUI[id]; SO_GHI++; if (MO && MO.id === id) MO.bao = t; else if (SEG === 'km') alertNho(t); veDs(); }, t = er.message;
+      var t = er.message, san = '', dangBao = function () { return MO && MO.id === id ? MO.bao : ''; }, khoaThe = function () { if (MO && MO.id === id) MO.khoa = 1; else NHAC[id] = Date.now(); }, bao = function () {
+        delete GUI[id]; SO_GHI++; if (!MO || MO.id !== id) { if (SEG === 'km') alertNho(t); veDs(); return; }
+        if (t === er.message && san) { MO.bao = san; if (mang) khoaThe(); } else MO.bao = t; veDs();   // danh sách tải xen vào đã báo trước thì giữ câu đó, không đè câu "thử lại" lên
+      };
       var mang = er.name !== 'Error' || /Mất kết nối|Lỗi máy chủ/.test(er.message);   // không biết máy chủ đã ghi chưa. Cổng mạng trả trang lỗi, trả lời đứt giữa chừng cũng vậy. Còn lại là máy chủ từ chối, chắc chắn chưa ghi
       if (mang) (TREO[id] = TREO[id] || []).push({ lan: lan, da: cu.da, dung: cu.dung, luc: Date.now() });
       // lỗi thì tải lại khách này để biết lần vừa bấm đã ghi chưa
       A.nv('kmTim', { q: cu.sdt || cu.ten }).then(function (d) {
-        var r = d.ds.filter(function (x) { return x.id === id; })[0]; if (!r) { bao(); return; }
+        var r = d.ds.filter(function (x) { return x.id === id; })[0]; san = dangBao(); if (!r) { bao(); return; }
         var co = (XONG[id] || []).length, khoa = doiChieu(r), truoc = (XONG[id] || []).length - co, n = lan ? r.ma.filter(function (m) { return m.lan === lan; }).length : 0;
         if (khoa) t = LUOT_DOI; else if (n) t = daLay(n, cu);
-        else if (lan && !mang && truoc) t = 'Lần bấm trước đã lấy được ' + truoc + ' mã ở trên. Lần này chưa lấy thêm.' + (/vừa được trừ lượt/.test(t) ? '' : ' ' + t);
+        else if (truoc && (lan || mang)) {
+          t = 'Lần bấm trước đã lấy được ' + truoc + ' mã ' + noiMa(cu) + '. ' + (mang ? 'Lần này mất mạng, chưa rõ đã ghi chưa. Đóng khách này, mở lại xem số lượt rồi mới bấm tiếp' : 'Lần này chưa lấy thêm.' + (/vừa được trừ lượt/.test(t) ? '' : ' ' + t));
+          if (mang) khoaThe();
+        }
         bao(); capNhat(r);
-      }, bao);
+      }, function () { san = dangBao(); bao(); });
     });
   }
-  function daLay(n, r) { return 'Đã lấy được ' + n + ' mã ' + (SEG === 'km' && khach(r.id) ? 'ở trên' : 'cho ' + (r.ten || 'khách') + ', xem ở mục Mã giảm giá') + '. Không cần bấm lại'; }
+  function noiMa(r) { return SEG === 'km' && khach(r.id) ? 'ở trên' : 'cho ' + (r.ten || 'khách') + ', xem ở mục Mã giảm giá'; }
+  function daLay(n, r) { return 'Đã lấy được ' + n + ' mã ' + noiMa(r) + '. Không cần bấm lại'; }
   function soLan() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10); }
   // Mỗi lần có dữ liệu mới của khách mà trước đó có lần bấm bị rớt mạng (TREO). Thấy mã mang số của lần đó thì đưa lên thẻ và báo đã lấy.
   // Số lượt đổi mà không phải do mã đó thì nhắc xem lại và khoá nút, kẻo câu "thử lại" cũ làm bấm trừ thêm lần nữa. Thẻ đang đóng thì để dành câu nhắc (NHAC) tới lúc mở. → true khi khoá
