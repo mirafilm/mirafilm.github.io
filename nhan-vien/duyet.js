@@ -16,7 +16,7 @@
       return '<div class="dy-m" style="padding:12px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(x.ten) + ' | ' + (x.loai === 'doi' ? 'đổi ca, làm thay ' + e(x.thay) : 'xoay gấp') + '</b><span class="cai">' + e(x.luc.slice(11, 16)) + '</span></div>' +
         '<p class="cai" style="margin:2px 0 6px">' + e(x.cn) + ' | ' + thuR(x.ngay) + ' | ' + e(x.ca) + ' ' + gioCa(x.gio) + (x.ly_do ? ' | ' + e(x.ly_do) : '') + '</p>' +
         (x.sau_bd ? '<p class="cai" style="color:var(--cam);margin:0 0 6px">Gửi khi ca đã bắt đầu. Ghi chú cho phép mới duyệt được.</p>' : '') +
-        '<input id="dyGc' + e(x.id) + '" placeholder="' + (x.sau_bd ? 'Ghi chú cho phép (bắt buộc)' : 'Ghi chú (không bắt buộc)') + '" maxlength="150" style="padding:9px;font-size:15px">' +
+        '<input id="dyGc' + e(x.id) + '" placeholder="' + (x.sau_bd ? 'Ghi chú cho phép (bắt buộc)' : 'Ghi chú (không bắt buộc)') + '" maxlength="150" style="padding:9px;font-size:16px">' +
         '<div class="dy-nut"><button class="kn" data-dd="' + e(x.id) + '">Duyệt</button><button class="kn2" data-dt="' + e(x.id) + '">Không duyệt</button></div></div>';
     }).join('') + '</div>';
     // 18/12 Đổi chéo 2 chi nhánh: mỗi quản lý duyệt nửa chi nhánh mình; đủ 2 duyệt mới đổi lịch
@@ -31,7 +31,7 @@
       return '<div class="dy-m" style="padding:12px 0;border-top:1px solid var(--vien)"><div class="hang2"><b style="font-weight:600">' + e(x.a.ten) + ' đổi với ' + e(x.b.ten) + '</b><span class="cai">' + e(x.luc.slice(11, 16)) + '</span></div>' +
         (x.ly_do ? '<p class="cai" style="margin:2px 0 0">' + e(x.ly_do) + '</p>' : '') + nuaCheo(x, x.a, x.duyetA) + nuaCheo(x, x.b, x.duyetB) +
         (x.tt === 'cho_b' ? '<p class="cai" style="margin:4px 0 0">Chờ ' + e(x.b.ten) + ' đồng ý trước.</p>'
-          : minh ? '<input id="chGc' + x.id + '" placeholder="Ghi chú (không bắt buộc)" maxlength="150" style="padding:9px;font-size:15px;margin-top:4px">' +
+          : minh ? '<input id="chGc' + x.id + '" placeholder="Ghi chú (không bắt buộc)" maxlength="150" style="padding:9px;font-size:16px;margin-top:4px">' +
             '<div class="dy-nut"><button class="kn" data-cd="' + x.id + '">Duyệt phần ' + e([x.duyetA && x.a.cn, x.duyetB && x.b.cn].filter(Boolean).join(' + ')) + '</button><button class="kn2" data-ct="' + x.id + '">Không duyệt</button></div>'
             : '<p class="cai" style="margin:4px 0 0">Bạn đã duyệt. Chờ quản lý chi nhánh kia, đủ 2 bên mới đổi lịch.</p>') + '</div>';
     }).join('') + '</div>';

@@ -19,12 +19,12 @@ var KHO_LO = 'TK', KHO_CHI = false, KHO_MO = '', KHO_D = null, KHO_THEO = { to_p
     '.khoTab{display:flex;gap:6px;align-items:center;margin:0 0 6px;flex-wrap:wrap}.khoTab button{height:34px;border-radius:999px;padding:0 14px;border:1px solid var(--vien);background:none;color:inherit;font:inherit;font-size:14px}' +
     '.khoTab button.on{background:var(--lom);border-color:var(--vang);color:var(--vang)}.khoTab button i{font-style:normal;color:var(--do);margin-left:5px;font-weight:600}.khoTab .chi{margin-left:auto;font-size:13px;padding:0 12px}' +
     '.khoBang{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;table-layout:fixed}.khoBang th{position:sticky;top:0;background:var(--nen,#1b1411);z-index:1;font-size:12px;color:var(--phu);font-weight:500;padding:6px 2px;text-align:center;border-bottom:1px solid var(--vien)}' +
-    '.khoBang th:first-child{text-align:left;padding-left:0}.khoBang td{padding:7px 2px;border-bottom:1px solid var(--vien);text-align:center;vertical-align:middle}.khoBang td.t{text-align:left;padding:7px 6px 7px 0;line-height:1.3;overflow-wrap:anywhere}' +
+    '.khoBang th:first-child{text-align:left;padding-left:0}.khoBang td{padding:7px 2px;border-bottom:1px solid var(--vien);text-align:center;vertical-align:middle}.khoBang td.t{text-align:left;padding:7px 6px 7px 0;line-height:1.3;white-space:normal;overflow-wrap:break-word}' +
     '.khoBang td.t small{display:block;color:var(--phu);font-size:11px}.khoBang .g td{color:var(--vang);font-size:12px;font-weight:600;text-align:left;padding:12px 0 4px;border-bottom:0}' +
     '.khoBang td.n{font-size:15px}.khoBang td.n small{display:block;font-size:11px;color:var(--phu);line-height:1.1}.khoBang td.duoi{color:var(--do);background:rgba(200,60,50,.14)}.khoBang td.trong{color:var(--phu);opacity:.5}' +
     '.khoBang td.d{font-weight:600;color:var(--phu)}.khoBang td.d.co{color:var(--do)}.khoBang tr.r{cursor:pointer}.khoBang tr.r.mo td{border-bottom:0;background:var(--lom)}.khoBang .gy{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--vang);margin-left:5px;vertical-align:2px}' +
-    '.khoBang tr.ct td{background:var(--lom);text-align:left;padding:2px 10px 12px;font-size:13px;line-height:1.5}.khoCt p{margin:0 0 4px}.khoCt .ln{color:var(--phu)}.khoCt .bl{border-top:1px solid var(--vien);margin-top:8px;padding-top:8px}' +
-    '.khoCt .bl p{margin:0 0 6px}.khoCt .bl small{color:var(--phu)}.khoCt textarea{width:100%;min-height:54px;border-radius:10px;padding:8px;font:inherit;font-size:14px;box-sizing:border-box}' +
+    '.khoBang tr.ct td{background:var(--lom);text-align:left;white-space:normal;padding:2px 10px 12px;font-size:13px;line-height:1.5}.khoCt p{margin:0 0 4px}.khoCt .ln{color:var(--phu)}.khoCt .bl{border-top:1px solid var(--vien);margin-top:8px;padding-top:8px}' +
+    '.khoCt .bl p{margin:0 0 6px}.khoCt .bl small{color:var(--phu)}.khoCt textarea{width:100%;min-height:54px;border-radius:10px;padding:8px;font:inherit;font-size:16px;box-sizing:border-box}' +
     '.khoCt .n{margin-top:6px;display:block}.khoTrong{color:var(--phu);font-size:14px;margin:8px 0}' +
     '.kgTom{font-size:13px;color:var(--phu);margin:4px 0 6px;line-height:1.5}.kgTom b{color:inherit}' +
     '.kgTuan{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;margin-top:4px}.kgTuan th{font-size:11px;color:var(--phu);font-weight:500;text-align:right;padding:4px 2px;border-bottom:1px solid var(--vien)}.kgTuan th:first-child,.kgTuan td:first-child{text-align:left}' +
@@ -153,7 +153,7 @@ function khoVe(d) {
     if (g.nhom !== nhom) { nhom = g.nhom; rows += '<tr class="g"><td colspan="' + (n + 2) + '">' + esc(nhom) + '</td></tr>'; }
     var k = KHO_LO + '|' + g.ten, mo = KHO_MO === k, coGy = ((d.gy || {})[k] || []).length;
     rows += '<tr class="r' + (mo ? ' mo' : '') + '" onclick="khoMoDong(\'' + khoK(k) + '\')"><td class="t">' + esc(g.ten) + (coGy ? '<span class="gy" title="Có góp ý"></span>' : '') +
-      '<small>' + (KHO_LO === 'TK' ? 'min ' + khoSl(g.min) + ' ' + esc(g.dvt).toLowerCase() + (khoDpHet(g.ten) ? ' · <span style="color:var(--do)">hết ~' + kgN(khoDpHet(g.ten)) + '</span>' : '') : 'chuẩn ' + khoSl(g.min)) + '</small></td>' +
+      '<small>' + (KHO_LO === 'TK' ? 'min ' + khoSl(g.min) + ' ' + esc(g.dvt).toLowerCase() + (khoDpHet(g.ten) ? ' · <span style="color:var(--do);white-space:nowrap">hết ~' + kgN(khoDpHet(g.ten)) + '</span>' : '') : 'chuẩn ' + khoSl(g.min)) + '</small></td>' +
       cot.map(function (c) {
         var m = g.o[c]; if (!m) return '<td class="n trong">·</td>';
         var v = m.uoc != null ? m.uoc : m.ton;
