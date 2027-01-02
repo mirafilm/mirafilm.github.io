@@ -1,0 +1,77 @@
+# Soát giao diện trên iPhone và Android giả lập bằng Mobile Runner (mã nguồn mở, ghim đúng 1 bản đã đọc).
+# Không dùng khoá nào, không gọi máy chủ thật: mọi dữ liệu là mẫu (tools/dien-thoai/may_chu.py).
+name: Soát điện thoại giả lập
+on:
+  push:
+    branches: ['claude/project-thread-692tvm']
+    paths: ['tools/dien-thoai/**', '.github/workflows/dien-thoai.yml']
+permissions:
+  contents: read
+concurrency: { group: 'dien-thoai-${{ github.ref }}', cancel-in-progress: true }
+env:
+  MR: 461a6ff2cf907197a244971711efe88de84f6c19
+  PYTHONUNBUFFERED: '1'
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - name: Dựng Mobile Runner
+        run: |
+          git clone -q https://github.com/nassim-arifette/mobile-runner "$RUNNER_TEMP/mr" && cd "$RUNNER_TEMP/mr" && git checkout -q "$MR" && cargo build --release --locked 2>&1 | tail -2
+          pip install -q playwright==1.63.0 pillow && playwright install chromium | tail -1
+      - name: Tạo 2 máy Android
+        run: |
+          sudo chown "$(id -u)" /dev/kvm
+          t="$ANDROID_HOME/cmdline-tools/latest/bin"; img="system-images;android-35;google_apis;x86_64"
+          "$t/sdkmanager" --install platform-tools emulator "$img" > /dev/null
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"; export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$t/avdmanager" create avd -n May_nho_360 -k "$img" -d small_phone
+          echo no | "$t/avdmanager" create avd -n Pixel_7 -k "$img" -d pixel_7
+      - name: Soát
+        env: { MOBILE_ANDROID_ACCEL: 'on', MOBILE_ANDROID_BOOT_TIMEOUT_SECS: '300', MOBILE_ANDROID_CONSOLE: '0', MOBILE_IDLE_PAUSE_SECS: '0' }
+        run: MOBILE_RUNNER_HOME="$RUNNER_TEMP/nha" python tools/dien-thoai/chay.py android "$RUNNER_TEMP/mr/target/release/mobile-runner" "$RUNNER_TEMP/anh" May_nho_360 Pixel_7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android, path: '${{ runner.temp }}/anh', retention-days: 1 }
+  iphone:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ten: ios18, os: macos-15, may: '"iPhone SE (3rd generation)" "iPhone 16 Pro Max"' }
+          - { ten: ios26, os: macos-26, may: '"iPhone 17"' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v6
+        with: { node-version: '24' }
+      - name: Dựng Mobile Runner
+        run: |
+          git clone -q https://github.com/nassim-arifette/mobile-runner "$RUNNER_TEMP/mr" && cd "$RUNNER_TEMP/mr" && git checkout -q "$MR" && cargo build --release --locked 2>&1 | tail -2
+          pip install -q playwright==1.63.0 pillow && playwright install chromium | tail -1
+      - name: Cài Appium và WebDriverAgent
+        run: |
+          echo "APPIUM_HOME=$RUNNER_TEMP/appium" >> "$GITHUB_ENV"; export APPIUM_HOME="$RUNNER_TEMP/appium"
+          npm install --global --no-audit --no-fund appium@3.9.1 | tail -1; appium driver install xcuitest@12.12.4 2>&1 | tail -2
+          xcodebuild -version; xcrun simctl list devices available | grep iPhone
+          p="$(find "$APPIUM_HOME" -name WebDriverAgent.xcodeproj -type d -print -quit)"
+          xcodebuild -quiet build-for-testing -project "$p" -scheme WebDriverAgentRunner -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/wda" CODE_SIGNING_ALLOWED=NO
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+      - name: Soát
+        run: |
+          export MOBILE_RUNNER_HOME="$RUNNER_TEMP/nha" MOBILE_WDA_PREBUILT="$RUNNER_TEMP/wda" MOBILE_WDA_INSTALL=1 MOBILE_IOS_HEADLESS=1 MOBILE_IOS_SIMCTL_LAUNCH=1 MOBILE_IDLE_PAUSE_SECS=0 MOBILE_APPIUM_LOG="$RUNNER_TEMP/appium.log"
+          python tools/dien-thoai/chay.py ios "$RUNNER_TEMP/mr/target/release/mobile-runner" "$RUNNER_TEMP/anh" ${{ matrix.may }}
+      - if: failure()
+        run: tail -60 "$RUNNER_TEMP/appium.log" | cut -c1-400
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: '${{ matrix.ten }}', path: '${{ runner.temp }}/anh', retention-days: 1 }
