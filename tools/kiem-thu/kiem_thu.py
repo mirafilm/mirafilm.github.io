@@ -1020,8 +1020,24 @@ async def kiem_chot_ql(b):   # 02/01/2027: quản lý gửi chốt ca lúc mạn
         if await pg.locator('[data-hoi="%s"][data-gt="%s"]' % (cau, g)).count(): await pg.click('[data-hoi="%s"][data-gt="%s"]' % (cau, g)); await pg.wait_for_timeout(60)
     await pg.evaluate("""() => { const f = window.fetch; window.fetch = (u, o) => /"ccGui"/.test((o && o.body) || '') ? new Promise(r => { window.__tha = r; }).then(() => f(u, o)) : f(u, o); }"""); await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(200)
     k = 'mfcc|CN1|2026-12-04|Ca 2'; dang = await pg.evaluate("!!window.__tha"); await pg.click('#tabChot [data-cn2="CN3"]'); await pg.wait_for_timeout(500)
-    await pg.evaluate("k => { const v = JSON.parse(localStorage.getItem(k)); v.chuLay = 7; v._luc++; localStorage.setItem(k, JSON.stringify(v)); window.__tha && window.__tha(); }", k); await pg.wait_for_timeout(700); t = await pg.inner_text('#mfToast')
+    await pg.evaluate("k => { const v = JSON.parse(localStorage.getItem(k)); v.chuLay = 7; v.nhan = 1234000; v._luc++; localStorage.setItem(k, JSON.stringify(v)); window.__tha && window.__tha(); }", k); await pg.wait_for_timeout(700); t = await pg.inner_text('#mfToast')
     kt(dang and 'Đã gửi chốt ca Ca 2 CN1' in t and 'còn trong nháp, chưa gửi' in t and (await pg.evaluate("k => JSON.parse(localStorage.getItem(k) || '{}').chuLay", k)) == 7, 'chốt ca: quản lý sửa tiếp lúc đang gửi → giữ số vừa sửa, báo còn nháp chưa gửi (%s)' % t)
+    ql0 = PHIEN_GIA['ql']; PHIEN_GIA['ql'] = False; await pg.click('#tabChot [data-cn2="CN1"]'); await pg.wait_for_timeout(500)
+    kt('Cần sửa thì nhắn quản lý' in await pg.inner_text('#tabChot') and await pg.input_value('#ccNhan') == '8.000.000', 'chốt ca: ca đã khoá thì hiện số đã gửi, không hiện nháp của quản lý trên máy chung')
+    th0 = PHIEN_GIA.get('ccThem'); PHIEN_GIA['ccThem'] = {**(th0 or {}), 'cn2': True, 'ckTD': True, 'sb': {'tm': 0, 'ck': 50000}, 'doiTien': {'t': 20000, 'ds': [{'tien': 20000, 'gio': '17:58'}]}}
+    nh0 = await pg.evaluate("k => localStorage.getItem(k)", k); await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500); co = await pg.locator('#ccTayMo').count()
+    await pg.evaluate("document.getElementById('ccTayMo') && document.getElementById('ccTayMo').click()"); kt(co == 1 and nh0 == await pg.evaluate("k => localStorage.getItem(k)", k), 'chốt ca: ca đã khoá, bấm nút nào cũng không đè nháp của quản lý (%s)' % co)
+    PHIEN_GIA.pop('ccThem') if th0 is None else PHIEN_GIA.update(ccThem=th0)
+    PHIEN_GIA['ql'] = ql0
+    # đang gửi thì khoá ô tiền, số gõ trong lúc chờ không thể lạc khỏi bản gửi
+    await pg.evaluate("k => { localStorage.removeItem(k); window.__tha = null; ChotCa.mo(); }", k); await pg.wait_for_timeout(500); await pg.click('#ccGui'); await pg.wait_for_timeout(200); await pg.click('#ccGui'); await pg.wait_for_timeout(200)
+    kt(await pg.evaluate("!!window.__tha && document.getElementById('ccNhan').readOnly"), 'chốt ca: gửi lại phiếu cũ, đang chờ thì ô tiền khoá'); await pg.evaluate("window.__tha && window.__tha()"); await pg.wait_for_timeout(700)
+    for sua in (1, 0):   # bản chờ của bản app cũ (chưa có _gui, _goc): có số quản lý sửa sau đó thì giữ lại, không thì tự gửi
+        await pg.evaluate("([k, sua]) => { const p = k.split('|'), v = { nv: ['Thu Tâm'], nhan: 8000000, dtTM: 1000000, banGiao: 9000000, ck2: 1, hoi: {}, viec: {}, _luc: 5 }; localStorage.setItem('mfcc_hop', JSON.stringify([{ cn: p[1], ngay: p[2], ca: p[3], v: v, _luc: 5 }])); localStorage.setItem(k, JSON.stringify(Object.assign({}, v, sua ? { chuLay: 7, nhan: 8000001, _luc: 6 } : {}))); ChotCa.guiHop(); window.__tha(); }", [k, sua]); await pg.wait_for_timeout(700)
+        kt(await pg.evaluate("k => !!localStorage.getItem(k)", k) == bool(sua) and (await pg.evaluate("localStorage.getItem('mfcc_hop')") == '[]') == (not sua), 'chốt ca: bản chờ của bản app cũ → %s' % ('quản lý đã sửa thì không tự gửi, giữ cả hai' if sua else 'nháp không đổi thì tự gửi, xoá nháp'))
+    # máy chung: nháp kiểu cũ không rõ của ai, nhân viên mở ca đã khoá thì không được xoá
+    await pg.evaluate("k => { localStorage.setItem('mfcc_hop', '[]'); localStorage.setItem(k, JSON.stringify({ nv: ['Thu Tâm'], nhan: 7000000, dtTM: 1, banGiao: 2, ck2: 1, hoi: {}, viec: {}, _luc: 6 })); }", k); PHIEN_GIA['ql'] = False; await pg.evaluate('ChotCa.mo()'); await pg.wait_for_timeout(500)
+    kt(await pg.input_value('#ccNhan') != '7.000.000' and await pg.evaluate("k => !!localStorage.getItem(k)", k), 'chốt ca: nháp bản app cũ, nhân viên mở ca đã khoá → hiện số đã gửi, giữ nháp'); PHIEN_GIA['ql'] = ql0
     kt(not pg._loi, 'chốt ca quản lý: không lỗi JS %s' % pg._loi); await pg.close(); PHIEN_GIA.pop('cc', None)
     if cc is not None: PHIEN_GIA['cc'] = cc
 

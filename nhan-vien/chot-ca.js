@@ -18,7 +18,9 @@
   function xoaNhap(k) { delete NHAP_RAM[k]; ls(k, null); }
   // sua = false: app tự ghi, hoặc đổi thứ mà bản chờ gửi tự đổi theo (người, việc). Còn lại là người dùng vừa sửa số hoặc câu trả lời
   function luuNhap(sua) {
-    if (!KEY || !V) return; V._luc = Date.now(); if (sua !== false && D && choCua(D).length) V._choSua = 1; if (A.NV.ql) V._ql = 1; else delete V._ql;
+    if (!KEY || !V || D && D.khoa) return; V._luc = Date.now();   // ca đã khoá đang hiện số máy chủ: không ghi đè nháp của quản lý
+    if (sua !== false && D && choCua(D).length) V._choSua = 1; if (A.NV.ql) V._ql = 1; else if (sua !== false) delete V._ql;   // nhân viên chỉ đổi người, việc thì số trong nháp vẫn là của quản lý
+   
     var duoc = ghi(KEY, V); if (!duoc && !HET_CHO) A.bao('Máy hết chỗ nhớ nên app chưa lưu được nháp. Đừng đóng app tới khi gửi xong.'); HET_CHO = !duoc;
     if (!duoc) { NHAP_RAM[KEY] = V; if (sua !== false) { if (D && choCua(D).length) ls(KEY, null); danhDau(KEY, true); } }   // nháp trong máy đã cũ, bỏ đi cho đủ chỗ ghi dấu
     else { if (conSo(KEY)) danhDau(KEY, false); delete NHAP_RAM[KEY]; Object.keys(NHAP_RAM).forEach(function (k) { if (ls(k, NHAP_RAM[k]) !== null) { if (conSo(k)) danhDau(k, false); delete NHAP_RAM[k]; } }); }
@@ -31,7 +33,7 @@
 
   function hop() { return ls('mfcc_hop') || []; }
   // đổi người trong ca hoặc bạn ở lại khi chốt ca còn chờ mạng → đổi luôn bản chờ gửi, để lúc gửi đúng như màn hình. Trả false = không đổi được
-  var DANG_GUI = 0, DANG_X = null, NHAC = '', DA_NHAC = {}, NGHI = 0, KHAC = {}, LUC = {}, LOI = {};   // theo từng ca: KHAC = phiếu đã đổi ở nơi khác, LUC = lần thử gửi gần nhất, LOI = { t: câu máy chủ báo, den: nghỉ tới lúc nào }
+  var DANG_GUI = 0, DANG_X = null, NHAC = '', CON_NHAP = {}, DA_NHAC = {}, NGHI = 0, KHAC = {}, LUC = {}, LOI = {};   // theo từng ca: KHAC = phiếu đã đổi ở nơi khác, LUC = lần thử gửi gần nhất, LOI = { t: câu máy chủ báo, den: nghỉ tới lúc nào }
   function dangGui() { return DANG_GUI > 0; }
   function laCa(x) { return !!(x && D && x.cn === D.cn && x.ngay === D.ngay && x.ca === D.ca); }
   function khoaNhap(x) { return 'mfcc|' + x.cn + '|' + x.ngay + '|' + x.ca; }
@@ -106,15 +108,17 @@
   }
   // máy chủ đã nhận bản x: dọn nháp của đúng ca đó. khac = nháp đã có số mới hơn bản x thì không xoá im. Trả câu cần báo thêm
   function donNhap(x, khac) {
-    var k = khoaNhap(x), nh = khac && docNhap(k); delete LOI[k]; delete KHAC[k];
+    var k = khoaNhap(x), nh = khac && docNhap(k); delete LOI[k]; delete KHAC[k]; delete CON_NHAP[k];
     if (!nh) { xoaNhap(k); return ''; }
-    if (!A.NV.ql) { xoaNhap(k); return ' Máy chủ nhận số lúc bấm Gửi, chưa có số bạn sửa sau đó. Nhắn quản lý sửa.'; }
+    if (!A.NV.ql && !nh._ql) { xoaNhap(k); return ' Máy chủ nhận số lúc bấm Gửi, chưa có số bạn sửa sau đó. Nhắn quản lý sửa.'; }
     nh._gui = themGui(nh._gui, x); delete nh._choSua; delete nh._dang; delete nh._mat; if (ghi(k, nh)) delete NHAP_RAM[k];
-    return ' Số sửa sau lúc bấm Gửi còn trong nháp, chưa gửi. Mở Chốt ca rồi bấm Gửi lại để gửi số mới.';
+    CON_NHAP[k] = ' Số ' + x.ca + ' ' + x.cn + ' sửa sau lúc bấm Gửi còn trong nháp, chưa gửi. ' + (A.NV.ql ? 'Mở Chốt ca rồi bấm Gửi lại để gửi số mới.' : 'Quản lý đăng nhập trên máy này, mở Chốt ca để gửi.'); return CON_NHAP[k];
   }
+  // câu nhắc còn nháp chưa gửi của các ca đã gửi trước đó: nháp không còn thì thôi nhắc
+  function cauNhap() { return Object.keys(CON_NHAP).filter(function (k) { return docNhap(k); }).map(function (k) { return CON_NHAP[k]; }).join(''); }
   function daNhan(r, x, goc) {
-    boHop(goc); delete LUC[khoaNhap(x)]; XEM.d = null; if (!choCua(x).length) NHAC += donNhap(x, daSua(x));
-    NHAC += khongGiu(r, x); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL({ oLai: r && r.oLai }) + NHAC + nhacGiu(), true); if (!hop().length) NHAC = '';
+    boHop(goc); delete LUC[khoaNhap(x)]; XEM.d = null; if (!choCua(x).length) { var c = donNhap(x, daSua(x)); if (!CON_NHAP[khoaNhap(x)]) NHAC += c; }
+    NHAC += khongGiu(r, x); A.bao('Đã gửi chốt ca ' + x.ca + ' ' + x.cn + ' (gửi lại khi có mạng).' + nhanOL({ oLai: r && r.oLai }) + NHAC + cauNhap() + nhacGiu(), true); if (!hop().length) { NHAC = ''; CON_NHAP = {}; }
     if (A.sauGui) A.sauGui(); if (laCa(x) && !document.getElementById('tabChot').classList.contains('an')) mo();
   }
   // thay bản chờ của 1 ca bằng bản mới. Nháp lúc này đúng bằng bản vừa gửi thì bỏ dấu đã sửa; máy đầy nên nháp trong máy là số cũ thì bỏ nháp
@@ -523,7 +527,7 @@
       clearTimeout(b._t); b.removeAttribute('data-chac'); b.classList.remove('chac'); b.disabled = true; b.textContent = 'Đang gửi…'; 
       if (x.v.ckTay !== '') x.v.ckTay = V.ckTay = D.ckTD && D.doiTien && D.sb && D.sb.ck > 0 ? Math.min(n(V.ckTay), Math.max(0, D.doiTien.t - n(V.pkCK))) : '';   // gửi đúng số máy chủ sẽ lưu: có mức trần, không tự tính thì lấy ô đổi tiền
       DA_VE = soO();
-      x._goc = V._goc; x._hoiSo = V.hoiSo; if (A.NV.ql) x._ql = 1; x._ai = A.NV.email; x._gui = V._gui = themGui(V._gui, x); V._dang = 1; DANG_X = x; luuNhap(false); var nvViec = function (v) { return A.NV.ql ? JSON.stringify([v.nv, v.viec]) : ''; }, nv0 = nvViec(V), cho = cungCa(x).concat(JSON.stringify(x));
+      x._goc = V._goc; x._hoiSo = V.hoiSo; if (A.NV.ql) x._ql = 1; x._ai = A.NV.email; x._gui = V._gui = themGui(V._gui, x); V._dang = 1; DANG_X = x; if (!A.NV.ql) delete V._ql; luuNhap(false); var nvViec = function (v) { return A.NV.ql ? JSON.stringify([v.nv, v.viec]) : ''; }, nv0 = nvViec(V), cho = cungCa(x).concat(JSON.stringify(x));
       if (cho.length > 1 && !A.NV.chiXem && choGui(x) && $('ccCho')) $('ccCho').innerHTML = '';   // thay bản chờ cũ bằng bản này trước khi gửi: đang gửi mà đóng app thì lúc mở lại không tự gửi số cũ
       gui(x).then(function (r) { boHop(cho);   /* bản chờ cũ của ca này hết dùng, gửi nữa là đè số mới */ var k = khoaNhap(x), nh = !NHAP_RAM[k] && ls(k), them = donNhap(x, !!nh && (khacSo(nh, x) || nvViec(nh) !== nv0));   /* cửa sổ khác vừa sửa nháp này */ HET_CHO = false; XEM.d = null; A.bao('Đã gửi chốt ca ' + x.ca + (laCa(x) ? '' : ' ' + x.cn) + (r.lech ? ' (lệch ' + tien(r.lech) + ', đã ghi giải trình)' : ' – KHỚP') + '.' + nhanOL(r) + them, true); if (A.sauGui) A.sauGui(); if (laCa(x)) { mo(); window.scrollTo(0, 0); } },   // đã sang ca khác thì để yên màn đang gõ
         function (er) {
@@ -560,7 +564,7 @@
       // 07/12 bản ck2: bản cũ ô CK đã gồm CK máy booth → trừ ra khi mở lại
       var boCK = function (x, ck) { return x === '' || x == null ? '' : Math.max(0, n(x) - (ck || 0)); };
       var boNhap = '', cho = choCua(d)[0];
-      if (g && d.khoa) { if (giuHo(nhap)) nhap = null; if (giuHo(cho)) cho = null; }   // chỉ hiện phiếu đã lưu, để nguyên phần của quản lý
+      if (g && d.khoa) { if (giuHo(nhap) || nhap && nhap._goc === undefined) nhap = null; if (giuHo(cho)) cho = null; }   // chỉ hiện phiếu đã lưu, để nguyên phần của quản lý. Nháp của bản app cũ không biết của ai thì cũng để nguyên
       var boCho = function () { if (!choCua(d).some(giuHo)) { boHop(cungCa(d)); delete KHAC[KEY]; } };
       if (cho && !cu && g && !nhap && (laKhac(cho) || d.khoa)) { boCho(); cho = null; }
       if (nhap && g && !(dangGui() && laCa(DANG_X))) {   // phiếu đã gửi hoặc sửa từ máy khác sau khi gõ nháp này: số đã lưu là đúng, nháp cũ không được đè
